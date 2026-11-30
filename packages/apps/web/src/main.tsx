@@ -1,8 +1,8 @@
 import "@cribbit/core/workspace.css";
 
+import { WorkspaceScene, WorkspaceShell } from "@cribbit/core";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { WorkspaceScene, WorkspaceShell } from "@cribbit/core";
 import { initializeFirebase } from "./services/firebase";
 
 initializeFirebase();

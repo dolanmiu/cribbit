@@ -1,5 +1,7 @@
 # Cribbit
 
+[![CI](https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml)
+
 **Your agents, at home.**
 
 Cribbit is an AI LLM orchestration tool that turns agent activity into a living, 3D space. Instead of staring at a wall of terminals, logs, and status panels, you can watch your agents move around a personalised room, work in the background, and make progress visible at a glance.

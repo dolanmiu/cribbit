@@ -1,5 +1,5 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
 
 export const vitestBaseConfig = defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
