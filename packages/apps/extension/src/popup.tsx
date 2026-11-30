@@ -1,8 +1,9 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { WorkspaceScene, WorkspaceShell } from "@cribbit/core";
 import "@cribbit/core/workspace.css";
 import "./popup.css";
+
+import { StrictMode } from "react";
+import { WorkspaceScene, WorkspaceShell } from "@cribbit/core";
+import { createRoot } from "react-dom/client";
 
 const rootElement = document.getElementById("root");
 

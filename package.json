@@ -21,7 +21,7 @@
     "format": "turbo run format && oxfmt --config packages/tooling/lint/oxfmt.json package.json README.md CLAUDE.md cspell.json firebase.json skills-lock.json tsconfig.base.json turbo.json vitest.config.ts vitest.base.config.ts test packages/tooling/lint packages/tooling/.vite",
     "format:check": "turbo run format:check && oxfmt --check --config packages/tooling/lint/oxfmt.json package.json README.md CLAUDE.md cspell.json firebase.json skills-lock.json tsconfig.base.json turbo.json vitest.config.ts vitest.base.config.ts test packages/tooling/lint packages/tooling/.vite",
     "test": "turbo run test",
-    "test:coverage": "turbo run test:coverage",
+    "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "spellcheck": "cspell \"**/*\"",
     "clean": "turbo run clean && rm -rf node_modules"

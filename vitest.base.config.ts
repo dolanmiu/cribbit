@@ -11,6 +11,8 @@ export const vitestBaseConfig = defineConfig({
       provider: "v8",
       reportsDirectory: "coverage",
       reporter: ["text", "html"],
+      include: ["packages/**/src/**/*.{ts,tsx}"],
+      exclude: ["packages/**/src/**/*.test.{ts,tsx}", "packages/**/src/**/*.spec.{ts,tsx}"],
       thresholds: {
         branches: 100,
         functions: 100,

@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { WorkspaceShell } from "../index";
 import { describe, expect, it } from "vitest";
-import { WorkspaceShell } from "./WorkspaceShell";
+import { render, screen } from "@testing-library/react";
 
 describe("WorkspaceShell", () => {
   it("shows a consistent accessible workspace frame and its content", () => {
