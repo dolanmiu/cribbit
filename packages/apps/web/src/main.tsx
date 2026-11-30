@@ -1,11 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { WorkspaceScene, WorkspaceShell } from "@cribbit/core";
-
+import { IsometricRtsDemo } from "./IsometricRtsDemo";
 import { initializeFirebase } from "./services/firebase";
-
-import "@cribbit/core/workspace.css";
 
 initializeFirebase();
 
@@ -17,8 +14,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <WorkspaceShell>
-      <WorkspaceScene />
-    </WorkspaceShell>
+    <IsometricRtsDemo />
   </StrictMode>,
 );

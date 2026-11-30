@@ -5,9 +5,8 @@ vi.mock("react-dom/client", () => ({
   createRoot: vi.fn(() => ({ render: vi.fn() })),
 }));
 
-vi.mock("@cribbit/core", () => ({
-  WorkspaceScene: () => null,
-  WorkspaceShell: ({ children }: { children?: React.ReactNode }) => children,
+vi.mock("./IsometricRtsDemo", () => ({
+  IsometricRtsDemo: () => null,
 }));
 
 vi.mock("./services/firebase", () => ({

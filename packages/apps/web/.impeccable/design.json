@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T22:52:55.026Z",
+  "title": "Design System: Mossbell Meadow",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Field Cream",
+        "canonical": "#f4f0dc",
+        "tonalRamp": [
+          "#5f5a45",
+          "#7a745c",
+          "#969071",
+          "#b1aa8b",
+          "#cac4a5",
+          "#ddd8bf",
+          "#ebe7d3",
+          "#f4f0dc"
+        ]
+      },
+      "warm-surface": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#fff9e8",
+        "tonalRamp": [
+          "#77705a",
+          "#918967",
+          "#aaa178",
+          "#c1ba9a",
+          "#d7d1b5",
+          "#ebe4ca",
+          "#f6f1d9",
+          "#fff9e8"
+        ]
+      },
+      "badge-paper": {
+        "role": "neutral",
+        "displayName": "Badge Cream",
+        "canonical": "#fffae9",
+        "tonalRamp": [
+          "#77705a",
+          "#918967",
+          "#aaa178",
+          "#c1ba9a",
+          "#d7d1b5",
+          "#ebe4ca",
+          "#f6f1d9",
+          "#fffae9"
+        ]
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Meadow Sky",
+        "canonical": "#d7e9e9",
+        "tonalRamp": [
+          "#496063",
+          "#627a7d",
+          "#7b9294",
+          "#95aaab",
+          "#b0c2c1",
+          "#c5d7d6",
+          "#d0e4e3",
+          "#d7e9e9"
+        ]
+      },
+      "meadow": {
+        "role": "primary",
+        "displayName": "Moss Leaf",
+        "canonical": "#98c28d",
+        "tonalRamp": [
+          "#40553d",
+          "#597153",
+          "#72896a",
+          "#889f80",
+          "#9cb398",
+          "#b1c6aa",
+          "#c7d7bf",
+          "#dce7d5"
+        ]
+      },
+      "sage": {
+        "role": "primary",
+        "displayName": "Meadow Sage",
+        "canonical": "#7d9d7c",
+        "tonalRamp": [
+          "#3b4d3b",
+          "#526653",
+          "#697f6a",
+          "#809780",
+          "#97aa97",
+          "#afbfaf",
+          "#c7d2c7",
+          "#dde5dc"
+        ]
+      },
+      "deep-leaf": {
+        "role": "neutral",
+        "displayName": "Deep Leaf Text",
+        "canonical": "#46604e",
+        "tonalRamp": [
+          "#1d2d24",
+          "#2d4033",
+          "#3c5342",
+          "#506a57",
+          "#6a816f",
+          "#87998b",
+          "#aab6ad",
+          "#ccd3ce"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Reading Green",
+        "canonical": "#475f54",
+        "tonalRamp": [
+          "#202e28",
+          "#30453b",
+          "#405a4f",
+          "#557064",
+          "#70877d",
+          "#8d9f96",
+          "#acb8b2",
+          "#ccd3cf"
+        ]
+      },
+      "muted-text": {
+        "role": "neutral",
+        "displayName": "Muted Field Text",
+        "canonical": "#647669",
+        "tonalRamp": [
+          "#303a33",
+          "#435348",
+          "#56695d",
+          "#6a8072",
+          "#82968a",
+          "#9dacA3",
+          "#bac5bf",
+          "#d7ded9"
+        ]
+      },
+      "badge-text": {
+        "role": "neutral",
+        "displayName": "Badge Text",
+        "canonical": "#596c59",
+        "tonalRamp": [
+          "#2b332b",
+          "#3c483c",
+          "#4e5e4e",
+          "#617362",
+          "#7a8b79",
+          "#96a493",
+          "#b3beb0",
+          "#d1d6cf"
+        ]
+      },
+      "terracotta": {
+        "role": "tertiary",
+        "displayName": "Terracotta Cue",
+        "canonical": "#b4756b",
+        "tonalRamp": [
+          "#4d302d",
+          "#69453f",
+          "#855b54",
+          "#a17169",
+          "#b98b82",
+          "#cba69f",
+          "#dcc2bc",
+          "#eddcD8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Main page title only." },
+      "body": { "displayName": "Body", "purpose": "Introductory field-note copy." },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Stage labels, reset control, status, and control legend."
+      },
+      "small": { "displayName": "Small", "purpose": "Keyboard keys and compact supporting labels." }
+    },
+    "shadows": [
+      {
+        "name": "stage-lift",
+        "value": "0 14px 30px rgb(83 105 93 / 13%)",
+        "purpose": "Ambient lift beneath the interactive isometric viewport."
+      }
+    ],
+    "motion": [
+      {
+        "name": "reduce-motion",
+        "value": "animation-duration: 0.01ms; transition-duration: 0.01ms",
+        "purpose": "Near-immediate motion when prefers-reduced-motion is active."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "640px" },
+      { "name": "desktop", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Field Stage",
+      "kind": "card",
+      "refersTo": "stage",
+      "description": "Dominant interactive isometric map frame.",
+      "html": "<section class=\"ds-field-stage\" tabindex=\"0\"><span class=\"ds-map-note\">A little world in progress</span><button class=\"ds-reset\">Reset view</button></section>",
+      "css": ".ds-field-stage{position:relative;min-height:420px;overflow:hidden;border:2px solid #fffdf2;border-radius:2rem;outline:none;background:#d7e9e9;box-shadow:0 14px 30px rgb(83 105 93 / 13%)}.ds-field-stage:focus-visible{outline:3px solid #b4756b;outline-offset:4px}.ds-map-note,.ds-reset{position:absolute;top:2rem;display:inline-flex;align-items:center;padding:.45rem .85rem;border:1px solid rgb(119 147 123 / 45%);border-radius:.8rem;background:#fff9e8;color:#647669;font-family:'Kalam','Trebuchet MS',sans-serif}.ds-map-note{left:2rem}.ds-reset{right:2rem;cursor:pointer}.ds-reset:hover{background:#f0efd4}.ds-reset:focus-visible{outline:3px solid #b4756b;outline-offset:3px}"
+    },
+    {
+      "name": "Reset Button",
+      "kind": "button",
+      "refersTo": "button-reset",
+      "description": "Warm-paper reset control used over the map.",
+      "html": "<button class=\"ds-reset\">Reset view</button>",
+      "css": ".ds-reset{padding:.45rem .85rem;border:1px solid rgb(119 147 123 / 45%);border-radius:.8rem;background:#fff9e8;color:#647669;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:1rem;line-height:1.25;cursor:pointer}.ds-reset:hover{background:#f0efd4}.ds-reset:focus-visible{outline:3px solid #b4756b;outline-offset:3px}.ds-reset:active{background:#e7e8c9}"
+    },
+    {
+      "name": "Field Badge",
+      "kind": "chip",
+      "refersTo": "field-badge",
+      "description": "Compact POC provenance badge.",
+      "html": "<span class=\"ds-field-badge\">POC · synthetic terrain</span>",
+      "css": ".ds-field-badge{display:inline-flex;padding:.5rem 1rem;border:1px dashed #9cad8c;border-radius:999px;background:#fffae9;color:#596c59;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:.95rem;line-height:1.2}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Live camera state and interaction status.",
+      "html": "<p class=\"ds-status-pill\">Move to an edge to pan</p>",
+      "css": ".ds-status-pill{width:fit-content;max-width:calc(100% - 2.5rem);margin:0;padding:.45rem 1rem;border:1px solid rgb(119 147 123 / 45%);border-radius:999px;background:#fff9e8;color:#596f5f;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:.98rem;line-height:1.3;text-align:center}"
+    },
+    {
+      "name": "Map Note",
+      "kind": "card",
+      "refersTo": "map-note",
+      "description": "Small calm label positioned over the terrain.",
+      "html": "<span class=\"ds-map-note\">A little world in progress</span>",
+      "css": ".ds-map-note{display:inline-flex;padding:.45rem .85rem;border:1px solid rgb(119 147 123 / 45%);border-radius:.8rem;background:#fff9e8;color:#596f5f;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:1rem;line-height:1.25}"
+    },
+    {
+      "name": "Keyboard Key",
+      "kind": "chip",
+      "refersTo": "kbd",
+      "description": "Compact keycap in the control legend.",
+      "html": "<kbd class=\"ds-key\">W</kbd>",
+      "css": ".ds-key{display:inline-grid;min-width:1.4rem;min-height:1.4rem;place-items:center;padding:0 .25rem;border:1px solid #bdc5a5;border-radius:.35rem;background:#fff9e8;color:#465e51;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:.85rem;line-height:1.2}"
+    },
+    {
+      "name": "Edge Cue",
+      "kind": "custom",
+      "refersTo": "edge-cue",
+      "description": "Four-way viewport pan affordance, positioned at the stage edges.",
+      "html": "<span class=\"ds-edge-cue\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></span>",
+      "css": ".ds-edge-cue{display:grid;width:2.25rem;height:2.25rem;place-items:center;border:1px dashed rgb(95 126 103 / 48%);border-radius:999px;background:rgb(255 249 232 / 88%);color:#607d66}.ds-edge-cue svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}@media (max-width:640px){.ds-edge-cue{width:2rem;height:2rem}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pocket Meadow",
+    "overview": "The system is a quiet, miniature world framed as an inviting field notebook. Pastel terrain carries the visual weight, while warm paper surfaces, handwritten type, dashed contouring, and compact friendly labels keep the scene legible. The interface should feel like a tiny illustrative instrument placed around the landscape, not a conventional software shell.\n\nThe page is calm and low-density: generous outer air, one dominant framed scene, and two restrained text bands. Motion cues stay in small UI moments; the isometric terrain is the principal visual event.",
+    "keyCharacteristics": [
+      "Pastel cel-shaded terrain and softly stepped 3D forms",
+      "Warm paper panels over a pale meadow-green world",
+      "Hand-drawn Kalam lettering with restrained letter spacing",
+      "Thin, often dashed borders and generously rounded silhouettes"
+    ],
+    "rules": [
+      {
+        "name": "The Terrain-Led Rule",
+        "body": "Keep pastel terrain dominant; interface surfaces are cream or sky so they remain quiet and readable.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Cue Rule",
+        "body": "Reserve terracotta for focus and interaction feedback, not broad decorative fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Handwriting-with-Readability Rule",
+        "body": "Hand-drawn character must not displace clear scale: titles are bold and labeled controls remain 0.85rem or larger.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft-Lift Rule",
+        "body": "Depth comes from diffused shadow and material contrast, not hard offset shadows or high-contrast outlines.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Nested-Contour Rule",
+        "body": "Large containers may carry a dashed inset border; do not add a competing outer border pattern.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do let the isometric meadow occupy most of the viewport.",
+      "Do keep labels warm-paper-backed when they sit over the 3D scene.",
+      "Do use Kalam for interface and title text to preserve the hand-drawn voice.",
+      "Do use dashed contours only for calm framing or badge-like utility.",
+      "Do preserve the 320px minimum page width and the 62svh mobile stage cap.",
+      "Do keep mobile edge cues at 5rem north, 0.6rem east, 4.5rem south, and 0.6rem west from the stage edges."
+    ],
+    "donts": [
+      "Don't introduce hard offset shadows or heavy black borders.",
+      "Don't use a sharp, formal sans-serif as the default brand typeface.",
+      "Don't use terracotta for broad fills or as a primary terrain color.",
+      "Don't add gameplay claims or dense control chrome to this illustrative POC."
+    ]
+  }
+}
