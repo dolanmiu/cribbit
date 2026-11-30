@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "bin": {
-    "cribbit": "./dist/index.js"
+    "cribbit": "./dist/Cli.js"
   },
   "scripts": {
     "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "lint": "oxlint --config ../../tooling/lint/oxlint.json .",
-    "dev": "tsx src/index.tsx",
+    "dev": "tsx src/Cli.tsx",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json",
     "clean": "rm -rf dist"
