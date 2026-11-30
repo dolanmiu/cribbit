@@ -5,4 +5,3 @@ coverage/
 .env
 .env.*
 !.env.example
-packages/apps/desktop/src-tauri/target/
