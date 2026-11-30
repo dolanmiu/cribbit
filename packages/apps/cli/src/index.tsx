@@ -8,8 +8,6 @@ render(
   createElement(
     Text,
     { color: "cyan" },
-    task
-      ? `Cribbit CLI scaffold -- ${task}`
-      : "Cribbit CLI scaffold"
-  )
+    task ? `Cribbit CLI scaffold -- ${task}` : "Cribbit CLI scaffold",
+  ),
 );

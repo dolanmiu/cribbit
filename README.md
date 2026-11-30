@@ -53,6 +53,8 @@ Use Node.js 22.12 or newer and npm:
 ```bash
 npm install
 npm run dev --workspace @cribbit/web
+npm run lint
+npm run format
 npm test
 npm run test:coverage
 npm run test:ui

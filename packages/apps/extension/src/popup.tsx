@@ -15,5 +15,5 @@ createRoot(rootElement).render(
     <WorkspaceShell>
       <WorkspaceScene />
     </WorkspaceShell>
-  </StrictMode>
+  </StrictMode>,
 );

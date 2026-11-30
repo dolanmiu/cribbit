@@ -8,16 +8,12 @@ describe("WorkspaceShell", () => {
     render(
       <WorkspaceShell>
         <button type="button">Open workspace</button>
-      </WorkspaceShell>
+      </WorkspaceShell>,
     );
 
-    expect(
-      screen.getByRole("heading", { name: "Your agents, at home." })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your agents, at home." })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Ready to work");
-    expect(
-      screen.getByRole("button", { name: "Open workspace" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open workspace" })).toBeInTheDocument();
   });
 
   it("announces when the workspace is still connecting", () => {

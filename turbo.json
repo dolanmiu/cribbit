@@ -1,37 +1,31 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "packages/tooling/lint/oxlint.json",
+    "packages/tooling/lint/oxfmt.json",
+    ".prettierignore"
+  ],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**",
-        "src-tauri/target/**"
-      ]
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "src-tauri/target/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": [
-        "^typecheck"
-      ]
+      "dependsOn": ["^typecheck"]
     },
-    "test": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "coverage/**"
-      ]
+    "format": {
+      "cache": false
     },
-    "lint": {
-      "dependsOn": [
-        "^lint"
-      ]
+    "format:check": {},
+    "test": {},
+    "test:coverage": {
+      "cache": false
     },
+    "lint": {},
     "clean": {
       "cache": false
     }

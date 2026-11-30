@@ -11,6 +11,11 @@
     "./workspace.css": "./src/ui/workspace.css"
   },
   "scripts": {
+    "format": "oxfmt --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "format:check": "oxfmt --check --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "lint": "oxlint --config ../tooling/lint/oxlint.json .",
+    "test": "vitest run --config ../../vitest.config.ts packages/core/src",
+    "test:coverage": "vitest run --coverage --config ../../vitest.config.ts packages/core/src",
     "typecheck": "tsc -p tsconfig.json",
     "clean": "rm -rf dist"
   },

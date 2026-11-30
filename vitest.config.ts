@@ -1,15 +1,3 @@
-import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitest/config";
+import { vitestBaseConfig } from "./vitest.base.config.ts";
 
-export default defineConfig({
-  test: {
-    environment: "jsdom",
-    setupFiles: [fileURLToPath(new URL("./test/setup.ts", import.meta.url))],
-    include: ["packages/**/*.test.{ts,tsx}"],
-    coverage: {
-      provider: "v8",
-      reportsDirectory: "coverage",
-      reporter: ["text", "html"]
-    }
-  }
-});
+export default vitestBaseConfig;

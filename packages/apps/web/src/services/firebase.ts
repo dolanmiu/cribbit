@@ -6,7 +6,7 @@ const firebaseConfig = {
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 /**
@@ -16,7 +16,7 @@ const firebaseConfig = {
 export function initializeFirebase(): FirebaseApp | null {
   const configuredValues = Object.values(firebaseConfig);
   const providedValues = configuredValues.filter(
-    (value) => typeof value === "string" && value.trim().length > 0
+    (value) => typeof value === "string" && value.trim().length > 0,
   );
 
   if (providedValues.length === 0) {
@@ -24,9 +24,7 @@ export function initializeFirebase(): FirebaseApp | null {
   }
 
   if (providedValues.length !== configuredValues.length) {
-    throw new Error(
-      "Firebase configuration is incomplete. Set every VITE_FIREBASE_* value."
-    );
+    throw new Error("Firebase configuration is incomplete. Set every VITE_FIREBASE_* value.");
   }
 
   return getApps()[0] ?? initializeApp(firebaseConfig);
