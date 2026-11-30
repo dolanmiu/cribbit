@@ -14,6 +14,7 @@
     "react-dom": "^19.3.1"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "dev": "turbo run dev --parallel",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",

@@ -62,6 +62,9 @@ npm run test:coverage
 npm run test:ui
 ```
 
+`npm install` configures the repository's Git hooks. Commit messages must use
+the Conventional Commits header format, for example `feat(web): add a new view`.
+
 The web app starts without Firebase credentials for local UI work. Copy
 `packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill in
 the Firebase values to connect it to a Firebase project. Deploy the production
