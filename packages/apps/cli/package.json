@@ -9,7 +9,7 @@
   "scripts": {
     "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
-    "lint": "oxlint --config ../../tooling/lint/oxlint.json .",
+    "lint": "eslint .",
     "dev": "tsx src/Cli.tsx",
     "test": "vitest run --config ../../vitest.config.ts packages/apps/cli/src",
     "build": "tsc -p tsconfig.json && vite build",

@@ -1,7 +1,9 @@
-import "@testing-library/jest-dom/vitest";
-import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
 import { WorkspaceScene } from "../index";
+
+import "@testing-library/jest-dom/vitest";
 
 vi.mock("@react-three/fiber", () => ({
   Canvas: () => null,

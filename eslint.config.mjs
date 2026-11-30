@@ -1,0 +1,55 @@
+import js from "@eslint/js";
+import { defineConfig, globalIgnores } from "eslint/config";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
+import testingLibrary from "eslint-plugin-testing-library";
+import unicorn from "eslint-plugin-unicorn";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+export default defineConfig([
+  globalIgnores(["coverage/**", "**/dist/**", "**/target/**", "**/.turbo/**"]),
+  {
+    files: ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+    plugins: {
+      "simple-import-sort": simpleImportSort,
+      unicorn,
+    },
+    rules: {
+      "simple-import-sort/imports": [
+        "error",
+        {
+          groups: [
+            ["^(?!@cribbit(?:/|$))(?:node:|@?\\w)"],
+            ["^@cribbit(?:/|$)"],
+            ["^\\."],
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/*.tsx"],
+    rules: {
+      "unicorn/filename-case": [
+        "error",
+        {
+          cases: {
+            pascalCase: true,
+          },
+          checkDirectories: false,
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/*.test.{ts,tsx}"],
+    extends: [testingLibrary.configs["flat/react"]],
+  },
+]);

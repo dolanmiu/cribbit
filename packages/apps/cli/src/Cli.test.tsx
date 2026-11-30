@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "ink";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("ink", () => ({
   Text: "mock-ink-text",

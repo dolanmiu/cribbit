@@ -1,5 +1,6 @@
-import { defineConfig, mergeConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { defineConfig, mergeConfig } from "vite";
+
 import { viteBaseConfig } from "@cribbit/tooling/vite";
 
 export default mergeConfig(

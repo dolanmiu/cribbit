@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run --config ../../vitest.config.ts packages/tooling/lint"
+  },
   "exports": {
     "./vite": "./.vite/vite.base.config.ts"
   }

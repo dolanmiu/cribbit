@@ -50,7 +50,7 @@ core domain types.
 
 ## Local setup
 
-Use Node.js 22.12 or newer and npm:
+Use Node.js 22.13 or newer and npm:
 
 ```bash
 npm install

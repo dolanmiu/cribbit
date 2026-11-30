@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Text, render } from "ink";
+import { render, Text } from "ink";
 import { createElement } from "react";
 
 const task = process.argv.slice(2).join(" ");
