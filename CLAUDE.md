@@ -16,6 +16,7 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 
 - Keep changes inside the owning workspace; promote code to `packages/core` only
   when at least two surfaces genuinely share it.
+- For React composition, keep child components in subfolders under their parent; place components shared by multiple parents at their lowest common parent.
 - Prefer small, readable files with one clear responsibility.
 - Write tests with React Testing Library for UI behaviour. Do not expose private
   functions solely to make them testable; test observable behaviour instead.

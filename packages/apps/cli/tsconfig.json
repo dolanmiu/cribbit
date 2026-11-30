@@ -1,12 +1,7 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node", "react"],
-    "rootDir": "./src",
-    "outDir": "dist",
-    "noEmit": false,
-    "rewriteRelativeImportExtensions": true,
-    "declaration": true
+    "types": ["node", "react"]
   },
-  "include": ["src"]
+  "include": ["src", "vite.config.ts"]
 }

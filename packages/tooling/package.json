@@ -1,0 +1,9 @@
+{
+  "name": "@cribbit/tooling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./vite": "./.vite/vite.base.config.ts"
+  }
+}

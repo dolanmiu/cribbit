@@ -11,7 +11,7 @@
     "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "lint": "oxlint --config ../../tooling/lint/oxlint.json .",
     "dev": "tsx src/Cli.tsx",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && vite build",
     "typecheck": "tsc -p tsconfig.json",
     "clean": "rm -rf dist"
   },
@@ -19,6 +19,7 @@
     "ink": "^8.0.0"
   },
   "devDependencies": {
+    "@cribbit/tooling": "0.1.0",
     "tsx": "^4.20.6"
   }
 }

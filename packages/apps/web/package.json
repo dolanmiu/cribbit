@@ -14,5 +14,8 @@
   },
   "dependencies": {
     "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "@cribbit/tooling": "0.1.0"
   }
 }
