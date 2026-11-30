@@ -1,0 +1,19 @@
+{
+  "name": "@cribbit/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "build": "tauri build",
+    "typecheck": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "clean": "rm -rf src-tauri/target"
+  },
+  "dependencies": {
+    "@cribbit/web": "0.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

@@ -2,13 +2,25 @@
   "language": "en-GB",
   "words": [
     "cribbit",
-    "gamified",
     "fiber",
+    "gamified",
+    "optimise",
     "organisation",
     "organise",
-    "personalised",
     "Personalise",
-    "optimise",
+    "personalised",
+    "Tauri",
     "threejs"
+  ],
+  "ignorePaths": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/target/**",
+    "coverage/**",
+    "package-lock.json",
+    "skills-lock.json",
+    "packages/apps/desktop/app-icon.svg",
+    "packages/apps/desktop/src-tauri/gen/**",
+    "packages/apps/desktop/src-tauri/icons/**"
   ]
 }

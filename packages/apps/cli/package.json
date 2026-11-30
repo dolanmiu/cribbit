@@ -1,0 +1,21 @@
+{
+  "name": "@cribbit/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cribbit": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.tsx",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "ink": "^8.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6"
+  }
+}

@@ -1,0 +1,39 @@
+# Cribbit workspace
+
+Cribbit is a TypeScript ESM npm monorepo managed by npm workspaces and Turborepo.
+The browser-facing apps share React UI and Three.js scene code from `packages/core`.
+
+## Structure
+
+- `packages/apps/web` is the Firebase Hosting website and the frontend embedded by Tauri.
+- `packages/apps/desktop` is a thin Tauri shell around the web build.
+- `packages/apps/extension` is a Manifest V3 Chrome extension popup.
+- `packages/apps/cli` is the Ink terminal surface.
+- `packages/core` owns shared React components, the R3F scene, and domain types.
+- Root TypeScript, Vitest, and Turbo configuration is shared by every workspace.
+
+## Conventions
+
+- Keep changes inside the owning workspace; promote code to `packages/core` only
+  when at least two surfaces genuinely share it.
+- Prefer small, readable files with one clear responsibility.
+- Write tests with React Testing Library for UI behaviour. Do not expose private
+  functions solely to make them testable; test observable behaviour instead.
+- When two or more workspaces use a dependency, declare it once at the repository root so they share one version and upgrades happen in one place.
+- Always write TSDoc for public APIs, explaining why they exist rather than what
+  they do.
+- Keep browser-only APIs out of shared domain modules and the CLI.
+- Use strict TypeScript, ESM imports, and explicit types at package boundaries.
+- Keep credentials out of source control; use local environment files or the
+  deployment provider's secret configuration.
+
+## Common commands
+
+- `npm run dev --workspace @cribbit/web`
+- `npm run build`
+- `npm run typecheck`
+- `npm test`
+- `npm run test:coverage`
+- `npm run test:ui`
+
+See each workspace's nested `CLAUDE.md` for implementation-specific guidance.

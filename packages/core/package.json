@@ -1,0 +1,25 @@
+{
+  "name": "@cribbit/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./domain": "./src/domain/index.ts",
+    "./workspace.css": "./src/ui/workspace.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@types/three": "^0.187.0"
+  }
+}

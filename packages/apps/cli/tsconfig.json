@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "react"
+    ],
+    "rootDir": "./src",
+    "outDir": "dist",
+    "noEmit": false,
+    "declaration": true
+  },
+  "include": [
+    "src"
+  ]
+}

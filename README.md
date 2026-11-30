@@ -40,18 +40,36 @@ The interface aims to communicate what is happening while preserving a sense of 
 
 ## Project status
 
-Cribbit is at an early concept and setup stage. The repository currently contains project metadata and shared Three.js skill resources. Core 3D rendering, agent integration, orchestration, and decoration systems are planned rather than implemented.
+The repository is a TypeScript ESM npm monorepo. Deployable apps live in
+`packages/apps/*`, while shared libraries such as `packages/core` live directly
+under `packages/*`. The web and extension surfaces share the React and Three.js
+core; the Tauri desktop app packages the web build, and the Ink CLI shares the
+core domain types.
 
 ## Local setup
 
-Requirements and implementation details will be added as the application stack settles.
-
-For now, inspect the package metadata:
+Use Node.js 22.12 or newer and npm:
 
 ```bash
 npm install
+npm run dev --workspace @cribbit/web
 npm test
+npm run test:coverage
+npm run test:ui
 ```
+
+The web app starts without Firebase credentials for local UI work. Copy
+`packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill in
+the Firebase values to connect it to a Firebase project. Deploy the production
+build with `firebase deploy --only hosting` after selecting a Firebase project.
+
+Run the other surfaces with `npm run dev --workspace @cribbit/extension`,
+`npm run dev --workspace @cribbit/cli`, or
+`npm run tauri:dev --workspace @cribbit/desktop` (requires the Tauri Rust
+prerequisites).
+
+See the root [CLAUDE.md](./CLAUDE.md) for workspace conventions and each
+package's nested `CLAUDE.md` for its local guidance.
 
 ## Nearby and competing concepts
 
