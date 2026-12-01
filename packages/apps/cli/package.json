@@ -24,7 +24,7 @@
   "author": "Dolan Miu",
   "type": "module",
   "bin": {
-    "cribbit": "./dist/Cli.js"
+    "cribbit": "dist/Cli.js"
   },
   "files": [
     "dist"
