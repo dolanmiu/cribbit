@@ -1,6 +1,8 @@
 node_modules/
 .turbo/
 dist/
+.docusaurus/
+packages/docs/build/
 coverage/
 .env
 .env.*

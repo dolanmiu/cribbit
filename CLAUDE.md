@@ -8,8 +8,9 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 - `packages/apps/web` is the Firebase Hosting website and the frontend embedded by Tauri.
 - `packages/apps/desktop` is a thin Tauri shell around the web build.
 - `packages/apps/extension` is a Manifest V3 Chrome extension popup.
-- `packages/apps/cli` is the Ink terminal surface.
+- `packages/apps/cli` is the Ink terminal surface, published to npm as `cribbit`.
 - `packages/core` owns shared React components, the R3F scene, and domain types.
+- `packages/docs` is the Docusaurus documentation site, deployed to GitHub Pages.
 - Root TypeScript, Vitest, and Turbo configuration is shared by every workspace.
 
 ## Conventions

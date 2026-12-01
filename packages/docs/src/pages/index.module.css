@@ -1,0 +1,44 @@
+.hero {
+  padding: 5rem 0 4.5rem;
+  text-align: center;
+  background: linear-gradient(180deg, var(--cribbit-sky) 0%, var(--cribbit-paper) 100%);
+  border-bottom: 1px solid var(--cribbit-card-border);
+}
+
+.logo {
+  display: block;
+  margin: 0 auto 1.25rem;
+  filter: drop-shadow(0 12px 24px rgb(17 24 39 / 18%));
+}
+
+.title {
+  margin-bottom: 0.25rem;
+  font-size: clamp(2.75rem, 6vw, 4rem);
+  letter-spacing: -0.035em;
+}
+
+.tagline {
+  margin-bottom: 1rem;
+  font-family: var(--ifm-heading-font-family);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  color: var(--ifm-color-primary);
+}
+
+.lede {
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+  font-size: 1.1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+@media screen and (width <= 996px) {
+  .hero {
+    padding: 3.5rem 1rem 3rem;
+  }
+}

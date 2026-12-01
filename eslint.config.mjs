@@ -7,7 +7,14 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["coverage/**", "**/dist/**", "**/target/**", "**/.turbo/**"]),
+  globalIgnores([
+    "coverage/**",
+    "**/dist/**",
+    "**/target/**",
+    "**/.turbo/**",
+    "**/.docusaurus/**",
+    "packages/docs/build/**",
+  ]),
   {
     files: ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
     extends: [js.configs.recommended, tseslint.configs.recommended],
@@ -47,6 +54,13 @@ export default defineConfig([
           checkDirectories: false,
         },
       ],
+    },
+  },
+  {
+    // Docusaurus derives routes from page file names, so they must stay lowercase.
+    files: ["packages/docs/src/pages/**/*.tsx"],
+    rules: {
+      "unicorn/filename-case": "off",
     },
   },
   {

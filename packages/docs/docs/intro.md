@@ -1,0 +1,41 @@
+---
+sidebar_position: 1
+slug: /intro
+title: Introduction
+---
+
+# Cribbit
+
+**Your agents, at home.**
+
+Cribbit is an AI orchestration tool that turns agent activity into a living 3D space. Instead of
+watching a wall of terminals, logs and status panels, you watch your agents move around a room
+you've made your own. They work in the background, and you can see their progress at a glance.
+
+It is also a game. Earn or buy furniture, decorate your space and make it feel like yours.
+
+## Why Cribbit?
+
+Most AI coding tools are built for raw speed and maximum throughput. Cribbit starts from a
+different belief: in agent-assisted work, the human is often the real bottleneck.
+
+Switching context, carrying too much in your head and losing track of what many agents are doing
+can make a faster tool feel more chaotic. Code review is especially easy to neglect and hard to
+do well.
+
+Cribbit makes parallel work easier to read, less stressful and easier to come back to. It gives
+you one shared picture of what each agent is doing, where it is blocked and what needs you.
+
+## How it could feel
+
+An agent starts a task and walks over to its desk. Another finishes a review and walks over to you
+with the result. A blocked agent pauses where you can see it, instead of disappearing into a
+terminal you haven't read. Your room grows as you organise work, complete tasks and collect
+furniture.
+
+## Project status
+
+Cribbit is in early development. The repository has the scaffolding for every surface, and the web
+app shows an isometric camera prototype. Expect things to change quickly.
+
+Next, follow [Getting started](./getting-started.md) to run it locally.

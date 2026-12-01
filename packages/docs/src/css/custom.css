@@ -1,0 +1,45 @@
+/* Meadow palette from packages/apps/web/DESIGN.md, mapped onto Infima. */
+:root {
+  --ifm-color-primary: #46604e;
+  --ifm-color-primary-dark: #3f5646;
+  --ifm-color-primary-darker: #3c5242;
+  --ifm-color-primary-darkest: #314337;
+  --ifm-color-primary-light: #4d6a56;
+  --ifm-color-primary-lighter: #516e5a;
+  --ifm-color-primary-lightest: #5b7d66;
+  --ifm-background-color: #fffdf5;
+  --ifm-navbar-background-color: #fff9e8;
+  --ifm-font-color-base: #2f3f36;
+  --ifm-heading-font-family: "Kalam", "Trebuchet MS", sans-serif;
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgb(125 157 124 / 18%);
+  --cribbit-sky: #d7e9e9;
+  --cribbit-meadow: #98c28d;
+  --cribbit-paper: #f4f0dc;
+  --cribbit-card: #fff9e8;
+  --cribbit-card-border: #e4dfc4;
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #98c28d;
+  --ifm-color-primary-dark: #84b678;
+  --ifm-color-primary-darker: #7aaf6d;
+  --ifm-color-primary-darkest: #5f9551;
+  --ifm-color-primary-light: #a9cc9f;
+  --ifm-color-primary-lighter: #b2d1a9;
+  --ifm-color-primary-lightest: #cce1c6;
+  --ifm-background-color: #18201b;
+  --ifm-navbar-background-color: #1f2a23;
+  --ifm-font-color-base: #e7eee6;
+  --docusaurus-highlighted-code-line-bg: rgb(152 194 141 / 18%);
+  --cribbit-sky: #22312c;
+  --cribbit-meadow: #2f4535;
+  --cribbit-paper: #18201b;
+  --cribbit-card: #1f2a23;
+  --cribbit-card-border: #2f3d33;
+}
+
+.navbar__title {
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.35rem;
+}

@@ -8,7 +8,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", "src-tauri/target/**"]
+      "outputs": ["dist/**", "build/**", "src-tauri/target/**"]
     },
     "dev": {
       "cache": false,
