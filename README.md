@@ -1,8 +1,27 @@
-# Cribbit
+<p align="center">
+  <img src="./packages/docs/static/img/logo.svg" width="128" height="128" alt="Cribbit logo">
+</p>
 
-[![CI](https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml)
+<h1 align="center">Cribbit</h1>
 
-**Your agents, at home.**
+<p align="center">
+  <strong>Your agents, at home.</strong>
+</p>
+
+<p align="center">
+  <a href="https://dolanmiu.github.io/cribbit/">Documentation</a> ·
+  <a href="https://dolanmiu.github.io/cribbit/docs/getting-started">Getting started</a> ·
+  <a href="https://www.npmjs.com/package/cribbit">npm</a>
+</p>
+
+---
+
+[![CI][ci-image]][ci-url]
+[![Docs][docs-image]][docs-url]
+[![NPM version][npm-image]][npm-url]
+[![Downloads per month][downloads-image]][downloads-url]
+[![License: MIT][license-image]][license-url]
+[![PRs Welcome][pr-image]][pr-url]
 
 Cribbit is an AI LLM orchestration tool that turns agent activity into a living, 3D space. Instead of staring at a wall of terminals, logs, and status panels, you can watch your agents move around a personalised room, work in the background, and make progress visible at a glance.
 
@@ -46,7 +65,15 @@ The repository is a TypeScript ESM npm monorepo. Deployable apps live in
 `packages/apps/*`, while shared libraries such as `packages/core` live directly
 under `packages/*`. The web and extension surfaces share the React and Three.js
 core; the Tauri desktop app packages the web build, and the Ink CLI shares the
-core domain types.
+core domain types. The Docusaurus documentation site lives in `packages/docs`.
+
+## Try the CLI
+
+```bash
+npx cribbit "tidy up the README"
+```
+
+The CLI is an early scaffold; see the [CLI docs](https://dolanmiu.github.io/cribbit/docs/cli).
 
 ## Local setup
 
@@ -71,9 +98,10 @@ the Firebase values to connect it to a Firebase project. Deploy the production
 build with `firebase deploy --only hosting` after selecting a Firebase project.
 
 Run the other surfaces with `npm run dev --workspace @cribbit/extension`,
-`npm run dev --workspace @cribbit/cli`, or
+`npm run dev --workspace cribbit`, or
 `npm run tauri:dev --workspace @cribbit/desktop` (requires the Tauri Rust
-prerequisites).
+prerequisites). Preview the documentation site with
+`npm run dev --workspace @cribbit/docs`.
 
 See the root [CLAUDE.md](./CLAUDE.md) for workspace conventions and each
 package's nested `CLAUDE.md` for its local guidance.
@@ -87,3 +115,20 @@ Cribbit sits alongside a growing category of tools for running and monitoring AI
 - Claude Code Desktop
 
 This is not an exhaustive comparison. The category is evolving quickly, and Cribbit's main distinction is intended to be its 3D, gamified, human-centred approach rather than a pursuit of maximum agent throughput.
+
+## License
+
+[MIT](./LICENSE)
+
+[ci-image]: https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml/badge.svg?branch=master
+[ci-url]: https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml
+[docs-image]: https://github.com/dolanmiu/cribbit/actions/workflows/docs.yml/badge.svg?branch=master
+[docs-url]: https://dolanmiu.github.io/cribbit/
+[npm-image]: https://img.shields.io/npm/v/cribbit.svg
+[npm-url]: https://www.npmjs.com/package/cribbit
+[downloads-image]: https://img.shields.io/npm/dm/cribbit.svg
+[downloads-url]: https://npmjs.org/package/cribbit
+[license-image]: https://img.shields.io/badge/License-MIT-yellow.svg
+[license-url]: ./LICENSE
+[pr-image]: https://img.shields.io/badge/PRs-welcome-brightgreen.svg
+[pr-url]: https://github.com/dolanmiu/cribbit/pulls
