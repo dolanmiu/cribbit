@@ -142,7 +142,7 @@ The palette balances cool sky and terrain blues with warm cream, muted green, an
 
 ### Named Rules
 
-**The Handwriting-with-Readability Rule.** Hand-drawn character must not displace clear scale: titles are bold and labeled controls remain 0.85rem or larger.
+**The Handwriting-with-Readability Rule.** Hand-drawn character must not displace clear scale: titles are bold and labelled controls remain 0.85rem or larger.
 
 ## Layout
 

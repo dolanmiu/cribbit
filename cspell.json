@@ -11,7 +11,25 @@
     "Personalise",
     "personalised",
     "Tauri",
-    "threejs"
+    "threejs",
+    "docusaurus",
+    "firebaserc",
+    "Kalam",
+    "npmjs",
+    "dolanmiu",
+    "Infima",
+    "lede",
+    "Ink",
+    "turborepo",
+    "vadimdemedes",
+    "OIDC",
+    "Miu",
+    "arrowdown",
+    "arrowleft",
+    "arrowright",
+    "arrowup",
+    "Dolan",
+    "Mossbell"
   ],
   "ignorePaths": [
     "**/dist/**",
@@ -22,6 +40,10 @@
     "skills-lock.json",
     "packages/apps/desktop/app-icon.svg",
     "packages/apps/desktop/src-tauri/gen/**",
-    "packages/apps/desktop/src-tauri/icons/**"
+    "packages/apps/desktop/src-tauri/icons/**",
+    "**/.docusaurus/**",
+    "packages/docs/build/**",
+    "LICENSE",
+    "packages/docs/static/img/**"
   ]
 }

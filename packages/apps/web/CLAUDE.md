@@ -5,6 +5,6 @@ Keep Firebase initialization isolated in `src/services`; credentials are supplie
 through Vite environment variables and must never be committed.
 
 The web app currently presents an isometric camera POC. Keep its scene and
-edge-pan behavior in `src/IsometricRtsDemo.tsx` and `src/edgePan.ts` rather than
+edge-pan behaviour in `src/IsometricRtsDemo.tsx` and `src/edgePan.ts` rather than
 changing shared core UI. Run `npm run dev --workspace @cribbit/web` from the
 repository root for local development.

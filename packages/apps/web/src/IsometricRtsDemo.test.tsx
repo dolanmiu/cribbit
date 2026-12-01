@@ -67,7 +67,7 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
 
     fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Camera centered");
+    expect(screen.getByRole("status")).toHaveTextContent("Camera centred");
 
     fireEvent.pointerMove(stage, { clientX: 410, clientY: 320 });
     expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");

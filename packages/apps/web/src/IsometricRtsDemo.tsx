@@ -394,7 +394,7 @@ export function IsometricRtsDemo() {
           A little world in progress
         </div>
         <p aria-live="polite" className="valley-stage__status" role="status">
-          {isPanning ? "Camera panning" : hasReset ? "Camera centered" : "Move to an edge to pan"}
+          {isPanning ? "Camera panning" : hasReset ? "Camera centred" : "Move to an edge to pan"}
         </p>
       </section>
 
