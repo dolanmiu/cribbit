@@ -22,6 +22,7 @@ export default defineConfig([
       unicorn,
     },
     rules: {
+      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       "simple-import-sort/imports": [
         "error",
         {

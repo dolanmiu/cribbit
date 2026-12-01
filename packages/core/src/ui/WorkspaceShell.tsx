@@ -4,9 +4,9 @@ import type { PropsWithChildren } from "react";
 export type WorkspaceStatus = "ready" | "connecting";
 
 /** Keeps the shared shell configurable without tying callers to app-specific state. */
-export interface WorkspaceShellProps extends PropsWithChildren {
+export type WorkspaceShellProps = PropsWithChildren & {
   status?: WorkspaceStatus;
-}
+};
 
 /**
  * Shares the core workspace framing so each app can focus on its own platform

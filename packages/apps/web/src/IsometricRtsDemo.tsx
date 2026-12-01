@@ -65,11 +65,11 @@ const pathStones = [
   { x: 2.7, z: 0.1 },
 ];
 
-interface CameraRigProps {
+type CameraRigProps = {
   pointerRef: RefObject<PointerPosition | null>;
   keyboardDirectionRef: RefObject<PanDirection | null>;
   resetRequestRef: RefObject<number>;
-}
+};
 
 export function CameraRig({ pointerRef, keyboardDirectionRef, resetRequestRef }: CameraRigProps) {
   const camera = useThree((state) => state.camera);

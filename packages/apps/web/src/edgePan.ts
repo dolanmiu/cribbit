@@ -1,18 +1,18 @@
-export interface PointerPosition {
+export type PointerPosition = {
   x: number;
   y: number;
-}
+};
 
-export interface PanDirection {
+export type PanDirection = {
   x: number;
   z: number;
-}
+};
 
-export interface CameraPosition {
+export type CameraPosition = {
   x: number;
   y: number;
   z: number;
-}
+};
 
 const diagonalComponent = Math.SQRT1_2;
 const keyboardDirections: Record<string, PanDirection> = {

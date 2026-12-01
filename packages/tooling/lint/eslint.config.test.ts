@@ -18,6 +18,18 @@ function ruleIds(messages: Awaited<ReturnType<typeof lint>>) {
 }
 
 describe("ESLint configuration", () => {
+  it("prefers type aliases over interfaces", async () => {
+    const messages = await lint(`
+      interface Example {
+        value: string;
+      }
+
+      void ({} as Example);
+    `);
+
+    expect(ruleIds(messages)).toContain("@typescript-eslint/consistent-type-definitions");
+  });
+
   it("requires alphabetical third-party imports before internal and relative imports", async () => {
     const messages = await lint(`
       import { vi } from "vitest";
