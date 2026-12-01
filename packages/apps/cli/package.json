@@ -1,10 +1,39 @@
 {
-  "name": "@cribbit/cli",
+  "name": "cribbit",
   "version": "0.1.0",
-  "private": true,
+  "description": "Your agents, at home. The terminal surface of Cribbit, a calm, gamified way to orchestrate AI agents.",
+  "keywords": [
+    "ai",
+    "agents",
+    "llm",
+    "orchestration",
+    "cli",
+    "ink",
+    "cribbit"
+  ],
+  "homepage": "https://dolanmiu.github.io/cribbit/",
+  "bugs": {
+    "url": "https://github.com/dolanmiu/cribbit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dolanmiu/cribbit.git",
+    "directory": "packages/apps/cli"
+  },
+  "license": "MIT",
+  "author": "Dolan Miu",
   "type": "module",
   "bin": {
     "cribbit": "./dist/Cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
@@ -17,7 +46,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "ink": "^8.0.0"
+    "ink": "^8.0.0",
+    "react": "^19.3.1"
   },
   "devDependencies": {
     "@cribbit/tooling": "0.1.0",
