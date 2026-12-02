@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { WorkspaceScene, WorkspaceShell } from "@cribbit/core";
 
-import "@cribbit/core/globals.css";
+import "./theme.css";
 import "@cribbit/core/workspace.css";
 import "./popup.css";
 

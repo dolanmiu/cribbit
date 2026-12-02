@@ -1,0 +1,5 @@
+/*
+ * The popup's Tailwind entry. It uses core's shadcn theme as is, and gives
+ * @shadcn/lint a theme file to discover; popup-specific tokens belong here.
+ */
+@import "@cribbit/core/globals.css";
