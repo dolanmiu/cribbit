@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { IsometricRtsDemo } from "./IsometricRtsDemo";
 import { initializeFirebase } from "./services/firebase";
 
-import "@cribbit/core/globals.css";
+import "./theme.css";
 
 initializeFirebase();
 

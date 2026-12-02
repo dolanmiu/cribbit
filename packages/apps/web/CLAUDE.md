@@ -8,3 +8,7 @@ The web app currently presents an isometric camera POC. Keep its scene and
 edge-pan behaviour in `src/IsometricRtsDemo.tsx` and `src/edgePan.ts` rather than
 changing shared core UI. Run `npm run dev --workspace @cribbit/web` from the
 repository root for local development.
+
+`src/theme.css` maps `DESIGN.md` onto the shadcn theme from `@cribbit/core`, so
+shadcn components follow the Mossbell Meadow palette, Kalam and its radii.
+Update both files together when the design system changes.

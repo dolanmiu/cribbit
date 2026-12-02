@@ -16,8 +16,10 @@ files close to upstream (kebab-case names, no hand reformatting beyond
 `npm run format`) so `shadcn add --diff` stays useful.
 
 `src/ui/globals.css` holds Tailwind and the `b6sUj32Z6` preset tokens. Apps import
-`@cribbit/core/globals.css` once from their entry and override the shadcn colour
-variables in their own CSS rather than editing core's defaults. Its base layer
+`@cribbit/core/globals.css` once rather than editing core's defaults. An app with
+its own design system imports it from a theme stylesheet of its own, as the web
+app's `src/theme.css` does, because `@theme` overrides such as fonts and radii
+only apply inside the stylesheet that imports Tailwind. Its base layer
 sets `body` colours from those variables, so app styles that colour the page
 must target `body` (unlayered), not only `:root`.
 
