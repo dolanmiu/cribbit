@@ -66,6 +66,13 @@ export default defineConfig([
     },
   },
   {
+    // The shadcn CLI generates and later diffs these by their kebab-case registry names.
+    files: ["packages/core/src/ui/components/**/*.tsx"],
+    rules: {
+      "unicorn/filename-case": "off",
+    },
+  },
+  {
     files: ["**/*.test.{ts,tsx}"],
     extends: [testingLibrary.configs["flat/react"]],
   },

@@ -57,10 +57,19 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  /* Set on body so it beats the shadcn base layer's `text-foreground`. */
+  color: #475f54;
   background: #f4f0dc;
 }
 
-button,
+/* Layered so Tailwind utilities on shadcn components can still set font size and weight. */
+@layer base {
+  button {
+    font: inherit;
+  }
+}
+
+/* Unlayered so the WASD hints keep Kalam instead of Tailwind's monospace kbd font. */
 kbd {
   font: inherit;
 }

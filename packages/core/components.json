@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-maia",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/ui/globals.css",
+    "baseColor": "olive",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@cribbit/core/ui/components",
+    "utils": "@cribbit/core/ui/lib/utils",
+    "hooks": "@cribbit/core/ui/hooks",
+    "lib": "@cribbit/core/ui/lib",
+    "ui": "@cribbit/core/ui/components"
+  },
+  "rtl": false,
+  "menuColor": "default",
+  "menuAccent": "subtle"
+}
