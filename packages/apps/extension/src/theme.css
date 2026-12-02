@@ -1,5 +1,47 @@
 /*
- * The popup's Tailwind entry. It uses core's shadcn theme as is, and gives
+ * The popup's Tailwind entry. It imports core's shadcn theme and gives
  * @shadcn/lint a theme file to discover; popup-specific tokens belong here.
  */
 @import "@cribbit/core/globals.css";
+
+/*
+ * The popup is always dark (index.html sets the class), because core's workspace
+ * shell is. These take their colours from @cribbit/core/workspace.css, so shadcn
+ * components sit in the shell's slate palette rather than the olive preset.
+ * Destructive and chart colours stay on core's dark preset.
+ */
+.dark {
+  color-scheme: dark;
+
+  /* The shell's page, text and scene panel. */
+  --background: #111827;
+  --foreground: #f8fafc;
+  --card: #172033;
+  --card-foreground: #f8fafc;
+  --popover: #172033;
+  --popover-foreground: #f8fafc;
+  /* Light on dark, like the shell's headline. */
+  --primary: #f8fafc;
+  --primary-foreground: #111827;
+  /* One step above the cards, so hovers in menus and popovers still show. */
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
+  /* The scene's border colour. */
+  --border: rgb(148 163 184 / 18%);
+  --input: rgb(148 163 184 / 25%);
+  /* The shell's blue glow, lightened so focus stays visible on the dark page. */
+  --ring: #60a5fa;
+
+  --sidebar: #172033;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #f8fafc;
+  --sidebar-primary-foreground: #111827;
+  --sidebar-accent: #1e293b;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: rgb(148 163 184 / 18%);
+  --sidebar-ring: #60a5fa;
+}
