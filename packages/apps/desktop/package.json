@@ -7,8 +7,7 @@
     "lint": "eslint .",
     "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
-    "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build",
+    "dev": "tauri dev",
     "build": "tauri build",
     "typecheck": "cargo check --manifest-path src-tauri/Cargo.toml",
     "clean": "rm -rf src-tauri/target"

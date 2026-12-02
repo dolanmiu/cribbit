@@ -27,13 +27,13 @@ npm install
 
 ## Run a surface
 
-| Surface   | Command                                          |
-| --------- | ------------------------------------------------ |
-| Web       | `npm run dev --workspace @cribbit/web`           |
-| Extension | `npm run dev --workspace @cribbit/extension`     |
-| CLI       | `npm run dev --workspace cribbit`                |
-| Desktop   | `npm run tauri:dev --workspace @cribbit/desktop` |
-| Docs      | `npm run dev --workspace @cribbit/docs`          |
+| Surface   | Command                                      |
+| --------- | -------------------------------------------- |
+| Web       | `npm run dev --workspace @cribbit/web`       |
+| Extension | `npm run dev --workspace @cribbit/extension` |
+| CLI       | `npm run dev --workspace cribbit`            |
+| Desktop   | `npm run dev --workspace @cribbit/desktop`   |
+| Docs      | `npm run dev --workspace @cribbit/docs`      |
 
 The web app runs without Firebase credentials for local UI work. To connect it to Firebase, copy
 `packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill in the values.

@@ -15,7 +15,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "dev": "turbo run dev --parallel",
+    "dev": "turbo run dev --parallel --filter=!@cribbit/desktop",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "eslint . && npm run format:check",
