@@ -14,6 +14,8 @@ export default defineConfig([
     "**/.turbo/**",
     "**/.docusaurus/**",
     "packages/docs/build/**",
+    ".agents/**",
+    ".claude/**",
   ]),
   {
     files: ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
