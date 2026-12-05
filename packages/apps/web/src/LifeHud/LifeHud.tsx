@@ -12,6 +12,7 @@ import { AgentRoster } from "./AgentRoster/AgentRoster";
 import { RecentreIcon } from "./HudIcon";
 import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
+import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 import { sampleAgents } from "./sampleAgents";
 
 import "./lifeHud.css";
@@ -63,22 +64,25 @@ export function LifeHud({ panStatus, onRecentre }: LifeHudProps) {
         </div>
 
         <div className="life-hud__controls">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  aria-label="Recentre camera"
-                  className="life-hud__recentre"
-                  onClick={onRecentre}
-                  size="icon-lg"
-                  variant="outline"
-                />
-              }
-            >
-              <RecentreIcon />
-            </TooltipTrigger>
-            <TooltipContent>Recentre camera</TooltipContent>
-          </Tooltip>
+          <div className="life-hud__buttons">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Recentre camera"
+                    className="life-hud__round-button"
+                    onClick={onRecentre}
+                    size="icon-lg"
+                    variant="outline"
+                  />
+                }
+              >
+                <RecentreIcon />
+              </TooltipTrigger>
+              <TooltipContent>Recentre camera</TooltipContent>
+            </Tooltip>
+            <OptionsDialog />
+          </div>
           <ModeSwitch mode={mode} onModeChange={setMode} />
         </div>
       </section>
