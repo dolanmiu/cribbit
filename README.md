@@ -94,8 +94,11 @@ the Conventional Commits header format, for example `feat(web): add a new view`.
 
 The web app starts without Firebase credentials for local UI work. Copy
 `packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill in
-the Firebase values to connect it to a Firebase project. Deploy the production
-build with `firebase deploy --only hosting` after selecting a Firebase project.
+the Firebase values to connect it to a Firebase project. Every push to `master`
+deploys the web app to Firebase Hosting through
+`.github/workflows/deploy-web.yml`, which reads the same `VITE_FIREBASE_*`
+values from the repository's Actions variables and signs in to Google through
+Workload Identity Federation rather than a stored key.
 
 Run the other surfaces with `npm run dev --workspace @cribbit/extension`,
 `npm run dev --workspace cribbit`, or
