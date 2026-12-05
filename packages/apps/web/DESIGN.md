@@ -1,78 +1,160 @@
 ---
 name: Mossbell Meadow
-description: A pastel, cel-shaded isometric meadow with softly hand-drawn interface cues.
+description: A pastel, cel-shaded isometric meadow under one warm-paper life-sim tray with softly hand-drawn cues.
 colors:
   paper: "#f4f0dc"
   warm-surface: "#fff9e8"
+  rim: "#fffdf2"
   badge-paper: "#fffae9"
+  pale-cream: "#f0efd4"
   sky: "#d7e9e9"
+  surround: "#b4d4d8"
   meadow: "#98c28d"
   sage: "#7d9d7c"
+  done-teal: "#8dbcc0"
   deep-leaf: "#46604e"
   text: "#475f54"
   muted-text: "#647669"
   badge-text: "#596c59"
+  faint-line: "#9cad8c"
+  hairline: "rgb(119 147 123 / 45%)"
+  contour: "rgb(91 122 103 / 32%)"
   terracotta: "#b4756b"
 typography:
-  display:
+  title:
     fontFamily: "Kalam, Trebuchet MS, sans-serif"
-    fontSize: "clamp(2.35rem, 4vw, 3.5rem)"
+    fontSize: "1.45rem"
     fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.035em"
-  body:
+    lineHeight: 1.05
+    letterSpacing: "-0.02em"
+  name:
     fontFamily: "Kalam, Trebuchet MS, sans-serif"
-    fontSize: "clamp(1.05rem, 1.8vw, 1.25rem)"
-    fontWeight: 400
-    lineHeight: 1.25
-  label:
+    fontSize: "1.15rem"
+    fontWeight: 700
+    lineHeight: 1.1
+  body:
     fontFamily: "Kalam, Trebuchet MS, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.3
-  small:
+  task:
+    fontFamily: "Kalam, Trebuchet MS, sans-serif"
+    fontSize: "0.95rem"
+    fontWeight: 400
+    lineHeight: 1.25
+  status:
+    fontFamily: "Kalam, Trebuchet MS, sans-serif"
+    fontSize: "0.9rem"
+    fontWeight: 400
+    lineHeight: 1.3
+  label:
     fontFamily: "Kalam, Trebuchet MS, sans-serif"
     fontSize: "0.85rem"
     fontWeight: 400
-    lineHeight: 1.2
+    lineHeight: 1.3
 rounded:
   pill: "999px"
-  md: "0.8rem"
-  stage: "2rem"
-  stage-mobile: "1.5rem"
-  small: "0.35rem"
+  tile: "1rem"
+  contour-compact: "1.2rem"
+  contour: "1.55rem"
+  tray-compact: "1.6rem"
+  tray: "2rem"
 spacing:
   xs: "0.35rem"
-  sm: "0.75rem"
-  md: "1rem"
-  lg: "1.5rem"
-  xl: "2rem"
+  sm: "0.6rem"
+  md: "0.85rem"
+  edge: "1rem"
+  lg: "1.25rem"
 components:
-  button-reset:
+  hud-tray:
     backgroundColor: "{colors.warm-surface}"
-    textColor: "{colors.muted-text}"
-    rounded: "{rounded.md}"
-    padding: "0.45rem 0.85rem"
-  button-reset-hover:
-    backgroundColor: "#f0efd4"
-    textColor: "{colors.muted-text}"
-    rounded: "{rounded.md}"
-    padding: "0.45rem 0.85rem"
-  status-pill:
+    textColor: "{colors.text}"
+    rounded: "{rounded.tray}"
+    padding: "0.9rem 1.15rem 0.85rem"
+    width: "min(calc(100% - 2rem), 62rem)"
+  hud-tray-compact:
     backgroundColor: "{colors.warm-surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.tray-compact}"
+    padding: "1rem 1rem 0.85rem"
+    width: "min(calc(100% - 1.5rem), 34rem)"
+  agent-portrait:
+    backgroundColor: "#e3efd5"
+    rounded: "{rounded.pill}"
+    size: "3.25rem"
+  agent-portrait-compact:
+    backgroundColor: "#e3efd5"
+    rounded: "{rounded.pill}"
+    size: "2.85rem"
+  status-chip-working:
+    backgroundColor: "rgb(125 157 124 / 18%)"
+    textColor: "#3f5a47"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0.05rem 0.55rem"
+  status-chip-blocked:
+    backgroundColor: "rgb(180 117 107 / 16%)"
+    textColor: "#84483f"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0.05rem 0.55rem"
+  status-chip-done:
+    backgroundColor: "rgb(141 188 192 / 26%)"
+    textColor: "#3d5f63"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0.05rem 0.55rem"
+  speed-toggle-track:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    padding: "2px"
+  speed-toggle-item:
     textColor: "{colors.muted-text}"
     rounded: "{rounded.pill}"
-    padding: "0.45rem 1rem"
-  field-badge:
+    size: "2rem"
+  speed-toggle-item-hover:
+    backgroundColor: "{colors.pale-cream}"
+    textColor: "{colors.deep-leaf}"
+  speed-toggle-item-pressed:
+    backgroundColor: "{colors.deep-leaf}"
+    textColor: "{colors.warm-surface}"
+  recentre-button:
+    backgroundColor: "{colors.warm-surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.pill}"
+    size: "2.75rem"
+  recentre-button-hover:
+    backgroundColor: "{colors.pale-cream}"
+    textColor: "{colors.text}"
+  mode-tile:
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.tile}"
+    size: "3.6rem"
+  mode-tile-hover:
+    backgroundColor: "{colors.pale-cream}"
+    textColor: "{colors.deep-leaf}"
+  mode-tile-pressed:
+    backgroundColor: "{colors.deep-leaf}"
+    textColor: "{colors.warm-surface}"
+  mode-tile-compact:
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    height: "2.5rem"
+    padding: "0 0.8rem"
+  sample-tag:
     backgroundColor: "{colors.badge-paper}"
     textColor: "{colors.badge-text}"
+    typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "0.5rem 1rem"
-  edge-cue:
-    backgroundColor: "rgb(255 249 232 / 88%)"
-    textColor: "#607d66"
-    rounded: "{rounded.pill}"
-    size: "2.25rem"
+    padding: "0.1rem 0.7rem"
+  tooltip:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.paper}"
+    typography: "{typography.label}"
+    rounded: "1.5rem"
+    padding: "0.375rem 0.75rem"
 ---
 
 # Design System: Mossbell Meadow
@@ -81,49 +163,61 @@ components:
 
 **Creative North Star: "The Pocket Meadow"**
 
-The system is a quiet, miniature world framed as an inviting field notebook. Pastel terrain carries the visual weight, while warm paper surfaces, handwritten type, dashed contouring, and compact friendly labels keep the scene legible. The interface should feel like a tiny illustrative instrument placed around the landscape, not a conventional software shell.
+The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, clock and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.
 
-The page is calm and low-density: generous outer air, one dominant framed scene, and two restrained text bands. Motion cues stay in small UI moments; the isometric terrain is the principal visual event.
+Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed "sample data" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked agent's dot breathing), while the isometric scene is the principal visual event.
 
 **Key Characteristics:**
 
-- Pastel cel-shaded terrain and softly stepped 3D forms
-- Warm paper panels over a pale meadow-green world
-- Hand-drawn Kalam lettering with restrained letter spacing
-- Thin, often dashed borders and generously rounded silhouettes
+- Full-bleed pastel cel-shaded terrain on a pale blue-green surround
+- One floating warm-paper tray with a rim, a dashed inset contour and soft lift
+- Hand-drawn Kalam lettering at every level, bold for names and the title
+- Authored hand-drawn critter portraits and a single 1.8-stroke icon family
+- Deep-leaf fills for pressed states; terracotta only for focus and "needs you"
 
 ## Colors
 
-The palette balances cool sky and terrain blues with warm cream, muted green, and small terracotta or floral accents.
+Cool sky and surround blues hold the world, warm creams hold the interface, muted greens carry text and state, and one terracotta cue marks focus and agents that need attention.
 
 ### Primary
 
-- **Moss Leaf** (`#98c28d`): The dominant meadow terrain and the base isometric ground.
-- **Meadow Sage** (`#7d9d7c`): Accent and selection language, including the root accent color.
+- **Moss Leaf** (meadow): The dominant isometric ground and the island the camera centres on.
+- **Meadow Sage** (sage): The root accent colour, the "working" status dot, and the tint behind the working chip.
+- **Deep Leaf** (deep-leaf): The tray title, the selected agent's name, the selected portrait's ring, and the fill of every pressed toggle (clock speed and mode). It is the action colour because sage fills fall below 3:1 against the paper.
 
 ### Secondary
 
-- **Meadow Sky** (`#d7e9e9`): Stage surround, canvas background, and fog tone.
-- **Field Cream** (`#f4f0dc`): Page ground and quiet outer atmosphere.
-- **Warm Paper** (`#fff9e8`): Raised map labels, status, reset control, and kbd surfaces.
-- **Badge Cream** (`#fffae9`): The separately shaded provenance badge in the field-note band.
+- **Meadow Sky** (sky): Body and page background, canvas clear colour and fog. It shows only before the scene paints.
+- **Meadow Surround** (surround): The full-screen field a visitor actually sees around the island. It is recorded from rendered pixels (about #b1d2d7 to #b7d6d9); the scene's surround plane is a toon material of #b9dce0, which lighting pulls slightly darker.
+- **Warm Paper** (warm-surface): The tray, the recentre button, and the ring around each status dot.
+- **Rim White** (rim): The tray's 2px rim and each portrait's 2px rim.
+- **Field Cream** (paper): The speed-toggle track, tooltip text, and the root background behind the stage.
+- **Pale Meadow Cream** (pale-cream): Hover fill for the recentre button, speed toggles and mode tiles.
+- **Badge Cream** (badge-paper): The sample tag only.
+- **Pond Teal** (done-teal): The "done" status dot and the tint behind the done chip.
 
 ### Tertiary
 
-- **Terracotta Cue** (`#b4756b`): Focus ring and alerting state accent.
+- **Terracotta Cue** (terracotta): Focus outlines, the "blocked" status dot and its breathing halo, and the faint tint behind the "Needs you" chip (16%), whose text is a darkened terracotta (#84483f).
 
 ### Neutral
 
-- **Deep Leaf Text** (`#46604e`): Display heading and strongest copy.
-- **Reading Green** (`#475f54`): Default body text and high-contrast labels.
-- **Muted Field Text** (`#647669`): Supporting copy.
-- **Faint Line Green** (`#9cad8c`): Dashed badge and contour-adjacent detail.
+- **Reading Green** (text): Default tray text, the clock, mode labels, and the tooltip fill.
+- **Muted Field Text** (muted-text): The agent's task, the pan status line, idle speed toggles, and the paused clock.
+- **Badge Text** (badge-text): Sample-tag text.
+- **Faint Line Green** (faint-line): The sample tag's dashed border.
+- **Sage Hairline** (hairline): Dashed zone dividers inside the tray, the speed track border, the recentre button border, and the portrait halo.
+- **Contour Line** (contour): The tray's dashed inset contour.
+
+Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 ### Named Rules
 
-**The Terrain-Led Rule.** Keep pastel terrain dominant; interface surfaces are cream or sky so they remain quiet and readable.
+**The Terrain-Led Rule.** Keep pastel terrain dominant; interface surfaces are cream or paper so they stay quiet and readable over the scene.
 
-**The One-Cue Rule.** Reserve terracotta for focus and interaction feedback, not broad decorative fills.
+**The One-Cue Rule.** Terracotta is reserved for focus and the blocked-agent cue. It appears as an outline, a dot, a halo or a faint chip tint, never as a broad fill.
+
+**The Deep-Leaf Press Rule.** Every pressed toggle in the tray fills with deep leaf and turns its content warm paper; hover is pale cream with deep-leaf content. Selection never uses sage as a fill.
 
 ## Typography
 
@@ -131,116 +225,129 @@ The palette balances cool sky and terrain blues with warm cream, muted green, an
 **Body Font:** Kalam 400 (with Trebuchet MS and sans-serif fallbacks)
 **Label Font:** Kalam 400
 
-**Character:** Kalam's slanted, hand-drawn letterforms give the entire POC a friendly field-sketch character. The hierarchy is established through scale and weight rather than switching to a formal editorial or system face.
+**Character:** Kalam's slanted, hand-drawn letterforms give the tray a field-sketch voice. Hierarchy comes from scale and weight inside a single family, never from switching to a formal or system face.
 
 ### Hierarchy
 
-- **Display** (700, clamp(2.35rem, 4vw, 3.5rem), line-height 1, negative tracking): Main page title.
-- **Body** (400, clamp(1.05rem, 1.8vw, 1.25rem), line-height 1.25): Introductory field note.
-- **Label** (400, 1rem, line-height 1.3): Map notes, reset controls, status, and controls.
-- **Small** (400, 0.85rem, line-height 1.2): Keyboard keys and compact mobile labels.
+- **Title** (700, 1.45rem, line-height 1.05, -0.02em): The "Mossbell Meadow" heading in the tray's centre zone; 1.2rem on the compact tray.
+- **Name** (700, 1.15rem, line-height 1.1): The selected agent's name.
+- **Body** (400, 1rem, line-height 1.3): The day and clock readout; 0.95rem on the compact tray.
+- **Task** (400, 0.95rem, line-height 1.25): The selected agent's current task, one line with an ellipsis.
+- **Status** (400, 0.9rem, line-height 1.3): The live pan status line; 0.85rem and allowed to wrap on the compact tray.
+- **Label** (400, 0.85rem, line-height 1.3): Status chips, mode labels, the sample tag and tooltips. It is the floor for any text.
 
 ### Named Rules
 
-**The Handwriting-with-Readability Rule.** Hand-drawn character must not displace clear scale: titles are bold and labelled controls remain 0.85rem or larger.
+**The Handwriting-with-Readability Rule.** Hand-drawn character must not displace clear scale: names and the title are bold, and no text in the interface goes below 0.85rem.
 
 ## Layout
 
-The page uses a three-row grid: compact title, flexible terrain stage, and concise control legend. The outer frame is set by `clamp(1rem, 3vw, 2rem)` vertical and `clamp(1rem, 4vw, 3.5rem)` horizontal padding, with a clamp-based vertical and horizontal gap. The main stage and field-note bands share a maximum width of 1400px.
+The stage is fixed and full-bleed: the canvas fills the viewport edge to edge, with no page header, footer or frame. Keyboard focus on the stage draws an inset 3px terracotta outline at a -6px offset, because an outset ring around a full-screen stage would fall off-screen. The page keeps a 320px minimum width and never scrolls.
 
-Desktop enforces a 100svh shell where the stage absorbs remaining height. Mobile drops to single-column, 1rem outer padding, 0.9rem gaps, a two-line title arrangement, and a stage height capped at 62svh. The stage remains at least 420px tall on larger layouts.
+One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 62rem wide with 1rem of air either side. It holds three zones:
 
-The observed spacing rhythm uses 0.35rem, 0.75rem, 1rem, 1.5rem, and 2rem steps. At narrow widths, 1rem is the primary frame and 0.15rem is used for tightly stacked footer copy.
+- **Household** (left): the three portraits, then the selected agent's name, status chip and task.
+- **Place and time** (centre): the title, the clock with its speed toggles, and the polite live status line, separated from its neighbours by dashed sage hairlines.
+- **Controls** (right): the recentre button, a dashed divider, then the Live, Build and Shop mode tiles.
 
-### Mobile Edge-Cue Placement
+Above 1120px the zones sit in one row (`auto | 1fr | auto`, 1.25rem column gap). At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills. Below 420px the mode pills tighten their side padding.
 
-On screens at or below 640px, each four-way edge cue is pulled inward and away from the stage corners: north is 5rem from the top, east is 0.6rem from the right, south is 4.5rem from the bottom, and west is 0.6rem from the left. These offsets keep the cues clear of the reset/map-note controls and the bottom status pill.
+The spacing rhythm inside the tray runs 0.35rem, 0.6rem, 0.85rem and 1.25rem, with 1rem as the distance from the viewport edge.
 
 ## Elevation & Depth
 
-The system is primarily tonal and shadow-light. The only strong elevation is the stage's diffuse ambient shadow, while the scene itself gains depth through orthographic projection, stepped 3D geometry, soft percentage shadows, low-poly forms, and tonal plane variation.
+Depth is soft and ambient. The scene earns its depth from orthographic projection, stepped low-poly forms and toon-shaded planes; the interface adds one lifted object, the tray, and small lifts inside it.
 
 ### Shadow Vocabulary
 
-- **Stage Lift** (`0 14px 30px rgb(83 105 93 / 13%)`): Ambient lift beneath the interactive isometric viewport.
+- **Stage Lift** (`0 14px 30px rgb(83 105 93 / 13%)`): The tray's ambient lift over the meadow, paired with a close shadow (`0 2px 6px rgb(83 105 93 / 10%)`) that seats it.
+- **Portrait Rest** (`0 0 0 1px` sage hairline, `0 4px 10px rgb(83 105 93 / 14%)`): Each portrait at rest.
+- **Portrait Lift** (`0 0 0 2px` deep leaf, `0 9px 16px rgb(83 105 93 / 22%)`): The selected portrait, raised 0.5rem (0.35rem on the compact tray).
 
 ### Named Rules
 
-**The Soft-Lift Rule.** Depth comes from diffused shadow and material contrast, not hard offset shadows or high-contrast outlines.
+**The Soft-Lift Rule.** Depth comes from diffused shadow, rims and material contrast, never hard offset shadows or high-contrast outlines.
 
 ## Shapes
 
-The form language is rounded and organic. The main stage is 2rem-radius on desktop and 1.5rem on mobile, with a nested 1.45rem or 1rem dashed inset contour. Labels and reset controls use 0.8rem corners; their status variant becomes pill-shaped. Keyboard keys are small, 0.35rem-radius cards. Terrain is built from low-poly cones, flattened spheres, cylinders, and toruses with visible cel-like facets.
+The form language is rounded and organic. The tray has 2rem corners (1.6rem compact) and carries a 1px dashed contour 6px inside its rim at 1.55rem (1.2rem compact), so the inner curve follows the outer one. Portraits and status dots are circles; chips, the speed track, its toggles, the recentre button and the sample tag are pills; mode tiles are 3.6rem squares with 1rem corners that turn into pills on the compact tray.
 
-The only prominent right-angle element is the 3D cottage; UI edges consistently curve or pill.
+Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle. In the scene, the cottage is the only prominent right angle.
 
 ### Named Rules
 
-**The Nested-Contour Rule.** Large containers may carry a dashed inset border; do not add a competing outer border pattern.
+**The Nested-Contour Rule.** A large container may carry one dashed inset contour that follows its curve; never add a competing outer border pattern.
+
+**The One-Hand Icon Rule.** Every glyph in the interface uses the shared 1.8-stroke recipe, so the set reads as one hand-inked family.
 
 ## Components
 
-### Field Stage
+### HUD Tray
 
-- **Character:** The dominant interactive map, rendered in a pale sky canvas.
-- **Shape:** 2rem corners desktop and 1.5rem mobile, 2px warm-white outline, and a thin 14px inset dashed contour.
-- **State:** Focus uses a 3px terracotta ring with 4px offset.
-- **Minimum Height:** 420px desktop; 62svh, capped at 580px, on small screens.
+- **Character:** A paper tray laid on the meadow, holding everything the visitor needs.
+- **Shape:** 2rem corners (1.6rem compact), 2px rim-white border, dashed contour at a 6px inset.
+- **Fill and depth:** Warm paper with Stage Lift plus the close shadow.
+- **Padding:** 0.9rem 1.15rem 0.85rem wide; 1rem 1rem 0.85rem compact.
 
-### Reset Button
+### Agent Portraits
 
-- **Shape:** Soft 0.8rem rectangle.
-- **Color:** Warm paper fill, muted field text, and a 1px sage-line border.
-- **Hover:** Shift to pale meadow cream.
-- **Focus:** Terracotta 3px ring with 3px offset.
-- **Padding:** 0.45rem 0.85rem.
+- **Character:** The household at a glance, as three hand-drawn critters.
+- **Shape:** 3.25rem circles (2.85rem compact) with a 2px rim and a sage hairline halo, on a per-critter pastel ground.
+- **Hover:** Rises 0.15rem.
+- **Selected:** Rises 0.5rem (0.35rem compact) with a 2px deep-leaf ring and deeper lift, easing over 320ms on `cubic-bezier(0.16, 1, 0.3, 1)`.
+- **Status dot:** 0.95rem at the bottom-right, ringed in warm paper: sage for working, terracotta for blocked, pond teal for done. A blocked dot breathes a 0.3rem terracotta halo on a 2.4s ease-in-out loop.
+- **Tooltip:** Name and status.
 
-### Field Badge
+### Status Chips
 
-- **Shape:** Pill, with 1px dashed sage border.
-- **Color:** Warm paper fill and badge text.
-- **Padding:** 0.5rem 1rem desktop; 0.4rem 0.65rem mobile.
+- **Style:** Pills beside the agent's name at the label size, tinted from the status colour with darkened text: working sage, "Needs you" terracotta, done teal.
 
-### Status Pill
+### Clock and Speed Toggle
 
-- **Shape:** Fully pill-shaped.
-- **Color:** Warm paper fill, muted field text, and 1px sage-line border.
-- **Placement:** Bottom-center, with 1.25rem horizontal and 1.1rem bottom inset.
+- **Clock:** A sun or moon glyph, then "Day N · time" in body type. When paused, the readout fades to muted text over 200ms ease-out.
+- **Track:** A field-cream pill with a sage hairline border and 2px padding.
+- **Items:** 2rem round pause, play and fast-forward toggles in muted text, each with a tooltip; hover and pressed follow the Deep-Leaf Press Rule.
 
-### Edge Cues
+### Recentre Button
 
-- **Shape:** 2.25rem circular desktop targets, reducing to 2rem on mobile.
-- **Color:** 88%-opaque warm paper over the sky canvas, muted green line and arrow.
-- **Border:** 1px dashed sage contour.
-- **Desktop Placement:** North at 1rem from the top; east at 1rem from the right; south at 3.25rem from the bottom; west at 1rem from the left.
-- **Mobile Placement:** North 5rem from the top; east 0.6rem from the right; south 4.5rem from the bottom; west 0.6rem from the left.
+- **Shape:** A 2.75rem round outline button in warm paper with a sage hairline border and the recentre glyph.
+- **Hover:** Pale cream. **Focus:** the shared terracotta outline. **Tooltip:** "Recentre camera".
 
-### Map Note
+### Mode Tiles
 
-- **Shape:** 0.8rem rectangle with a 1px sage-line border.
-- **Color:** Warm paper fill and muted field text.
-- **Placement:** Top-left above the 3D canvas.
+- **Shape:** 3.6rem squares with 1rem corners, a 1.4rem glyph above a 0.85rem label (Live, Build, Shop); 2.5rem-tall pills with the glyph beside the label on the compact tray.
+- **States:** Hover pale cream with deep-leaf content; pressed deep leaf with warm-paper content. Modes that aren't ready say so in the status line.
 
-### Keyboard Legend
+### Sample Tag
 
-- **Shape:** 0.35rem square-ish key.
-- **Color:** Warm paper fill with a pale sage 1px border.
-- **Size:** Minimum 1.4rem by 1.4rem.
+- **Style:** A badge-cream pill with a dashed faint-line border, riding the tray's top edge (pulled 55% above it, 2rem from the right; 1.5rem compact), reading "POC · sample data".
+
+### Tooltips
+
+- **Style:** The shadcn tooltip through the theme mapping: a Reading Green fill with Field Cream text at the label size, 1.5rem corners, and a small arrow, opening after 250ms.
+
+### Focus
+
+- **Controls:** A solid 3px terracotta outline at a 3px offset on every button, toggle and tab, replacing shadcn's soft ring.
+- **Stage:** The same outline inset at -6px.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** let the isometric meadow occupy most of the viewport.
-- **Do** keep labels warm-paper-backed when they sit over the 3D scene.
-- **Do** use Kalam for interface and title text to preserve the hand-drawn voice.
-- **Do** use dashed contours only for calm framing or badge-like utility.
-- **Do** preserve the 320px minimum page width and the 62svh mobile stage cap.
-- **Do** keep mobile edge cues at 5rem north, 0.6rem east, 4.5rem south, and 0.6rem west from the stage edges.
+- **Do** let the isometric meadow fill the viewport edge to edge, with the surround reading as Meadow Surround.
+- **Do** keep interface surfaces on warm paper with a rim when they sit over the 3D scene.
+- **Do** use Kalam for every piece of interface text, bold for names and titles, never below 0.85rem.
+- **Do** fill pressed toggles with deep leaf and warm-paper content, and hover with pale cream.
+- **Do** draw new glyphs on the shared 24px, 1.8-stroke, round-cap recipe.
+- **Do** label sample or synthetic data plainly, as the dashed sample tag does.
+- **Do** keep motion small and eased: 320ms `cubic-bezier(0.16, 1, 0.3, 1)` for lifts, 200ms ease-out for colour changes, and cut everything to about 0.01ms under `prefers-reduced-motion`.
 
 ### Don't:
 
 - **Don't** introduce hard offset shadows or heavy black borders.
-- **Don't** use a sharp, formal sans-serif as the default brand typeface.
-- **Don't** use terracotta for broad fills or as a primary terrain color.
-- **Don't** add gameplay claims or dense control chrome to this illustrative POC.
+- **Don't** use a sharp, formal sans-serif as the brand typeface.
+- **Don't** use terracotta for broad fills, terrain, or anything other than focus and the blocked cue.
+- **Don't** use emoji or assets from an existing game for portraits or icons; critters are authored SVG.
+- **Don't** mix icon kits or stroke weights alongside the 1.8-stroke family.
+- **Don't** add an outer border pattern that competes with a container's dashed inset contour.

@@ -33,21 +33,22 @@ vi.mock("@react-three/fiber", async () => {
   };
 });
 
+const idleMessage = "Move to an edge or press WASD to pan";
+
 afterEach(() => {
   fiberHarness.camera.position = { x: 12, y: 16, z: 12 };
   fiberHarness.camera.lookAt.mockClear();
 });
 
 describe("IsometricRtsDemo", () => {
-  it("renders the meadow, preview canvas, and edge-pan instructions", () => {
+  it("fills the screen with the meadow and floats one HUD over it", () => {
     render(<IsometricRtsDemo />);
 
-    expect(screen.getByRole("heading", { name: "Mossbell Meadow" })).toBeInTheDocument();
     expect(screen.getByTestId("r3f-canvas")).toBeInTheDocument();
-    expect(screen.getAllByTestId("edge-cue")).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "Reset view" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
-    expect(screen.getByText("Illustrative scene · no gameplay data")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Meadow controls" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Mossbell Meadow" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
   });
 
   it("shows camera activity when the pointer reaches an edge", () => {
@@ -60,17 +61,17 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
 
     fireEvent.pointerMove(stage, { clientX: 410, clientY: 320 });
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
 
     fireEvent.pointerMove(stage, { clientX: 810, clientY: 320 });
     fireEvent.pointerLeave(stage);
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
 
-    fireEvent.click(screen.getByRole("button", { name: "Reset view" }));
+    fireEvent.click(screen.getByRole("button", { name: "Recentre camera" }));
     expect(screen.getByRole("status")).toHaveTextContent("Camera centred");
 
     fireEvent.pointerMove(stage, { clientX: 410, clientY: 320 });
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
   });
 
   it("supports keyboard panning and keeps it active when the pointer leaves", () => {
@@ -89,7 +90,7 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
 
     fireEvent.keyUp(stage, { key: "ArrowUp" });
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
   });
 
   it("keeps the edge-pan status when a keyboard key is released at the edge", () => {
@@ -111,11 +112,11 @@ describe("IsometricRtsDemo", () => {
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
     fireEvent.keyDown(stage, { key: "Enter" });
     fireEvent.keyUp(stage, { key: "Enter" });
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
 
     fireEvent.keyDown(stage, { key: "w" });
     fireEvent.blur(stage);
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge to pan");
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
   });
 });
 
