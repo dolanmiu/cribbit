@@ -1,0 +1,191 @@
+/*
+ * The options dialog is a second paper tray: the HUD's rim, lift and dashed
+ * contour, with a rail of pages on the left. Unlayered, like the tray's own
+ * styles, so it wins over the shadcn utilities it restyles.
+ */
+.options-dialog.options-dialog {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+  width: min(calc(100% - 2rem), 52rem);
+  max-width: none;
+  height: min(calc(100dvh - 2rem), 40rem);
+  padding: 1.25rem 1.35rem 1.35rem;
+  border: 2px solid var(--rim);
+  background: var(--card);
+  box-shadow:
+    0 14px 30px rgb(83 105 93 / 13%),
+    0 2px 6px rgb(83 105 93 / 10%);
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+/* The Nested-Contour Rule: one dashed contour 6px inside the rim. */
+.options-dialog::after {
+  position: absolute;
+  border: 1px dashed var(--contour);
+  border-radius: 1.55rem;
+  content: "";
+  inset: 6px;
+  pointer-events: none;
+}
+
+.options-dialog__header.options-dialog__header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 0.35rem;
+}
+
+.options-dialog__title.options-dialog__title {
+  color: var(--deep-leaf);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.options-dialog__close.options-dialog__close:hover {
+  background: var(--pale-cream);
+  color: var(--deep-leaf);
+}
+
+.options-dialog__tabs.options-dialog__tabs {
+  min-height: 0;
+  gap: 1.25rem;
+}
+
+.options-dialog__rail.options-dialog__rail {
+  align-self: stretch;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  width: 12rem;
+  padding: 0 1.25rem 0 0;
+  border-right: 1px dashed var(--hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+.options-dialog__tab.options-dialog__tab {
+  flex: 0 0 auto;
+  gap: 0.6rem;
+  height: 2.75rem;
+  padding: 0 0.85rem;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 400;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+/* Hover and selection follow the Deep-Leaf Press Rule, like the mode tiles. */
+.options-dialog__tab.options-dialog__tab:hover {
+  background: var(--pale-cream);
+  color: var(--deep-leaf);
+}
+
+.options-dialog__tab.options-dialog__tab[data-active] {
+  background: var(--deep-leaf);
+  color: var(--card);
+}
+
+.options-dialog__page.options-dialog__page {
+  min-width: 0;
+  min-height: 0;
+  padding-right: 0.35rem;
+  overflow-y: auto;
+}
+
+.options-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.options-panel__header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.options-panel__title {
+  margin: 0;
+  color: var(--deep-leaf);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.options-panel__lede,
+.options-panel__note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.options-panel__fields.options-panel__fields {
+  gap: 1rem;
+}
+
+.options-panel__submit.options-panel__submit {
+  justify-self: start;
+  width: fit-content;
+}
+
+/* Darkened terracotta, as on the "Needs you" chip: plain terracotta is too faint for text. */
+.options-dialog [data-slot="field"][data-invalid="true"],
+.options-dialog [data-slot="field-error"] {
+  color: #84483f;
+}
+
+.options-panel__empty.options-panel__empty {
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--hairline);
+  border-radius: 1.5rem;
+}
+
+.options-panel__empty .hud-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.options-panel__list.options-panel__list {
+  gap: 0.6rem;
+}
+
+/* On narrow screens the rail keeps only its glyphs; each page still names itself. */
+@media (max-width: 640px) {
+  .options-dialog.options-dialog {
+    padding: 1rem;
+  }
+
+  .options-dialog__tabs.options-dialog__tabs {
+    gap: 0.85rem;
+  }
+
+  .options-dialog__rail.options-dialog__rail {
+    width: auto;
+    padding-right: 0.85rem;
+  }
+
+  .options-dialog__tab.options-dialog__tab {
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  /* Give a server's address the whole row; its status and Remove sit beneath. */
+  .options-panel__list [data-slot="item-actions"] {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  .options-dialog__tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

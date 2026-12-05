@@ -126,6 +126,20 @@ components:
   recentre-button-hover:
     backgroundColor: "{colors.pale-cream}"
     textColor: "{colors.text}"
+  options-dialog:
+    backgroundColor: "{colors.warm-surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.tray}"
+    padding: "1.25rem 1.35rem 1.35rem"
+    width: "min(calc(100% - 2rem), 52rem)"
+  options-tab:
+    textColor: "{colors.text}"
+    typography: "{typography.body}"
+    rounded: "{rounded.tile}"
+    height: "2.75rem"
+  options-tab-selected:
+    backgroundColor: "{colors.deep-leaf}"
+    textColor: "{colors.warm-surface}"
   mode-tile:
     textColor: "{colors.text}"
     typography: "{typography.label}"
@@ -183,13 +197,13 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 
 - **Moss Leaf** (meadow): The dominant isometric ground and the island the camera centres on.
 - **Meadow Sage** (sage): The root accent colour, the "working" status dot, and the tint behind the working chip.
-- **Deep Leaf** (deep-leaf): The tray title, the selected agent's name, the selected portrait's ring, and the fill of every pressed toggle (clock speed and mode). It is the action colour because sage fills fall below 3:1 against the paper.
+- **Deep Leaf** (deep-leaf): The tray title, the selected agent's name, the selected portrait's ring, and the fill of every pressed toggle (clock speed and mode) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
 
 ### Secondary
 
 - **Meadow Sky** (sky): Body and page background, canvas clear colour and fog. It shows only before the scene paints.
 - **Meadow Surround** (surround): The full-screen field a visitor actually sees around the island. It is recorded from rendered pixels (about #b1d2d7 to #b7d6d9); the scene's surround plane is a toon material of #b9dce0, which lighting pulls slightly darker.
-- **Warm Paper** (warm-surface): The tray, the recentre button, and the ring around each status dot.
+- **Warm Paper** (warm-surface): The tray, the options dialog, the recentre and options buttons, and the ring around each status dot.
 - **Rim White** (rim): The tray's 2px rim and each portrait's 2px rim.
 - **Field Cream** (paper): The speed-toggle track, tooltip text, and the root background behind the stage.
 - **Pale Meadow Cream** (pale-cream): Hover fill for the recentre button, speed toggles and mode tiles.
@@ -215,7 +229,7 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 **The Terrain-Led Rule.** Keep pastel terrain dominant; interface surfaces are cream or paper so they stay quiet and readable over the scene.
 
-**The One-Cue Rule.** Terracotta is reserved for focus and the blocked-agent cue. It appears as an outline, a dot, a halo or a faint chip tint, never as a broad fill.
+**The One-Cue Rule.** Terracotta is reserved for focus, the blocked-agent cue and form errors, which use the darkened #84483f as text. It appears as an outline, a dot, a halo or a faint chip tint, never as a broad fill.
 
 **The Deep-Leaf Press Rule.** Every pressed toggle in the tray fills with deep leaf and turns its content warm paper; hover is pale cream with deep-leaf content. Selection never uses sage as a fill.
 
@@ -248,7 +262,7 @@ One tray floats bottom-centre over the scene, 1rem from the bottom (respecting t
 
 - **Household** (left): the three portraits, then the selected agent's name, status chip and task.
 - **Place and time** (centre): the title, the clock with its speed toggles, and the polite live status line, separated from its neighbours by dashed sage hairlines.
-- **Controls** (right): the recentre button, a dashed divider, then the Live, Build and Shop mode tiles.
+- **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Shop mode tiles.
 
 Above 1120px the zones sit in one row (`auto | 1fr | auto`, 1.25rem column gap). At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills. Below 420px the mode pills tighten their side padding.
 
@@ -312,6 +326,19 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 - **Shape:** A 2.75rem round outline button in warm paper with a sage hairline border and the recentre glyph.
 - **Hover:** Pale cream. **Focus:** the shared terracotta outline. **Tooltip:** "Recentre camera".
+
+### Options Button
+
+- **Shape:** The recentre button's round paper shape beside it, with the sliders glyph.
+- **Open:** Stays pale cream while its dialog is open. **Tooltip:** "Options".
+
+### Options Dialog
+
+- **Character:** A second paper tray, opened over the meadow for settings.
+- **Shape:** The tray's 2rem corners, 2px rim, Stage Lift and dashed contour at a 6px inset; up to 52rem wide and 40rem tall. The meadow behind it dims under a light deep-leaf wash (`rgb(70 96 78 / 24%)`), never a black scrim.
+- **Header:** "Options" in title type and deep leaf, with a round ghost close button.
+- **Rail:** Plugins, Account, LLM Models, Appearance and Privacy tabs down the left, each a glyph and a body-size label, divided from the page by a dashed sage hairline. Hover and selection follow the Deep-Leaf Press Rule. At 640px and below the rail keeps only its glyphs.
+- **Pages:** A name-size heading in deep leaf and a lede in muted text. Pages that aren't built yet say what will live there and carry a "Not ready yet" badge inside a dashed empty card, the way unready modes speak in the status line.
 
 ### Mode Tiles
 

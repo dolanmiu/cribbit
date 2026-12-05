@@ -16,6 +16,14 @@ describe("LifeHud", () => {
     expect(onRecentre).toHaveBeenCalledOnce();
   });
 
+  it("opens the options dialog from the tray", async () => {
+    render(<LifeHud onRecentre={vi.fn()} panStatus="idle" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Options" }));
+
+    expect(await screen.findByRole("dialog", { name: "Options" })).toBeInTheDocument();
+  });
+
   it("explains modes that are not ready instead of silently switching", () => {
     render(<LifeHud onRecentre={vi.fn()} panStatus="idle" />);
 

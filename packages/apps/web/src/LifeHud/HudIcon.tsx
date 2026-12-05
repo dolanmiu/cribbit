@@ -84,6 +84,72 @@ export function ShopIcon() {
   );
 }
 
+export function OptionsIcon() {
+  return (
+    <HudIcon>
+      <path d="M4.5 7h9.1M17.6 7h1.9M4.5 12h2.1M10.6 12h8.9M4.5 17h6.9M15.4 17h4.1" />
+      <circle cx="15.6" cy="7" r="2" />
+      <circle cx="8.6" cy="12" r="2" />
+      <circle cx="13.4" cy="17" r="2" />
+    </HudIcon>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <HudIcon>
+      <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+    </HudIcon>
+  );
+}
+
+export function PluginIcon() {
+  return (
+    <HudIcon>
+      <path d="M9 3.5v4M15 3.5v4" />
+      <path d="M6.5 7.5h11v3.2a5.5 5.5 0 0 1-11 0V7.5Z" />
+      <path d="M12 16.2v4.3" />
+    </HudIcon>
+  );
+}
+
+export function AccountIcon() {
+  return (
+    <HudIcon>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 19.5a7 7 0 0 1 14 0" />
+    </HudIcon>
+  );
+}
+
+export function ModelIcon() {
+  return (
+    <HudIcon>
+      <path d="M12 4.5c.6 3.9 3.6 6.9 7.5 7.5-3.9.6-6.9 3.6-7.5 7.5-.6-3.9-3.6-6.9-7.5-7.5 3.9-.6 6.9-3.6 7.5-7.5Z" />
+    </HudIcon>
+  );
+}
+
+export function AppearanceIcon() {
+  return (
+    <HudIcon>
+      <path d="M12 4a8 8 0 1 0 0 16c1.1 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7h2.1A3.4 3.4 0 0 0 20 10.6C20 6.9 16.4 4 12 4Z" />
+      <circle cx="7.9" cy="11.2" r="1" />
+      <circle cx="10.2" cy="7.7" r="1" />
+      <circle cx="14.4" cy="7.7" r="1" />
+    </HudIcon>
+  );
+}
+
+export function PrivacyIcon() {
+  return (
+    <HudIcon>
+      <path d="M12 3.5 5.5 6v5.2c0 4.1 2.8 7.4 6.5 8.8 3.7-1.4 6.5-4.7 6.5-8.8V6L12 3.5Z" />
+      <path d="m9.4 12 1.8 1.8 3.4-3.6" />
+    </HudIcon>
+  );
+}
+
 export function SunIcon() {
   return (
     <HudIcon>

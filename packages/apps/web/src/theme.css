@@ -127,6 +127,11 @@
   line-height: 1.3;
 }
 
+/* The Soft-Lift Rule: a dialog dims the meadow with a light deep-leaf wash, not shadcn's black scrim. */
+[data-slot="dialog-overlay"] {
+  background-color: rgb(70 96 78 / 24%);
+}
+
 /* DESIGN.md focus is a solid 3px terracotta outline with a 3px offset, not shadcn's soft ring. */
 :is(
   button,

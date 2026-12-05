@@ -8,7 +8,9 @@ The web app currently presents an isometric camera POC. Keep its scene and
 edge-pan behaviour in `src/IsometricRtsDemo.tsx` and `src/edgePan.ts` rather than
 changing shared core UI. The scene fills the viewport, and `src/LifeHud` is the
 one floating life-sim tray over it. Its agents, clock and modes are sample data
-and are labelled as such. Run `npm run dev --workspace @cribbit/web` from the
+and are labelled as such. Its options button opens `src/LifeHud/OptionsDialog`;
+the Plugins page lists hand-entered MCP server addresses in memory only and does
+not connect to them yet. Run `npm run dev --workspace @cribbit/web` from the
 repository root for local development.
 
 `src/theme.css` maps `DESIGN.md` onto the shadcn theme from `@cribbit/core`, so
