@@ -8,9 +8,11 @@
     "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "dev": "tauri dev",
+    "dev:frontend": "vite",
     "build": "tauri build",
-    "typecheck": "cargo check --manifest-path src-tauri/Cargo.toml",
-    "clean": "rm -rf src-tauri/target"
+    "build:frontend": "vite build",
+    "typecheck": "tsc -p tsconfig.json && cargo check --manifest-path src-tauri/Cargo.toml",
+    "clean": "rm -rf dist src-tauri/target"
   },
   "dependencies": {
     "@cribbit/web": "0.1.0"
