@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { IsometricRtsDemo } from "./IsometricRtsDemo";
 import { initializeFirebase } from "./services/firebase";
 
+import "./theme.css";
+
 initializeFirebase();
 
 const rootElement = document.getElementById("root");

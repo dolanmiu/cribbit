@@ -15,6 +15,7 @@ import {
   type PanDirection,
   type PointerPosition,
 } from "./edgePan";
+import { LifeHud, type PanStatus } from "./LifeHud/LifeHud";
 
 import "./isometric.css";
 
@@ -98,6 +99,14 @@ export function CameraRig({ pointerRef, keyboardDirectionRef, resetRequestRef }:
   return null;
 }
 
+function getPanStatus(isPanning: boolean, hasReset: boolean): PanStatus {
+  if (isPanning) {
+    return "panning";
+  }
+
+  return hasReset ? "centred" : "idle";
+}
+
 export function IsometricRtsDemo() {
   const pointerRef = useRef<PointerPosition | null>(null);
   const keyboardDirectionRef = useRef<PanDirection | null>(null);
@@ -171,14 +180,6 @@ export function IsometricRtsDemo() {
 
   return (
     <main className="valley-demo">
-      <header className="field-note">
-        <div>
-          <h1>Mossbell Meadow</h1>
-          <p>A tiny landscape to wander through.</p>
-        </div>
-        <span className="field-note__badge">POC · synthetic terrain</span>
-      </header>
-
       <section
         aria-label="Interactive isometric meadow"
         className="valley-stage"
@@ -189,9 +190,6 @@ export function IsometricRtsDemo() {
         onPointerMove={handlePointerMove}
         tabIndex={0}
       >
-        <button className="valley-stage__reset" onClick={handleReset} type="button">
-          Reset view
-        </button>
         <Canvas
           aria-label="Isometric view of a small meadow"
           camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
@@ -367,51 +365,9 @@ export function IsometricRtsDemo() {
             resetRequestRef={resetRequestRef}
           />
         </Canvas>
-
-        <div aria-hidden="true" className="valley-stage__edge-cues">
-          <span className="edge-cue edge-cue--north" data-testid="edge-cue">
-            <svg viewBox="0 0 24 24">
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </span>
-          <span className="edge-cue edge-cue--east" data-testid="edge-cue">
-            <svg viewBox="0 0 24 24">
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </span>
-          <span className="edge-cue edge-cue--south" data-testid="edge-cue">
-            <svg viewBox="0 0 24 24">
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </span>
-          <span className="edge-cue edge-cue--west" data-testid="edge-cue">
-            <svg viewBox="0 0 24 24">
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </span>
-        </div>
-        <div aria-hidden="true" className="valley-stage__map-note">
-          A little world in progress
-        </div>
-        <p aria-live="polite" className="valley-stage__status" role="status">
-          {isPanning ? "Camera panning" : hasReset ? "Camera centred" : "Move to an edge to pan"}
-        </p>
       </section>
 
-      <footer className="field-controls">
-        <p>
-          <span>Move your cursor to an edge</span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <kbd>W</kbd>
-            <kbd>A</kbd>
-            <kbd>S</kbd>
-            <kbd>D</kbd> or arrow keys
-          </span>
-          <span>to pan</span>
-        </p>
-        <span className="field-controls__note">Illustrative scene · no gameplay data</span>
-      </footer>
+      <LifeHud onRecentre={handleReset} panStatus={getPanStatus(isPanning, hasReset)} />
     </main>
   );
 }

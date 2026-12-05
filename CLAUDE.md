@@ -35,6 +35,7 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 
 - `npm run dev --workspace @cribbit/web`
 - `npm run build`
+- `npm run lint`
 - `npm run typecheck`
 - `npm test`
 - `npm run test:coverage`

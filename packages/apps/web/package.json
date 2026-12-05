@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./vite": "./vite.config.ts"
+  },
   "scripts": {
     "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",

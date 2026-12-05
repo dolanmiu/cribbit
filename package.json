@@ -15,7 +15,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "dev": "turbo run dev --parallel",
+    "dev": "turbo run dev --parallel --filter=!@cribbit/desktop",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "eslint . && npm run format:check",
@@ -29,6 +29,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@shadcn/lint": "^0.2.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.1",
@@ -46,6 +48,7 @@
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
     "oxfmt": "^0.80.0",
+    "tailwindcss": "^4.3.5",
     "turbo": "^2.11.13",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",

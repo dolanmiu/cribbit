@@ -99,7 +99,7 @@ build with `firebase deploy --only hosting` after selecting a Firebase project.
 
 Run the other surfaces with `npm run dev --workspace @cribbit/extension`,
 `npm run dev --workspace cribbit`, or
-`npm run tauri:dev --workspace @cribbit/desktop` (requires the Tauri Rust
+`npm run dev --workspace @cribbit/desktop` (requires the Tauri Rust
 prerequisites). Preview the documentation site with
 `npm run dev --workspace @cribbit/docs`.
 

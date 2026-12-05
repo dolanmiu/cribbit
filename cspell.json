@@ -3,6 +3,7 @@
   "words": [
     "cribbit",
     "fiber",
+    "Dialog",
     "gamified",
     "optimise",
     "organisation",
@@ -29,7 +30,12 @@
     "arrowright",
     "arrowup",
     "Dolan",
-    "Mossbell"
+    "Mossbell",
+    "shadcn",
+    "Nunito",
+    "fontsource",
+    "unlayered",
+    "WASD"
   ],
   "ignorePaths": [
     "**/dist/**",

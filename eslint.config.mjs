@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import { plugin as shadcn } from "@shadcn/lint";
 import { defineConfig, globalIgnores } from "eslint/config";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import testingLibrary from "eslint-plugin-testing-library";
@@ -14,6 +15,8 @@ export default defineConfig([
     "**/.turbo/**",
     "**/.docusaurus/**",
     "packages/docs/build/**",
+    ".agents/**",
+    ".claude/**",
   ]),
   {
     files: ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
@@ -25,8 +28,15 @@ export default defineConfig([
       },
     },
     plugins: {
+      shadcn,
       "simple-import-sort": simpleImportSort,
       unicorn,
+    },
+    settings: {
+      shadcn: {
+        // The apps have no components.json, so name core's shared components here.
+        ui: "@cribbit/core/ui/components",
+      },
     },
     rules: {
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
@@ -59,6 +69,13 @@ export default defineConfig([
   {
     // Docusaurus derives routes from page file names, so they must stay lowercase.
     files: ["packages/docs/src/pages/**/*.tsx"],
+    rules: {
+      "unicorn/filename-case": "off",
+    },
+  },
+  {
+    // The shadcn CLI generates and later diffs these by their kebab-case registry names.
+    files: ["packages/core/src/ui/components/**/*.tsx"],
     rules: {
       "unicorn/filename-case": "off",
     },

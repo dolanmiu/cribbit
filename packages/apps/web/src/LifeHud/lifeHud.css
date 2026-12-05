@@ -1,0 +1,452 @@
+/*
+ * The floating life-sim tray. Unlayered on purpose: these rules restyle the shadcn
+ * toggles and button inside the tray, and must win over their Tailwind utilities.
+ */
+.life-hud {
+  --hud-paper: #fff9e8;
+  --hud-rim: #fffdf2;
+  --hud-line: rgb(119 147 123 / 45%);
+  --hud-ink: #475f54;
+  --hud-leaf: #46604e;
+  --hud-muted: #647669;
+  --hud-hover: #f0efd4;
+  --hud-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: absolute;
+  z-index: 2;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  grid-template-areas: "household place controls";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  width: min(calc(100% - 2rem), 62rem);
+  padding: 0.9rem 1.15rem 0.85rem;
+  border: 2px solid var(--hud-rim);
+  border-radius: 2rem;
+  background: var(--hud-paper);
+  box-shadow:
+    0 14px 30px rgb(83 105 93 / 13%),
+    0 2px 6px rgb(83 105 93 / 10%);
+  color: var(--hud-ink);
+  transform: translateX(-50%);
+}
+
+/* The Nested-Contour Rule: a dashed inset contour, never a competing outer one. */
+.life-hud::after {
+  position: absolute;
+  border: 1px dashed rgb(91 122 103 / 32%);
+  border-radius: 1.55rem;
+  content: "";
+  inset: 6px;
+  pointer-events: none;
+}
+
+.life-hud__sample {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 2rem;
+  padding: 0.1rem 0.7rem;
+  border: 1px dashed #9cad8c;
+  border-radius: 999px;
+  background: #fffae9;
+  color: #596c59;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  transform: translateY(-55%);
+}
+
+.hud-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Household */
+
+.life-hud__household {
+  display: flex;
+  grid-area: household;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.agent-roster.agent-roster {
+  gap: 0.45rem;
+}
+
+.agent-portrait.agent-portrait {
+  --portrait-bg: #e3efd5;
+  --status-colour: #7d9d7c;
+
+  position: relative;
+  width: 3.25rem;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0;
+  border: 2px solid var(--hud-rim);
+  border-radius: 50%;
+  background: var(--portrait-bg);
+  box-shadow:
+    0 0 0 1px var(--hud-line),
+    0 4px 10px rgb(83 105 93 / 14%);
+  transition:
+    transform 320ms var(--hud-ease),
+    box-shadow 320ms var(--hud-ease);
+}
+
+.agent-portrait[data-critter="rabbit"] {
+  --portrait-bg: #f6e4df;
+}
+
+.agent-portrait[data-critter="bear"] {
+  --portrait-bg: #f3e7d0;
+}
+
+.agent-portrait[data-status="blocked"] {
+  --status-colour: #b4756b;
+}
+
+.agent-portrait[data-status="complete"] {
+  --status-colour: #8dbcc0;
+}
+
+.agent-portrait.agent-portrait:hover {
+  background: var(--portrait-bg);
+  transform: translateY(-0.15rem);
+}
+
+.agent-portrait.agent-portrait[aria-pressed="true"] {
+  background: var(--portrait-bg);
+  box-shadow:
+    0 0 0 2px var(--hud-leaf),
+    0 9px 16px rgb(83 105 93 / 22%);
+  transform: translateY(-0.5rem);
+}
+
+.critter-portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.agent-portrait .critter-portrait {
+  width: 100%;
+  height: 100%;
+}
+
+.agent-portrait__status {
+  position: absolute;
+  right: -0.15rem;
+  bottom: -0.1rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 2px solid var(--hud-paper);
+  border-radius: 50%;
+  background: var(--status-colour);
+}
+
+/* A blocked agent pauses visibly: its dot breathes instead of hiding in a log. */
+.agent-portrait[data-status="blocked"] .agent-portrait__status {
+  animation: hud-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes hud-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(180 117 107 / 0%);
+  }
+
+  50% {
+    box-shadow: 0 0 0 0.3rem rgb(180 117 107 / 22%);
+  }
+}
+
+.agent-caption {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.agent-caption p {
+  margin: 0;
+}
+
+.agent-caption__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--hud-leaf);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.agent-caption__status {
+  flex: 0 0 auto;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(125 157 124 / 18%);
+  color: #3f5a47;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.agent-caption__status[data-status="blocked"] {
+  background: rgb(180 117 107 / 16%);
+  color: #84483f;
+}
+
+.agent-caption__status[data-status="complete"] {
+  background: rgb(141 188 192 / 26%);
+  color: #3d5f63;
+}
+
+.agent-caption__task {
+  overflow: hidden;
+  color: var(--hud-muted);
+  font-size: 0.95rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Place and time */
+
+.life-hud__place {
+  display: grid;
+  grid-area: place;
+  justify-items: center;
+  gap: 0.2rem;
+  padding-inline: 1.35rem;
+  border-inline: 1px dashed var(--hud-line);
+  text-align: center;
+}
+
+.life-hud__title {
+  margin: 0;
+  color: var(--hud-leaf);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.meadow-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.meadow-clock__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 9.75rem;
+  margin: 0;
+  color: var(--hud-ink);
+  font-size: 1rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: color 200ms ease-out;
+}
+
+.meadow-clock[data-paused="true"] .meadow-clock__time {
+  color: var(--hud-muted);
+}
+
+.speed-toggle.speed-toggle {
+  padding: 2px;
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  background: #f4f0dc;
+}
+
+.speed-toggle__item.speed-toggle__item {
+  width: 2rem;
+  min-width: 0;
+  height: 2rem;
+  padding: 0;
+  border-radius: 999px;
+  color: var(--hud-muted);
+}
+
+.speed-toggle__item .hud-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.life-hud__status {
+  margin: 0;
+  color: var(--hud-muted);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-wrap: balance;
+  white-space: nowrap;
+}
+
+/* Controls */
+
+.life-hud__controls {
+  display: flex;
+  grid-area: controls;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.85rem;
+}
+
+.life-hud__recentre.life-hud__recentre {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-color: var(--hud-line);
+  background: var(--hud-paper);
+  color: var(--hud-ink);
+}
+
+.life-hud__recentre.life-hud__recentre:hover {
+  background: var(--hud-hover);
+}
+
+.mode-switch.mode-switch {
+  gap: 0.3rem;
+  padding-left: 0.85rem;
+  border-left: 1px dashed var(--hud-line);
+}
+
+.mode-switch__item.mode-switch__item {
+  display: grid;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0.35rem 0 0.3rem;
+  border-radius: 1rem;
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1;
+  place-items: center;
+  row-gap: 0.15rem;
+}
+
+.mode-switch__item .hud-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+/* Shared toggle states for every item a visitor can press in the tray. */
+.speed-toggle__item.speed-toggle__item:hover,
+.mode-switch__item.mode-switch__item:hover {
+  background: var(--hud-hover);
+  color: var(--hud-leaf);
+}
+
+.speed-toggle__item.speed-toggle__item[aria-pressed="true"],
+.mode-switch__item.mode-switch__item[aria-pressed="true"] {
+  background: var(--hud-leaf);
+  color: var(--hud-paper);
+}
+
+/* Compact tray: three short rows instead of one long one. */
+@media (max-width: 1120px) {
+  .life-hud {
+    grid-template-areas:
+      "household"
+      "place"
+      "controls";
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.7rem;
+    width: min(calc(100% - 1.5rem), 34rem);
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding: 1rem 1rem 0.85rem;
+    border-radius: 1.6rem;
+  }
+
+  .life-hud::after {
+    border-radius: 1.2rem;
+  }
+
+  .life-hud__sample {
+    right: 1.5rem;
+  }
+
+  .agent-portrait.agent-portrait {
+    width: 2.85rem;
+    height: 2.85rem;
+  }
+
+  .agent-portrait.agent-portrait[aria-pressed="true"] {
+    transform: translateY(-0.35rem);
+  }
+
+  .life-hud__place {
+    grid-template-areas:
+      "title clock"
+      "status clock";
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    column-gap: 0.75rem;
+    row-gap: 0;
+    padding: 0.6rem 0 0;
+    border-inline: 0;
+    border-top: 1px dashed var(--hud-line);
+    text-align: start;
+  }
+
+  .life-hud__title {
+    grid-area: title;
+    font-size: 1.2rem;
+  }
+
+  .meadow-clock {
+    display: grid;
+    grid-area: clock;
+    justify-items: end;
+    gap: 0.25rem;
+  }
+
+  .meadow-clock__time {
+    min-width: 0;
+    font-size: 0.95rem;
+  }
+
+  .life-hud__status {
+    grid-area: status;
+    font-size: 0.85rem;
+    white-space: normal;
+  }
+
+  .life-hud__controls {
+    justify-content: space-between;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--hud-line);
+  }
+
+  /* On the narrow tray the row's own spacing separates the camera from the modes. */
+  .mode-switch.mode-switch {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .mode-switch__item.mode-switch__item {
+    display: inline-flex;
+    width: auto;
+    height: 2.5rem;
+    padding: 0 0.8rem;
+    gap: 0.35rem;
+    border-radius: 999px;
+  }
+
+  .mode-switch__item .hud-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .mode-switch__item.mode-switch__item {
+    padding: 0 0.6rem;
+  }
+}
