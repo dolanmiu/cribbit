@@ -48,7 +48,8 @@ export async function runLaunchedAgent(
       );
 
     child.once("error", (error) => report(`The agent couldn't start (${error.message})`));
-    child.once("exit", (code) => report(`The agent stopped unexpectedly (exit ${code})`));
+    // `close` rather than `exit`, which can come before the last of its stderr is read.
+    child.once("close", (code) => report(`The agent stopped unexpectedly (exit ${code})`));
   });
   const endAfterGrace = (): void => {
     setTimeout(() => child.kill(), graceMs).unref();
