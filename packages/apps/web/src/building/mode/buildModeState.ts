@@ -1,8 +1,17 @@
-import type { GridPoint, GroundPoint } from "../grid/gridPoint";
-import type { Lot } from "../grid/lot";
-import { type BuildPlan, emptyPlan } from "../plan/buildPlan";
-import type { SegmentKey } from "../walls/wallSegment";
+import type { Vec2 } from "../geometry/vec2";
+import type { Lot } from "../lot/lot";
+import { type BuildPlan, emptyPlan, type OpeningId, type WallId } from "../plan/buildPlan";
 import type { BuildTool } from "./buildTools";
+
+/**
+ * Where the pointer is, in plan terms: the ground point under it and the wall it
+ * is over, if any. The scene reports this and build mode decides what it means.
+ */
+export type PlanPointer = {
+  readonly at: Vec2;
+  readonly wall: WallId | null;
+  readonly shiftKey: boolean;
+};
 
 /**
  * What the pointer is doing in build mode. Only one of these can be true at once,
@@ -10,9 +19,18 @@ import type { BuildTool } from "./buildTools";
  */
 export type BuildCursor =
   | { readonly kind: "idle" }
-  | { readonly kind: "corner"; readonly point: GridPoint }
-  | { readonly kind: "run"; readonly start: GridPoint; readonly end: GridPoint }
-  | { readonly kind: "wall"; readonly key: SegmentKey };
+  | { readonly kind: "hover"; readonly pointer: PlanPointer }
+  /** Tracing a wall: every point the drag has passed through so far. */
+  | { readonly kind: "stroke"; readonly points: readonly Vec2[]; readonly straight: boolean }
+  /** Sliding a fitting along its wall. */
+  | { readonly kind: "slide"; readonly opening: OpeningId; readonly at: Vec2 }
+  /** Sweeping walls away; `origin` is the wall the sweep began on. */
+  | {
+      readonly kind: "erase";
+      readonly origin: WallId;
+      readonly walls: readonly WallId[];
+      readonly openings: readonly OpeningId[];
+    };
 
 export type BuildModeState = {
   readonly lot: Lot;
@@ -27,39 +45,20 @@ export type BuildModeState = {
  */
 export type BuildModeEvent =
   | { readonly type: "selectTool"; readonly tool: BuildTool }
-  | { readonly type: "hoverGround"; readonly point: GroundPoint }
-  | { readonly type: "pressGround"; readonly point: GroundPoint }
-  | { readonly type: "releaseGround" }
-  | { readonly type: "leaveGround" }
-  | { readonly type: "hoverWall"; readonly key: SegmentKey }
-  | { readonly type: "leaveWall"; readonly key: SegmentKey }
-  | { readonly type: "clickWall"; readonly key: SegmentKey }
+  | { readonly type: "pointerMove"; readonly pointer: PlanPointer }
+  | { readonly type: "pointerDown"; readonly pointer: PlanPointer }
+  | { readonly type: "pointerUp" }
+  | { readonly type: "pointerLeave" }
   | { readonly type: "cancel" };
 
-/** Events the ground picker reports. */
-export type GroundEvent = Extract<
+/** Events the ground and standing walls report. */
+export type PlanPointerEvent = Extract<
   BuildModeEvent,
-  { type: "hoverGround" | "pressGround" | "releaseGround" | "leaveGround" }
+  { type: "pointerMove" | "pointerDown" | "pointerUp" | "pointerLeave" }
 >;
-
-/** Events a standing wall reports while a tool can act on it. */
-export type WallEvent = Extract<BuildModeEvent, { type: "hoverWall" | "leaveWall" | "clickWall" }>;
 
 export const idleCursor: BuildCursor = { kind: "idle" };
 
 export function createBuildModeState(lot: Lot, plan: BuildPlan = emptyPlan): BuildModeState {
   return { lot, tool: "wall", cursor: idleCursor, plan };
-}
-
-/** The corner to mark on the grid, so the visitor sees where a run starts or ends. */
-export function cursorMarker(cursor: BuildCursor): GridPoint | null {
-  switch (cursor.kind) {
-    case "corner":
-      return cursor.point;
-    case "run":
-      return cursor.end;
-    case "idle":
-    case "wall":
-      return null;
-  }
 }

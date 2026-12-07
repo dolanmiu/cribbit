@@ -16,22 +16,31 @@ connect to them yet.
 
 ## Build mode
 
-Build mode lets the household raise walls (straight or 45° diagonal) on the grid
-of `meadowLot`, then fit doors and windows into them. It is layered so that the
-logic is pure and the scene is a thin event source:
+Build mode lets the household draw walls freely on `meadowLot` (straight,
+curved or closed into loops), then fit doors and windows anywhere along them.
+There is no grid. It is layered so that the logic is pure and the scene is a
+thin event source:
 
-- `src/building` holds browser-free domain code. `grid` has corners and the lot,
-  `walls` has tile-length segments and drag runs, `openings` describes fittings as
-  data, and `plan` is the immutable `BuildPlan` with its action reducer.
+- `src/building` holds browser-free domain code. `geometry` has points, paths,
+  crossings and stroke smoothing; `lot` is the buildable area; `walls` turns a
+  hand-drawn stroke into wall paths; `openings` describes fittings as data and
+  where they fit.
+- `src/building/plan` is the immutable `BuildPlan`: a graph of joints (nodes)
+  and walls (paths between them), plus fittings at offsets along walls. Its
+  reducer joins new walls into what stands (splitting where they cross or end on
+  a wall, merging walls that carry on smoothly), and `findRooms` traces the
+  enclosed faces of the graph as indoor rooms.
 - `src/building/mode` is build mode's interaction as one pure reducer over
   `BuildModeEvent`s. `pendingAction` says what letting go would do; previews
-  (`wallViews`) and commits both derive from it. `useBuildMode` wires it to React.
-- `src/building/navigation` is the walkability graph for future path-finding. It
-  works on quarter-tiles so diagonal walls split tiles exactly; `getNavNeighbours`
-  plus a distance is all a path-finder (A*, say) needs. Doors are passable and
-  windows are not, as `openingSpecs` declares.
-- `src/Structures` draws the plan in every mode; `src/BuildLayer` adds the grid,
-  corner marker and invisible ground picker only while building.
+  (`previewAction`) and commits both derive from it. `useBuildMode` wires it to
+  React.
+- `src/building/navigation` is for future path-finding. Walls run at any angle,
+  so the lot is sampled as a fine grid of nav cells and a step is blocked when it
+  crosses a wall. `getNavNeighbours` plus a distance is all a path-finder (A*,
+  say) needs. Doors are passable and windows are not, as `openingSpecs` declares.
+- `src/Structures` draws the plan in every mode: walls as ribbon meshes along
+  their paths, round posts at joints and floors for rooms. `src/BuildLayer` adds
+  the lot pad, cursor marker and invisible ground picker only while building.
 
 Test scene components with `@react-three/test-renderer`, querying with the
 predicates in `src/sceneQueries.test-utils.ts`.

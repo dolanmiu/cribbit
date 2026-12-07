@@ -1,37 +1,46 @@
-import type { GridPoint } from "../building/grid/gridPoint";
-import type { Lot } from "../building/grid/lot";
-import type { GroundEvent } from "../building/mode/buildModeState";
-import { buildLevels } from "./buildLevels";
+import type { Lot } from "../building/lot/lot";
+import type { PlanPointerEvent } from "../building/mode/buildModeState";
+import type { Anchor } from "../building/mode/snapping";
+import { sceneLevels } from "../sceneLevels";
 import { GroundPicker } from "./GroundPicker/GroundPicker";
-import { LotGrid } from "./LotGrid/LotGrid";
+import { LotPad } from "./LotPad/LotPad";
 
 type BuildLayerProps = {
   lot: Lot;
-  /** The corner a run starts or ends at, if the pointer is on the ground. */
-  marker: GridPoint | null;
-  onGroundEvent: (event: GroundEvent) => void;
+  /** Where a wall would start or end, if one is being drawn. */
+  marker: Anchor | null;
+  onPointer: (event: PlanPointerEvent) => void;
 };
 
-function CornerMarker({ point }: { point: GridPoint }) {
+/** A ring where a wall would end, filled in when the wall would join something there. */
+function CursorMarker({ marker }: { marker: Anchor }) {
   return (
-    <mesh
-      name="corner marker"
-      position={[point.x, buildLevels.marker, point.z]}
+    <group
+      name={marker.joined ? "joined marker" : "cursor marker"}
+      position={[marker.at.x, sceneLevels.marker, marker.at.z]}
       rotation-x={-Math.PI / 2}
     >
-      <ringGeometry args={[0.09, 0.17, 24]} />
-      <meshBasicMaterial color="#46604e" />
-    </mesh>
+      <mesh>
+        <ringGeometry args={[0.1, 0.17, 32]} />
+        <meshBasicMaterial color="#46604e" />
+      </mesh>
+      {marker.joined && (
+        <mesh>
+          <circleGeometry args={[0.06, 24]} />
+          <meshBasicMaterial color="#46604e" />
+        </mesh>
+      )}
+    </group>
   );
 }
 
-/** The scene overlays that exist only in build mode: the grid, its cursor and the ground picker. */
-export function BuildLayer({ lot, marker, onGroundEvent }: BuildLayerProps) {
+/** The scene overlays that exist only in build mode: the lot pad, the cursor and the ground picker. */
+export function BuildLayer({ lot, marker, onPointer }: BuildLayerProps) {
   return (
     <group name="build layer">
-      <LotGrid lot={lot} />
-      <GroundPicker onGroundEvent={onGroundEvent} />
-      {marker !== null && <CornerMarker point={marker} />}
+      <LotPad lot={lot} />
+      <GroundPicker onPointer={onPointer} />
+      {marker !== null && <CursorMarker marker={marker} />}
     </group>
   );
 }

@@ -1,131 +1,136 @@
 import { describe, expect, it } from "vitest";
 
-import type { Lot } from "../grid/lot";
-import { openingAt } from "../plan/buildPlan";
-import { buildModeReducer } from "./buildModeReducer";
-import { type BuildModeEvent, type BuildModeState, createBuildModeState } from "./buildModeState";
-import type { BuildTool } from "./buildTools";
+import { emptyPlan } from "../plan/buildPlan";
+import { built, fitted, p, wallBetween, wallEnds } from "../planFixtures.test-utils";
+import { idleCursor } from "./buildModeState";
+import { dragAlong, move, press, release, run, stateWith } from "./modeFixtures.test-utils";
 
-const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
+const wallPlan = built([p(1, 2), p(5, 2)]);
+const wall = wallBetween(wallPlan, p(1, 2), p(5, 2));
+const otherPlan = built([p(1, 2), p(5, 2)], [p(1, 5), p(5, 5)]);
+const other = wallBetween(otherPlan, p(1, 5), p(5, 5));
+const otherFirst = wallBetween(otherPlan, p(1, 2), p(5, 2));
 
-function play(state: BuildModeState, ...events: BuildModeEvent[]): BuildModeState {
-  return events.reduce(buildModeReducer, state);
-}
+describe("drawing walls", () => {
+  const drawing = stateWith(emptyPlan, "wall");
 
-function drag(from: { x: number; z: number }, to: { x: number; z: number }): BuildModeEvent[] {
-  return [
-    { type: "pressGround", point: from },
-    { type: "hoverGround", point: to },
-    { type: "releaseGround" },
-  ];
-}
+  it("builds a dragged wall on release and rests the cursor where it ended", () => {
+    const after = run(drawing, ...dragAlong(p(1, 1), p(4, 1)));
 
-function withTool(tool: BuildTool, state = createBuildModeState(lot)): BuildModeState {
-  return buildModeReducer(state, { type: "selectTool", tool });
-}
-
-const walled = play(createBuildModeState(lot), ...drag({ x: 1, z: 1 }, { x: 4, z: 1 }));
-
-describe("buildModeReducer", () => {
-  it("marks the nearest corner while the wall tool hovers the ground", () => {
-    const state = play(createBuildModeState(lot), {
-      type: "hoverGround",
-      point: { x: 2.3, z: 3.8 },
+    expect(wallEnds(after.plan)).toEqual(["1,1 → 4,1"]);
+    expect(after.cursor).toEqual({
+      kind: "hover",
+      pointer: { at: p(4, 1), wall: null, shiftKey: false },
     });
-
-    expect(state.cursor).toEqual({ kind: "corner", point: { x: 2, z: 4 } });
-    expect(play(state, { type: "leaveGround" }).cursor).toEqual({ kind: "idle" });
   });
 
-  it("keeps the same state while the pointer stays on one corner", () => {
-    const state = play(createBuildModeState(lot), { type: "hoverGround", point: { x: 2, z: 4 } });
+  it("keeps a point only once the pointer has really moved", () => {
+    const started = run(drawing, press(p(1, 1)));
 
-    expect(play(state, { type: "hoverGround", point: { x: 2.2, z: 3.9 } })).toBe(state);
+    expect(run(started, move(p(1.02, 1)))).toBe(started);
+    expect(run(started, move(p(1.02, 1), null, true)).cursor).toMatchObject({ straight: true });
   });
 
-  it("raises a dragged run of walls and leaves the cursor where it was let go", () => {
-    expect(Object.keys(walled.plan.walls)).toEqual(["1,1:2,1", "2,1:3,1", "3,1:4,1"]);
-    expect(walled.cursor).toEqual({ kind: "corner", point: { x: 4, z: 1 } });
+  it("holds a drag on the lot and through the pointer leaving", () => {
+    const drag = run(drawing, press(p(-3, 1)), move(p(2, -1)), { type: "pointerLeave" });
+
+    expect(drag.cursor).toEqual({ kind: "stroke", points: [p(0, 1), p(2, 0)], straight: false });
   });
 
-  it("keeps a run alive when the pointer leaves the ground, and drops it on cancel", () => {
-    const dragging = play(
-      createBuildModeState(lot),
-      { type: "pressGround", point: { x: 1, z: 1 } },
-      { type: "leaveGround" },
+  it("drops a drag on cancel and builds nothing from a click", () => {
+    expect(run(drawing, press(p(1, 1)), move(p(3, 1)), { type: "cancel" })).toMatchObject({
+      cursor: idleCursor,
+      plan: emptyPlan,
+    });
+    expect(run(drawing, press(p(1, 1)), release).plan).toBe(emptyPlan);
+  });
+
+  it("follows the pointer while resting and forgets it when it leaves", () => {
+    const resting = run(drawing, move(p(2, 2)));
+
+    expect(resting.cursor.kind).toBe("hover");
+    expect(run(resting, { type: "pointerLeave" }).cursor).toBe(idleCursor);
+    expect(run(resting, release)).toBe(resting);
+    expect(run(drawing, release)).toBe(drawing);
+  });
+});
+
+describe("fitting doors and windows", () => {
+  const fitting = stateWith(wallPlan, "door");
+
+  it("fits a door where the wall is pressed and keeps it in hand to slide", () => {
+    const held = run(fitting, press(p(2, 2), wall));
+    const slid = run(held, move(p(3.5, 2.3), wall), release);
+
+    expect(held.cursor).toEqual({ kind: "slide", opening: "o4", at: p(2, 2) });
+    expect(held.plan.openings.o4.offset).toBe(1);
+    expect(slid.plan.openings.o4.offset).toBe(2.5);
+    expect(slid.cursor).toBe(idleCursor);
+  });
+
+  it("picks up a fitting already there instead of fitting another", () => {
+    const withDoor = stateWith(fitted(wallPlan, wall, "door", 1), "window");
+    const held = run(withDoor, press(p(2.1, 2), wall));
+
+    expect(held.cursor).toEqual({ kind: "slide", opening: "o4", at: p(2.1, 2) });
+    expect(held.plan).toBe(withDoor.plan);
+  });
+
+  it("fits nothing on a wall with no room, on bare ground or on a wall that is gone", () => {
+    const stub = built([p(1, 1), p(1.5, 1)]);
+    const short = stateWith(stub, "door");
+
+    expect(run(short, press(p(1.2, 1), wallBetween(stub, p(1, 1), p(1.5, 1)))).plan).toBe(stub);
+    expect(run(fitting, press(p(2, 3)))).toBe(fitting);
+    expect(run(fitting, press(p(2, 2), "gone"))).toBe(fitting);
+  });
+
+  it("rests only over walls", () => {
+    const over = run(fitting, move(p(2, 2), wall));
+
+    expect(over.cursor.kind).toBe("hover");
+    expect(run(over, move(p(2, 3))).cursor).toBe(idleCursor);
+    expect(run(fitting, move(p(2, 3)))).toBe(fitting);
+  });
+});
+
+describe("removing", () => {
+  const removing = stateWith(otherPlan, "remove");
+
+  it("sweeps away every wall the drag passes over", () => {
+    const sweep = run(
+      removing,
+      press(p(2, 2), otherFirst),
+      move(p(2, 3)),
+      move(p(2, 2), otherFirst),
     );
 
-    expect(dragging.cursor.kind).toBe("run");
-    expect(play(dragging, { type: "cancel" }, { type: "releaseGround" }).plan).toBe(dragging.plan);
+    expect(run(sweep, move(p(2, 5), other))).not.toBe(sweep);
+    expect(run(sweep, move(p(2, 3)))).toBe(sweep);
+    expect(run(sweep, move(p(2, 5), other), move(p(3, 5), other), release).plan.walls).toEqual({});
   });
 
-  it("builds nothing from a click that never became a drag", () => {
-    const state = play(createBuildModeState(lot), ...drag({ x: 2, z: 2 }, { x: 2.2, z: 2.1 }));
+  it("takes out only the fitting when pressed on one", () => {
+    const withWindow = stateWith(fitted(otherPlan, otherFirst, "window", 1), "remove");
+    const after = run(withWindow, press(p(2, 2), otherFirst), release);
 
-    expect(state.plan.walls).toEqual({});
+    expect(after.plan.openings).toEqual({});
+    expect(Object.keys(after.plan.walls)).toHaveLength(2);
   });
 
-  it("fits doors and windows into the wall the pointer is over", () => {
-    const door = play(
-      withTool("door", walled),
-      { type: "hoverGround", point: { x: 1, z: 1 } },
-      { type: "pressGround", point: { x: 1, z: 1 } },
-      { type: "hoverWall", key: "2,1:3,1" },
-      { type: "clickWall", key: "2,1:3,1" },
-    );
-    const window = play(withTool("window", door), { type: "clickWall", key: "1,1:2,1" });
+  it("does nothing when pressed on bare ground", () => {
+    expect(run(removing, press(p(2, 3)))).toBe(removing);
+  });
+});
 
-    expect(door.cursor).toEqual({ kind: "wall", key: "2,1:3,1" });
-    expect(openingAt(door.plan, "2,1:3,1")).toBe("door");
-    expect(openingAt(window.plan, "1,1:2,1")).toBe("window");
-    expect(play(door, { type: "hoverGround", point: { x: 5, z: 5 } }).cursor).toEqual({
-      kind: "idle",
+describe("switching tools", () => {
+  it("drops whatever the pointer was doing", () => {
+    const drawing = run(stateWith(emptyPlan, "wall"), press(p(1, 1)), move(p(3, 1)));
+
+    expect(run(drawing, { type: "selectTool", tool: "door" })).toMatchObject({
+      tool: "door",
+      cursor: idleCursor,
     });
-  });
-
-  it("only lets go of a wall when the pointer leaves that same wall", () => {
-    const hovering = play(withTool("door", walled), { type: "hoverWall", key: "1,1:2,1" });
-
-    expect(play(hovering, { type: "leaveWall", key: "2,1:3,1" })).toBe(hovering);
-    expect(play(hovering, { type: "leaveWall", key: "1,1:2,1" }).cursor).toEqual({ kind: "idle" });
-  });
-
-  it("leaves walls alone while the wall tool is active", () => {
-    const state = play(withTool("wall", walled), { type: "hoverWall", key: "1,1:2,1" });
-
-    expect(play(state, { type: "clickWall", key: "1,1:2,1" })).toBe(state);
-  });
-
-  it("removes a fitting before the wall around it", () => {
-    const door = play(withTool("door", walled), { type: "clickWall", key: "2,1:3,1" });
-    const remove = withTool("remove", door);
-    const noDoor = play(remove, { type: "clickWall", key: "2,1:3,1" });
-    const noWall = play(noDoor, { type: "clickWall", key: "2,1:3,1" });
-
-    expect(openingAt(noDoor.plan, "2,1:3,1")).toBeNull();
-    expect(Object.keys(noDoor.plan.walls)).toHaveLength(3);
-    expect(Object.keys(noWall.plan.walls)).toEqual(["1,1:2,1", "3,1:4,1"]);
-  });
-
-  it("knocks down every wall along a dragged run with the remove tool", () => {
-    const state = play(withTool("remove", walled), ...drag({ x: 0, z: 1 }, { x: 3, z: 1 }));
-
-    expect(Object.keys(state.plan.walls)).toEqual(["3,1:4,1"]);
-  });
-
-  it("ignores walls while a run is being dragged", () => {
-    const dragging = play(withTool("remove", walled), {
-      type: "pressGround",
-      point: { x: 0, z: 1 },
-    });
-
-    expect(play(dragging, { type: "hoverWall", key: "1,1:2,1" })).toBe(dragging);
-    expect(play(dragging, { type: "clickWall", key: "1,1:2,1" })).toBe(dragging);
-  });
-
-  it("forgets the cursor when the tool changes", () => {
-    const hovering = play(withTool("remove", walled), { type: "hoverWall", key: "1,1:2,1" });
-
-    expect(withTool("wall", hovering).cursor).toEqual({ kind: "idle" });
+    expect(run(stateWith(emptyPlan, "door"), { type: "pointerLeave" }).cursor).toBe(idleCursor);
   });
 });

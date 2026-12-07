@@ -1,52 +1,43 @@
-import { type BuildPlan, hasWall, openingAt } from "../plan/buildPlan";
-import type { BuildAction } from "../plan/buildPlanReducer";
-import { type SegmentKey, segmentKey, type WallSegment } from "../walls/wallSegment";
+import type { OpeningKind } from "../openings/openingKind";
 
 /** The tools in the build palette. */
 export type BuildTool = "wall" | "door" | "window" | "remove";
 
 /**
- * A tool is declared by what it does to the plan. A tool that draws runs listens
- * to the ground; a tool that acts on walls makes standing walls catch the pointer.
+ * What pressing and dragging does with a tool: `draw` traces a new wall, `fit`
+ * sets a fitting into a wall and slides it along, and `remove` sweeps walls away.
  */
+export type BuildGesture =
+  | { readonly kind: "draw" }
+  | { readonly kind: "fit"; readonly fitting: OpeningKind }
+  | { readonly kind: "remove" };
+
 type BuildToolSpec = {
   readonly label: string;
   readonly hint: string;
-  readonly onRun: ((plan: BuildPlan, run: readonly WallSegment[]) => BuildAction) | null;
-  readonly onWall: ((plan: BuildPlan, key: SegmentKey) => BuildAction) | null;
+  readonly gesture: BuildGesture;
 };
 
 export const buildTools: Readonly<Record<BuildTool, BuildToolSpec>> = {
   wall: {
     label: "Wall",
-    hint: "Drag between grid points to raise a wall",
-    onRun: (_, segments) => ({ type: "raiseWalls", segments }),
-    onWall: null,
+    hint: "Drag to draw a wall, or hold Shift for a straight one",
+    gesture: { kind: "draw" },
   },
   door: {
     label: "Door",
-    hint: "Click a wall to fit a door",
-    onRun: null,
-    onWall: (_, key) => ({ type: "fitOpening", key, kind: "door" }),
+    hint: "Click a wall to fit a door, and drag to slide it",
+    gesture: { kind: "fit", fitting: "door" },
   },
   window: {
     label: "Window",
-    hint: "Click a wall to fit a window",
-    onRun: null,
-    onWall: (_, key) => ({ type: "fitOpening", key, kind: "window" }),
+    hint: "Click a wall to fit a window, and drag to slide it",
+    gesture: { kind: "fit", fitting: "window" },
   },
   remove: {
     label: "Remove",
-    hint: "Click a wall or fitting to remove it, or drag along walls",
-    onRun: (plan, segments) => ({
-      type: "removeWalls",
-      keys: segments.map(segmentKey).filter((key) => hasWall(plan, key)),
-    }),
-    // A fitting comes out first, so removing a door does not also knock down its wall.
-    onWall: (plan, key) =>
-      openingAt(plan, key) === null
-        ? { type: "removeWalls", keys: [key] }
-        : { type: "removeOpening", key },
+    hint: "Click a wall or fitting to remove it, or drag across walls",
+    gesture: { kind: "remove" },
   },
 };
 

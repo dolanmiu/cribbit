@@ -107,11 +107,13 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("group", { name: "Build tools" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Wall" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Drag between grid points to raise a wall",
+      "Drag to draw a wall, or hold Shift for a straight one",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Window" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Click a wall to fit a window");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Click a wall to fit a window, and drag to slide it",
+    );
 
     fireEvent.keyDown(screen.getByRole("region", { name: "Interactive isometric meadow" }), {
       key: "Escape",

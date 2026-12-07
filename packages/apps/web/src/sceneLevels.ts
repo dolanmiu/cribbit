@@ -1,0 +1,14 @@
+/**
+ * Heights for things laid flat on the meadow. Each floats just above the flat
+ * path stones and grass patches, and above the one before, so none is swallowed.
+ */
+export const sceneLevels = {
+  ground: 0,
+  /** The lot's pale pad, shown only while building. */
+  pad: 0.03,
+  /** Room floors, over the pad so building never tints them. */
+  floor: 0.04,
+  /** Rooms inside rooms are lifted this much per layer, so their floors never flicker. */
+  floorStep: 0.002,
+  marker: 0.07,
+} as const;

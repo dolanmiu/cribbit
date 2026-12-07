@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { type KeyboardEvent, useState } from "react";
 
-import { meadowLot } from "./building/grid/lot";
+import { meadowLot } from "./building/lot/lot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
@@ -55,9 +55,9 @@ export function IsometricRtsDemo() {
           shadows="percentage"
         >
           <MeadowScenery />
-          <Structures onWallEvent={build.onWallEvent} posts={build.posts} walls={build.walls} />
-          {build.onGroundEvent !== null && (
-            <BuildLayer lot={meadowLot} marker={build.marker} onGroundEvent={build.onGroundEvent} />
+          <Structures onPointer={build.onPointer} view={build.view} />
+          {build.onPointer !== null && (
+            <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
           )}
           <CameraRig {...pan.rigRefs} />
         </Canvas>

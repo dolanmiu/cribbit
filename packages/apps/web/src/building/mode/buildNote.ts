@@ -1,21 +1,43 @@
 import { openingSpecs } from "../openings/openingKind";
-import { openingAt } from "../plan/buildPlan";
+import { openingNear } from "../plan/buildPlan";
 import { type BuildAction, isActionAllowed } from "../plan/buildPlanReducer";
 import type { BuildModeState } from "./buildModeState";
 import { buildTools } from "./buildTools";
 
-/**
- * The status line while building: the tool's hint, unless the pending change needs
- * explaining, such as a wall that will not go up or a fitting about to come out.
- */
-export function describeBuildNote(state: BuildModeState, action: BuildAction | null): string {
-  if (action?.type === "raiseWalls" && !isActionAllowed(state.plan, action)) {
-    return "Walls can't cross a diagonal wall";
+/** The fitting the pointer rests on, if a fit or remove tool is over one. */
+function restingOn(state: BuildModeState) {
+  const { cursor, plan } = state;
+
+  if (cursor.kind !== "hover" || cursor.pointer.wall === null) {
+    return null;
   }
 
-  const opening = action?.type === "removeOpening" ? openingAt(state.plan, action.key) : null;
+  return Object.hasOwn(plan.walls, cursor.pointer.wall)
+    ? openingNear(plan, cursor.pointer.wall, cursor.pointer.at)
+    : null;
+}
 
-  return opening === null
-    ? buildTools[state.tool].hint
-    : `Click to take out this ${openingSpecs[opening].label}`;
+/**
+ * The status line while building: the tool's hint, unless the pointer is on
+ * something that needs explaining, such as a wall with no room for a fitting or a
+ * fitting that pressing would pick up or take out.
+ */
+export function describeBuildNote(state: BuildModeState, action: BuildAction | null): string {
+  const { gesture, hint } = buildTools[state.tool];
+
+  if (action?.type === "fitOpening" && !isActionAllowed(state.plan, action)) {
+    return `No room for a ${openingSpecs[action.kind].label} here`;
+  }
+
+  const opening = gesture.kind === "draw" ? null : restingOn(state);
+
+  if (opening === null) {
+    return hint;
+  }
+
+  const { label } = openingSpecs[opening.kind];
+
+  return gesture.kind === "remove"
+    ? `Click to take out this ${label}`
+    : `Drag to slide this ${label}`;
 }

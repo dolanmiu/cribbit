@@ -1,4 +1,4 @@
-/** The fittings that can be set into a wall segment, one per segment. */
+/** The fittings that can be set into a wall. */
 export type OpeningKind = "door" | "window";
 
 /**
@@ -7,7 +7,7 @@ export type OpeningKind = "door" | "window";
  */
 export type OpeningSpec = {
   readonly label: string;
-  /** Width of the gap along the wall, kept under a tile so the wall frames it. */
+  /** Width of the gap along the wall. */
   readonly width: number;
   readonly sill: number;
   readonly head: number;

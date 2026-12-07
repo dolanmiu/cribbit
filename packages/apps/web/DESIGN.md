@@ -295,7 +295,7 @@ Depth is soft and ambient. The scene earns its depth from orthographic projectio
 
 The form language is rounded and organic. The tray has 2rem corners (1.6rem compact) and carries a 1px dashed contour 6px inside its rim at 1.55rem (1.2rem compact), so the inner curve follows the outer one. Portraits and status dots are circles; chips, the speed track, its toggles, the recentre button and the sample tag are pills; mode tiles are 3.6rem squares with 1rem corners that turn into pills on the compact tray.
 
-Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle. In the scene, the cottage is the only prominent right angle.
+Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle. In the scene, the cottage is the only prominent right angle besides whatever the household builds.
 
 ### Named Rules
 
@@ -358,13 +358,14 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 - **Character:** The build tools, raised out of the tray only while Build is the mode.
 - **Shape:** A small paper tray 1rem above the main one, over its right end (centred on the compact tray): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
-- **Tools:** Wall, Door, Window and Remove as 3.6rem mode tiles with the same hover and pressed states. The status line carries the active tool's hint, or why a pending change won't go ahead.
+- **Tools:** Wall, Door, Window and Remove as 3.6rem mode tiles with the same hover and pressed states. The status line carries the active tool's hint, or what the pointer is on: a fitting that pressing would slide or take out, or a wall with no room for one.
 
 ### Build Mode in the Scene
 
-- **Grid:** A pale warm-paper pad over the lot crossed by deep-leaf grid lines at 40%, shown only while building. The stage cursor becomes a crosshair and a deep-leaf ring marks the corner under the pointer.
-- **Walls:** Cream (#f2e6cc) cel-shaded panels with round corner posts, doors in the cottage's brown (#9d7663) and windows in its teal glass (#8dbcc0). Walls cast shadows but don't receive them.
-- **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot stand.
+- **Lot:** A pale warm-paper pad over the lot with a fine deep-leaf outline, shown only while building. There is no grid: walls go wherever they are drawn. The stage cursor becomes a crosshair and a deep-leaf ring marks where a wall would start or end, filled with a dot when it would join a wall or joint.
+- **Walls:** Drawn by hand and smoothed: roughly straight drags come out straight, curves stay smooth curves, and sharp turns become crisp corners. Cream (#f2e6cc) cel-shaded walls with round posts at joints, doors in the cottage's brown (#9d7663) and windows in its teal glass (#8dbcc0). Walls cast shadows but don't receive them.
+- **Rooms:** Any area closed in by walls gets a pale board floor (#e4cfa6), so indoors reads apart from the meadow in every mode.
+- **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot fit. A fitting with no room stands proud of the wall rather than cutting it.
 
 ### Sample Tag
 
