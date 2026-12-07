@@ -73,7 +73,7 @@ components:
     textColor: "{colors.text}"
     rounded: "{rounded.tray}"
     padding: "0.9rem 1.15rem 0.85rem"
-    width: "min(calc(100% - 2rem), 62rem)"
+    width: "min(calc(100% - 2rem), 66rem)"
   hud-tray-compact:
     backgroundColor: "{colors.warm-surface}"
     textColor: "{colors.text}"
@@ -262,7 +262,7 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 **The Terrain-Led Rule.** Keep pastel terrain dominant; interface surfaces are cream or paper so they stay quiet and readable over the scene.
 
-**The One-Cue Rule.** Terracotta is reserved for focus, the blocked-critter cue, a need running low, form errors, which use the darkened #84483f as text, and build ghosts that warn of a removal or a wall that cannot stand. It appears as an outline, a dot, a halo, a faint chip tint, a need bar's slim fill or a see-through ghost, never as a broad opaque fill.
+**The One-Cue Rule.** Terracotta is reserved for focus, the blocked-critter cue, a need running low (its bar and the portrait's need bubble), form errors, which use the darkened #84483f as text, and build ghosts that warn of a removal or a wall that cannot stand. It appears as an outline, a dot, a halo, a faint chip tint, a need bar's slim fill or a see-through ghost, never as a broad opaque fill.
 
 **The Deep-Leaf Press Rule.** Every pressed toggle in the tray fills with deep leaf and turns its content warm paper; hover is pale cream with deep-leaf content. Selection never uses sage as a fill.
 
@@ -291,7 +291,7 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 The stage is fixed and full-bleed: the canvas fills the viewport edge to edge, with no page header, footer or frame. Keyboard focus on the stage draws an inset 3px terracotta outline at a -6px offset, because an outset ring around a full-screen stage would fall off-screen. The page keeps a 320px minimum width and never scrolls.
 
-One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 62rem wide with 1rem of air either side. It holds three zones:
+One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 66rem wide with 1rem of air either side, which leaves the centre zone room for the clock and its speed toggle inside its dividers. It holds three zones:
 
 - **Household** (left): the three portraits, then the selected critter's name, status chip and task.
 - **Place and time** (centre): the title, the clock with its speed toggles, and the polite live status line, separated from its neighbours by dashed sage hairlines.
@@ -346,7 +346,8 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Hover:** Rises 0.15rem.
 - **Selected:** Rises 0.5rem (0.35rem compact) with a 2px deep-leaf ring and deeper lift, easing over 320ms on `cubic-bezier(0.16, 1, 0.3, 1)`.
 - **Status dot:** 0.95rem at the bottom-right, ringed in warm paper: sage for working, terracotta for blocked, pond teal for done. A blocked dot breathes a 0.3rem terracotta halo on a 2.4s ease-in-out loop.
-- **Tooltip:** Name and status.
+- **Need bubble:** When a critter runs low on a need it is not yet seeing to, a 1.4rem thought bubble sits at the portrait's top-left, opposite the status dot: a rim-white circle ringed in warm paper with a 1px terracotta halo, holding that need's glyph at 0.85rem in darkened terracotta (#84483f). It rises in over 320ms and goes once the critter starts tending the need.
+- **Tooltip:** Name and status, then the low need's mood when there is one ("Clover · Needs you · Getting lonely"); the portrait's accessible name reads the same.
 
 ### Status Chips
 

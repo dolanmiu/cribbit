@@ -1,4 +1,11 @@
-import { type CritterNeeds, findLowestNeed, lowBelow, needOrder, needSpecs } from "./needs";
+import {
+  type CritterNeeds,
+  findLowestNeed,
+  lowBelow,
+  type NeedKind,
+  needOrder,
+  needSpecs,
+} from "./needs";
 
 /** How a need's bar reads at a glance: running out, getting there, or fine. */
 export type NeedBand = "low" | "fair" | "good";
@@ -15,6 +22,17 @@ export function bandOf(level: number): NeedBand {
   }
 
   return level < goodFrom ? "fair" : "good";
+}
+
+/**
+ * The need a critter is running low on and not yet seeing to, if any. It is the
+ * one worth a glance from the roster: a need being tended is already in hand.
+ */
+export function findUnmetNeed(needs: CritterNeeds): NeedKind | null {
+  const waiting = needOrder.filter((kind) => kind !== needs.tending);
+  const lowest = findLowestNeed(needs.levels, waiting);
+
+  return bandOf(needs.levels[lowest]) === "low" ? lowest : null;
 }
 
 /** Moods by average fullness, best first; anything below the last is worn out. */
@@ -34,10 +52,10 @@ export function describeMood(needs: CritterNeeds): string {
     return needSpecs[needs.tending].activity;
   }
 
-  const lowest = findLowestNeed(needs.levels);
+  const unmet = findUnmetNeed(needs);
 
-  if (bandOf(needs.levels[lowest]) === "low") {
-    return needSpecs[lowest].lowMood;
+  if (unmet !== null) {
+    return needSpecs[unmet].lowMood;
   }
 
   const total = needOrder.reduce((sum, kind) => sum + needs.levels[kind], 0);

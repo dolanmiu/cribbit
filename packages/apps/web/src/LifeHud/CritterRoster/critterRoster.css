@@ -149,3 +149,38 @@
     transform: translateY(-0.35rem);
   }
 }
+
+/*
+ * A thought bubble on a portrait whose critter is running low on a need and has
+ * not seen to it yet: the need's glyph on paper, ringed in the One-Cue terracotta,
+ * opposite the status dot so the two never crowd each other.
+ */
+.critter-portrait__need {
+  position: absolute;
+  top: -0.4rem;
+  left: -0.15rem;
+  display: grid;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 2px solid var(--hud-paper);
+  border-radius: 50%;
+  background: var(--hud-rim);
+  box-shadow:
+    0 0 0 1px rgb(180 117 107 / 70%),
+    0 2px 5px rgb(83 105 93 / 16%);
+  color: #84483f;
+  place-items: center;
+  animation: critter-need-rise 320ms var(--hud-ease);
+}
+
+.critter-portrait__need .hud-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+@keyframes critter-need-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem) scale(0.8);
+  }
+}

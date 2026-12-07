@@ -21,7 +21,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 1.25rem;
-  width: min(calc(100% - 2rem), 62rem);
+  width: min(calc(100% - 2rem), 66rem);
   padding: 0.9rem 1.15rem 0.85rem;
   border: 2px solid var(--hud-rim);
   border-radius: 2rem;
