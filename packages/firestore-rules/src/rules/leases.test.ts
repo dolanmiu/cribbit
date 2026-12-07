@@ -11,6 +11,7 @@ import {
   runningRunner,
   seed,
   seedCrib,
+  withoutHome,
   yesterday,
 } from "../fixtures";
 import {
@@ -59,6 +60,34 @@ describe("leases", () => {
     await assertSucceeds(setDoc(doc(player, lease), newLease("player-tab", playerUid)));
     await assertSucceeds(getDoc(doc(player, lease)));
     await assertFails(getDoc(doc(stranger, lease)));
+  });
+
+  it("runs a critter only on a runner with the same home", async () => {
+    await seedRunners(environment());
+    const fern = cribChildPath(cribId, "critters", "fern");
+    const fernLease = cribChildPath(cribId, "leases", "fern");
+    await seed(environment(), {
+      [fern]: { ...newCritter(), home: "checkout-a", createdAt: yesterday },
+      [runner("player-terminal")]: { ...runningRunner(playerUid, 10), home: "checkout-a" },
+      [runner("player-elsewhere")]: { ...runningRunner(playerUid, 10), home: "checkout-b" },
+    });
+    const player = signedInAs(environment(), playerUid).firestore();
+
+    await assertFails(setDoc(doc(player, fernLease), newLease("player-tab", playerUid)));
+    await assertFails(setDoc(doc(player, fernLease), newLease("player-elsewhere", playerUid)));
+    await assertFails(setDoc(doc(player, lease), newLease("player-terminal", playerUid)));
+    await assertSucceeds(setDoc(doc(player, fernLease), newLease("player-terminal", playerUid)));
+  });
+
+  it("counts a critter or runner stored before homes as having none", async () => {
+    await seedRunners(environment());
+    await seed(environment(), {
+      [critter]: { ...withoutHome(newCritter()), createdAt: yesterday },
+      [runner("player-old-tab")]: withoutHome(runningRunner(playerUid, 10)),
+    });
+    const player = signedInAs(environment(), playerUid).firestore();
+
+    await assertSucceeds(setDoc(doc(player, lease), newLease("player-old-tab", playerUid)));
   });
 
   it("refuses to take a critter from a runner that is still beating", async () => {

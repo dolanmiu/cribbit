@@ -64,16 +64,19 @@ The interface aims to communicate what is happening while preserving a sense of 
 The repository is a TypeScript ESM npm monorepo. Deployable apps live in
 `packages/apps/*`, while shared libraries such as `packages/core` live directly
 under `packages/*`. The web and extension surfaces share the React and Three.js
-core; the Tauri desktop app packages the web build, and the Ink CLI shares the
-core domain types. The Docusaurus documentation site lives in `packages/docs`.
+core; the Tauri desktop app packages the web build, and the Ink CLI runs a crib
+with the same `@cribbit/crib` the web app does. The Docusaurus documentation site lives in `packages/docs`.
 
 ## Try the CLI
 
+Run it in a checkout to sign the terminal in through your browser and move a
+critter in for that checkout:
+
 ```bash
-npx cribbit "tidy up the README"
+npx cribbit
 ```
 
-The CLI is an early scaffold; see the [CLI docs](https://dolanmiu.github.io/cribbit/docs/cli).
+The critter has no agent behind it yet; see the [CLI docs](https://dolanmiu.github.io/cribbit/docs/cli).
 
 ## Local setup
 

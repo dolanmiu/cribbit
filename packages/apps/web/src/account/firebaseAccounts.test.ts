@@ -4,9 +4,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFirebaseAccounts, unnamed } from "./firebaseAccounts";
 
 const authMocks = vi.hoisted(() => ({
-  GoogleAuthProvider: vi.fn(function GoogleAuthProvider() {}),
+  GoogleAuthProvider: Object.assign(
+    vi.fn(function GoogleAuthProvider() {}),
+    {
+      credentialFromResult: vi.fn(
+        (result: { idToken?: string }): { idToken?: string } | null => result,
+      ),
+    },
+  ),
   onAuthStateChanged: vi.fn(),
-  signInWithPopup: vi.fn(async () => ({})),
+  reauthenticateWithPopup: vi.fn(async () => ({ idToken: "again" })),
+  signInWithPopup: vi.fn(async (): Promise<{ idToken?: string }> => ({})),
   signOut: vi.fn(async () => {}),
 }));
 
@@ -54,5 +62,26 @@ describe("createFirebaseAccounts", () => {
       expect.any(authMocks.GoogleAuthProvider),
     );
     expect(authMocks.signOut).toHaveBeenCalledWith(auth);
+  });
+
+  it("hands over Google's ID token, signing in afresh as whoever is signed in", async () => {
+    const signedOut = { ...auth, currentUser: null } as unknown as Auth;
+    const signedIn = { ...auth, currentUser: { uid: "u1" } } as unknown as Auth;
+
+    authMocks.signInWithPopup.mockResolvedValueOnce({ idToken: "fresh" });
+    expect(await createFirebaseAccounts(signedOut).googleIdToken()).toBe("fresh");
+    expect(await createFirebaseAccounts(signedIn).googleIdToken()).toBe("again");
+    expect(authMocks.reauthenticateWithPopup).toHaveBeenCalledWith(
+      { uid: "u1" },
+      expect.any(authMocks.GoogleAuthProvider),
+    );
+  });
+
+  it("fails if Google signs in without an ID token", async () => {
+    authMocks.signInWithPopup.mockResolvedValueOnce({});
+
+    const signedOut = { ...auth, currentUser: null } as unknown as Auth;
+
+    await expect(createFirebaseAccounts(signedOut).googleIdToken()).rejects.toThrow("ID token");
   });
 });

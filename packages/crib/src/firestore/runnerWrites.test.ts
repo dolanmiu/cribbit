@@ -7,7 +7,7 @@ import type { RunningCrib } from "../runningCrib";
 import { owner } from "../sampleCrib.test-utils";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { createRunnerWrites } from "./runnerWrites";
-import { seedCrib, storedAt } from "./seedCrib.test-utils";
+import { seedCrib, storedAt, withoutHome } from "./seedCrib.test-utils";
 import { watchRunningCrib } from "./watchRunningCrib";
 
 vi.mock(
@@ -23,6 +23,7 @@ describe("running a crib", () => {
     uid: owner.uid,
     displayName: owner.displayName,
     kind: "browser",
+    home: null,
     capacity: 8,
   };
 
@@ -62,6 +63,7 @@ describe("running a crib", () => {
         uid: owner.uid,
         displayName: owner.displayName,
         kind: "browser",
+        home: null,
         capacity: 8,
         startedAtMs: firestore.stampedAt,
         heartbeatAtMs: firestore.stampedAt,
@@ -101,6 +103,31 @@ describe("running a crib", () => {
     await perform({ type: "release", critterId: "pip" });
 
     expect(latest()?.critters[2].runner).toBeNull();
+  });
+
+  it("gives a critter stored before homes none when it records its needs, and keeps any it has", async () => {
+    const { latest, perform, cribId } = await openAndRun();
+    const needs = { ...latest()!.critters[2].needs, minute: 2000 };
+    firestore.docs.set(
+      `cribs/${cribId}/critters/pip`,
+      withoutHome(firestore.docs.get(`cribs/${cribId}/critters/pip`)!),
+    );
+    firestore.docs.set(`cribs/${cribId}/critters/clover`, {
+      ...firestore.docs.get(`cribs/${cribId}/critters/clover`),
+      home: "checkout",
+    });
+    await perform({ type: "claim", critterId: "pip" });
+    await perform({ type: "claim", critterId: "clover" });
+
+    expect(latest()?.critters[2].home).toBeNull();
+
+    await perform({ type: "checkpoint", critterId: "pip", needs });
+    await perform({ type: "checkpoint", critterId: "clover", needs });
+
+    expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({ home: null });
+    expect(firestore.docs.get(`cribs/${cribId}/critters/clover`)).toMatchObject({
+      home: "checkout",
+    });
   });
 
   it("clears away a runner long gone", async () => {
@@ -162,7 +189,7 @@ describe("running a crib", () => {
     const crib = `cribs/${cribId}`;
     const legacy = { ...firestore.docs.get(crib) };
     delete legacy.hosting;
-    const setAt = { toMillis: () => Date.now() - 10_000 };
+    const setAt = storedAt(Date.now() - 10_000);
 
     firestore.docs.set(crib, { ...legacy, clock: { minute: 600, speed: "play", setAt } });
     await perform({ type: "join" });

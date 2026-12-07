@@ -46,6 +46,16 @@ describe("runnerDuties", () => {
     expect(runnerDuties(crib([me], all), "me", now)).toEqual([]);
   });
 
+  it("takes on only the critters of its own home", () => {
+    const terminal = sampleRunner({ id: "terminal", home: "checkout", heartbeatAtMs: now });
+    const fern = { ...sampleCrib().critters[0], id: "fern", home: "checkout" };
+    const withFern = crib([me, terminal], all);
+    const both = { ...withFern, critters: [...withFern.critters, fern] };
+
+    expect(runnerDuties(both, "terminal", now)).toEqual([{ type: "claim", critterId: "fern" }]);
+    expect(runnerDuties(both, "me", now)).toEqual([]);
+  });
+
   it("beats once its last heartbeat is due", () => {
     const later = now + runnerSettings.heartbeatSeconds * second;
 

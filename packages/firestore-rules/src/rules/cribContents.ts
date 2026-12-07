@@ -17,6 +17,7 @@ import {
   call,
   type Condition,
   field,
+  fieldOr,
   incoming,
   listOf,
   rule,
@@ -101,7 +102,9 @@ const livedFields: readonly (keyof CritterDocument & string)[] = ["status", "nee
  * Critters. Anyone in the crib may rename one, but while a live runner holds its
  * lease, only that runner's owner changes what it is doing. That fences out a
  * computer that lost the lease while it was asleep and wakes to write what it
- * last knew over the new runner's work.
+ * last knew over the new runner's work. A critter's home never changes, since
+ * its agent's work is in that checkout; one stored before homes existed has
+ * none, and keeps none.
  */
 export function createCrittersRules(root: RootFunctions): IFirestoreRulesModelConstructor {
   const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(critterId)`;
@@ -113,6 +116,7 @@ export function createCrittersRules(root: RootFunctions): IFirestoreRulesModelCo
     onCreate: [stampedNow<CritterDocument>("createdAt")],
     onUpdate: [
       unchanged<CritterDocument>("createdAt"),
+      `${field<CritterDocument>(incoming, "home")} == ${fieldOr<CritterDocument>(stored, "home", "null")}`,
       anyOf(
         `!${incoming}.diff(${stored}).affectedKeys().hasAny(${listOf(livedFields)})`,
         `!exists(${lease})`,

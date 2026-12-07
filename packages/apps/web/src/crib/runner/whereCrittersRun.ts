@@ -1,4 +1,5 @@
-import { isLive } from "@cribbit/crib";
+import { isLive, type StoredRunner } from "@cribbit/crib";
+import type { RunnerKind } from "@cribbit/models";
 
 import type { CribSnapshot } from "../cribSnapshot";
 
@@ -9,23 +10,32 @@ export type RunningPlace = {
   readonly place: string;
 };
 
+/** Where each kind of runner is, as a phrase that takes whose it is. */
+const placeOf: Readonly<Record<Exclude<RunnerKind, "server">, (whose: string) => string>> = {
+  browser: (whose) => `On ${whose} computer`,
+  desktop: (whose) => `On ${whose} computer`,
+  cli: (whose) => `In ${whose} terminal`,
+};
+
+function describeRunner(runner: StoredRunner, uid: string): string {
+  if (runner.kind === "server") {
+    return "On Cribbit's servers";
+  }
+
+  return placeOf[runner.kind](runner.uid === uid ? "your" : `${runner.displayName}'s`);
+}
+
 /**
  * Where each of the crib's critters runs at `nowMs`, as seen by `uid`. Every
  * tab of theirs counts as their computer, since they cannot tell tabs apart
- * either; a critter whose runner has gone quiet is waiting for another.
+ * either. A critter whose runner has gone quiet is waiting for another, and
+ * one that lives in a checkout can only wait for that checkout's terminal.
  */
 export function whereCrittersRun(crib: CribSnapshot, uid: string, nowMs: number): RunningPlace[] {
-  return crib.critters.map(({ id, name, runner: runnerId }) => {
+  return crib.critters.map(({ id, name, home, runner: runnerId }) => {
     const runner = crib.runners.find((each) => each.id === runnerId && isLive(each, nowMs));
-    const place =
-      runner === undefined
-        ? "Waiting for a computer"
-        : runner.kind === "server"
-          ? "On Cribbit's servers"
-          : runner.uid === uid
-            ? "On your computer"
-            : `On ${runner.displayName}'s computer`;
+    const waiting = home === null ? "Waiting for a computer" : "Waiting for its terminal";
 
-    return { id, name, place };
+    return { id, name, place: runner === undefined ? waiting : describeRunner(runner, uid) };
   });
 }

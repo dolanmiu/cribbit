@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./firestore": "./src/firestore/index.ts",
-    "./testing/fakeFirestore": "./src/firestore/fakeFirestore.test-utils.ts"
+    "./testing/fakeFirestore": "./src/firestore/fakeFirestore.test-utils.ts",
+    "./testing/seedCrib": "./src/firestore/seedCrib.test-utils.ts",
+    "./testing/sampleCrib": "./src/sampleCrib.test-utils.ts"
   },
   "scripts": {
     "format": "oxfmt --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",

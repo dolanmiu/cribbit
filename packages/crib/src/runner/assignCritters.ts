@@ -1,7 +1,11 @@
 import type { StoredRunner } from "../runningCrib";
 
-/** A critter as the sharing-out sees it: who it is, and which runner holds it. */
-export type HeldCritter = { readonly id: string; readonly runner: string | null };
+/** A critter as the sharing-out sees it: who it is, where it can run, and which runner holds it. */
+export type HeldCritter = {
+  readonly id: string;
+  readonly home: string | null;
+  readonly runner: string | null;
+};
 
 /**
  * Runners in the order they arrived, the oldest first. Everyone sorts the same
@@ -38,16 +42,8 @@ function shareOut(count: number, runners: readonly StoredRunner[]): Record<strin
   return shares;
 }
 
-/**
- * Which live runner should run each critter.
- *
- * It is a pure function of the crib, so every runner works it out alike and
- * acts only on its own part, with nobody coordinating. Critters stay where
- * they are while their runner is within its share, so a runner arriving or
- * leaving moves as few as it must. A critter missing from the result waits
- * until a runner has room for it.
- */
-export function assignCritters(
+/** Shares critters that can all run on any of `liveRunners` out between them. */
+function assignWithin(
   critters: readonly HeldCritter[],
   liveRunners: readonly StoredRunner[],
 ): ReadonlyMap<string, string> {
@@ -82,4 +78,31 @@ export function assignCritters(
   }
 
   return assignment;
+}
+
+/**
+ * Which live runner should run each critter.
+ *
+ * It is a pure function of the crib, so every runner works it out alike and
+ * acts only on its own part, with nobody coordinating. A critter only goes to
+ * a runner with its home, so each home's critters are shared out between that
+ * home's runners alone. Critters stay where they are while their runner is
+ * within its share, so a runner arriving or leaving moves as few as it must.
+ * A critter missing from the result waits until a runner with its home has
+ * room for it.
+ */
+export function assignCritters(
+  critters: readonly HeldCritter[],
+  liveRunners: readonly StoredRunner[],
+): ReadonlyMap<string, string> {
+  const homes = new Set(critters.map(({ home }) => home));
+
+  return new Map(
+    [...homes].flatMap((home) => [
+      ...assignWithin(
+        critters.filter((critter) => critter.home === home),
+        liveRunners.filter((runner) => runner.home === home),
+      ),
+    ]),
+  );
 }

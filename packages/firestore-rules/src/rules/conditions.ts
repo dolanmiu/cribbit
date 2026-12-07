@@ -45,6 +45,19 @@ export function field<Document>(data: string, name: keyof Document & string): st
 }
 
 /**
+ * A field of a stored document, or `fallback` (rules source) where documents
+ * written before the field existed lack it. Like `field`, the name goes
+ * through the document's type.
+ */
+export function fieldOr<Document>(
+  data: string,
+  name: keyof Document & string,
+  fallback: string,
+): string {
+  return `${data}.get('${name}', ${fallback})`;
+}
+
+/**
  * The write stamps `name` with the server's clock. A client that sends
  * `serverTimestamp()` passes; one that sends its own clock's time cannot,
  * because only the server's value equals the request's time exactly.

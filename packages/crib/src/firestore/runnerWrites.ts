@@ -10,7 +10,13 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, cribPath, type LeaseDocument, type RunnerDocument } from "@cribbit/models";
+import {
+  cribChildPath,
+  cribPath,
+  type CritterDocument,
+  type LeaseDocument,
+  type RunnerDocument,
+} from "@cribbit/models";
 
 import { clockStopsAt, minuteAt } from "../clock";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
@@ -61,7 +67,7 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
     cribId: string,
     runner: RunnerIdentity,
     critterId: string,
-    act: (transaction: Transaction) => void,
+    act: (transaction: Transaction) => void | Promise<void>,
   ) =>
     runTransaction(db, async (transaction) => {
       const lease = (await transaction.get(leaseRef(cribId, critterId))).data() as
@@ -72,7 +78,7 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
         throw new LeaseLost(critterId);
       }
 
-      act(transaction);
+      await act(transaction);
     });
 
   const writes: DutyWrites = {
@@ -82,6 +88,7 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
         uid: runner.uid,
         displayName: runner.displayName,
         kind: runner.kind,
+        home: runner.home,
         capacity: runner.capacity,
         startedAt: now,
         heartbeatAt: now,
@@ -127,10 +134,17 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
         transaction.delete(leaseRef(cribId, critterId));
       }),
 
-    checkpoint: (cribId, runner, { critterId, needs }) =>
-      whileHolding(cribId, runner, critterId, (transaction) => {
-        transaction.update(doc(db, cribChildPath(cribId, "critters", critterId)), { needs });
-      }),
+    // A critter stored before homes existed has none, and gets `null` written
+    // with its needs so it matches its schema again.
+    checkpoint: (cribId, runner, { critterId, needs }) => {
+      const ref = doc(db, cribChildPath(cribId, "critters", critterId));
+
+      return whileHolding(cribId, runner, critterId, async (transaction) => {
+        const stored = (await transaction.get(ref)).data() as Partial<CritterDocument> | undefined;
+
+        transaction.update(ref, { needs, home: stored?.home ?? null });
+      });
+    },
 
     forget: (cribId, _runner, { runnerId }) => deleteDoc(runnerRef(cribId, runnerId)),
   };

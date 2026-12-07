@@ -41,6 +41,13 @@ export type StoredNeeds = {
 export type CritterDocument = {
   readonly name: string;
   readonly species: CritterSpecies;
+  /**
+   * Where the critter's agent works, or `null` for a critter any browser tab
+   * can run. An agent can only work in the checkout it was set up in, so only
+   * a runner offering the same home may run it. Its terminal makes the key,
+   * which says nothing about the machine or the path it stands for.
+   */
+  readonly home: string | null;
   readonly status: AgentStatus;
   readonly position: GroundPoint;
   readonly needs: StoredNeeds;
@@ -52,6 +59,7 @@ const level: NumberSpec = { kind: "number", min: 0, max: 100 };
 export const critterSchema: DocumentSchema<CritterDocument> = {
   name: { kind: "string", maxLength: limits.name },
   species: { kind: "oneOf", values: critterSpecies },
+  home: { kind: "string", maxLength: limits.id, nullable: true },
   status: { kind: "oneOf", values: agentStatuses },
   position: groundPointSpec,
   needs: {

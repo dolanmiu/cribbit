@@ -37,5 +37,6 @@ it rather than writing a number.
 
 `@cribbit/crib/testing/fakeFirestore` is just enough of Firestore, in memory,
 to run the store against. Mock `firebase/firestore` with its `module` and the
-code under test, here or in an app, runs on it unchanged. `seedCrib` stores a
-sample crib to watch.
+code under test, here or in an app, runs on it unchanged.
+`@cribbit/crib/testing/seedCrib` stores a sample crib to watch, and
+`@cribbit/crib/testing/sampleCrib` is the same crib as a runner sees it.

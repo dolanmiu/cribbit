@@ -55,6 +55,13 @@ treat them as local with a clock kept when it was set, and the owner's runner
 adds them the first time it keeps the clock. Remove that once no such crib is
 left.
 
+Critters and runners stored before `home` existed lack it. Readers treat it as
+`null` (a critter or runner with no home), the rules read it with
+`get('home', null)`, and a critter's runner adds it the first time it records
+the critter's needs. A runner from before `home` only ever beats, which the
+rules allow, and is forgotten once it stops. Remove that once no such critter
+is left.
+
 Timestamps are typed by shape (`Timestamp`), so either Firebase SDK's class
 satisfies them. Write them with `serverTimestamp()`: the rules only accept the
 server's clock.

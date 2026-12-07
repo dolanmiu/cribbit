@@ -15,4 +15,12 @@ export type Accounts = {
   watch(onChange: (account: Account | null) => void): () => void;
   signIn(): Promise<void>;
   signOut(): Promise<void>;
+  /**
+   * Signs in with Google afresh and hands back Google's ID token, which another
+   * Cribbit app on this computer (the terminal app) signs in with as the same
+   * person. A browser can sign in with Google where a terminal can't, so the
+   * terminal borrows it. Someone already signed in here must choose the same
+   * Google account again.
+   */
+  googleIdToken(): Promise<string>;
 };

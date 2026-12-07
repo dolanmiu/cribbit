@@ -1,6 +1,11 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type LeaseDocument, type RunnerDocument } from "@cribbit/models";
+import {
+  collections,
+  type CritterDocument,
+  type LeaseDocument,
+  type RunnerDocument,
+} from "@cribbit/models";
 
 import {
   allOf,
@@ -8,6 +13,7 @@ import {
   call,
   type Condition,
   field,
+  fieldOr,
   incoming,
   rule,
   signedInUid,
@@ -19,7 +25,9 @@ import { isLiveRunner, runnerPath } from "./runners";
 
 /**
  * Which runner runs each critter. A lease can only name one of the claimant's
- * own live runners, and only for a critter that exists. Nobody takes a lease
+ * own live runners, and only for a critter that exists and shares the
+ * runner's home: a critter whose agent works in a checkout runs only in that
+ * checkout's terminal, and one with no home only in a browser. Nobody takes a lease
  * from a runner that is still beating: it is handed back first, or its runner
  * stops beating and loses it. That is what keeps two computers from running one
  * critter, whatever each thinks the crib looks like.
@@ -28,14 +36,17 @@ export function createLeasesRules(root: RootFunctions): IFirestoreRulesModelCons
   const isMember = call(root.isCribMember, "cribId");
   const claimant = field<LeaseDocument>(incoming, "runner");
   const holder = field<LeaseDocument>(stored, "runner");
+  const critter = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.critters}/$(critterId)`;
+  const claimantData = `get(${runnerPath(claimant)}).data`;
   const isClaim = allOf(
     isMember,
     call(root.isLease, incoming),
     `${field<LeaseDocument>(incoming, "uid")} == ${signedInUid}`,
-    `${field<RunnerDocument>(`get(${runnerPath(claimant)}).data`, "uid")} == ${signedInUid}`,
+    `${field<RunnerDocument>(claimantData, "uid")} == ${signedInUid}`,
     isLiveRunner(claimant),
     stampedNow<LeaseDocument>("since"),
-    `exists(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.critters}/$(critterId))`,
+    `exists(${critter})`,
+    `${fieldOr<CritterDocument>(`get(${critter}).data`, "home", "null")} == ${fieldOr<RunnerDocument>(claimantData, "home", "null")}`,
   );
 
   return class extends FirestoreRulesModel {
