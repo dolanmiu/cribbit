@@ -58,6 +58,27 @@ describe("ESLint configuration", () => {
     expect(ruleIds(messages)).not.toContain("simple-import-sort/imports");
   });
 
+  it("rejects source files longer than 400 lines", async () => {
+    const lines = (count: number) =>
+      Array.from({ length: count }, (_, index) => `export const value${index} = ${index};`).join(
+        "\n",
+      );
+
+    expect(ruleIds(await lint(lines(401), "packages/core/src/Example.ts"))).toContain("max-lines");
+    expect(ruleIds(await lint(lines(400), "packages/core/src/Example.ts"))).not.toContain(
+      "max-lines",
+    );
+  });
+
+  it("counts blank lines and comments towards the 400-line limit", async () => {
+    const padded = [
+      "export const value = 1;",
+      ...Array.from({ length: 400 }, () => "// note"),
+    ].join("\n");
+
+    expect(ruleIds(await lint(padded, "packages/core/src/Example.ts"))).toContain("max-lines");
+  });
+
   it("rejects unhandled asynchronous queries", async () => {
     const messages = await lint(`
       import { screen } from "@testing-library/react";

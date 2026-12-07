@@ -40,14 +40,12 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+      // Aim for about 300 lines; past 400 a file has more than one job and should be split.
+      "max-lines": ["error", { max: 400, skipBlankLines: false, skipComments: false }],
       "simple-import-sort/imports": [
         "error",
         {
-          groups: [
-            ["^(?!@cribbit(?:/|$))(?:node:|@?\\w)"],
-            ["^@cribbit(?:/|$)"],
-            ["^\\."],
-          ],
+          groups: [["^(?!@cribbit(?:/|$))(?:node:|@?\\w)"], ["^@cribbit(?:/|$)"], ["^\\."]],
         },
       ],
     },

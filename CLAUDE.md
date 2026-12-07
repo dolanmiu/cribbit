@@ -20,7 +20,10 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 - Keep changes inside the owning workspace; promote code to `packages/core` only
   when at least two surfaces genuinely share it.
 - For React composition, keep child components in subfolders under their parent; place components shared by multiple parents at their lowest common parent.
-- Prefer small, readable files with one clear responsibility.
+- Prefer small, readable files with one clear responsibility. Aim for about 300
+  lines; ESLint's `max-lines` rejects any source file over 400, so split before then.
+- Prefer declarative code: describe behaviour as data and pure functions (lookup
+  tables, reducers, derived views) and keep imperative handlers thin.
 - Write tests with React Testing Library for UI behaviour. Do not expose private
   functions solely to make them testable; test observable behaviour instead.
 - When two or more workspaces use a dependency, declare it once at the repository root so they share one version and upgrades happen in one place.
