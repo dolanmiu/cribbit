@@ -33,7 +33,7 @@ describe("NeedsCard", () => {
     );
     expect(screen.getByRole("meter", { name: "Hunger" })).toHaveAttribute(
       "aria-valuetext",
-      "27%, refilling",
+      "27%, running low, refilling",
     );
     expect(screen.getByRole("meter", { name: "Comfort" })).toHaveAttribute("aria-valuetext", "90%");
   });

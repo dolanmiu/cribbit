@@ -221,11 +221,13 @@ export function EnergyIcon() {
   );
 }
 
+/** A kite on a bowed tail: play in a meadow, and nothing like a lightbulb at 1x. */
 export function FunIcon() {
   return (
     <HudIcon>
-      <path d="M12 3.8c-3.1 0-5.4 2.5-5.4 5.6 0 3.5 2.8 6.4 5.4 6.4s5.4-2.9 5.4-6.4c0-3.1-2.3-5.6-5.4-5.6Z" />
-      <path d="M9.4 8.6a2.8 2.8 0 0 1 2-2.1M12 15.8c-1.1 1.4 1.1 2.6 0 4.4" />
+      <path d="M12 3.5 17.5 9.5 12 15.5 6.5 9.5Z" />
+      <path d="M12 15.5c-1.6 1.1.4 2.2-1.2 3.4s-2.2.2-3.3 1.1" />
+      <path d="m9.7 17.8-.9-.9M11 19.6l-.4 1.1" />
     </HudIcon>
   );
 }

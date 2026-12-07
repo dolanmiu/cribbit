@@ -21,7 +21,7 @@ colors:
   contour: "rgb(91 122 103 / 32%)"
   terracotta: "#b4756b"
   need-green: "#6f9868"
-  honey: "#bb8a3d"
+  honey: "#a97b33"
 typography:
   title:
     fontFamily: "Kalam, Trebuchet MS, sans-serif"
@@ -241,7 +241,7 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 - **Badge Cream** (badge-paper): The sample tag only.
 - **Pond Teal** (done-teal): The "done" status dot and the tint behind the done chip.
 - **Need Green** (need-green): The fill of a need bar at 60 or more. It is a step darker than sage so the fill holds 3:1 against its rim-white groove.
-- **Honey** (honey): The fill of a need bar from 30 to 59, a straw tone between the meadow and the terracotta cue.
+- **Honey** (honey): The fill of a need bar from 30 to 59, a straw tone between the meadow and the terracotta cue, deep enough to hold 3.7:1 against the groove.
 
 ### Tertiary
 
@@ -297,9 +297,9 @@ One tray floats bottom-centre over the scene, 1rem from the bottom (respecting t
 - **Place and time** (centre): the title, the clock with its speed toggles, and the polite live status line, separated from its neighbours by dashed sage hairlines.
 - **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Shop mode tiles.
 
-In Live mode the selected critter's needs card floats 1rem above the tray over its left end, lined up with the portraits; Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
+In Live mode the selected critter's needs card floats 1rem above the tray over its left end, lined up with the portraits (1.6rem on the compact tray, to clear the sample tag); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
 
-Above 1120px the zones sit in one row (`auto | 1fr | auto`, 1.25rem column gap). At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills, and the needs card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below each need stacks its bar under its label so the bars stay long enough to read.
+Above 1120px the zones sit in one row (`auto | 1fr | auto`, 1.25rem column gap). At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills, and the needs card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the needs card runs three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
 
 The spacing rhythm inside the tray runs 0.35rem, 0.6rem, 0.85rem and 1.25rem, with 1rem as the distance from the viewport edge.
 
@@ -358,9 +358,9 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Shape:** The build palette's small paper tray: 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
 - **Header:** "Name's needs" in bold body type and deep leaf, with a mood line in muted status type on the right. The mood line says what the critter is doing about a need ("Having a snack"), else names a need running low ("Getting lonely"), else sums up its average ("Feeling great", "Content", "A little frazzled", "Worn out").
 - **Needs:** Hunger, Energy, Fun, Social, Hygiene and Comfort in two columns of three rows, each a 1.1rem glyph from the shared family, a label, and a bar. Fixed columns keep the bars in each column aligned.
-- **Bars:** A 0.8rem rim-white pill with the Pressed Groove and 2px padding, holding a pill fill whose length is the level. The fill is cel-shaded, with a hard-edged 28% white highlight over its top 45%. It bands need green at 60 and above, honey from 30, and terracotta under 30. Width glides over 600ms on the tray's ease, so switching critters slides every bar to the new levels. Colour changes over 200ms ease-out.
-- **Refilling:** The need a critter is tending gets a deep-leaf, bold label and a pair of rising chevrons after its bar that bob 3px on a 1.6s ease-in-out loop.
-- **Semantics:** Each bar is a meter named by its label, reading its percentage and "refilling" while tended, so no one has to judge a shade.
+- **Bars:** A 0.8rem rim-white pill with the Pressed Groove and 2px padding, holding a pill fill whose length is the level. The fill is cel-shaded, with a hard-edged 18% white highlight over its top 40%. It bands need green at 60 and above, honey from 30, and terracotta under 30, when the groove's edge also turns terracotta so "low" never rests on hue alone. Width glides over 600ms on the tray's ease, so switching critters slides every bar to the new levels. Colour changes over 200ms ease-out.
+- **Refilling:** The need a critter is tending gets a deep-leaf, bold label and a pair of rising chevrons beside it, which bob 3px on a 1.6s ease-in-out loop. Every row keeps the chevrons' slot between label and bar, so the bars end flush with the card's inner edge.
+- **Semantics:** Each bar is a meter named by its label, reading its percentage plus "running low" and "refilling" when they apply, so no one has to judge a shade.
 
 ### Clock and Speed Toggle
 
@@ -394,7 +394,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Build Palette
 
 - **Character:** The build tools, raised out of the tray only while Build is the mode.
-- **Shape:** A small paper tray 1rem above the main one, over its right end (centred on the compact tray): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
+- **Shape:** A small paper tray 1rem above the main one, over its right end (centred and 1.6rem above on the compact tray, clearing the sample tag): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
 - **Tools:** Wall, Door, Window and Remove as 3.6rem mode tiles with the same hover and pressed states. The status line carries the active tool's hint, or what the pointer is on: a fitting that pressing would slide or take out, or a wall with no room for one.
 
 ### Build Mode in the Scene

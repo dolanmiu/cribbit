@@ -37,10 +37,15 @@ type NeedMeterProps = {
  */
 export function NeedMeter({ kind, level, refilling }: NeedMeterProps) {
   const labelId = useId();
-  const percent = Math.round(level);
+  const band = bandOf(level);
+  const reading = [
+    `${Math.round(level)}%`,
+    band === "low" && "running low",
+    refilling && "refilling",
+  ].filter(Boolean);
 
   return (
-    <li className="need-meter" data-band={bandOf(level)} data-refilling={refilling}>
+    <li className="need-meter" data-band={band} data-refilling={refilling}>
       {needIcons[kind]}
       <span className="need-meter__label" id={labelId}>
         {needSpecs[kind].label}
@@ -49,8 +54,8 @@ export function NeedMeter({ kind, level, refilling }: NeedMeterProps) {
         aria-labelledby={labelId}
         aria-valuemax={100}
         aria-valuemin={0}
-        aria-valuenow={percent}
-        aria-valuetext={refilling ? `${percent}%, refilling` : `${percent}%`}
+        aria-valuenow={Math.round(level)}
+        aria-valuetext={reading.join(", ")}
         className="need-meter__track"
         role="meter"
         style={{ "--need-level": `${level}%` } as CSSProperties}

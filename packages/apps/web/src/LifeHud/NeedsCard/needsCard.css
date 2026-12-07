@@ -63,26 +63,35 @@
 }
 
 /*
- * Each need is a glyph, a label, a bar pressed into the paper, and a slot for the
- * refill cue. Fixed columns keep every bar in a column starting at the same place.
+ * Each need is a glyph, a label, a slot for the refill cue beside it, and a bar
+ * pressed into the paper. Fixed columns line every bar up with the card's edge.
  */
 .need-meter {
   --need-fill: #6f9868;
 
   display: grid;
-  grid-template-areas: "icon label bar cue";
-  grid-template-columns: 1.1rem 3.3rem 5rem 0.9rem;
+  grid-template-areas: "icon label cue bar";
+  grid-template-columns: 1.1rem 3.3rem 0.9rem 5rem;
   align-items: center;
   column-gap: 0.4rem;
 }
 
 .need-meter[data-band="fair"] {
-  --need-fill: #bb8a3d;
+  --need-fill: #a97b33;
 }
 
-/* The One-Cue Rule: a need running out is the critter asking for attention. */
+/*
+ * The One-Cue Rule: a need running out is the critter asking for attention. Its
+ * groove takes a terracotta outline too, so "low" never rests on hue alone.
+ */
 .need-meter[data-band="low"] {
   --need-fill: #b4756b;
+}
+
+.need-meter[data-band="low"] .need-meter__track {
+  box-shadow:
+    inset 0 0 0 1px var(--need-fill),
+    inset 0 1px 2px rgb(83 105 93 / 14%);
 }
 
 .need-meter > .hud-icon {
@@ -122,7 +131,7 @@
   height: 100%;
   border-radius: 999px;
   background-color: var(--need-fill);
-  background-image: linear-gradient(rgb(255 255 255 / 28%) 0 45%, transparent 45%);
+  background-image: linear-gradient(rgb(255 255 255 / 18%) 0 40%, transparent 40%);
   content: "";
   transition:
     width 600ms var(--hud-ease),
@@ -160,9 +169,13 @@
   }
 }
 
-/* On the compact tray the card centres over it, as the tray itself does. */
+/*
+ * On the compact tray the card centres over it, as the tray itself does, and sits
+ * higher so it clears the sample tag riding the tray's top edge.
+ */
 @media (max-width: 1120px) {
   .needs-card {
+    bottom: calc(100% + 1.6rem);
     left: 50%;
     width: max-content;
     max-width: calc(100vw - 1.5rem);
@@ -170,10 +183,18 @@
   }
 }
 
-/* On a phone each need puts its bar under its label, so the bars stay long enough to read. */
+/*
+ * On a phone each need puts its bar under its label, so the bars stay long enough
+ * to read, and three columns keep the card to two rows so the meadow stays in view.
+ */
 @media (max-width: 480px) {
   .needs-card {
     width: calc(100vw - 1.5rem);
+  }
+
+  .needs-card__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0.75rem;
   }
 
   .need-meter {
