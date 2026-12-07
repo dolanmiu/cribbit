@@ -1,4 +1,4 @@
-import type { AgentStatus } from "@cribbit/core/domain";
+import type { AgentStatus } from "@cribbit/models";
 
 import {
   type CritterNeeds,

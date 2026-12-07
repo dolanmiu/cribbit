@@ -1,7 +1,8 @@
 import { useId } from "react";
 
+import { needOrder } from "@cribbit/crib";
+
 import type { Critter } from "../../critters/critter";
-import { needOrder } from "../../critters/needs/needs";
 import { describeMood } from "../../critters/needs/needViews";
 import { NeedMeter } from "./NeedMeter/NeedMeter";
 

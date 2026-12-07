@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { runnerSettings } from "@cribbit/models";
 
-import type { CribSnapshot, StoredRunner } from "../cribSnapshot";
-import { needsAt } from "../householdAt";
+import { needsAt } from "../needs/needsAt";
+import type { RunningCrib, StoredRunner } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import { dutyKey, isLive, runnerDuties } from "./runnerDuties";
 
@@ -17,8 +17,8 @@ const me = sampleRunner({ id: "me", startedAtMs: now - 60 * second, heartbeatAtM
 function crib(
   runners: readonly StoredRunner[],
   held: Readonly<Record<string, string>> = {},
-  overrides: Partial<CribSnapshot> = {},
-): CribSnapshot {
+  overrides: Partial<RunningCrib> = {},
+): RunningCrib {
   const sample = sampleCrib();
 
   return {

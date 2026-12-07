@@ -1,5 +1,6 @@
+import { db } from "@cribbit/crib/testing/fakeFirestore";
+
 import type { CribSnapshot } from "../cribSnapshot";
-import { db } from "./fakeFirestore.test-utils";
 import { createFirestoreCribStore } from "./firestoreCribStore";
 
 /** Watches a crib through a fresh store, keeping everything it reports. */

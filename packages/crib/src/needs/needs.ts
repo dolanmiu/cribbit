@@ -1,5 +1,4 @@
-import type { AgentStatus } from "@cribbit/core/domain";
-import type { NeedKind, NeedLevels } from "@cribbit/models";
+import type { AgentStatus, NeedKind, NeedLevels } from "@cribbit/models";
 
 export type { NeedKind, NeedLevels } from "@cribbit/models";
 

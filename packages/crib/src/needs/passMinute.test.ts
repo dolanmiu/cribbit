@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AgentStatus } from "@cribbit/core/domain";
+import type { AgentStatus } from "@cribbit/models";
 
 import type { CritterNeeds, NeedLevels } from "./needs";
 import { passMinute } from "./passMinute";

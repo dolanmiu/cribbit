@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { NeedLevels } from "./needs";
+import type { NeedLevels } from "@cribbit/crib";
+
 import { bandOf, describeMood, findUnmetNeed } from "./needViews";
 
 function levelsAt(level: number): NeedLevels {

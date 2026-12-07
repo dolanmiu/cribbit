@@ -1,5 +1,6 @@
+import { isLive } from "@cribbit/crib";
+
 import type { CribSnapshot } from "../cribSnapshot";
-import { isLive } from "./runnerDuties";
 
 /** A critter, and where it runs, said the way the Crib page says it. */
 export type RunningPlace = {

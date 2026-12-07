@@ -1,0 +1,24 @@
+{
+  "name": "@cribbit/crib",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./firestore": "./src/firestore/index.ts",
+    "./testing/fakeFirestore": "./src/firestore/fakeFirestore.test-utils.ts"
+  },
+  "scripts": {
+    "format": "oxfmt --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "format:check": "oxfmt --check --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "lint": "eslint .",
+    "test": "vitest run --config ../../vitest.config.ts packages/crib/src",
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@cribbit/models": "0.1.0"
+  }
+}
