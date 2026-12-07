@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runnerTimings } from "@cribbit/models";
+import { runnerSettings } from "@cribbit/models";
 
 import { passMinute } from "../critters/needs/passMinute";
 import { sampleCritters } from "../critters/sampleCritters";
@@ -29,7 +29,7 @@ describe("minuteAt", () => {
   });
 
   it("stops the clock a while after anyone last kept it, however long nobody comes back", () => {
-    const lapse = runnerTimings.clockLapseSeconds * 1000;
+    const lapse = runnerSettings.clockLapseSeconds * 1000;
     const clock = { minute: 600, speed: "play", setAtMs, keptAtMs: setAtMs + 60_000 } as const;
     const stoppedAt = 600 + (60_000 + lapse) / 1000;
 

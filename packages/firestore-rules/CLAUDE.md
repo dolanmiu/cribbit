@@ -48,7 +48,7 @@ sets), opens invites or removes players. Every clock write stamps `keptAt` with
 the server's time; keeping the clock moves only that stamp.
 
 Running a crib is guarded by liveness, judged by the server's clock against
-`runnerTimings` in `@cribbit/models`: each member writes and beats only their
+`runnerSettings` in `@cribbit/models`: each member writes and beats only their
 own runner, and anyone may clear one that stopped beating. A lease can only
 name the claimant's own live runner, for a critter that exists, and cannot be
 taken from a runner still beating. While a live runner holds a critter's lease,

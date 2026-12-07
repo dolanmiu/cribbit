@@ -11,20 +11,94 @@ export const runnerKinds = ["browser", "desktop", "cli", "server"] as const;
 export type RunnerKind = (typeof runnerKinds)[number];
 
 /**
- * How often a runner says it is still there, and how long the crib waits before
- * it gives up on one. The rules and every runner judge liveness by these, so
- * they live here, where both read them.
+ * Every value that sets the pace of running a crib, in one place so each can
+ * be tuned without hunting through the code. They trade cost against how
+ * quickly the crib notices change: shorter intervals mean more Firestore
+ * writes from every open tab, longer ones mean slower handovers and a clock
+ * that runs on longer after everyone has left.
  *
- * Browsers slow the timers of hidden tabs to about once a minute, so a runner
- * counts as gone only after `staleAfterSeconds`, which outlasts that, and the
- * clock runs on for `clockLapseSeconds` after its last stamp, which outlasts a
- * runner going quiet and another taking over the stamping.
+ * The rules read `staleAfterSeconds`, so changing it needs the rules rebuilt
+ * and deployed with the app. The rest are read only by runners. The values
+ * depend on one another as each one's comment says, and `runner.test.ts`
+ * checks they still do.
  */
-export const runnerTimings = {
+export type RunnerSettings = {
+  /**
+   * How often a runner writes its heartbeat. Each beat is a write every other
+   * tab reads, so this is most of what an open crib costs. It must be well
+   * inside `staleAfterSeconds`, or a live runner would be counted as gone.
+   */
+  readonly heartbeatSeconds: number;
+  /**
+   * How long after its last heartbeat a runner stops counting, by the server's
+   * clock. Its critters are only taken over after this, so it is how long a
+   * crashed tab's critters wait. Browsers slow the timers of hidden tabs to
+   * about once a minute, so it has to outlast a minute and then some, or a tab
+   * in the background would keep losing its critters.
+   */
+  readonly staleAfterSeconds: number;
+  /**
+   * How long the clock runs on after a runner last kept it. This is how time
+   * stops when everyone leaves: nobody is there to stop it, so it stops by
+   * itself this long after the last stamp. It must outlast
+   * `keepClockFallbackSeconds`, so the clock never stops while anyone is still
+   * running the crib.
+   */
+  readonly clockLapseSeconds: number;
+  /**
+   * How old the clock's stamp grows before the first runner to arrive moves it
+   * on. Only one runner keeps the clock, so the crib pays for one write per
+   * interval however many people are in it.
+   */
+  readonly keepClockSeconds: number;
+  /**
+   * How old the stamp grows before any other runner steps in to keep it,
+   * which only happens once the first has gone quiet. It sits between
+   * `keepClockSeconds` and `clockLapseSeconds`, so the others wait for the
+   * first but still catch the clock before it stops.
+   */
+  readonly keepClockFallbackSeconds: number;
+  /**
+   * How long a runner may be gone before its record is deleted. Every tab
+   * that opens the crib leaves one, and every tab reads them all, so they are
+   * cleared away rather than left to pile up. It is well past
+   * `staleAfterSeconds`, so a laptop waking from a short sleep finds itself
+   * still there.
+   */
+  readonly forgetAfterSeconds: number;
+  /**
+   * How far a critter's saved needs may fall behind the clock, in meadow
+   * minutes, before its runner saves them afresh. Every player replays needs
+   * from the last save, so this bounds that replay; saving more often only
+   * adds writes, since replaying a few hours is cheap.
+   */
+  readonly checkpointEveryMinutes: number;
+  /**
+   * How often a runner looks over its duties when nothing in the crib has
+   * changed. Changes are acted on at once; this tick is how a runner notices
+   * the passing of time, such as another runner going quiet. It costs no
+   * writes by itself, only a little arithmetic.
+   */
+  readonly dutyTickSeconds: number;
+  /**
+   * How many critters a browser tab offers to run at once. Critters are shared
+   * out in proportion to what each runner offers, so a computer that offers
+   * more takes more, and critters past everyone's total wait for room.
+   */
+  readonly browserCapacity: number;
+};
+
+export const runnerSettings: RunnerSettings = {
   heartbeatSeconds: 20,
   staleAfterSeconds: 90,
   clockLapseSeconds: 120,
-} as const;
+  keepClockSeconds: 30,
+  keepClockFallbackSeconds: 60,
+  forgetAfterSeconds: 10 * 60,
+  checkpointEveryMinutes: 6 * 60,
+  dutyTickSeconds: 5,
+  browserCapacity: 8,
+};
 
 /**
  * One computer running a crib, under `cribs/{cribId}/runners/{runnerId}`.
@@ -39,7 +113,7 @@ export type RunnerDocument = {
   /** Who to name when the crib shows where a critter runs, copied from their account. */
   readonly displayName: string;
   readonly kind: RunnerKind;
-  /** How many critters it will run at once. Critters are shared in proportion. */
+  /** How many critters it will run at once, such as `runnerSettings.browserCapacity`. */
   readonly capacity: number;
   readonly startedAt: Timestamp;
   readonly heartbeatAt: Timestamp;

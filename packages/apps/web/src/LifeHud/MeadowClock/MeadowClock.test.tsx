@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { runnerTimings } from "@cribbit/models";
+import { runnerSettings } from "@cribbit/models";
 
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
+import { openingMinute } from "../../meadowLife/meadowLife";
 import { useMeadowLife } from "../../meadowLife/useMeadowLife";
 import { MeadowClock } from "./MeadowClock";
 
@@ -49,9 +50,17 @@ describe("MeadowClock", () => {
 
     advanceMinutes(24 * 60, 1000);
 
-    // At play, each real second is a meadow minute, so the two-minute lapse is two hours.
-    expect(runnerTimings.clockLapseSeconds).toBe(120);
-    expect(screen.getByText("Day 1 · 11:40 am")).toBeInTheDocument();
+    // At play, each real second is a meadow minute, so the clock stops one
+    // meadow minute on for every second of the lapse.
+    const stoppedAt = (openingMinute + runnerSettings.clockLapseSeconds) * 60_000;
+    const time = new Intl.DateTimeFormat("en-GB", {
+      hour: "numeric",
+      minute: "2-digit",
+      hourCycle: "h12",
+      timeZone: "UTC",
+    }).format(stoppedAt);
+
+    expect(screen.getByText(`Day 1 · ${time}`)).toBeInTheDocument();
   });
 
   it("stops while paused, even when pause is pressed twice", () => {

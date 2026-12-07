@@ -2,7 +2,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, runnerTimings } from "@cribbit/models";
+import { cribChildPath, runnerSettings } from "@cribbit/models";
 
 import {
   cribId,
@@ -24,7 +24,7 @@ import {
 const lease = cribChildPath(cribId, "leases", "pip");
 const critter = cribChildPath(cribId, "critters", "pip");
 const runner = (id: string): string => cribChildPath(cribId, "runners", id);
-const gone = runnerTimings.staleAfterSeconds + 30;
+const gone = runnerSettings.staleAfterSeconds + 30;
 
 /** A crib with Pip in it, the owner's runner and the player's, both beating. */
 async function seedRunners(environment: Parameters<typeof seedCrib>[0]): Promise<void> {

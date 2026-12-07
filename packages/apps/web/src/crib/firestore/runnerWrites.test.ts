@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { runnerTimings } from "@cribbit/models";
+import { runnerSettings } from "@cribbit/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
@@ -106,7 +106,7 @@ describe("running a crib", () => {
   it("moves the clock's stamp on while it runs, and starts it again where it stopped", async () => {
     const { latest, perform, cribId } = await openAndRun();
     const crib = `cribs/${cribId}`;
-    const lapse = runnerTimings.clockLapseSeconds * 1000;
+    const lapse = runnerSettings.clockLapseSeconds * 1000;
     const keptAt = Date.now() - 1_000;
     const clock = (setAtMs: number, keptAtMs: number) => ({
       minute: 600,

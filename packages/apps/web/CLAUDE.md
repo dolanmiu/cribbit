@@ -63,7 +63,8 @@ player in the crib at once.
   heartbeat, keep the clock, claim, release, checkpoint, forget), and
   `useCribRunner` makes each open tab a runner that carries them out through
   `CribStore.perform`. `firestore/runnerWrites.ts` is the table of writes
-  behind each duty. A hosted crib runs on Cribbit's servers, so tabs only
+  behind each duty. Every interval and limit is in `runnerSettings` from
+  `@cribbit/models`; read it rather than writing a number. A hosted crib runs on Cribbit's servers, so tabs only
   watch it; the Options dialog's Crib page shows which, and whose computer
   runs each critter.
 - Build mode works on the stored plan: each gesture shows at once and is

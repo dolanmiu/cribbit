@@ -36,8 +36,8 @@ export type {
   Timestamp,
   TimestampSpec,
 } from "./schema";
-export type { LeaseDocument, RunnerDocument, RunnerKind } from "./runner";
-export { leaseSchema, runnerKinds, runnerSchema, runnerTimings } from "./runner";
+export type { LeaseDocument, RunnerDocument, RunnerKind, RunnerSettings } from "./runner";
+export { leaseSchema, runnerKinds, runnerSchema, runnerSettings } from "./runner";
 export type { TaskDocument, TaskState } from "./task";
 export { taskSchema, taskStates } from "./task";
 export type { UserDocument } from "./user";

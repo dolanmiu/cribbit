@@ -10,7 +10,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, runnerTimings } from "@cribbit/models";
+import { cribChildPath, runnerSettings } from "@cribbit/models";
 
 import { cribId, newRunner, runningRunner, seed, seedCrib, yesterday } from "../fixtures";
 import {
@@ -22,7 +22,7 @@ import {
 } from "../rulesTestEnvironment";
 
 const runner = (id: string): string => cribChildPath(cribId, "runners", id);
-const gone = runnerTimings.staleAfterSeconds + 30;
+const gone = runnerSettings.staleAfterSeconds + 30;
 
 describe("runners", () => {
   const environment = useRulesTestEnvironment();

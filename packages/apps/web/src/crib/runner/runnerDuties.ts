@@ -1,4 +1,4 @@
-import { type RunnerKind, runnerTimings, type StoredNeeds } from "@cribbit/models";
+import { type RunnerKind, runnerSettings, type StoredNeeds } from "@cribbit/models";
 
 import type { CribSnapshot, SharedClock, StoredRunner } from "../cribSnapshot";
 import { minuteAt, needsAt } from "../householdAt";
@@ -34,32 +34,21 @@ export type RunnerDuty =
   /** Clear away the record of a runner long gone. */
   | { readonly type: "forget"; readonly runnerId: string };
 
-const second = 1000;
-const heartbeatMs = runnerTimings.heartbeatSeconds * second;
-const staleAfterMs = runnerTimings.staleAfterSeconds * second;
-/** How stale the clock's stamp may grow before the first runner moves it on, well inside its lapse. */
-const keepClockMs = (runnerTimings.clockLapseSeconds * second) / 4;
-/** A runner gone this long is cleared away, so the list of runners stays short. */
-const forgetAfterMs = 10 * 60 * second;
-
-/**
- * How far a held critter's stored needs may fall behind the clock, in meadow
- * minutes, before its runner records them afresh. Replaying a few hours is
- * cheap; this only keeps a long-running crib from replaying days.
- */
-export const checkpointEveryMinutes = 6 * 60;
+/** `runnerSettings` reads in seconds; the crib's times are in milliseconds. */
+const ms = (seconds: number): number => seconds * 1000;
 
 /** Whether a runner beat recently enough to count, judged the way the rules judge it. */
 export function isLive(runner: StoredRunner, nowMs: number): boolean {
-  return nowMs - runner.heartbeatAtMs < staleAfterMs;
+  return nowMs - runner.heartbeatAtMs < ms(runnerSettings.staleAfterSeconds);
 }
 
 /**
  * The first runner to arrive keeps the clock; the rest step in only once the
- * stamp is twice as late, which is when the first has stopped beating.
+ * stamp is late enough that the first must have stopped beating.
  */
 function clockDuties(clock: SharedClock, rank: number, nowMs: number): RunnerDuty[] {
-  const dueAfter = rank === 0 ? keepClockMs : keepClockMs * 2;
+  const { keepClockSeconds, keepClockFallbackSeconds } = runnerSettings;
+  const dueAfter = ms(rank === 0 ? keepClockSeconds : keepClockFallbackSeconds);
   const isDue = clock.speed !== "pause" && nowMs - clock.keptAtMs >= dueAfter;
 
   return isDue ? [{ type: "keepClock" }] : [];
@@ -88,7 +77,7 @@ function critterDuties(
       return [{ type: "release", critterId: critter.id }];
     }
 
-    if (minute - critter.needs.minute < checkpointEveryMinutes) {
+    if (minute - critter.needs.minute < runnerSettings.checkpointEveryMinutes) {
       return [];
     }
 
@@ -100,7 +89,7 @@ function critterDuties(
 
 function forgetDuties(runners: readonly StoredRunner[], nowMs: number): RunnerDuty[] {
   return runners
-    .filter((runner) => nowMs - runner.heartbeatAtMs >= forgetAfterMs)
+    .filter((runner) => nowMs - runner.heartbeatAtMs >= ms(runnerSettings.forgetAfterSeconds))
     .map((runner) => ({ type: "forget", runnerId: runner.id }));
 }
 
@@ -122,7 +111,7 @@ export function runnerDuties(crib: CribSnapshot, runnerId: string, nowMs: number
   }
 
   const heartbeat: RunnerDuty[] =
-    nowMs - me.heartbeatAtMs >= heartbeatMs ? [{ type: "heartbeat" }] : [];
+    nowMs - me.heartbeatAtMs >= ms(runnerSettings.heartbeatSeconds) ? [{ type: "heartbeat" }] : [];
 
   // A runner others may already count as gone takes no part until it beats again.
   if (!isLive(me, nowMs)) {

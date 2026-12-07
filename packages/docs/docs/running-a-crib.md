@@ -81,6 +81,15 @@ crib uses the same clock, kept by Cribbit's servers, so its time never stops.
 Duties are data, so the sharing logic is tested without Firestore, and each duty is one small
 write.
 
+## Tuning
+
+Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented
+with what it trades. Shorter intervals cost more writes from every open tab; longer ones make
+handovers slower and leave the clock running longer after everyone has gone. Today one tab running
+three critters writes about 330 times an hour: 180 heartbeats, 120 clock stamps and 30 saved
+needs. The rules read `staleAfterSeconds`, so changing that one needs the rules deployed too, and
+the models tests check the values still fit together.
+
 ## Hosted cribs
 
 A hosted crib is run by Cribbit's servers, which take part as runners of kind `server` under the

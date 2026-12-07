@@ -13,7 +13,7 @@ export type ClockSpeed = (typeof clockSpeeds)[number];
  *
  * Time only passes while something is running the crib. A running computer
  * re-stamps `keptAt` every so often, and the clock stops
- * `runnerTimings.clockLapseSeconds` after the last stamp. Nobody has to be there
+ * `runnerSettings.clockLapseSeconds` after the last stamp. Nobody has to be there
  * to stop it: when everyone leaves, the stamps simply end. Needs count meadow
  * minutes rather than real time, so a stopped clock stops them too.
  */

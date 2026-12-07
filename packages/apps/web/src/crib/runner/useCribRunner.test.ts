@@ -1,11 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { runnerSettings } from "@cribbit/models";
+
 import { pip } from "../../account/fakeAccounts.test-utils";
 import type { CribSnapshot } from "../cribSnapshot";
 import { createFakeCribs } from "../fakeCribs.test-utils";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
-import { dutyTickMs, useCribRunner } from "./useCribRunner";
+import { useCribRunner } from "./useCribRunner";
+
+const dutyTickMs = runnerSettings.dutyTickSeconds * 1000;
 
 beforeEach(() => {
   vi.useFakeTimers();

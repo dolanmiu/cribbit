@@ -39,7 +39,7 @@ writes it and what must stay consistent:
   `setAt`) and a critter's needs (levels at a meadow `minute`). Only changes the
   simulation cannot predict write anything.
 - Liveness is a heartbeat, never a flag someone has to clear: a runner is alive
-  while its `heartbeatAt` is within `runnerTimings.staleAfterSeconds`, a lease is
+  while its `heartbeatAt` is within `runnerSettings.staleAfterSeconds`, a lease is
   good while its runner is alive, and the clock runs until
   `clockLapseSeconds` after its `keptAt`. A computer that vanishes stops
   counting without anyone writing anything.

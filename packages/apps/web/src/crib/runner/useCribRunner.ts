@@ -1,17 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
+import { runnerSettings } from "@cribbit/models";
+
 import type { Account } from "../../account/account";
 import type { CribSnapshot, CribStore } from "../cribSnapshot";
 import { dutyKey, runnerDuties, type RunnerIdentity } from "./runnerDuties";
-
-/** How many critters a browser tab offers to run at once. */
-export const browserCapacity = 8;
-
-/**
- * How often a runner looks over its duties when nothing in the crib has
- * changed, which is how it notices another runner has stopped beating.
- */
-export const dutyTickMs = 5000;
 
 /**
  * A write the rules refused was overtaken by another runner, or by this one
@@ -37,7 +30,7 @@ export function useCribRunner(cribs: CribStore, crib: CribSnapshot, account: Acc
     uid: account.uid,
     displayName: account.displayName,
     kind: "browser",
-    capacity: browserCapacity,
+    capacity: runnerSettings.browserCapacity,
   }));
   const latest = useRef(crib);
   const inFlight = useRef(new Set<string>());
@@ -78,7 +71,7 @@ export function useCribRunner(cribs: CribStore, crib: CribSnapshot, account: Acc
     };
 
     performDuties();
-    const timer = window.setInterval(performDuties, dutyTickMs);
+    const timer = window.setInterval(performDuties, runnerSettings.dutyTickSeconds * 1000);
 
     return () => window.clearInterval(timer);
   }, [cribs, cribId, isLocal, runner, crib]);

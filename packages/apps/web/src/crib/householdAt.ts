@@ -1,5 +1,5 @@
 import type { AgentStatus } from "@cribbit/core/domain";
-import { runnerTimings, type StoredNeeds, type TaskState } from "@cribbit/models";
+import { runnerSettings, type StoredNeeds, type TaskState } from "@cribbit/models";
 
 import type { Critter, Household } from "../critters/critter";
 import type { CritterNeeds } from "../critters/needs/needs";
@@ -7,12 +7,9 @@ import { passMinute } from "../critters/needs/passMinute";
 import { millisecondsPerMinute } from "../meadowLife/meadowLife";
 import type { InhabitedCrib, QueuedTask, SharedClock } from "./cribSnapshot";
 
-/** How long the clock runs on after a running computer last kept it. */
-const clockLapseMs = runnerTimings.clockLapseSeconds * 1000;
-
 /** The real moment the clock stops unless someone keeps it running before then. */
 export function clockStopsAt(clock: SharedClock): number {
-  return clock.keptAtMs + clockLapseMs;
+  return clock.keptAtMs + runnerSettings.clockLapseSeconds * 1000;
 }
 
 /**

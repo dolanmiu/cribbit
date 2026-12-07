@@ -1,6 +1,6 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type RunnerDocument, runnerTimings } from "@cribbit/models";
+import { collections, type RunnerDocument, runnerSettings } from "@cribbit/models";
 
 import {
   allOf,
@@ -29,7 +29,7 @@ export function runnerPath(runnerId: string): string {
  * runs fast cannot decide a live runner is gone.
  */
 export function heartbeatIsStale(data: string): string {
-  return `${field<RunnerDocument>(data, "heartbeatAt")} < request.time - duration.value(${runnerTimings.staleAfterSeconds}, 's')`;
+  return `${field<RunnerDocument>(data, "heartbeatAt")} < request.time - duration.value(${runnerSettings.staleAfterSeconds}, 's')`;
 }
 
 /** Whether `runnerId` (rules source) names a runner in this crib that is still beating. */

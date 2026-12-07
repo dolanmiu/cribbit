@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { runnerTimings } from "@cribbit/models";
+import { runnerSettings } from "@cribbit/models";
 
 import type { CribSnapshot, StoredRunner } from "../cribSnapshot";
 import { needsAt } from "../householdAt";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
-import { checkpointEveryMinutes, dutyKey, isLive, runnerDuties } from "./runnerDuties";
+import { dutyKey, isLive, runnerDuties } from "./runnerDuties";
+
+const { checkpointEveryMinutes } = runnerSettings;
 
 const now = 10_000_000;
 const second = 1000;
@@ -45,13 +47,13 @@ describe("runnerDuties", () => {
   });
 
   it("beats once its last heartbeat is due", () => {
-    const later = now + runnerTimings.heartbeatSeconds * second;
+    const later = now + runnerSettings.heartbeatSeconds * second;
 
     expect(runnerDuties(crib([me], all), "me", later)).toContainEqual({ type: "heartbeat" });
   });
 
   it("only beats while it may already count as gone, and takes nothing on", () => {
-    const quiet = { ...me, heartbeatAtMs: now - runnerTimings.staleAfterSeconds * second };
+    const quiet = { ...me, heartbeatAtMs: now - runnerSettings.staleAfterSeconds * second };
 
     expect(isLive(quiet, now)).toBe(false);
     expect(runnerDuties(crib([quiet]), "me", now)).toEqual([{ type: "heartbeat" }]);
@@ -93,7 +95,7 @@ describe("runnerDuties", () => {
 
   it("keeps the clock running if it arrived first, and steps in if the first has gone quiet", () => {
     const first = sampleRunner({ id: "first", startedAtMs: 0, heartbeatAtMs: now });
-    const lapse = runnerTimings.clockLapseSeconds * second;
+    const lapse = runnerSettings.clockLapseSeconds * second;
     const keptAt = (ago: number) => ({
       ...crib([]).clock,
       setAtMs: now - ago,
@@ -115,7 +117,12 @@ describe("runnerDuties", () => {
   });
 
   it("clears away runners long gone, if it arrived first", () => {
-    const longGone = sampleRunner({ id: "long-gone", startedAtMs: 0, heartbeatAtMs: 0 });
+    const goneFor = runnerSettings.forgetAfterSeconds * second;
+    const longGone = sampleRunner({
+      id: "long-gone",
+      startedAtMs: 0,
+      heartbeatAtMs: now - goneFor,
+    });
 
     expect(runnerDuties(crib([me, longGone], all), "me", now)).toEqual([
       { type: "forget", runnerId: "long-gone" },
