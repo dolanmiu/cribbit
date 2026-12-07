@@ -5,32 +5,32 @@ import { startBrowserSignIn } from "./account/browserSignIn";
 import { forgetSession } from "./account/fileSession";
 import { openInBrowser } from "./account/openInBrowser";
 import { createTerminalAccounts } from "./account/terminalAccounts";
+import { chooseAgent } from "./agents/agentChoice";
+import type { PermissionAnswer } from "./agents/agentTask";
+import { runLaunchedAgent } from "./agents/launchAgent";
+import { readCommand, usage } from "./command";
 import { findCheckout, machineId } from "./home/checkout";
 import { connectFirebase, sessionFile } from "./services/firebase";
 import { readSettings } from "./settings";
-import { startTerminal, type TerminalStep } from "./terminalSession";
+import { startTerminal, type TerminalSession, type TerminalStep } from "./terminalSession";
 import { TerminalScreen } from "./ui/TerminalScreen";
-
-const usage = `Usage: cribbit [sign-out]
-
-  cribbit           Connect this checkout to your crib and run its critter
-  cribbit sign-out  Sign this computer's terminal out of Cribbit`;
 
 /** Steps after which the terminal has nothing more to do. */
 const finalSteps: ReadonlySet<TerminalStep["kind"]> = new Set(["noCrib", "failed"]);
 
-async function run(command: string | undefined): Promise<number> {
+async function run(args: readonly string[]): Promise<number> {
   const settings = readSettings();
+  const command = readCommand(args);
 
-  if (command === "sign-out") {
+  if (command.kind === "signOut") {
     await forgetSession(sessionFile(settings.configDir));
     console.log("Signed out.");
     return 0;
   }
 
-  if (command !== undefined) {
-    console.log(usage);
-    return command === "--help" || command === "-h" ? 0 : 1;
+  if (command.kind !== "run") {
+    console.log(command.kind === "help" ? usage : command.message);
+    return command.kind === "help" ? 0 : 1;
   }
 
   const firebase = connectFirebase(settings.configDir);
@@ -41,9 +41,15 @@ async function run(command: string | undefined): Promise<number> {
   }
 
   const checkout = await findCheckout(process.cwd(), await machineId(settings.configDir));
-  const app = render(<TerminalScreen step={{ kind: "starting" }} />);
-  const latest: { step: TerminalStep["kind"] } = { step: "starting" };
-  const stop = startTerminal(
+  // The session reports its first step before it is returned, so the screen
+  // reaches it through here once it is.
+  const latest: { step: TerminalStep; session: TerminalSession | null } = {
+    step: { kind: "starting" },
+    session: null,
+  };
+  const onAnswer = (answer: PermissionAnswer): void => latest.session?.answer(answer);
+  const app = render(<TerminalScreen step={latest.step} />);
+  const session = startTerminal(
     {
       accounts: createTerminalAccounts(firebase.auth),
       db: firebase.db,
@@ -51,10 +57,13 @@ async function run(command: string | undefined): Promise<number> {
       checkout,
       startSignIn: startBrowserSignIn,
       openInBrowser,
+      agent: chooseAgent(process.env, command.agent),
+      runAgent: runLaunchedAgent,
+      queue: command.task,
     },
     (step) => {
-      latest.step = step.kind;
-      app.rerender(<TerminalScreen step={step} />);
+      latest.step = step;
+      app.rerender(<TerminalScreen onAnswer={onAnswer} step={step} />);
 
       if (finalSteps.has(step.kind)) {
         app.unmount();
@@ -62,15 +71,16 @@ async function run(command: string | undefined): Promise<number> {
     },
   );
 
+  latest.session = session;
   process.once("SIGINT", () => app.unmount());
   await app.waitUntilExit();
-  await stop();
+  await session.stop();
 
-  return latest.step === "failed" ? 1 : 0;
+  return latest.step.kind === "failed" ? 1 : 0;
 }
 
 // Firebase keeps connections open, so the process is ended once the runner has left.
-run(process.argv[2]).then(
+run(process.argv.slice(2)).then(
   (code) => process.exit(code),
   (error: unknown) => {
     console.error(error instanceof Error ? error.message : error);

@@ -1,0 +1,80 @@
+// @vitest-environment node
+import { render } from "ink-testing-library";
+import { describe, expect, it, vi } from "vitest";
+
+import type { WorkState } from "../../crib/taskRunner";
+import { WorkPanel } from "./WorkPanel";
+
+const working: WorkState = {
+  agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
+  task: { id: "t", title: "Fix the flaky test" },
+  activity: ["Started: Fix the flaky test", "Run npm test"],
+  question: null,
+};
+
+const panel = (work: WorkState, onAnswer = vi.fn(), waiting = 0) =>
+  render(<WorkPanel critterName="Bun" onAnswer={onAnswer} waiting={waiting} work={work} />);
+
+/** Lets Ink take in a keypress. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+describe("WorkPanel", () => {
+  it("shows the task under way, what the agent did, and what else waits", () => {
+    const frame = panel(working, vi.fn(), 2).lastFrame();
+
+    expect(frame).toContain("Agent: Claude · 2 more tasks waiting");
+    expect(frame).toContain("Working on: Fix the flaky test");
+    expect(frame).toContain("Run npm test");
+  });
+
+  it("says how to give the critter a task when it has none", () => {
+    expect(panel({ ...working, task: null, activity: [] }).lastFrame()).toContain(
+      'Run cribbit "…" here to give Bun one.',
+    );
+  });
+
+  it("says how to set an agent up when there is none", () => {
+    const frame = panel({
+      ...working,
+      agent: { kind: "none", reason: "No agent is set up." },
+    }).lastFrame();
+
+    expect(frame).toContain("No agent is set up.");
+    expect(frame).not.toContain("Working on");
+  });
+
+  it("asks before the agent acts, and takes the answer from one key", async () => {
+    const onAnswer = vi.fn();
+    const { lastFrame, stdin } = panel(
+      { ...working, question: { action: "Edit src/clock.ts", canAlways: true } },
+      onAnswer,
+    );
+
+    expect(lastFrame()).toContain("Bun wants to: Edit src/clock.ts");
+    expect(lastFrame()).toContain("[a] Always allow");
+
+    await settle();
+    stdin.write("x");
+    stdin.write("a");
+    await settle();
+
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith("always");
+  });
+
+  it("offers no always when the agent doesn't", async () => {
+    const onAnswer = vi.fn();
+    const { lastFrame, stdin } = panel(
+      { ...working, question: { action: "Run rm -rf build", canAlways: false } },
+      onAnswer,
+    );
+
+    expect(lastFrame()).not.toContain("Always");
+
+    await settle();
+    stdin.write("a");
+    stdin.write("n");
+    await settle();
+
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith("no");
+  });
+});

@@ -24,11 +24,13 @@ JavaScript SDK, which runs in Node as well as the browser.
   snapshot sees the same needs.
 - `runner/` shares the work out. `assignCritters` says which live runner runs
   each critter, and `runnerDuties` turns the crib into data duties for one
-  runner. Both are pure.
+  runner. `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
+  `nextOrder`) and works out a `statusChange`. All are pure.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
-  whenever it acts for a critter.
+  whenever it acts for a critter (as `setStatus` does too). `createTaskWrites`
+  queues tasks and moves them along, which any member may do.
 
 Every interval and limit is in `runnerSettings` from `@cribbit/models`; read
 it rather than writing a number.

@@ -32,6 +32,7 @@ export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
     editPlan: vi.fn(async () => {}),
     perform: vi.fn<CribStore["perform"]>(async () => {}),
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
+    setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),
   } satisfies CribStore;
 
   return {

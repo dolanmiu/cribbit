@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 
 import { isLive } from "@cribbit/crib";
 
+import type { PermissionAnswer } from "../agents/agentTask";
 import type { TerminalStep } from "../terminalSession";
 import { CheckoutCritter } from "./CheckoutCritter/CheckoutCritter";
+import { WorkPanel } from "./WorkPanel/WorkPanel";
 
 type StepOf<Kind extends TerminalStep["kind"]> = Extract<TerminalStep, { kind: Kind }>;
 
@@ -17,8 +19,24 @@ function runnersLine({ crib }: StepOf<"running">): string {
     : `${live} computers are running your crib.`;
 }
 
+/** The checkout critter's name, as the crib now has it. */
+function critterName({ crib, checkout }: StepOf<"running">): string {
+  return crib.critters.find(({ id }) => id === checkout.home)?.name ?? checkout.name;
+}
+
+/** How many of the critter's tasks wait behind the one under way. */
+function waiting({ crib, checkout }: StepOf<"running">): number {
+  return crib.tasks.filter(
+    ({ critterId, state }) => critterId === checkout.home && state === "queued",
+  ).length;
+}
+
+type Answer = (answer: PermissionAnswer) => void;
+
 /** What the terminal shows at each step. */
-const screens: { [Kind in TerminalStep["kind"]]: (step: StepOf<Kind>) => ReactNode } = {
+const screens: {
+  [Kind in TerminalStep["kind"]]: (step: StepOf<Kind>, onAnswer: Answer) => ReactNode;
+} = {
   starting: () => <Text dimColor>Opening the meadow…</Text>,
   signingIn: ({ url }) => (
     <Box flexDirection="column">
@@ -33,13 +51,22 @@ const screens: { [Kind in TerminalStep["kind"]]: (step: StepOf<Kind>) => ReactNo
       <Text color="cyan">{webUrl}</Text>
     </Box>
   ),
-  running: (step) => (
+  running: (step, onAnswer) => (
     <Box flexDirection="column" gap={1}>
       <Text dimColor>Signed in as {step.account.displayName}</Text>
       <CheckoutCritter checkout={step.checkout} crib={step.crib} runnerId={step.runnerId} />
+      <WorkPanel
+        critterName={critterName(step)}
+        onAnswer={onAnswer}
+        waiting={waiting(step)}
+        work={step.work}
+      />
       <Box flexDirection="column">
         <Text dimColor>{runnersLine(step)}</Text>
-        <Text dimColor>Press Ctrl+C to leave. Your critter waits here until you're back.</Text>
+        <Text dimColor>
+          Press Ctrl+C to leave. Your critter waits here until you're back, and any task under way
+          stops.
+        </Text>
       </Box>
     </Box>
   ),
@@ -50,8 +77,15 @@ const screens: { [Kind in TerminalStep["kind"]]: (step: StepOf<Kind>) => ReactNo
  * Everything the terminal app shows, drawn from where it has got to. It holds
  * no state of its own: the session hands it each new step.
  */
-export function TerminalScreen({ step }: { step: TerminalStep }) {
-  const screen = screens[step.kind] as (step: TerminalStep) => ReactNode;
+export function TerminalScreen({
+  step,
+  onAnswer = () => {},
+}: {
+  step: TerminalStep;
+  /** Answers the question the agent is waiting on. */
+  onAnswer?: Answer;
+}) {
+  const screen = screens[step.kind] as (step: TerminalStep, onAnswer: Answer) => ReactNode;
 
-  return <Box paddingX={1}>{screen(step)}</Box>;
+  return <Box paddingX={1}>{screen(step, onAnswer)}</Box>;
 }

@@ -46,6 +46,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@agentclientprotocol/sdk": "^2.12.1",
     "firebase": "^13.4.0",
     "ink": "^8.0.0",
     "react": "^19.3.1"

@@ -117,6 +117,33 @@ crib uses the same clock, kept by Cribbit's servers, so its time never stops.
 Duties are data, so the sharing logic is tested without Firestore, and each duty is one small
 write.
 
+## Running tasks
+
+A task belongs to a critter and waits in its queue, in `order`, until the critter's runner takes it
+up. Only a terminal runs tasks today, since only it has a checkout for an agent to work in, and it
+runs one task at a time. Anyone in the crib may add a task or move one along; the critter's status
+can only be changed by the runner holding it, through the same lease check as every other write
+for a critter.
+
+| What happens                  | Task      | Critter    |
+| ----------------------------- | --------- | ---------- |
+| The agent starts on it        | `active`  | `working`  |
+| The agent asks to act         | `blocked` | `blocked`  |
+| The person answers            | `active`  | `working`  |
+| The agent finishes            | `done`    | `complete` |
+| The agent fails or is stopped | `failed`  | `complete` |
+
+Each status change stores the critter's needs as they stand, as a checkpoint does, since a
+critter's status changes how its needs move. The terminal makes a critter's writes one after
+another, so the last one made is the one that stands. A task some earlier run left `active` or
+`blocked` is marked `failed` rather than run again over its half-made changes.
+
+The agent is any program that speaks the
+[Agent Client Protocol](https://agentclientprotocol.com). The terminal starts a fresh one in the
+checkout for each task, gives it the task's title as its prompt, and shows each step it takes. It
+asks the person before every step the agent wants permission for. See the [CLI](./cli.md#agents)
+for which agents it can run.
+
 ## Tuning
 
 Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented
@@ -138,8 +165,10 @@ same rules. Players' apps only watch it. Still to come:
 
 ## Still to come for local cribs
 
-- **Running agents.** A runner will run its critters' agents and move them about the meadow,
-  writing what it does through the same lease checks.
+- **Tasks from the meadow.** Tasks can only be given in the terminal so far. The meadow should let
+  anyone in the crib queue one for a critter.
+- **Moving critters about the meadow.** A critter's status changes as its agent works, but it
+  doesn't yet walk to its desk or to you.
 - **Not moving busy critters.** Once a critter's agent is mid-task on one computer, the sharing-out
   should leave it there until the task ends, rather than move it to balance the load.
 - **Clock drift.** Liveness is judged by each computer's own clock, so one running far ahead keeps

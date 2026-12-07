@@ -10,4 +10,5 @@ export {
   taskOf,
 } from "./readCrib";
 export { createRunnerWrites, type RunnerWrites } from "./runnerWrites";
+export { createTaskWrites, type NewTask, type TaskWrites } from "./taskWrites";
 export { watchRunningCrib } from "./watchRunningCrib";

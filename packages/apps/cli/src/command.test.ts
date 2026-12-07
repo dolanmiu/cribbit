@@ -1,0 +1,38 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+
+import { readCommand } from "./command";
+
+describe("readCommand", () => {
+  it("runs the critter, with a task from the words given, quoted or not", () => {
+    expect(readCommand([])).toEqual({ kind: "run", agent: undefined, task: undefined });
+    expect(readCommand(["fix", "the", "flaky", "test"])).toEqual({
+      kind: "run",
+      agent: undefined,
+      task: "fix the flaky test",
+    });
+    expect(readCommand(["--agent", "codex", "tidy the README"])).toEqual({
+      kind: "run",
+      agent: "codex",
+      task: "tidy the README",
+    });
+  });
+
+  it("signs out, or shows how to use it", () => {
+    expect(readCommand(["sign-out"])).toEqual({ kind: "signOut" });
+    expect(readCommand(["--help"])).toEqual({ kind: "help" });
+    expect(readCommand(["review", "-h"])).toEqual({ kind: "help" });
+  });
+
+  it.each([
+    [["--agent"], "Say which agent"],
+    [["--agent", "--help-me"], "Say which agent"],
+    [["--fast", "go"], "There's no --fast option"],
+    [["x".repeat(201)], "Keep the task to 200 characters"],
+  ])("explains what's wrong with %j", (args, message) => {
+    expect(readCommand(args)).toMatchObject({
+      kind: "wrong",
+      message: expect.stringContaining(message),
+    });
+  });
+});
