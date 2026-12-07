@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-import type { StoredRunner } from "@cribbit/crib";
+import { nextOrder, type StoredRunner } from "@cribbit/crib";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { sampleCritters } from "../critters/sampleCritters";
 import { openingMinute } from "../meadowLife/meadowLife";
-import type { ClockSetting, CribSnapshot, InhabitedCrib, SetClock } from "./cribSnapshot";
+import type { ClockSetting, CribSnapshot, InhabitedCrib, OpenCrib } from "./cribSnapshot";
 
 /** A runner in the sample crib, beating just now unless told otherwise. */
 export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunner {
@@ -67,16 +67,38 @@ function keptRunning<Crib extends CribSnapshot>(crib: Crib): Crib {
 }
 
 /**
- * A sample crib held in state, whose clock writes land at once. It stands for
- * a crib this tab is running, so its clock is kept running unless `kept` is
- * false, when it stops as a crib nobody runs does.
+ * A sample crib held in state, whose clock and task writes land at once. It
+ * stands for a crib this tab is running, so its clock is kept running unless
+ * `kept` is false, when it stops as a crib nobody runs does.
  */
-export function useSampleCrib(kept = true): { crib: InhabitedCrib; setClock: SetClock } {
+export function useSampleCrib(
+  kept = true,
+): Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask"> {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
 
   return {
     crib,
     setClock: (clock) => setCrib((current) => keep(applyClock(current, clock))),
+    queueTask: async (critterId, title) => {
+      setCrib((current) => ({
+        ...current,
+        tasks: [
+          ...current.tasks,
+          {
+            id: `queued-${current.tasks.length}`,
+            critterId,
+            title,
+            state: "queued",
+            order: nextOrder(current, critterId),
+          },
+        ],
+      }));
+    },
+    withdrawTask: (taskId) =>
+      setCrib((current) => ({
+        ...current,
+        tasks: current.tasks.filter(({ id, state }) => id !== taskId || state !== "queued"),
+      })),
   };
 }

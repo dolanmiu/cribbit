@@ -10,7 +10,12 @@ import {
 } from "firebase/firestore";
 
 import type { RunningCrib } from "@cribbit/crib";
-import { createRunnerWrites, findCrib, watchRunningCrib } from "@cribbit/crib/firestore";
+import {
+  createRunnerWrites,
+  createTaskWrites,
+  findCrib,
+  watchRunningCrib,
+} from "@cribbit/crib/firestore";
 import { cribChildPath, cribPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
@@ -132,5 +137,6 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
     },
 
     ...createRunnerWrites(db),
+    ...createTaskWrites(db),
   };
 }

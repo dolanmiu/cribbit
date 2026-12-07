@@ -157,11 +157,23 @@ components:
     backgroundColor: "{colors.warm-surface}"
     rounded: "1.4rem"
     padding: "0.45rem"
-  needs-card:
+  critter-card:
     backgroundColor: "{colors.warm-surface}"
     textColor: "{colors.text}"
     rounded: "1.4rem"
     padding: "0.7rem 1rem 0.85rem"
+  view-switch-item-pressed:
+    backgroundColor: "{colors.deep-leaf}"
+    textColor: "{colors.warm-surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    height: "1.85rem"
+  task-field:
+    backgroundColor: "{colors.rim}"
+    textColor: "{colors.text}"
+    typography: "{typography.task}"
+    rounded: "{rounded.pill}"
+    height: "2.25rem"
   need-bar-track:
     backgroundColor: "{colors.rim}"
     rounded: "{rounded.pill}"
@@ -228,7 +240,7 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 
 - **Moss Leaf** (meadow): The dominant isometric ground and the island the camera centres on.
 - **Meadow Sage** (sage): The root accent colour, the "working" status dot, and the tint behind the working chip.
-- **Deep Leaf** (deep-leaf): The tray title, the selected critter's name, the needs card title, a refilling need's label and chevrons, the selected portrait's ring, and the fill of every pressed toggle (clock speed and mode) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
+- **Deep Leaf** (deep-leaf): The tray title, the selected critter's name, the critter card title, a refilling need's label and chevrons, the selected portrait's ring, and the fill of every pressed toggle (clock speed, mode and the critter card's view) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
 
 ### Secondary
 
@@ -250,7 +262,7 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 ### Neutral
 
 - **Reading Green** (text): Default tray text, the clock, mode labels, and the tooltip fill.
-- **Muted Field Text** (muted-text): The critter's task, the needs card's mood line, the pan status line, idle speed toggles, and the paused clock.
+- **Muted Field Text** (muted-text): The critter's task, the critter card's lede line, waiting and finished tasks, the pan status line, idle speed toggles, and the paused clock.
 - **Badge Text** (badge-text): Sample-tag text.
 - **Faint Line Green** (faint-line): The sample tag's dashed border.
 - **Sage Hairline** (hairline): Dashed zone dividers inside the tray, the speed track border, the recentre button border, the portrait halo, and the inset edge of each need bar's groove.
@@ -278,9 +290,9 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 - **Title** (700, 1.45rem, line-height 1.05, -0.02em): The "Mossbell Meadow" heading in the tray's centre zone; 1.2rem on the compact tray.
 - **Name** (700, 1.15rem, line-height 1.1): The selected critter's name.
-- **Body** (400, 1rem, line-height 1.3): The day and clock readout; 0.95rem on the compact tray. At 700 and line-height 1.2 it titles the needs card.
+- **Body** (400, 1rem, line-height 1.3): The day and clock readout; 0.95rem on the compact tray. At 700 and line-height 1.2 it titles the critter card.
 - **Task** (400, 0.95rem, line-height 1.25): The selected critter's current task, one line with an ellipsis.
-- **Status** (400, 0.9rem, line-height 1.3): The live pan status line and the needs card's mood line; the pan line is 0.85rem and allowed to wrap on the compact tray.
+- **Status** (400, 0.9rem, line-height 1.3): The live pan status line and the critter card's lede line; the pan line is 0.85rem and allowed to wrap on the compact tray.
 - **Label** (400, 0.85rem, line-height 1.3): Status chips, mode labels, need labels, the sample tag and tooltips. It is the floor for any text.
 
 ### Named Rules
@@ -297,9 +309,9 @@ One tray floats bottom-centre over the scene, 1rem from the bottom (respecting t
 - **Place and time** (centre): the title, the clock with its speed toggles, and the polite live status line, separated from its neighbours by dashed sage hairlines.
 - **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Shop mode tiles.
 
-In Live mode the selected critter's needs card floats 1rem above the tray over its left end, lined up with the portraits (1.6rem on the compact tray, to clear the sample tag); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
+In Live mode the selected critter's card floats 1rem above the tray over its left end, lined up with the portraits (1.6rem on the compact tray, to clear the sample tag); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
 
-Above 1120px the zones sit in one row (`auto | 1fr | auto`, 1.25rem column gap). At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills, and the needs card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the needs card runs three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
+Above 1120px the zones sit in one row (`minmax(0, auto) | minmax(max-content, 1fr) | auto`, 1.25rem column gap). The centre never gives up its width: when the household runs out of room, its task line ends in an ellipsis instead, as it does past 16rem. At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills, and the critter card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the critter card spans the screen and its needs run three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
 
 The spacing rhythm inside the tray runs 0.35rem, 0.6rem, 0.85rem and 1.25rem, with 1rem as the distance from the viewport edge.
 
@@ -309,7 +321,7 @@ Depth is soft and ambient. The scene earns its depth from orthographic projectio
 
 ### Shadow Vocabulary
 
-- **Stage Lift** (`0 14px 30px rgb(83 105 93 / 13%)`): The tray's ambient lift over the meadow, paired with a close shadow (`0 2px 6px rgb(83 105 93 / 10%)`) that seats it. The needs card and build palette share it.
+- **Stage Lift** (`0 14px 30px rgb(83 105 93 / 13%)`): The tray's ambient lift over the meadow, paired with a close shadow (`0 2px 6px rgb(83 105 93 / 10%)`) that seats it. The critter card and build palette share it.
 - **Pressed Groove** (inset `0 0 0 1px` sage hairline, inset `0 1px 2px rgb(83 105 93 / 14%)`): Each need bar's track, pressed into the paper rather than raised off it.
 - **Portrait Rest** (`0 0 0 1px` sage hairline, `0 4px 10px rgb(83 105 93 / 14%)`): Each portrait at rest.
 - **Portrait Lift** (`0 0 0 2px` deep leaf, `0 9px 16px rgb(83 105 93 / 22%)`): The selected portrait, raised 0.5rem (0.35rem on the compact tray).
@@ -353,15 +365,18 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 - **Style:** Pills beside the critter's name at the label size, tinted from the status colour with darkened text: working sage, "Needs you" terracotta, done teal.
 
-### Needs Card
+### Critter Card
 
-- **Character:** The selected critter's needs, life-sim style, raised out of the tray in Live mode.
-- **Shape:** The build palette's small paper tray: 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
-- **Header:** "Name's needs" in bold body type and deep leaf, with a mood line in muted status type on the right. The mood line says what the critter is doing about a need ("Having a snack"), else names a need running low ("Getting lonely"), else sums up its average ("Feeling great", "Content", "A little frazzled", "Worn out").
+- **Character:** The selected critter, raised out of the tray in Live mode: its needs, life-sim style, or its tasks and a line to give it another.
+- **Shape:** The build palette's small paper tray: 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms. Both views share the needs list's width, so switching never resizes it.
+- **Header:** "Name's needs" or "Name's tasks" in bold body type and deep leaf, with the view switch on the right: the speed toggle's field-cream track holding Needs and Tasks as 1.85rem labelled pills, following the Deep-Leaf Press Rule. Tasks carries a small count of the tasks in hand or waiting, tinted like the working chip. The view stays as the selection moves, so a player can go down the household handing out work.
+- **Lede:** A muted status-type line under the header. Over the needs it is the mood: what the critter is doing about a need ("Having a snack"), else a need running low ("Getting lonely"), else its average ("Feeling great", "Content", "A little frazzled", "Worn out"). Over the tasks it says where the critter's agent runs ("In your terminal", "Waiting for its terminal"), or that a sample critter has no agent to pick them up.
 - **Needs:** Hunger, Energy, Fun, Social, Hygiene and Comfort in two columns of three rows, each a 1.1rem glyph from the shared family, a label, and a bar. Fixed columns keep the bars in each column aligned.
 - **Bars:** A 0.8rem rim-white pill with the Pressed Groove and 2px padding, holding a pill fill whose length is the level. The fill is cel-shaded, with a hard-edged 18% white highlight over its top 40%. It bands need green at 60 and above, honey from 30, and terracotta under 30, when the groove's edge also turns terracotta so "low" never rests on hue alone. Width glides over 600ms on the tray's ease, so switching critters slides every bar to the new levels. Colour changes over 200ms ease-out.
 - **Refilling:** The need a critter is tending gets a deep-leaf, bold label and a pair of rising chevrons beside it, which bob 3px on a 1.6s ease-in-out loop. Every row keeps the chevrons' slot between label and bar, so the bars end flush with the card's inner edge.
 - **Semantics:** Each bar is a meter named by its label, reading its percentage plus "running low" and "refilling" when they apply, so no one has to judge a shade.
+- **Tasks:** A short timeline: the last task the critter finished, the one in hand, then up to three waiting, with "And N more waiting" under a longer queue. Each row is a 0.7rem dot in the portraits' status colours (sage working, terracotta waiting on someone, pond teal done; an open ring for waiting or unfinished), the title in task type with an ellipsis, and the state in label type: darkened sage for "Working", darkened terracotta for "Needs you", muted otherwise. Finished titles recede to muted text. A waiting task ends in a small round × to take it back; once an agent starts on it, it can't be.
+- **Task field:** A 2.25rem rim-white pill pressed into the paper with the Pressed Groove, "Give Name a task…" in muted text, beside a deep-leaf "Queue" pill that is disabled until something is typed. A line under them holds its space: "Added to Name's queue." in muted text, or "That task didn't save. Try again." in darkened terracotta, with the words put back. Focus takes the controls' terracotta outline.
 
 ### Clock and Speed Toggle
 

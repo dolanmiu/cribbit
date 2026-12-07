@@ -29,7 +29,9 @@ export function WorkPanel({ critterName, work, waiting, onAnswer }: WorkPanelPro
         {waiting > 0 ? ` · ${waiting} more ${waiting === 1 ? "task" : "tasks"} waiting` : ""}
       </Text>
       {work.task === null ? (
-        <Text dimColor>No task right now. Run cribbit "…" here to give {critterName} one.</Text>
+        <Text dimColor>
+          No task right now. Give {critterName} one in the meadow, or run cribbit "…" here.
+        </Text>
       ) : (
         <Text>
           Working on: <Text bold>{work.task.title}</Text>

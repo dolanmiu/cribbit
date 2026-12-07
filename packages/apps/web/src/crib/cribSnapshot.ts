@@ -1,5 +1,5 @@
 import type { RunningCrib, SharedClock, StoredCritter } from "@cribbit/crib";
-import type { RunnerWrites } from "@cribbit/crib/firestore";
+import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
@@ -38,23 +38,32 @@ export type OpenCrib = {
   readonly crib: InhabitedCrib;
   readonly setClock: SetClock;
   readonly editPlan: (action: BuildAction) => Promise<void>;
+  /** Adds a task to the end of a critter's queue, as the signed-in player. */
+  readonly queueTask: (critterId: string, title: string) => Promise<void>;
+  /** Takes a task back out of its queue, if no agent has started on it. */
+  readonly withdrawTask: (taskId: string) => void;
 };
 
 /**
  * Reading and writing a crib, behind a seam the meadow depends on instead of
  * Firestore. `firestoreCribStore` implements it; tests hand in a stand-in.
  */
-export type CribStore = RunnerWrites & {
-  /** The crib this person belongs to, founding one for them on their first visit. */
-  openCrib(account: { uid: string; displayName: string; photoUrl: string | null }): Promise<string>;
-  /** Calls back with the whole crib whenever any part of it changes; returns how to stop. */
-  watch(
-    cribId: string,
-    onChange: (crib: CribSnapshot) => void,
-    onError: (error: unknown) => void,
-  ): () => void;
-  /** Sets the shared clock, counting on from `clock.minute` as of now. */
-  setClock(cribId: string, clock: ClockSetting): Promise<void>;
-  /** Applies one building gesture to the stored plan, as a transaction. */
-  editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
-};
+export type CribStore = RunnerWrites &
+  TaskWrites & {
+    /** The crib this person belongs to, founding one for them on their first visit. */
+    openCrib(account: {
+      uid: string;
+      displayName: string;
+      photoUrl: string | null;
+    }): Promise<string>;
+    /** Calls back with the whole crib whenever any part of it changes; returns how to stop. */
+    watch(
+      cribId: string,
+      onChange: (crib: CribSnapshot) => void,
+      onError: (error: unknown) => void,
+    ): () => void;
+    /** Sets the shared clock, counting on from `clock.minute` as of now. */
+    setClock(cribId: string, clock: ClockSetting): Promise<void>;
+    /** Applies one building gesture to the stored plan, as a transaction. */
+    editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
+  };

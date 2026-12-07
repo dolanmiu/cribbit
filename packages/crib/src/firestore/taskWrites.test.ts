@@ -38,4 +38,21 @@ describe("createTaskWrites", () => {
       title: "Fix the flaky test",
     });
   });
+
+  it("takes back a task that still waits, but not one under way", async () => {
+    const tasks = createTaskWrites(db);
+    const queue = (id: string) =>
+      tasks.queue("crib-1", { id, critterId: "fern", title: id, order: 0, createdBy: "pip-uid" });
+
+    await queue("waiting");
+    await queue("started");
+    await tasks.setState("crib-1", "started", "active");
+
+    await tasks.withdraw("crib-1", "waiting");
+    await tasks.withdraw("crib-1", "started");
+    await tasks.withdraw("crib-1", "gone");
+
+    expect(firestore.docs.has("cribs/crib-1/tasks/waiting")).toBe(false);
+    expect(firestore.docs.get("cribs/crib-1/tasks/started")).toMatchObject({ state: "active" });
+  });
 });

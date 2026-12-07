@@ -4,15 +4,19 @@ import type { CribSnapshot, CribStore } from "./cribSnapshot";
 import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
 
 /**
- * A crib store held in memory, standing in for Firestore. Clock writes come
- * straight back to the watcher, as Firestore's listener would bring them;
- * runner duties are only recorded, since what they write is Firestore's
- * business and `firestoreCribStore`'s tests.
+ * A crib store held in memory, standing in for Firestore. Clock and task
+ * writes come straight back to the watcher, as Firestore's listener would
+ * bring them; runner duties are only recorded, since what they write is
+ * Firestore's business and `firestoreCribStore`'s tests.
  */
 export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
   let current = crib;
   let watcher: ((crib: CribSnapshot) => void) | null = null;
   let failWatch: ((error: unknown) => void) | null = null;
+  const changeTasks = (change: (tasks: CribSnapshot["tasks"]) => CribSnapshot["tasks"]) => {
+    current = { ...current, tasks: change(current.tasks) };
+    watcher?.(current);
+  };
 
   const cribs = {
     openCrib: vi.fn(async () => current.cribId),
@@ -33,6 +37,15 @@ export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
     perform: vi.fn<CribStore["perform"]>(async () => {}),
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
     setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),
+    queue: vi.fn<CribStore["queue"]>(async (_cribId, { id, critterId, title, order }) =>
+      changeTasks((tasks) => [...tasks, { id, critterId, title, order, state: "queued" }]),
+    ),
+    setState: vi.fn<CribStore["setState"]>(async (_cribId, taskId, state) =>
+      changeTasks((tasks) => tasks.map((task) => (task.id === taskId ? { ...task, state } : task))),
+    ),
+    withdraw: vi.fn<CribStore["withdraw"]>(async (_cribId, taskId) =>
+      changeTasks((tasks) => tasks.filter((task) => task.id !== taskId || task.state !== "queued")),
+    ),
   } satisfies CribStore;
 
   return {

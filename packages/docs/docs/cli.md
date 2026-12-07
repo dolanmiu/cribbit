@@ -56,7 +56,9 @@ cribbit "tidy up the README"
 ```
 
 The task joins the critter's queue, and the terminal keeps running to work through it. Run
-`cribbit "…"` again in the same checkout, in another terminal, to queue more behind it. The task
+`cribbit "…"` again in the same checkout, in another terminal, to queue more behind it. Anyone in
+your crib can also give the critter work from the meadow: select it, open its **Tasks**, and type a
+task there. While the terminal is open, it picks the task up in turn. The task
 is the agent's whole prompt, so say it the way you'd ask a colleague. A task can be up to 200
 characters.
 
