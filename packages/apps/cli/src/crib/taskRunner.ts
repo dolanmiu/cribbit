@@ -1,0 +1,202 @@
+import {
+  nextTask,
+  type QueuedTask,
+  type RunnerIdentity,
+  type RunningCrib,
+  statusChange,
+  strandedTasks,
+} from "@cribbit/crib";
+import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
+import type { AgentStatus, TaskState } from "@cribbit/models";
+
+import type { AgentChoice } from "../agents/agentChoice";
+import type {
+  AgentOutcome,
+  AgentTask,
+  PermissionAnswer,
+  PermissionQuestion,
+} from "../agents/agentTask";
+
+/** What the checkout's agent is up to, which the terminal shows under its critter. */
+export type WorkState = {
+  readonly agent: AgentChoice;
+  readonly task: { readonly id: string; readonly title: string } | null;
+  /** The last few things the agent did, oldest first. */
+  readonly activity: readonly string[];
+  /** What the agent is waiting for the person to allow, if anything. */
+  readonly question: PermissionQuestion | null;
+};
+
+/** Everything the task runner reaches outside itself, so tests can stand in for each. */
+export type TaskRunnerOptions = {
+  readonly cribId: string;
+  readonly critterId: string;
+  readonly runner: RunnerIdentity;
+  readonly cwd: string;
+  readonly agent: AgentChoice;
+  readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  readonly writes: Pick<RunnerWrites, "setStatus">;
+  readonly tasks: Pick<TaskWrites, "setState">;
+  readonly onWork: (work: WorkState) => void;
+};
+
+export type TaskRunner = {
+  /** Looks at the crib as it now stands, taking up the critter's next task if it can. */
+  readonly look: (crib: RunningCrib) => void;
+  /** Answers the question the agent is waiting on. */
+  readonly answer: (answer: PermissionAnswer) => void;
+  /** Stops the task under way, and resolves once its last writes are made. */
+  readonly stop: () => Promise<void>;
+};
+
+/** How many lines of what the agent did are kept on screen. */
+const shownActivity = 6;
+
+/** A write the rules refused was overtaken, as when the critter passed to another runner. */
+function overtaken(): void {}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Works through the checkout critter's tasks with its agent, one at a time,
+ * for as long as this terminal runs the critter. Each task's state and the
+ * critter's status move together, so everyone in the meadow sees the critter
+ * working, asking or done as the agent goes.
+ *
+ * A task under way when the terminal loses the critter is stopped, since only
+ * its runner may say what the critter is doing. Tasks some earlier run left
+ * under way are marked failed rather than run again over half-made changes.
+ */
+export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
+  const { cribId, critterId, runner, cwd, agent } = options;
+  let latest: RunningCrib | null = null;
+  let work: WorkState = { agent, task: null, activity: [], question: null };
+  let running: { readonly controller: AbortController; readonly done: Promise<void> } | null = null;
+  let answering: ((answer: PermissionAnswer) => void) | null = null;
+  let stopped = false;
+  // The critter's writes go one after another, so the last one made is the one that stands.
+  let writing: Promise<void> = Promise.resolve();
+  // Tasks this terminal has taken up or given up on, whatever the crib last said of them.
+  const handled = new Set<string>();
+
+  const show = (change: Partial<WorkState>): void => {
+    work = { ...work, ...change };
+    options.onWork(work);
+  };
+  const say = (line: string): void =>
+    show({ activity: [...work.activity, line].slice(-shownActivity) });
+  const write = (make: () => Promise<void> | undefined): void => {
+    writing = writing.then(make).catch(overtaken);
+  };
+  const setState = (taskId: string, state: TaskState): void =>
+    write(() => options.tasks.setState(cribId, taskId, state));
+  // The needs are worked out as the write is made, from the crib as it then stands.
+  const setStatus = (status: AgentStatus): void =>
+    write(() => {
+      const change = latest === null ? null : statusChange(latest, critterId, status, Date.now());
+
+      return change === null ? undefined : options.writes.setStatus(cribId, runner, change);
+    });
+  const move = (taskId: string, state: TaskState, status: AgentStatus): void => {
+    setState(taskId, state);
+    setStatus(status);
+  };
+
+  async function ask(
+    taskId: string,
+    signal: AbortSignal,
+    question: PermissionQuestion,
+  ): Promise<PermissionAnswer> {
+    move(taskId, "blocked", "blocked");
+    show({ question });
+
+    const answer = await new Promise<PermissionAnswer>((resolve) => {
+      answering = resolve;
+      signal.addEventListener("abort", () => resolve("no"), { once: true });
+    });
+
+    answering = null;
+    show({ question: null });
+    say(`${answer === "no" ? "Not allowed" : "Allowed"}: ${question.action}`);
+
+    if (!signal.aborted) {
+      move(taskId, "active", "working");
+    }
+
+    return answer;
+  }
+
+  async function take(
+    task: QueuedTask,
+    launch: readonly string[],
+    signal: AbortSignal,
+  ): Promise<void> {
+    handled.add(task.id);
+    show({ task: { id: task.id, title: task.title }, question: null });
+    say(`Started: ${task.title}`);
+    move(task.id, "active", "working");
+
+    const outcome = await options
+      .runAgent(launch, {
+        prompt: task.title,
+        cwd,
+        signal,
+        ask: (question) => ask(task.id, signal, question),
+        report: say,
+      })
+      .catch((error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }));
+
+    move(task.id, outcome.ok ? "done" : "failed", "complete");
+    say(`${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`);
+    show({ task: null, question: null });
+  }
+
+  function look(crib: RunningCrib): void {
+    latest = crib;
+
+    if (crib.critters.find(({ id }) => id === critterId)?.runner !== runner.id) {
+      running?.controller.abort();
+      return;
+    }
+
+    if (stopped || running !== null || agent.kind !== "chosen") {
+      return;
+    }
+
+    const unhandled = { ...crib, tasks: crib.tasks.filter(({ id }) => !handled.has(id)) };
+
+    for (const stranded of strandedTasks(unhandled, critterId, null)) {
+      handled.add(stranded.id);
+      setState(stranded.id, "failed");
+      say(`Failed: ${stranded.title} (cut short last time)`);
+    }
+
+    const next = nextTask(unhandled, critterId);
+
+    if (next !== null) {
+      const controller = new AbortController();
+      const done = take(next, agent.launch, controller.signal).finally(() => {
+        running = null;
+
+        if (latest !== null) {
+          look(latest);
+        }
+      });
+
+      running = { controller, done };
+    }
+  }
+
+  return {
+    look,
+    answer: (answer) => answering?.(answer),
+    stop: async () => {
+      stopped = true;
+      running?.controller.abort();
+      await running?.done;
+      await writing;
+    },
+  };
+}

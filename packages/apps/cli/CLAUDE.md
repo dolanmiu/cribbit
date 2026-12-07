@@ -9,12 +9,21 @@ Three.js into the CLI.
 
 ## Layout
 
-- `Cli.tsx` is the entry point: it reads the command, wires real services
-  together, and redraws `TerminalScreen` with each step until the person
-  leaves. Ctrl+C stops the runner, so its critter is handed back at once.
+- `Cli.tsx` is the entry point: it reads the command (`command.ts`), wires
+  real services together, and redraws `TerminalScreen` with each step until
+  the person leaves. Ctrl+C stops the task under way and the runner, so its
+  critter is handed back at once.
 - `terminalSession.ts` runs the terminal from start to finish as a list of
-  `TerminalStep`s: sign in, find the crib, move in, run. Everything it reaches
-  outside itself comes in as `TerminalServices`, so tests use fakes.
+  `TerminalStep`s: sign in, find the crib, move in, queue the task it was
+  given, run. Everything it reaches outside itself comes in as
+  `TerminalServices`, so tests use fakes.
+- `agents/` is how Cribbit works with an AI agent: as a client of the Agent
+  Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK, so any
+  ACP agent and provider works. `agentChoice` picks the agent from the
+  environment and `--agent`, `launchAgent` starts it in the checkout and talks
+  ACP over its stdio, and `acpTask` runs one task over a connection, turning
+  its permission requests into `PermissionQuestion`s. `AgentTask` is the seam
+  the rest of the CLI sees.
 - `account/` signs the terminal in. `startBrowserSignIn` listens on
   `127.0.0.1` for the web app's `/connect` page to post back Google's ID token,
   and `TerminalAccounts` signs in to Firebase with it. `fileSession` is the
@@ -22,9 +31,12 @@ Three.js into the CLI.
 - `home/checkout.ts` works out the checkout's critter: its home (a hash of
   this computer's id and the checkout's top folder), name and species.
 - `crib/` is the terminal as a runner: `moveIn` writes the checkout's critter
-  once, and `runInTerminal` carries out `runnerDuties` for a `cli` runner
-  offering only the checkout's home.
+  once, `runInTerminal` carries out `runnerDuties` for a `cli` runner
+  offering only the checkout's home, and `taskRunner` works through the
+  critter's tasks with its agent while the terminal holds the critter, moving
+  each task and the critter's status along together.
 - `ui/` is the Ink screen, a pure function of the current step.
+  `WorkPanel` shows the agent's work and asks the person before it acts.
 
 ## Firebase
 
@@ -40,7 +52,10 @@ scratch `CRIBBIT_CONFIG_DIR`.
 ## Testing
 
 Test the Ink screen with `ink-testing-library`, and the session against the
-fake Firestore from `@cribbit/crib/testing/fakeFirestore`. CLI tests run in the
+fake Firestore from `@cribbit/crib/testing/fakeFirestore`. Test the ACP
+client against an in-process agent made with the SDK's `agent()` builder, so
+it speaks the real protocol without starting a model; tests never run a real
+agent or spend an API key. CLI tests run in the
 `node` environment (`// @vitest-environment node`), since they use real
 sockets and files.
 

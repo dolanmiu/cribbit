@@ -69,14 +69,17 @@ with the same `@cribbit/crib` the web app does. The Docusaurus documentation sit
 
 ## Try the CLI
 
-Run it in a checkout to sign the terminal in through your browser and move a
-critter in for that checkout:
+Run it in a checkout to sign the terminal in through your browser, move a
+critter in for that checkout, and give it a task:
 
 ```bash
-npx cribbit
+npx cribbit "fix the flaky clock test"
 ```
 
-The critter has no agent behind it yet; see the [CLI docs](https://dolanmiu.github.io/cribbit/docs/cli).
+The critter's agent does the task in the checkout, asking you before it acts.
+Any agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com)
+works: Claude Code, Codex, Gemini CLI, or Qwen Code for DeepSeek and other
+OpenAI-compatible providers. See the [CLI docs](https://dolanmiu.github.io/cribbit/docs/cli).
 
 ## Local setup
 

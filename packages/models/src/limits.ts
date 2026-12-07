@@ -7,6 +7,8 @@ export const limits = {
   id: 128,
   /** What a person or a critter is called. */
   name: 40,
+  /** A task, said in a line, as someone asks a critter to do it. */
+  title: 200,
   /** A display name copied from a sign-in provider, which may run longer than one chosen here. */
   displayName: 80,
   /** A profile photo URL from a sign-in provider. */

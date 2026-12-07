@@ -20,6 +20,7 @@ import {
 
 import { clockStopsAt, minuteAt } from "../clock";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
+import type { StatusChange } from "../runner/taskQueue";
 import { clockOf, type StoredCrib } from "./readCrib";
 
 type DutyOf<Type extends RunnerDuty["type"]> = Extract<RunnerDuty, { type: Type }>;
@@ -42,6 +43,12 @@ export type RunnerWrites = {
   perform(cribId: string, runner: RunnerIdentity, duty: RunnerDuty): Promise<void>;
   /** Stops running the crib here, which frees every critter the runner held. */
   stopRunner(cribId: string, runnerId: string): Promise<void>;
+  /**
+   * Changes what a held critter's agent is doing (`statusChange` works out the
+   * write). Only its runner may, so the lease is checked in the same
+   * transaction, as for every write that acts for a critter.
+   */
+  setStatus(cribId: string, runner: RunnerIdentity, change: StatusChange): Promise<void>;
 };
 
 /** Raised when a runner finds a critter it meant to act for has passed to another runner. */
@@ -80,6 +87,25 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
 
       await act(transaction);
     });
+
+  /**
+   * Updates a held critter. One stored before homes existed has none, and gets
+   * `null` written with the change so it matches its schema again.
+   */
+  const updateHeld = (
+    cribId: string,
+    runner: RunnerIdentity,
+    critterId: string,
+    change: Partial<CritterDocument>,
+  ) => {
+    const ref = doc(db, cribChildPath(cribId, "critters", critterId));
+
+    return whileHolding(cribId, runner, critterId, async (transaction) => {
+      const stored = (await transaction.get(ref)).data() as Partial<CritterDocument> | undefined;
+
+      transaction.update(ref, { ...change, home: stored?.home ?? null });
+    });
+  };
 
   const writes: DutyWrites = {
     join: (cribId, runner) => {
@@ -134,17 +160,8 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
         transaction.delete(leaseRef(cribId, critterId));
       }),
 
-    // A critter stored before homes existed has none, and gets `null` written
-    // with its needs so it matches its schema again.
-    checkpoint: (cribId, runner, { critterId, needs }) => {
-      const ref = doc(db, cribChildPath(cribId, "critters", critterId));
-
-      return whileHolding(cribId, runner, critterId, async (transaction) => {
-        const stored = (await transaction.get(ref)).data() as Partial<CritterDocument> | undefined;
-
-        transaction.update(ref, { needs, home: stored?.home ?? null });
-      });
-    },
+    checkpoint: (cribId, runner, { critterId, needs }) =>
+      updateHeld(cribId, runner, critterId, { needs }),
 
     forget: (cribId, _runner, { runnerId }) => deleteDoc(runnerRef(cribId, runnerId)),
   };
@@ -164,5 +181,8 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
     // Removing the runner is enough to free every critter it held: a lease
     // whose runner is gone is anybody's to take over.
     stopRunner: (cribId, runnerId) => deleteDoc(runnerRef(cribId, runnerId)),
+
+    setStatus: (cribId, runner, { critterId, status, needs }) =>
+      updateHeld(cribId, runner, critterId, { status, needs }),
   };
 }

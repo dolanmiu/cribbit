@@ -130,6 +130,23 @@ describe("running a crib", () => {
     });
   });
 
+  it("changes what a held critter is doing, with its needs as they stood, and nobody else's", async () => {
+    const { latest, perform, store, cribId } = await openAndRun();
+    const needs = { ...latest()!.critters[2].needs, minute: 2100 };
+
+    await perform({ type: "claim", critterId: "pip" });
+    await store.setStatus(cribId, runner, { critterId: "pip", status: "blocked", needs });
+
+    expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({
+      status: "blocked",
+      needs,
+      home: null,
+    });
+    await expect(
+      store.setStatus(cribId, runner, { critterId: "clover", status: "working", needs }),
+    ).rejects.toThrow("Another runner now runs clover.");
+  });
+
   it("clears away a runner long gone", async () => {
     const { latest, perform, cribId } = await openAndRun();
 

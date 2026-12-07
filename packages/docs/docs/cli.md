@@ -38,35 +38,90 @@ The CLI needs Node.js 24.12 or newer.
    critter.
 4. **Runs the critter.** While the terminal is open, it runs the checkout's critter, and the
    terminal shows its needs as they change. Everyone in the crib sees it in the meadow, and the
-   Crib page says it is in your terminal. Only this terminal can run it, since its agent will work
-   in this checkout. Press Ctrl+C to leave, and the critter waits for you to come back.
+   Crib page says it is in your terminal. Only this terminal can run it, since its agent works in
+   this checkout. Press Ctrl+C to leave, and the critter waits for you to come back.
+5. **Works through its tasks.** Give the critter a task and its agent does it in the checkout, one
+   task at a time. The meadow shows the critter working, waiting on you, or done as it goes.
 
-See [Running a crib](./running-a-crib.md) for how runners share a crib, and how the terminal signs
-in.
+See [Running a crib](./running-a-crib.md) for how runners share a crib, how the terminal signs in,
+and how tasks run.
 
-:::note
+## Give it a task
 
-The critter has no agent behind it yet. The terminal will run real tasks in the checkout next.
+Say what you want done after `cribbit`, with or without quotes:
 
-:::
+```bash
+cribbit fix the flaky clock test
+cribbit "tidy up the README"
+```
+
+The task joins the critter's queue, and the terminal keeps running to work through it. Run
+`cribbit "…"` again in the same checkout, in another terminal, to queue more behind it. The task
+is the agent's whole prompt, so say it the way you'd ask a colleague. A task can be up to 200
+characters.
+
+When the agent wants to do something that needs your say-so, such as changing a file or running a
+command, the terminal asks you, and the critter waits on you in the meadow:
+
+```text
+burrow wants to: Edit src/clock.ts
+[y] Allow  [a] Always allow  [n] Don't allow
+```
+
+Press `y` to allow it once, `a` to allow that kind of thing for the rest of the task (when the
+agent offers it), or `n` to refuse. Leaving with Ctrl+C stops the task under way. Its changes stay
+in the checkout, and the task is marked failed rather than run again over them.
+
+## Agents
+
+Cribbit doesn't talk to a model itself. It runs an agent that speaks the
+[Agent Client Protocol](https://agentclientprotocol.com) (ACP), the open standard editors such as
+Zed use, so any agent and any provider that has one works. The agent reads its own API key from
+your environment, and the key never leaves your computer.
+
+| Agent       | `--agent` | Key it reads                         | Started with                            |
+| ----------- | --------- | ------------------------------------ | --------------------------------------- |
+| Claude Code | `claude`  | `ANTHROPIC_API_KEY`                  | `@agentclientprotocol/claude-agent-acp` |
+| Codex       | `codex`   | `OPENAI_API_KEY` or `CODEX_API_KEY`  | `@zed-industries/codex-acp`             |
+| Gemini CLI  | `gemini`  | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | `@google/gemini-cli --acp`              |
+| Qwen Code   | `qwen`    | its own settings                     | `@qwen-code/qwen-code --acp`            |
+
+Each is started with `npx`, so only the one you use is downloaded, the first time you use it.
+Without `--agent`, the terminal uses the first agent in the table whose key is set. To choose one
+every time, set `CRIBBIT_AGENT` to its name instead.
+
+- **Any other provider.** Qwen Code talks to any OpenAI-compatible API, such as DeepSeek,
+  OpenRouter or a model running on your own computer. Set it up with its own settings, then run
+  `cribbit --agent qwen`.
+- **Any other ACP agent.** Set `CRIBBIT_AGENT_COMMAND` to the command that starts it, such as
+  `goose acp`, and the terminal runs that instead of any in the table.
+- **Signing in instead of a key.** An agent that needs signing in says so, and the task fails with
+  that message. Sign in to the agent once on its own, then run the task again.
+
+Each task starts a fresh agent in the checkout and stops it when the task ends, so nothing from one
+task carries into the next.
 
 ## Commands
 
-| Command            | What it does                                             |
-| ------------------ | -------------------------------------------------------- |
-| `cribbit`          | Connects this checkout to your crib and runs its critter |
-| `cribbit sign-out` | Signs this computer's terminal out of Cribbit            |
+| Command                    | What it does                                             |
+| -------------------------- | -------------------------------------------------------- |
+| `cribbit`                  | Connects this checkout to your crib and runs its critter |
+| `cribbit <task>`           | Gives the critter a task, then runs it                   |
+| `cribbit --agent <name> …` | Works with that agent rather than the first with a key   |
+| `cribbit sign-out`         | Signs this computer's terminal out of Cribbit            |
+| `cribbit --help`           | Shows how to use it                                      |
 
 ## Settings
 
 The CLI keeps its session and this computer's id in `~/.config/cribbit` (or `%APPDATA%\cribbit`
-on Windows). Both files are readable only by you. For development, two environment variables
-change where it looks:
+on Windows). Both files are readable only by you. These environment variables change what it does:
 
-| Variable             | Default                       |
-| -------------------- | ----------------------------- |
-| `CRIBBIT_CONFIG_DIR` | `~/.config/cribbit`           |
-| `CRIBBIT_WEB_URL`    | `https://cribbit-app.web.app` |
+| Variable                | What it sets                                                | Default                       |
+| ----------------------- | ----------------------------------------------------------- | ----------------------------- |
+| `CRIBBIT_AGENT`         | The agent to work with: `claude`, `codex`, `gemini`, `qwen` | The first with a key set      |
+| `CRIBBIT_AGENT_COMMAND` | A command that starts any other ACP agent                   | None                          |
+| `CRIBBIT_CONFIG_DIR`    | Where the session and computer id are kept                  | `~/.config/cribbit`           |
+| `CRIBBIT_WEB_URL`       | The web app it signs in through                             | `https://cribbit-app.web.app` |
 
 ## Releases
 

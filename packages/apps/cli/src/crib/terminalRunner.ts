@@ -2,7 +2,7 @@ import type { Firestore } from "firebase/firestore";
 import { randomUUID } from "node:crypto";
 
 import { createDutyPerformer, type RunnerIdentity, type RunningCrib } from "@cribbit/crib";
-import { createRunnerWrites, watchRunningCrib } from "@cribbit/crib/firestore";
+import { type RunnerWrites, watchRunningCrib } from "@cribbit/crib/firestore";
 import { runnerSettings } from "@cribbit/models";
 
 import type { TerminalAccount } from "../account/terminalAccounts";
@@ -33,12 +33,12 @@ export function terminalRunner(account: TerminalAccount, home: string): RunnerId
  */
 export function runInTerminal(
   db: Firestore,
+  writes: RunnerWrites,
   cribId: string,
   runner: RunnerIdentity,
   onCrib: (crib: RunningCrib) => void,
   onError: (error: unknown) => void,
 ): () => Promise<void> {
-  const writes = createRunnerWrites(db);
   const performDuties = createDutyPerformer(writes, cribId, runner);
   let latest: RunningCrib | null = null;
   const lookOver = (): void => {

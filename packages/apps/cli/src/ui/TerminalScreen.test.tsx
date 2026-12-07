@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { StoredCritter } from "@cribbit/crib";
 import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
 
+import type { WorkState } from "../crib/taskRunner";
 import type { Checkout } from "../home/checkout";
 import type { TerminalStep } from "../terminalSession";
 import { TerminalScreen } from "./TerminalScreen";
@@ -17,8 +18,15 @@ const checkout: Checkout = {
 };
 const account = { uid: "sam-uid", displayName: "Sam" };
 
+const idle: WorkState = {
+  agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
+  task: null,
+  activity: [],
+  question: null,
+};
+
 /** The sample crib with the checkout's critter in it, held by `holder`. */
-function runningStep(holder: string | null, critterHere = true): TerminalStep {
+function runningStep(holder: string | null, critterHere = true, work = idle): TerminalStep {
   const crib = sampleCrib();
   const burrow: StoredCritter = {
     ...crib.critters[0],
@@ -35,6 +43,7 @@ function runningStep(holder: string | null, critterHere = true): TerminalStep {
     account,
     checkout,
     runnerId: "me",
+    work,
     crib: {
       ...crib,
       runners: [

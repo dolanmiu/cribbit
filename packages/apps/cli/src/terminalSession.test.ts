@@ -6,8 +6,14 @@ import { seedCrib } from "@cribbit/crib/testing/seedCrib";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccounts } from "./account/terminalAccounts";
+import type { AgentOutcome, AgentTask } from "./agents/agentTask";
 import type { Checkout } from "./home/checkout";
-import { startTerminal, type TerminalServices, type TerminalStep } from "./terminalSession";
+import {
+  startTerminal,
+  type TerminalServices,
+  type TerminalSession,
+  type TerminalStep,
+} from "./terminalSession";
 
 vi.mock(
   "firebase/firestore",
@@ -22,9 +28,12 @@ const checkout: Checkout = {
   species: "rabbit",
 };
 const signInUrl = "https://cribbit.example/connect?port=5123&state=abc";
-const running: (() => Promise<void>)[] = [];
+const running: TerminalSession[] = [];
 
-function fakeServices(restored: typeof account | null = account) {
+function fakeServices(
+  restored: typeof account | null = account,
+  extra: Partial<TerminalServices> = {},
+) {
   const accounts: TerminalAccounts = {
     restore: vi.fn(async () => restored),
     signInWithGoogle: vi.fn(async () => account),
@@ -41,6 +50,9 @@ function fakeServices(restored: typeof account | null = account) {
     checkout,
     startSignIn: vi.fn(async () => signIn),
     openInBrowser: vi.fn(),
+    agent: { kind: "none", reason: "No agent is set up to run tasks." },
+    runAgent: vi.fn(),
+    ...extra,
   };
 
   return { services, accounts, signIn };
@@ -49,11 +61,11 @@ function fakeServices(restored: typeof account | null = account) {
 /** Starts the terminal, remembering every step it reports. */
 function start(services: TerminalServices) {
   const steps: TerminalStep[] = [];
-  const stop = startTerminal(services, (step) => steps.push(step));
+  const session = startTerminal(services, (step) => steps.push(step));
 
-  running.push(stop);
+  running.push(session);
 
-  return { steps, stop, last: () => steps.at(-1) };
+  return { steps, stop: session.stop, last: () => steps.at(-1) };
 }
 
 /** Lets every write and the reads they set off run. */
@@ -77,7 +89,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await Promise.all(running.splice(0).map((stop) => stop()));
+  await Promise.all(running.splice(0).map((session) => session.stop()));
   resetFirestore();
   vi.useRealTimers();
 });
@@ -154,6 +166,62 @@ describe("startTerminal", () => {
     await stop();
 
     expect(firestore.docs.has(`cribs/crib-1/runners/${runnerId}`)).toBe(false);
+  });
+
+  it("queues the task it was given for the checkout's critter, to wait for an agent", async () => {
+    joinSampleCrib();
+    const { last } = start(fakeServices(account, { queue: "Fix the flaky test" }).services);
+
+    await settle();
+    const tasks = [...firestore.docs.entries()].filter(([path]) =>
+      path.startsWith("cribs/crib-1/tasks/"),
+    );
+
+    expect(tasks.map(([, task]) => task)).toContainEqual(
+      expect.objectContaining({
+        critterId: "burrow-home",
+        title: "Fix the flaky test",
+        state: "queued",
+        createdBy: "sam-uid",
+      }),
+    );
+    expect((last() as Extract<TerminalStep, { kind: "running" }>).work.agent.kind).toBe("none");
+  });
+
+  it("runs the critter's tasks with its agent, in the checkout", async () => {
+    joinSampleCrib();
+    const runAgent = vi.fn(
+      async (_launch: readonly string[], task: AgentTask): Promise<AgentOutcome> => {
+        task.report("Run npm test");
+        return { ok: true, summary: "Fixed the race." };
+      },
+    );
+    const { last } = start(
+      fakeServices(account, {
+        queue: "Fix the flaky test",
+        agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
+        runAgent,
+      }).services,
+    );
+
+    await settle();
+    const [taskPath] = [...firestore.docs.keys()].filter(
+      (path) =>
+        path.startsWith("cribs/crib-1/tasks/") &&
+        firestore.docs.get(path)?.critterId === "burrow-home",
+    );
+
+    expect(runAgent).toHaveBeenCalledWith(
+      ["claude-acp"],
+      expect.objectContaining({ prompt: "Fix the flaky test", cwd: "/work/burrow" }),
+    );
+    expect(firestore.docs.get(taskPath)).toMatchObject({ state: "done" });
+    expect(firestore.docs.get("cribs/crib-1/critters/burrow-home")).toMatchObject({
+      status: "complete",
+    });
+    expect((last() as Extract<TerminalStep, { kind: "running" }>).work.activity).toContain(
+      "Done: Fixed the race.",
+    );
   });
 
   it("says what went wrong", async () => {

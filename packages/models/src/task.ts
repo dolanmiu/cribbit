@@ -29,7 +29,7 @@ export type TaskDocument = {
 
 export const taskSchema: DocumentSchema<TaskDocument> = {
   critterId: { kind: "string", maxLength: limits.id, nullable: true },
-  title: { kind: "string", maxLength: 200 },
+  title: { kind: "string", maxLength: limits.title },
   state: { kind: "oneOf", values: taskStates },
   order: { kind: "number", min: -1e12, max: 1e12 },
   createdBy: { kind: "string", maxLength: limits.id },

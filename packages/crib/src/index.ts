@@ -16,6 +16,13 @@ export { passMinute } from "./needs/passMinute";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export {
+  nextOrder,
+  nextTask,
+  type StatusChange,
+  statusChange,
+  strandedTasks,
+} from "./runner/taskQueue";
+export {
   dutyKey,
   isLive,
   runnerDuties,

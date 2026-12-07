@@ -1,11 +1,15 @@
 import type { Firestore } from "firebase/firestore";
+import { randomUUID } from "node:crypto";
 
-import type { RunningCrib } from "@cribbit/crib";
-import { findCrib } from "@cribbit/crib/firestore";
+import { nextOrder, type RunningCrib } from "@cribbit/crib";
+import { createRunnerWrites, createTaskWrites, findCrib } from "@cribbit/crib/firestore";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
+import type { AgentChoice } from "./agents/agentChoice";
+import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agents/agentTask";
 import { moveIn } from "./crib/moveIn";
+import { createTaskRunner, type WorkState } from "./crib/taskRunner";
 import { runInTerminal, terminalRunner } from "./crib/terminalRunner";
 import type { Checkout } from "./home/checkout";
 
@@ -20,6 +24,7 @@ export type TerminalStep =
       readonly checkout: Checkout;
       readonly crib: RunningCrib;
       readonly runnerId: string;
+      readonly work: WorkState;
     }
   | { readonly kind: "failed"; readonly message: string };
 
@@ -31,6 +36,17 @@ export type TerminalServices = {
   readonly checkout: Checkout;
   readonly startSignIn: (webUrl: string) => Promise<BrowserSignIn>;
   readonly openInBrowser: (url: string) => void;
+  /** The agent that works through the critter's tasks, or why there is none. */
+  readonly agent: AgentChoice;
+  readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  /** A task to add to the critter's queue once the terminal is in the crib. */
+  readonly queue?: string;
+};
+
+/** The running terminal: stopped to leave, and answered when its agent asks. */
+export type TerminalSession = {
+  readonly stop: () => Promise<void>;
+  readonly answer: (answer: PermissionAnswer) => void;
 };
 
 function messageOf(error: unknown): string {
@@ -40,7 +56,8 @@ function messageOf(error: unknown): string {
 /**
  * Runs the terminal from start to finish: signs in (through the browser if no
  * session was kept), opens the person's crib, moves the checkout's critter in
- * the first time, and runs it until stopped. Each step goes to `onStep`.
+ * the first time, queues any task it was given, and runs the critter, with its
+ * agent working through its tasks, until stopped. Each step goes to `onStep`.
  *
  * A crib is founded by the web app, which also builds its meadow, so someone
  * with none yet is sent there first.
@@ -48,11 +65,15 @@ function messageOf(error: unknown): string {
 export function startTerminal(
   services: TerminalServices,
   onStep: (step: TerminalStep) => void,
-): () => Promise<void> {
+): TerminalSession {
   const { accounts, db, webUrl, checkout } = services;
+  const writes = createRunnerWrites(db);
+  const tasks = createTaskWrites(db);
   let stopped = false;
   let signIn: BrowserSignIn | null = null;
   let stopRunning: (() => Promise<void>) | null = null;
+  let stopWorking: (() => Promise<void>) | null = null;
+  let answer: (answer: PermissionAnswer) => void = () => {};
   const fail = (error: unknown): void => {
     if (!stopped) {
       onStep({ kind: "failed", message: messageOf(error) });
@@ -82,19 +103,64 @@ export function startTerminal(
     }
 
     const runner = terminalRunner(account, checkout.home);
+    let latest: RunningCrib | null = null;
     let movingIn = false;
+    let toQueue = services.queue;
+    let latestWork: WorkState = { agent: services.agent, task: null, activity: [], question: null };
+    const show = (work: WorkState): void => {
+      if (latest !== null && !stopped) {
+        onStep({ kind: "running", account, checkout, crib: latest, runnerId: runner.id, work });
+      }
+    };
+    const taskRunner = createTaskRunner({
+      cribId,
+      critterId: checkout.home,
+      runner,
+      cwd: checkout.path,
+      agent: services.agent,
+      runAgent: services.runAgent,
+      writes,
+      tasks,
+      onWork: (work) => {
+        latestWork = work;
+        show(work);
+      },
+    });
 
+    answer = taskRunner.answer;
+    stopWorking = taskRunner.stop;
     stopRunning = runInTerminal(
       db,
+      writes,
       cribId,
       runner,
       (crib) => {
-        if (!movingIn && !crib.critters.some(({ id }) => id === checkout.home)) {
+        const movedIn = crib.critters.some(({ id }) => id === checkout.home);
+
+        latest = crib;
+
+        if (!movedIn && !movingIn) {
           movingIn = true;
           moveIn(db, cribId, checkout, crib.clock).catch(fail);
         }
 
-        onStep({ kind: "running", account, checkout, crib, runnerId: runner.id });
+        if (movedIn && toQueue !== undefined) {
+          const title = toQueue;
+
+          toQueue = undefined;
+          tasks
+            .queue(cribId, {
+              id: randomUUID(),
+              critterId: checkout.home,
+              title,
+              order: nextOrder(crib, checkout.home),
+              createdBy: account.uid,
+            })
+            .catch(fail);
+        }
+
+        show(latestWork);
+        taskRunner.look(crib);
       },
       fail,
     );
@@ -102,9 +168,13 @@ export function startTerminal(
 
   run().catch(fail);
 
-  return async () => {
-    stopped = true;
-    signIn?.close();
-    await stopRunning?.();
+  return {
+    answer: (given) => answer(given),
+    stop: async () => {
+      stopped = true;
+      signIn?.close();
+      await stopWorking?.();
+      await stopRunning?.();
+    },
   };
 }
