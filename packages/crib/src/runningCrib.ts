@@ -26,6 +26,8 @@ export type StoredCritter = {
   readonly id: string;
   readonly name: string;
   readonly species: CritterSpecies;
+  /** Where its agent works, which only a runner with the same home can run; `null` for anywhere. */
+  readonly home: string | null;
   readonly status: AgentStatus;
   readonly needs: StoredNeeds;
   /** The runner holding its lease, which may since have stopped beating; `null` if none. */
@@ -38,6 +40,8 @@ export type StoredRunner = {
   readonly uid: string;
   readonly displayName: string;
   readonly kind: RunnerKind;
+  /** The home whose critters it runs; `null` for a browser tab, which runs critters with none. */
+  readonly home: string | null;
   readonly capacity: number;
   readonly startedAtMs: number;
   readonly heartbeatAtMs: number;

@@ -1,0 +1,57 @@
+import { Box, Text } from "ink";
+import type { ReactNode } from "react";
+
+import { isLive } from "@cribbit/crib";
+
+import type { TerminalStep } from "../terminalSession";
+import { CheckoutCritter } from "./CheckoutCritter/CheckoutCritter";
+
+type StepOf<Kind extends TerminalStep["kind"]> = Extract<TerminalStep, { kind: Kind }>;
+
+/** How many computers are running the crib, this terminal among them. */
+function runnersLine({ crib }: StepOf<"running">): string {
+  const live = crib.runners.filter((runner) => isLive(runner, Date.now())).length;
+
+  return live === 1
+    ? "1 computer is running your crib."
+    : `${live} computers are running your crib.`;
+}
+
+/** What the terminal shows at each step. */
+const screens: { [Kind in TerminalStep["kind"]]: (step: StepOf<Kind>) => ReactNode } = {
+  starting: () => <Text dimColor>Opening the meadow…</Text>,
+  signingIn: ({ url }) => (
+    <Box flexDirection="column">
+      <Text>Sign in through your browser to connect this terminal.</Text>
+      <Text dimColor>If it didn't open, go to:</Text>
+      <Text color="cyan">{url}</Text>
+    </Box>
+  ),
+  noCrib: ({ webUrl }) => (
+    <Box flexDirection="column">
+      <Text>You don't have a crib yet. Open Cribbit to make one, then run cribbit again:</Text>
+      <Text color="cyan">{webUrl}</Text>
+    </Box>
+  ),
+  running: (step) => (
+    <Box flexDirection="column" gap={1}>
+      <Text dimColor>Signed in as {step.account.displayName}</Text>
+      <CheckoutCritter checkout={step.checkout} crib={step.crib} runnerId={step.runnerId} />
+      <Box flexDirection="column">
+        <Text dimColor>{runnersLine(step)}</Text>
+        <Text dimColor>Press Ctrl+C to leave. Your critter waits here until you're back.</Text>
+      </Box>
+    </Box>
+  ),
+  failed: ({ message }) => <Text color="red">Something went wrong: {message}</Text>,
+};
+
+/**
+ * Everything the terminal app shows, drawn from where it has got to. It holds
+ * no state of its own: the session hands it each new step.
+ */
+export function TerminalScreen({ step }: { step: TerminalStep }) {
+  const screen = screens[step.kind] as (step: TerminalStep) => ReactNode;
+
+  return <Box paddingX={1}>{screen(step)}</Box>;
+}

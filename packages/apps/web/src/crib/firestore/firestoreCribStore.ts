@@ -1,28 +1,17 @@
 import {
-  collectionGroup,
   doc,
   type DocumentSnapshot,
   type Firestore,
-  getDocs,
-  limit,
   onSnapshot,
-  query,
   runTransaction,
   serverTimestamp,
   updateDoc,
-  where,
   writeBatch,
 } from "firebase/firestore";
 
 import type { RunningCrib } from "@cribbit/crib";
-import { createRunnerWrites, watchRunningCrib } from "@cribbit/crib/firestore";
-import {
-  collections,
-  cribChildPath,
-  cribPath,
-  mainPlanId,
-  type PlanDocument,
-} from "@cribbit/models";
+import { createRunnerWrites, findCrib, watchRunningCrib } from "@cribbit/crib/firestore";
+import { cribChildPath, cribPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
 import type { BuildPlan } from "../../building/plan/buildPlan";
@@ -30,17 +19,6 @@ import type { CribStore } from "../cribSnapshot";
 import { rebaseEdit } from "../planEdits";
 import { foundCrib } from "./founding";
 import { planOf } from "./readPlan";
-
-/** The crib this person is a member of, if any. */
-async function findCrib(db: Firestore, uid: string): Promise<string | null> {
-  const memberships = await getDocs(
-    query(collectionGroup(db, collections.members), where("uid", "==", uid), limit(1)),
-  );
-  const [membership] = memberships.docs;
-
-  // A membership lives at cribs/{cribId}/members/{uid}.
-  return membership === undefined ? null : membership.ref.path.split("/")[1];
-}
 
 /** Writes a new crib and everything in it as one batch, so it is never half-founded. */
 async function foundCribAt(db: Firestore, cribId: string, account: Account): Promise<void> {

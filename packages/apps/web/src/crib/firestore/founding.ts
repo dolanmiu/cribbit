@@ -46,6 +46,7 @@ function critterDocument(
   return {
     name: critter.name,
     species: critter.species,
+    home: null,
     status: critter.status,
     position: startingSpot(index),
     needs: { ...critter.needs, minute: openingMinute },

@@ -20,8 +20,8 @@ crib's owner choose it while their account carries the `hosted` claim that billi
 
 ## Runners
 
-Every copy of Cribbit open on a local crib is a **runner**: a browser tab today, and later the
-desktop app, the terminal app or one of Cribbit's servers. A runner writes itself into the crib
+Every copy of Cribbit open on a local crib is a **runner**: a browser tab or the terminal app
+today, and later the desktop app or one of Cribbit's servers. A runner writes itself into the crib
 (`cribs/{cribId}/runners/{runnerId}`) and beats every 20 seconds. It counts as alive for 90
 seconds after its last beat. Nobody has to announce that a runner has gone: when a laptop sleeps,
 a tab crashes or the network drops, the beats stop and the runner stops counting.
@@ -32,7 +32,8 @@ Each critter is run by exactly one runner, recorded as a **lease** at
 `cribs/{cribId}/leases/{critterId}`. A lease is good for as long as its runner is alive, so there
 is nothing to renew, and a runner that goes quiet loses all its leases at once.
 
-Who runs which critter is a pure function of the crib, `assignCritters`:
+Who runs which critter is a pure function of the crib, `assignCritters`. Each home (see below) is
+shared out on its own, between the runners offering that home:
 
 1. Share the critters out between the live runners in proportion to the capacity each offered,
    the earliest arrival taking any odd one.
@@ -51,6 +52,41 @@ see the crib differently can leave a critter waiting a moment, but never run it 
 critter's runner may change what it is doing (its status, needs and position), and its writes
 check the lease in the same transaction, so a tab that lost its critters while asleep cannot wake
 up and write stale state over the runner that took them on.
+
+## Homes
+
+An agent working in a checkout can only run on the computer that checkout is on. So a critter has
+a **home**, and only a runner offering the same home may run it. The rules check this on every
+claim.
+
+- **No home** (`null`): any browser tab can run the critter. The sample household lives here.
+- **A checkout**: running `cribbit` in a checkout moves a critter in for it, and only a terminal in
+  that checkout runs it. The home is a hash of the computer's id and the checkout's path, so it
+  says nothing about either. It is also the critter's id, so running `cribbit` there again finds
+  the same critter.
+
+A terminal offers its checkout's home and room for one critter. Close it, and its critter waits on
+the Crib page for its terminal to come back, rather than going to a browser tab. A critter's home
+never changes once it moves in.
+
+Critters and runners stored before homes existed count as having none. The rules read a missing
+home as `null`, and a critter's next checkpoint writes `null` in so it matches its schema again.
+
+## Signing the terminal in
+
+A terminal can't show Google's sign-in, so it borrows the web app's:
+
+1. The terminal listens on `127.0.0.1`, on a port the system picks, and opens
+   `/connect?port=…&state=…` in the browser. `state` is a one-off code.
+2. The person presses **Connect with Google**. The page signs in with Google again (as whoever is
+   already signed in there), takes Google's ID token, and posts it back to the terminal as a form.
+3. The terminal accepts only a post from the web app's origin that carries the code. It signs in to
+   Firebase with the token and keeps the session in a file only its owner can read.
+
+The page only ever posts to `127.0.0.1` and asks the person to press the button themselves, so a
+link from elsewhere can't sign a terminal in quietly. It still trusts the program listening on that
+port, the same as any command-line sign-in that goes through the browser, so the page asks the
+person to go on only if they just ran `cribbit`.
 
 ## The clock stops when everyone leaves
 
@@ -106,8 +142,6 @@ same rules. Players' apps only watch it. Still to come:
   writing what it does through the same lease checks.
 - **Not moving busy critters.** Once a critter's agent is mid-task on one computer, the sharing-out
   should leave it there until the task ends, rather than move it to balance the load.
-- **Critters tied to a computer.** An agent working in one person's checkout can only run where that
-  checkout is. A critter could name the runners able to run it.
 - **Clock drift.** Liveness is judged by each computer's own clock, so one running far ahead keeps
   trying claims the rules refuse until the others' beats catch up. Measuring the offset from the
   runner's own heartbeat would remove that.

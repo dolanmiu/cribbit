@@ -28,6 +28,12 @@ signed-out play.
   session only the meadow shows, so returning visitors never see the card flash.
 - Inside the meadow, `useSignedIn()` gives the account and `signOut`; the
   Options dialog's Account page uses it.
+- `src/ConnectPage` (at `/connect`) signs the terminal app in. The CLI opens
+  it with the port it listens on and a one-off code; the person presses
+  Connect, `Accounts.googleIdToken` signs in with Google again, and the page
+  posts the ID token to `127.0.0.1` as a form. It validates the port and code
+  and never posts anywhere else. Both it and the sign-in page speak through
+  `src/MeadowBackdrop/MeadowCard`, the paper card over the still meadow.
 - A build with no `VITE_FIREBASE_*` values renders the sign-in page with signing
   in unavailable. Set `VITE_FIREBASE_EMULATORS=true` to use the local Auth
   emulator instead of the real project.
@@ -60,9 +66,10 @@ player in the crib at once.
   `@cribbit/crib`, shared with every other kind of runner: `CribSnapshot` is
   its `RunningCrib` plus the plan, and `firestoreCribStore` builds on its
   `watchRunningCrib` and `createRunnerWrites`. `src/crib/runner` holds only
-  what is the web app's own: `useCribRunner` makes each open tab a runner that
-  carries out `runnerDuties` through `CribStore.perform`, and
-  `whereCrittersRun` says where each critter runs on the Crib page. A hosted
+  what is the web app's own: `useCribRunner` makes each open tab a runner (with no
+  home, so it only runs critters with none) that carries out `runnerDuties`
+  through the shared `createDutyPerformer`, and `whereCrittersRun` says where
+  each critter runs on the Crib page, including in someone's terminal. A hosted
   crib runs on Cribbit's servers, so tabs only watch it.
 - Build mode works on the stored plan: each gesture shows at once and is
   replayed on the stored plan in a transaction (`rebaseEdit`), which then comes

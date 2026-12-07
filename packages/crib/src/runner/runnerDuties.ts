@@ -11,6 +11,8 @@ export type RunnerIdentity = {
   readonly uid: string;
   readonly displayName: string;
   readonly kind: RunnerKind;
+  /** The home whose critters it runs, or `null` for a browser tab. */
+  readonly home: string | null;
   readonly capacity: number;
 };
 

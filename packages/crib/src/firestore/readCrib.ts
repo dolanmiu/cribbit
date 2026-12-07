@@ -48,11 +48,18 @@ export function cribOf(stored: StoredCrib): Pick<RunningCrib, "ownerUid" | "host
   };
 }
 
+/**
+ * A critter or runner as it may be stored. Those stored before homes existed
+ * lack one, and read as having none. Drop this once no such critter is left.
+ */
+type Homeless<Document extends { readonly home: string | null }> = Omit<Document, "home"> &
+  Partial<Pick<Document, "home">>;
+
 /** A critter without its runner, which comes from its lease. */
 export function critterOf(snapshot: DocumentSnapshot): Omit<StoredCritter, "runner"> {
-  const { name, species, status, needs } = snapshot.data() as CritterDocument;
+  const { name, species, home, status, needs } = snapshot.data() as Homeless<CritterDocument>;
 
-  return { id: snapshot.id, name, species, status, needs };
+  return { id: snapshot.id, name, species, home: home ?? null, status, needs };
 }
 
 export function taskOf(snapshot: DocumentSnapshot): QueuedTask {
@@ -62,15 +69,16 @@ export function taskOf(snapshot: DocumentSnapshot): QueuedTask {
 }
 
 export function runnerOf(snapshot: DocumentSnapshot): StoredRunner {
-  const { uid, displayName, kind, capacity, startedAt, heartbeatAt } = snapshot.data(
+  const { uid, displayName, kind, home, capacity, startedAt, heartbeatAt } = snapshot.data(
     estimate,
-  ) as RunnerDocument;
+  ) as Homeless<RunnerDocument>;
 
   return {
     id: snapshot.id,
     uid,
     displayName,
     kind,
+    home: home ?? null,
     capacity,
     startedAtMs: startedAt.toMillis(),
     heartbeatAtMs: heartbeatAt.toMillis(),

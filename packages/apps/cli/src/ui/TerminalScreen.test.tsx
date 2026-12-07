@@ -1,0 +1,88 @@
+// @vitest-environment node
+import { render } from "ink-testing-library";
+import { describe, expect, it } from "vitest";
+
+import type { StoredCritter } from "@cribbit/crib";
+import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
+
+import type { Checkout } from "../home/checkout";
+import type { TerminalStep } from "../terminalSession";
+import { TerminalScreen } from "./TerminalScreen";
+
+const checkout: Checkout = {
+  path: "/work/burrow",
+  home: "burrow-home",
+  name: "burrow",
+  species: "rabbit",
+};
+const account = { uid: "sam-uid", displayName: "Sam" };
+
+/** The sample crib with the checkout's critter in it, held by `holder`. */
+function runningStep(holder: string | null, critterHere = true): TerminalStep {
+  const crib = sampleCrib();
+  const burrow: StoredCritter = {
+    ...crib.critters[0],
+    id: checkout.home,
+    name: "Bun",
+    species: "rabbit",
+    home: checkout.home,
+    status: "complete",
+    runner: holder,
+  };
+
+  return {
+    kind: "running",
+    account,
+    checkout,
+    runnerId: "me",
+    crib: {
+      ...crib,
+      runners: [
+        sampleRunner({ id: "me", kind: "cli" }),
+        sampleRunner({ id: "other", kind: "cli" }),
+      ],
+      critters: critterHere ? [...crib.critters, burrow] : crib.critters,
+    },
+  };
+}
+
+const frameOf = (step: TerminalStep): string =>
+  render(<TerminalScreen step={step} />).lastFrame() ?? "";
+
+describe("TerminalScreen", () => {
+  it("shows the address to sign in at, in case the browser didn't open", () => {
+    const frame = frameOf({ kind: "signingIn", url: "https://cribbit.example/connect?port=1" });
+
+    expect(frame).toContain("Sign in through your browser");
+    expect(frame).toContain("https://cribbit.example/connect?port=1");
+  });
+
+  it("sends someone with no crib to the web app", () => {
+    expect(frameOf({ kind: "noCrib", webUrl: "https://cribbit.example" })).toContain(
+      "https://cribbit.example",
+    );
+  });
+
+  it("shows the checkout's critter running here, with its needs", () => {
+    const frame = frameOf(runningStep("me"));
+
+    expect(frame).toContain("Signed in as Sam");
+    expect(frame).toContain("Bun the rabbit lives in this checkout.");
+    expect(frame).toContain("/work/burrow");
+    expect(frame).toContain("Running here · Resting");
+    expect(frame).toMatch(/Hunger\s+█+░*\s+\d+/);
+    expect(frame).toContain("2 computers are running your crib.");
+  });
+
+  it("says when another terminal in the checkout runs the critter, or none does yet", () => {
+    expect(frameOf(runningStep("other"))).toContain("Running in another terminal in this checkout");
+    expect(frameOf(runningStep(null))).toContain("Waiting to start");
+    expect(frameOf(runningStep(null, false))).toContain("burrow is moving in…");
+  });
+
+  it("says what went wrong", () => {
+    expect(frameOf({ kind: "failed", message: "offline" })).toContain(
+      "Something went wrong: offline",
+    );
+  });
+});

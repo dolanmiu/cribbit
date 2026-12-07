@@ -14,6 +14,7 @@ describe("runnerSettings", () => {
     checkpointEveryMinutes,
     dutyTickSeconds,
     browserCapacity,
+    terminalCapacity,
   } = runnerSettings;
 
   it("counts a runner as gone only after several missed beats, and a hidden tab's slowed one", () => {
@@ -39,5 +40,7 @@ describe("runnerSettings", () => {
     expect(checkpointEveryMinutes).toBeGreaterThan(0);
     expect(browserCapacity).toBeGreaterThanOrEqual(1);
     expect(browserCapacity).toBeLessThanOrEqual(limits.capacity);
+    expect(terminalCapacity).toBeGreaterThanOrEqual(1);
+    expect(terminalCapacity).toBeLessThanOrEqual(limits.capacity);
   });
 });

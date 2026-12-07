@@ -2,6 +2,7 @@ import {
   type Auth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithPopup,
   signInWithPopup,
   signOut,
   type User,
@@ -31,6 +32,21 @@ export function createFirebaseAccounts(auth: Auth): Accounts {
     },
     async signOut() {
       await signOut(auth);
+    },
+    async googleIdToken() {
+      const provider = new GoogleAuthProvider();
+      const { currentUser } = auth;
+      const result =
+        currentUser === null
+          ? await signInWithPopup(auth, provider)
+          : await reauthenticateWithPopup(currentUser, provider);
+      const idToken = GoogleAuthProvider.credentialFromResult(result)?.idToken;
+
+      if (idToken === undefined) {
+        throw new Error("Google signed in without handing back an ID token.");
+      }
+
+      return idToken;
     },
   };
 }

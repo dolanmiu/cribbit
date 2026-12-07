@@ -24,6 +24,7 @@ export const firestore = (() => {
   const snapshotOf = (path: string) => ({
     id: path.split("/").at(-1),
     ref: { path },
+    exists: () => docs.has(path),
     data: () => docs.get(path),
   });
   const childrenOf = (path: string) =>

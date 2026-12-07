@@ -4,6 +4,11 @@ import { firestore } from "./fakeFirestore.test-utils";
 /** A stored timestamp, as the fake Firestore hands them back. */
 export const storedAt = (ms: number) => ({ toMillis: () => ms });
 
+/** A stored document as it was before critters and runners had homes. */
+export function withoutHome(data: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(data).filter(([key]) => key !== "home"));
+}
+
 /**
  * Stores the sample crib under `cribId` as Firestore would hold it: the crib
  * with its clock set and kept when the fake server stamps, its three critters
@@ -20,10 +25,11 @@ export function seedCrib(cribId = "crib-1"): void {
     clock: { minute: sampleMinute, speed: "play", setAt: stamp, keptAt: stamp },
   });
 
-  for (const { id, name, species, status, needs } of sampleCrib().critters) {
+  for (const { id, name, species, home, status, needs } of sampleCrib().critters) {
     firestore.docs.set(`cribs/${cribId}/critters/${id}`, {
       name,
       species,
+      home,
       status,
       needs,
       position: { x: 0, z: 0 },

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { dutyKey, runnerDuties, type RunnerIdentity } from "@cribbit/crib";
+import { createDutyPerformer, type RunnerIdentity } from "@cribbit/crib";
 import { runnerSettings } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
@@ -30,11 +30,15 @@ export function useCribRunner(cribs: CribStore, crib: CribSnapshot, account: Acc
     uid: account.uid,
     displayName: account.displayName,
     kind: "browser",
+    home: null,
     capacity: runnerSettings.browserCapacity,
   }));
   const latest = useRef(crib);
-  const inFlight = useRef(new Set<string>());
   const { cribId } = crib;
+  const performDuties = useMemo(
+    () => createDutyPerformer(cribs, cribId, runner),
+    [cribs, cribId, runner],
+  );
   const isLocal = crib.hosting === "local";
 
   useEffect(() => {
@@ -56,23 +60,11 @@ export function useCribRunner(cribs: CribStore, crib: CribSnapshot, account: Acc
       return;
     }
 
-    const performDuties = (): void => {
-      for (const duty of runnerDuties(latest.current, runner.id, Date.now())) {
-        const key = dutyKey(duty);
+    const lookOver = (): void => performDuties(latest.current, Date.now());
 
-        if (!inFlight.current.has(key)) {
-          inFlight.current.add(key);
-          cribs
-            .perform(cribId, runner, duty)
-            .catch(overtaken)
-            .finally(() => inFlight.current.delete(key));
-        }
-      }
-    };
-
-    performDuties();
-    const timer = window.setInterval(performDuties, runnerSettings.dutyTickSeconds * 1000);
+    lookOver();
+    const timer = window.setInterval(lookOver, runnerSettings.dutyTickSeconds * 1000);
 
     return () => window.clearInterval(timer);
-  }, [cribs, cribId, isLocal, runner, crib]);
+  }, [performDuties, isLocal, crib]);
 }

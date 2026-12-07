@@ -86,6 +86,13 @@ export type RunnerSettings = {
    * more takes more, and critters past everyone's total wait for room.
    */
   readonly browserCapacity: number;
+  /**
+   * How many critters the terminal app offers to run: the one that lives in
+   * the checkout it was started in. More than one terminal open in the same
+   * checkout share that critter out like any other runners, so the spare
+   * ones wait.
+   */
+  readonly terminalCapacity: number;
 };
 
 export const runnerSettings: RunnerSettings = {
@@ -98,6 +105,7 @@ export const runnerSettings: RunnerSettings = {
   checkpointEveryMinutes: 6 * 60,
   dutyTickSeconds: 5,
   browserCapacity: 8,
+  terminalCapacity: 1,
 };
 
 /**
@@ -113,6 +121,11 @@ export type RunnerDocument = {
   /** Who to name when the crib shows where a critter runs, copied from their account. */
   readonly displayName: string;
   readonly kind: RunnerKind;
+  /**
+   * The home it runs critters for, or `null` for a browser tab, which runs the
+   * critters with no home. A runner only ever runs critters with its own home.
+   */
+  readonly home: string | null;
   /** How many critters it will run at once, such as `runnerSettings.browserCapacity`. */
   readonly capacity: number;
   readonly startedAt: Timestamp;
@@ -123,6 +136,7 @@ export const runnerSchema: DocumentSchema<RunnerDocument> = {
   uid: { kind: "string", maxLength: limits.id },
   displayName: { kind: "string", maxLength: limits.displayName },
   kind: { kind: "oneOf", values: runnerKinds },
+  home: { kind: "string", maxLength: limits.id, nullable: true },
   capacity: { kind: "int", min: 1, max: limits.capacity },
   startedAt: { kind: "timestamp" },
   heartbeatAt: { kind: "timestamp" },

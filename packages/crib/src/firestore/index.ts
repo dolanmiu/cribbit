@@ -1,3 +1,4 @@
+export { findCrib } from "./findCrib";
 export {
   clockOf,
   cribOf,

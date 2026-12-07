@@ -14,6 +14,7 @@ export {
 export { needsAt } from "./needs/needsAt";
 export { passMinute } from "./needs/passMinute";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
+export { createDutyPerformer } from "./runner/dutyPerformer";
 export {
   dutyKey,
   isLive,

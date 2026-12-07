@@ -65,6 +65,7 @@ export function newCritter(): DocumentData {
   return {
     name: "Pip",
     species: "frog",
+    home: null,
     status: "working",
     position: { x: 1.5, z: 4 },
     needs: { levels, tending: null, minute: 580 },
@@ -77,6 +78,7 @@ export function newRunner(uid: string): DocumentData {
     uid,
     displayName: "Pip",
     kind: "browser",
+    home: null,
     capacity: 4,
     startedAt: serverTimestamp(),
     heartbeatAt: serverTimestamp(),
@@ -86,6 +88,11 @@ export function newRunner(uid: string): DocumentData {
 /** A runner as it stands, last beating `beatSecondsAgo` seconds ago. */
 export function runningRunner(uid: string, beatSecondsAgo = 0): DocumentData {
   return { ...newRunner(uid), startedAt: yesterday, heartbeatAt: secondsAgo(beatSecondsAgo) };
+}
+
+/** A document as it was stored before critters and runners had homes. */
+export function withoutHome(data: DocumentData): DocumentData {
+  return Object.fromEntries(Object.entries(data).filter(([key]) => key !== "home"));
 }
 
 export function newLease(runner: string, uid: string): DocumentData {

@@ -13,6 +13,7 @@ export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunne
     uid: owner.uid,
     displayName: owner.displayName,
     kind: "browser",
+    home: null,
     capacity: 8,
     startedAtMs: Date.now(),
     heartbeatAtMs: Date.now(),
@@ -26,6 +27,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     id: "pip",
     name: "Pip",
     species: "frog",
+    home: null,
     status: "working",
     runner: null,
     needs: {
@@ -38,6 +40,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     id: "clover",
     name: "Clover",
     species: "rabbit",
+    home: null,
     status: "blocked",
     runner: null,
     needs: {
@@ -50,6 +53,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     id: "bramble",
     name: "Bramble",
     species: "bear",
+    home: null,
     status: "complete",
     runner: null,
     needs: {

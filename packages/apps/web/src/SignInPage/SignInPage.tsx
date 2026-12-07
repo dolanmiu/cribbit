@@ -1,8 +1,5 @@
-import { Button } from "@cribbit/core/ui/components/button";
-
 import { MeadowNotice, MeadowPage } from "../MeadowBackdrop/MeadowBackdrop";
-
-import "./signInPage.css";
+import { MeadowCard } from "../MeadowBackdrop/MeadowCard/MeadowCard";
 
 /**
  * Where signing in has got to, as the page shows it. `unavailable` is a build
@@ -42,30 +39,17 @@ export function SignInPage({ status, onSignIn }: SignInPageProps) {
 
   return (
     <MeadowPage>
-      <section aria-labelledby="sign-in-title" className="sign-in__card">
-        <h1 className="sign-in__title" id="sign-in-title">
-          Cribbit
-        </h1>
-        <p className="sign-in__lede">
-          Your agents, at home. Sign in to open your crib, and to build it with the friends you
-          invite.
-        </p>
-        <Button
-          className="sign-in__button"
-          disabled={status === "pending" || status === "unavailable"}
-          onClick={onSignIn}
-          size="lg"
-        >
-          Continue with Google
-        </Button>
-        <p
-          className="sign-in__note"
-          data-tone={status === "failed" ? "error" : undefined}
-          role="status"
-        >
-          {note}
-        </p>
-      </section>
+      <MeadowCard
+        action={{
+          label: "Continue with Google",
+          onPress: onSignIn,
+          disabled: status === "pending" || status === "unavailable",
+        }}
+        lede="Your agents, at home. Sign in to open your crib, and to build it with the friends you invite."
+        note={note}
+        noteTone={status === "failed" ? "error" : undefined}
+        title="Cribbit"
+      />
     </MeadowPage>
   );
 }

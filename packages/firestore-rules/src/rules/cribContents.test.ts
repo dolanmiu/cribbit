@@ -12,8 +12,7 @@ import { describe, it } from "vitest";
 
 import { cribChildPath, mainPlanId } from "@cribbit/models";
 
-import { cribId, newCritter } from "../fixtures";
-import { seedCrib } from "../fixtures";
+import { cribId, newCritter, seed, seedCrib, withoutHome, yesterday } from "../fixtures";
 import {
   playerUid,
   signedInAs,
@@ -78,6 +77,26 @@ describe("what a crib holds", () => {
     await assertFails(setDoc(ref, { ...valid, needs: { ...needs, tending: "nap" } }));
     await assertFails(setDoc(ref, { ...valid, needs: { ...needs, minute: 580.5 } }));
     await assertSucceeds(setDoc(ref, { ...valid, needs: { ...needs, tending: "energy" } }));
+  });
+
+  it("never moves a critter to another home, and gives one stored before homes none", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [critter]: { ...newCritter(), home: "checkout-a", createdAt: yesterday },
+      [cribChildPath(cribId, "critters", "old")]: {
+        ...withoutHome(newCritter()),
+        createdAt: yesterday,
+      },
+    });
+    const db = signedInAs(environment(), playerUid).firestore();
+    const old = doc(db, cribChildPath(cribId, "critters", "old"));
+
+    await assertFails(updateDoc(doc(db, critter), { home: "checkout-b" }));
+    await assertFails(updateDoc(doc(db, critter), { home: null }));
+    await assertSucceeds(updateDoc(doc(db, critter), { name: "Fern" }));
+    await assertFails(updateDoc(old, { home: "checkout-a" }));
+    await assertFails(updateDoc(old, { name: "Moss" }));
+    await assertSucceeds(updateDoc(old, { name: "Moss", home: null }));
   });
 
   it("keeps one plan per crib, signed by whoever last built", async () => {

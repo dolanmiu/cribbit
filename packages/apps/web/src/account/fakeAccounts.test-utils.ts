@@ -29,6 +29,7 @@ export function createFakeAccounts() {
     signOut: vi.fn(async () => {
       listener?.(null);
     }),
+    googleIdToken: vi.fn(async () => "google-id-token"),
   };
 
   return {

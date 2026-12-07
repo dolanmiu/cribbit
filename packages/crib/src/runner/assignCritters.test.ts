@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { sampleRunner } from "../sampleCrib.test-utils";
 import { assignCritters, type HeldCritter } from "./assignCritters";
 
-const free = (...ids: string[]): HeldCritter[] => ids.map((id) => ({ id, runner: null }));
+const free = (...ids: string[]): HeldCritter[] =>
+  ids.map((id) => ({ id, home: null, runner: null }));
 const older = sampleRunner({ id: "older", startedAtMs: 1 });
 const newer = sampleRunner({ id: "newer", startedAtMs: 2 });
 
@@ -47,7 +48,11 @@ describe("assignCritters", () => {
   });
 
   it("keeps critters where they run, moving only enough to make room for a newcomer", () => {
-    const held: HeldCritter[] = ["a", "b", "c", "d"].map((id) => ({ id, runner: "newer" }));
+    const held: HeldCritter[] = ["a", "b", "c", "d"].map((id) => ({
+      id,
+      home: null,
+      runner: "newer",
+    }));
     const assignment = assignCritters(held, [older, newer]);
 
     expect(sharesOf(assignment)).toEqual({ newer: ["a", "b"], older: ["c", "d"] });
@@ -55,10 +60,30 @@ describe("assignCritters", () => {
 
   it("hands on the critters of a runner that has gone", () => {
     const held: HeldCritter[] = [
-      { id: "a", runner: "older" },
-      { id: "b", runner: "gone" },
+      { id: "a", home: null, runner: "older" },
+      { id: "b", home: null, runner: "gone" },
     ];
 
     expect(sharesOf(assignCritters(held, [older]))).toEqual({ older: ["a", "b"] });
+  });
+
+  it("gives each critter only to a runner with its home, sharing each home out alone", () => {
+    const terminal = sampleRunner({
+      id: "terminal",
+      home: "checkout",
+      capacity: 1,
+      startedAtMs: 5,
+    });
+    const spare = sampleRunner({ id: "spare", home: "checkout", capacity: 1, startedAtMs: 9 });
+    const critters: HeldCritter[] = [
+      ...free("a", "b"),
+      { id: "fern", home: "checkout", runner: null },
+      { id: "moss", home: "elsewhere", runner: null },
+    ];
+
+    expect(sharesOf(assignCritters(critters, [older, terminal, spare]))).toEqual({
+      older: ["a", "b"],
+      terminal: ["fern"],
+    });
   });
 });
