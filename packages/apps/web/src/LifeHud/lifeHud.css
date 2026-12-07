@@ -18,7 +18,11 @@
   left: 50%;
   display: grid;
   grid-template-areas: "household place controls";
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /*
+   * The clock never gives up its width: the household does, its task ending in
+   * an ellipsis, however many critters live there or however long their tasks.
+   */
+  grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) auto;
   align-items: center;
   column-gap: 1.25rem;
   width: min(calc(100% - 2rem), 66rem);

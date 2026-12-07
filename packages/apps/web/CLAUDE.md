@@ -93,9 +93,12 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   clock's speed (pause, play, fast) sets the pace of every need. `useMeadowLife`
   works the meadow out from the stored crib and runs the single timer between
   changes; `MeadowClock` only displays it.
-- `src/LifeHud/NeedsCard` raises the selected critter's needs over the tray in
-  Live mode, as `BuildPalette` does in Build mode. The tray owns the selection,
-  so `CritterRoster` and the card always agree on who is in view. The roster
+- `src/LifeHud/CritterCard` raises the selected critter over the tray in Live
+  mode, as `BuildPalette` does in Build mode: its needs (`NeedsPanel`), or its
+  tasks (`TasksPanel`), where anyone in the crib can queue work for it or take
+  back a task no agent has started. `taskList` decides which tasks it lists.
+  The tray owns the selection, so `CritterRoster` and the card always agree on
+  who is in view. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
   with a thought bubble, so the household reads at a glance.
 

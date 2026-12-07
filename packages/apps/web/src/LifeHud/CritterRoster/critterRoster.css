@@ -88,10 +88,12 @@
   }
 }
 
+/* A long task, which anyone in the crib can write, ends in an ellipsis. */
 .critter-caption {
   display: grid;
   gap: 0.15rem;
   min-width: 0;
+  max-width: 16rem;
 }
 
 .critter-caption p {

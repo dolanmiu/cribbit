@@ -1,16 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { findCritter } from "../../critters/critter";
-import { sampleCritters } from "../../critters/sampleCritters";
-import { NeedsCard } from "./NeedsCard";
+import { findCritter } from "../../../critters/critter";
+import { sampleCritters } from "../../../critters/sampleCritters";
+import { NeedsPanel } from "./NeedsPanel";
 
-describe("NeedsCard", () => {
+describe("NeedsPanel", () => {
   it("gives every need of the critter a labelled bar", () => {
-    render(<NeedsCard critter={findCritter(sampleCritters, "pip")} />);
+    render(<NeedsPanel critter={findCritter(sampleCritters, "pip")} />);
 
-    const card = screen.getByRole("region", { name: "Pip's needs" });
-    expect(card).toHaveTextContent("Content");
+    expect(screen.getByText("Content")).toBeInTheDocument();
 
     const meters = screen.getAllByRole("meter");
     expect(meters.map((meter) => meter.getAttribute("aria-valuenow"))).toEqual([
@@ -26,11 +25,9 @@ describe("NeedsCard", () => {
   });
 
   it("says what a critter is doing about a need and marks that bar as refilling", () => {
-    render(<NeedsCard critter={findCritter(sampleCritters, "bramble")} />);
+    render(<NeedsPanel critter={findCritter(sampleCritters, "bramble")} />);
 
-    expect(screen.getByRole("region", { name: "Bramble's needs" })).toHaveTextContent(
-      "Having a snack",
-    );
+    expect(screen.getByText("Having a snack")).toBeInTheDocument();
     expect(screen.getByRole("meter", { name: "Hunger" })).toHaveAttribute(
       "aria-valuetext",
       "27%, running low, refilling",

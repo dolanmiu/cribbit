@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { AccountProvider } from "./account/AccountContext";
+import { pip } from "./account/fakeAccounts.test-utils";
 import { sampleCrib } from "./crib/sampleCrib.test-utils";
 import { IsometricRtsDemo } from "./IsometricRtsDemo";
 
@@ -22,7 +24,15 @@ const idleMessage = "Move to an edge or press WASD to pan";
 
 function renderStage() {
   return render(
-    <IsometricRtsDemo crib={sampleCrib()} editPlan={vi.fn(async () => {})} setClock={vi.fn()} />,
+    <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
+      <IsometricRtsDemo
+        crib={sampleCrib()}
+        editPlan={vi.fn(async () => {})}
+        queueTask={vi.fn(async () => {})}
+        setClock={vi.fn()}
+        withdrawTask={vi.fn()}
+      />
+    </AccountProvider>,
   );
 }
 

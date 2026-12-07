@@ -29,7 +29,7 @@ describe("WorkPanel", () => {
 
   it("says how to give the critter a task when it has none", () => {
     expect(panel({ ...working, task: null, activity: [] }).lastFrame()).toContain(
-      'Run cribbit "…" here to give Bun one.',
+      "Give Bun one in the meadow",
     );
   });
 

@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AccountProvider } from "../account/AccountContext";
+import { pip } from "../account/fakeAccounts.test-utils";
 import type { BuildTool } from "../building/mode/buildTools";
 import { useSampleCrib } from "../crib/sampleCrib.test-utils";
 import { LifeHud } from "./LifeHud";
@@ -19,14 +21,16 @@ function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
   const meadow = useSampleCrib();
 
   return (
-    <LifeHud
-      meadow={meadow}
-      build={{ tool, note: buildNote ?? `Using the ${tool} tool`, onToolChange: setTool }}
-      mode={mode}
-      onModeChange={setMode}
-      onRecentre={onRecentre}
-      panStatus={panStatus}
-    />
+    <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
+      <LifeHud
+        meadow={meadow}
+        build={{ tool, note: buildNote ?? `Using the ${tool} tool`, onToolChange: setTool }}
+        mode={mode}
+        onModeChange={setMode}
+        onRecentre={onRecentre}
+        panStatus={panStatus}
+      />
+    </AccountProvider>
   );
 }
 
@@ -94,6 +98,17 @@ describe("LifeHud", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
+  });
+
+  it("keeps showing tasks as the selection moves down the household", () => {
+    render(<Harness panStatus="idle" />);
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Tasks/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Clover, needs you" }));
+
+    expect(screen.getByRole("region", { name: "Clover's tasks" })).toHaveTextContent(
+      "Waiting on your review",
+    );
   });
 
   it("drains needs with the meadow clock and holds them while it is paused", () => {

@@ -9,15 +9,15 @@ import {
 } from "@cribbit/core/ui/components/tooltip";
 
 import type { BuildTool } from "../building/mode/buildTools";
-import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
+import type { OpenCrib } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";
 import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";
+import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
 import { RecentreIcon } from "./HudIcon";
 import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
-import { NeedsCard } from "./NeedsCard/NeedsCard";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 
 import "./lifeHud.css";
@@ -39,11 +39,8 @@ export type HudBuildControls = {
   onToolChange: (tool: BuildTool) => void;
 };
 
-/** The stored crib the tray brings to life, and how to set its shared clock. */
-export type HudMeadow = {
-  crib: InhabitedCrib;
-  setClock: SetClock;
-};
+/** The stored crib the tray brings to life, and the writes a player makes from it. */
+export type HudMeadow = Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask">;
 
 type LifeHudProps = {
   meadow: HudMeadow;
@@ -123,7 +120,14 @@ export function LifeHud({
           <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>
 
-        {mode === "live" && <NeedsCard critter={selected} />}
+        {mode === "live" && (
+          <CritterCard
+            crib={meadow.crib}
+            critter={selected}
+            onQueue={meadow.queueTask}
+            onWithdraw={meadow.withdrawTask}
+          />
+        )}
         {mode === "build" && <BuildPalette onToolChange={build.onToolChange} tool={build.tool} />}
       </section>
     </TooltipProvider>

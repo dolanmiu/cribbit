@@ -19,7 +19,7 @@ import "./isometric.css";
  * only wires state together: the camera, build mode and the HUD each own their
  * behaviour, and every change goes to the stored crib.
  */
-export function IsometricRtsDemo({ crib, setClock, editPlan }: OpenCrib) {
+export function IsometricRtsDemo({ crib, setClock, editPlan, queueTask, withdrawTask }: OpenCrib) {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
   const build = useBuildMode(meadowLot, mode === "build", { plan: crib.plan, onEdit: editPlan });
@@ -67,7 +67,7 @@ export function IsometricRtsDemo({ crib, setClock, editPlan }: OpenCrib) {
 
       <LifeHud
         build={{ tool: build.tool, note: build.note, onToolChange: build.selectTool }}
-        meadow={{ crib, setClock }}
+        meadow={{ crib, setClock, queueTask, withdrawTask }}
         mode={mode}
         onModeChange={handleModeChange}
         onRecentre={pan.recentre}

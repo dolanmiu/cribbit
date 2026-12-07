@@ -1,6 +1,7 @@
 import {
   doc,
   type Firestore,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -26,6 +27,12 @@ export type NewTask = {
 export type TaskWrites = {
   queue(cribId: string, task: NewTask): Promise<void>;
   setState(cribId: string, taskId: string, state: TaskState): Promise<void>;
+  /**
+   * Takes a task back out of its queue, but only while it still waits: once
+   * an agent has started on it, the work is under way in someone's checkout
+   * and the task stays to say how it went.
+   */
+  withdraw(cribId: string, taskId: string): Promise<void>;
 };
 
 export function createTaskWrites(db: Firestore): TaskWrites {
@@ -46,5 +53,14 @@ export function createTaskWrites(db: Firestore): TaskWrites {
     },
     setState: (cribId, taskId, state) =>
       updateDoc(taskRef(cribId, taskId), { state, updatedAt: serverTimestamp() }),
+    withdraw: (cribId, taskId) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const task = (await transaction.get(ref)).data() as TaskDocument | undefined;
+
+        if (task?.state === "queued") {
+          transaction.delete(ref);
+        }
+      }),
   };
 }

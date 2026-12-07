@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+
+import { nextOrder } from "@cribbit/crib";
 
 import type { Account } from "../account/account";
 import { useSignedIn } from "../account/AccountContext";
@@ -50,14 +52,29 @@ function OpenMeadow({ account, crib, cribs }: OpenMeadowProps) {
 
   useCribRunner(cribs, crib, account);
   const writes = useMemo(
-    (): Omit<OpenCrib, "crib"> => ({
+    (): Omit<OpenCrib, "crib" | "queueTask"> => ({
       setClock: (clock) => {
         cribs.setClock(cribId, clock).catch(reportFailedWrite);
       },
       editPlan: (action) => cribs.editPlan(cribId, uid, action),
+      withdrawTask: (taskId) => {
+        cribs.withdraw(cribId, taskId).catch(reportFailedWrite);
+      },
     }),
     [cribs, cribId, uid],
   );
+  // A new task goes to the back of the critter's queue as this player last saw it.
+  const queueTask = useCallback(
+    (critterId: string, title: string) =>
+      cribs.queue(cribId, {
+        id: crypto.randomUUID(),
+        critterId,
+        title,
+        order: nextOrder(crib, critterId),
+        createdBy: uid,
+      }),
+    [cribs, cribId, uid, crib],
+  );
 
-  return <IsometricRtsDemo crib={crib} {...writes} />;
+  return <IsometricRtsDemo crib={crib} queueTask={queueTask} {...writes} />;
 }

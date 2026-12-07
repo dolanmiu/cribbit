@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+
+import type { QueuedTask } from "@cribbit/crib";
+
+import { taskList } from "./taskList";
+
+const task = (id: string, state: QueuedTask["state"], order: number, critterId = "pip") => ({
+  id,
+  critterId,
+  title: `Task ${id}`,
+  state,
+  order,
+});
+
+describe("taskList", () => {
+  it("lists the last finished task, the one in hand, then what waits", () => {
+    const list = taskList(
+      [
+        task("c", "queued", 4),
+        task("old", "done", 0),
+        task("b", "queued", 3),
+        task("d", "queued", 5),
+        task("last", "failed", 1),
+        task("now", "active", 2),
+        task("other", "queued", 0, "clover"),
+      ],
+      "pip",
+    );
+
+    expect(list.rows.map(({ id, label }) => `${id}:${label}`)).toEqual([
+      "last:Didn't finish",
+      "now:Working",
+      "b:Waiting",
+      "c:Waiting",
+    ]);
+    expect(list.rows.map(({ canWithdraw }) => canWithdraw)).toEqual([false, false, true, true]);
+    expect(list.open).toBe(4);
+    expect(list.unlisted).toBe(1);
+  });
+
+  it("counts the waiting tasks it has no room to list", () => {
+    const list = taskList(
+      Array.from({ length: 7 }, (_, order) => task(`t${order}`, "queued", order)),
+      "pip",
+    );
+
+    expect(list.rows).toHaveLength(3);
+    expect(list.open).toBe(7);
+    expect(list.unlisted).toBe(4);
+  });
+
+  it("is empty for a critter with no tasks", () => {
+    expect(taskList([task("a", "queued", 0, "clover")], "pip")).toEqual({
+      rows: [],
+      open: 0,
+      unlisted: 0,
+    });
+  });
+});
