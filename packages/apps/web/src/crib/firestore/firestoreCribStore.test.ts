@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
+
 import { pip } from "../../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../../building/plan/buildPlan";
 import { built, p, wallBetween } from "../../building/planFixtures.test-utils";
-import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { createFirestoreCribStore } from "./firestoreCribStore";
 import { watchCrib } from "./watchCrib.test-utils";
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("./fakeFirestore.test-utils")).firestore.module,
+  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
 );
 
 afterEach(resetFirestore);

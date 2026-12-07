@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { passMinute } from "../critters/needs/passMinute";
+import { passMinute } from "@cribbit/crib";
+
 import { sampleCritters } from "../critters/sampleCritters";
 import { openMeadow, passMeadowMinute } from "./meadowLife";
 

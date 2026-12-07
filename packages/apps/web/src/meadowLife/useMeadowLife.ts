@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 
+import { millisecondsPerMinute, minuteAt } from "@cribbit/crib";
+
 import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
-import { householdAt, minuteAt } from "../crib/householdAt";
-import {
-  type ClockSpeed,
-  type MeadowLife,
-  millisecondsPerMinute,
-  passMeadowMinute,
-} from "./meadowLife";
+import { householdAt } from "../crib/householdAt";
+import { type ClockSpeed, type MeadowLife, passMeadowMinute } from "./meadowLife";
 
 /** The living meadow plus the speed control that drives it. */
 export type MeadowLifeControls = MeadowLife & {

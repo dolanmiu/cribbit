@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { runnerSettings } from "@cribbit/models";
 
-import { pip } from "../../account/fakeAccounts.test-utils";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
+import type { RunningCrib } from "../runningCrib";
+import { owner } from "../sampleCrib.test-utils";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
-import { createFirestoreCribStore } from "./firestoreCribStore";
-import { watchCrib } from "./watchCrib.test-utils";
+import { createRunnerWrites } from "./runnerWrites";
+import { seedCrib, storedAt } from "./seedCrib.test-utils";
+import { watchRunningCrib } from "./watchRunningCrib";
 
 vi.mock(
   "firebase/firestore",
@@ -18,18 +20,29 @@ afterEach(resetFirestore);
 describe("running a crib", () => {
   const runner: RunnerIdentity = {
     id: "tab-1",
-    uid: pip.uid,
-    displayName: pip.displayName,
+    uid: owner.uid,
+    displayName: owner.displayName,
     kind: "browser",
     capacity: 8,
   };
 
+  /** Seeds the sample crib and runs it as `runner`, watching what comes back. */
   async function openAndRun() {
-    const cribId = await createFirestoreCribStore(db).openCrib(pip);
-    const watching = watchCrib(cribId);
-    const perform = (duty: RunnerDuty) => watching.store.perform(cribId, runner, duty);
+    const cribId = "crib-1";
+    const store = createRunnerWrites(db);
+    const seen: RunningCrib[] = [];
 
-    return { ...watching, cribId, perform };
+    seedCrib(cribId);
+    watchRunningCrib(
+      db,
+      cribId,
+      (crib) => seen.push(crib),
+      () => {},
+    );
+
+    const perform = (duty: RunnerDuty) => store.perform(cribId, runner, duty);
+
+    return { store, cribId, perform, latest: () => seen.at(-1) };
   }
 
   it("joins the crib, beats, and says which critters it runs", async () => {
@@ -39,15 +52,15 @@ describe("running a crib", () => {
     await perform({ type: "claim", critterId: "pip" });
     firestore.docs.set(`cribs/${cribId}/runners/tab-1`, {
       ...firestore.docs.get(`cribs/${cribId}/runners/tab-1`),
-      heartbeatAt: { toMillis: () => 1_000 },
+      heartbeatAt: storedAt(1_000),
     });
     await perform({ type: "heartbeat" });
 
     expect(latest()?.runners).toEqual([
       {
         id: "tab-1",
-        uid: pip.uid,
-        displayName: pip.displayName,
+        uid: owner.uid,
+        displayName: owner.displayName,
         kind: "browser",
         capacity: 8,
         startedAtMs: firestore.stampedAt,
@@ -84,7 +97,7 @@ describe("running a crib", () => {
     );
     expect(firestore.docs.get(`cribs/${cribId}/leases/pip`)).toMatchObject({ runner: "tab-2" });
 
-    firestore.docs.set(`cribs/${cribId}/leases/pip`, { runner: "tab-1", uid: pip.uid });
+    firestore.docs.set(`cribs/${cribId}/leases/pip`, { runner: "tab-1", uid: owner.uid });
     await perform({ type: "release", critterId: "pip" });
 
     expect(latest()?.critters[2].runner).toBeNull();
@@ -95,8 +108,8 @@ describe("running a crib", () => {
 
     firestore.docs.set(`cribs/${cribId}/runners/old`, {
       ...firestore.docs.get(`cribs/${cribId}/critters/pip`),
-      startedAt: { toMillis: () => 0 },
-      heartbeatAt: { toMillis: () => 0 },
+      startedAt: storedAt(0),
+      heartbeatAt: storedAt(0),
     });
     await perform({ type: "forget", runnerId: "old" });
 

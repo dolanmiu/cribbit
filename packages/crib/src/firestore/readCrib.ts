@@ -5,19 +5,17 @@ import type {
   CritterDocument,
   LeaseDocument,
   MeadowClock,
-  PlanDocument,
   RunnerDocument,
   TaskDocument,
 } from "@cribbit/models";
 
-import { type BuildPlan, emptyPlan } from "../../building/plan/buildPlan";
 import type {
-  CribSnapshot,
   QueuedTask,
+  RunningCrib,
   SharedClock,
   StoredCritter,
   StoredRunner,
-} from "../cribSnapshot";
+} from "../runningCrib";
 
 /**
  * Pending server timestamps read as the local clock's best guess, so a clock
@@ -41,24 +39,13 @@ export function clockOf({ minute, speed, setAt, keptAt }: StoredCrib["clock"]): 
   return { minute, speed, setAtMs: setAt.toMillis(), keptAtMs: (keptAt ?? setAt).toMillis() };
 }
 
-/** What the crib document itself contributes to the snapshot. */
-export function cribOf(stored: StoredCrib): Pick<CribSnapshot, "ownerUid" | "hosting" | "clock"> {
+/** What the crib document itself contributes to the running crib. */
+export function cribOf(stored: StoredCrib): Pick<RunningCrib, "ownerUid" | "hosting" | "clock"> {
   return {
     ownerUid: stored.ownerUid,
     hosting: stored.hosting ?? "local",
     clock: clockOf(stored.clock),
   };
-}
-
-export function planOf(stored: PlanDocument | undefined): BuildPlan {
-  return stored === undefined
-    ? emptyPlan
-    : {
-        nodes: stored.nodes,
-        walls: stored.walls,
-        openings: stored.openings,
-        nextId: stored.nextId,
-      };
 }
 
 /** A critter without its runner, which comes from its lease. */

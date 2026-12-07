@@ -1,0 +1,69 @@
+import type {
+  AgentStatus,
+  ClockSpeed,
+  CribHosting,
+  CritterSpecies,
+  RunnerKind,
+  StoredNeeds,
+  TaskState,
+} from "@cribbit/models";
+
+/**
+ * The meadow clock as the crib shares it: the minute it read when someone last
+ * set it, and when that was by the real clock. Every player works out the time
+ * from this, so nothing writes as the minutes pass. It runs until a little
+ * after `keptAtMs`, the last time a running computer said it was still running.
+ */
+export type SharedClock = {
+  readonly minute: number;
+  readonly speed: ClockSpeed;
+  readonly setAtMs: number;
+  readonly keptAtMs: number;
+};
+
+/** A critter as stored, with its needs as they stood at some meadow minute. */
+export type StoredCritter = {
+  readonly id: string;
+  readonly name: string;
+  readonly species: CritterSpecies;
+  readonly status: AgentStatus;
+  readonly needs: StoredNeeds;
+  /** The runner holding its lease, which may since have stopped beating; `null` if none. */
+  readonly runner: string | null;
+};
+
+/** A computer running the crib, as its last heartbeat left it. */
+export type StoredRunner = {
+  readonly id: string;
+  readonly uid: string;
+  readonly displayName: string;
+  readonly kind: RunnerKind;
+  readonly capacity: number;
+  readonly startedAtMs: number;
+  readonly heartbeatAtMs: number;
+};
+
+/** A task in the crib's queue. */
+export type QueuedTask = {
+  readonly id: string;
+  readonly critterId: string | null;
+  readonly title: string;
+  readonly state: TaskState;
+  readonly order: number;
+};
+
+/**
+ * Everything a computer needs to see of a crib to take its share of running
+ * it. Every kind of runner (a browser tab, the terminal app, Cribbit's
+ * servers) works from this, so they all reach the same answers; the web app
+ * adds what it draws, such as the walls, on top.
+ */
+export type RunningCrib = {
+  readonly cribId: string;
+  readonly ownerUid: string;
+  readonly hosting: CribHosting;
+  readonly clock: SharedClock;
+  readonly runners: readonly StoredRunner[];
+  readonly critters: readonly StoredCritter[];
+  readonly tasks: readonly QueuedTask[];
+};

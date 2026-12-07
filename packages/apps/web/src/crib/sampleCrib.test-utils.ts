@@ -1,16 +1,12 @@
 import { useState } from "react";
 
+import type { StoredRunner } from "@cribbit/crib";
+
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { sampleCritters } from "../critters/sampleCritters";
 import { openingMinute } from "../meadowLife/meadowLife";
-import type {
-  ClockSetting,
-  CribSnapshot,
-  InhabitedCrib,
-  SetClock,
-  StoredRunner,
-} from "./cribSnapshot";
+import type { ClockSetting, CribSnapshot, InhabitedCrib, SetClock } from "./cribSnapshot";
 
 /** A runner in the sample crib, beating just now unless told otherwise. */
 export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunner {

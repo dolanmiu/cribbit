@@ -16,6 +16,7 @@ packages/
 │   ├── extension/    Manifest V3 Chrome extension popup
 │   └── cli/          Ink terminal app, published to npm as `cribbit`
 ├── core/             Shared React components, the R3F scene and domain types
+├── crib/             How a crib runs, shared by every computer that runs one
 ├── models/           The shape of every Firestore document
 ├── firestore-rules/  The Firestore rules, written in typed TypeScript
 ├── docs/             This documentation site

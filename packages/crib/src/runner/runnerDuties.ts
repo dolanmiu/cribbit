@@ -1,7 +1,8 @@
 import { type RunnerKind, runnerSettings, type StoredNeeds } from "@cribbit/models";
 
-import type { CribSnapshot, SharedClock, StoredRunner } from "../cribSnapshot";
-import { minuteAt, needsAt } from "../householdAt";
+import { minuteAt } from "../clock";
+import { needsAt } from "../needs/needsAt";
+import type { RunningCrib, SharedClock, StoredRunner } from "../runningCrib";
 import { assignCritters, byArrival } from "./assignCritters";
 
 /** Who a runner is, as it writes itself into the crib. */
@@ -55,7 +56,7 @@ function clockDuties(clock: SharedClock, rank: number, nowMs: number): RunnerDut
 }
 
 function critterDuties(
-  crib: CribSnapshot,
+  crib: RunningCrib,
   runnerId: string,
   live: readonly StoredRunner[],
   nowMs: number,
@@ -103,7 +104,7 @@ function forgetDuties(runners: readonly StoredRunner[], nowMs: number): RunnerDu
  * see the crib differently can leave a critter waiting a moment, but never
  * run it twice.
  */
-export function runnerDuties(crib: CribSnapshot, runnerId: string, nowMs: number): RunnerDuty[] {
+export function runnerDuties(crib: RunningCrib, runnerId: string, nowMs: number): RunnerDuty[] {
   const me = crib.runners.find((runner) => runner.id === runnerId);
 
   if (me === undefined) {

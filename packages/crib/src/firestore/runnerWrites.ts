@@ -12,8 +12,7 @@ import {
 
 import { cribChildPath, cribPath, type LeaseDocument, type RunnerDocument } from "@cribbit/models";
 
-import type { CribStore } from "../cribSnapshot";
-import { clockStopsAt, minuteAt } from "../householdAt";
+import { clockStopsAt, minuteAt } from "../clock";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
 import { clockOf, type StoredCrib } from "./readCrib";
 
@@ -25,6 +24,18 @@ type DutyWrites = {
     runner: RunnerIdentity,
     duty: DutyOf<Type>,
   ) => Promise<void>;
+};
+
+/**
+ * What a computer writes to take its part in running a crib. Every kind of
+ * runner shares these, so the rules see the same writes from a browser tab as
+ * from the terminal app.
+ */
+export type RunnerWrites = {
+  /** Carries out one thing `runnerDuties` says this computer should do for the crib. */
+  perform(cribId: string, runner: RunnerIdentity, duty: RunnerDuty): Promise<void>;
+  /** Stops running the crib here, which frees every critter the runner held. */
+  stopRunner(cribId: string, runnerId: string): Promise<void>;
 };
 
 /** Raised when a runner finds a critter it meant to act for has passed to another runner. */
@@ -39,7 +50,7 @@ class LeaseLost extends Error {
  * reads its lease in the same transaction first, so a runner that lost the
  * lease while its tab slept never writes over the runner that took it on.
  */
-export function createRunnerWrites(db: Firestore): Pick<CribStore, "perform" | "stopRunner"> {
+export function createRunnerWrites(db: Firestore): RunnerWrites {
   const runnerRef = (cribId: string, runnerId: string) =>
     doc(db, cribChildPath(cribId, "runners", runnerId));
   const leaseRef = (cribId: string, critterId: string) =>

@@ -1,7 +1,6 @@
 import type { AgentStatus, AgentSummary } from "@cribbit/core/domain";
+import type { CritterNeeds } from "@cribbit/crib";
 import type { CritterSpecies } from "@cribbit/models";
-
-import type { CritterNeeds } from "./needs/needs";
 
 export type { CritterSpecies } from "@cribbit/models";
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import type { NeedKind } from "../critters/needs/needs";
+import type { NeedKind } from "@cribbit/crib";
+
 import { ComfortIcon, EnergyIcon, FunIcon, HungerIcon, HygieneIcon, SocialIcon } from "./HudIcon";
 
 const needIcons: Readonly<Record<NeedKind, ReactNode>> = {

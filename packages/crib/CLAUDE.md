@@ -1,0 +1,41 @@
+# Crib
+
+`@cribbit/crib` is how a crib runs, shared by every computer that runs one: a
+browser tab of the web app today, and the terminal app, the desktop app and
+Cribbit's servers as they become runners. They all work out the same answers
+from the same crib, so this logic lives once, here. See
+`packages/docs/docs/running-a-crib.md` for the design.
+
+It must stay free of browser APIs, React and Three.js, so the CLI and a
+server can import it. It depends only on `@cribbit/models` and Firebase's
+JavaScript SDK, which runs in Node as well as the browser.
+
+## Layout
+
+- `runningCrib.ts` is the crib as a runner sees it (`RunningCrib`): the clock,
+  runners, critters with the runner holding each, and the task queue. The web
+  app's `CribSnapshot` adds what the meadow draws, such as the plan.
+- `clock.ts` reads the shared clock: `minuteAt` works out the meadow minute
+  from when it was set, and stops it `clockLapseSeconds` after it was last
+  kept.
+- `needs/` is the life-sim. `needs.ts` describes the six needs as data,
+  `passMinute` steps them by one meadow minute, and `needsAt` replays stored
+  needs to any minute. It is deterministic, so every player replaying the same
+  snapshot sees the same needs.
+- `runner/` shares the work out. `assignCritters` says which live runner runs
+  each critter, and `runnerDuties` turns the crib into data duties for one
+  runner. Both are pure.
+- `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
+  `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
+  of writes behind each duty, checking the lease in the same transaction
+  whenever it acts for a critter.
+
+Every interval and limit is in `runnerSettings` from `@cribbit/models`; read
+it rather than writing a number.
+
+## Testing
+
+`@cribbit/crib/testing/fakeFirestore` is just enough of Firestore, in memory,
+to run the store against. Mock `firebase/firestore` with its `module` and the
+code under test, here or in an app, runs on it unchanged. `seedCrib` stores a
+sample crib to watch.

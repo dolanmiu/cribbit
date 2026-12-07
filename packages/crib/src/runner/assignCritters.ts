@@ -1,4 +1,4 @@
-import type { StoredRunner } from "../cribSnapshot";
+import type { StoredRunner } from "../runningCrib";
 
 /** A critter as the sharing-out sees it: who it is, and which runner holds it. */
 export type HeldCritter = { readonly id: string; readonly runner: string | null };

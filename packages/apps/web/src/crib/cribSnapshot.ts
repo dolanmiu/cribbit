@@ -1,70 +1,14 @@
-import type { AgentStatus } from "@cribbit/core/domain";
-import type {
-  ClockSpeed,
-  CribHosting,
-  CritterSpecies,
-  RunnerKind,
-  StoredNeeds,
-  TaskState,
-} from "@cribbit/models";
+import type { RunningCrib, SharedClock, StoredCritter } from "@cribbit/crib";
+import type { RunnerWrites } from "@cribbit/crib/firestore";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
-import type { RunnerDuty, RunnerIdentity } from "./runner/runnerDuties";
 
 /**
- * The meadow clock as the crib shares it: the minute it read when someone last
- * set it, and when that was by the real clock. Every player works out the time
- * from this, so nothing writes as the minutes pass. It runs until a little
- * after `keptAtMs`, the last time a running computer said it was still running.
+ * Everything the meadow shows of a crib, as its listeners last reported it:
+ * the crib as every runner sees it, plus the walls it draws.
  */
-export type SharedClock = {
-  readonly minute: number;
-  readonly speed: ClockSpeed;
-  readonly setAtMs: number;
-  readonly keptAtMs: number;
-};
-
-/** A critter as stored, with its needs as they stood at some meadow minute. */
-export type StoredCritter = {
-  readonly id: string;
-  readonly name: string;
-  readonly species: CritterSpecies;
-  readonly status: AgentStatus;
-  readonly needs: StoredNeeds;
-  /** The runner holding its lease, which may since have stopped beating; `null` if none. */
-  readonly runner: string | null;
-};
-
-/** A computer running the crib, as its last heartbeat left it. */
-export type StoredRunner = {
-  readonly id: string;
-  readonly uid: string;
-  readonly displayName: string;
-  readonly kind: RunnerKind;
-  readonly capacity: number;
-  readonly startedAtMs: number;
-  readonly heartbeatAtMs: number;
-};
-
-/** A task in the crib's queue. */
-export type QueuedTask = {
-  readonly id: string;
-  readonly critterId: string | null;
-  readonly title: string;
-  readonly state: TaskState;
-  readonly order: number;
-};
-
-/** Everything the meadow shows of a crib, as its listeners last reported it. */
-export type CribSnapshot = {
-  readonly cribId: string;
-  readonly ownerUid: string;
-  readonly hosting: CribHosting;
-  readonly clock: SharedClock;
-  readonly runners: readonly StoredRunner[];
-  readonly critters: readonly StoredCritter[];
-  readonly tasks: readonly QueuedTask[];
+export type CribSnapshot = RunningCrib & {
   readonly plan: BuildPlan;
 };
 
@@ -100,7 +44,7 @@ export type OpenCrib = {
  * Reading and writing a crib, behind a seam the meadow depends on instead of
  * Firestore. `firestoreCribStore` implements it; tests hand in a stand-in.
  */
-export type CribStore = {
+export type CribStore = RunnerWrites & {
   /** The crib this person belongs to, founding one for them on their first visit. */
   openCrib(account: { uid: string; displayName: string; photoUrl: string | null }): Promise<string>;
   /** Calls back with the whole crib whenever any part of it changes; returns how to stop. */
@@ -113,8 +57,4 @@ export type CribStore = {
   setClock(cribId: string, clock: ClockSetting): Promise<void>;
   /** Applies one building gesture to the stored plan, as a transaction. */
   editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
-  /** Carries out one thing `runnerDuties` says this computer should do for the crib. */
-  perform(cribId: string, runner: RunnerIdentity, duty: RunnerDuty): Promise<void>;
-  /** Stops running the crib here, which frees every critter the runner held. */
-  stopRunner(cribId: string, runnerId: string): Promise<void>;
 };

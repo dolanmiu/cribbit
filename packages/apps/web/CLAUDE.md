@@ -50,23 +50,20 @@ player in the crib at once.
   membership, plan, the sample household and their tasks), so two tabs racing
   to found it can only make one.
 - The clock and needs are snapshots plus the time they were taken.
-  `householdAt` replays the stored needs minute by minute to the shared
-  clock's current minute, so every player sees the same meadow and nothing is
-  written as time passes. Needs count meadow minutes, so changing speed writes
-  only the clock. The clock stops `clockLapseSeconds` after a runner last kept
-  it (`minuteAt` caps at `clockStopsAt`). A critter's task is the first in its
-  queue (`currentTask`).
+  `householdAt` replays the stored needs to the shared clock's current minute
+  (with `needsAt` and `minuteAt` from `@cribbit/crib`), so every player sees
+  the same meadow and nothing is written as time passes. Needs count meadow
+  minutes, so changing speed writes only the clock. A critter's task is the
+  first in its queue (`currentTask`).
 - A local crib is run by the computers of everyone in it (see
-  `packages/docs/docs/running-a-crib.md`). `src/crib/runner` is browser-free
-  apart from its hook: `assignCritters` shares critters out between live
-  runners, `runnerDuties` turns the crib into data duties for one runner (join,
-  heartbeat, keep the clock, claim, release, checkpoint, forget), and
-  `useCribRunner` makes each open tab a runner that carries them out through
-  `CribStore.perform`. `firestore/runnerWrites.ts` is the table of writes
-  behind each duty. Every interval and limit is in `runnerSettings` from
-  `@cribbit/models`; read it rather than writing a number. A hosted crib runs on Cribbit's servers, so tabs only
-  watch it; the Options dialog's Crib page shows which, and whose computer
-  runs each critter.
+  `packages/docs/docs/running-a-crib.md`). How a crib runs lives in
+  `@cribbit/crib`, shared with every other kind of runner: `CribSnapshot` is
+  its `RunningCrib` plus the plan, and `firestoreCribStore` builds on its
+  `watchRunningCrib` and `createRunnerWrites`. `src/crib/runner` holds only
+  what is the web app's own: `useCribRunner` makes each open tab a runner that
+  carries out `runnerDuties` through `CribStore.perform`, and
+  `whereCrittersRun` says where each critter runs on the Crib page. A hosted
+  crib runs on Cribbit's servers, so tabs only watch it.
 - Build mode works on the stored plan: each gesture shows at once and is
   replayed on the stored plan in a transaction (`rebaseEdit`), which then comes
   back as the plan. A gesture another player made impossible changes nothing.
@@ -81,13 +78,10 @@ A critter is an agent as it lives in the meadow: core's `AgentSummary` plus a
 species, a task and life-sim needs. "Agent" stays the word for the AI agent
 itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 
-- `src/critters` is browser-free. `needs/needs.ts` describes the six needs as
-  data (drain and refill per meadow hour, what a critter does to tend each, and
-  how it feels when one runs low) plus how each agent status speeds up or eases some
-  drains. `passMinute` steps one critter's needs by a meadow minute: needs drain,
-  the tended one refills until topped up, and a critter left alone goes to tend
-  its lowest need once that is nearly empty. `needViews` derives a bar's colour
-  band and the mood line.
+- The needs themselves live in `@cribbit/crib`, since every runner replays
+  them: `needSpecs` describes the six as data, and `passMinute` steps one
+  critter's needs by a meadow minute. `src/critters` is the meadow's view of
+  them: `needViews` derives a bar's colour band and the mood line.
 - `src/meadowLife` holds the meadow clock and the household in one state, so the
   clock's speed (pause, play, fast) sets the pace of every need. `useMeadowLife`
   works the meadow out from the stored crib and runs the single timer between
