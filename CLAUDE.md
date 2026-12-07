@@ -17,6 +17,8 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 
 - Do not add attribution to Claude or Copilot/Co-pilot in commits or PRs,
   including Co-authored-by trailers.
+- When a change is ready, always put it on a branch, open a PR, wait for CI to
+  go green, then merge it. Don't wait to be asked.
 - Keep changes inside the owning workspace; promote code to `packages/core` only
   when at least two surfaces genuinely share it.
 - For React composition, keep child components in subfolders under their parent; place components shared by multiple parents at their lowest common parent.
