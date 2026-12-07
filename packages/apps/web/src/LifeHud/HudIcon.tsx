@@ -150,6 +150,16 @@ export function PluginIcon() {
   );
 }
 
+export function CribIcon() {
+  return (
+    <HudIcon>
+      <path d="M4.5 11.5 12 5l7.5 6.5" />
+      <path d="M6.5 10v9.5h11V10" />
+      <path d="M10.2 19.5v-4.3h3.6v4.3" />
+    </HudIcon>
+  );
+}
+
 export function AccountIcon() {
   return (
     <HudIcon>

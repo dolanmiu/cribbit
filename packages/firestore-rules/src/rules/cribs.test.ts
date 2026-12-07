@@ -10,9 +10,18 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, cribPath, mainPlanId } from "@cribbit/models";
+import { cribChildPath, cribPath, hostedClaim, mainPlanId } from "@cribbit/models";
 
-import { cribId, newCrib, newCritter, newMembership, seedCrib } from "../fixtures";
+import {
+  cribId,
+  newCrib,
+  newCritter,
+  newMembership,
+  seed,
+  seedCrib,
+  tomorrow,
+  yesterday,
+} from "../fixtures";
 import {
   ownerUid,
   playerUid,
@@ -82,6 +91,18 @@ describe("cribs", () => {
     await assertFails(batch.commit());
   });
 
+  it("refuses to found a hosted crib for someone without a subscription", async () => {
+    const db = signedInAs(environment(), ownerUid).firestore();
+    const batch = writeBatch(db);
+
+    batch.set(doc(db, cribPath(cribId)), { ...newCrib(ownerUid), hosting: "hosted" });
+    batch.set(
+      doc(db, cribChildPath(cribId, "members", ownerUid)),
+      newMembership(ownerUid, "owner"),
+    );
+    await assertFails(batch.commit());
+  });
+
   it("refuses a crib with nobody in it, or founded in someone else's name", async () => {
     const db = signedInAs(environment(), ownerUid).firestore();
     const alone = writeBatch(db);
@@ -113,16 +134,77 @@ describe("cribs", () => {
   it("lets any member set the clock, stamped by the server", async () => {
     await seedCrib(environment());
     const crib = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const now = serverTimestamp();
 
     await assertSucceeds(
-      updateDoc(crib, { clock: { minute: 600, speed: "pause", setAt: serverTimestamp() } }),
+      updateDoc(crib, { clock: { minute: 600, speed: "pause", setAt: now, keptAt: now } }),
     );
     await assertFails(
-      updateDoc(crib, { clock: { minute: 600, speed: "fast", setAt: Timestamp.fromMillis(0) } }),
+      updateDoc(crib, {
+        clock: { minute: 600, speed: "fast", setAt: Timestamp.fromMillis(0), keptAt: now },
+      }),
     );
     await assertFails(
-      updateDoc(crib, { clock: { minute: 600, speed: "rewind", setAt: serverTimestamp() } }),
+      updateDoc(crib, { clock: { minute: 600, speed: "fast", setAt: now, keptAt: yesterday } }),
     );
+    await assertFails(
+      updateDoc(crib, { clock: { minute: 600, speed: "rewind", setAt: now, keptAt: now } }),
+    );
+  });
+
+  it("lets any member keep the clock running, but only by moving its stamp on", async () => {
+    await seedCrib(environment());
+    const crib = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const kept = { minute: 580, speed: "play", setAt: yesterday };
+
+    await assertSucceeds(updateDoc(crib, { clock: { ...kept, keptAt: serverTimestamp() } }));
+    await assertFails(updateDoc(crib, { clock: { ...kept, keptAt: tomorrow } }));
+    await assertFails(
+      updateDoc(crib, { clock: { ...kept, minute: 9000, keptAt: serverTimestamp() } }),
+    );
+  });
+
+  it("lets only the owner choose where the crib runs, and hosting only on a subscription", async () => {
+    await seedCrib(environment());
+    const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
+    const subscriber = doc(
+      environment()
+        .authenticatedContext(ownerUid, { [hostedClaim]: true })
+        .firestore(),
+      cribPath(cribId),
+    );
+
+    await assertFails(updateDoc(player, { hosting: "hosted" }));
+    await assertFails(updateDoc(owner, { hosting: "hosted" }));
+    await assertSucceeds(updateDoc(subscriber, { hosting: "hosted" }));
+    await assertSucceeds(updateDoc(owner, { name: "Still hosted" }));
+    await assertSucceeds(updateDoc(owner, { hosting: "local" }));
+  });
+
+  it("lets the owner bring a crib from before hosting up to date, as local", async () => {
+    const legacy = newCrib(ownerUid);
+    delete legacy.hosting;
+    await seedCrib(environment());
+    await seed(environment(), {
+      [cribPath(cribId)]: {
+        ...legacy,
+        createdAt: yesterday,
+        clock: { minute: 580, speed: "play", setAt: yesterday },
+      },
+    });
+    const clock = {
+      minute: 600,
+      speed: "play",
+      setAt: serverTimestamp(),
+      keptAt: serverTimestamp(),
+    };
+    const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
+
+    await assertFails(updateDoc(player, { hosting: "local", clock }));
+    await assertFails(updateDoc(owner, { hosting: "hosted", clock }));
+    await assertSucceeds(updateDoc(owner, { hosting: "local", clock }));
   });
 
   it("leaves renaming and deleting to the owner", async () => {

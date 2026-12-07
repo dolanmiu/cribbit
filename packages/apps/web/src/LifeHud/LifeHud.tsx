@@ -118,7 +118,7 @@ export function LifeHud({
               </TooltipTrigger>
               <TooltipContent>Recentre camera</TooltipContent>
             </Tooltip>
-            <OptionsDialog />
+            <OptionsDialog crib={meadow.crib} />
           </div>
           <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>

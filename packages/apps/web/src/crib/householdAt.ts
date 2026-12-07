@@ -1,5 +1,5 @@
 import type { AgentStatus } from "@cribbit/core/domain";
-import type { StoredNeeds, TaskState } from "@cribbit/models";
+import { runnerTimings, type StoredNeeds, type TaskState } from "@cribbit/models";
 
 import type { Critter, Household } from "../critters/critter";
 import type { CritterNeeds } from "../critters/needs/needs";
@@ -7,7 +7,18 @@ import { passMinute } from "../critters/needs/passMinute";
 import { millisecondsPerMinute } from "../meadowLife/meadowLife";
 import type { InhabitedCrib, QueuedTask, SharedClock } from "./cribSnapshot";
 
-/** The meadow minute the shared clock reads at `nowMs`. */
+/** How long the clock runs on after a running computer last kept it. */
+const clockLapseMs = runnerTimings.clockLapseSeconds * 1000;
+
+/** The real moment the clock stops unless someone keeps it running before then. */
+export function clockStopsAt(clock: SharedClock): number {
+  return clock.keptAtMs + clockLapseMs;
+}
+
+/**
+ * The meadow minute the shared clock reads at `nowMs`. Time stops where the
+ * clock lapsed, so a crib nobody is running waits where it was left.
+ */
 export function minuteAt(clock: SharedClock, nowMs: number): number {
   const perMinute = millisecondsPerMinute[clock.speed];
 
@@ -15,7 +26,9 @@ export function minuteAt(clock: SharedClock, nowMs: number): number {
     return clock.minute;
   }
 
-  return clock.minute + Math.max(0, Math.floor((nowMs - clock.setAtMs) / perMinute));
+  const ranUntil = Math.min(nowMs, clockStopsAt(clock));
+
+  return clock.minute + Math.max(0, Math.floor((ranUntil - clock.setAtMs) / perMinute));
 }
 
 /**

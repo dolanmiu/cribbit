@@ -20,7 +20,7 @@ vi.mock("../IsometricRtsDemo", () => ({
     return (
       <main aria-label="Meadow">
         <p>{crib.critters.map((critter) => critter.name).join(", ")}</p>
-        <button onClick={() => setClock({ minute: 600, speed: "pause" }, {})} type="button">
+        <button onClick={() => setClock({ minute: 600, speed: "pause" })} type="button">
           Pause
         </button>
         <button
@@ -62,12 +62,30 @@ describe("CribGate", () => {
     await user.click(await screen.findByRole("button", { name: "Pause" }));
     await user.click(screen.getByRole("button", { name: "Clear" }));
 
-    expect(cribs.setClock).toHaveBeenCalledWith("crib-1", { minute: 600, speed: "pause" }, {});
+    expect(cribs.setClock).toHaveBeenCalledWith("crib-1", { minute: 600, speed: "pause" });
     expect(cribs.editPlan).toHaveBeenCalledWith("crib-1", pip.uid, {
       type: "remove",
       walls: [],
       openings: [],
     });
+  });
+
+  it("runs the crib from this tab for as long as the meadow is open", async () => {
+    const { cribs } = createFakeCribs();
+    const { unmount } = renderGate(cribs);
+
+    await screen.findByText("Pip, Clover, Bramble");
+
+    expect(cribs.perform).toHaveBeenCalledWith(
+      "crib-1",
+      expect.objectContaining({ uid: pip.uid, kind: "browser" }),
+      { type: "join" },
+    );
+
+    const runnerId = cribs.perform.mock.calls[0]?.[1].id;
+    unmount();
+
+    expect(cribs.stopRunner).toHaveBeenCalledWith("crib-1", runnerId);
   });
 
   it("shows other players' changes as they arrive", async () => {

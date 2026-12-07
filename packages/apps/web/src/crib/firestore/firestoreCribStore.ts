@@ -11,6 +11,7 @@ import {
   type QuerySnapshot,
   runTransaction,
   serverTimestamp,
+  updateDoc,
   where,
   writeBatch,
 } from "firebase/firestore";
@@ -18,48 +19,26 @@ import {
 import {
   collections,
   cribChildPath,
-  type CribDocument,
   cribPath,
-  type CritterDocument,
   mainPlanId,
   type PlanDocument,
-  type TaskDocument,
 } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
-import { type BuildPlan, emptyPlan } from "../../building/plan/buildPlan";
-import type { CribSnapshot, CribStore, QueuedTask, StoredCritter } from "../cribSnapshot";
+import type { CribSnapshot, CribStore, StoredCritter } from "../cribSnapshot";
 import { rebaseEdit } from "../planEdits";
 import { foundCrib } from "./founding";
-
-/**
- * Pending server timestamps read as the local clock's best guess, so a clock
- * someone has just set runs on at once rather than waiting for the server.
- */
-const estimate = { serverTimestamps: "estimate" } as const;
-
-function planOf(stored: PlanDocument | undefined): BuildPlan {
-  return stored === undefined
-    ? emptyPlan
-    : {
-        nodes: stored.nodes,
-        walls: stored.walls,
-        openings: stored.openings,
-        nextId: stored.nextId,
-      };
-}
-
-function critterOf(snapshot: DocumentSnapshot): StoredCritter {
-  const { name, species, status, needs } = snapshot.data() as CritterDocument;
-
-  return { id: snapshot.id, name, species, status, needs };
-}
-
-function taskOf(snapshot: DocumentSnapshot): QueuedTask {
-  const { critterId, title, state, order } = snapshot.data() as TaskDocument;
-
-  return { id: snapshot.id, critterId, title, state, order };
-}
+import {
+  cribOf,
+  critterOf,
+  estimate,
+  holderOf,
+  planOf,
+  runnerOf,
+  type StoredCrib,
+  taskOf,
+} from "./readCrib";
+import { createRunnerWrites } from "./runnerWrites";
 
 /** The crib this person is a member of, if any. */
 async function findCrib(db: Firestore, uid: string): Promise<string | null> {
@@ -87,6 +66,34 @@ async function foundCribAt(db: Firestore, cribId: string, account: Account): Pro
     batch.set(doc(db, cribChildPath(cribId, "tasks", id)), task);
   }
   await batch.commit();
+}
+
+/** Each listener's latest report, until all of them have reported once. */
+type CribParts = {
+  crib?: Pick<CribSnapshot, "ownerUid" | "hosting" | "clock">;
+  runners?: CribSnapshot["runners"];
+  critters?: readonly Omit<StoredCritter, "runner">[];
+  holders?: ReadonlyMap<string, string>;
+  tasks?: CribSnapshot["tasks"];
+  plan?: CribSnapshot["plan"];
+};
+
+/** The whole crib, once every listener has reported. */
+function snapshotOf(cribId: string, parts: CribParts): CribSnapshot | null {
+  const { crib, runners, critters, holders, tasks, plan } = parts;
+
+  if (!crib || !runners || !critters || !holders || !tasks || !plan) {
+    return null;
+  }
+
+  return {
+    cribId,
+    ...crib,
+    runners,
+    critters: critters.map((critter) => ({ ...critter, runner: holders.get(critter.id) ?? null })),
+    tasks,
+    plan,
+  };
 }
 
 /**
@@ -121,59 +128,76 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
       return account.uid;
     },
 
-    // Four listeners feed one snapshot, which is held back until each has
+    // Six listeners feed one snapshot, which is held back until each has
     // reported once so the meadow never opens half-loaded.
     watch(cribId, onChange, onError) {
-      const parts: { -readonly [Key in keyof CribSnapshot]?: CribSnapshot[Key] } = { cribId };
-      const emit = () => {
-        const { clock, critters, tasks, plan } = parts;
+      const parts: CribParts = {};
+      const report = (part: CribParts) => {
+        Object.assign(parts, part);
+        const crib = snapshotOf(cribId, parts);
 
-        if (clock && critters && tasks && plan) {
-          onChange({ cribId, clock, critters, tasks, plan });
+        if (crib !== null) {
+          onChange(crib);
         }
       };
       const onCrib = (snapshot: DocumentSnapshot) => {
-        const crib = snapshot.data(estimate) as CribDocument | undefined;
+        const stored = snapshot.data(estimate) as StoredCrib | undefined;
 
-        if (crib === undefined) {
+        if (stored === undefined) {
           onError(new Error("This crib no longer exists."));
           return;
         }
 
-        const { minute, speed, setAt } = crib.clock;
-        parts.clock = { minute, speed, setAtMs: setAt.toMillis() };
-        emit();
+        report({ crib: cribOf(stored) });
       };
-      const onCritters = (snapshot: QuerySnapshot) => {
-        parts.critters = snapshot.docs.map(critterOf).sort((a, b) => a.name.localeCompare(b.name));
-        emit();
-      };
-      const onTasks = (snapshot: QuerySnapshot) => {
-        parts.tasks = snapshot.docs.map(taskOf);
-        emit();
-      };
-      const onPlan = (snapshot: DocumentSnapshot) => {
-        parts.plan = planOf(snapshot.data() as PlanDocument | undefined);
-        emit();
-      };
-      const stops = [
+      const children = (name: "runners" | "critters" | "leases" | "tasks") =>
+        collection(db, cribChildPath(cribId, name));
+      const listeners = [
         onSnapshot(doc(db, cribPath(cribId)), onCrib, onError),
-        onSnapshot(collection(db, cribChildPath(cribId, "critters")), onCritters, onError),
-        onSnapshot(collection(db, cribChildPath(cribId, "tasks")), onTasks, onError),
-        onSnapshot(doc(db, cribChildPath(cribId, "plans", mainPlanId)), onPlan, onError),
+        onSnapshot(
+          children("runners"),
+          (snapshot: QuerySnapshot) =>
+            report({
+              runners: snapshot.docs.map(runnerOf),
+            }),
+          onError,
+        ),
+        onSnapshot(
+          children("critters"),
+          (snapshot: QuerySnapshot) =>
+            report({
+              critters: snapshot.docs.map(critterOf).sort((a, b) => a.name.localeCompare(b.name)),
+            }),
+          onError,
+        ),
+        onSnapshot(
+          children("leases"),
+          (snapshot: QuerySnapshot) => report({ holders: new Map(snapshot.docs.map(holderOf)) }),
+          onError,
+        ),
+        onSnapshot(
+          children("tasks"),
+          (snapshot: QuerySnapshot) => report({ tasks: snapshot.docs.map(taskOf) }),
+          onError,
+        ),
+        onSnapshot(
+          doc(db, cribChildPath(cribId, "plans", mainPlanId)),
+          (snapshot: DocumentSnapshot) =>
+            report({ plan: planOf(snapshot.data() as PlanDocument | undefined) }),
+          onError,
+        ),
       ];
 
-      return () => stops.forEach((stop) => stop());
+      return () => listeners.forEach((stop) => stop());
     },
 
-    async setClock(cribId, clock, needs) {
-      const batch = writeBatch(db);
+    // Setting the clock starts it counting from now, so it is kept as of now too.
+    async setClock(cribId, { minute, speed }) {
+      const now = serverTimestamp();
 
-      batch.update(doc(db, cribPath(cribId)), { clock: { ...clock, setAt: serverTimestamp() } });
-      for (const [id, stored] of Object.entries(needs)) {
-        batch.update(doc(db, cribChildPath(cribId, "critters", id)), { needs: stored });
-      }
-      await batch.commit();
+      await updateDoc(doc(db, cribPath(cribId)), {
+        clock: { minute, speed, setAt: now, keptAt: now },
+      });
     },
 
     async editPlan(cribId, uid, action) {
@@ -195,5 +219,7 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
         });
       });
     },
+
+    ...createRunnerWrites(db),
   };
 }

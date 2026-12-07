@@ -12,16 +12,19 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 
+import type { CribSnapshot } from "../../crib/cribSnapshot";
 import {
   AccountIcon,
   AppearanceIcon,
   CloseIcon,
+  CribIcon,
   ModelIcon,
   OptionsIcon,
   PluginIcon,
   PrivacyIcon,
 } from "../HudIcon";
 import { AccountPanel } from "./AccountPanel/AccountPanel";
+import { CribPanel } from "./CribPanel/CribPanel";
 import { type McpServer, PluginsPanel } from "./PluginsPanel/PluginsPanel";
 import { UpcomingPanel } from "./UpcomingPanel/UpcomingPanel";
 
@@ -59,9 +62,10 @@ const upcomingTabs: readonly UpcomingTab[] = [
 /**
  * The tray's options button and the dialog it opens. It owns the server list
  * so plugins survive switching tabs and closing the dialog, since the dialog
- * unmounts its pages whenever they are hidden.
+ * unmounts its pages whenever they are hidden. The Crib page shows the open
+ * crib as it stands.
  */
-export function OptionsDialog() {
+export function OptionsDialog({ crib }: { crib: CribSnapshot }) {
   const [servers, setServers] = useState<readonly McpServer[]>([]);
 
   function addServer(server: McpServer) {
@@ -117,6 +121,10 @@ export function OptionsDialog() {
               <PluginIcon />
               <span className="options-dialog__tab-label">Plugins</span>
             </TabsTrigger>
+            <TabsTrigger className="options-dialog__tab" value="crib">
+              <CribIcon />
+              <span className="options-dialog__tab-label">Crib</span>
+            </TabsTrigger>
             <TabsTrigger className="options-dialog__tab" value="account">
               <AccountIcon />
               <span className="options-dialog__tab-label">Account</span>
@@ -131,6 +139,9 @@ export function OptionsDialog() {
 
           <TabsContent className="options-dialog__page" value="plugins">
             <PluginsPanel onAdd={addServer} onRemove={removeServer} servers={servers} />
+          </TabsContent>
+          <TabsContent className="options-dialog__page" value="crib">
+            <CribPanel crib={crib} />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="account">
             <AccountPanel />

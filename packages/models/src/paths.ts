@@ -11,6 +11,8 @@ export const collections = {
   critters: "critters",
   tasks: "tasks",
   furniture: "furniture",
+  runners: "runners",
+  leases: "leases",
 } as const;
 
 /** The subcollections of a crib, which hold everything that happens inside it. */
@@ -19,7 +21,9 @@ export type CribCollection = (typeof collections)[
   | "plans"
   | "critters"
   | "tasks"
-  | "furniture"];
+  | "furniture"
+  | "runners"
+  | "leases"];
 
 export function userPath(uid: string): string {
   return `${collections.users}/${uid}`;

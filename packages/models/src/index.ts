@@ -1,5 +1,5 @@
-export type { ClockSpeed, CribDocument, MeadowClock } from "./crib";
-export { clockSpeeds, cribSchema } from "./crib";
+export type { ClockSpeed, CribDocument, CribHosting, MeadowClock } from "./crib";
+export { clockSpeeds, hostingKinds, cribSchema, hostedClaim } from "./crib";
 export type {
   AgentStatus,
   CritterDocument,
@@ -36,6 +36,8 @@ export type {
   Timestamp,
   TimestampSpec,
 } from "./schema";
+export type { LeaseDocument, RunnerDocument, RunnerKind } from "./runner";
+export { leaseSchema, runnerKinds, runnerSchema, runnerTimings } from "./runner";
 export type { TaskDocument, TaskState } from "./task";
 export { taskSchema, taskStates } from "./task";
 export type { UserDocument } from "./user";

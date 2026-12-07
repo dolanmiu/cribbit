@@ -1,13 +1,15 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { runnerTimings } from "@cribbit/models";
+
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
 import { useMeadowLife } from "../../meadowLife/useMeadowLife";
 import { MeadowClock } from "./MeadowClock";
 
 /** Runs the clock on the meadow's own time, as the tray does. */
-function Harness() {
-  const { crib, setClock } = useSampleCrib();
+function Harness({ kept = true }: { kept?: boolean }) {
+  const { crib, setClock } = useSampleCrib(kept);
   const life = useMeadowLife(crib, setClock);
 
   return <MeadowClock minute={life.minute} onSpeedChange={life.setSpeed} speed={life.speed} />;
@@ -40,6 +42,16 @@ describe("MeadowClock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Fast forward" }));
     advanceMinutes(2, 250);
     expect(screen.getByText("Day 1 · 9:43 am")).toBeInTheDocument();
+  });
+
+  it("stops a while after nobody is left running the crib", () => {
+    render(<Harness kept={false} />);
+
+    advanceMinutes(24 * 60, 1000);
+
+    // At play, each real second is a meadow minute, so the two-minute lapse is two hours.
+    expect(runnerTimings.clockLapseSeconds).toBe(120);
+    expect(screen.getByText("Day 1 · 11:40 am")).toBeInTheDocument();
   });
 
   it("stops while paused, even when pause is pressed twice", () => {

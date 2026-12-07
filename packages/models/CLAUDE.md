@@ -17,12 +17,14 @@ rules accept it.
 ```
 users/{uid}                          UserDocument
 invites/{code}                       InviteDocument
-cribs/{cribId}                       CribDocument (name, owner, shared clock)
+cribs/{cribId}                       CribDocument (name, owner, hosting, shared clock)
 cribs/{cribId}/members/{uid}         MemberDocument (id is the member's uid)
 cribs/{cribId}/plans/main            PlanDocument (every wall and fitting)
 cribs/{cribId}/critters/{critterId}  CritterDocument
 cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue)
 cribs/{cribId}/furniture/{itemId}    FurnitureDocument
+cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
+cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
 ```
 
 What goes in one document and what gets a document of its own follows from who
@@ -36,12 +38,22 @@ writes it and what must stay consistent:
   taken, and every client steps them on from there: the clock (`minute` at
   `setAt`) and a critter's needs (levels at a meadow `minute`). Only changes the
   simulation cannot predict write anything.
+- Liveness is a heartbeat, never a flag someone has to clear: a runner is alive
+  while its `heartbeatAt` is within `runnerTimings.staleAfterSeconds`, a lease is
+  good while its runner is alive, and the clock runs until
+  `clockLapseSeconds` after its `keptAt`. A computer that vanishes stops
+  counting without anyone writing anything.
 
 ## Changing a stored model
 
 Documents keep whatever was last written to them, so editing a type changes no
 data. Prefer adding a nullable field to renaming or retyping one, and decide
 how existing documents get the new shape before shipping the change.
+
+Cribs founded before `hosting` and `clock.keptAt` existed lack both. Readers
+treat them as local with a clock kept when it was set, and the owner's runner
+adds them the first time it keeps the clock. Remove that once no such crib is
+left.
 
 Timestamps are typed by shape (`Timestamp`), so either Firebase SDK's class
 satisfies them. Write them with `serverTimestamp()`: the rules only accept the

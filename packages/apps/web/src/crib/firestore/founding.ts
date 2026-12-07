@@ -66,7 +66,8 @@ export function foundCrib(account: Account): Founding {
       name: foundingName,
       ownerUid: account.uid,
       createdAt: stamp,
-      clock: { minute: openingMinute, speed: "play", setAt: stamp },
+      hosting: "local",
+      clock: { minute: openingMinute, speed: "play", setAt: stamp, keptAt: stamp },
     },
     membership: {
       uid: account.uid,

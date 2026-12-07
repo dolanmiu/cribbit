@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+
+import { runnerTimings } from "@cribbit/models";
+
+import type { CribSnapshot, StoredRunner } from "../cribSnapshot";
+import { needsAt } from "../householdAt";
+import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
+import { checkpointEveryMinutes, dutyKey, isLive, runnerDuties } from "./runnerDuties";
+
+const now = 10_000_000;
+const second = 1000;
+const me = sampleRunner({ id: "me", startedAtMs: now - 60 * second, heartbeatAtMs: now });
+
+/** The sample crib at `now`, its clock just kept, run by `runners`, its critters held as `held` says. */
+function crib(
+  runners: readonly StoredRunner[],
+  held: Readonly<Record<string, string>> = {},
+  overrides: Partial<CribSnapshot> = {},
+): CribSnapshot {
+  const sample = sampleCrib();
+
+  return {
+    ...sample,
+    clock: { ...sample.clock, setAtMs: now, keptAtMs: now },
+    runners,
+    critters: sample.critters.map((critter) => ({ ...critter, runner: held[critter.id] ?? null })),
+    ...overrides,
+  };
+}
+
+const all = { bramble: "me", clover: "me", pip: "me" };
+
+describe("runnerDuties", () => {
+  it("joins a crib it is not yet running", () => {
+    expect(runnerDuties(crib([]), "me", now)).toEqual([{ type: "join" }]);
+  });
+
+  it("claims every free critter when it runs the crib alone, then has nothing to do", () => {
+    expect(runnerDuties(crib([me]), "me", now)).toEqual([
+      { type: "claim", critterId: "pip" },
+      { type: "claim", critterId: "clover" },
+      { type: "claim", critterId: "bramble" },
+    ]);
+    expect(runnerDuties(crib([me], all), "me", now)).toEqual([]);
+  });
+
+  it("beats once its last heartbeat is due", () => {
+    const later = now + runnerTimings.heartbeatSeconds * second;
+
+    expect(runnerDuties(crib([me], all), "me", later)).toContainEqual({ type: "heartbeat" });
+  });
+
+  it("only beats while it may already count as gone, and takes nothing on", () => {
+    const quiet = { ...me, heartbeatAtMs: now - runnerTimings.staleAfterSeconds * second };
+
+    expect(isLive(quiet, now)).toBe(false);
+    expect(runnerDuties(crib([quiet]), "me", now)).toEqual([{ type: "heartbeat" }]);
+  });
+
+  it("hands a critter to a newcomer, who waits for it rather than taking it", () => {
+    const newcomer = sampleRunner({ id: "newcomer", startedAtMs: now, heartbeatAtMs: now });
+    const shared = crib([me, newcomer], all);
+
+    expect(runnerDuties(shared, "me", now)).toEqual([{ type: "release", critterId: "pip" }]);
+    expect(runnerDuties(shared, "newcomer", now)).toEqual([]);
+    expect(
+      runnerDuties(crib([me, newcomer], { bramble: "me", clover: "me" }), "newcomer", now),
+    ).toEqual([{ type: "claim", critterId: "pip" }]);
+  });
+
+  it("takes over the critters of a runner that stopped beating", () => {
+    const gone = sampleRunner({ id: "gone", startedAtMs: 0, heartbeatAtMs: 0 });
+
+    expect(runnerDuties(crib([gone, me], { pip: "gone" }), "me", now)).toContainEqual({
+      type: "claim",
+      critterId: "pip",
+    });
+  });
+
+  it("records a held critter's needs once they fall far enough behind the clock", () => {
+    const later = now + checkpointEveryMinutes * second;
+    const awake = { ...me, heartbeatAtMs: later };
+    const kept = { ...crib([]).clock, keptAtMs: later };
+    const [pip] = sampleCrib().critters;
+    const minute = pip.needs.minute + checkpointEveryMinutes;
+
+    expect(runnerDuties(crib([awake], all, { clock: kept }), "me", later)).toContainEqual({
+      type: "checkpoint",
+      critterId: pip.id,
+      needs: { ...needsAt(pip.needs, pip.status, minute), minute },
+    });
+  });
+
+  it("keeps the clock running if it arrived first, and steps in if the first has gone quiet", () => {
+    const first = sampleRunner({ id: "first", startedAtMs: 0, heartbeatAtMs: now });
+    const lapse = runnerTimings.clockLapseSeconds * second;
+    const keptAt = (ago: number) => ({
+      ...crib([]).clock,
+      setAtMs: now - ago,
+      keptAtMs: now - ago,
+    });
+    const second_ = (ago: number) => crib([first, me], {}, { clock: keptAt(ago) });
+
+    expect(runnerDuties(crib([me], all, { clock: keptAt(lapse / 4) }), "me", now)).toEqual([
+      { type: "keepClock" },
+    ]);
+    expect(runnerDuties(second_(lapse / 4), "me", now)).not.toContainEqual({ type: "keepClock" });
+    expect(runnerDuties(second_(lapse / 2), "me", now)).toContainEqual({ type: "keepClock" });
+  });
+
+  it("leaves a paused clock alone", () => {
+    const paused = { ...sampleCrib().clock, speed: "pause" as const, keptAtMs: 0 };
+
+    expect(runnerDuties(crib([me], all, { clock: paused }), "me", now)).toEqual([]);
+  });
+
+  it("clears away runners long gone, if it arrived first", () => {
+    const longGone = sampleRunner({ id: "long-gone", startedAtMs: 0, heartbeatAtMs: 0 });
+
+    expect(runnerDuties(crib([me, longGone], all), "me", now)).toEqual([
+      { type: "forget", runnerId: "long-gone" },
+    ]);
+  });
+});
+
+describe("dutyKey", () => {
+  it("names a duty by what it acts on, so the same one never runs twice at once", () => {
+    expect(dutyKey({ type: "join" })).toBe("join");
+    expect(dutyKey({ type: "claim", critterId: "pip" })).toBe("claim:pip");
+    expect(dutyKey({ type: "forget", runnerId: "r" })).toBe("forget:r");
+  });
+});
