@@ -15,4 +15,6 @@ export const limits = {
   minute: 1_000_000_000,
   /** How far from the origin anything on the ground can be, in world units. */
   ground: 1000,
+  /** The most critters one runner offers to run at once. */
+  capacity: 100,
 } as const;

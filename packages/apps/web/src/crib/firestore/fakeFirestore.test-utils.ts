@@ -1,0 +1,138 @@
+import type { Firestore } from "firebase/firestore";
+
+/**
+ * Just enough of Firestore, in memory, to run the store against: documents by
+ * path, listeners that hear every write, and server timestamps stamped at a
+ * fixed moment.
+ */
+export const firestore = (() => {
+  const serverTime = { kind: "serverTimestamp" };
+  const stampedAt = 5_000;
+  const docs = new Map<string, Record<string, unknown>>();
+  const commits: { before: () => void } = { before: () => {} };
+  const listeners = new Set<{ path: string; collection: boolean; notify: () => void }>();
+
+  const stamp = (value: unknown): unknown => {
+    if (value === serverTime) {
+      return { seconds: 5, nanoseconds: 0, toMillis: () => stampedAt };
+    }
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+      return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, stamp(inner)]));
+    }
+    return value;
+  };
+  const snapshotOf = (path: string) => ({
+    id: path.split("/").at(-1),
+    ref: { path },
+    data: () => docs.get(path),
+  });
+  const childrenOf = (path: string) =>
+    [...docs.keys()]
+      .filter((key) => key.startsWith(`${path}/`) && !key.slice(path.length + 1).includes("/"))
+      .map(snapshotOf);
+  const write = (path: string, data: Record<string, unknown>) => {
+    docs.set(path, stamp(data) as Record<string, unknown>);
+  };
+  const merge = (path: string, data: Record<string, unknown>) => {
+    write(path, { ...docs.get(path), ...data });
+  };
+  const remove = (path: string) => {
+    docs.delete(path);
+  };
+  const notifyAll = () => listeners.forEach((listener) => listener.notify());
+  /** A single write, refused as the rules would when `commits.before` throws. */
+  const commit = async (apply: () => void) => {
+    commits.before();
+    apply();
+    notifyAll();
+  };
+
+  return {
+    docs,
+    commits,
+    serverTime,
+    stampedAt,
+    module: {
+      serverTimestamp: () => serverTime,
+      collection: (_db: unknown, path: string) => ({ path, collection: true }),
+      collectionGroup: (_db: unknown, id: string) => ({ group: id }),
+      doc: (_db: unknown, path: string) => ({ path }),
+      where: (field: string, _op: string, value: unknown) => ({ field, value }),
+      limit: () => null,
+      query: (
+        { group }: { group: string },
+        { field, value }: { field: string; value: unknown },
+      ) => ({ group, field, value }),
+      getDocs: async ({
+        group,
+        field,
+        value,
+      }: {
+        group: string;
+        field: string;
+        value: unknown;
+      }) => ({
+        docs: [...docs.entries()]
+          .filter(([path, data]) => path.split("/").at(-2) === group && data[field] === value)
+          .map(([path]) => snapshotOf(path)),
+      }),
+      onSnapshot: (
+        ref: { path: string; collection?: boolean },
+        onNext: (snapshot: unknown) => void,
+      ) => {
+        const listener = {
+          path: ref.path,
+          collection: ref.collection === true,
+          notify: () =>
+            onNext(ref.collection === true ? { docs: childrenOf(ref.path) } : snapshotOf(ref.path)),
+        };
+        listeners.add(listener);
+        listener.notify();
+
+        return () => listeners.delete(listener);
+      },
+      setDoc: (ref: { path: string }, data: Record<string, unknown>) =>
+        commit(() => write(ref.path, data)),
+      updateDoc: (ref: { path: string }, data: Record<string, unknown>) =>
+        commit(() => merge(ref.path, data)),
+      deleteDoc: (ref: { path: string }) => commit(() => remove(ref.path)),
+      writeBatch: () => {
+        const writes: (() => void)[] = [];
+
+        return {
+          set: (ref: { path: string }, data: Record<string, unknown>) =>
+            writes.push(() => write(ref.path, data)),
+          commit: () => commit(() => writes.forEach((apply) => apply())),
+        };
+      },
+      runTransaction: async (
+        _db: unknown,
+        run: (transaction: {
+          get: (ref: { path: string }) => Promise<ReturnType<typeof snapshotOf>>;
+          set: (ref: { path: string }, data: Record<string, unknown>) => void;
+          update: (ref: { path: string }, data: Record<string, unknown>) => void;
+          delete: (ref: { path: string }) => void;
+        }) => Promise<void>,
+      ) => {
+        const writes: (() => void)[] = [];
+
+        await run({
+          get: async (ref) => snapshotOf(ref.path),
+          set: (ref, data) => writes.push(() => write(ref.path, data)),
+          update: (ref, data) => writes.push(() => merge(ref.path, data)),
+          delete: (ref) => writes.push(() => remove(ref.path)),
+        });
+        await commit(() => writes.forEach((apply) => apply()));
+      },
+    },
+  };
+})();
+
+/** Stands in for the Firestore instance, which the fake module never looks at. */
+export const db = {} as Firestore;
+
+/** Empties the database and lets every write through again, between tests. */
+export function resetFirestore(): void {
+  firestore.docs.clear();
+  firestore.commits.before = () => {};
+}

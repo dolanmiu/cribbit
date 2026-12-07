@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-import type { StoredNeeds } from "@cribbit/models";
-
 import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
 import { householdAt, minuteAt } from "../crib/householdAt";
 import {
@@ -35,20 +33,15 @@ function catchUp(life: MeadowLife, target: number): MeadowLife {
   return caughtUp;
 }
 
-function needsOf(life: MeadowLife): Record<string, StoredNeeds> {
-  return Object.fromEntries(
-    life.critters.map((critter) => [critter.id, { ...critter.needs, minute: life.minute }]),
-  );
-}
-
 /**
  * Runs the crib's shared clock and lets each critter live through every minute
  * of it. Whenever the stored crib changes, the meadow is worked out afresh from
  * it, so every player sees the same time and the same needs; between changes
  * it steps on locally, catching up to the shared clock on each tick.
  *
- * Changing speed writes the clock and every critter's needs as they stand, and
- * takes effect when the crib comes back with it, for everyone at once.
+ * Changing speed writes the clock, counting on from the minute it reads now,
+ * and takes effect when the crib comes back with it, for everyone at once.
+ * When nobody is running the crib, its clock stops, and so does this one.
  */
 export function useMeadowLife(crib: InhabitedCrib, setClock: SetClock): MeadowLifeControls {
   const [tracked, setTracked] = useState(() => ({ crib, life: lifeAt(crib, Date.now()) }));
@@ -81,6 +74,6 @@ export function useMeadowLife(crib: InhabitedCrib, setClock: SetClock): MeadowLi
   return {
     ...life,
     speed: clock.speed,
-    setSpeed: (speed) => setClock({ minute: life.minute, speed }, needsOf(life)),
+    setSpeed: (speed) => setClock({ minute: life.minute, speed }),
   };
 }

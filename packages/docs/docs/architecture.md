@@ -11,13 +11,15 @@ Three.js scene, so the experience stays the same wherever you open it.
 ```text
 packages/
 ├── apps/
-│   ├── web/        Firebase Hosting site, also embedded by the desktop app
-│   ├── desktop/    Thin Tauri shell around the web build
-│   ├── extension/  Manifest V3 Chrome extension popup
-│   └── cli/        Ink terminal app, published to npm as `cribbit`
-├── core/           Shared React components, the R3F scene and domain types
-├── docs/           This documentation site
-└── tooling/        Shared lint, format and Vite configuration
+│   ├── web/          Firebase Hosting site, also embedded by the desktop app
+│   ├── desktop/      Thin Tauri shell around the web build
+│   ├── extension/    Manifest V3 Chrome extension popup
+│   └── cli/          Ink terminal app, published to npm as `cribbit`
+├── core/             Shared React components, the R3F scene and domain types
+├── models/           The shape of every Firestore document
+├── firestore-rules/  The Firestore rules, written in typed TypeScript
+├── docs/             This documentation site
+└── tooling/          Shared lint, format and Vite configuration
 ```
 
 ## Principles
@@ -28,6 +30,8 @@ packages/
   terminal app can use them.
 - **One version per dependency.** A dependency that two or more workspaces use is declared once,
   at the repository root.
+- **The crib is shared.** Cribs live in Firestore, and the computers of everyone in one share the
+  work of running it. See [Running a crib](./running-a-crib.md).
 
 ## Stack
 

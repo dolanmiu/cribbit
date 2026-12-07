@@ -4,6 +4,7 @@ import {
   collections,
   type CritterDocument,
   type FurnitureDocument,
+  type LeaseDocument,
   mainPlanId,
   type PlanDocument,
   type TaskDocument,
@@ -11,17 +12,21 @@ import {
 
 import {
   allOf,
+  anyOf,
   type BooleanFunction,
   call,
   type Condition,
   field,
   incoming,
+  listOf,
   rule,
   signedInUid,
   stampedNow,
+  stored,
   unchanged,
 } from "./conditions";
 import type { RootFunctions } from "./rootFunctions";
+import { isLiveRunner } from "./runners";
 
 type ContentRules = {
   readonly path: string;
@@ -89,12 +94,32 @@ export function createPlansRules(root: RootFunctions): IFirestoreRulesModelConst
   });
 }
 
+/** What a critter is doing, which only the runner running it changes. */
+const livedFields: readonly (keyof CritterDocument & string)[] = ["status", "needs", "position"];
+
+/**
+ * Critters. Anyone in the crib may rename one, but while a live runner holds its
+ * lease, only that runner's owner changes what it is doing. That fences out a
+ * computer that lost the lease while it was asleep and wakes to write what it
+ * last knew over the new runner's work.
+ */
 export function createCrittersRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+  const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(critterId)`;
+  const holder = `get(${lease}).data`;
+
   return createContentRules(root, {
     path: `/${collections.critters}/{critterId}`,
     isValid: root.isCritter,
     onCreate: [stampedNow<CritterDocument>("createdAt")],
-    onUpdate: [unchanged<CritterDocument>("createdAt")],
+    onUpdate: [
+      unchanged<CritterDocument>("createdAt"),
+      anyOf(
+        `!${incoming}.diff(${stored}).affectedKeys().hasAny(${listOf(livedFields)})`,
+        `!exists(${lease})`,
+        `${field<LeaseDocument>(holder, "uid")} == ${signedInUid}`,
+        `!${isLiveRunner(field<LeaseDocument>(holder, "runner"))}`,
+      ),
+    ],
   });
 }
 

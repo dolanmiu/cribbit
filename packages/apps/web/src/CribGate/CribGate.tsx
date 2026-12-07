@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 
+import type { Account } from "../account/account";
 import { useSignedIn } from "../account/AccountContext";
 import type { CribStore, InhabitedCrib, OpenCrib } from "../crib/cribSnapshot";
+import { useCribRunner } from "../crib/runner/useCribRunner";
 import { type CribState, useCrib } from "../crib/useCrib";
 import { IsometricRtsDemo } from "../IsometricRtsDemo";
 import { MeadowNotice } from "../MeadowBackdrop/MeadowBackdrop";
@@ -29,22 +31,28 @@ export function CribGate({ cribs }: { cribs: CribStore }) {
     return <MeadowNotice>{notices[state.kind]}</MeadowNotice>;
   }
 
-  return <OpenMeadow crib={state.crib} cribs={cribs} uid={account.uid} />;
+  return <OpenMeadow account={account} crib={state.crib} cribs={cribs} />;
 }
 
 type OpenMeadowProps = {
+  account: Account;
   crib: InhabitedCrib;
   cribs: CribStore;
-  uid: string;
 };
 
-/** The meadow over an open crib, writing every change back for everyone in it to see. */
-function OpenMeadow({ crib, cribs, uid }: OpenMeadowProps) {
+/**
+ * The meadow over an open crib, writing every change back for everyone in it
+ * to see. While it is open, this tab is one of the computers running the crib.
+ */
+function OpenMeadow({ account, crib, cribs }: OpenMeadowProps) {
   const { cribId } = crib;
+  const { uid } = account;
+
+  useCribRunner(cribs, crib, account);
   const writes = useMemo(
     (): Omit<OpenCrib, "crib"> => ({
-      setClock: (clock, needs) => {
-        cribs.setClock(cribId, clock, needs).catch(reportFailedWrite);
+      setClock: (clock) => {
+        cribs.setClock(cribId, clock).catch(reportFailedWrite);
       },
       editPlan: (action) => cribs.editPlan(cribId, uid, action),
     }),

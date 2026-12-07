@@ -6,8 +6,10 @@ import {
   critterSchema,
   furnitureSchema,
   inviteSchema,
+  leaseSchema,
   memberSchema,
   planSchema,
+  runnerSchema,
   taskSchema,
   userSchema,
 } from "@cribbit/models";
@@ -114,6 +116,14 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isFurniture(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), furnitureSchema)));
+  }
+
+  get isRunner(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), runnerSchema)));
+  }
+
+  get isLease(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), leaseSchema)));
   }
 
   get users(): void {

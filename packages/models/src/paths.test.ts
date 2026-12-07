@@ -12,5 +12,6 @@ describe("paths", () => {
   it("builds a crib's collections and the documents in them", () => {
     expect(cribChildPath("crib1", "critters")).toBe("cribs/crib1/critters");
     expect(cribChildPath("crib1", "members", "u1")).toBe("cribs/crib1/members/u1");
+    expect(cribChildPath("crib1", "leases", "pip")).toBe("cribs/crib1/leases/pip");
   });
 });

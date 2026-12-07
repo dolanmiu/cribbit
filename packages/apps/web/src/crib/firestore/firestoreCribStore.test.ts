@@ -1,152 +1,18 @@
-import type { Firestore } from "firebase/firestore";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../../building/plan/buildPlan";
 import { built, p, wallBetween } from "../../building/planFixtures.test-utils";
-import type { CribSnapshot } from "../cribSnapshot";
+import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { createFirestoreCribStore } from "./firestoreCribStore";
+import { watchCrib } from "./watchCrib.test-utils";
 
-/**
- * Just enough of Firestore, in memory, to run the store against: documents by
- * path, listeners that hear every write, and server timestamps stamped at a
- * fixed moment.
- */
-const firestore = vi.hoisted(() => {
-  const serverTime = { kind: "serverTimestamp" };
-  const stampedAt = 5_000;
-  const docs = new Map<string, Record<string, unknown>>();
-  const commits: { before: () => void } = { before: () => {} };
-  const listeners = new Set<{ path: string; collection: boolean; notify: () => void }>();
+vi.mock(
+  "firebase/firestore",
+  async () => (await import("./fakeFirestore.test-utils")).firestore.module,
+);
 
-  const stamp = (value: unknown): unknown => {
-    if (value === serverTime) {
-      return { seconds: 5, nanoseconds: 0, toMillis: () => stampedAt };
-    }
-    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-      return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, stamp(inner)]));
-    }
-    return value;
-  };
-  const snapshotOf = (path: string) => ({
-    id: path.split("/").at(-1),
-    ref: { path },
-    data: () => docs.get(path),
-  });
-  const childrenOf = (path: string) =>
-    [...docs.keys()]
-      .filter((key) => key.startsWith(`${path}/`) && !key.slice(path.length + 1).includes("/"))
-      .map(snapshotOf);
-  const write = (path: string, data: Record<string, unknown>) => {
-    docs.set(path, stamp(data) as Record<string, unknown>);
-  };
-  const notifyAll = () => listeners.forEach((listener) => listener.notify());
-
-  return {
-    docs,
-    commits,
-    serverTime,
-    stampedAt,
-    module: {
-      serverTimestamp: () => serverTime,
-      collection: (_db: unknown, path: string) => ({ path, collection: true }),
-      collectionGroup: (_db: unknown, id: string) => ({ group: id }),
-      doc: (_db: unknown, path: string) => ({ path }),
-      where: (field: string, _op: string, value: unknown) => ({ field, value }),
-      limit: () => null,
-      query: (
-        { group }: { group: string },
-        { field, value }: { field: string; value: unknown },
-      ) => ({ group, field, value }),
-      getDocs: async ({
-        group,
-        field,
-        value,
-      }: {
-        group: string;
-        field: string;
-        value: unknown;
-      }) => ({
-        docs: [...docs.entries()]
-          .filter(([path, data]) => path.split("/").at(-2) === group && data[field] === value)
-          .map(([path]) => snapshotOf(path)),
-      }),
-      onSnapshot: (
-        ref: { path: string; collection?: boolean },
-        onNext: (snapshot: unknown) => void,
-        onError: (error: unknown) => void,
-      ) => {
-        const listener = {
-          path: ref.path,
-          collection: ref.collection === true,
-          notify: () => {
-            try {
-              onNext(
-                ref.collection === true ? { docs: childrenOf(ref.path) } : snapshotOf(ref.path),
-              );
-            } catch (error) {
-              onError(error);
-            }
-          },
-        };
-        listeners.add(listener);
-        listener.notify();
-
-        return () => listeners.delete(listener);
-      },
-      writeBatch: () => {
-        const writes: (() => void)[] = [];
-
-        return {
-          set: (ref: { path: string }, data: Record<string, unknown>) =>
-            writes.push(() => write(ref.path, data)),
-          update: (ref: { path: string }, data: Record<string, unknown>) =>
-            writes.push(() => write(ref.path, { ...docs.get(ref.path), ...data })),
-          commit: async () => {
-            commits.before();
-            writes.forEach((apply) => apply());
-            notifyAll();
-          },
-        };
-      },
-      runTransaction: async (
-        _db: unknown,
-        run: (transaction: {
-          get: (ref: { path: string }) => Promise<ReturnType<typeof snapshotOf>>;
-          set: (ref: { path: string }, data: Record<string, unknown>) => void;
-        }) => Promise<void>,
-      ) => {
-        await run({
-          get: async (ref) => snapshotOf(ref.path),
-          set: (ref, data) => write(ref.path, data),
-        });
-        notifyAll();
-      },
-    },
-  };
-});
-
-vi.mock("firebase/firestore", () => firestore.module);
-
-const db = {} as Firestore;
-
-afterEach(() => {
-  firestore.docs.clear();
-  firestore.commits.before = () => {};
-});
-
-function watchCrib(cribId: string) {
-  const store = createFirestoreCribStore(db);
-  const seen: CribSnapshot[] = [];
-  const errors: unknown[] = [];
-  const stop = store.watch(
-    cribId,
-    (crib) => seen.push(crib),
-    (error) => errors.push(error),
-  );
-
-  return { store, seen, errors, stop, latest: () => seen.at(-1) };
-}
+afterEach(resetFirestore);
 
 describe("createFirestoreCribStore", () => {
   it("founds a crib on someone's first visit, and opens the same one after", async () => {
@@ -187,24 +53,22 @@ describe("createFirestoreCribStore", () => {
 
     expect(latest()).toMatchObject({
       cribId: pip.uid,
-      clock: { speed: "play", setAtMs: firestore.stampedAt },
+      ownerUid: pip.uid,
+      hosting: "local",
+      clock: { speed: "play", setAtMs: firestore.stampedAt, keptAtMs: firestore.stampedAt },
+      runners: [],
       plan: emptyPlan,
     });
     expect(latest()?.critters.map((critter) => critter.name)).toEqual(["Bramble", "Clover", "Pip"]);
     expect(latest()?.tasks).toHaveLength(3);
 
-    await store.setClock(
-      pip.uid,
-      { minute: 700, speed: "pause" },
-      {
-        pip: { levels: latest()!.critters[2].needs.levels, tending: "fun", minute: 700 },
-      },
-    );
+    await store.setClock(pip.uid, { minute: 700, speed: "pause" });
 
-    expect(latest()?.clock).toEqual({ minute: 700, speed: "pause", setAtMs: firestore.stampedAt });
-    expect(latest()?.critters.find((critter) => critter.id === "pip")?.needs).toMatchObject({
-      tending: "fun",
+    expect(latest()?.clock).toEqual({
       minute: 700,
+      speed: "pause",
+      setAtMs: firestore.stampedAt,
+      keptAtMs: firestore.stampedAt,
     });
     stop();
   });

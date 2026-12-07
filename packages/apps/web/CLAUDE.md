@@ -12,7 +12,7 @@ The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tra
 over it. Its critters are sample data stored in the crib and are labelled as
 such, and Shop is a placeholder mode. Its options button opens `src/LifeHud/OptionsDialog`; the
 Plugins page lists hand-entered MCP server addresses in memory only and does not
-connect to them yet.
+connect to them yet, and the Crib page shows where the crib runs.
 
 ## Signing in
 
@@ -52,9 +52,21 @@ player in the crib at once.
 - The clock and needs are snapshots plus the time they were taken.
   `householdAt` replays the stored needs minute by minute to the shared
   clock's current minute, so every player sees the same meadow and nothing is
-  written as time passes. Changing speed writes the clock and every critter's
-  needs as they stand. A critter's task is the first in its queue
-  (`currentTask`).
+  written as time passes. Needs count meadow minutes, so changing speed writes
+  only the clock. The clock stops `clockLapseSeconds` after a runner last kept
+  it (`minuteAt` caps at `clockStopsAt`). A critter's task is the first in its
+  queue (`currentTask`).
+- A local crib is run by the computers of everyone in it (see
+  `packages/docs/docs/running-a-crib.md`). `src/crib/runner` is browser-free
+  apart from its hook: `assignCritters` shares critters out between live
+  runners, `runnerDuties` turns the crib into data duties for one runner (join,
+  heartbeat, keep the clock, claim, release, checkpoint, forget), and
+  `useCribRunner` makes each open tab a runner that carries them out through
+  `CribStore.perform`. `firestore/runnerWrites.ts` is the table of writes
+  behind each duty. Every interval and limit is in `runnerSettings` from
+  `@cribbit/models`; read it rather than writing a number. A hosted crib runs on Cribbit's servers, so tabs only
+  watch it; the Options dialog's Crib page shows which, and whose computer
+  runs each critter.
 - Build mode works on the stored plan: each gesture shows at once and is
   replayed on the stored plan in a transaction (`rebaseEdit`), which then comes
   back as the plan. A gesture another player made impossible changes nothing.

@@ -1,18 +1,28 @@
 import type { AgentStatus } from "@cribbit/core/domain";
-import type { ClockSpeed, CritterSpecies, StoredNeeds, TaskState } from "@cribbit/models";
+import type {
+  ClockSpeed,
+  CribHosting,
+  CritterSpecies,
+  RunnerKind,
+  StoredNeeds,
+  TaskState,
+} from "@cribbit/models";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
+import type { RunnerDuty, RunnerIdentity } from "./runner/runnerDuties";
 
 /**
  * The meadow clock as the crib shares it: the minute it read when someone last
  * set it, and when that was by the real clock. Every player works out the time
- * from this, so nothing writes as the minutes pass.
+ * from this, so nothing writes as the minutes pass. It runs until a little
+ * after `keptAtMs`, the last time a running computer said it was still running.
  */
 export type SharedClock = {
   readonly minute: number;
   readonly speed: ClockSpeed;
   readonly setAtMs: number;
+  readonly keptAtMs: number;
 };
 
 /** A critter as stored, with its needs as they stood at some meadow minute. */
@@ -22,6 +32,19 @@ export type StoredCritter = {
   readonly species: CritterSpecies;
   readonly status: AgentStatus;
   readonly needs: StoredNeeds;
+  /** The runner holding its lease, which may since have stopped beating; `null` if none. */
+  readonly runner: string | null;
+};
+
+/** A computer running the crib, as its last heartbeat left it. */
+export type StoredRunner = {
+  readonly id: string;
+  readonly uid: string;
+  readonly displayName: string;
+  readonly kind: RunnerKind;
+  readonly capacity: number;
+  readonly startedAtMs: number;
+  readonly heartbeatAtMs: number;
 };
 
 /** A task in the crib's queue. */
@@ -36,7 +59,10 @@ export type QueuedTask = {
 /** Everything the meadow shows of a crib, as its listeners last reported it. */
 export type CribSnapshot = {
   readonly cribId: string;
+  readonly ownerUid: string;
+  readonly hosting: CribHosting;
   readonly clock: SharedClock;
+  readonly runners: readonly StoredRunner[];
   readonly critters: readonly StoredCritter[];
   readonly tasks: readonly QueuedTask[];
   readonly plan: BuildPlan;
@@ -51,11 +77,14 @@ export function isInhabited(crib: CribSnapshot): crib is InhabitedCrib {
   return crib.critters.length > 0;
 }
 
-/** Sets the crib's shared clock, recording every critter's needs as they stand. */
-export type SetClock = (
-  clock: Omit<SharedClock, "setAtMs">,
-  needs: Readonly<Record<string, StoredNeeds>>,
-) => void;
+/** The clock as a player sets it; when it was set and kept is the server's to stamp. */
+export type ClockSetting = Pick<SharedClock, "minute" | "speed">;
+
+/**
+ * Sets the crib's shared clock. Needs count meadow minutes, not real time, so
+ * a new speed changes nothing about them and nothing else needs writing.
+ */
+export type SetClock = (clock: ClockSetting) => void;
 
 /**
  * A crib open in the meadow, with the writes a player can make to it. Each
@@ -80,15 +109,12 @@ export type CribStore = {
     onChange: (crib: CribSnapshot) => void,
     onError: (error: unknown) => void,
   ): () => void;
-  /**
-   * Sets the shared clock, and records every critter's needs as they stand at
-   * that minute, so nobody has to replay them from further back than this.
-   */
-  setClock(
-    cribId: string,
-    clock: Omit<SharedClock, "setAtMs">,
-    needs: Readonly<Record<string, StoredNeeds>>,
-  ): Promise<void>;
+  /** Sets the shared clock, counting on from `clock.minute` as of now. */
+  setClock(cribId: string, clock: ClockSetting): Promise<void>;
   /** Applies one building gesture to the stored plan, as a transaction. */
   editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
+  /** Carries out one thing `runnerDuties` says this computer should do for the crib. */
+  perform(cribId: string, runner: RunnerIdentity, duty: RunnerDuty): Promise<void>;
+  /** Stops running the crib here, which frees every critter the runner held. */
+  stopRunner(cribId: string, runnerId: string): Promise<void>;
 };

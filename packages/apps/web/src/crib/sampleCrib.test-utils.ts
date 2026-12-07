@@ -1,13 +1,32 @@
 import { useState } from "react";
 
-import type { StoredNeeds } from "@cribbit/models";
-
+import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { sampleCritters } from "../critters/sampleCritters";
 import { openingMinute } from "../meadowLife/meadowLife";
-import type { CribSnapshot, InhabitedCrib, SetClock, SharedClock } from "./cribSnapshot";
+import type {
+  ClockSetting,
+  CribSnapshot,
+  InhabitedCrib,
+  SetClock,
+  StoredRunner,
+} from "./cribSnapshot";
 
-/** The sample household as a stored crib, its clock set just now. */
+/** A runner in the sample crib, beating just now unless told otherwise. */
+export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunner {
+  return {
+    id: "runner-1",
+    uid: pip.uid,
+    displayName: pip.displayName,
+    kind: "browser",
+    capacity: 8,
+    startedAtMs: Date.now(),
+    heartbeatAtMs: Date.now(),
+    ...overrides,
+  };
+}
+
+/** The sample household as a stored local crib owned by Pip, its clock set just now. */
 export function sampleCrib(): InhabitedCrib {
   const [first, ...rest] = sampleCritters.map((critter) => ({
     id: critter.id,
@@ -15,11 +34,15 @@ export function sampleCrib(): InhabitedCrib {
     species: critter.species,
     status: critter.status,
     needs: { ...critter.needs, minute: openingMinute },
+    runner: null,
   }));
 
   return {
     cribId: "crib-1",
-    clock: { minute: openingMinute, speed: "play", setAtMs: Date.now() },
+    ownerUid: pip.uid,
+    hosting: "local",
+    clock: { minute: openingMinute, speed: "play", setAtMs: Date.now(), keptAtMs: Date.now() },
+    runners: [],
     critters: [first, ...rest],
     tasks: sampleCritters.map((critter, order) => ({
       id: `${critter.id}-task`,
@@ -32,30 +55,30 @@ export function sampleCrib(): InhabitedCrib {
   };
 }
 
-/**
- * Applies a clock write straight back to the crib, as Firestore's listener
- * would. A critter the write left out keeps the needs it had.
- */
-export function applyClock<Crib extends CribSnapshot>(
-  crib: Crib,
-  clock: Omit<SharedClock, "setAtMs">,
-  needs: Readonly<Record<string, StoredNeeds>>,
-): Crib {
-  const critters = crib.critters.map((critter) => ({
-    ...critter,
-    needs: needs[critter.id] ?? critter.needs,
-  }));
-
-  // Mapping keeps every critter, so an inhabited crib stays inhabited.
-  return { ...crib, clock: { ...clock, setAtMs: Date.now() }, critters } as Crib;
+/** Applies a clock write straight back to the crib, as Firestore's listener would. */
+export function applyClock<Crib extends CribSnapshot>(crib: Crib, clock: ClockSetting): Crib {
+  return { ...crib, clock: { ...clock, setAtMs: Date.now(), keptAtMs: Date.now() } };
 }
 
-/** A sample crib held in state, whose clock writes land at once. */
-export function useSampleCrib(): { crib: InhabitedCrib; setClock: SetClock } {
-  const [crib, setCrib] = useState(sampleCrib);
+/**
+ * The crib as a runner that never leaves would keep it: its clock is always
+ * just kept, so it never stops, however long a test runs it.
+ */
+function keptRunning<Crib extends CribSnapshot>(crib: Crib): Crib {
+  return { ...crib, clock: { ...crib.clock, keptAtMs: Number.POSITIVE_INFINITY } };
+}
+
+/**
+ * A sample crib held in state, whose clock writes land at once. It stands for
+ * a crib this tab is running, so its clock is kept running unless `kept` is
+ * false, when it stops as a crib nobody runs does.
+ */
+export function useSampleCrib(kept = true): { crib: InhabitedCrib; setClock: SetClock } {
+  const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
+  const [crib, setCrib] = useState(() => keep(sampleCrib()));
 
   return {
     crib,
-    setClock: (clock, needs) => setCrib((current) => applyClock(current, clock, needs)),
+    setClock: (clock) => setCrib((current) => keep(applyClock(current, clock))),
   };
 }

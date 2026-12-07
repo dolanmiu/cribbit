@@ -4,13 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AccountProvider } from "../../account/AccountContext";
 import { pip } from "../../account/fakeAccounts.test-utils";
+import type { CribSnapshot } from "../../crib/cribSnapshot";
+import { sampleCrib, sampleRunner } from "../../crib/sampleCrib.test-utils";
 import { OptionsDialog } from "./OptionsDialog";
 
-async function openOptions(account = pip, signOut = vi.fn()) {
+async function openOptions(account = pip, signOut = vi.fn(), crib: CribSnapshot = sampleCrib()) {
   const user = userEvent.setup();
   render(
     <AccountProvider value={{ account, signOut }}>
-      <OptionsDialog />
+      <OptionsDialog crib={crib} />
     </AccountProvider>,
   );
   await user.click(screen.getByRole("button", { name: "Options" }));
@@ -24,6 +26,7 @@ describe("OptionsDialog", () => {
 
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       "Plugins",
+      "Crib",
       "Account",
       "LLM Models",
       "Appearance",
@@ -34,6 +37,46 @@ describe("OptionsDialog", () => {
       "true",
     );
     expect(within(dialog).getByRole("heading", { name: "Plugins" })).toBeInTheDocument();
+  });
+
+  it("shows where the crib runs, with hosting not ready yet, and who runs each critter", async () => {
+    const crib = sampleCrib();
+    const runner = sampleRunner({ id: "sam-tab", uid: "u2", displayName: "Sam" });
+    const { dialog, user } = await openOptions(pip, vi.fn(), {
+      ...crib,
+      runners: [runner],
+      critters: crib.critters.map((critter, index) => ({
+        ...critter,
+        runner: index === 0 ? "sam-tab" : null,
+      })),
+    });
+
+    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    const hosting = within(dialog).getByRole("group", { name: "Where it runs" });
+    const running = within(dialog).getByRole("region", { name: "Running now" });
+
+    expect(within(hosting).getByRole("radio", { name: /On your computers/ })).toBeChecked();
+    expect(within(hosting).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
+    expect(within(hosting).getByText("Not ready yet")).toBeInTheDocument();
+    expect(within(hosting).queryByText(/Only the crib's owner/)).not.toBeInTheDocument();
+    expect(
+      within(running)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "PipOn Sam's computer",
+      "CloverWaiting for a computer",
+      "BrambleWaiting for a computer",
+    ]);
+  });
+
+  it("tells a player that only the owner chooses where the crib runs", async () => {
+    const { dialog, user } = await openOptions(pip, vi.fn(), { ...sampleCrib(), ownerUid: "u2" });
+
+    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+
+    expect(within(dialog).getByRole("radio", { name: /On your computers/ })).toBeDisabled();
+    expect(within(dialog).getByText("Only the crib's owner can change this.")).toBeInTheDocument();
   });
 
   it("says plainly that the other pages are not ready", async () => {

@@ -1,0 +1,85 @@
+import type { StoredRunner } from "../cribSnapshot";
+
+/** A critter as the sharing-out sees it: who it is, and which runner holds it. */
+export type HeldCritter = { readonly id: string; readonly runner: string | null };
+
+/**
+ * Runners in the order they arrived, the oldest first. Everyone sorts the same
+ * way, so everyone agrees whose turn comes first when shares are even.
+ */
+export function byArrival(a: StoredRunner, b: StoredRunner): number {
+  return a.startedAtMs - b.startedAtMs || a.id.localeCompare(b.id);
+}
+
+/**
+ * How many critters each runner should run, by runner id: one at a time to
+ * whichever would be least loaded for its capacity afterwards, never past what
+ * it offered.
+ */
+function shareOut(count: number, runners: readonly StoredRunner[]): Record<string, number> {
+  const shares: Record<string, number> = Object.fromEntries(runners.map(({ id }) => [id, 0]));
+  const loadAfter = (runner: StoredRunner): number => (shares[runner.id] + 1) / runner.capacity;
+
+  for (let given = 0; given < count; given += 1) {
+    const next = runners
+      .filter((runner) => shares[runner.id] < runner.capacity)
+      .reduce<StoredRunner | null>(
+        (best, runner) => (best === null || loadAfter(runner) < loadAfter(best) ? runner : best),
+        null,
+      );
+
+    if (next === null) {
+      break;
+    }
+
+    shares[next.id] += 1;
+  }
+
+  return shares;
+}
+
+/**
+ * Which live runner should run each critter.
+ *
+ * It is a pure function of the crib, so every runner works it out alike and
+ * acts only on its own part, with nobody coordinating. Critters stay where
+ * they are while their runner is within its share, so a runner arriving or
+ * leaving moves as few as it must. A critter missing from the result waits
+ * until a runner has room for it.
+ */
+export function assignCritters(
+  critters: readonly HeldCritter[],
+  liveRunners: readonly StoredRunner[],
+): ReadonlyMap<string, string> {
+  const runners = [...liveRunners].sort(byArrival);
+  // What each runner has left of its share. A runner that is not live has no
+  // share, so its critters find no room with it.
+  const room = shareOut(critters.length, runners);
+  const hasRoom = (runnerId: string | null): runnerId is string =>
+    runnerId !== null && room[runnerId] > 0;
+  const assignment = new Map<string, string>();
+  const give = (critterId: string, runnerId: string): void => {
+    assignment.set(critterId, runnerId);
+    room[runnerId] -= 1;
+  };
+  const inOrder = [...critters].sort((a, b) => a.id.localeCompare(b.id));
+
+  for (const critter of inOrder) {
+    if (hasRoom(critter.runner)) {
+      give(critter.id, critter.runner);
+    }
+  }
+
+  for (const critter of inOrder.filter(({ id }) => !assignment.has(id))) {
+    const roomiest = runners.reduce<StoredRunner | null>(
+      (best, runner) => (best === null || room[runner.id] > room[best.id] ? runner : best),
+      null,
+    );
+
+    if (roomiest !== null && hasRoom(roomiest.id)) {
+      give(critter.id, roomiest.id);
+    }
+  }
+
+  return assignment;
+}

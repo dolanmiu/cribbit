@@ -1,6 +1,6 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type CribDocument } from "@cribbit/models";
+import { collections, type CribDocument, hostedClaim } from "@cribbit/models";
 
 import {
   allOf,
@@ -13,6 +13,7 @@ import {
   rule,
   signedInUid,
   stampedNow,
+  stored,
   unchanged,
 } from "./conditions";
 import {
@@ -21,15 +22,35 @@ import {
   createPlansRules,
   createTasksRules,
 } from "./cribContents";
+import { createLeasesRules } from "./leases";
 import { createMembersRules } from "./members";
 import type { RootFunctions } from "./rootFunctions";
+import { createRunnersRules } from "./runners";
 
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
- * sets the shared clock; only the owner renames or deletes it.
+ * sets and keeps the shared clock; only the owner renames it, chooses where it
+ * runs or deletes it.
  */
 export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConstructor {
-  const clockSetAt = `${field<CribDocument>(incoming, "clock")}.setAt == request.time`;
+  const clock = field<CribDocument>(incoming, "clock");
+  const storedClock = field<CribDocument>(stored, "clock");
+  // Setting the clock, or starting it again after it stopped: it counts on from
+  // this moment by the server's time, and is kept as of now.
+  const clockSet = allOf(`${clock}.setAt == request.time`, `${clock}.keptAt == request.time`);
+  // Keeping it running: the stamp moves on and nothing else changes, so the
+  // time everyone works out runs on without a jump.
+  const clockKept = allOf(
+    `${clock}.keptAt == request.time`,
+    `${clock}.minute == ${storedClock}.minute`,
+    `${clock}.speed == ${storedClock}.speed`,
+    `${clock}.setAt == ${storedClock}.setAt`,
+  );
+  // Running on Cribbit's servers costs money, so only a subscriber chooses it.
+  const mayHost = anyOf(
+    `${field<CribDocument>(incoming, "hosting")} == 'local'`,
+    `request.auth.token.get('${hostedClaim}', false) == true`,
+  );
 
   return class extends FirestoreRulesModel {
     override get path(): string {
@@ -48,14 +69,16 @@ export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConst
           call(root.isCrib, incoming),
           `${field<CribDocument>(incoming, "ownerUid")} == ${signedInUid}`,
           stampedNow<CribDocument>("createdAt"),
-          clockSetAt,
+          clockSet,
+          mayHost,
           `existsAfter(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.members}/$(${signedInUid}))`,
         ),
       );
     }
 
     // A changed clock is stamped with the server's time, which is what every
-    // player counts meadow minutes on from.
+    // player counts meadow minutes on from. Cribs made before `hosting` existed
+    // lack it, so the owner may add it, as `local`.
     override update(): Condition {
       return rule(
         allOf(
@@ -63,10 +86,14 @@ export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConst
           call(root.isCrib, incoming),
           unchanged<CribDocument>("ownerUid"),
           unchanged<CribDocument>("createdAt"),
-          anyOf(unchanged<CribDocument>("clock"), clockSetAt),
+          anyOf(unchanged<CribDocument>("clock"), clockSet, clockKept),
           anyOf(
             changesOnly<CribDocument>("clock"),
-            allOf(call(root.isCribOwner, "cribId"), changesOnly<CribDocument>("name", "clock")),
+            allOf(
+              call(root.isCribOwner, "cribId"),
+              changesOnly<CribDocument>("name", "clock", "hosting"),
+              anyOf(unchanged<CribDocument>("hosting"), mayHost),
+            ),
           ),
         ),
       );
@@ -94,6 +121,14 @@ export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConst
 
     get furniture(): void {
       return this.defineModel(createFurnitureRules(root));
+    }
+
+    get runners(): void {
+      return this.defineModel(createRunnersRules(root));
+    }
+
+    get leases(): void {
+      return this.defineModel(createLeasesRules(root));
     }
   };
 }

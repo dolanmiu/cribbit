@@ -18,12 +18,18 @@ export const inviteCode = "invite-1";
 export const yesterday = Timestamp.fromMillis(Date.now() - 86_400_000);
 export const tomorrow = Timestamp.fromMillis(Date.now() + 86_400_000);
 
+/** A moment `seconds` ago, for a runner that beat that long ago. */
+export function secondsAgo(seconds: number): Timestamp {
+  return Timestamp.fromMillis(Date.now() - seconds * 1000);
+}
+
 export function newCrib(founder: string): DocumentData {
   return {
     name: "Mossbell",
     ownerUid: founder,
     createdAt: serverTimestamp(),
-    clock: { minute: 580, speed: "play", setAt: serverTimestamp() },
+    hosting: "local",
+    clock: { minute: 580, speed: "play", setAt: serverTimestamp(), keptAt: serverTimestamp() },
   };
 }
 
@@ -66,6 +72,26 @@ export function newCritter(): DocumentData {
   };
 }
 
+export function newRunner(uid: string): DocumentData {
+  return {
+    uid,
+    displayName: "Pip",
+    kind: "browser",
+    capacity: 4,
+    startedAt: serverTimestamp(),
+    heartbeatAt: serverTimestamp(),
+  };
+}
+
+/** A runner as it stands, last beating `beatSecondsAgo` seconds ago. */
+export function runningRunner(uid: string, beatSecondsAgo = 0): DocumentData {
+  return { ...newRunner(uid), startedAt: yesterday, heartbeatAt: secondsAgo(beatSecondsAgo) };
+}
+
+export function newLease(runner: string, uid: string): DocumentData {
+  return { runner, uid, since: serverTimestamp() };
+}
+
 /** Writes documents as they would stand, with the rules out of the way. */
 export async function seed(
   environment: RulesTestEnvironment,
@@ -88,7 +114,7 @@ export async function seedCrib(environment: RulesTestEnvironment): Promise<void>
     [cribPath(cribId)]: {
       ...newCrib(ownerUid),
       createdAt: yesterday,
-      clock: { minute: 580, speed: "play", setAt: yesterday },
+      clock: { minute: 580, speed: "play", setAt: yesterday, keptAt: yesterday },
     },
     [cribChildPath(cribId, "members", ownerUid)]: stamped(newMembership(ownerUid, "owner")),
     [cribChildPath(cribId, "members", playerUid)]: stamped(

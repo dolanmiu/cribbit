@@ -5,7 +5,9 @@ import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
 
 /**
  * A crib store held in memory, standing in for Firestore. Clock writes come
- * straight back to the watcher, as Firestore's listener would bring them.
+ * straight back to the watcher, as Firestore's listener would bring them;
+ * runner duties are only recorded, since what they write is Firestore's
+ * business and `firestoreCribStore`'s tests.
  */
 export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
   let current = crib;
@@ -23,11 +25,13 @@ export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
         watcher = null;
       };
     }),
-    setClock: vi.fn(async (_cribId: string, clock, needs) => {
-      current = applyClock(current, clock, needs);
+    setClock: vi.fn(async (_cribId: string, clock) => {
+      current = applyClock(current, clock);
       watcher?.(current);
     }),
     editPlan: vi.fn(async () => {}),
+    perform: vi.fn<CribStore["perform"]>(async () => {}),
+    stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
   } satisfies CribStore;
 
   return {

@@ -384,8 +384,9 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Character:** A second paper tray, opened over the meadow for settings.
 - **Shape:** The tray's 2rem corners, 2px rim, Stage Lift and dashed contour at a 6px inset; up to 52rem wide and 40rem tall. The meadow behind it dims under a light deep-leaf wash (`rgb(70 96 78 / 24%)`), never a black scrim.
 - **Header:** "Options" in title type and deep leaf, with a round ghost close button.
-- **Rail:** Plugins, Account, LLM Models, Appearance and Privacy tabs down the left, each a glyph and a body-size label, divided from the page by a dashed sage hairline. Hover and selection follow the Deep-Leaf Press Rule. At 640px and below the rail keeps only its glyphs.
+- **Rail:** Plugins, Crib, Account, LLM Models, Appearance and Privacy tabs down the left, each a glyph and a body-size label, divided from the page by a dashed sage hairline. Hover and selection follow the Deep-Leaf Press Rule. At 640px and below the rail keeps only its glyphs.
 - **Pages:** A name-size heading in deep leaf and a lede in muted text. Pages that aren't built yet say what will live there and carry a "Not ready yet" badge inside a dashed empty card, the way unready modes speak in the status line.
+- **Crib page:** "Where it runs" offers On your computers and On Cribbit's servers as two choice rows in dashed hairline cards, each a bold name over a muted note. The chosen row follows the Deep-Leaf Press Rule; hosting carries a "Not ready yet" badge until subscriptions exist, and a player who isn't the owner is told only the owner can change it. "Running now" lists each critter in bold deep leaf beside where it runs, in muted text, in one dashed card divided by hairlines.
 
 ### Sign-in Page
 

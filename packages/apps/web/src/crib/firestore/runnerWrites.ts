@@ -1,0 +1,143 @@
+import {
+  deleteDoc,
+  doc,
+  type Firestore,
+  runTransaction,
+  serverTimestamp,
+  setDoc,
+  type Transaction,
+  updateDoc,
+  type WithFieldValue,
+} from "firebase/firestore";
+
+import { cribChildPath, cribPath, type LeaseDocument, type RunnerDocument } from "@cribbit/models";
+
+import type { CribStore } from "../cribSnapshot";
+import { clockStopsAt, minuteAt } from "../householdAt";
+import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
+import { clockOf, type StoredCrib } from "./readCrib";
+
+type DutyOf<Type extends RunnerDuty["type"]> = Extract<RunnerDuty, { type: Type }>;
+
+type DutyWrites = {
+  readonly [Type in RunnerDuty["type"]]: (
+    cribId: string,
+    runner: RunnerIdentity,
+    duty: DutyOf<Type>,
+  ) => Promise<void>;
+};
+
+/** Raised when a runner finds a critter it meant to act for has passed to another runner. */
+class LeaseLost extends Error {
+  constructor(critterId: string) {
+    super(`Another runner now runs ${critterId}.`);
+  }
+}
+
+/**
+ * The writes behind each runner duty. Anything that acts for a held critter
+ * reads its lease in the same transaction first, so a runner that lost the
+ * lease while its tab slept never writes over the runner that took it on.
+ */
+export function createRunnerWrites(db: Firestore): Pick<CribStore, "perform" | "stopRunner"> {
+  const runnerRef = (cribId: string, runnerId: string) =>
+    doc(db, cribChildPath(cribId, "runners", runnerId));
+  const leaseRef = (cribId: string, critterId: string) =>
+    doc(db, cribChildPath(cribId, "leases", critterId));
+
+  /** Runs `act` only while `runner` still holds the critter's lease. */
+  const whileHolding = (
+    cribId: string,
+    runner: RunnerIdentity,
+    critterId: string,
+    act: (transaction: Transaction) => void,
+  ) =>
+    runTransaction(db, async (transaction) => {
+      const lease = (await transaction.get(leaseRef(cribId, critterId))).data() as
+        | LeaseDocument
+        | undefined;
+
+      if (lease?.runner !== runner.id) {
+        throw new LeaseLost(critterId);
+      }
+
+      act(transaction);
+    });
+
+  const writes: DutyWrites = {
+    join: (cribId, runner) => {
+      const now = serverTimestamp();
+      const joining: WithFieldValue<RunnerDocument> = {
+        uid: runner.uid,
+        displayName: runner.displayName,
+        kind: runner.kind,
+        capacity: runner.capacity,
+        startedAt: now,
+        heartbeatAt: now,
+      };
+
+      return setDoc(runnerRef(cribId, runner.id), joining);
+    },
+
+    heartbeat: (cribId, runner) =>
+      updateDoc(runnerRef(cribId, runner.id), { heartbeatAt: serverTimestamp() }),
+
+    // Kept on time, only the stamp moves, so the clock runs on without a jump.
+    // Kept too late, it has already stopped, so it starts again from the minute
+    // it stopped at and the time nobody was running the crib never passes.
+    keepClock: (cribId) => {
+      const ref = doc(db, cribPath(cribId));
+
+      return runTransaction(db, async (transaction) => {
+        const stored = (await transaction.get(ref)).data() as StoredCrib;
+        const clock = clockOf(stored.clock);
+        const now = serverTimestamp();
+        const kept =
+          Date.now() < clockStopsAt(clock)
+            ? { ...stored.clock, keptAt: now }
+            : { minute: minuteAt(clock, Date.now()), speed: clock.speed, setAt: now, keptAt: now };
+
+        transaction.update(ref, { clock: kept, hosting: stored.hosting ?? "local" });
+      });
+    },
+
+    claim: (cribId, runner, { critterId }) => {
+      const lease: WithFieldValue<LeaseDocument> = {
+        runner: runner.id,
+        uid: runner.uid,
+        since: serverTimestamp(),
+      };
+
+      return setDoc(leaseRef(cribId, critterId), lease);
+    },
+
+    release: (cribId, runner, { critterId }) =>
+      whileHolding(cribId, runner, critterId, (transaction) => {
+        transaction.delete(leaseRef(cribId, critterId));
+      }),
+
+    checkpoint: (cribId, runner, { critterId, needs }) =>
+      whileHolding(cribId, runner, critterId, (transaction) => {
+        transaction.update(doc(db, cribChildPath(cribId, "critters", critterId)), { needs });
+      }),
+
+    forget: (cribId, _runner, { runnerId }) => deleteDoc(runnerRef(cribId, runnerId)),
+  };
+
+  return {
+    // Each write takes its own kind of duty, which TypeScript cannot follow
+    // through a lookup by `duty.type`.
+    perform: (cribId, runner, duty) =>
+      (
+        writes[duty.type] as (
+          cribId: string,
+          runner: RunnerIdentity,
+          duty: RunnerDuty,
+        ) => Promise<void>
+      )(cribId, runner, duty),
+
+    // Removing the runner is enough to free every critter it held: a lease
+    // whose runner is gone is anybody's to take over.
+    stopRunner: (cribId, runnerId) => deleteDoc(runnerRef(cribId, runnerId)),
+  };
+}

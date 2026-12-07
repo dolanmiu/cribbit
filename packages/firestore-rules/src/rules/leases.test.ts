@@ -1,0 +1,118 @@
+import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { describe, it } from "vitest";
+
+import { cribChildPath, runnerSettings } from "@cribbit/models";
+
+import {
+  cribId,
+  newCritter,
+  newLease,
+  runningRunner,
+  seed,
+  seedCrib,
+  yesterday,
+} from "../fixtures";
+import {
+  ownerUid,
+  playerUid,
+  signedInAs,
+  strangerUid,
+  useRulesTestEnvironment,
+} from "../rulesTestEnvironment";
+
+const lease = cribChildPath(cribId, "leases", "pip");
+const critter = cribChildPath(cribId, "critters", "pip");
+const runner = (id: string): string => cribChildPath(cribId, "runners", id);
+const gone = runnerSettings.staleAfterSeconds + 30;
+
+/** A crib with Pip in it, the owner's runner and the player's, both beating. */
+async function seedRunners(environment: Parameters<typeof seedCrib>[0]): Promise<void> {
+  await seedCrib(environment);
+  await seed(environment, {
+    [critter]: { ...newCritter(), createdAt: yesterday },
+    [runner("owner-tab")]: runningRunner(ownerUid, 10),
+    [runner("player-tab")]: runningRunner(playerUid, 10),
+    [runner("player-old")]: runningRunner(playerUid, gone),
+  });
+}
+
+describe("leases", () => {
+  const environment = useRulesTestEnvironment();
+
+  it("lets a member claim a free critter for one of their own live runners", async () => {
+    await seedRunners(environment());
+    const player = signedInAs(environment(), playerUid).firestore();
+    const stranger = signedInAs(environment(), strangerUid).firestore();
+
+    await assertFails(setDoc(doc(player, lease), newLease("owner-tab", playerUid)));
+    await assertFails(setDoc(doc(player, lease), newLease("owner-tab", ownerUid)));
+    await assertFails(setDoc(doc(player, lease), newLease("player-old", playerUid)));
+    await assertFails(setDoc(doc(player, lease), newLease("nobody", playerUid)));
+    await assertFails(
+      setDoc(
+        doc(player, cribChildPath(cribId, "leases", "ghost")),
+        newLease("player-tab", playerUid),
+      ),
+    );
+    await assertFails(setDoc(doc(stranger, lease), newLease("player-tab", strangerUid)));
+    await assertSucceeds(setDoc(doc(player, lease), newLease("player-tab", playerUid)));
+    await assertSucceeds(getDoc(doc(player, lease)));
+    await assertFails(getDoc(doc(stranger, lease)));
+  });
+
+  it("refuses to take a critter from a runner that is still beating", async () => {
+    await seedRunners(environment());
+    await seed(environment(), {
+      [lease]: { ...newLease("owner-tab", ownerUid), since: yesterday },
+    });
+    const player = signedInAs(environment(), playerUid).firestore();
+
+    await assertFails(setDoc(doc(player, lease), newLease("player-tab", playerUid)));
+    await assertFails(deleteDoc(doc(player, lease)));
+    await assertSucceeds(deleteDoc(doc(signedInAs(environment(), ownerUid).firestore(), lease)));
+  });
+
+  it("lets anyone take over or clear a lease whose runner stopped beating or is gone", async () => {
+    await seedRunners(environment());
+    await seed(environment(), {
+      [lease]: { ...newLease("player-old", playerUid), since: yesterday },
+      [cribChildPath(cribId, "leases", "fern")]: {
+        ...newLease("vanished", playerUid),
+        since: yesterday,
+      },
+      [cribChildPath(cribId, "critters", "fern")]: { ...newCritter(), createdAt: yesterday },
+    });
+    const owner = signedInAs(environment(), ownerUid).firestore();
+
+    await assertSucceeds(setDoc(doc(owner, lease), newLease("owner-tab", ownerUid)));
+    await assertSucceeds(deleteDoc(doc(owner, cribChildPath(cribId, "leases", "fern"))));
+  });
+
+  it("leaves what a held critter is doing to its runner, while letting anyone rename it", async () => {
+    await seedRunners(environment());
+    await seed(environment(), {
+      [lease]: { ...newLease("owner-tab", ownerUid), since: yesterday },
+    });
+    const owner = doc(signedInAs(environment(), ownerUid).firestore(), critter);
+    const player = doc(signedInAs(environment(), playerUid).firestore(), critter);
+
+    await assertFails(updateDoc(player, { status: "blocked" }));
+    await assertFails(updateDoc(player, { "needs.minute": 600 }));
+    await assertSucceeds(updateDoc(player, { name: "Little Pip" }));
+    await assertSucceeds(updateDoc(owner, { status: "blocked", "needs.minute": 600 }));
+  });
+
+  it("lets anyone tend a critter whose runner has gone quiet", async () => {
+    await seedRunners(environment());
+    await seed(environment(), {
+      [lease]: { ...newLease("player-old", playerUid), since: yesterday },
+    });
+
+    await assertSucceeds(
+      updateDoc(doc(signedInAs(environment(), ownerUid).firestore(), critter), {
+        status: "blocked",
+      }),
+    );
+  });
+});
