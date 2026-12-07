@@ -1,4 +1,4 @@
-import type { WallTone } from "../building/mode/wallViews";
+import type { Tone } from "../building/mode/planViews";
 import type { WallPart } from "./wallGeometry";
 
 /** Built walls borrow the cottage's palette so new rooms belong to the meadow. */
@@ -15,9 +15,12 @@ export const partDepths: Readonly<Record<WallPart, number>> = {
   glass: 0.3,
 };
 
+/** Indoor floors are pale boards, warm against the meadow so rooms read as rooms. */
+export const floorColour = "#e4cfa6";
+
 /** Ghost tones: sage for what will be built, terracotta for what will go or cannot. */
 export const ghostLooks: Readonly<
-  Record<Exclude<WallTone, "solid">, { readonly colour: string; readonly opacity: number }>
+  Record<Exclude<Tone, "solid">, { readonly colour: string; readonly opacity: number }>
 > = {
   add: { colour: "#7d9d7c", opacity: 0.75 },
   remove: { colour: "#b4756b", opacity: 0.7 },

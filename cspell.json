@@ -36,7 +36,11 @@
     "fontsource",
     "unlayered",
     "WASD",
-    "jsnext"
+    "jsnext",
+    "Catmull",
+    "lerp",
+    "Peucker",
+    "Ramer"
   ],
   "ignorePaths": [
     "**/dist/**",

@@ -1,58 +1,68 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Lot } from "../building/grid/lot";
+import type { Lot } from "../building/lot/lot";
+import type { Anchor } from "../building/mode/snapping";
 import { named, ofType } from "../sceneQueries.test-utils";
 import { BuildLayer } from "./BuildLayer";
 
 const lot: Lot = { minX: 0, minZ: 0, maxX: 3, maxZ: 2 };
 
-async function renderLayer(marker: { x: number; z: number } | null = null) {
-  const onGroundEvent = vi.fn();
+async function renderLayer(marker: Anchor | null = null) {
+  const onPointer = vi.fn();
   const renderer = await ReactThreeTestRenderer.create(
-    <BuildLayer lot={lot} marker={marker} onGroundEvent={onGroundEvent} />,
+    <BuildLayer lot={lot} marker={marker} onPointer={onPointer} />,
   );
 
-  return { renderer, onGroundEvent, ground: renderer.scene.find(named("ground picker")) };
+  return { renderer, onPointer, ground: renderer.scene.find(named("ground picker")) };
 }
 
 describe("BuildLayer", () => {
-  it("lays the grid over the lot", async () => {
+  it("outlines the lot on a pale pad, with no grid", async () => {
     const { renderer } = await renderLayer();
+    const pad = renderer.scene.find(named("lot pad"));
 
-    expect(renderer.scene.find(named("lot grid")).findAll(ofType("LineSegments"))).toHaveLength(1);
+    expect(pad.findAll(ofType("LineLoop"))).toHaveLength(1);
+    expect(pad.findAll(ofType("LineSegments"))).toEqual([]);
   });
 
-  it("turns pointer gestures on the ground into ground events", async () => {
-    const { renderer, ground, onGroundEvent } = await renderLayer();
+  it("turns pointer gestures on the ground into plan events", async () => {
+    const { renderer, ground, onPointer } = await renderLayer();
     const point = { x: 1.2, y: 0, z: 0.4 };
+    const stopPropagation = vi.fn();
 
-    await renderer.fireEvent(ground, "pointerMove", { point });
-    await renderer.fireEvent(ground, "pointerDown", { point, button: 0 });
-    await renderer.fireEvent(ground, "pointerUp");
+    await renderer.fireEvent(ground, "pointerMove", { point, shiftKey: false, stopPropagation });
+    await renderer.fireEvent(ground, "pointerDown", {
+      point,
+      button: 0,
+      shiftKey: true,
+      stopPropagation,
+    });
+    await renderer.fireEvent(ground, "pointerDown", {
+      point,
+      button: 2,
+      shiftKey: false,
+      stopPropagation,
+    });
+    await renderer.fireEvent(ground, "pointerUp", { stopPropagation });
     await renderer.fireEvent(ground, "pointerLeave");
 
-    expect(onGroundEvent.mock.calls.map(([event]) => event)).toEqual([
-      { type: "hoverGround", point: { x: 1.2, z: 0.4 } },
-      { type: "pressGround", point: { x: 1.2, z: 0.4 } },
-      { type: "releaseGround" },
-      { type: "leaveGround" },
+    expect(onPointer.mock.calls.map(([event]) => event)).toEqual([
+      { type: "pointerMove", pointer: { at: { x: 1.2, z: 0.4 }, wall: null, shiftKey: false } },
+      { type: "pointerDown", pointer: { at: { x: 1.2, z: 0.4 }, wall: null, shiftKey: true } },
+      { type: "pointerUp" },
+      { type: "pointerLeave" },
     ]);
   });
 
-  it("leaves other mouse buttons to the browser", async () => {
-    const { renderer, ground, onGroundEvent } = await renderLayer();
+  it("marks where a wall would end, filled in when it joins something", async () => {
+    const { renderer: free } = await renderLayer({ at: { x: 2, z: 1 }, joined: false });
+    const { renderer: joined } = await renderLayer({ at: { x: 2, z: 1 }, joined: true });
+    const freeMarker = free.scene.find(named("cursor marker"));
 
-    await renderer.fireEvent(ground, "pointerDown", { point: { x: 1, y: 0, z: 1 }, button: 2 });
-
-    expect(onGroundEvent).not.toHaveBeenCalled();
-  });
-
-  it("marks the corner a run starts or ends at", async () => {
-    const { renderer } = await renderLayer({ x: 2, z: 1 });
-    const marker = renderer.scene.find(named("corner marker"));
-
-    expect(marker.instance.position.toArray()).toEqual([2, 0.05, 1]);
-    expect((await renderLayer()).renderer.scene.findAll(named("corner marker"))).toEqual([]);
+    expect(freeMarker.instance.position.toArray()).toEqual([2, 0.07, 1]);
+    expect(freeMarker.findAll(ofType("Mesh"))).toHaveLength(1);
+    expect(joined.scene.find(named("joined marker")).findAll(ofType("Mesh"))).toHaveLength(2);
+    expect((await renderLayer()).renderer.scene.findAll(named("cursor marker"))).toEqual([]);
   });
 });

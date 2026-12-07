@@ -1,18 +1,21 @@
-import type { GroundPoint } from "../grid/gridPoint";
-import { snapToLot } from "../grid/lot";
-import { buildPlanReducer } from "../plan/buildPlanReducer";
-import { snapRunEnd } from "../walls/wallRun";
-import type { SegmentKey } from "../walls/wallSegment";
+import { distance } from "../geometry/vec2";
+import { clampToLot } from "../lot/lot";
+import { openingNear, type WallId } from "../plan/buildPlan";
+import { buildPlanReducer, isActionAllowed } from "../plan/buildPlanReducer";
 import {
   type BuildCursor,
   type BuildModeEvent,
   type BuildModeState,
   idleCursor,
+  type PlanPointer,
 } from "./buildModeState";
 import { buildTools } from "./buildTools";
 import { pendingAction } from "./pendingAction";
 
-/** Builds whatever the cursor is pointing at, then leaves the cursor where it was let go. */
+/** A stroke keeps a point only once the pointer has moved this far, so pauses add nothing. */
+const strokeStep = 0.05;
+
+/** Builds what the cursor is doing, then puts the cursor where it should rest. */
 function commit(state: BuildModeState, cursor: BuildCursor): BuildModeState {
   const action = pendingAction(state);
   const plan = action === null ? state.plan : buildPlanReducer(state.plan, action);
@@ -20,30 +23,109 @@ function commit(state: BuildModeState, cursor: BuildCursor): BuildModeState {
   return { ...state, plan, cursor };
 }
 
-function hoverGround(state: BuildModeState, point: GroundPoint): BuildCursor {
-  const corner = snapToLot(state.lot, point);
+function withCursor(state: BuildModeState, cursor: BuildCursor): BuildModeState {
+  return { ...state, cursor };
+}
 
-  if (state.cursor.kind === "run") {
-    return { ...state.cursor, end: snapRunEnd(state.cursor.start, corner, state.lot) };
+function pointerMove(state: BuildModeState, pointer: PlanPointer): BuildModeState {
+  const { cursor } = state;
+
+  switch (cursor.kind) {
+    case "stroke": {
+      const at = clampToLot(state.lot, pointer.at);
+      const isStep = distance(at, cursor.points[cursor.points.length - 1]) >= strokeStep;
+      const points = isStep ? [...cursor.points, at] : cursor.points;
+
+      return isStep || cursor.straight !== pointer.shiftKey
+        ? withCursor(state, { ...cursor, points, straight: pointer.shiftKey })
+        : state;
+    }
+    case "slide":
+      return withCursor(state, { ...cursor, at: pointer.at });
+    case "erase": {
+      const wall = pointer.wall;
+      const isNew = wall !== null && wall !== cursor.origin && !cursor.walls.includes(wall);
+
+      return isNew ? withCursor(state, { ...cursor, walls: [...cursor.walls, wall] }) : state;
+    }
+    case "idle":
+    case "hover": {
+      // Fittings and removal only care about walls; over bare ground they rest.
+      const cares = buildTools[state.tool].gesture.kind === "draw" || pointer.wall !== null;
+
+      if (cares) {
+        return withCursor(state, { kind: "hover", pointer });
+      }
+
+      return cursor.kind === "idle" ? state : withCursor(state, idleCursor);
+    }
+  }
+}
+
+/** Pressing on a fitting picks it up; pressing elsewhere on a wall fits a new one, already in hand. */
+function pressToFit(
+  state: BuildModeState,
+  pointer: PlanPointer & { readonly wall: WallId },
+): BuildModeState {
+  const held = openingNear(state.plan, pointer.wall, pointer.at);
+
+  if (held !== null) {
+    return withCursor(state, { kind: "slide", opening: held.id, at: pointer.at });
   }
 
-  return buildTools[state.tool].onRun === null ? idleCursor : { kind: "corner", point: corner };
+  const hovering = withCursor(state, { kind: "hover", pointer });
+  const action = pendingAction(hovering);
+
+  return action?.type === "fitOpening" && isActionAllowed(state.plan, action)
+    ? commit(hovering, { kind: "slide", opening: action.id, at: pointer.at })
+    : hovering;
 }
 
-function canTargetWall(state: BuildModeState): boolean {
-  return buildTools[state.tool].onWall !== null && state.cursor.kind !== "run";
+function pointerDown(state: BuildModeState, pointer: PlanPointer): BuildModeState {
+  const { gesture } = buildTools[state.tool];
+  const { wall } = pointer;
+
+  if (gesture.kind === "draw") {
+    const start = clampToLot(state.lot, pointer.at);
+
+    return withCursor(state, { kind: "stroke", points: [start], straight: pointer.shiftKey });
+  }
+
+  if (wall === null || !Object.hasOwn(state.plan.walls, wall)) {
+    return state;
+  }
+
+  if (gesture.kind === "fit") {
+    return pressToFit(state, { ...pointer, wall });
+  }
+
+  const opening = openingNear(state.plan, wall, pointer.at);
+
+  return withCursor(state, {
+    kind: "erase",
+    origin: wall,
+    walls: opening === null ? [wall] : [],
+    openings: opening === null ? [] : [opening.id],
+  });
 }
 
-function isOverWall(cursor: BuildCursor, key: SegmentKey): boolean {
-  return cursor.kind === "wall" && cursor.key === key;
-}
+/** Letting go builds what was dragged out; a drawn wall leaves the marker where it ended. */
+function pointerUp(state: BuildModeState): BuildModeState {
+  const { cursor } = state;
 
-/**
- * Keeps the same state while the pointer stays on one corner or wall, so moving
- * the mouse within a tile does not redraw the scene.
- */
-function withCursor(state: BuildModeState, cursor: BuildCursor): BuildModeState {
-  return JSON.stringify(state.cursor) === JSON.stringify(cursor) ? state : { ...state, cursor };
+  switch (cursor.kind) {
+    case "stroke": {
+      const at = cursor.points[cursor.points.length - 1];
+
+      return commit(state, { kind: "hover", pointer: { at, wall: null, shiftKey: false } });
+    }
+    case "slide":
+    case "erase":
+      return commit(state, idleCursor);
+    case "idle":
+    case "hover":
+      return state;
+  }
 }
 
 /**
@@ -54,31 +136,15 @@ export function buildModeReducer(state: BuildModeState, event: BuildModeEvent): 
   switch (event.type) {
     case "selectTool":
       return { ...state, tool: event.tool, cursor: idleCursor };
-    case "hoverGround":
-      return withCursor(state, hoverGround(state, event.point));
-    case "pressGround": {
-      const start = snapToLot(state.lot, event.point);
-
-      return buildTools[state.tool].onRun === null
-        ? state
-        : withCursor(state, { kind: "run", start, end: start });
-    }
-    case "releaseGround":
-      return state.cursor.kind === "run"
-        ? commit(state, { kind: "corner", point: state.cursor.end })
-        : state;
-    case "leaveGround":
-      // Only a resting corner belongs to the ground; a run survives the pointer leaving.
-      return state.cursor.kind === "corner" ? withCursor(state, idleCursor) : state;
-    case "hoverWall":
-      return canTargetWall(state) ? withCursor(state, { kind: "wall", key: event.key }) : state;
-    case "leaveWall":
-      return isOverWall(state.cursor, event.key) ? withCursor(state, idleCursor) : state;
-    case "clickWall": {
-      const cursor: BuildCursor = { kind: "wall", key: event.key };
-
-      return canTargetWall(state) ? commit({ ...state, cursor }, cursor) : state;
-    }
+    case "pointerMove":
+      return pointerMove(state, event.pointer);
+    case "pointerDown":
+      return pointerDown(state, event.pointer);
+    case "pointerUp":
+      return pointerUp(state);
+    case "pointerLeave":
+      // Only resting belongs to the pointer's place; a drag survives it leaving.
+      return state.cursor.kind === "hover" ? withCursor(state, idleCursor) : state;
     case "cancel":
       return withCursor(state, idleCursor);
   }

@@ -1,9 +1,12 @@
+import { pathLength } from "../building/geometry/polyline";
+import type { Tone, WallView } from "../building/mode/planViews";
+import { openingSpan } from "../building/openings/openingFit";
 import { type OpeningKind, openingSpecs } from "../building/openings/openingKind";
-import type { WallSegment } from "../building/walls/wallSegment";
+import { partDepths } from "./wallLook";
 
 /**
- * Wall proportions in world units, where one tile is one unit. Walls stand a
- * little taller than the cottage so rooms read clearly from the isometric camera.
+ * Wall proportions in world units. Walls stand a little taller than the cottage
+ * so rooms read clearly from the isometric camera.
  */
 export const wallSize = {
   height: 1.25,
@@ -12,72 +15,81 @@ export const wallSize = {
   base: -0.06,
 } as const;
 
-/** The material a box is made of, so fittings can be coloured apart from the wall. */
+/** The material a piece is made of, so fittings can be coloured apart from the wall. */
 export type WallPart = "wall" | "door" | "glass";
 
-/** A box in a wall's own frame: `along` from the wall's midpoint, `up` from its foot. */
-export type WallBox = {
+type Range = readonly [number, number];
+
+/**
+ * A block of wall following the wall's path: `along` is the stretch of path it
+ * covers and `up` its height from the wall's foot. `depth` scales the thickness,
+ * so fittings sit inside the wall and a blocked ghost pokes out of it.
+ */
+export type WallPiece = {
+  readonly key: string;
   readonly part: WallPart;
-  readonly along: number;
-  readonly up: number;
-  readonly length: number;
-  readonly height: number;
+  readonly along: Range;
+  readonly up: Range;
+  readonly depth: number;
+  readonly tone: Tone;
 };
-
-/** Where a segment stands and which way it faces, for placing its group in the scene. */
-export type SegmentPlacement = {
-  readonly x: number;
-  readonly z: number;
-  /** Rotation about +y that turns the group's +x axis along the segment. */
-  readonly angle: number;
-  readonly length: number;
-};
-
-export function placeSegment(segment: WallSegment): SegmentPlacement {
-  const dx = segment.to.x - segment.from.x;
-  const dz = segment.to.z - segment.from.z;
-
-  return {
-    x: (segment.from.x + segment.to.x) / 2,
-    z: (segment.from.z + segment.to.z) / 2,
-    angle: Math.atan2(-dz, dx),
-    length: Math.hypot(dx, dz),
-  };
-}
-
-type Span = readonly [number, number];
-
-function box(part: WallPart, length: number, [x0, x1]: Span, [y0, y1]: Span): WallBox {
-  return {
-    part,
-    along: (x0 + x1) / 2 - length / 2,
-    up: (y0 + y1) / 2,
-    length: x1 - x0,
-    height: y1 - y0,
-  };
-}
 
 const fillParts: Readonly<Record<OpeningKind, WallPart>> = { door: "door", window: "glass" };
 
+/** A ghost for a fitting with no room stands proud of the wall instead of cutting it. */
+const blockedDepth = 1.4;
+
+function piece(part: WallPart, along: Range, up: Range, depth: number, tone: Tone): WallPiece {
+  return { key: `${part} ${along[0].toFixed(3)} ${up[0]}`, part, along, up, depth, tone };
+}
+
 /**
- * Cuts a fitting's hole out of a wall as up to four solid boxes around it, plus the
- * fitting itself. Every fitting shares this, so a new one is only a new spec.
+ * Cuts each fitting's hole out of a wall: solid wall between the holes, wall
+ * below and above each one, and the fitting itself in the gap. Every fitting
+ * shares this, so a new one is only a new spec.
  */
-export function wallBoxes(length: number, opening: OpeningKind | null): WallBox[] {
+export function wallPieces(view: WallView): WallPiece[] {
   const { height } = wallSize;
+  const toneOf = (own: Tone): Tone => (view.tone === "solid" ? own : view.tone);
+  const cut = view.openings
+    .filter((opening) => opening.tone !== "blocked")
+    .sort((a, b) => a.offset - b.offset);
+  const edges = [
+    0,
+    ...cut.flatMap((opening) => openingSpan(opening.kind, opening.offset)),
+    pathLength(view.path),
+  ];
+  const solid = edges
+    .filter((_, index) => index % 2 === 0)
+    .map((from, index) =>
+      piece("wall", [from, edges[index * 2 + 1]], [0, height], 1, toneOf("solid")),
+    );
+  const fitted = cut.flatMap((opening) => {
+    const span = openingSpan(opening.kind, opening.offset);
+    const { sill, head } = openingSpecs[opening.kind];
+    const fill = fillParts[opening.kind];
 
-  if (opening === null) {
-    return [box("wall", length, [0, length], [0, height])];
-  }
+    return [
+      piece("wall", span, [0, sill], 1, toneOf("solid")),
+      piece("wall", span, [head, height], 1, toneOf("solid")),
+      piece(fill, span, [sill, head], partDepths[fill], toneOf(opening.tone)),
+    ];
+  });
+  const blocked = view.openings
+    .filter((opening) => opening.tone === "blocked")
+    .map((opening) => {
+      const { sill, head } = openingSpecs[opening.kind];
 
-  const { width, sill, head } = openingSpecs[opening];
-  const gap: Span = [(length - width) / 2, (length + width) / 2];
+      return piece(
+        fillParts[opening.kind],
+        openingSpan(opening.kind, opening.offset),
+        [sill, head],
+        blockedDepth,
+        "blocked",
+      );
+    });
 
-  return [
-    box("wall", length, [0, gap[0]], [0, height]),
-    box("wall", length, [gap[1], length], [0, height]),
-    box("wall", length, gap, [0, sill]),
-    box("wall", length, gap, [head, height]),
-    box(fillParts[opening], length, gap, [sill, head]),
-  ].filter((piece) => piece.height > 0);
+  return [...solid, ...fitted, ...blocked].filter(
+    (block) => block.up[1] > block.up[0] && block.along[1] > block.along[0],
+  );
 }

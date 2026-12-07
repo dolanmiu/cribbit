@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import { Bunny } from "./Bunny/Bunny";
 import { Cottage } from "./Cottage/Cottage";
 import {
@@ -10,10 +12,11 @@ import {
 } from "./sceneryLayout";
 
 /**
- * The meadow itself: lights, ground and decorations. It owns no state, so build
- * mode and the camera can change around it without redrawing the landscape.
+ * The meadow itself: lights, ground and decorations. It owns no state and is
+ * memoised, so drawing walls, which updates on every pointer move, never
+ * redraws the landscape.
  */
-export function MeadowScenery() {
+export const MeadowScenery = memo(function MeadowScenery() {
   return (
     <group name="meadow">
       <color args={["#d7e9e9"]} attach="background" />
@@ -115,4 +118,4 @@ export function MeadowScenery() {
       ))}
     </group>
   );
-}
+});

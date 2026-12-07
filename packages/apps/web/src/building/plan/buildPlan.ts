@@ -1,46 +1,75 @@
-import type { OpeningKind } from "../openings/openingKind";
-import { openingSpecs } from "../openings/openingKind";
-import {
-  crossingDiagonal,
-  type SegmentKey,
-  segmentKey,
-  type WallSegment,
-} from "../walls/wallSegment";
+import { closestOnPath, type Path } from "../geometry/polyline";
+import type { Vec2 } from "../geometry/vec2";
+import { type OpeningKind, openingSpecs } from "../openings/openingKind";
 
-/**
- * Everything the household has built, as plain immutable data keyed by segment.
- * Keying by segment makes overlapping drags merge for free and lets a fitting
- * belong to exactly one tile of wall.
- */
-export type BuildPlan = {
-  readonly walls: Readonly<Record<SegmentKey, WallSegment>>;
-  readonly openings: Readonly<Record<SegmentKey, OpeningKind>>;
+export type NodeId = string;
+export type WallId = string;
+export type OpeningId = string;
+
+/** Where walls end, meet or cross. Every wall runs between two of these. */
+export type WallNode = {
+  readonly id: NodeId;
+  readonly at: Vec2;
 };
 
-export const emptyPlan: BuildPlan = { walls: {}, openings: {} };
+/**
+ * A stretch of wall between two joints, following any line, curved or straight.
+ * Its path starts exactly at `from` and ends exactly at `to`; a closed loop with
+ * no other joints starts and ends at the same node.
+ */
+export type Wall = {
+  readonly id: WallId;
+  readonly from: NodeId;
+  readonly to: NodeId;
+  readonly path: Path;
+};
 
-export function hasWall(plan: BuildPlan, key: SegmentKey): boolean {
-  return Object.hasOwn(plan.walls, key);
-}
-
-export function openingAt(plan: BuildPlan, key: SegmentKey): OpeningKind | null {
-  return Object.hasOwn(plan.openings, key) ? plan.openings[key] : null;
-}
-
-/** A new diagonal may not pass through one already standing in the same tile. */
-export function isBlocked(plan: BuildPlan, segment: WallSegment): boolean {
-  const crossing = crossingDiagonal(segment);
-
-  return crossing !== null && hasWall(plan, segmentKey(crossing));
-}
+/** A fitting set into a wall, centred `offset` along the wall's path from its `from` end. */
+export type Opening = {
+  readonly id: OpeningId;
+  readonly wall: WallId;
+  readonly kind: OpeningKind;
+  readonly offset: number;
+};
 
 /**
- * Whether a person can step across a tile edge or diagonal. Navigation asks this
- * for every move, so walls, doors and windows shape routes in one place.
+ * Everything the household has built, as plain immutable data. Walls form a
+ * graph through their nodes, which is what lets rooms be found and lets a wall
+ * be drawn across another. `nextId` numbers new pieces so ids are never reused.
  */
-export function canWalkThrough(plan: BuildPlan, segment: WallSegment): boolean {
-  const key = segmentKey(segment);
-  const opening = openingAt(plan, key);
+export type BuildPlan = {
+  readonly nodes: Readonly<Record<NodeId, WallNode>>;
+  readonly walls: Readonly<Record<WallId, Wall>>;
+  readonly openings: Readonly<Record<OpeningId, Opening>>;
+  readonly nextId: number;
+};
 
-  return !hasWall(plan, key) || (opening !== null && openingSpecs[opening].passable);
+export const emptyPlan: BuildPlan = { nodes: {}, walls: {}, openings: {}, nextId: 1 };
+
+/** The id the next fitting will get, so a gesture can keep hold of what it just fitted. */
+export function nextOpeningId(plan: BuildPlan): OpeningId {
+  return `o${plan.nextId}`;
+}
+
+/** The fittings in one wall, in order along it. */
+export function openingsOn(plan: BuildPlan, wall: WallId): Opening[] {
+  return Object.values(plan.openings)
+    .filter((opening) => opening.wall === wall)
+    .sort((a, b) => a.offset - b.offset);
+}
+
+/** The walls that end at a node. A loop through only that node is listed once. */
+export function wallsAt(plan: BuildPlan, node: NodeId): Wall[] {
+  return Object.values(plan.walls).filter((wall) => wall.from === node || wall.to === node);
+}
+
+/** The fitting whose gap covers the point of a wall nearest `at`, if any. */
+export function openingNear(plan: BuildPlan, wall: WallId, at: Vec2): Opening | null {
+  const { offset } = closestOnPath(plan.walls[wall].path, at);
+
+  return (
+    openingsOn(plan, wall).find(
+      (opening) => Math.abs(opening.offset - offset) <= openingSpecs[opening.kind].width / 2,
+    ) ?? null
+  );
 }

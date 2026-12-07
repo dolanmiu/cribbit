@@ -1,9 +1,9 @@
-import type { WallTone } from "../building/mode/wallViews";
+import type { Tone } from "../building/mode/planViews";
 import type { WallPart } from "./wallGeometry";
 import { ghostLooks, partColours } from "./wallLook";
 
 type WallMaterialProps = {
-  tone: WallTone;
+  tone: Tone;
   part: WallPart;
 };
 

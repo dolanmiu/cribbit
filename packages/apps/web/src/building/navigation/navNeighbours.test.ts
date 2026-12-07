@@ -1,120 +1,82 @@
 import { describe, expect, it } from "vitest";
 
-import type { Lot } from "../grid/lot";
-import { type BuildPlan, emptyPlan } from "../plan/buildPlan";
-import { type BuildAction, buildPlanReducer } from "../plan/buildPlanReducer";
-import { runSegments } from "../walls/wallRun";
-import { createSegment, segmentKey } from "../walls/wallSegment";
-import { getNavNeighbours } from "./navNeighbours";
-import { type NavNode, navNodeCentre, navNodeKey } from "./navNode";
+import type { Vec2 } from "../geometry/vec2";
+import type { Lot } from "../lot/lot";
+import type { OpeningKind } from "../openings/openingKind";
+import type { BuildPlan } from "../plan/buildPlan";
+import { built, fitted, p, sides, wallBetween } from "../planFixtures.test-utils";
+import { navBlockers } from "./navBlockers";
+import { containsCell, type NavCell, navCellAt, navCellCentre, navCellKey } from "./navGrid";
+import { getNavNeighbours, isStepBlocked } from "./navNeighbours";
 
-const area: Lot = { minX: 0, minZ: 0, maxX: 4, maxZ: 4 };
+const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
+const room = built(...sides(1, 1, 3));
+const southWall = wallBetween(room, p(1, 1), p(4, 1));
 
-function plan(...actions: BuildAction[]): BuildPlan {
-  return actions.reduce(buildPlanReducer, emptyPlan);
-}
+/** Breadth-first search, the simplest path-finder, to check what can reach what. */
+function canReach(plan: BuildPlan, from: Vec2, to: Vec2): boolean {
+  const blockers = navBlockers(plan);
+  const goal = navCellKey(navCellAt(lot, to));
+  const seen = new Set([navCellKey(navCellAt(lot, from))]);
+  const queue: NavCell[] = [navCellAt(lot, from)];
 
-function neighbourKeys(built: BuildPlan, node: NavNode): string[] {
-  return getNavNeighbours(built, area, node).map(navNodeKey).sort();
-}
-
-/** Everywhere reachable from a start, the way a path-finder would explore. */
-function reachable(built: BuildPlan, start: NavNode): Set<string> {
-  const seen = new Map([[navNodeKey(start), start]]);
-  const queue = [start];
-
-  for (let node = queue.shift(); node !== undefined; node = queue.shift()) {
-    for (const next of getNavNeighbours(built, area, node)) {
-      if (!seen.has(navNodeKey(next))) {
-        seen.set(navNodeKey(next), next);
+  for (let cell = queue.shift(); cell !== undefined; cell = queue.shift()) {
+    for (const next of getNavNeighbours(blockers, lot, cell)) {
+      if (!seen.has(navCellKey(next))) {
+        seen.add(navCellKey(next));
         queue.push(next);
       }
     }
   }
 
-  return new Set(seen.keys());
+  return seen.has(goal);
 }
 
-const room = runSegments({ x: 1, z: 1 }, { x: 3, z: 1 })
-  .concat(runSegments({ x: 3, z: 1 }, { x: 3, z: 3 }))
-  .concat(runSegments({ x: 3, z: 3 }, { x: 1, z: 3 }))
-  .concat(runSegments({ x: 1, z: 3 }, { x: 1, z: 1 }));
-const doorway = segmentKey(room[0]);
-const inside: NavNode = { x: 1, z: 1, quadrant: "south" };
-const outside: NavNode = { x: 0, z: 0, quadrant: "north" };
+const inside = p(2.5, 2.5);
+const outside = p(5.5, 5.5);
 
-describe("getNavNeighbours", () => {
-  it("joins a quarter to its two neighbouring quarters and the tile across its edge", () => {
-    expect(neighbourKeys(emptyPlan, { x: 1, z: 1, quadrant: "north" })).toEqual([
-      "1,0,south",
-      "1,1,east",
-      "1,1,west",
-    ]);
+function withFitting(kind: OpeningKind): BuildPlan {
+  return fitted(room, southWall, kind, 1.5);
+}
+
+describe("navigation", () => {
+  it("walks freely across an empty lot, diagonals included", () => {
+    expect(getNavNeighbours([], lot, { col: 5, row: 5 })).toHaveLength(8);
+    expect(getNavNeighbours([], lot, { col: 0, row: 0 })).toHaveLength(3);
+    expect(canReach(built(), inside, outside)).toBe(true);
   });
 
-  it("does not step off the navigable area", () => {
-    expect(neighbourKeys(emptyPlan, { x: 3, z: 3, quadrant: "east" })).toEqual([
-      "3,3,north",
-      "3,3,south",
-    ]);
+  it("seals a room whose walls close", () => {
+    expect(canReach(room, inside, outside)).toBe(false);
   });
 
-  it("seals a walled room until a door is fitted, but not for a window", () => {
-    const sealed = plan({ type: "raiseWalls", segments: room });
-    const withWindow = plan(
-      { type: "raiseWalls", segments: room },
-      { type: "fitOpening", key: doorway, kind: "window" },
-    );
-    const withDoor = plan(
-      { type: "raiseWalls", segments: room },
-      { type: "fitOpening", key: doorway, kind: "door" },
-    );
-
-    expect(reachable(sealed, inside).has(navNodeKey(outside))).toBe(false);
-    expect(reachable(withWindow, inside).has(navNodeKey(outside))).toBe(false);
-    expect(reachable(withDoor, inside).has(navNodeKey(outside))).toBe(true);
+  it("lets people through a door but not a window", () => {
+    expect(canReach(withFitting("window"), inside, outside)).toBe(false);
+    expect(canReach(withFitting("door"), inside, outside)).toBe(true);
   });
 
-  it("splits a tile in two along a diagonal wall", () => {
-    const fallingSouth = createSegment({ x: 0, z: 0 }, { x: 1, z: 1 });
-    const risingNorth = createSegment({ x: 1, z: 0 }, { x: 0, z: 1 });
+  it("seals round rooms too", () => {
+    const tower = Array.from({ length: 33 }, (_, step) => {
+      const angle = (step / 32) * Math.PI * 2;
 
-    expect(
-      neighbourKeys(plan({ type: "raiseWalls", segments: [fallingSouth] }), {
-        x: 0,
-        z: 0,
-        quadrant: "north",
-      }),
-    ).toEqual(["0,0,east"]);
-    expect(
-      neighbourKeys(plan({ type: "raiseWalls", segments: [risingNorth] }), {
-        x: 0,
-        z: 0,
-        quadrant: "south",
-      }),
-    ).toEqual(["0,0,east", "0,1,north"]);
+      return p(3 + Math.cos(angle) * 1.5, 3 + Math.sin(angle) * 1.5);
+    });
+
+    expect(canReach(built(tower), p(3, 3), outside)).toBe(false);
   });
 
-  it("cuts a region off with a diagonal wall and reopens it with a diagonal door", () => {
-    // With the area's edge on two sides, a diagonal across the corner tile encloses half of it.
-    const corner = createSegment({ x: 0, z: 1 }, { x: 1, z: 0 });
-    const sealed = plan({ type: "raiseWalls", segments: [corner] });
-    const opened = plan(
-      { type: "raiseWalls", segments: [corner] },
-      { type: "fitOpening", key: segmentKey(corner), kind: "door" },
-    );
-    const nook: NavNode = { x: 0, z: 0, quadrant: "north" };
+  it("blocks a step that would pass through a wall", () => {
+    const blockers = navBlockers(room);
 
-    expect(reachable(sealed, nook)).toEqual(new Set(["0,0,north", "0,0,west"]));
-    expect(reachable(opened, nook).has("3,3,south")).toBe(true);
+    expect(isStepBlocked(blockers, p(2, 0.5), p(2, 1.5))).toBe(true);
+    expect(isStepBlocked(blockers, p(2, 1.5), p(2, 2.5))).toBe(false);
   });
-});
 
-describe("navNodeCentre", () => {
-  it("stands a person at the centroid of their quarter", () => {
-    expect(navNodeCentre({ x: 2, z: 1, quadrant: "north" })).toEqual({ x: 2.5, z: 1.5 - 1 / 3 });
-    expect(navNodeCentre({ x: 2, z: 1, quadrant: "east" })).toEqual({ x: 2.5 + 1 / 3, z: 1.5 });
-    expect(navNodeCentre({ x: 2, z: 1, quadrant: "south" })).toEqual({ x: 2.5, z: 1.5 + 1 / 3 });
-    expect(navNodeCentre({ x: 2, z: 1, quadrant: "west" })).toEqual({ x: 2.5 - 1 / 3, z: 1.5 });
+  it("names cells by where they sit on the lot", () => {
+    expect(navCellAt(lot, p(0.3, 0.6))).toEqual({ col: 1, row: 2 });
+    expect(navCellCentre(lot, { col: 1, row: 2 })).toEqual(p(0.375, 0.625));
+    expect(containsCell(lot, { col: 23, row: 23 })).toBe(true);
+    expect(containsCell(lot, { col: 24, row: 0 })).toBe(false);
+    expect(containsCell(lot, { col: 0, row: -1 })).toBe(false);
   });
 });
