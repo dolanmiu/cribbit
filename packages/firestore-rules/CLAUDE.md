@@ -1,0 +1,46 @@
+# Firestore rules
+
+`firestore.rules` is generated: edit the TypeScript in `src/rules` and build.
+
+The rules are written with the `@firestore-rules` generator, as Blotch's are: a
+root `FirestoreRulesModel` in `src/rules/index.ts` declares the shared
+functions, and each collection lives in its own module. `npm run build` renders
+them into `dist/firestore.rules` (ignored, never committed) with `tsx`, which
+replaces the generator's CommonJS-only CLI. The deploy workflow builds them and
+deploys rules and site together.
+
+## Typed against `@cribbit/models`
+
+- Every document's shape check (`isCritter`, `isPlan` and the rest) is generated
+  from its schema in `@cribbit/models` by `schemaRules.ts`, so the rules always
+  demand exactly the fields the types declare.
+- Field names in hand-written conditions go through `field<Document>()`,
+  `unchanged<Document>()` and `stampedNow<Document>()`, so a renamed field fails
+  the build here.
+- Collection names come from `collections`.
+
+Things the generator does that are easy to trip on:
+
+- Functions are collected from the rendered class's own prototype, and named
+  from the call stack. Declare every rules `function` as a getter directly on
+  `RootRules`; one inherited or mixed in is dropped without a warning.
+- There is no `read` or `write`: say `get`, `list`, `create`, `update` and
+  `delete` separately.
+- Comments never reach the output. Put rationale in the TypeScript.
+
+## Access, in short
+
+Signed-in people own their `users` document. A crib is visible only to its
+members, with membership checked by one `exists` on `members/{uid}`. Members
+write everything inside a crib, held to its schema, and server timestamps are
+required wherever a document records when. Only the owner renames or deletes a
+crib, opens invites or removes players. People join only by writing their own
+membership, either in the batch that founds the crib or with an open invite to
+that crib. Anything not matched is denied.
+
+## Tests run against the emulator
+
+`npm test` builds the rules, then runs Vitest inside
+`firebase emulators:exec`, so it needs Java 21. These tests are excluded from
+the root Vitest config. The first run downloads the emulator; if that download
+fails, no rule was evaluated, so retry rather than changing a test.

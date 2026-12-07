@@ -1,0 +1,24 @@
+import type { BooleanFunction } from "./conditions";
+
+/**
+ * The functions declared at the database root, as the collection modules see
+ * them.
+ *
+ * The generator only emits a `function` for a getter declared directly on the
+ * class it renders, so these are written out on the root model rather than
+ * mixed in. Handing the root to each module behind this type lets every
+ * collection live in its own file without importing the root back.
+ */
+export type RootFunctions = {
+  readonly isSignedIn: BooleanFunction;
+  readonly isCribMember: BooleanFunction;
+  readonly isCribOwner: BooleanFunction;
+  readonly isUser: BooleanFunction;
+  readonly isInvite: BooleanFunction;
+  readonly isCrib: BooleanFunction;
+  readonly isMember: BooleanFunction;
+  readonly isPlan: BooleanFunction;
+  readonly isCritter: BooleanFunction;
+  readonly isTask: BooleanFunction;
+  readonly isFurniture: BooleanFunction;
+};

@@ -40,7 +40,11 @@
     "Catmull",
     "lerp",
     "Peucker",
-    "Ramer"
+    "Ramer",
+    "firestore",
+    "subcollection",
+    "subcollections",
+    "unguessable"
   ],
   "ignorePaths": [
     "**/dist/**",

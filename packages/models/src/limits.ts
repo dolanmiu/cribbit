@@ -1,0 +1,18 @@
+/**
+ * Bounds shared by several documents, so the same kind of value is held to the
+ * same size everywhere it is stored.
+ */
+export const limits = {
+  /** Firebase Auth uids and Firestore document ids both fit in 128 characters. */
+  id: 128,
+  /** What a person or a critter is called. */
+  name: 40,
+  /** A display name copied from a sign-in provider, which may run longer than one chosen here. */
+  displayName: 80,
+  /** A profile photo URL from a sign-in provider. */
+  url: 2048,
+  /** Meadow minutes count up from the day a crib was made and never wrap. */
+  minute: 1_000_000_000,
+  /** How far from the origin anything on the ground can be, in world units. */
+  ground: 1000,
+} as const;

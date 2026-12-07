@@ -1,8 +1,11 @@
+import type { AgentStatus } from "@cribbit/models";
+
 /**
  * Keeps status values portable so app surfaces can render the same agent state
- * without depending on browser or terminal-specific presentation code.
+ * without depending on browser or terminal-specific presentation code. The
+ * statuses themselves are stored values, so `@cribbit/models` owns them.
  */
-export type AgentStatus = "working" | "blocked" | "complete";
+export type { AgentStatus };
 
 /**
  * Provides the smallest shared view of an agent needed by each presentation

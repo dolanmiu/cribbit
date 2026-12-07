@@ -1,4 +1,7 @@
 {
+  "firestore": {
+    "rules": "packages/firestore-rules/dist/firestore.rules"
+  },
   "hosting": {
     "public": "packages/apps/web/dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
@@ -8,5 +11,16 @@
         "destination": "/index.html"
       }
     ]
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": true
+    }
   }
 }

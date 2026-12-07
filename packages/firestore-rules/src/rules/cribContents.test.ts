@@ -1,0 +1,122 @@
+import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
+import { describe, it } from "vitest";
+
+import { cribChildPath, mainPlanId } from "@cribbit/models";
+
+import { cribId, newCritter } from "../fixtures";
+import { seedCrib } from "../fixtures";
+import {
+  playerUid,
+  signedInAs,
+  strangerUid,
+  useRulesTestEnvironment,
+} from "../rulesTestEnvironment";
+
+const critter = cribChildPath(cribId, "critters", "pip");
+
+const plan = (updatedBy: string): Record<string, unknown> => ({
+  nodes: { n1: { id: "n1", at: { x: 0, z: 2 } } },
+  walls: {},
+  openings: {},
+  nextId: 2,
+  updatedBy,
+  updatedAt: serverTimestamp(),
+});
+
+const task = (createdBy: string): Record<string, unknown> => ({
+  critterId: "pip",
+  title: "Tidy the auth flow",
+  state: "queued",
+  order: 1.5,
+  createdBy,
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
+
+describe("what a crib holds", () => {
+  const environment = useRulesTestEnvironment();
+
+  it("lets every member keep the critters, and nobody else see them", async () => {
+    await seedCrib(environment());
+    const player = signedInAs(environment(), playerUid).firestore();
+    const stranger = signedInAs(environment(), strangerUid).firestore();
+
+    await assertSucceeds(setDoc(doc(player, critter), newCritter()));
+    await assertSucceeds(updateDoc(doc(player, critter), { status: "blocked" }));
+    await assertSucceeds(getDocs(collection(player, cribChildPath(cribId, "critters"))));
+    await assertFails(getDocs(collection(stranger, cribChildPath(cribId, "critters"))));
+    await assertFails(
+      setDoc(doc(stranger, cribChildPath(cribId, "critters", "intruder")), newCritter()),
+    );
+    await assertSucceeds(deleteDoc(doc(player, critter)));
+  });
+
+  it("holds a critter to its schema, nested needs and all", async () => {
+    await seedCrib(environment());
+    const ref = doc(signedInAs(environment(), playerUid).firestore(), critter);
+    const valid = newCritter();
+    const needs = valid.needs as Record<string, unknown>;
+
+    await assertFails(setDoc(ref, { ...valid, species: "dragon" }));
+    await assertFails(setDoc(ref, { ...valid, mood: "happy" }));
+    await assertFails(setDoc(ref, { ...valid, position: { x: 1 } }));
+    await assertFails(
+      setDoc(ref, {
+        ...valid,
+        needs: { ...needs, levels: { ...(needs.levels as object), fun: 101 } },
+      }),
+    );
+    await assertFails(setDoc(ref, { ...valid, needs: { ...needs, tending: "nap" } }));
+    await assertFails(setDoc(ref, { ...valid, needs: { ...needs, minute: 580.5 } }));
+    await assertSucceeds(setDoc(ref, { ...valid, needs: { ...needs, tending: "energy" } }));
+  });
+
+  it("keeps one plan per crib, signed by whoever last built", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const main = doc(db, cribChildPath(cribId, "plans", mainPlanId));
+
+    await assertSucceeds(setDoc(main, plan(playerUid)));
+    await assertFails(setDoc(main, plan(strangerUid)));
+    await assertFails(setDoc(doc(db, cribChildPath(cribId, "plans", "attic")), plan(playerUid)));
+  });
+
+  it("records who queued a task and keeps it through every change", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "tasks", "t1"));
+
+    await assertFails(setDoc(ref, task(strangerUid)));
+    await assertSucceeds(setDoc(ref, task(playerUid)));
+    await assertSucceeds(updateDoc(ref, { state: "active", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { state: "done" }));
+    await assertFails(updateDoc(ref, { createdBy: strangerUid, updatedAt: serverTimestamp() }));
+  });
+
+  it("records who placed furniture, even after someone else moves it", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "furniture", "f1"));
+    const armchair = {
+      kind: "armchair",
+      at: { x: 1, z: 3 },
+      rotation: 0,
+      placedBy: playerUid,
+      placedAt: serverTimestamp(),
+    };
+
+    await assertSucceeds(setDoc(ref, armchair));
+    await assertSucceeds(updateDoc(ref, { at: { x: 2, z: 3 }, rotation: Math.PI }));
+    await assertFails(updateDoc(ref, { placedBy: strangerUid }));
+    await assertFails(updateDoc(ref, { rotation: 7 }));
+  });
+});

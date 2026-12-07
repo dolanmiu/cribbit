@@ -1,0 +1,23 @@
+{
+  "name": "@cribbit/firestore-rules",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "format": "oxfmt --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "format:check": "oxfmt --check --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "lint": "eslint .",
+    "build": "tsx src/build.ts",
+    "test": "npm run build && firebase emulators:exec --project demo-cribbit --only firestore \"vitest run\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@cribbit/models": "0.1.0",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@firestore-rules/core": "^0.1.14",
+    "@firestore-rules/formatter": "^0.1.14",
+    "@firestore-rules/model": "^0.1.16",
+    "firebase-tools": "^15.38.1"
+  }
+}

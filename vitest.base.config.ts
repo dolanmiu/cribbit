@@ -13,6 +13,9 @@ export const vitestBaseConfig = defineConfig({
     environment: "jsdom",
     setupFiles: [fileURLToPath(new URL("./test/setup.ts", import.meta.url))],
     include: ["packages/**/*.test.{ts,tsx}"],
+    // The rules are tested against the Firestore emulator, which only their own
+    // `npm test` starts, so they run under their own config instead.
+    exclude: ["**/node_modules/**", "packages/firestore-rules/**"],
     server: {
       deps: {
         inline: [/@react-three\//],
@@ -23,7 +26,11 @@ export const vitestBaseConfig = defineConfig({
       reportsDirectory: "coverage",
       reporter: ["text", "html"],
       include: ["packages/**/src/**/*.{ts,tsx}"],
-      exclude: ["packages/**/src/**/*.test.{ts,tsx}", "packages/**/src/**/*.spec.{ts,tsx}"],
+      exclude: [
+        "packages/**/src/**/*.test.{ts,tsx}",
+        "packages/**/src/**/*.spec.{ts,tsx}",
+        "packages/firestore-rules/**",
+      ],
       thresholds: {
         branches: 100,
         functions: 100,

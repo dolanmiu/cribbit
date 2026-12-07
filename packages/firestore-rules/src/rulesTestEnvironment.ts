@@ -1,0 +1,52 @@
+import {
+  initializeTestEnvironment,
+  type RulesTestContext,
+  type RulesTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { afterAll, afterEach, beforeAll } from "vitest";
+
+/**
+ * The compiled rules, which `npm test` rebuilds before the emulator starts, so
+ * every run exercises the current source rather than a stale build.
+ */
+const rules = readFileSync(
+  fileURLToPath(new URL("../dist/firestore.rules", import.meta.url)),
+  "utf8",
+);
+
+/**
+ * One emulator project per test file, cleared between tests. A `demo-` project
+ * needs no real Firebase project or login, and the random suffix keeps files
+ * that run in parallel from clearing each other's data.
+ */
+export function useRulesTestEnvironment(): () => RulesTestEnvironment {
+  let environment: RulesTestEnvironment;
+
+  beforeAll(async () => {
+    environment = await initializeTestEnvironment({
+      projectId: `demo-cribbit-${randomUUID().slice(0, 8)}`,
+      firestore: { rules },
+    });
+  });
+
+  afterEach(async () => {
+    await environment.clearFirestore();
+  });
+
+  afterAll(async () => {
+    await environment.cleanup();
+  });
+
+  return () => environment;
+}
+
+export const ownerUid = "owner-1";
+export const playerUid = "player-1";
+export const strangerUid = "stranger-1";
+
+export function signedInAs(environment: RulesTestEnvironment, uid: string): RulesTestContext {
+  return environment.authenticatedContext(uid);
+}

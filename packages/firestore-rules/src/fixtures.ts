@@ -1,0 +1,99 @@
+import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
+import { doc, type DocumentData, serverTimestamp, setDoc, Timestamp } from "firebase/firestore";
+
+import {
+  cribChildPath,
+  cribPath,
+  invitePath,
+  type MemberRole,
+  type NeedLevels,
+} from "@cribbit/models";
+
+import { ownerUid, playerUid } from "./rulesTestEnvironment";
+
+export const cribId = "crib-1";
+export const inviteCode = "invite-1";
+
+/** A moment a day either side of now, for documents seeded past the rules. */
+export const yesterday = Timestamp.fromMillis(Date.now() - 86_400_000);
+export const tomorrow = Timestamp.fromMillis(Date.now() + 86_400_000);
+
+export function newCrib(founder: string): DocumentData {
+  return {
+    name: "Mossbell",
+    ownerUid: founder,
+    createdAt: serverTimestamp(),
+    clock: { minute: 580, speed: "play", setAt: serverTimestamp() },
+  };
+}
+
+export function newMembership(
+  uid: string,
+  role: MemberRole,
+  invite: string | null = null,
+): DocumentData {
+  return { uid, role, displayName: "Pip", photoUrl: null, joinedAt: serverTimestamp(), invite };
+}
+
+export function newInvite(expiresAt: Timestamp = tomorrow): DocumentData {
+  return {
+    cribId,
+    cribName: "Mossbell",
+    createdBy: ownerUid,
+    createdByName: "Owner",
+    createdAt: serverTimestamp(),
+    expiresAt,
+  };
+}
+
+const levels: NeedLevels = {
+  hunger: 64,
+  energy: 41,
+  fun: 72,
+  social: 58,
+  hygiene: 80,
+  comfort: 66,
+};
+
+export function newCritter(): DocumentData {
+  return {
+    name: "Pip",
+    species: "frog",
+    status: "working",
+    position: { x: 1.5, z: 4 },
+    needs: { levels, tending: null, minute: 580 },
+    createdAt: serverTimestamp(),
+  };
+}
+
+/** Writes documents as they would stand, with the rules out of the way. */
+export async function seed(
+  environment: RulesTestEnvironment,
+  documents: Readonly<Record<string, DocumentData>>,
+): Promise<void> {
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+
+    for (const [path, data] of Object.entries(documents)) {
+      await setDoc(doc(db, path), data);
+    }
+  });
+}
+
+/** A crib that already has its owner and one invited player. */
+export async function seedCrib(environment: RulesTestEnvironment): Promise<void> {
+  const stamped = (data: DocumentData): DocumentData => ({ ...data, joinedAt: yesterday });
+
+  await seed(environment, {
+    [cribPath(cribId)]: {
+      ...newCrib(ownerUid),
+      createdAt: yesterday,
+      clock: { minute: 580, speed: "play", setAt: yesterday },
+    },
+    [cribChildPath(cribId, "members", ownerUid)]: stamped(newMembership(ownerUid, "owner")),
+    [cribChildPath(cribId, "members", playerUid)]: stamped(
+      newMembership(playerUid, "player", inviteCode),
+    ),
+    [invitePath(inviteCode)]: { ...newInvite(), createdAt: yesterday },
+  });
+}

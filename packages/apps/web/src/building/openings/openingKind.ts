@@ -1,5 +1,6 @@
-/** The fittings that can be set into a wall. */
-export type OpeningKind = "door" | "window";
+import type { OpeningKind } from "@cribbit/models";
+
+export type { OpeningKind };
 
 /**
  * A fitting described as data, so the renderer cuts the same hole that navigation

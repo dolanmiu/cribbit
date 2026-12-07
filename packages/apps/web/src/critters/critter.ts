@@ -1,9 +1,9 @@
 import type { AgentStatus, AgentSummary } from "@cribbit/core/domain";
+import type { CritterSpecies } from "@cribbit/models";
 
 import type { CritterNeeds } from "./needs/needs";
 
-/** The hand-drawn creatures a critter can be, each with its own portrait. */
-export type CritterSpecies = "frog" | "rabbit" | "bear";
+export type { CritterSpecies } from "@cribbit/models";
 
 /**
  * An agent as it lives in the meadow. The shared summary says how its work is

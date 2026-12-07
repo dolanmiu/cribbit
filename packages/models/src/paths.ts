@@ -1,0 +1,41 @@
+/**
+ * Every collection's name, in one place, so the client, the rules and any
+ * future server code cannot each spell a path their own way.
+ */
+export const collections = {
+  users: "users",
+  invites: "invites",
+  cribs: "cribs",
+  members: "members",
+  plans: "plans",
+  critters: "critters",
+  tasks: "tasks",
+  furniture: "furniture",
+} as const;
+
+/** The subcollections of a crib, which hold everything that happens inside it. */
+export type CribCollection = (typeof collections)[
+  | "members"
+  | "plans"
+  | "critters"
+  | "tasks"
+  | "furniture"];
+
+export function userPath(uid: string): string {
+  return `${collections.users}/${uid}`;
+}
+
+export function invitePath(code: string): string {
+  return `${collections.invites}/${code}`;
+}
+
+export function cribPath(cribId: string): string {
+  return `${collections.cribs}/${cribId}`;
+}
+
+/** A collection inside a crib, or one document in it when `id` is given. */
+export function cribChildPath(cribId: string, collection: CribCollection, id?: string): string {
+  const path = `${cribPath(cribId)}/${collection}`;
+
+  return id === undefined ? path : `${path}/${id}`;
+}

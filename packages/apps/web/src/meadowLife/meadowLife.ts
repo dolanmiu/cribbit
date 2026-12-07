@@ -1,8 +1,10 @@
+import type { ClockSpeed } from "@cribbit/models";
+
 import type { Critter, Household } from "../critters/critter";
 import { passMinute } from "../critters/needs/passMinute";
 
 /** The clock speeds a visitor can pick, as in a life-sim's time controls. */
-export type ClockSpeed = "pause" | "play" | "fast";
+export type { ClockSpeed };
 
 /** Real milliseconds per meadow minute; a paused clock schedules nothing. */
 export const millisecondsPerMinute: Readonly<Record<ClockSpeed, number | null>> = {
