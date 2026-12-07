@@ -1,23 +1,33 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
 import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
 
-import { sampleAgents } from "../sampleAgents";
-import { AgentRoster } from "./AgentRoster";
+import { findCritter } from "../../critters/critter";
+import { sampleCritters } from "../../critters/sampleCritters";
+import { CritterRoster } from "./CritterRoster";
 
-function renderRoster() {
-  render(
+/** Owns the selection the way the tray does. */
+function Harness() {
+  const [selectedId, setSelectedId] = useState(sampleCritters[0].id);
+
+  return (
     <TooltipProvider>
-      <AgentRoster agents={sampleAgents} />
-    </TooltipProvider>,
+      <CritterRoster
+        critters={sampleCritters}
+        onSelect={setSelectedId}
+        selected={findCritter(sampleCritters, selectedId)}
+      />
+    </TooltipProvider>
   );
 }
 
-describe("AgentRoster", () => {
-  it("shows the first agent's task until another portrait is picked", () => {
-    renderRoster();
+describe("CritterRoster", () => {
+  it("shows the first critter's task until another portrait is picked", () => {
+    render(<Harness />);
 
+    expect(screen.getByRole("group", { name: "Critters" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pip, working" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -33,7 +43,7 @@ describe("AgentRoster", () => {
   });
 
   it("keeps someone selected when the active portrait is pressed again", () => {
-    renderRoster();
+    render(<Harness />);
 
     const bramble = screen.getByRole("button", { name: "Bramble, done" });
     fireEvent.click(bramble);

@@ -1,11 +1,10 @@
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 
+import type { ClockSpeed } from "../../meadowLife/meadowLife";
 import { FastIcon, MoonIcon, PauseIcon, PlayIcon, SunIcon } from "../HudIcon";
-
-type ClockSpeed = "pause" | "play" | "fast";
 
 const speedOptions: readonly { value: ClockSpeed; label: string; icon: ReactNode }[] = [
   { value: "pause", label: "Pause", icon: <PauseIcon /> },
@@ -13,15 +12,7 @@ const speedOptions: readonly { value: ClockSpeed; label: string; icon: ReactNode
   { value: "fast", label: "Fast forward", icon: <FastIcon /> },
 ];
 
-/** Real milliseconds per meadow minute; a paused clock schedules nothing. */
-const millisecondsPerMinute: Record<ClockSpeed, number | null> = {
-  pause: null,
-  play: 1000,
-  fast: 250,
-};
-
 const minutesPerDay = 24 * 60;
-const startingMinute = 9 * 60 + 40;
 const sunrise = 6 * 60;
 const sunset = 19 * 60;
 
@@ -32,39 +23,30 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+type MeadowClockProps = {
+  /** Meadow minutes since midnight on day one. */
+  minute: number;
+  speed: ClockSpeed;
+  onSpeedChange: (speed: ClockSpeed) => void;
+};
+
 /**
- * A life-sim clock for the meadow. It only keeps sample time for now, but its
- * speed controls behave for real so the HUD feels alive rather than painted on.
+ * A life-sim clock for the meadow. It reads time from the meadow's life rather
+ * than keeping its own, so its speed controls also set the pace of every
+ * critter's needs.
  */
-export function MeadowClock() {
-  const [speed, setSpeed] = useState<ClockSpeed>("play");
-  const [elapsedMinutes, setElapsedMinutes] = useState(startingMinute);
-
-  useEffect(() => {
-    const interval = millisecondsPerMinute[speed];
-
-    if (interval === null) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      setElapsedMinutes((minutes) => minutes + 1);
-    }, interval);
-
-    return () => window.clearInterval(timer);
-  }, [speed]);
-
+export function MeadowClock({ minute, speed, onSpeedChange }: MeadowClockProps) {
   function handleSpeedChange(value: string[]) {
     const nextSpeed = speedOptions.find((option) => option.value === value[0]);
 
     // Pressing the active speed again would leave the clock with no speed at all.
     if (nextSpeed) {
-      setSpeed(nextSpeed.value);
+      onSpeedChange(nextSpeed.value);
     }
   }
 
-  const day = Math.floor(elapsedMinutes / minutesPerDay) + 1;
-  const minuteOfDay = elapsedMinutes % minutesPerDay;
+  const day = Math.floor(minute / minutesPerDay) + 1;
+  const minuteOfDay = minute % minutesPerDay;
   const isDaytime = minuteOfDay >= sunrise && minuteOfDay < sunset;
   const time = timeFormat.format(minuteOfDay * 60_000);
 

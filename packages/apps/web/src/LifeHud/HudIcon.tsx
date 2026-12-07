@@ -203,3 +203,68 @@ export function MoonIcon() {
     </HudIcon>
   );
 }
+
+export function HungerIcon() {
+  return (
+    <HudIcon>
+      <path d="M4.5 11.5h15a7.5 7.5 0 0 1-15 0Z" />
+      <path d="M10 4.2c-1 1.1 1 2.2 0 3.4M14 4.2c-1 1.1 1 2.2 0 3.4" />
+    </HudIcon>
+  );
+}
+
+export function EnergyIcon() {
+  return (
+    <HudIcon>
+      <path d="M13.2 3.5 6.5 13h5l-.9 7.5 6.9-9.5h-5l.7-7.5Z" />
+    </HudIcon>
+  );
+}
+
+/** A kite on a bowed tail: play in a meadow, and nothing like a lightbulb at 1x. */
+export function FunIcon() {
+  return (
+    <HudIcon>
+      <path d="M12 3.5 17.5 9.5 12 15.5 6.5 9.5Z" />
+      <path d="M12 15.5c-1.6 1.1.4 2.2-1.2 3.4s-2.2.2-3.3 1.1" />
+      <path d="m9.7 17.8-.9-.9M11 19.6l-.4 1.1" />
+    </HudIcon>
+  );
+}
+
+export function SocialIcon() {
+  return (
+    <HudIcon>
+      <path d="M6 4.5h6A2.5 2.5 0 0 1 14.5 7v3a2.5 2.5 0 0 1-2.5 2.5H8.5l-3 2.5v-2.6A2.5 2.5 0 0 1 3.5 10V7A2.5 2.5 0 0 1 6 4.5Z" />
+      <path d="M17.5 9.5h.5a2.5 2.5 0 0 1 2.5 2.5v2.5a2.5 2.5 0 0 1-2 2.45V19l-2.8-2.5H13a2.5 2.5 0 0 1-2.3-1.5" />
+    </HudIcon>
+  );
+}
+
+export function HygieneIcon() {
+  return (
+    <HudIcon>
+      <path d="M12 4s-5.5 6-5.5 10a5.5 5.5 0 0 0 11 0c0-4-5.5-10-5.5-10Z" />
+      <path d="M9.6 14.2a2.5 2.5 0 0 0 2.2 2.4" />
+    </HudIcon>
+  );
+}
+
+export function ComfortIcon() {
+  return (
+    <HudIcon>
+      <path d="M6.5 11.2V8.4A2.4 2.4 0 0 1 8.9 6h6.2a2.4 2.4 0 0 1 2.4 2.4v2.8" />
+      <path d="M4.4 11.4a1.7 1.7 0 0 1 3.4 0V13h8.4v-1.6a1.7 1.7 0 0 1 3.4 0v5.4H4.4Z" />
+      <path d="M6.4 16.8v2M17.6 16.8v2" />
+    </HudIcon>
+  );
+}
+
+/** Rising chevrons, the life-sim cue for a need being topped up right now. */
+export function RefillIcon() {
+  return (
+    <HudIcon>
+      <path d="m7.5 12.5 4.5-4.5 4.5 4.5M7.5 17.5l4.5-4.5 4.5 4.5" />
+    </HudIcon>
+  );
+}

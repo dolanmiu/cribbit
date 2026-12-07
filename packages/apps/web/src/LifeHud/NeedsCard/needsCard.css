@@ -1,0 +1,207 @@
+/*
+ * The needs card rises out of the tray over the household while Live is the mode.
+ * It sits inside the tray, so it shares the tray's custom properties.
+ */
+.needs-card {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 1rem);
+  left: 1.15rem;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem 0.85rem;
+  border: 2px solid var(--hud-rim);
+  border-radius: 1.4rem;
+  background: var(--hud-paper);
+  box-shadow:
+    0 14px 30px rgb(83 105 93 / 13%),
+    0 2px 6px rgb(83 105 93 / 10%);
+  animation: needs-card-rise 320ms var(--hud-ease);
+}
+
+/* The Nested-Contour Rule, at the build palette's radius. */
+.needs-card::after {
+  position: absolute;
+  border: 1px dashed rgb(91 122 103 / 32%);
+  border-radius: 1.05rem;
+  content: "";
+  inset: 4px;
+  pointer-events: none;
+}
+
+.needs-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.needs-card__title {
+  margin: 0;
+  color: var(--hud-leaf);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.needs-card__mood {
+  margin: 0;
+  color: var(--hud-muted);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.needs-card__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.1rem;
+  row-gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Each need is a glyph, a label, a slot for the refill cue beside it, and a bar
+ * pressed into the paper. Fixed columns line every bar up with the card's edge.
+ */
+.need-meter {
+  --need-fill: #6f9868;
+
+  display: grid;
+  grid-template-areas: "icon label cue bar";
+  grid-template-columns: 1.1rem 3.3rem 0.9rem 5rem;
+  align-items: center;
+  column-gap: 0.4rem;
+}
+
+.need-meter[data-band="fair"] {
+  --need-fill: #a97b33;
+}
+
+/*
+ * The One-Cue Rule: a need running out is the critter asking for attention. Its
+ * groove takes a terracotta outline too, so "low" never rests on hue alone.
+ */
+.need-meter[data-band="low"] {
+  --need-fill: #b4756b;
+}
+
+.need-meter[data-band="low"] .need-meter__track {
+  box-shadow:
+    inset 0 0 0 1px var(--need-fill),
+    inset 0 1px 2px rgb(83 105 93 / 14%);
+}
+
+.need-meter > .hud-icon {
+  grid-area: icon;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--hud-ink);
+}
+
+.need-meter__label {
+  grid-area: label;
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.need-meter[data-refilling="true"] .need-meter__label {
+  color: var(--hud-leaf);
+  font-weight: 700;
+}
+
+.need-meter__track {
+  grid-area: bar;
+  height: 0.8rem;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--hud-rim);
+  box-shadow:
+    inset 0 0 0 1px var(--hud-line),
+    inset 0 1px 2px rgb(83 105 93 / 14%);
+}
+
+/* A cel-shaded fill: a hard-edged highlight over its upper half, like the scene. */
+.need-meter__track::before {
+  display: block;
+  width: var(--need-level);
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--need-fill);
+  background-image: linear-gradient(rgb(255 255 255 / 18%) 0 40%, transparent 40%);
+  content: "";
+  transition:
+    width 600ms var(--hud-ease),
+    background-color 200ms ease-out;
+}
+
+.need-meter__cue {
+  display: grid;
+  grid-area: cue;
+  color: var(--hud-leaf);
+  place-items: center;
+}
+
+.need-meter__cue .hud-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  animation: need-refill 1.6s ease-in-out infinite;
+}
+
+@keyframes needs-card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes need-refill {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/*
+ * On the compact tray the card centres over it, as the tray itself does, and sits
+ * higher so it clears the sample tag riding the tray's top edge.
+ */
+@media (max-width: 1120px) {
+  .needs-card {
+    bottom: calc(100% + 1.6rem);
+    left: 50%;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    translate: -50% 0;
+  }
+}
+
+/*
+ * On a phone each need puts its bar under its label, so the bars stay long enough
+ * to read, and three columns keep the card to two rows so the meadow stays in view.
+ */
+@media (max-width: 480px) {
+  .needs-card {
+    width: calc(100vw - 1.5rem);
+  }
+
+  .needs-card__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0.75rem;
+  }
+
+  .need-meter {
+    grid-template-areas:
+      "icon label cue"
+      "bar bar bar";
+    grid-template-columns: 1.1rem minmax(0, 1fr) 0.9rem;
+    row-gap: 0.2rem;
+  }
+}

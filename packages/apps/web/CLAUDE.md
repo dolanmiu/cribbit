@@ -9,10 +9,30 @@ composes the stage: `src/MeadowScenery` draws the landscape, `src/CameraRig` wit
 `src/useCameraPan.ts` and `src/edgePan.ts` pans the camera, and build mode is
 described below. Keep this out of shared core UI until another surface needs it.
 The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tray
-over it. Its agents and clock are sample data and are labelled as such, and Shop
+over it. Its critters and clock are sample data and are labelled as such, and Shop
 is a placeholder mode. Its options button opens `src/LifeHud/OptionsDialog`; the
 Plugins page lists hand-entered MCP server addresses in memory only and does not
 connect to them yet.
+
+## Critters and their needs
+
+A critter is an agent as it lives in the meadow: core's `AgentSummary` plus a
+species, a task and life-sim needs. "Agent" stays the word for the AI agent
+itself (core, the CLI and the docs); "critter" is its resident in the meadow.
+
+- `src/critters` is browser-free. `needs/needs.ts` describes the six needs as
+  data (drain and refill per meadow hour, what a critter does to tend each, and
+  how it feels when one runs low) plus how each agent status speeds up or eases some
+  drains. `passMinute` steps one critter's needs by a meadow minute: needs drain,
+  the tended one refills until topped up, and a critter left alone goes to tend
+  its lowest need once that is nearly empty. `needViews` derives a bar's colour
+  band and the mood line.
+- `src/meadowLife` holds the meadow clock and the household in one state, so the
+  clock's speed (pause, play, fast) sets the pace of every need. `useMeadowLife`
+  runs the single timer; `MeadowClock` only displays it.
+- `src/LifeHud/NeedsCard` raises the selected critter's needs over the tray in
+  Live mode, as `BuildPalette` does in Build mode. The tray owns the selection,
+  so `CritterRoster` and the card always agree on who is in view.
 
 ## Build mode
 
