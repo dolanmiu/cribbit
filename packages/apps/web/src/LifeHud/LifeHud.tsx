@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { Button } from "@cribbit/core/ui/components/button";
 import {
   Tooltip,
@@ -7,13 +9,16 @@ import {
 } from "@cribbit/core/ui/components/tooltip";
 
 import type { BuildTool } from "../building/mode/buildTools";
-import { AgentRoster } from "./AgentRoster/AgentRoster";
+import { findCritter } from "../critters/critter";
+import { sampleCritters } from "../critters/sampleCritters";
+import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";
+import { CritterRoster } from "./CritterRoster/CritterRoster";
 import { RecentreIcon } from "./HudIcon";
 import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
+import { NeedsCard } from "./NeedsCard/NeedsCard";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
-import { sampleAgents } from "./sampleAgents";
 
 import "./lifeHud.css";
 
@@ -55,9 +60,13 @@ function getModeNote(mode: HudMode, build: HudBuildControls): string | null {
 
 /**
  * The single floating tray over the full-screen meadow. It gathers everything a
- * life-sim keeps at hand, so the scene itself never needs other chrome.
+ * life-sim keeps at hand, so the scene itself never needs other chrome. It runs
+ * the meadow's life too, because the clock, roster and needs card all read it.
  */
 export function LifeHud({ panStatus, onRecentre, mode, onModeChange, build }: LifeHudProps) {
+  const life = useMeadowLife(sampleCritters);
+  const [selectedId, setSelectedId] = useState(life.critters[0].id);
+  const selected = findCritter(life.critters, selectedId);
   const modeNote = getModeNote(mode, build);
   const statusMessage =
     panStatus === "idle" && modeNote !== null ? modeNote : panMessages[panStatus];
@@ -67,11 +76,11 @@ export function LifeHud({ panStatus, onRecentre, mode, onModeChange, build }: Li
       <section aria-label="Meadow controls" className="life-hud">
         <span className="life-hud__sample">POC · sample data</span>
 
-        <AgentRoster agents={sampleAgents} />
+        <CritterRoster critters={life.critters} onSelect={setSelectedId} selected={selected} />
 
         <div className="life-hud__place">
           <h1 className="life-hud__title">Mossbell Meadow</h1>
-          <MeadowClock />
+          <MeadowClock minute={life.minute} onSpeedChange={life.setSpeed} speed={life.speed} />
           <p aria-live="polite" className="life-hud__status" role="status">
             {statusMessage}
           </p>
@@ -100,6 +109,7 @@ export function LifeHud({ panStatus, onRecentre, mode, onModeChange, build }: Li
           <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>
 
+        {mode === "live" && <NeedsCard critter={selected} />}
         {mode === "build" && <BuildPalette onToolChange={build.onToolChange} tool={build.tool} />}
       </section>
     </TooltipProvider>

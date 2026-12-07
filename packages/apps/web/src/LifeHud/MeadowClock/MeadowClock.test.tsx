@@ -1,7 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { sampleCritters } from "../../critters/sampleCritters";
+import { useMeadowLife } from "../../meadowLife/useMeadowLife";
 import { MeadowClock } from "./MeadowClock";
+
+/** Runs the clock on the meadow's own time, as the tray does. */
+function Harness() {
+  const life = useMeadowLife(sampleCritters);
+
+  return <MeadowClock minute={life.minute} onSpeedChange={life.setSpeed} speed={life.speed} />;
+}
 
 function advanceMinutes(minutes: number, millisecondsPerMinute: number) {
   act(() => {
@@ -18,8 +27,8 @@ afterEach(() => {
 });
 
 describe("MeadowClock", () => {
-  it("keeps sample time at the chosen speed", () => {
-    render(<MeadowClock />);
+  it("keeps meadow time at the chosen speed", () => {
+    render(<Harness />);
 
     expect(screen.getByText("Day 1 · 9:40 am")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
@@ -33,7 +42,7 @@ describe("MeadowClock", () => {
   });
 
   it("stops while paused, even when pause is pressed twice", () => {
-    render(<MeadowClock />);
+    render(<Harness />);
 
     const pause = screen.getByRole("button", { name: "Pause" });
     fireEvent.click(pause);
@@ -45,7 +54,7 @@ describe("MeadowClock", () => {
   });
 
   it("runs through the evening into the next day", () => {
-    render(<MeadowClock />);
+    render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Fast forward" }));
     advanceMinutes(9 * 60 + 20, 250);

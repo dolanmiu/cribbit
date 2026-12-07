@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BuildTool } from "../building/mode/buildTools";
 import { LifeHud } from "./LifeHud";
@@ -26,6 +26,10 @@ function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
     />
   );
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("LifeHud", () => {
   it("names the place, marks the sample data and centres the camera on request", () => {
@@ -72,6 +76,41 @@ describe("LifeHud", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.getByRole("status")).toHaveTextContent("Move to an edge or press WASD to pan");
+  });
+
+  it("raises the selected critter's needs in Live mode only", () => {
+    render(<Harness panStatus="idle" />);
+
+    expect(screen.getByRole("region", { name: "Pip's needs" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clover, needs you" }));
+    expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Build" }));
+    expect(screen.queryByRole("region", { name: "Clover's needs" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Live" }));
+    expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
+  });
+
+  it("drains needs with the meadow clock and holds them while it is paused", () => {
+    vi.useFakeTimers();
+    render(<Harness panStatus="idle" />);
+
+    const hunger = screen.getByRole("meter", { name: "Hunger" });
+    expect(hunger).toHaveAttribute("aria-valuenow", "64");
+
+    // A working critter's hunger drains at 10 an hour, and play runs a meadow hour a minute.
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(hunger).toHaveAttribute("aria-valuenow", "54");
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(hunger).toHaveAttribute("aria-valuenow", "54");
   });
 
   it("puts camera feedback ahead of the mode note", () => {

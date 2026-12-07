@@ -20,6 +20,8 @@ colors:
   hairline: "rgb(119 147 123 / 45%)"
   contour: "rgb(91 122 103 / 32%)"
   terracotta: "#b4756b"
+  need-green: "#6f9868"
+  honey: "#bb8a3d"
 typography:
   title:
     fontFamily: "Kalam, Trebuchet MS, sans-serif"
@@ -78,11 +80,11 @@ components:
     rounded: "{rounded.tray-compact}"
     padding: "1rem 1rem 0.85rem"
     width: "min(calc(100% - 1.5rem), 34rem)"
-  agent-portrait:
+  critter-portrait:
     backgroundColor: "#e3efd5"
     rounded: "{rounded.pill}"
     size: "3.25rem"
-  agent-portrait-compact:
+  critter-portrait-compact:
     backgroundColor: "#e3efd5"
     rounded: "{rounded.pill}"
     size: "2.85rem"
@@ -155,6 +157,25 @@ components:
     backgroundColor: "{colors.warm-surface}"
     rounded: "1.4rem"
     padding: "0.45rem"
+  needs-card:
+    backgroundColor: "{colors.warm-surface}"
+    textColor: "{colors.text}"
+    rounded: "1.4rem"
+    padding: "0.7rem 1rem 0.85rem"
+  need-bar-track:
+    backgroundColor: "{colors.rim}"
+    rounded: "{rounded.pill}"
+    padding: "2px"
+    height: "0.8rem"
+  need-bar-good:
+    backgroundColor: "{colors.need-green}"
+    rounded: "{rounded.pill}"
+  need-bar-fair:
+    backgroundColor: "{colors.honey}"
+    rounded: "{rounded.pill}"
+  need-bar-low:
+    backgroundColor: "{colors.terracotta}"
+    rounded: "{rounded.pill}"
   build-tool:
     textColor: "{colors.text}"
     typography: "{typography.label}"
@@ -188,7 +209,7 @@ components:
 
 The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, clock and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.
 
-Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed "sample data" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked agent's dot breathing), while the isometric scene is the principal visual event.
+Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed "sample data" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the isometric scene is the principal visual event.
 
 **Key Characteristics:**
 
@@ -197,39 +218,42 @@ Density stays low and friendly. The terrain carries the visual weight, and the t
 - Hand-drawn Kalam lettering at every level, bold for names and the title
 - Authored hand-drawn critter portraits and a single 1.8-stroke icon family
 - Deep-leaf fills for pressed states; terracotta only for focus and "needs you"
+- Life-sim need bars for the selected critter, banded green, honey and terracotta
 
 ## Colors
 
-Cool sky and surround blues hold the world, warm creams hold the interface, muted greens carry text and state, and one terracotta cue marks focus and agents that need attention.
+Cool sky and surround blues hold the world, warm creams hold the interface, muted greens carry text and state, and one terracotta cue marks focus and critters that need attention.
 
 ### Primary
 
 - **Moss Leaf** (meadow): The dominant isometric ground and the island the camera centres on.
 - **Meadow Sage** (sage): The root accent colour, the "working" status dot, and the tint behind the working chip.
-- **Deep Leaf** (deep-leaf): The tray title, the selected agent's name, the selected portrait's ring, and the fill of every pressed toggle (clock speed and mode) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
+- **Deep Leaf** (deep-leaf): The tray title, the selected critter's name, the needs card title, a refilling need's label and chevrons, the selected portrait's ring, and the fill of every pressed toggle (clock speed and mode) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
 
 ### Secondary
 
 - **Meadow Sky** (sky): Body and page background, canvas clear colour and fog. It shows only before the scene paints.
 - **Meadow Surround** (surround): The full-screen field a visitor actually sees around the island. It is recorded from rendered pixels (about #b1d2d7 to #b7d6d9); the scene's surround plane is a toon material of #b9dce0, which lighting pulls slightly darker.
 - **Warm Paper** (warm-surface): The tray, the options dialog, the recentre and options buttons, and the ring around each status dot.
-- **Rim White** (rim): The tray's 2px rim and each portrait's 2px rim.
+- **Rim White** (rim): The tray's 2px rim, each portrait's 2px rim, and the groove each need bar sits in.
 - **Field Cream** (paper): The speed-toggle track, tooltip text, and the root background behind the stage.
 - **Pale Meadow Cream** (pale-cream): Hover fill for the recentre button, speed toggles and mode tiles.
 - **Badge Cream** (badge-paper): The sample tag only.
 - **Pond Teal** (done-teal): The "done" status dot and the tint behind the done chip.
+- **Need Green** (need-green): The fill of a need bar at 60 or more. It is a step darker than sage so the fill holds 3:1 against its rim-white groove.
+- **Honey** (honey): The fill of a need bar from 30 to 59, a straw tone between the meadow and the terracotta cue.
 
 ### Tertiary
 
-- **Terracotta Cue** (terracotta): Focus outlines, the "blocked" status dot and its breathing halo, the faint tint behind the "Needs you" chip (16%), whose text is a darkened terracotta (#84483f), and the see-through build ghost for walls about to come down or that cannot go up.
+- **Terracotta Cue** (terracotta): Focus outlines, the "blocked" status dot and its breathing halo, the faint tint behind the "Needs you" chip (16%), whose text is a darkened terracotta (#84483f), the fill of a need bar running low (under 30), and the see-through build ghost for walls about to come down or that cannot go up.
 
 ### Neutral
 
 - **Reading Green** (text): Default tray text, the clock, mode labels, and the tooltip fill.
-- **Muted Field Text** (muted-text): The agent's task, the pan status line, idle speed toggles, and the paused clock.
+- **Muted Field Text** (muted-text): The critter's task, the needs card's mood line, the pan status line, idle speed toggles, and the paused clock.
 - **Badge Text** (badge-text): Sample-tag text.
 - **Faint Line Green** (faint-line): The sample tag's dashed border.
-- **Sage Hairline** (hairline): Dashed zone dividers inside the tray, the speed track border, the recentre button border, and the portrait halo.
+- **Sage Hairline** (hairline): Dashed zone dividers inside the tray, the speed track border, the recentre button border, the portrait halo, and the inset edge of each need bar's groove.
 - **Contour Line** (contour): The tray's dashed inset contour.
 
 Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
@@ -238,7 +262,7 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 **The Terrain-Led Rule.** Keep pastel terrain dominant; interface surfaces are cream or paper so they stay quiet and readable over the scene.
 
-**The One-Cue Rule.** Terracotta is reserved for focus, the blocked-agent cue, form errors, which use the darkened #84483f as text, and build ghosts that warn of a removal or a wall that cannot stand. It appears as an outline, a dot, a halo, a faint chip tint or a see-through ghost, never as a broad opaque fill.
+**The One-Cue Rule.** Terracotta is reserved for focus, the blocked-critter cue, a need running low, form errors, which use the darkened #84483f as text, and build ghosts that warn of a removal or a wall that cannot stand. It appears as an outline, a dot, a halo, a faint chip tint, a need bar's slim fill or a see-through ghost, never as a broad opaque fill.
 
 **The Deep-Leaf Press Rule.** Every pressed toggle in the tray fills with deep leaf and turns its content warm paper; hover is pale cream with deep-leaf content. Selection never uses sage as a fill.
 
@@ -253,11 +277,11 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 ### Hierarchy
 
 - **Title** (700, 1.45rem, line-height 1.05, -0.02em): The "Mossbell Meadow" heading in the tray's centre zone; 1.2rem on the compact tray.
-- **Name** (700, 1.15rem, line-height 1.1): The selected agent's name.
-- **Body** (400, 1rem, line-height 1.3): The day and clock readout; 0.95rem on the compact tray.
-- **Task** (400, 0.95rem, line-height 1.25): The selected agent's current task, one line with an ellipsis.
-- **Status** (400, 0.9rem, line-height 1.3): The live pan status line; 0.85rem and allowed to wrap on the compact tray.
-- **Label** (400, 0.85rem, line-height 1.3): Status chips, mode labels, the sample tag and tooltips. It is the floor for any text.
+- **Name** (700, 1.15rem, line-height 1.1): The selected critter's name.
+- **Body** (400, 1rem, line-height 1.3): The day and clock readout; 0.95rem on the compact tray. At 700 and line-height 1.2 it titles the needs card.
+- **Task** (400, 0.95rem, line-height 1.25): The selected critter's current task, one line with an ellipsis.
+- **Status** (400, 0.9rem, line-height 1.3): The live pan status line and the needs card's mood line; the pan line is 0.85rem and allowed to wrap on the compact tray.
+- **Label** (400, 0.85rem, line-height 1.3): Status chips, mode labels, need labels, the sample tag and tooltips. It is the floor for any text.
 
 ### Named Rules
 
@@ -269,11 +293,13 @@ The stage is fixed and full-bleed: the canvas fills the viewport edge to edge, w
 
 One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 62rem wide with 1rem of air either side. It holds three zones:
 
-- **Household** (left): the three portraits, then the selected agent's name, status chip and task.
+- **Household** (left): the three portraits, then the selected critter's name, status chip and task.
 - **Place and time** (centre): the title, the clock with its speed toggles, and the polite live status line, separated from its neighbours by dashed sage hairlines.
 - **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Shop mode tiles.
 
-Above 1120px the zones sit in one row (`auto | 1fr | auto`, 1.25rem column gap). At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills. Below 420px the mode pills tighten their side padding.
+In Live mode the selected critter's needs card floats 1rem above the tray over its left end, lined up with the portraits; Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
+
+Above 1120px the zones sit in one row (`auto | 1fr | auto`, 1.25rem column gap). At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills, and the needs card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below each need stacks its bar under its label so the bars stay long enough to read.
 
 The spacing rhythm inside the tray runs 0.35rem, 0.6rem, 0.85rem and 1.25rem, with 1rem as the distance from the viewport edge.
 
@@ -283,7 +309,8 @@ Depth is soft and ambient. The scene earns its depth from orthographic projectio
 
 ### Shadow Vocabulary
 
-- **Stage Lift** (`0 14px 30px rgb(83 105 93 / 13%)`): The tray's ambient lift over the meadow, paired with a close shadow (`0 2px 6px rgb(83 105 93 / 10%)`) that seats it.
+- **Stage Lift** (`0 14px 30px rgb(83 105 93 / 13%)`): The tray's ambient lift over the meadow, paired with a close shadow (`0 2px 6px rgb(83 105 93 / 10%)`) that seats it. The needs card and build palette share it.
+- **Pressed Groove** (inset `0 0 0 1px` sage hairline, inset `0 1px 2px rgb(83 105 93 / 14%)`): Each need bar's track, pressed into the paper rather than raised off it.
 - **Portrait Rest** (`0 0 0 1px` sage hairline, `0 4px 10px rgb(83 105 93 / 14%)`): Each portrait at rest.
 - **Portrait Lift** (`0 0 0 2px` deep leaf, `0 9px 16px rgb(83 105 93 / 22%)`): The selected portrait, raised 0.5rem (0.35rem on the compact tray).
 
@@ -312,7 +339,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Fill and depth:** Warm paper with Stage Lift plus the close shadow.
 - **Padding:** 0.9rem 1.15rem 0.85rem wide; 1rem 1rem 0.85rem compact.
 
-### Agent Portraits
+### Critter Portraits
 
 - **Character:** The household at a glance, as three hand-drawn critters.
 - **Shape:** 3.25rem circles (2.85rem compact) with a 2px rim and a sage hairline halo, on a per-critter pastel ground.
@@ -323,7 +350,17 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 ### Status Chips
 
-- **Style:** Pills beside the agent's name at the label size, tinted from the status colour with darkened text: working sage, "Needs you" terracotta, done teal.
+- **Style:** Pills beside the critter's name at the label size, tinted from the status colour with darkened text: working sage, "Needs you" terracotta, done teal.
+
+### Needs Card
+
+- **Character:** The selected critter's needs, life-sim style, raised out of the tray in Live mode.
+- **Shape:** The build palette's small paper tray: 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
+- **Header:** "Name's needs" in bold body type and deep leaf, with a mood line in muted status type on the right. The mood line says what the critter is doing about a need ("Having a snack"), else names a need running low ("Getting lonely"), else sums up its average ("Feeling great", "Content", "A little frazzled", "Worn out").
+- **Needs:** Hunger, Energy, Fun, Social, Hygiene and Comfort in two columns of three rows, each a 1.1rem glyph from the shared family, a label, and a bar. Fixed columns keep the bars in each column aligned.
+- **Bars:** A 0.8rem rim-white pill with the Pressed Groove and 2px padding, holding a pill fill whose length is the level. The fill is cel-shaded, with a hard-edged 28% white highlight over its top 45%. It bands need green at 60 and above, honey from 30, and terracotta under 30. Width glides over 600ms on the tray's ease, so switching critters slides every bar to the new levels. Colour changes over 200ms ease-out.
+- **Refilling:** The need a critter is tending gets a deep-leaf, bold label and a pair of rising chevrons after its bar that bob 3px on a 1.6s ease-in-out loop.
+- **Semantics:** Each bar is a meter named by its label, reading its percentage and "refilling" while tended, so no one has to judge a shade.
 
 ### Clock and Speed Toggle
 
@@ -396,7 +433,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 - **Don't** introduce hard offset shadows or heavy black borders.
 - **Don't** use a sharp, formal sans-serif as the brand typeface.
-- **Don't** use terracotta for broad fills, terrain, or anything other than focus and the blocked cue.
+- **Don't** use terracotta for broad fills, terrain, or anything other than focus, the blocked cue and a need running low.
 - **Don't** use emoji or assets from an existing game for portraits or icons; critters are authored SVG.
 - **Don't** mix icon kits or stroke weights alongside the 1.8-stroke family.
 - **Don't** add an outer border pattern that competes with a container's dashed inset contour.

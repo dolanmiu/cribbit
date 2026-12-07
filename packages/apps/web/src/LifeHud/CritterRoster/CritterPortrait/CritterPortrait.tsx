@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { Critter } from "../../sampleAgents";
+import type { CritterSpecies } from "../../../critters/critter";
 
 const frog = (
   <>
@@ -74,16 +74,16 @@ const bear = (
   </>
 );
 
-const critterArt: Record<Critter, ReactNode> = { frog, rabbit, bear };
+const speciesArt: Readonly<Record<CritterSpecies, ReactNode>> = { frog, rabbit, bear };
 
 /**
  * Authored critters stand in for agent avatars so the household reads as
  * residents of the meadow, drawn in the same cel-shaded palette as the scene.
  */
-export function CritterPortrait({ critter }: { critter: Critter }) {
+export function CritterPortrait({ species }: { species: CritterSpecies }) {
   return (
-    <svg aria-hidden="true" className="critter-portrait" focusable="false" viewBox="0 0 48 48">
-      {critterArt[critter]}
+    <svg aria-hidden="true" className="critter-art" focusable="false" viewBox="0 0 48 48">
+      {speciesArt[species]}
     </svg>
   );
 }

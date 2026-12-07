@@ -27,7 +27,10 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("region", { name: "Meadow controls" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Mossbell Meadow" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
+      "Mossbell Meadow",
+      "Pip's needs",
+    ]);
   });
 
   it("shows camera activity when the pointer reaches an edge", () => {
