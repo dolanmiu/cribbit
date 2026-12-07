@@ -51,6 +51,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The Firestore rules are tested against the real emulator, a JVM binary.
+      # cspell:words temurin
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Keyed on the lockfile, which pins firebase-tools and so the emulator it downloads.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm test
 

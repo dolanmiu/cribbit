@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy to Firebase Hosting
+    name: Deploy to Firebase
     runs-on: ubuntu-24.04
     environment:
       name: firebase-hosting
@@ -53,10 +53,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx turbo run build --filter=@cribbit/web
+      # The Firestore rules are generated from TypeScript, so they are built
+      # here alongside the site rather than read from the repository.
+      - run: npx turbo run build --filter=@cribbit/web --filter=@cribbit/firestore-rules
       - uses: google-github-actions/auth@v3
         with:
           project_id: cribbit-app
           workload_identity_provider: projects/873322647019/locations/global/workloadIdentityPools/github/providers/cribbit
           service_account: github-deploy@cribbit-app.iam.gserviceaccount.com
-      - run: npx --yes firebase-tools@15.38.1 deploy --only hosting --non-interactive
+      # One deploy, so the site never goes live without the rules it relies on.
+      - run: npx firebase deploy --only hosting,firestore:rules --non-interactive

@@ -1,10 +1,7 @@
 import type { AgentStatus } from "@cribbit/core/domain";
+import type { NeedKind, NeedLevels } from "@cribbit/models";
 
-/** What every critter has to keep topped up, as a life-sim resident does. */
-export type NeedKind = "hunger" | "energy" | "fun" | "social" | "hygiene" | "comfort";
-
-/** How full each need is, from 0 (empty) to 100 (topped up). */
-export type NeedLevels = Readonly<Record<NeedKind, number>>;
+export type { NeedKind, NeedLevels } from "@cribbit/models";
 
 /**
  * A critter's needs and the one it has gone to see to, if any. Tending is kept

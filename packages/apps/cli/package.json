@@ -50,7 +50,6 @@
     "react": "^19.3.1"
   },
   "devDependencies": {
-    "@cribbit/tooling": "0.1.0",
-    "tsx": "^4.20.6"
+    "@cribbit/tooling": "0.1.0"
   }
 }

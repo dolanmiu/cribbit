@@ -1,0 +1,116 @@
+import { FirestoreRulesModel } from "@firestore-rules/model";
+
+import {
+  collections,
+  cribSchema,
+  critterSchema,
+  furnitureSchema,
+  inviteSchema,
+  memberSchema,
+  planSchema,
+  taskSchema,
+  userSchema,
+} from "@cribbit/models";
+
+import { type BooleanFunction, documentPath, rule, signedInUid, source } from "./conditions";
+import { createCribsRules } from "./cribs";
+import { createInvitesRules } from "./invites";
+import { createMembershipsRules } from "./memberships";
+import { matchesSchema } from "./schemaRules";
+import { createUsersRules } from "./users";
+
+/**
+ * The database root, and the model the build renders.
+ *
+ * Everything the collections share is declared here: who is signed in, who
+ * belongs to or owns a crib, and one schema check per stored document, each
+ * generated from that document's schema in `@cribbit/models`. The collections
+ * are assembled in their own modules, which receive this instance so they can
+ * call these functions.
+ *
+ * Every function is a getter on this class itself, because the generator
+ * collects functions from the rendered class's own prototype and silently
+ * drops any it inherits. Anything not matched below is denied.
+ */
+export default class RootRules extends FirestoreRulesModel {
+  override get path(): string {
+    return "/databases/{database}/documents";
+  }
+
+  get isSignedIn(): BooleanFunction {
+    return this.defineFunc(rule("request.auth != null"));
+  }
+
+  get isCribMember(): BooleanFunction {
+    const cribId = this.args("cribId");
+    const membership = documentPath(
+      collections.cribs,
+      `$(${source(cribId)})`,
+      collections.members,
+      `$(${signedInUid})`,
+    );
+
+    return this.defineFunc(
+      rule(`(${source(this.isSignedIn.call([]))} && ${source(this.ctx.exists(membership))})`),
+    );
+  }
+
+  get isCribOwner(): BooleanFunction {
+    const cribId = this.args("cribId");
+    const crib = documentPath(collections.cribs, `$(${source(cribId)})`);
+
+    return this.defineFunc(
+      rule(
+        `(${source(this.isSignedIn.call([]))} && ${source(this.ctx.get(crib))}.data.ownerUid == ${signedInUid})`,
+      ),
+    );
+  }
+
+  get isUser(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), userSchema)));
+  }
+
+  get isInvite(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), inviteSchema)));
+  }
+
+  get isCrib(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), cribSchema)));
+  }
+
+  get isMember(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), memberSchema)));
+  }
+
+  get isPlan(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), planSchema)));
+  }
+
+  get isCritter(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), critterSchema)));
+  }
+
+  get isTask(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), taskSchema)));
+  }
+
+  get isFurniture(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), furnitureSchema)));
+  }
+
+  get users(): void {
+    return this.defineModel(createUsersRules(this));
+  }
+
+  get invites(): void {
+    return this.defineModel(createInvitesRules(this));
+  }
+
+  get cribs(): void {
+    return this.defineModel(createCribsRules(this));
+  }
+
+  get memberships(): void {
+    return this.defineModel(createMembershipsRules(this));
+  }
+}
