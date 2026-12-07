@@ -17,6 +17,10 @@ vi.mock("./account/firebaseAccounts", () => ({
   createFirebaseAccounts: vi.fn(() => ({ name: "accounts" })),
 }));
 
+vi.mock("./crib/firestore/firestoreCribStore", () => ({
+  createFirestoreCribStore: vi.fn(() => ({ name: "cribs" })),
+}));
+
 afterEach(() => {
   document.body.replaceChildren();
   vi.resetModules();
@@ -37,18 +41,21 @@ describe("web app entry point", () => {
     expect(vi.mocked(createRoot).mock.results[0].value.render).toHaveBeenCalledOnce();
   });
 
-  it("signs in through Firebase when it is configured", async () => {
+  it("signs in and keeps cribs through Firebase when it is configured", async () => {
     const rootElement = document.createElement("div");
     rootElement.id = "root";
     document.body.append(rootElement);
     const { initializeFirebase } = await import("./services/firebase");
     const { createFirebaseAccounts } = await import("./account/firebaseAccounts");
+    const { createFirestoreCribStore } = await import("./crib/firestore/firestoreCribStore");
     const auth = { name: "auth" };
-    vi.mocked(initializeFirebase).mockReturnValueOnce({ app: {}, auth } as never);
+    const db = { name: "db" };
+    vi.mocked(initializeFirebase).mockReturnValueOnce({ app: {}, auth, db } as never);
 
     await import("./Main");
 
     expect(createFirebaseAccounts).toHaveBeenCalledWith(auth);
+    expect(createFirestoreCribStore).toHaveBeenCalledWith(db);
   });
 
   it("reports a missing web app root", async () => {

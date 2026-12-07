@@ -1,0 +1,45 @@
+import { vi } from "vitest";
+
+import type { CribSnapshot, CribStore } from "./cribSnapshot";
+import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
+
+/**
+ * A crib store held in memory, standing in for Firestore. Clock writes come
+ * straight back to the watcher, as Firestore's listener would bring them.
+ */
+export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
+  let current = crib;
+  let watcher: ((crib: CribSnapshot) => void) | null = null;
+  let failWatch: ((error: unknown) => void) | null = null;
+
+  const cribs = {
+    openCrib: vi.fn(async () => current.cribId),
+    watch: vi.fn((_cribId: string, onChange: (crib: CribSnapshot) => void, onError) => {
+      watcher = onChange;
+      failWatch = onError;
+      onChange(current);
+
+      return () => {
+        watcher = null;
+      };
+    }),
+    setClock: vi.fn(async (_cribId: string, clock, needs) => {
+      current = applyClock(current, clock, needs);
+      watcher?.(current);
+    }),
+    editPlan: vi.fn(async () => {}),
+  } satisfies CribStore;
+
+  return {
+    cribs,
+    /** Changes the stored crib, as another player's write would. */
+    change(next: CribSnapshot) {
+      current = next;
+      watcher?.(current);
+    },
+    /** Breaks the crib's listener, as losing access to it would. */
+    breakWatch() {
+      failWatch?.(new Error("permission-denied"));
+    },
+  };
+}

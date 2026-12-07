@@ -1,29 +1,7 @@
 /*
- * The sign-in page: the meadow, still and dimmed under the Options dialog's
- * deep-leaf wash, with one paper card in the middle built like the HUD tray
- * (rim, Stage Lift, a dashed contour 6px inside).
+ * The sign-in card over the still meadow, built like the HUD tray: rim, Stage
+ * Lift and a dashed contour 6px inside.
  */
-.sign-in {
-  position: fixed;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: var(--surround);
-  inset: 0;
-}
-
-.sign-in__meadow {
-  position: absolute;
-  inset: 0;
-}
-
-.sign-in__meadow::after {
-  position: absolute;
-  background: rgb(70 96 78 / 24%);
-  content: "";
-  inset: 0;
-}
-
 .sign-in__card {
   position: relative;
   display: grid;
@@ -94,16 +72,6 @@
 
 .sign-in__note[data-tone="error"] {
   color: #84483f;
-}
-
-.sign-in__checking {
-  position: relative;
-  margin: 0;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--muted-foreground);
-  font-size: 0.9rem;
 }
 
 @keyframes sign-in-rise {

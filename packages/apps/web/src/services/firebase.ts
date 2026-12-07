@@ -1,5 +1,6 @@
 import { type FirebaseApp, getApps, initializeApp } from "firebase/app";
 import { type Auth, connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectFirestoreEmulator, type Firestore, getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,6 +15,7 @@ const firebaseConfig = {
 export type FirebaseServices = {
   readonly app: FirebaseApp;
   readonly auth: Auth;
+  readonly db: Firestore;
 };
 
 /**
@@ -38,10 +40,12 @@ export function initializeFirebase(): FirebaseServices | null {
 
   const app = getApps()[0] ?? initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getFirestore(app);
 
   if (import.meta.env.VITE_FIREBASE_EMULATORS === "true") {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    connectFirestoreEmulator(db, "127.0.0.1", 8080);
   }
 
-  return { app, auth };
+  return { app, auth, db };
 }

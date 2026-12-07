@@ -1,0 +1,150 @@
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import { AccountProvider } from "../account/AccountContext";
+import { pip } from "../account/fakeAccounts.test-utils";
+import type { CribStore, OpenCrib } from "../crib/cribSnapshot";
+import { createFakeCribs } from "../crib/fakeCribs.test-utils";
+import { sampleCrib } from "../crib/sampleCrib.test-utils";
+import { CribGate } from "./CribGate";
+
+vi.mock("@react-three/fiber", async () => {
+  const React = await import("react");
+
+  return { Canvas: () => React.createElement("canvas") };
+});
+
+vi.mock("../IsometricRtsDemo", () => ({
+  IsometricRtsDemo: function StageStandIn({ crib, setClock, editPlan }: OpenCrib) {
+    return (
+      <main aria-label="Meadow">
+        <p>{crib.critters.map((critter) => critter.name).join(", ")}</p>
+        <button onClick={() => setClock({ minute: 600, speed: "pause" }, {})} type="button">
+          Pause
+        </button>
+        <button
+          onClick={() => void editPlan({ type: "remove", walls: [], openings: [] })}
+          type="button"
+        >
+          Clear
+        </button>
+      </main>
+    );
+  },
+}));
+
+function renderGate(cribs: CribStore) {
+  const view = render(
+    <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
+      <CribGate cribs={cribs} />
+    </AccountProvider>,
+  );
+
+  return { ...view, user: userEvent.setup() };
+}
+
+describe("CribGate", () => {
+  it("opens the signed-in person's crib before showing the meadow", async () => {
+    const { cribs } = createFakeCribs();
+
+    renderGate(cribs);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Opening your crib…");
+    expect(await screen.findByText("Pip, Clover, Bramble")).toBeInTheDocument();
+    expect(cribs.openCrib).toHaveBeenCalledWith(pip);
+  });
+
+  it("writes the clock and the plan to the open crib, as the signed-in person", async () => {
+    const { cribs } = createFakeCribs();
+    const { user } = renderGate(cribs);
+
+    await user.click(await screen.findByRole("button", { name: "Pause" }));
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    expect(cribs.setClock).toHaveBeenCalledWith("crib-1", { minute: 600, speed: "pause" }, {});
+    expect(cribs.editPlan).toHaveBeenCalledWith("crib-1", pip.uid, {
+      type: "remove",
+      walls: [],
+      openings: [],
+    });
+  });
+
+  it("shows other players' changes as they arrive", async () => {
+    const { cribs, change } = createFakeCribs();
+    const crib = sampleCrib();
+
+    renderGate(cribs);
+    await screen.findByText("Pip, Clover, Bramble");
+    act(() => change({ ...crib, critters: [crib.critters[0]] }));
+
+    expect(screen.getByText("Pip")).toBeInTheDocument();
+  });
+
+  it("says when the crib can't be opened, or stops being readable", async () => {
+    const { cribs, breakWatch } = createFakeCribs();
+
+    renderGate(cribs);
+    await screen.findByText("Pip, Clover, Bramble");
+    act(() => breakWatch());
+
+    expect(screen.getByRole("status")).toHaveTextContent("Your crib couldn't be opened.");
+  });
+
+  it("says so when the crib could not be founded", async () => {
+    const { cribs } = createFakeCribs();
+    cribs.openCrib.mockRejectedValueOnce(new Error("unavailable"));
+
+    renderGate(cribs);
+
+    expect(await screen.findByText(/couldn't be opened/)).toBeInTheDocument();
+  });
+
+  it("says so when nobody lives in the crib", async () => {
+    const { cribs } = createFakeCribs({ ...sampleCrib(), critters: [] });
+
+    renderGate(cribs);
+
+    expect(await screen.findByText("Nobody lives in this crib yet.")).toBeInTheDocument();
+  });
+
+  it("reports a clock change that didn't save, and leaves the meadow as it was", async () => {
+    const { cribs } = createFakeCribs();
+    const failure = new Error("permission-denied");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    cribs.setClock.mockRejectedValueOnce(failure);
+    const { user } = renderGate(cribs);
+
+    await user.click(await screen.findByRole("button", { name: "Pause" }));
+
+    expect(logged).toHaveBeenCalledWith("A change to the crib didn't save.", failure);
+    expect(screen.getByText("Pip, Clover, Bramble")).toBeInTheDocument();
+    logged.mockRestore();
+  });
+
+  it("stops opening the crib once the meadow has closed", async () => {
+    const { cribs } = createFakeCribs();
+    const { unmount } = renderGate(cribs);
+
+    unmount();
+    await cribs.openCrib.mock.results[0].value;
+
+    expect(cribs.watch).not.toHaveBeenCalled();
+  });
+
+  it("ignores a crib that fails to open after the meadow has closed", async () => {
+    const { cribs } = createFakeCribs();
+    let refuse: (error: Error) => void = () => {};
+    cribs.openCrib.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        refuse = reject;
+      }),
+    );
+    const { unmount } = renderGate(cribs);
+
+    unmount();
+    await act(async () => refuse(new Error("unavailable")));
+
+    expect(cribs.watch).not.toHaveBeenCalled();
+  });
+});

@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { sampleCritters } from "../../critters/sampleCritters";
+import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
 import { useMeadowLife } from "../../meadowLife/useMeadowLife";
 import { MeadowClock } from "./MeadowClock";
 
 /** Runs the clock on the meadow's own time, as the tray does. */
 function Harness() {
-  const life = useMeadowLife(sampleCritters);
+  const { crib, setClock } = useSampleCrib();
+  const life = useMeadowLife(crib, setClock);
 
   return <MeadowClock minute={life.minute} onSpeedChange={life.setSpeed} speed={life.speed} />;
 }

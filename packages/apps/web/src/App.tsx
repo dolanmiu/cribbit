@@ -3,37 +3,45 @@ import { useMemo } from "react";
 import type { Account, Accounts } from "./account/account";
 import { AccountProvider } from "./account/AccountContext";
 import { type AccountState, useAccount } from "./account/useAccount";
-import { IsometricRtsDemo } from "./IsometricRtsDemo";
+import type { CribStore } from "./crib/cribSnapshot";
+import { CribGate } from "./CribGate/CribGate";
 import { SignInPage, type SignInStatus } from "./SignInPage/SignInPage";
 
+/** Who is signed in, and the cribs they open, wherever those are kept. */
+export type Backend = {
+  readonly accounts: Accounts;
+  readonly cribs: CribStore;
+};
+
 type AppProps = {
-  /** How to sign in, or `null` on a build with no Firebase configuration. */
-  accounts: Accounts | null;
+  /** The backend, or `null` on a build with no Firebase configuration. */
+  backend: Backend | null;
 };
 
 /**
  * Signing in comes first: the meadow opens only for someone signed in, and
  * everyone else sees the sign-in page.
  */
-export function App({ accounts }: AppProps) {
-  if (accounts === null) {
+export function App({ backend }: AppProps) {
+  if (backend === null) {
     return <SignInPage status="unavailable" />;
   }
 
-  return <SignedInOnly accounts={accounts} />;
+  return <SignedInOnly backend={backend} />;
 }
 
-function SignedInOnly({ accounts }: { accounts: Accounts }) {
-  const { state, signIn } = useAccount(accounts);
+function SignedInOnly({ backend }: { backend: Backend }) {
+  const { state, signIn } = useAccount(backend.accounts);
 
   if (state.kind === "signedIn") {
-    return <SignedInMeadow account={state.account} accounts={accounts} />;
+    return <SignedInMeadow account={state.account} backend={backend} />;
   }
 
   return <SignInPage onSignIn={signIn} status={signInStatus(state)} />;
 }
 
-function SignedInMeadow({ account, accounts }: { account: Account; accounts: Accounts }) {
+function SignedInMeadow({ account, backend }: { account: Account; backend: Backend }) {
+  const { accounts, cribs } = backend;
   const signedIn = useMemo(
     () => ({ account, signOut: () => void accounts.signOut() }),
     [account, accounts],
@@ -41,7 +49,7 @@ function SignedInMeadow({ account, accounts }: { account: Account; accounts: Acc
 
   return (
     <AccountProvider value={signedIn}>
-      <IsometricRtsDemo />
+      <CribGate cribs={cribs} />
     </AccountProvider>
   );
 }

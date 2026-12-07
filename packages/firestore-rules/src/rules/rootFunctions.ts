@@ -12,6 +12,7 @@ import type { BooleanFunction } from "./conditions";
 export type RootFunctions = {
   readonly isSignedIn: BooleanFunction;
   readonly isCribMember: BooleanFunction;
+  readonly isCribMemberAfter: BooleanFunction;
   readonly isCribOwner: BooleanFunction;
   readonly isUser: BooleanFunction;
   readonly isInvite: BooleanFunction;

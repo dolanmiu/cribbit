@@ -1,6 +1,7 @@
 import type { Vec2 } from "../geometry/vec2";
 import type { Lot } from "../lot/lot";
 import { type BuildPlan, emptyPlan, type OpeningId, type WallId } from "../plan/buildPlan";
+import type { BuildAction } from "../plan/buildPlanReducer";
 import type { BuildTool } from "./buildTools";
 
 /**
@@ -32,11 +33,21 @@ export type BuildCursor =
       readonly openings: readonly OpeningId[];
     };
 
+/**
+ * The last change build mode made to the plan, numbered so each one is sent to
+ * the stored plan exactly once even when two in a row are alike.
+ */
+export type BuildEdit = {
+  readonly serial: number;
+  readonly action: BuildAction;
+};
+
 export type BuildModeState = {
   readonly lot: Lot;
   readonly tool: BuildTool;
   readonly cursor: BuildCursor;
   readonly plan: BuildPlan;
+  readonly edit: BuildEdit | null;
 };
 
 /**
@@ -49,7 +60,9 @@ export type BuildModeEvent =
   | { readonly type: "pointerDown"; readonly pointer: PlanPointer }
   | { readonly type: "pointerUp" }
   | { readonly type: "pointerLeave" }
-  | { readonly type: "cancel" };
+  | { readonly type: "cancel" }
+  /** The stored plan changed, by this player's hand or another's. */
+  | { readonly type: "planChanged"; readonly plan: BuildPlan };
 
 /** Events the ground and standing walls report. */
 export type PlanPointerEvent = Extract<
@@ -60,5 +73,5 @@ export type PlanPointerEvent = Extract<
 export const idleCursor: BuildCursor = { kind: "idle" };
 
 export function createBuildModeState(lot: Lot, plan: BuildPlan = emptyPlan): BuildModeState {
-  return { lot, tool: "wall", cursor: idleCursor, plan };
+  return { lot, tool: "wall", cursor: idleCursor, plan, edit: null };
 }

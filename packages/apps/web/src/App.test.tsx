@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { useSignedIn } from "./account/AccountContext";
 import { createFakeAccounts, pip } from "./account/fakeAccounts.test-utils";
 import { App } from "./App";
+import type { OpenCrib } from "./crib/cribSnapshot";
+import { createFakeCribs } from "./crib/fakeCribs.test-utils";
 
 vi.mock("@react-three/fiber", async () => {
   const React = await import("react");
@@ -13,12 +15,14 @@ vi.mock("@react-three/fiber", async () => {
 });
 
 vi.mock("./IsometricRtsDemo", () => ({
-  IsometricRtsDemo: function MeadowStandIn() {
+  IsometricRtsDemo: function MeadowStandIn({ crib }: OpenCrib) {
     const { account, signOut } = useSignedIn();
 
     return (
       <main aria-label="Meadow">
-        <p>{account.displayName}'s meadow</p>
+        <p>
+          {account.displayName}'s meadow, home to {crib.critters.length}
+        </p>
         <button onClick={signOut} type="button">
           Sign out
         </button>
@@ -29,14 +33,15 @@ vi.mock("./IsometricRtsDemo", () => ({
 
 function renderApp() {
   const fake = createFakeAccounts();
+  const { cribs } = createFakeCribs();
 
-  render(<App accounts={fake.accounts} />);
+  render(<App backend={{ accounts: fake.accounts, cribs }} />);
 
   return { ...fake, user: userEvent.setup() };
 }
 
 describe("App", () => {
-  it("shows only the meadow while it checks for a session, then lets a returning visitor in", () => {
+  it("shows only the meadow while it checks for a session, then lets a returning visitor in", async () => {
     const { restore } = renderApp();
 
     expect(screen.getByRole("status")).toHaveTextContent("Opening the meadow");
@@ -45,7 +50,7 @@ describe("App", () => {
 
     act(() => restore(pip));
 
-    expect(screen.getByText("Pip Meadows's meadow")).toBeInTheDocument();
+    expect(await screen.findByText("Pip Meadows's meadow, home to 3")).toBeInTheDocument();
   });
 
   it("asks anyone signed out to sign in before the meadow opens", async () => {
@@ -64,7 +69,7 @@ describe("App", () => {
 
     await act(async () => finishSignIn(pip));
 
-    expect(screen.getByText("Pip Meadows's meadow")).toBeInTheDocument();
+    expect(await screen.findByText("Pip Meadows's meadow, home to 3")).toBeInTheDocument();
   });
 
   it("says when signing in fails, but not when the visitor closes the popup", async () => {
@@ -88,14 +93,14 @@ describe("App", () => {
     const { restore, user, accounts } = renderApp();
 
     act(() => restore(pip));
-    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    await user.click(await screen.findByRole("button", { name: "Sign out" }));
 
     expect(accounts.signOut).toHaveBeenCalledOnce();
     expect(await screen.findByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
   });
 
   it("cannot sign anyone in on a build with no Firebase configuration", () => {
-    render(<App accounts={null} />);
+    render(<App backend={null} />);
 
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent(

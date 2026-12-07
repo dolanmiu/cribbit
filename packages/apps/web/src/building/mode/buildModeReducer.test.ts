@@ -134,3 +134,36 @@ describe("switching tools", () => {
     expect(run(stateWith(emptyPlan, "door"), { type: "pointerLeave" }).cursor).toBe(idleCursor);
   });
 });
+
+describe("taking the stored plan", () => {
+  const changed = (plan: typeof emptyPlan) => ({ type: "planChanged", plan }) as const;
+
+  it("records each change for the stored plan, numbered so none is sent twice", () => {
+    const drawn = run(stateWith(emptyPlan, "wall"), ...dragAlong(p(1, 1), p(4, 1)));
+    const again = run(drawn, ...dragAlong(p(1, 3), p(4, 3)));
+
+    expect(drawn.edit).toMatchObject({ serial: 1, action: { type: "buildWalls" } });
+    expect(again.edit?.serial).toBe(2);
+    expect(run(drawn, press(p(2, 6)), release).edit).toBe(drawn.edit);
+  });
+
+  it("carries on a gesture over what still stands", () => {
+    const sliding = run(stateWith(wallPlan, "door"), press(p(2, 2), wall));
+    const resting = run(stateWith(wallPlan, "door"), move(p(2, 2), wall));
+
+    expect(run(sliding, changed(sliding.plan)).cursor).toBe(sliding.cursor);
+    expect(run(resting, changed(wallPlan)).cursor).toBe(resting.cursor);
+    expect(run(stateWith(wallPlan, "wall"), changed(emptyPlan)).plan).toBe(emptyPlan);
+  });
+
+  it("lets go of whatever someone else took away meanwhile", () => {
+    const sliding = run(stateWith(wallPlan, "door"), press(p(2, 2), wall));
+    const resting = run(stateWith(wallPlan, "door"), move(p(2, 2), wall));
+    const erasing = run(stateWith(wallPlan, "remove"), press(p(2, 2), wall));
+
+    expect(run(sliding, changed(wallPlan)).cursor).toBe(idleCursor);
+    expect(run(resting, changed(emptyPlan)).cursor).toBe(idleCursor);
+    expect(run(erasing, changed(emptyPlan)).cursor).toBe(idleCursor);
+    expect(run(erasing, changed(wallPlan)).cursor).toBe(erasing.cursor);
+  });
+});

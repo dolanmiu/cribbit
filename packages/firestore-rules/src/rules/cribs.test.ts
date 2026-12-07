@@ -10,9 +10,9 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, cribPath } from "@cribbit/models";
+import { cribChildPath, cribPath, mainPlanId } from "@cribbit/models";
 
-import { cribId, newCrib, newMembership, seedCrib } from "../fixtures";
+import { cribId, newCrib, newCritter, newMembership, seedCrib } from "../fixtures";
 import {
   ownerUid,
   playerUid,
@@ -36,6 +36,50 @@ describe("cribs", () => {
 
     await assertSucceeds(batch.commit());
     await assertSucceeds(getDoc(doc(db, cribPath(cribId))));
+  });
+
+  it("founds a crib with its plan, critters and tasks in the same batch", async () => {
+    const db = signedInAs(environment(), ownerUid).firestore();
+    const batch = writeBatch(db);
+
+    batch.set(doc(db, cribPath(cribId)), newCrib(ownerUid));
+    batch.set(
+      doc(db, cribChildPath(cribId, "members", ownerUid)),
+      newMembership(ownerUid, "owner"),
+    );
+    batch.set(doc(db, cribChildPath(cribId, "plans", mainPlanId)), {
+      nodes: {},
+      walls: {},
+      openings: {},
+      nextId: 1,
+      updatedBy: ownerUid,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, cribChildPath(cribId, "critters", "pip")), newCritter());
+
+    await assertSucceeds(batch.commit());
+  });
+
+  it("refuses to found a crib again over one that already stands", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), ownerUid).firestore();
+    const batch = writeBatch(db);
+
+    batch.set(doc(db, cribPath(cribId)), newCrib(ownerUid));
+    batch.set(
+      doc(db, cribChildPath(cribId, "members", ownerUid)),
+      newMembership(ownerUid, "owner"),
+    );
+    await assertFails(batch.commit());
+  });
+
+  it("refuses to fill a crib for someone who is not joining it", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), strangerUid).firestore();
+    const batch = writeBatch(db);
+
+    batch.set(doc(db, cribChildPath(cribId, "critters", "intruder")), newCritter());
+    await assertFails(batch.commit());
   });
 
   it("refuses a crib with nobody in it, or founded in someone else's name", async () => {

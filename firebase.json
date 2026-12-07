@@ -1,6 +1,7 @@
 {
   "firestore": {
-    "rules": "packages/firestore-rules/dist/firestore.rules"
+    "rules": "packages/firestore-rules/dist/firestore.rules",
+    "indexes": "packages/firestore-rules/firestore.indexes.json"
   },
   "hosting": {
     "public": "packages/apps/web/dist",

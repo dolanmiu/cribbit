@@ -1,0 +1,33 @@
+/* The still meadow behind sign-in and loading, dimmed like the Options dialog's scrim. */
+.meadow-page {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--surround);
+  inset: 0;
+}
+
+.meadow-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.meadow-backdrop::after {
+  position: absolute;
+  background: rgb(70 96 78 / 24%);
+  content: "";
+  inset: 0;
+}
+
+.meadow-page__notice {
+  position: relative;
+  max-width: 26rem;
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  text-align: center;
+}

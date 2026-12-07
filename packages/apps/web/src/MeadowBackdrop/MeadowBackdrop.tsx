@@ -1,0 +1,48 @@
+import { Canvas } from "@react-three/fiber";
+import type { ReactNode } from "react";
+
+import { MeadowScenery } from "../MeadowScenery/MeadowScenery";
+
+import "../isometric.css";
+import "./meadowBackdrop.css";
+
+/**
+ * The meadow lying still under a light deep-leaf wash, behind whatever stands
+ * between a visitor and their crib: signing in, or the crib opening.
+ */
+export function MeadowBackdrop() {
+  return (
+    <div aria-hidden className="meadow-backdrop">
+      <Canvas
+        camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
+        dpr={[1, 1.5]}
+        flat
+        orthographic
+        shadows="percentage"
+      >
+        <MeadowScenery />
+      </Canvas>
+    </div>
+  );
+}
+
+/** A whole page of the still meadow, holding one card or notice in its middle. */
+export function MeadowPage({ children }: { children: ReactNode }) {
+  return (
+    <main className="meadow-page">
+      <MeadowBackdrop />
+      {children}
+    </main>
+  );
+}
+
+/** A small paper note over the still meadow, for a moment's wait or a problem. */
+export function MeadowNotice({ children }: { children: ReactNode }) {
+  return (
+    <MeadowPage>
+      <p className="meadow-page__notice" role="status">
+        {children}
+      </p>
+    </MeadowPage>
+  );
+}

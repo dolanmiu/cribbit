@@ -1,10 +1,7 @@
-import { Canvas } from "@react-three/fiber";
-
 import { Button } from "@cribbit/core/ui/components/button";
 
-import { MeadowScenery } from "../MeadowScenery/MeadowScenery";
+import { MeadowNotice, MeadowPage } from "../MeadowBackdrop/MeadowBackdrop";
 
-import "../isometric.css";
 import "./signInPage.css";
 
 /**
@@ -39,50 +36,36 @@ const notes: Readonly<Record<SignInStatus, string>> = {
 export function SignInPage({ status, onSignIn }: SignInPageProps) {
   const note = notes[status];
 
-  return (
-    <main className="sign-in" data-status={status}>
-      <div aria-hidden className="sign-in__meadow">
-        <Canvas
-          camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
-          dpr={[1, 1.5]}
-          flat
-          orthographic
-          shadows="percentage"
-        >
-          <MeadowScenery />
-        </Canvas>
-      </div>
+  if (status === "checking") {
+    return <MeadowNotice>{note}</MeadowNotice>;
+  }
 
-      {status === "checking" ? (
-        <p className="sign-in__checking" role="status">
+  return (
+    <MeadowPage>
+      <section aria-labelledby="sign-in-title" className="sign-in__card">
+        <h1 className="sign-in__title" id="sign-in-title">
+          Cribbit
+        </h1>
+        <p className="sign-in__lede">
+          Your agents, at home. Sign in to open your crib, and to build it with the friends you
+          invite.
+        </p>
+        <Button
+          className="sign-in__button"
+          disabled={status === "pending" || status === "unavailable"}
+          onClick={onSignIn}
+          size="lg"
+        >
+          Continue with Google
+        </Button>
+        <p
+          className="sign-in__note"
+          data-tone={status === "failed" ? "error" : undefined}
+          role="status"
+        >
           {note}
         </p>
-      ) : (
-        <section aria-labelledby="sign-in-title" className="sign-in__card">
-          <h1 className="sign-in__title" id="sign-in-title">
-            Cribbit
-          </h1>
-          <p className="sign-in__lede">
-            Your agents, at home. Sign in to open your crib, and to build it with the friends you
-            invite.
-          </p>
-          <Button
-            className="sign-in__button"
-            disabled={status === "pending" || status === "unavailable"}
-            onClick={onSignIn}
-            size="lg"
-          >
-            Continue with Google
-          </Button>
-          <p
-            className="sign-in__note"
-            data-tone={status === "failed" ? "error" : undefined}
-            role="status"
-          >
-            {note}
-          </p>
-        </section>
-      )}
-    </main>
+      </section>
+    </MeadowPage>
   );
 }

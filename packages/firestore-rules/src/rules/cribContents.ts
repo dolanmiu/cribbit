@@ -43,6 +43,7 @@ function createContentRules(
   content: ContentRules,
 ): IFirestoreRulesModelConstructor {
   const isMember = (): string => call(root.isCribMember, "cribId");
+  const isMemberAfter = (): string => call(root.isCribMemberAfter, "cribId");
   const isValid = call(content.isValid, incoming);
 
   return class extends FirestoreRulesModel {
@@ -59,11 +60,11 @@ function createContentRules(
     }
 
     override create(): Condition {
-      return rule(allOf(isMember(), isValid, ...content.onCreate));
+      return rule(allOf(isMemberAfter(), isValid, ...content.onCreate));
     }
 
     override update(): Condition {
-      return rule(allOf(isMember(), isValid, ...content.onUpdate));
+      return rule(allOf(isMemberAfter(), isValid, ...content.onUpdate));
     }
 
     override delete(): Condition {
