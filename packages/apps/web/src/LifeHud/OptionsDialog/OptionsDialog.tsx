@@ -21,6 +21,7 @@ import {
   PluginIcon,
   PrivacyIcon,
 } from "../HudIcon";
+import { AccountPanel } from "./AccountPanel/AccountPanel";
 import { type McpServer, PluginsPanel } from "./PluginsPanel/PluginsPanel";
 import { UpcomingPanel } from "./UpcomingPanel/UpcomingPanel";
 
@@ -33,14 +34,8 @@ type UpcomingTab = {
   description: string;
 };
 
-/** The pages after Plugins, listed so the dialog shows where each setting will live. */
+/** The pages after Account, listed so the dialog shows where each setting will live. */
 const upcomingTabs: readonly UpcomingTab[] = [
-  {
-    value: "account",
-    label: "Account",
-    icon: <AccountIcon />,
-    description: "Sign in to keep your meadow, its critters and their plugins on every device.",
-  },
   {
     value: "models",
     label: "LLM Models",
@@ -122,6 +117,10 @@ export function OptionsDialog() {
               <PluginIcon />
               <span className="options-dialog__tab-label">Plugins</span>
             </TabsTrigger>
+            <TabsTrigger className="options-dialog__tab" value="account">
+              <AccountIcon />
+              <span className="options-dialog__tab-label">Account</span>
+            </TabsTrigger>
             {upcomingTabs.map((tab) => (
               <TabsTrigger className="options-dialog__tab" key={tab.value} value={tab.value}>
                 {tab.icon}
@@ -132,6 +131,9 @@ export function OptionsDialog() {
 
           <TabsContent className="options-dialog__page" value="plugins">
             <PluginsPanel onAdd={addServer} onRemove={removeServer} servers={servers} />
+          </TabsContent>
+          <TabsContent className="options-dialog__page" value="account">
+            <AccountPanel />
           </TabsContent>
           {upcomingTabs.map((tab) => (
             <TabsContent className="options-dialog__page" key={tab.value} value={tab.value}>

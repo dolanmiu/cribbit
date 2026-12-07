@@ -26,7 +26,8 @@
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "spellcheck": "cspell \"**/*\"",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "emulators": "turbo run build --filter=@cribbit/firestore-rules && firebase emulators:start --only auth,firestore"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

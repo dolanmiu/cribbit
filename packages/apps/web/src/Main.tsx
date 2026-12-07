@@ -1,12 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { IsometricRtsDemo } from "./IsometricRtsDemo";
+import { createFirebaseAccounts } from "./account/firebaseAccounts";
+import { App } from "./App";
 import { initializeFirebase } from "./services/firebase";
 
 import "./theme.css";
 
-initializeFirebase();
+const firebase = initializeFirebase();
+const accounts = firebase === null ? null : createFirebaseAccounts(firebase.auth);
 
 const rootElement = document.getElementById("root");
 
@@ -16,6 +18,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <IsometricRtsDemo />
+    <App accounts={accounts} />
   </StrictMode>,
 );
