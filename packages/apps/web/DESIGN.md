@@ -151,6 +151,15 @@ components:
   mode-tile-pressed:
     backgroundColor: "{colors.deep-leaf}"
     textColor: "{colors.warm-surface}"
+  build-palette:
+    backgroundColor: "{colors.warm-surface}"
+    rounded: "1.4rem"
+    padding: "0.45rem"
+  build-tool:
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.tile}"
+    size: "3.6rem"
   mode-tile-compact:
     textColor: "{colors.text}"
     typography: "{typography.label}"
@@ -212,7 +221,7 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 
 ### Tertiary
 
-- **Terracotta Cue** (terracotta): Focus outlines, the "blocked" status dot and its breathing halo, and the faint tint behind the "Needs you" chip (16%), whose text is a darkened terracotta (#84483f).
+- **Terracotta Cue** (terracotta): Focus outlines, the "blocked" status dot and its breathing halo, the faint tint behind the "Needs you" chip (16%), whose text is a darkened terracotta (#84483f), and the see-through build ghost for walls about to come down or that cannot go up.
 
 ### Neutral
 
@@ -229,7 +238,7 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 **The Terrain-Led Rule.** Keep pastel terrain dominant; interface surfaces are cream or paper so they stay quiet and readable over the scene.
 
-**The One-Cue Rule.** Terracotta is reserved for focus, the blocked-agent cue and form errors, which use the darkened #84483f as text. It appears as an outline, a dot, a halo or a faint chip tint, never as a broad fill.
+**The One-Cue Rule.** Terracotta is reserved for focus, the blocked-agent cue, form errors, which use the darkened #84483f as text, and build ghosts that warn of a removal or a wall that cannot stand. It appears as an outline, a dot, a halo, a faint chip tint or a see-through ghost, never as a broad opaque fill.
 
 **The Deep-Leaf Press Rule.** Every pressed toggle in the tray fills with deep leaf and turns its content warm paper; hover is pale cream with deep-leaf content. Selection never uses sage as a fill.
 
@@ -343,7 +352,19 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Mode Tiles
 
 - **Shape:** 3.6rem squares with 1rem corners, a 1.4rem glyph above a 0.85rem label (Live, Build, Shop); 2.5rem-tall pills with the glyph beside the label on the compact tray.
-- **States:** Hover pale cream with deep-leaf content; pressed deep leaf with warm-paper content. Modes that aren't ready say so in the status line.
+- **States:** Hover pale cream with deep-leaf content; pressed deep leaf with warm-paper content. Modes that aren't ready (Shop) say so in the status line.
+
+### Build Palette
+
+- **Character:** The build tools, raised out of the tray only while Build is the mode.
+- **Shape:** A small paper tray 1rem above the main one, over its right end (centred on the compact tray): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
+- **Tools:** Wall, Door, Window and Remove as 3.6rem mode tiles with the same hover and pressed states. The status line carries the active tool's hint, or why a pending change won't go ahead.
+
+### Build Mode in the Scene
+
+- **Grid:** A pale warm-paper pad over the lot crossed by deep-leaf grid lines at 40%, shown only while building. The stage cursor becomes a crosshair and a deep-leaf ring marks the corner under the pointer.
+- **Walls:** Cream (#f2e6cc) cel-shaded panels with round corner posts, doors in the cottage's brown (#9d7663) and windows in its teal glass (#8dbcc0). Walls cast shadows but don't receive them.
+- **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot stand.
 
 ### Sample Tag
 

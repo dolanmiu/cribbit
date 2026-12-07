@@ -1,18 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import type { PanDirection, PointerPosition } from "./edgePan";
-import { CameraRig, IsometricRtsDemo } from "./IsometricRtsDemo";
+import { IsometricRtsDemo } from "./IsometricRtsDemo";
 
 import "@testing-library/jest-dom/vitest";
-
-const fiberHarness = vi.hoisted(() => ({
-  camera: {
-    position: { x: 12, y: 16, z: 12 },
-    lookAt: vi.fn(),
-  },
-  size: { width: 800, height: 600 },
-}));
 
 vi.mock("@react-three/fiber", async () => {
   const React = await import("react");
@@ -23,22 +14,10 @@ vi.mock("@react-three/fiber", async () => {
         "aria-label": "Isometric view of a small meadow",
         "data-testid": "r3f-canvas",
       }),
-    useFrame: (callback: (state: object, delta: number) => void) => callback({}, 1 / 60),
-    useThree: (
-      selector: (state: {
-        camera: typeof fiberHarness.camera;
-        size: typeof fiberHarness.size;
-      }) => unknown,
-    ) => selector({ camera: fiberHarness.camera, size: fiberHarness.size }),
   };
 });
 
 const idleMessage = "Move to an edge or press WASD to pan";
-
-afterEach(() => {
-  fiberHarness.camera.position = { x: 12, y: 16, z: 12 };
-  fiberHarness.camera.lookAt.mockClear();
-});
 
 describe("IsometricRtsDemo", () => {
   it("fills the screen with the meadow and floats one HUD over it", () => {
@@ -118,63 +97,29 @@ describe("IsometricRtsDemo", () => {
     fireEvent.blur(stage);
     expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
   });
-});
 
-describe("CameraRig", () => {
-  it("aims at the meadow and pans from edge input", () => {
-    const pointerRef = { current: { x: 800, y: 300 } satisfies PointerPosition };
-    const keyboardDirectionRef = { current: null satisfies PanDirection | null };
-    const resetRequestRef = { current: 0 };
+  it("opens the build palette in Build mode and puts the active tool's hint in the status", () => {
+    render(<IsometricRtsDemo />);
 
-    render(
-      <CameraRig
-        pointerRef={pointerRef}
-        keyboardDirectionRef={keyboardDirectionRef}
-        resetRequestRef={resetRequestRef}
-      />,
+    expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Build" }));
+    expect(screen.getByRole("group", { name: "Build tools" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Wall" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Drag between grid points to raise a wall",
     );
 
-    expect(fiberHarness.camera.lookAt).toHaveBeenCalledWith(0, 0, 0);
-    expect(fiberHarness.camera.position.x).toBeGreaterThan(12);
-    expect(fiberHarness.camera.position.z).toBeLessThan(12);
-  });
+    fireEvent.click(screen.getByRole("button", { name: "Window" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Click a wall to fit a window");
 
-  it("prioritizes active keyboard input over the pointer edge", () => {
-    const pointerRef = { current: { x: 800, y: 300 } satisfies PointerPosition };
-    const keyboardDirectionRef = {
-      current: { x: -Math.SQRT1_2, z: Math.SQRT1_2 } satisfies PanDirection,
-    };
-    const resetRequestRef = { current: 0 };
+    fireEvent.keyDown(screen.getByRole("region", { name: "Interactive isometric meadow" }), {
+      key: "Escape",
+    });
+    expect(screen.getByRole("button", { name: "Window" })).toHaveAttribute("aria-pressed", "true");
 
-    render(
-      <CameraRig
-        pointerRef={pointerRef}
-        keyboardDirectionRef={keyboardDirectionRef}
-        resetRequestRef={resetRequestRef}
-      />,
-    );
-
-    expect(fiberHarness.camera.position.x).toBeLessThan(12);
-    expect(fiberHarness.camera.position.z).toBeGreaterThan(12);
-  });
-
-  it("returns the camera to its starting position after a reset request", () => {
-    const pointerRef = { current: null satisfies PointerPosition | null };
-    const keyboardDirectionRef = { current: null satisfies PanDirection | null };
-    const resetRequestRef = { current: 0 };
-    const renderRig = () => (
-      <CameraRig
-        pointerRef={pointerRef}
-        keyboardDirectionRef={keyboardDirectionRef}
-        resetRequestRef={resetRequestRef}
-      />
-    );
-    const { rerender } = render(renderRig());
-
-    fiberHarness.camera.position = { x: 21, y: 16, z: -19 };
-    resetRequestRef.current = 1;
-    rerender(renderRig());
-
-    expect(fiberHarness.camera.position).toEqual({ x: 12, y: 16, z: 12 });
+    fireEvent.click(screen.getByRole("button", { name: "Live" }));
+    expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
   });
 });

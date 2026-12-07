@@ -1,0 +1,74 @@
+/*
+ * The build palette rises out of the tray while Build is the mode. Unlayered for the
+ * same reason as the tray: it restyles shadcn toggles and must beat their utilities.
+ */
+.build-palette.build-palette {
+  position: absolute;
+  z-index: 1;
+  right: 1.15rem;
+  bottom: calc(100% + 1rem);
+  gap: 0.3rem;
+  padding: 0.45rem;
+  border: 2px solid var(--hud-rim);
+  border-radius: 1.4rem;
+  background: var(--hud-paper);
+  box-shadow:
+    0 14px 30px rgb(83 105 93 / 13%),
+    0 2px 6px rgb(83 105 93 / 10%);
+  animation: build-palette-rise 320ms var(--hud-ease);
+}
+
+/* The Nested-Contour Rule, at the palette's smaller radius. */
+.build-palette.build-palette::after {
+  position: absolute;
+  border: 1px dashed rgb(91 122 103 / 32%);
+  border-radius: 1.05rem;
+  content: "";
+  inset: 4px;
+  pointer-events: none;
+}
+
+.build-palette__item.build-palette__item {
+  display: grid;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0.35rem 0 0.3rem;
+  border-radius: 1rem;
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1;
+  place-items: center;
+  row-gap: 0.15rem;
+}
+
+.build-palette__item .hud-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.build-palette__item.build-palette__item:hover {
+  background: var(--hud-hover);
+  color: var(--hud-leaf);
+}
+
+.build-palette__item.build-palette__item[aria-pressed="true"] {
+  background: var(--hud-leaf);
+  color: var(--hud-paper);
+}
+
+@keyframes build-palette-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* On the compact tray the palette centres over it, as the tray itself does. */
+@media (max-width: 1120px) {
+  .build-palette.build-palette {
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+}

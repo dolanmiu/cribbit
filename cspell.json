@@ -35,7 +35,8 @@
     "Nunito",
     "fontsource",
     "unlayered",
-    "WASD"
+    "WASD",
+    "jsnext"
   ],
   "ignorePaths": [
     "**/dist/**",

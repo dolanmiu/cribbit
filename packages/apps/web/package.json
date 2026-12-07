@@ -22,7 +22,8 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@types/three": "^0.187.0",
-    "@cribbit/tooling": "0.1.0"
+    "@cribbit/tooling": "0.1.0",
+    "@react-three/test-renderer": "^9.1.1",
+    "@types/three": "^0.187.0"
   }
 }

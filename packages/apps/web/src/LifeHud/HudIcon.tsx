@@ -75,6 +75,43 @@ export function BuildIcon() {
   );
 }
 
+export function WallIcon() {
+  return (
+    <HudIcon>
+      <path d="M4 6.5h16v11H4z" />
+      <path d="M4 12h16M9.5 6.5V12M15 6.5V12M7 12v5.5M12.2 12v5.5M17.2 12v5.5" />
+    </HudIcon>
+  );
+}
+
+export function DoorIcon() {
+  return (
+    <HudIcon>
+      <path d="M7 20V5.6C7 4.7 7.7 4 8.6 4h6.8c.9 0 1.6.7 1.6 1.6V20" />
+      <path d="M4.5 20h15" />
+      <circle cx="14" cy="12.5" r=".9" />
+    </HudIcon>
+  );
+}
+
+export function WindowIcon() {
+  return (
+    <HudIcon>
+      <rect height="14" rx="1.6" width="14" x="5" y="5" />
+      <path d="M12 5v14M5 12h14" />
+    </HudIcon>
+  );
+}
+
+export function RemoveIcon() {
+  return (
+    <HudIcon>
+      <path d="m12.6 4.6 6.8 6.8-2.6 2.6L10 7.2z" />
+      <path d="m11.3 10.6-6.6 6.6a1.5 1.5 0 0 0 2.1 2.1l6.6-6.6" />
+    </HudIcon>
+  );
+}
+
 export function ShopIcon() {
   return (
     <HudIcon>

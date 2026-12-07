@@ -95,6 +95,11 @@ body {
   outline-offset: -6px;
 }
 
+/* Building is precise work, so the pointer becomes a crosshair over the lot. */
+.valley-stage[data-mode="build"] {
+  cursor: crosshair;
+}
+
 .valley-stage__canvas {
   position: absolute;
   inset: 0;

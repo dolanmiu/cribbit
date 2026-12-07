@@ -20,7 +20,7 @@ Provide a runnable proof of concept for an isometric scene that pans when the po
 
 ## Capabilities and Constraints
 
-The scene is a small POC in `packages/apps/web`, runnable with `npm run dev` from that workspace. No additional game or production requirements have been specified.
+The scene is a small POC in `packages/apps/web`, runnable with `npm run dev` from that workspace. Build mode raises straight and diagonal walls on a grid lot and fits doors and windows into them; its walkability graph is shaped for path-finding to come. Built walls live in memory only. No additional game or production requirements have been specified.
 
 ## Evidence on Hand
 

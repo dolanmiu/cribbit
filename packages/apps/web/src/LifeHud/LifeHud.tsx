@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { Button } from "@cribbit/core/ui/components/button";
 import {
   Tooltip,
@@ -8,7 +6,9 @@ import {
   TooltipTrigger,
 } from "@cribbit/core/ui/components/tooltip";
 
+import type { BuildTool } from "../building/mode/buildTools";
 import { AgentRoster } from "./AgentRoster/AgentRoster";
+import { BuildPalette } from "./BuildPalette/BuildPalette";
 import { RecentreIcon } from "./HudIcon";
 import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
@@ -26,25 +26,39 @@ const panMessages: Record<PanStatus, string> = {
   centred: "Camera centred",
 };
 
-/** Build and Shop say plainly that they are not ready, rather than doing nothing. */
-const modeNotes: Record<HudMode, string | null> = {
-  live: null,
-  build: "Build tools aren't ready yet",
-  shop: "The shop hasn't opened yet",
+/** What the tray needs to show and switch build tools. */
+export type HudBuildControls = {
+  tool: BuildTool;
+  /** The active tool's hint, or why the pending change will not go ahead. */
+  note: string;
+  onToolChange: (tool: BuildTool) => void;
 };
 
 type LifeHudProps = {
   panStatus: PanStatus;
   onRecentre: () => void;
+  mode: HudMode;
+  onModeChange: (mode: HudMode) => void;
+  build: HudBuildControls;
 };
+
+/** Shop says plainly that it is not ready, rather than doing nothing. */
+function getModeNote(mode: HudMode, build: HudBuildControls): string | null {
+  const notes: Record<HudMode, string | null> = {
+    live: null,
+    build: build.note,
+    shop: "The shop hasn't opened yet",
+  };
+
+  return notes[mode];
+}
 
 /**
  * The single floating tray over the full-screen meadow. It gathers everything a
  * life-sim keeps at hand, so the scene itself never needs other chrome.
  */
-export function LifeHud({ panStatus, onRecentre }: LifeHudProps) {
-  const [mode, setMode] = useState<HudMode>("live");
-  const modeNote = modeNotes[mode];
+export function LifeHud({ panStatus, onRecentre, mode, onModeChange, build }: LifeHudProps) {
+  const modeNote = getModeNote(mode, build);
   const statusMessage =
     panStatus === "idle" && modeNote !== null ? modeNote : panMessages[panStatus];
 
@@ -83,8 +97,10 @@ export function LifeHud({ panStatus, onRecentre }: LifeHudProps) {
             </Tooltip>
             <OptionsDialog />
           </div>
-          <ModeSwitch mode={mode} onModeChange={setMode} />
+          <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>
+
+        {mode === "build" && <BuildPalette onToolChange={build.onToolChange} tool={build.tool} />}
       </section>
     </TooltipProvider>
   );

@@ -1,12 +1,36 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { type ComponentProps, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import type { BuildTool } from "../building/mode/buildTools";
 import { LifeHud } from "./LifeHud";
+import type { HudMode } from "./ModeSwitch/ModeSwitch";
+
+type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
+  onRecentre?: () => void;
+  buildNote?: string;
+};
+
+/** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
+function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
+  const [mode, setMode] = useState<HudMode>("live");
+  const [tool, setTool] = useState<BuildTool>("wall");
+
+  return (
+    <LifeHud
+      build={{ tool, note: buildNote ?? `Using the ${tool} tool`, onToolChange: setTool }}
+      mode={mode}
+      onModeChange={setMode}
+      onRecentre={onRecentre}
+      panStatus={panStatus}
+    />
+  );
+}
 
 describe("LifeHud", () => {
   it("names the place, marks the sample data and centres the camera on request", () => {
     const onRecentre = vi.fn();
-    render(<LifeHud onRecentre={onRecentre} panStatus="idle" />);
+    render(<Harness onRecentre={onRecentre} panStatus="idle" />);
 
     expect(screen.getByRole("heading", { name: "Mossbell Meadow" })).toBeInTheDocument();
     expect(screen.getByText("POC · sample data")).toBeInTheDocument();
@@ -17,18 +41,28 @@ describe("LifeHud", () => {
   });
 
   it("opens the options dialog from the tray", async () => {
-    render(<LifeHud onRecentre={vi.fn()} panStatus="idle" />);
+    render(<Harness panStatus="idle" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Options" }));
 
     expect(await screen.findByRole("dialog", { name: "Options" })).toBeInTheDocument();
   });
 
-  it("explains modes that are not ready instead of silently switching", () => {
-    render(<LifeHud onRecentre={vi.fn()} panStatus="idle" />);
+  it("raises the build palette in Build mode and reports the build note", () => {
+    render(<Harness panStatus="idle" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Build" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Build tools aren't ready yet");
+    expect(screen.getByRole("status")).toHaveTextContent("Using the wall tool");
+
+    fireEvent.click(screen.getByRole("button", { name: "Door" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Using the door tool");
+
+    fireEvent.click(screen.getByRole("button", { name: "Live" }));
+    expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
+  });
+
+  it("explains a mode that is not ready instead of silently switching", () => {
+    render(<Harness panStatus="idle" />);
 
     const shop = screen.getByRole("button", { name: "Shop" });
     fireEvent.click(shop);
@@ -41,13 +75,13 @@ describe("LifeHud", () => {
   });
 
   it("puts camera feedback ahead of the mode note", () => {
-    const { rerender } = render(<LifeHud onRecentre={vi.fn()} panStatus="idle" />);
+    const { rerender } = render(<Harness panStatus="idle" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Build" }));
-    rerender(<LifeHud onRecentre={vi.fn()} panStatus="panning" />);
+    rerender(<Harness panStatus="panning" />);
     expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
 
-    rerender(<LifeHud onRecentre={vi.fn()} panStatus="centred" />);
+    rerender(<Harness panStatus="centred" />);
     expect(screen.getByRole("status")).toHaveTextContent("Camera centred");
   });
 });
