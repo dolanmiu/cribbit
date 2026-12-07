@@ -61,5 +61,5 @@ jobs:
           project_id: cribbit-app
           workload_identity_provider: projects/873322647019/locations/global/workloadIdentityPools/github/providers/cribbit
           service_account: github-deploy@cribbit-app.iam.gserviceaccount.com
-      # One deploy, so the site never goes live without the rules it relies on.
-      - run: npx firebase deploy --only hosting,firestore:rules --non-interactive
+      # One deploy, so the site never goes live without the rules and indexes it relies on.
+      - run: npx firebase deploy --only hosting,firestore --non-interactive

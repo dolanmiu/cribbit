@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 
-import type { Household } from "../critters/critter";
+import type { StoredNeeds } from "@cribbit/models";
+
+import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
+import { householdAt, minuteAt } from "../crib/householdAt";
 import {
   type ClockSpeed,
   type MeadowLife,
   millisecondsPerMinute,
-  openMeadow,
   passMeadowMinute,
 } from "./meadowLife";
 
@@ -15,28 +17,70 @@ export type MeadowLifeControls = MeadowLife & {
   setSpeed: (speed: ClockSpeed) => void;
 };
 
+/** The meadow as the stored crib says it stands at `nowMs`. */
+function lifeAt(crib: InhabitedCrib, nowMs: number): MeadowLife {
+  const minute = minuteAt(crib.clock, nowMs);
+
+  return { minute, critters: householdAt(crib, minute) };
+}
+
+/** Lives through every minute up to `target`, which may be several after a slow tick. */
+function catchUp(life: MeadowLife, target: number): MeadowLife {
+  let caughtUp = life;
+
+  while (caughtUp.minute < target) {
+    caughtUp = passMeadowMinute(caughtUp);
+  }
+
+  return caughtUp;
+}
+
+function needsOf(life: MeadowLife): Record<string, StoredNeeds> {
+  return Object.fromEntries(
+    life.critters.map((critter) => [critter.id, { ...critter.needs, minute: life.minute }]),
+  );
+}
+
 /**
- * Runs the meadow clock at the chosen speed and lets each critter live through
- * every minute of it. The clock and the needs share this one timer, so the HUD
- * can never show a paused clock over critters that are still getting hungry.
+ * Runs the crib's shared clock and lets each critter live through every minute
+ * of it. Whenever the stored crib changes, the meadow is worked out afresh from
+ * it, so every player sees the same time and the same needs; between changes
+ * it steps on locally, catching up to the shared clock on each tick.
+ *
+ * Changing speed writes the clock and every critter's needs as they stand, and
+ * takes effect when the crib comes back with it, for everyone at once.
  */
-export function useMeadowLife(household: Household): MeadowLifeControls {
-  const [speed, setSpeed] = useState<ClockSpeed>("play");
-  const [life, setLife] = useState(() => openMeadow(household));
+export function useMeadowLife(crib: InhabitedCrib, setClock: SetClock): MeadowLifeControls {
+  const [tracked, setTracked] = useState(() => ({ crib, life: lifeAt(crib, Date.now()) }));
+  let { life } = tracked;
+
+  if (tracked.crib !== crib) {
+    life = lifeAt(crib, Date.now());
+    setTracked({ crib, life });
+  }
+
+  const { clock } = crib;
 
   useEffect(() => {
-    const interval = millisecondsPerMinute[speed];
+    const interval = millisecondsPerMinute[clock.speed];
 
     if (interval === null) {
       return;
     }
 
     const timer = window.setInterval(() => {
-      setLife(passMeadowMinute);
+      setTracked((current) => ({
+        ...current,
+        life: catchUp(current.life, minuteAt(clock, Date.now())),
+      }));
     }, interval);
 
     return () => window.clearInterval(timer);
-  }, [speed]);
+  }, [clock]);
 
-  return { ...life, speed, setSpeed };
+  return {
+    ...life,
+    speed: clock.speed,
+    setSpeed: (speed) => setClock({ minute: life.minute, speed }, needsOf(life)),
+  };
 }

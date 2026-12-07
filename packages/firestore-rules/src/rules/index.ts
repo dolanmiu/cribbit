@@ -55,6 +55,24 @@ export default class RootRules extends FirestoreRulesModel {
     );
   }
 
+  // For writes: the membership as it will stand once the write lands, so the
+  // batch that founds a crib can fill it in the same breath as making it.
+  // Joining is held to its own rules, so nobody becomes a member this way who
+  // could not have joined first.
+  get isCribMemberAfter(): BooleanFunction {
+    const cribId = this.args("cribId");
+    const membership = documentPath(
+      collections.cribs,
+      `$(${source(cribId)})`,
+      collections.members,
+      `$(${signedInUid})`,
+    );
+
+    return this.defineFunc(
+      rule(`(${source(this.isSignedIn.call([]))} && ${source(this.ctx.existsAfter(membership))})`),
+    );
+  }
+
   get isCribOwner(): BooleanFunction {
     const cribId = this.args("cribId");
     const crib = documentPath(collections.cribs, `$(${source(cribId)})`);

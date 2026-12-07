@@ -14,7 +14,7 @@ export const millisecondsPerMinute: Readonly<Record<ClockSpeed, number | null>> 
 };
 
 /** The meadow opens mid-morning on its first day, counted in minutes. */
-const openingMinute = 9 * 60 + 40;
+export const openingMinute = 9 * 60 + 40;
 
 /**
  * Everything that moves with the meadow clock: the time, and the critters whose

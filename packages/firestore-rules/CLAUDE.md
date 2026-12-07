@@ -7,7 +7,13 @@ root `FirestoreRulesModel` in `src/rules/index.ts` declares the shared
 functions, and each collection lives in its own module. `npm run build` renders
 them into `dist/firestore.rules` (ignored, never committed) with `tsx`, which
 replaces the generator's CommonJS-only CLI. The deploy workflow builds them and
-deploys rules and site together.
+deploys rules, indexes and site together.
+
+`firestore.indexes.json` holds the indexes that queries the rules allow need in
+production. The emulator never asks for an index, so a query that passes its
+tests here can still fail live: add its index in the same change. Today that is
+the collection-group index on `members.uid`, which finds the cribs someone
+belongs to.
 
 ## Typed against `@cribbit/models`
 
@@ -33,7 +39,10 @@ Things the generator does that are easy to trip on:
 Signed-in people own their `users` document. A crib is visible only to its
 members, with membership checked by one `exists` on `members/{uid}`. Members
 write everything inside a crib, held to its schema, and server timestamps are
-required wherever a document records when. Only the owner renames or deletes a
+required wherever a document records when. Those writes check membership with
+`existsAfter`, so the batch that founds a crib can fill it too; nobody gains a
+membership that way that joining would not have given them. Founding a crib
+again over one that stands is refused, because its `createdAt` cannot change. Only the owner renames or deletes a
 crib, opens invites or removes players. People join only by writing their own
 membership, either in the batch that founds the crib or with an open invite to
 that crib. Anything not matched is denied.

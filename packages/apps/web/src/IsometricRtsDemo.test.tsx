@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { sampleCrib } from "./crib/sampleCrib.test-utils";
 import { IsometricRtsDemo } from "./IsometricRtsDemo";
 
 import "@testing-library/jest-dom/vitest";
@@ -19,9 +20,15 @@ vi.mock("@react-three/fiber", async () => {
 
 const idleMessage = "Move to an edge or press WASD to pan";
 
+function renderStage() {
+  return render(
+    <IsometricRtsDemo crib={sampleCrib()} editPlan={vi.fn(async () => {})} setClock={vi.fn()} />,
+  );
+}
+
 describe("IsometricRtsDemo", () => {
   it("fills the screen with the meadow and floats one HUD over it", () => {
-    render(<IsometricRtsDemo />);
+    renderStage();
 
     expect(screen.getByTestId("r3f-canvas")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Meadow controls" })).toBeInTheDocument();
@@ -34,7 +41,7 @@ describe("IsometricRtsDemo", () => {
   });
 
   it("shows camera activity when the pointer reaches an edge", () => {
-    render(<IsometricRtsDemo />);
+    renderStage();
 
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
     vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 20, 800, 600));
@@ -57,7 +64,7 @@ describe("IsometricRtsDemo", () => {
   });
 
   it("supports keyboard panning and keeps it active when the pointer leaves", () => {
-    render(<IsometricRtsDemo />);
+    renderStage();
 
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
     vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 800, 600));
@@ -76,7 +83,7 @@ describe("IsometricRtsDemo", () => {
   });
 
   it("keeps the edge-pan status when a keyboard key is released at the edge", () => {
-    render(<IsometricRtsDemo />);
+    renderStage();
 
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
     vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 800, 600));
@@ -89,7 +96,7 @@ describe("IsometricRtsDemo", () => {
   });
 
   it("ignores unrelated keys and clears movement when focus leaves the scene", () => {
-    render(<IsometricRtsDemo />);
+    renderStage();
 
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
     fireEvent.keyDown(stage, { key: "Enter" });
@@ -102,7 +109,7 @@ describe("IsometricRtsDemo", () => {
   });
 
   it("opens the build palette in Build mode and puts the active tool's hint in the status", () => {
-    render(<IsometricRtsDemo />);
+    renderStage();
 
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
 

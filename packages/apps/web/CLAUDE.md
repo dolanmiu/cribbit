@@ -9,8 +9,8 @@ composes the stage: `src/MeadowScenery` draws the landscape, `src/CameraRig` wit
 `src/useCameraPan.ts` and `src/edgePan.ts` pans the camera, and build mode is
 described below. Keep this out of shared core UI until another surface needs it.
 The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tray
-over it. Its critters and clock are sample data and are labelled as such, and Shop
-is a placeholder mode. Its options button opens `src/LifeHud/OptionsDialog`; the
+over it. Its critters are sample data stored in the crib and are labelled as
+such, and Shop is a placeholder mode. Its options button opens `src/LifeHud/OptionsDialog`; the
 Plugins page lists hand-entered MCP server addresses in memory only and does not
 connect to them yet.
 
@@ -35,6 +35,34 @@ signed-out play.
   webviews, so desktop stops at the sign-in page until it signs in through the
   system browser.
 
+## The crib in Firestore
+
+Once someone is signed in, `src/CribGate` opens their crib and only then shows
+the stage, so the meadow only ever draws a crib Firestore has reported. Every
+change goes back to Firestore and returns through its listeners, for every
+player in the crib at once.
+
+- `src/crib/cribSnapshot.ts` is the seam: `CribStore` opens, watches and writes
+  a crib, and `CribSnapshot` is the crib as the meadow sees it. `firestore/`
+  implements it over the documents in `@cribbit/models`; tests use
+  `createFakeCribs()` or `sampleCrib()` instead.
+- Someone's first crib is founded at their own uid in one batch (crib, owner
+  membership, plan, the sample household and their tasks), so two tabs racing
+  to found it can only make one.
+- The clock and needs are snapshots plus the time they were taken.
+  `householdAt` replays the stored needs minute by minute to the shared
+  clock's current minute, so every player sees the same meadow and nothing is
+  written as time passes. Changing speed writes the clock and every critter's
+  needs as they stand. A critter's task is the first in its queue
+  (`currentTask`).
+- Build mode works on the stored plan: each gesture shows at once and is
+  replayed on the stored plan in a transaction (`rebaseEdit`), which then comes
+  back as the plan. A gesture another player made impossible changes nothing.
+- The crib is opened with a collection-group query on `members`, which needs
+  the index in `packages/firestore-rules/firestore.indexes.json` in production.
+- `npm run emulators` from the root runs Auth and Firestore locally with the
+  built rules; pair it with `VITE_FIREBASE_EMULATORS=true`.
+
 ## Critters and their needs
 
 A critter is an agent as it lives in the meadow: core's `AgentSummary` plus a
@@ -50,7 +78,8 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   band and the mood line.
 - `src/meadowLife` holds the meadow clock and the household in one state, so the
   clock's speed (pause, play, fast) sets the pace of every need. `useMeadowLife`
-  runs the single timer; `MeadowClock` only displays it.
+  works the meadow out from the stored crib and runs the single timer between
+  changes; `MeadowClock` only displays it.
 - `src/LifeHud/NeedsCard` raises the selected critter's needs over the tray in
   Live mode, as `BuildPalette` does in Build mode. The tray owns the selection,
   so `CritterRoster` and the card always agree on who is in view. The roster
@@ -75,8 +104,9 @@ thin event source:
   enclosed faces of the graph as indoor rooms.
 - `src/building/mode` is build mode's interaction as one pure reducer over
   `BuildModeEvent`s. `pendingAction` says what letting go would do; previews
-  (`previewAction`) and commits both derive from it. `useBuildMode` wires it to
-  React.
+  (`previewAction`) and commits both derive from it. Each commit is recorded as
+  the latest `edit` for the stored plan, and `planChanged` takes the stored plan
+  back. `useBuildMode` wires it to React and to the crib.
 - `src/building/navigation` is for future path-finding. Walls run at any angle,
   so the lot is sampled as a fine grid of nav cells and a step is blocked when it
   crosses a wall. `getNavNeighbours` plus a distance is all a path-finder (A*,

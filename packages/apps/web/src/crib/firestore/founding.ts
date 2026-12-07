@@ -1,0 +1,98 @@
+import { type FieldValue, serverTimestamp, type WithFieldValue } from "firebase/firestore";
+
+import {
+  type CribDocument,
+  type CritterDocument,
+  type MemberDocument,
+  type PlanDocument,
+  type TaskDocument,
+  type TaskState,
+} from "@cribbit/models";
+
+import type { Account } from "../../account/account";
+import { emptyPlan } from "../../building/plan/buildPlan";
+import type { Critter } from "../../critters/critter";
+import { sampleCritters } from "../../critters/sampleCritters";
+import { openingMinute } from "../../meadowLife/meadowLife";
+
+/** Every document a new crib starts with, ready to write in one batch. */
+export type Founding = {
+  readonly crib: WithFieldValue<CribDocument>;
+  readonly membership: WithFieldValue<MemberDocument>;
+  readonly plan: WithFieldValue<PlanDocument>;
+  readonly critters: Readonly<Record<string, WithFieldValue<CritterDocument>>>;
+  readonly tasks: Readonly<Record<string, WithFieldValue<TaskDocument>>>;
+};
+
+/** The name a new crib takes, which is also the meadow the tray is titled with. */
+export const foundingName = "Mossbell Meadow";
+
+/** Where the nth sample critter stands when the crib is founded: in a loose line across the lot. */
+function startingSpot(index: number): { x: number; z: number } {
+  return { x: -1.5 + index * 2, z: 3 + index * 2 };
+}
+
+const taskStates: Readonly<Record<Critter["status"], TaskState>> = {
+  working: "active",
+  blocked: "blocked",
+  complete: "done",
+};
+
+function critterDocument(
+  critter: Critter,
+  index: number,
+  stamp: FieldValue,
+): WithFieldValue<CritterDocument> {
+  return {
+    name: critter.name,
+    species: critter.species,
+    status: critter.status,
+    position: startingSpot(index),
+    needs: { ...critter.needs, minute: openingMinute },
+    createdAt: stamp,
+  };
+}
+
+/**
+ * A new crib for `account`: its owner's membership, an empty plot, and the
+ * sample household with each critter's task queued, all stamped by the server.
+ * The household is sample data until real agents move in, and the tray says so.
+ */
+export function foundCrib(account: Account): Founding {
+  const stamp = serverTimestamp();
+
+  return {
+    crib: {
+      name: foundingName,
+      ownerUid: account.uid,
+      createdAt: stamp,
+      clock: { minute: openingMinute, speed: "play", setAt: stamp },
+    },
+    membership: {
+      uid: account.uid,
+      role: "owner",
+      displayName: account.displayName,
+      photoUrl: account.photoUrl,
+      joinedAt: stamp,
+      invite: null,
+    },
+    plan: { ...emptyPlan, updatedBy: account.uid, updatedAt: stamp },
+    critters: Object.fromEntries(
+      sampleCritters.map((critter, index) => [critter.id, critterDocument(critter, index, stamp)]),
+    ),
+    tasks: Object.fromEntries(
+      sampleCritters.map((critter, order) => [
+        `${critter.id}-first-task`,
+        {
+          critterId: critter.id,
+          title: critter.task,
+          state: taskStates[critter.status],
+          order,
+          createdBy: account.uid,
+          createdAt: stamp,
+          updatedAt: stamp,
+        },
+      ]),
+    ),
+  };
+}

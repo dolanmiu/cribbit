@@ -1,6 +1,6 @@
 import { distance } from "../geometry/vec2";
 import { clampToLot } from "../lot/lot";
-import { openingNear, type WallId } from "../plan/buildPlan";
+import { type BuildPlan, openingNear, type WallId } from "../plan/buildPlan";
 import { buildPlanReducer, isActionAllowed } from "../plan/buildPlanReducer";
 import {
   type BuildCursor,
@@ -15,12 +15,20 @@ import { pendingAction } from "./pendingAction";
 /** A stroke keeps a point only once the pointer has moved this far, so pauses add nothing. */
 const strokeStep = 0.05;
 
-/** Builds what the cursor is doing, then puts the cursor where it should rest. */
+/**
+ * Builds what the cursor is doing, then puts the cursor where it should rest.
+ * The change shows at once, and is recorded as the latest edit for the stored
+ * plan to replay.
+ */
 function commit(state: BuildModeState, cursor: BuildCursor): BuildModeState {
   const action = pendingAction(state);
   const plan = action === null ? state.plan : buildPlanReducer(state.plan, action);
 
-  return { ...state, plan, cursor };
+  if (action === null || plan === state.plan) {
+    return { ...state, cursor };
+  }
+
+  return { ...state, plan, cursor, edit: { serial: (state.edit?.serial ?? 0) + 1, action } };
 }
 
 function withCursor(state: BuildModeState, cursor: BuildCursor): BuildModeState {
@@ -147,5 +155,24 @@ export function buildModeReducer(state: BuildModeState, event: BuildModeEvent): 
       return state.cursor.kind === "hover" ? withCursor(state, idleCursor) : state;
     case "cancel":
       return withCursor(state, idleCursor);
+    case "planChanged":
+      return adoptPlan(state, event.plan);
   }
+}
+
+/**
+ * Takes the stored plan as it now stands. A gesture still in hand carries on,
+ * unless what it holds was taken away meanwhile, by another player or by the
+ * stored plan refusing the change.
+ */
+function adoptPlan(state: BuildModeState, plan: BuildPlan): BuildModeState {
+  const { cursor } = state;
+  const stillThere =
+    (cursor.kind !== "slide" || Object.hasOwn(plan.openings, cursor.opening)) &&
+    (cursor.kind !== "erase" || Object.hasOwn(plan.walls, cursor.origin)) &&
+    (cursor.kind !== "hover" ||
+      cursor.pointer.wall === null ||
+      Object.hasOwn(plan.walls, cursor.pointer.wall));
+
+  return { ...state, plan, cursor: stillThere ? cursor : idleCursor };
 }

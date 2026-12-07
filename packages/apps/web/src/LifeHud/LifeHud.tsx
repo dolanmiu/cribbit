@@ -9,8 +9,8 @@ import {
 } from "@cribbit/core/ui/components/tooltip";
 
 import type { BuildTool } from "../building/mode/buildTools";
+import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";
-import { sampleCritters } from "../critters/sampleCritters";
 import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
@@ -39,7 +39,14 @@ export type HudBuildControls = {
   onToolChange: (tool: BuildTool) => void;
 };
 
+/** The stored crib the tray brings to life, and how to set its shared clock. */
+export type HudMeadow = {
+  crib: InhabitedCrib;
+  setClock: SetClock;
+};
+
 type LifeHudProps = {
+  meadow: HudMeadow;
   panStatus: PanStatus;
   onRecentre: () => void;
   mode: HudMode;
@@ -63,8 +70,15 @@ function getModeNote(mode: HudMode, build: HudBuildControls): string | null {
  * life-sim keeps at hand, so the scene itself never needs other chrome. It runs
  * the meadow's life too, because the clock, roster and needs card all read it.
  */
-export function LifeHud({ panStatus, onRecentre, mode, onModeChange, build }: LifeHudProps) {
-  const life = useMeadowLife(sampleCritters);
+export function LifeHud({
+  meadow,
+  panStatus,
+  onRecentre,
+  mode,
+  onModeChange,
+  build,
+}: LifeHudProps) {
+  const life = useMeadowLife(meadow.crib, meadow.setClock);
   const [selectedId, setSelectedId] = useState(life.critters[0].id);
   const selected = findCritter(life.critters, selectedId);
   const modeNote = getModeNote(mode, build);

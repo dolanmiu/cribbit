@@ -5,6 +5,7 @@ import { meadowLot } from "./building/lot/lot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
+import type { OpenCrib } from "./crib/cribSnapshot";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
@@ -14,13 +15,14 @@ import { useCameraPan } from "./useCameraPan";
 import "./isometric.css";
 
 /**
- * The full-screen meadow and its one floating tray. It only wires state together:
- * the camera, build mode and the HUD each own their behaviour.
+ * The full-screen meadow and its one floating tray, showing an open crib. It
+ * only wires state together: the camera, build mode and the HUD each own their
+ * behaviour, and every change goes to the stored crib.
  */
-export function IsometricRtsDemo() {
+export function IsometricRtsDemo({ crib, setClock, editPlan }: OpenCrib) {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
-  const build = useBuildMode(meadowLot, mode === "build");
+  const build = useBuildMode(meadowLot, mode === "build", { plan: crib.plan, onEdit: editPlan });
 
   function handleModeChange(nextMode: HudMode) {
     build.cancel();
@@ -65,6 +67,7 @@ export function IsometricRtsDemo() {
 
       <LifeHud
         build={{ tool: build.tool, note: build.note, onToolChange: build.selectTool }}
+        meadow={{ crib, setClock }}
         mode={mode}
         onModeChange={handleModeChange}
         onRecentre={pan.recentre}

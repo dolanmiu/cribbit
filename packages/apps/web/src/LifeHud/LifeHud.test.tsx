@@ -3,6 +3,7 @@ import { type ComponentProps, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BuildTool } from "../building/mode/buildTools";
+import { useSampleCrib } from "../crib/sampleCrib.test-utils";
 import { LifeHud } from "./LifeHud";
 import type { HudMode } from "./ModeSwitch/ModeSwitch";
 
@@ -15,9 +16,11 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
 function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
   const [mode, setMode] = useState<HudMode>("live");
   const [tool, setTool] = useState<BuildTool>("wall");
+  const meadow = useSampleCrib();
 
   return (
     <LifeHud
+      meadow={meadow}
       build={{ tool, note: buildNote ?? `Using the ${tool} tool`, onToolChange: setTool }}
       mode={mode}
       onModeChange={setMode}

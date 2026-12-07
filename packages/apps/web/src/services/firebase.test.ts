@@ -10,8 +10,14 @@ const authMocks = vi.hoisted(() => ({
   connectAuthEmulator: vi.fn(),
 }));
 
+const firestoreMocks = vi.hoisted(() => ({
+  getFirestore: vi.fn((app: unknown) => ({ app, kind: "firestore" })),
+  connectFirestoreEmulator: vi.fn(),
+}));
+
 vi.mock("firebase/app", () => firebaseMocks);
 vi.mock("firebase/auth", () => authMocks);
+vi.mock("firebase/firestore", () => firestoreMocks);
 
 const environmentKeys = [
   "VITE_FIREBASE_API_KEY",
@@ -67,9 +73,10 @@ describe("initializeFirebase", () => {
 
     const { initializeFirebase } = await import("./firebase");
 
-    expect(initializeFirebase()).toEqual({ app, auth: { app } });
+    expect(initializeFirebase()).toEqual({ app, auth: { app }, db: { app, kind: "firestore" } });
     expect(firebaseMocks.initializeApp).toHaveBeenCalledOnce();
     expect(authMocks.connectAuthEmulator).not.toHaveBeenCalled();
+    expect(firestoreMocks.connectFirestoreEmulator).not.toHaveBeenCalled();
   });
 
   it("reuses the existing Firebase app", async () => {
@@ -99,6 +106,11 @@ describe("initializeFirebase", () => {
       services?.auth,
       "http://127.0.0.1:9099",
       { disableWarnings: true },
+    );
+    expect(firestoreMocks.connectFirestoreEmulator).toHaveBeenCalledWith(
+      services?.db,
+      "127.0.0.1",
+      8080,
     );
   });
 });

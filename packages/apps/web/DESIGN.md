@@ -393,6 +393,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Card:** One paper card centred over it, up to 26rem wide, built like the tray (2rem corners, 2px rim, Stage Lift, a dashed contour 6px inside), rising 0.5rem into place over 320ms.
 - **Content:** "Cribbit" at 2.4rem in bold deep leaf, a one-line lede in muted text, then "Continue with Google" as a deep-leaf pill. A status line under it holds its space, so a message never shifts the card: muted while the Google window is open, darkened terracotta (#84483f) when signing in fails. Closing the Google window is not a failure and says nothing.
 - **Checking:** While a returning visitor's session is restored, only the meadow and a small paper "Opening the meadow…" pill show, so the card never flashes up for someone already signed in.
+- **Opening the crib:** Once signed in, the same still meadow and pill read "Opening your crib…" until Firestore reports the crib, then the stage takes over. A crib that can't be opened says so in the pill and asks for a refresh; an empty one says nobody lives there yet.
 - **Account page:** Inside the Options dialog, Account shows the signed-in photo (or the account glyph) in a rimmed circle, the name in name type and an outline "Sign out" button, in a dashed hairline card.
 
 ### Mode Tiles
