@@ -1,25 +1,9 @@
-import { type CSSProperties, type ReactNode, useId } from "react";
+import { type CSSProperties, useId } from "react";
 
 import { type NeedKind, needSpecs } from "../../../critters/needs/needs";
 import { bandOf } from "../../../critters/needs/needViews";
-import {
-  ComfortIcon,
-  EnergyIcon,
-  FunIcon,
-  HungerIcon,
-  HygieneIcon,
-  RefillIcon,
-  SocialIcon,
-} from "../../HudIcon";
-
-const needIcons: Readonly<Record<NeedKind, ReactNode>> = {
-  hunger: <HungerIcon />,
-  energy: <EnergyIcon />,
-  fun: <FunIcon />,
-  social: <SocialIcon />,
-  hygiene: <HygieneIcon />,
-  comfort: <ComfortIcon />,
-};
+import { RefillIcon } from "../../HudIcon";
+import { NeedIcon } from "../../NeedIcon";
 
 type NeedMeterProps = {
   kind: NeedKind;
@@ -46,7 +30,7 @@ export function NeedMeter({ kind, level, refilling }: NeedMeterProps) {
 
   return (
     <li className="need-meter" data-band={band} data-refilling={refilling}>
-      {needIcons[kind]}
+      <NeedIcon kind={kind} />
       <span className="need-meter__label" id={labelId}>
         {needSpecs[kind].label}
       </span>

@@ -113,6 +113,21 @@ describe("LifeHud", () => {
     expect(hunger).toHaveAttribute("aria-valuenow", "54");
   });
 
+  it("flags a critter in the roster once it runs low on a need", () => {
+    vi.useFakeTimers();
+    render(<Harness panStatus="idle" />);
+
+    expect(screen.getByRole("button", { name: "Clover, needs you" })).toBeInTheDocument();
+
+    // Waiting on a review, Clover's social need drains at 8 an hour and starts at 33.
+    act(() => {
+      vi.advanceTimersByTime(25_000);
+    });
+    expect(
+      screen.getByRole("button", { name: "Clover, needs you, getting lonely" }),
+    ).toBeInTheDocument();
+  });
+
   it("puts camera feedback ahead of the mode note", () => {
     const { rerender } = render(<Harness panStatus="idle" />);
 

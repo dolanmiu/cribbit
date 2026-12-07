@@ -32,7 +32,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   runs the single timer; `MeadowClock` only displays it.
 - `src/LifeHud/NeedsCard` raises the selected critter's needs over the tray in
   Live mode, as `BuildPalette` does in Build mode. The tray owns the selection,
-  so `CritterRoster` and the card always agree on who is in view.
+  so `CritterRoster` and the card always agree on who is in view. The roster
+  flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
+  with a thought bubble, so the household reads at a glance.
 
 ## Build mode
 

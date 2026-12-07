@@ -2,6 +2,9 @@ import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 
 import { type Critter, critterStatusLabels, type Household } from "../../critters/critter";
+import { type NeedKind, needSpecs } from "../../critters/needs/needs";
+import { findUnmetNeed } from "../../critters/needs/needViews";
+import { NeedIcon } from "../NeedIcon";
 import { CritterPortrait } from "./CritterPortrait/CritterPortrait";
 
 import "./critterRoster.css";
@@ -12,10 +15,19 @@ type CritterRosterProps = {
   onSelect: (id: string) => void;
 };
 
+/** What a portrait says after its critter's name: its status, then any need running low. */
+function describePortrait(critter: Critter, unmet: NeedKind | null): readonly string[] {
+  const status = critterStatusLabels[critter.status];
+
+  return unmet === null ? [status] : [status, needSpecs[unmet].lowMood];
+}
+
 /**
  * The household strip: who is home, with the selected critter's current task
  * beside the portraits, the way a life-sim keeps its active character in view.
- * The tray owns the selection, because the needs card follows it too.
+ * A portrait raises a thought bubble when its critter runs low on a need, so the
+ * household can be read without selecting each critter in turn. The tray owns
+ * the selection, because the needs card follows it too.
  */
 export function CritterRoster({ critters, selected, onSelect }: CritterRosterProps) {
   const selectedStatus = critterStatusLabels[selected.status];
@@ -38,14 +50,17 @@ export function CritterRoster({ critters, selected, onSelect }: CritterRosterPro
         value={[selected.id]}
       >
         {critters.map((critter) => {
-          const status = critterStatusLabels[critter.status];
+          const unmet = findUnmetNeed(critter.needs);
+          const details = describePortrait(critter, unmet);
 
           return (
             <Tooltip key={critter.id}>
               <TooltipTrigger
                 render={
                   <ToggleGroupItem
-                    aria-label={`${critter.name}, ${status.toLowerCase()}`}
+                    aria-label={[critter.name, ...details.map((part) => part.toLowerCase())].join(
+                      ", ",
+                    )}
                     className="critter-portrait"
                     data-species={critter.species}
                     data-status={critter.status}
@@ -55,10 +70,13 @@ export function CritterRoster({ critters, selected, onSelect }: CritterRosterPro
               >
                 <CritterPortrait species={critter.species} />
                 <span aria-hidden="true" className="critter-portrait__status" />
+                {unmet !== null && (
+                  <span aria-hidden="true" className="critter-portrait__need" data-need={unmet}>
+                    <NeedIcon kind={unmet} />
+                  </span>
+                )}
               </TooltipTrigger>
-              <TooltipContent>
-                {critter.name} · {status}
-              </TooltipContent>
+              <TooltipContent>{[critter.name, ...details].join(" · ")}</TooltipContent>
             </Tooltip>
           );
         })}

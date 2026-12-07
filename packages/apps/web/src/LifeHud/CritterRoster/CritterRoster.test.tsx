@@ -4,20 +4,20 @@ import { describe, expect, it } from "vitest";
 
 import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
 
-import { findCritter } from "../../critters/critter";
+import { findCritter, type Household } from "../../critters/critter";
 import { sampleCritters } from "../../critters/sampleCritters";
 import { CritterRoster } from "./CritterRoster";
 
 /** Owns the selection the way the tray does. */
-function Harness() {
-  const [selectedId, setSelectedId] = useState(sampleCritters[0].id);
+function Harness({ critters = sampleCritters }: { critters?: Household }) {
+  const [selectedId, setSelectedId] = useState(critters[0].id);
 
   return (
     <TooltipProvider>
       <CritterRoster
-        critters={sampleCritters}
+        critters={critters}
         onSelect={setSelectedId}
-        selected={findCritter(sampleCritters, selectedId)}
+        selected={findCritter(critters, selectedId)}
       />
     </TooltipProvider>
   );
@@ -40,6 +40,22 @@ describe("CritterRoster", () => {
     expect(screen.getByText("Needs you")).toBeInTheDocument();
     expect(screen.getByText("Waiting on your review")).toBeInTheDocument();
     expect(screen.queryByText("Tidying up the README")).not.toBeInTheDocument();
+  });
+
+  it("names a need a critter is running low on and has not seen to yet", () => {
+    const [pip, ...rest] = sampleCritters;
+    const sleepyPip = {
+      ...pip,
+      needs: { ...pip.needs, levels: { ...pip.needs.levels, energy: 24 } },
+    };
+
+    render(<Harness critters={[sleepyPip, ...rest]} />);
+
+    expect(
+      screen.getByRole("button", { name: "Pip, working, getting sleepy" }),
+    ).toBeInTheDocument();
+    // Bramble's hunger is low too, but she is already off having a snack.
+    expect(screen.getByRole("button", { name: "Bramble, done" })).toBeInTheDocument();
   });
 
   it("keeps someone selected when the active portrait is pressed again", () => {

@@ -110,7 +110,13 @@ export const tendBelow = 20;
 /** ...and keeps at it until it reaches this, so it is not straight back again. */
 export const tendUntil = 95;
 
-/** The emptiest need, taking the earlier one in HUD order when two are level. */
-export function findLowestNeed(levels: NeedLevels): NeedKind {
-  return needOrder.reduce((low, kind) => (levels[kind] < levels[low] ? kind : low));
+/**
+ * The emptiest of the given needs (all of them by default), taking the earlier
+ * one in HUD order when two are level so the answer never flickers between them.
+ */
+export function findLowestNeed(
+  levels: NeedLevels,
+  among: readonly NeedKind[] = needOrder,
+): NeedKind {
+  return among.reduce((low, kind) => (levels[kind] < levels[low] ? kind : low));
 }

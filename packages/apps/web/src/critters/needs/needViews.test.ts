@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { NeedLevels } from "./needs";
-import { bandOf, describeMood } from "./needViews";
+import { bandOf, describeMood, findUnmetNeed } from "./needViews";
 
 function levelsAt(level: number): NeedLevels {
   return {
@@ -20,6 +20,19 @@ describe("bandOf", () => {
     expect(bandOf(30)).toBe("fair");
     expect(bandOf(59.9)).toBe("fair");
     expect(bandOf(60)).toBe("good");
+  });
+});
+
+describe("findUnmetNeed", () => {
+  it("finds nothing while every need is out of the low band", () => {
+    expect(findUnmetNeed({ levels: levelsAt(30), tending: null })).toBeNull();
+  });
+
+  it("picks the emptiest low need the critter is not already seeing to", () => {
+    const levels = { ...levelsAt(80), hunger: 12, fun: 25, comfort: 18 };
+
+    expect(findUnmetNeed({ levels, tending: null })).toBe("hunger");
+    expect(findUnmetNeed({ levels, tending: "hunger" })).toBe("comfort");
   });
 });
 
