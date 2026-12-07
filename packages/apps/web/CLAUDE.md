@@ -14,6 +14,27 @@ is a placeholder mode. Its options button opens `src/LifeHud/OptionsDialog`; the
 Plugins page lists hand-entered MCP server addresses in memory only and does not
 connect to them yet.
 
+## Signing in
+
+Signing in is compulsory: `src/App.tsx` shows `src/SignInPage` until someone has
+signed in with Google, and only then mounts the meadow. A crib lives in
+Firestore and is shared with the people its owner invites, so there is no
+signed-out play.
+
+- `src/account/account.ts` is the seam: `Accounts` watches who is signed in and
+  signs in or out. `firebaseAccounts` implements it over Firebase Auth (a Google
+  popup); tests hand the app `createFakeAccounts()` instead of mocking Auth.
+- `useAccount` turns it into page states. While Auth is still restoring a
+  session only the meadow shows, so returning visitors never see the card flash.
+- Inside the meadow, `useSignedIn()` gives the account and `signOut`; the
+  Options dialog's Account page uses it.
+- A build with no `VITE_FIREBASE_*` values renders the sign-in page with signing
+  in unavailable. Set `VITE_FIREBASE_EMULATORS=true` to use the local Auth
+  emulator instead of the real project.
+- The desktop app wraps this build, but Google refuses sign-in inside embedded
+  webviews, so desktop stops at the sign-in page until it signs in through the
+  system browser.
+
 ## Critters and their needs
 
 A critter is an agent as it lives in the meadow: core's `AgentSummary` plus a

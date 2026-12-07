@@ -1,4 +1,5 @@
 import { type FirebaseApp, getApps, initializeApp } from "firebase/app";
+import { type Auth, connectAuthEmulator, getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -9,11 +10,19 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+/** The Firebase services the web app uses, made once at startup. */
+export type FirebaseServices = {
+  readonly app: FirebaseApp;
+  readonly auth: Auth;
+};
+
 /**
- * Keeps local previews useful without credentials while requiring an explicit,
- * complete Firebase configuration before the site connects to a backend.
+ * Requires an explicit, complete Firebase configuration before the site
+ * connects to a backend. A build with none returns `null`, which the app shows
+ * as sign-in being unavailable. With `VITE_FIREBASE_EMULATORS=true` it talks to
+ * the local emulators instead, so development needs no real project.
  */
-export function initializeFirebase(): FirebaseApp | null {
+export function initializeFirebase(): FirebaseServices | null {
   const configuredValues = Object.values(firebaseConfig);
   const providedValues = configuredValues.filter(
     (value) => typeof value === "string" && value.trim().length > 0,
@@ -27,5 +36,12 @@ export function initializeFirebase(): FirebaseApp | null {
     throw new Error("Firebase configuration is incomplete. Set every VITE_FIREBASE_* value.");
   }
 
-  return getApps()[0] ?? initializeApp(firebaseConfig);
+  const app = getApps()[0] ?? initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  if (import.meta.env.VITE_FIREBASE_EMULATORS === "true") {
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  }
+
+  return { app, auth };
 }

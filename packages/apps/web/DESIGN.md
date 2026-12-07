@@ -387,6 +387,14 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Rail:** Plugins, Account, LLM Models, Appearance and Privacy tabs down the left, each a glyph and a body-size label, divided from the page by a dashed sage hairline. Hover and selection follow the Deep-Leaf Press Rule. At 640px and below the rail keeps only its glyphs.
 - **Pages:** A name-size heading in deep leaf and a lede in muted text. Pages that aren't built yet say what will live there and carry a "Not ready yet" badge inside a dashed empty card, the way unready modes speak in the status line.
 
+### Sign-in Page
+
+- **Character:** The first thing anyone sees. The meadow lies still behind it, without the tray, under the Options dialog's light deep-leaf wash.
+- **Card:** One paper card centred over it, up to 26rem wide, built like the tray (2rem corners, 2px rim, Stage Lift, a dashed contour 6px inside), rising 0.5rem into place over 320ms.
+- **Content:** "Cribbit" at 2.4rem in bold deep leaf, a one-line lede in muted text, then "Continue with Google" as a deep-leaf pill. A status line under it holds its space, so a message never shifts the card: muted while the Google window is open, darkened terracotta (#84483f) when signing in fails. Closing the Google window is not a failure and says nothing.
+- **Checking:** While a returning visitor's session is restored, only the meadow and a small paper "Opening the meadow…" pill show, so the card never flashes up for someone already signed in.
+- **Account page:** Inside the Options dialog, Account shows the signed-in photo (or the account glyph) in a rimmed circle, the name in name type and an outline "Sign out" button, in a dashed hairline card.
+
 ### Mode Tiles
 
 - **Shape:** 3.6rem squares with 1rem corners, a 1.4rem glyph above a 0.85rem label (Live, Build, Shop); 2.5rem-tall pills with the glyph beside the label on the compact tray.

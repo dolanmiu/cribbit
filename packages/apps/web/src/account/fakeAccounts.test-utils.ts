@@ -1,0 +1,47 @@
+import { vi } from "vitest";
+
+import type { Account, Accounts } from "./account";
+
+export const pip: Account = { uid: "u1", displayName: "Pip Meadows", photoUrl: null };
+
+/**
+ * Accounts the test drives by hand: `restore` plays Auth reporting a session,
+ * and `signIn` waits until the test settles it, so every in-between state can
+ * be looked at.
+ */
+export function createFakeAccounts() {
+  let listener: ((account: Account | null) => void) | null = null;
+  let settle: { resolve: () => void; reject: (error: unknown) => void } | null = null;
+
+  const accounts: Accounts = {
+    watch: vi.fn((onChange: (account: Account | null) => void) => {
+      listener = onChange;
+      return () => {
+        listener = null;
+      };
+    }),
+    signIn: vi.fn(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          settle = { resolve, reject };
+        }),
+    ),
+    signOut: vi.fn(async () => {
+      listener?.(null);
+    }),
+  };
+
+  return {
+    accounts,
+    restore(account: Account | null) {
+      listener?.(account);
+    },
+    finishSignIn(account: Account) {
+      listener?.(account);
+      settle?.resolve();
+    },
+    failSignIn(code: string) {
+      settle?.reject(Object.assign(new Error(code), { code }));
+    },
+  };
+}
