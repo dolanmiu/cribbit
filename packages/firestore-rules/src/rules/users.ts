@@ -18,7 +18,7 @@ import type { RootFunctions } from "./rootFunctions";
  * Accounts. Each person reads and writes only their own; crib-mates see the
  * name and photo copied onto their membership instead.
  */
-export function createUsersRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createUsersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const isSelf = `uid == ${signedInUid}`;
 
   return class extends FirestoreRulesModel {
@@ -40,4 +40,4 @@ export function createUsersRules(root: RootFunctions): IFirestoreRulesModelConst
       return rule(allOf(isSelf, call(root.isUser, incoming), unchanged<UserDocument>("createdAt")));
     }
   };
-}
+};

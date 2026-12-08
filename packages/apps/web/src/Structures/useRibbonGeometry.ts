@@ -8,12 +8,12 @@ import { ribbonArrays } from "./ribbon";
  * A ribbon's geometry, rebuilt only when its shape changes and released when it
  * does, so dragging a wall around never leaks GPU buffers.
  */
-export function useRibbonGeometry(
+export const useRibbonGeometry = (
   path: Path,
   along: readonly [number, number],
   up: readonly [number, number],
   width: number,
-): BufferGeometry {
+): BufferGeometry => {
   const [from, to] = along;
   const [bottom, top] = up;
   const geometry = useMemo(() => {
@@ -31,4 +31,4 @@ export function useRibbonGeometry(
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   return geometry;
-}
+};

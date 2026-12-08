@@ -7,9 +7,9 @@ import { type BuildAction, buildPlanReducer } from "../building/plan/buildPlanRe
  * id, so two players fitting at once never claim the same one. A gesture that
  * no longer fits (its wall is gone, or someone filled the gap) changes nothing.
  */
-export function rebaseEdit(stored: BuildPlan, action: BuildAction): BuildPlan {
+export const rebaseEdit = (stored: BuildPlan, action: BuildAction): BuildPlan => {
   return buildPlanReducer(
     stored,
     action.type === "fitOpening" ? { ...action, id: nextOpeningId(stored) } : action,
   );
-}
+};

@@ -11,25 +11,25 @@ import { WorkPanel } from "./WorkPanel/WorkPanel";
 type StepOf<Kind extends TerminalStep["kind"]> = Extract<TerminalStep, { kind: Kind }>;
 
 /** How many computers are running the crib, this terminal among them. */
-function runnersLine({ crib }: StepOf<"running">): string {
+const runnersLine = ({ crib }: StepOf<"running">): string => {
   const live = crib.runners.filter((runner) => isLive(runner, Date.now())).length;
 
   return live === 1
     ? "1 computer is running your crib."
     : `${live} computers are running your crib.`;
-}
+};
 
 /** The checkout critter's name, as the crib now has it. */
-function critterName({ crib, checkout }: StepOf<"running">): string {
+const critterName = ({ crib, checkout }: StepOf<"running">): string => {
   return crib.critters.find(({ id }) => id === checkout.home)?.name ?? checkout.name;
-}
+};
 
 /** How many of the critter's tasks wait behind the one under way. */
-function waiting({ crib, checkout }: StepOf<"running">): number {
+const waiting = ({ crib, checkout }: StepOf<"running">): number => {
   return crib.tasks.filter(
     ({ critterId, state }) => critterId === checkout.home && state === "queued",
   ).length;
-}
+};
 
 type Answer = (answer: PermissionAnswer) => void;
 
@@ -77,15 +77,15 @@ const screens: {
  * Everything the terminal app shows, drawn from where it has got to. It holds
  * no state of its own: the session hands it each new step.
  */
-export function TerminalScreen({
+export const TerminalScreen = ({
   step,
   onAnswer = () => {},
 }: {
   step: TerminalStep;
   /** Answers the question the agent is waiting on. */
   onAnswer?: Answer;
-}) {
+}) => {
   const screen = screens[step.kind] as (step: TerminalStep, onAnswer: Answer) => ReactNode;
 
   return <Box paddingX={1}>{screen(step, onAnswer)}</Box>;
-}
+};

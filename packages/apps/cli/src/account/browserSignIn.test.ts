@@ -6,7 +6,7 @@ import { type BrowserSignIn, startBrowserSignIn } from "./browserSignIn";
 const webUrl = "https://cribbit.example";
 const started: BrowserSignIn[] = [];
 
-async function start(): Promise<BrowserSignIn & { port: string; state: string }> {
+const start = async (): Promise<BrowserSignIn & { port: string; state: string }> => {
   const signIn = await startBrowserSignIn(webUrl);
   const { searchParams } = new URL(signIn.url);
 
@@ -14,16 +14,16 @@ async function start(): Promise<BrowserSignIn & { port: string; state: string }>
   signIn.idToken.catch(() => {});
 
   return { ...signIn, port: searchParams.get("port")!, state: searchParams.get("state")! };
-}
+};
 
 /** Posts the form the web app posts, as the browser would send it. */
-function post(port: string, fields: Record<string, string>, origin = webUrl): Promise<Response> {
+const post = (port: string, fields: Record<string, string>, origin = webUrl): Promise<Response> => {
   return fetch(`http://127.0.0.1:${port}/callback`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: origin },
     body: new URLSearchParams(fields),
   });
-}
+};
 
 afterEach(() => {
   started.splice(0).forEach(({ close }) => close());

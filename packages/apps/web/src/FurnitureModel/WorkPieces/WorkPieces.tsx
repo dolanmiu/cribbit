@@ -32,7 +32,7 @@ const shelves: readonly (readonly (readonly [number, number, string])[])[] = [
 ];
 
 /** A tall bookshelf, its front facing +z. One book is out while someone reads. */
-export function Bookshelf({ busy }: BusyProps) {
+export const Bookshelf = ({ busy }: BusyProps) => {
   const { width, depth } = furnitureSpecs.bookshelf;
 
   return (
@@ -77,10 +77,10 @@ export function Bookshelf({ busy }: BusyProps) {
       })}
     </group>
   );
-}
+};
 
 /** A filing cabinet, its top drawer pulled out while someone rummages in it. */
-export function FilingCabinet({ busy }: BusyProps) {
+export const FilingCabinet = ({ busy }: BusyProps) => {
   const { width, depth } = furnitureSpecs["filing-cabinet"];
 
   return (
@@ -118,10 +118,10 @@ export function FilingCabinet({ busy }: BusyProps) {
       })}
     </group>
   );
-}
+};
 
 /** A workbench with a toolbox, and a lamp that glows while someone works there. */
-export function Workbench({ busy }: BusyProps) {
+export const Workbench = ({ busy }: BusyProps) => {
   const { width, depth } = furnitureSpecs.workbench;
 
   return (
@@ -165,17 +165,17 @@ export function Workbench({ busy }: BusyProps) {
       </group>
     </group>
   );
-}
+};
 
 /**
  * A letterbox on a post, its flag up and a letter in its mouth while someone
  * fetches. Wired up to an inbox, its flag stays up while letters wait, a few
  * poking out of its mouth.
  */
-export function Letterbox({
+export const Letterbox = ({
   busy,
   shows,
-}: BusyProps & { readonly shows: Readonly<Record<string, string>> }) {
+}: BusyProps & { readonly shows: Readonly<Record<string, string>> }) => {
   const waiting = Math.min(hookNumber(shows.unread ?? "") ?? 0, 3);
   const flagUp = busy || waiting > 0;
 
@@ -229,4 +229,4 @@ export function Letterbox({
       </group>
     </group>
   );
-}
+};

@@ -65,16 +65,16 @@ const upcomingTabs: readonly UpcomingTab[] = [
  * unmounts its pages whenever they are hidden. The Crib page shows the open
  * crib as it stands.
  */
-export function OptionsDialog({ crib }: { crib: CribSnapshot }) {
+export const OptionsDialog = ({ crib }: { crib: CribSnapshot }) => {
   const [servers, setServers] = useState<readonly McpServer[]>([]);
 
-  function addServer(server: McpServer) {
+  const addServer = (server: McpServer) => {
     setServers((current) => [...current, server]);
-  }
+  };
 
-  function removeServer(url: string) {
+  const removeServer = (url: string) => {
     setServers((current) => current.filter((server) => server.url !== url));
-  }
+  };
 
   return (
     <Dialog>
@@ -155,4 +155,4 @@ export function OptionsDialog({ crib }: { crib: CribSnapshot }) {
       </DialogContent>
     </Dialog>
   );
-}
+};

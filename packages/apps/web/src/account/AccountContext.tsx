@@ -13,12 +13,12 @@ const AccountContext = createContext<SignedIn | null>(null);
  * Hands the signed-in account to anything in the meadow that shows or records
  * who is playing, without threading it through every component in between.
  */
-export function AccountProvider({ value, children }: { value: SignedIn; children: ReactNode }) {
+export const AccountProvider = ({ value, children }: { value: SignedIn; children: ReactNode }) => {
   return <AccountContext value={value}>{children}</AccountContext>;
-}
+};
 
 /** The signed-in account. The meadow only renders once someone has signed in. */
-export function useSignedIn(): SignedIn {
+export const useSignedIn = (): SignedIn => {
   const signedIn = useContext(AccountContext);
 
   if (signedIn === null) {
@@ -26,4 +26,4 @@ export function useSignedIn(): SignedIn {
   }
 
   return signedIn;
-}
+};

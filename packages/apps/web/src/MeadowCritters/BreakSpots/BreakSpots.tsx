@@ -5,7 +5,7 @@ const wood = "#d4a47c";
 const darkWood = "#a97c5a";
 
 /** The picnic table by the cottage, with a bowl of berries, where a hungry critter snacks. */
-function PicnicTable() {
+const PicnicTable = () => {
   const table = needSpots.hunger.blocks;
 
   if (table === null) {
@@ -36,10 +36,10 @@ function PicnicTable() {
       ))}
     </group>
   );
-}
+};
 
 /** The bench critters gather in front of for a chat. */
-function Bench() {
+const Bench = () => {
   return (
     <group name="bench" position={[chatBench.at.x, -0.03, chatBench.at.z]}>
       <mesh castShadow position={[0, 0.26, 0]} receiveShadow>
@@ -58,10 +58,10 @@ function Bench() {
       ))}
     </group>
   );
-}
+};
 
 /** A mat with a pillow at each nap seat, for a tired critter to curl up on. */
-function NapMats() {
+const NapMats = () => {
   return (
     <group name="nap mats">
       {needSpots.energy.seats.map(({ at, facing }) => (
@@ -78,10 +78,10 @@ function NapMats() {
       ))}
     </group>
   );
-}
+};
 
 /** A plump cushion at each cosy seat. */
-function Cushions() {
+const Cushions = () => {
   return (
     <group name="cushions">
       {needSpots.comfort.seats.map(({ at }, index) => (
@@ -92,14 +92,14 @@ function Cushions() {
       ))}
     </group>
   );
-}
+};
 
 /**
  * Where critters go on a break, one place for each need (see `needSpots`):
  * the picnic table, the nap mats, the butterflies over the flower bed, the
  * bench, and the cushions. The pond is already there for a splash.
  */
-export function BreakSpots({ still }: { readonly still: boolean }) {
+export const BreakSpots = ({ still }: { readonly still: boolean }) => {
   return (
     <group name="break spots">
       <PicnicTable />
@@ -109,4 +109,4 @@ export function BreakSpots({ still }: { readonly still: boolean }) {
       <Butterflies still={still} />
     </group>
   );
-}
+};

@@ -30,11 +30,11 @@ type HookInput = {
  * The hook `input` asks for on one of `furniture`, or why it can't be shown,
  * in a sentence the agent can act on.
  */
-export function hookFrom(
+export const hookFrom = (
   input: HookInput,
   furniture: readonly StandingPiece[],
   critterId: string,
-): NewHook | string {
+): NewHook | string => {
   const piece = furniture.find(({ id }) => id === input.furniture_id);
 
   if (piece === undefined) {
@@ -74,7 +74,7 @@ export function hookFrom(
       critterId,
     }
   );
-}
+};
 
 /**
  * The crib's tools for an agent, as an MCP server: what furniture stands in
@@ -84,7 +84,7 @@ export function hookFrom(
  * inbox, a build), so any integration the person has given their agent can
  * feed the meadow.
  */
-export function createCribTools(context: CribToolsContext): McpServer {
+export const createCribTools = (context: CribToolsContext): McpServer => {
   const { cribId, critterId, uid, store } = context;
   const server = new McpServer({ name: "cribbit", version: "1.0.0" });
 
@@ -172,4 +172,4 @@ export function createCribTools(context: CribToolsContext): McpServer {
   registerKeepsakeTools(server, context);
 
   return server;
-}
+};

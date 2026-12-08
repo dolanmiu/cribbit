@@ -32,7 +32,7 @@ import { isLiveRunner, runnerPath } from "./runners";
  * stops beating and loses it. That is what keeps two computers from running one
  * critter, whatever each thinks the crib looks like.
  */
-export function createLeasesRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createLeasesRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const isMember = call(root.isCribMember, "cribId");
   const claimant = field<LeaseDocument>(incoming, "runner");
   const holder = field<LeaseDocument>(stored, "runner");
@@ -84,4 +84,4 @@ export function createLeasesRules(root: RootFunctions): IFirestoreRulesModelCons
       );
     }
   };
-}
+};

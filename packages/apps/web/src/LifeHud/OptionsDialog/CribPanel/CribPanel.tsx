@@ -36,7 +36,7 @@ const hostingChoices: readonly HostingChoice[] = [
  * the owner may choose, and hosting waits on subscriptions, so for now the
  * choice shows where things stand rather than changing it.
  */
-export function CribPanel({ crib }: { crib: CribSnapshot }) {
+export const CribPanel = ({ crib }: { crib: CribSnapshot }) => {
   const { account } = useSignedIn();
   const runningId = useId();
   const isOwner = crib.ownerUid === account.uid;
@@ -91,4 +91,4 @@ export function CribPanel({ crib }: { crib: CribSnapshot }) {
       </section>
     </div>
   );
-}
+};

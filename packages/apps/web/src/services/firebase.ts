@@ -24,7 +24,7 @@ export type FirebaseServices = {
  * as sign-in being unavailable. With `VITE_FIREBASE_EMULATORS=true` it talks to
  * the local emulators instead, so development needs no real project.
  */
-export function initializeFirebase(): FirebaseServices | null {
+export const initializeFirebase = (): FirebaseServices | null => {
   const configuredValues = Object.values(firebaseConfig);
   const providedValues = configuredValues.filter(
     (value) => typeof value === "string" && value.trim().length > 0,
@@ -48,4 +48,4 @@ export function initializeFirebase(): FirebaseServices | null {
   }
 
   return { app, auth, db };
-}
+};

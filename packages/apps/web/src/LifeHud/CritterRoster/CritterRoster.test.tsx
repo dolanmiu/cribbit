@@ -9,7 +9,7 @@ import { sampleCritters } from "../../critters/sampleCritters";
 import { CritterRoster } from "./CritterRoster";
 
 /** Owns the selection the way the tray does. */
-function Harness({ critters = sampleCritters }: { critters?: Household }) {
+const Harness = ({ critters = sampleCritters }: { critters?: Household }) => {
   const [selectedId, setSelectedId] = useState(critters[0].id);
 
   return (
@@ -21,7 +21,7 @@ function Harness({ critters = sampleCritters }: { critters?: Household }) {
       />
     </TooltipProvider>
   );
-}
+};
 
 describe("CritterRoster", () => {
   it("shows the first critter's task until another portrait is picked", () => {

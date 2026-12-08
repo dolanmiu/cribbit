@@ -16,7 +16,7 @@ const statePattern = /^[\w-]{16,128}$/;
  * well-formed one. The port must be one a program may listen on, since the
  * token only ever goes to this computer.
  */
-export function readTerminalRequest(search: string): TerminalRequest | null {
+export const readTerminalRequest = (search: string): TerminalRequest | null => {
   const params = new URLSearchParams(search);
   const port = Number(params.get("port"));
   const state = params.get("state") ?? "";
@@ -26,7 +26,7 @@ export function readTerminalRequest(search: string): TerminalRequest | null {
   }
 
   return { port, state };
-}
+};
 
 /**
  * Posts Google's ID token to the terminal listening on this computer. It goes
@@ -34,7 +34,7 @@ export function readTerminalRequest(search: string): TerminalRequest | null {
  * left in the address bar or history, and the browser asks no permission to
  * reach a local address, as it would for a script's request.
  */
-export function handOverToTerminal(request: TerminalRequest, idToken: string): void {
+export const handOverToTerminal = (request: TerminalRequest, idToken: string): void => {
   const form = document.createElement("form");
 
   form.method = "post";
@@ -52,4 +52,4 @@ export function handOverToTerminal(request: TerminalRequest, idToken: string): v
 
   document.body.append(form);
   form.submit();
-}
+};

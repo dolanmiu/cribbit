@@ -27,7 +27,7 @@ type PieceCardProps = {
  * critter's agent to wire it up. Wiring a hook is work like any other, so it
  * goes on the critter's queue rather than happening here.
  */
-export function PieceCard({ piece, crib, onQueue, onClose }: PieceCardProps) {
+export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => {
   const titleId = useId();
   const { name } = furnitureSpecs[piece.kind];
   const rows = pieceHooks(piece, crib);
@@ -73,4 +73,4 @@ export function PieceCard({ piece, crib, onQueue, onClose }: PieceCardProps) {
       )}
     </section>
   );
-}
+};

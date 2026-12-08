@@ -17,7 +17,7 @@ type StructuresProps = {
  * world in every mode; only its pointer targets depend on build mode. Walls still
  * being drawn are never targets, or the pointer would land on the wall it draws.
  */
-export function Structures({ view, onPointer }: StructuresProps) {
+export const Structures = ({ view, onPointer }: StructuresProps) => {
   return (
     <group name="structures">
       {view.rooms.map((room, layer) => (
@@ -35,4 +35,4 @@ export function Structures({ view, onPointer }: StructuresProps) {
       </group>
     </group>
   );
-}
+};

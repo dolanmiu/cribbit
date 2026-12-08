@@ -17,8 +17,8 @@ const figures: Readonly<Record<CritterSpecies, ComponentType>> = {
  * species matches its portrait in the tray, so a critter is the same character
  * in both places.
  */
-export function CritterFigure({ species }: { readonly species: CritterSpecies }) {
+export const CritterFigure = ({ species }: { readonly species: CritterSpecies }) => {
   const Figure = figures[species];
 
   return <Figure />;
-}
+};

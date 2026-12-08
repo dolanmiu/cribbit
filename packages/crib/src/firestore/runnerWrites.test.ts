@@ -28,7 +28,7 @@ describe("running a crib", () => {
   };
 
   /** Seeds the sample crib and runs it as `runner`, watching what comes back. */
-  async function openAndRun() {
+  const openAndRun = async () => {
     const cribId = "crib-1";
     const store = createRunnerWrites(db);
     const seen: RunningCrib[] = [];
@@ -44,7 +44,7 @@ describe("running a crib", () => {
     const perform = (duty: RunnerDuty) => store.perform(cribId, runner, duty);
 
     return { store, cribId, perform, latest: () => seen.at(-1) };
-  }
+  };
 
   it("joins the crib, beats, and says which critters it runs", async () => {
     const { latest, perform, store, cribId } = await openAndRun();

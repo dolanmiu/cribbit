@@ -14,7 +14,7 @@ const openers: Readonly<Partial<Record<NodeJS.Platform, readonly string[]>>> = {
  * Opens `url` in the person's browser. It never fails: the terminal shows the
  * address too, for a computer with no browser to open or one that won't.
  */
-export function openInBrowser(url: string, platform: NodeJS.Platform = process.platform): void {
+export const openInBrowser = (url: string, platform: NodeJS.Platform = process.platform): void => {
   const [command, ...args] = openers[platform] ?? ["xdg-open"];
 
   try {
@@ -25,4 +25,4 @@ export function openInBrowser(url: string, platform: NodeJS.Platform = process.p
   } catch {
     // The address is on screen to open by hand.
   }
-}
+};

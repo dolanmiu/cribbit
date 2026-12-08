@@ -12,9 +12,9 @@ const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
 /** A wall across the middle of the lot, with a way round at its north end. */
 const fence = [{ from: p(3, 1), to: p(3, 6) }];
 
-function legs(path: readonly Vec2[]) {
+const legs = (path: readonly Vec2[]) => {
   return path.slice(1).map((to, index) => ({ from: path[index], to }));
-}
+};
 
 describe("findPath", () => {
   it("walks straight where nothing is in the way", () => {

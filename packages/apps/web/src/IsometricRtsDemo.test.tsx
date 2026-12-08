@@ -22,7 +22,7 @@ vi.mock("@react-three/fiber", async () => {
 
 const idleMessage = "Move to an edge or press WASD to pan";
 
-function renderStage() {
+const renderStage = () => {
   return render(
     <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
       <IsometricRtsDemo
@@ -37,7 +37,7 @@ function renderStage() {
       />
     </AccountProvider>,
   );
-}
+};
 
 describe("IsometricRtsDemo", () => {
   it("fills the screen with the meadow and floats one HUD over it", () => {

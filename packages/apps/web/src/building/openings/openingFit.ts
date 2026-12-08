@@ -12,19 +12,19 @@ export const openingRoom = { endGap: 0.12, between: 0.08 } as const;
 type Range = readonly [number, number];
 
 /** The stretch of wall a fitting's gap takes up, as offsets along the wall. */
-export function openingSpan(kind: OpeningKind, offset: number): Range {
+export const openingSpan = (kind: OpeningKind, offset: number): Range => {
   const half = openingSpecs[kind].width / 2;
 
   return [offset - half, offset + half];
-}
+};
 
-function without(ranges: readonly Range[], [cutFrom, cutTo]: Range): Range[] {
+const without = (ranges: readonly Range[], [cutFrom, cutTo]: Range): Range[] => {
   return ranges.flatMap(([from, to]): Range[] =>
     [[from, Math.min(to, cutFrom)] as const, [Math.max(from, cutTo), to] as const].filter(
       ([start, end]) => start <= end,
     ),
   );
-}
+};
 
 /**
  * The nearest place to `wanted` where a fitting's centre can sit on a wall, or
@@ -32,13 +32,13 @@ function without(ranges: readonly Range[], [cutFrom, cutTo]: Range): Range[] {
  * builder can point roughly and still get a door. `ignore` leaves out the fitting
  * being moved, so it never blocks itself.
  */
-export function fitOpening(
+export const fitOpening = (
   plan: BuildPlan,
   wall: WallId,
   kind: OpeningKind,
   wanted: number,
   ignore: OpeningId | null,
-): number | null {
+): number | null => {
   const half = openingSpecs[kind].width / 2;
   const length = pathLength(plan.walls[wall].path);
   const whole: Range = [openingRoom.endGap + half, length - openingRoom.endGap - half];
@@ -58,4 +58,4 @@ export function fitOpening(
         best === null || Math.abs(offset - wanted) < Math.abs(best - wanted) ? offset : best,
       null,
     );
-}
+};

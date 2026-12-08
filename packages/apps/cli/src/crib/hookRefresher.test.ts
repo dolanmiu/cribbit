@@ -28,7 +28,7 @@ const furnished: Furnishings = {
 const lookAgain = lookAgainTitle("calendar", furnitureSpecs.calendar.hooks[0], "cal-1");
 
 /** The sample crib with this terminal's runner holding Pip. */
-function heldCrib(runner: string | null = "runner-1"): RunningCrib {
+const heldCrib = (runner: string | null = "runner-1"): RunningCrib => {
   const crib = sampleCrib();
 
   return {
@@ -37,9 +37,9 @@ function heldCrib(runner: string | null = "runner-1"): RunningCrib {
       critter.id === pip ? { ...critter, runner } : critter,
     ),
   };
-}
+};
 
-function start(crib: RunningCrib = heldCrib()) {
+const start = (crib: RunningCrib = heldCrib()) => {
   const queued: NewTask[] = [];
   let report: (furnishings: Furnishings) => void = () => {};
   const stopWatching = vi.fn();
@@ -66,7 +66,7 @@ function start(crib: RunningCrib = heldCrib()) {
   refresher.look(crib);
 
   return { refresher, queued, report: (next: Furnishings) => report(next), stopWatching };
-}
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ now: 12.5 * hour });

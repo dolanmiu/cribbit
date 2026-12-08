@@ -14,11 +14,11 @@ const second = 1000;
 const me = sampleRunner({ id: "me", startedAtMs: now - 60 * second, heartbeatAtMs: now });
 
 /** The sample crib at `now`, its clock just kept, run by `runners`, its critters held as `held` says. */
-function crib(
+const crib = (
   runners: readonly StoredRunner[],
   held: Readonly<Record<string, string>> = {},
   overrides: Partial<RunningCrib> = {},
-): RunningCrib {
+): RunningCrib => {
   const sample = sampleCrib();
 
   return {
@@ -28,7 +28,7 @@ function crib(
     critters: sample.critters.map((critter) => ({ ...critter, runner: held[critter.id] ?? null })),
     ...overrides,
   };
-}
+};
 
 const all = { bramble: "me", clover: "me", pip: "me" };
 

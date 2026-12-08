@@ -30,15 +30,15 @@ type HalfWall = {
 };
 
 /** Walls with a free end can't enclose anything, so they are peeled away, repeatedly. */
-function enclosingWalls(walls: readonly Wall[]): Wall[] {
+const enclosingWalls = (walls: readonly Wall[]): Wall[] => {
   const degree = (node: NodeId, among: readonly Wall[]) =>
     among.reduce((count, wall) => count + Number(wall.from === node) + Number(wall.to === node), 0);
   const kept = walls.filter((wall) => degree(wall.from, walls) > 1 && degree(wall.to, walls) > 1);
 
   return kept.length === walls.length ? kept : enclosingWalls(kept);
-}
+};
 
-function halvesOf(wall: Wall): HalfWall[] {
+const halvesOf = (wall: Wall): HalfWall[] => {
   return [true, false].map((forward) => {
     const path = forward ? wall.path : reversePath(wall.path);
 
@@ -52,7 +52,7 @@ function halvesOf(wall: Wall): HalfWall[] {
       angle: heading(directionAlong(path, 0)),
     };
   });
-}
+};
 
 /**
  * Finds every enclosed area by walking the wall graph and always taking the
@@ -60,7 +60,7 @@ function halvesOf(wall: Wall): HalfWall[] {
  * Each enclosed face comes out anticlockwise with a positive area; the open
  * ground around a group of walls comes out clockwise and is skipped.
  */
-export function findRooms(plan: BuildPlan): Room[] {
+export const findRooms = (plan: BuildPlan): Room[] => {
   const halves = enclosingWalls(Object.values(plan.walls)).flatMap(halvesOf);
   const leavingSorted = (node: NodeId) =>
     halves.filter((half) => half.origin === node).sort((a, b) => a.angle - b.angle);
@@ -95,10 +95,10 @@ export function findRooms(plan: BuildPlan): Room[] {
 
     return area > 1e-6 ? [{ id: `room ${id}`, outline, area }] : [];
   });
-}
+};
 
 /** Whether a point is indoors in a room, so behaviour can tell inside from out. */
-export function isInRoom(room: Room, point: Vec2): boolean {
+export const isInRoom = (room: Room, point: Vec2): boolean => {
   return room.outline.reduce((inside, a, index) => {
     const b = room.outline[(index - 1 + room.outline.length) % room.outline.length];
     const crosses =
@@ -107,4 +107,4 @@ export function isInRoom(room: Room, point: Vec2): boolean {
 
     return crosses ? !inside : inside;
   }, false);
-}
+};

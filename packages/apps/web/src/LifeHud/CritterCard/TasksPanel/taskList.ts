@@ -46,7 +46,7 @@ const labels: Readonly<Record<TaskState, string>> = {
  * hand, then what waits, in queue order. Older finished work drops off, and a
  * long queue is cut short with a count, so the card stays small over the meadow.
  */
-export function taskList(tasks: readonly QueuedTask[], critterId: string): TaskList {
+export const taskList = (tasks: readonly QueuedTask[], critterId: string): TaskList => {
   const mine = tasks
     .filter((task) => task.critterId === critterId)
     .sort((a, b) => placeOf[a.state] - placeOf[b.state] || a.order - b.order);
@@ -65,4 +65,4 @@ export function taskList(tasks: readonly QueuedTask[], critterId: string): TaskL
     open: open.length,
     unlisted: Math.max(0, open.length - listedOpenTasks),
   };
-}
+};

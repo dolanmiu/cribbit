@@ -45,9 +45,9 @@ export const restingPosture: Posture = {
 };
 
 /** One smooth rise and fall over `duration` seconds, and nothing either side of it. */
-function bump(seconds: number, duration: number): number {
+const bump = (seconds: number, duration: number): number => {
   return seconds >= 0 && seconds <= duration ? Math.sin((seconds / duration) * Math.PI) : 0;
-}
+};
 
 /** How long a critter takes between hops to catch your eye. */
 const beckonEvery = 1.8;
@@ -61,7 +61,7 @@ const lookAboutEvery = 9;
  * neighbour one way, stretches, then glances the other way, so a yard of
  * busy critters never looks like a row of statues.
  */
-function deskPosture(seconds: number): Posture {
+const deskPosture = (seconds: number): Posture => {
   const moment = Math.floor(seconds / deskMomentEvery) % 3;
   const into = seconds % deskMomentEvery;
   const patter = Math.abs(Math.sin(seconds * 9)) * 0.025;
@@ -79,7 +79,7 @@ function deskPosture(seconds: number): Posture {
     lift: patter,
     turn: (moment === 0 ? 0.6 : -0.6) * bump(into, 1.6),
   };
-}
+};
 
 const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
   desk: deskPosture,
@@ -177,9 +177,9 @@ const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
  * How a critter holds itself `seconds` into a pose. `phase` shifts its small
  * moments, so critters side by side don't stretch in step.
  */
-export function postureAt(pose: Pose, seconds: number, phase = 0): Posture {
+export const postureAt = (pose: Pose, seconds: number, phase = 0): Posture => {
   return postures[pose](Math.max(0, seconds) + phase);
-}
+};
 
 /** How long a critter lingers at a stop on its way somewhere, in seconds. */
 export const lingerFor: Readonly<Record<"board" | "cheer" | "slump", number>> = {
@@ -189,6 +189,6 @@ export const lingerFor: Readonly<Record<"board" | "cheer" | "slump", number>> = 
 };
 
 /** How far a critter dips its head `seconds` into nodding hello to someone it passes. */
-export function nodPitch(seconds: number): number {
+export const nodPitch = (seconds: number): number => {
   return 0.35 * bump(seconds, 0.6);
-}
+};

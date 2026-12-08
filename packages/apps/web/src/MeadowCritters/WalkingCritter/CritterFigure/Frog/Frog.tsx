@@ -1,5 +1,5 @@
 /** A frog critter, squat and wide-eyed, in the greens of its portrait in the tray. */
-export function Frog() {
+export const Frog = () => {
   return (
     <group name="frog">
       <mesh castShadow position={[0, 0.26, 0]} scale={[1.15, 0.72, 1]}>
@@ -34,4 +34,4 @@ export function Frog() {
       ))}
     </group>
   );
-}
+};

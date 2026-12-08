@@ -19,7 +19,7 @@ type WorkPanelProps = {
  * and the question it is waiting on. Without an agent set up, it says how to
  * set one up instead.
  */
-export function WorkPanel({ critterName, work, waiting, onAnswer }: WorkPanelProps) {
+export const WorkPanel = ({ critterName, work, waiting, onAnswer }: WorkPanelProps) => {
   if (work.agent.kind === "none") {
     return <Text color="yellow">{work.agent.reason}</Text>;
   }
@@ -54,4 +54,4 @@ export function WorkPanel({ critterName, work, waiting, onAnswer }: WorkPanelPro
       )}
     </Box>
   );
-}
+};

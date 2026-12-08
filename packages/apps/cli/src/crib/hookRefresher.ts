@@ -33,7 +33,7 @@ export type HookRefresher = {
  * is asked for at most once every `everyMinutes` (at least an hour), and the
  * terminal can be run with `--no-refresh` to ask for none.
  */
-export function startHookRefresher(options: HookRefresherOptions): HookRefresher {
+export const startHookRefresher = (options: HookRefresherOptions): HookRefresher => {
   const { cribId, critterId, uid, runnerId, now } = options;
   const lastAsked = new Map<string, number>();
   let furnishings: Furnishings | null = null;
@@ -87,4 +87,4 @@ export function startHookRefresher(options: HookRefresherOptions): HookRefresher
       stopWatching();
     },
   };
-}
+};

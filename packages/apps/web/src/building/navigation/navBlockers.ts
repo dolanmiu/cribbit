@@ -10,16 +10,16 @@ export type NavBlocker = {
   readonly to: Vec2;
 };
 
-function piecesOf(path: Path): NavBlocker[] {
+const piecesOf = (path: Path): NavBlocker[] => {
   return path.slice(1).map((to, index) => ({ from: path[index], to }));
-}
+};
 
 /**
  * Every stretch of wall that stops a step, with the gaps of passable fittings
  * left out. Doors let people through and windows do not, as `openingSpecs` says,
  * so navigation never needs to know about fittings itself.
  */
-export function navBlockers(plan: BuildPlan): NavBlocker[] {
+export const navBlockers = (plan: BuildPlan): NavBlocker[] => {
   return Object.values(plan.walls).flatMap((wall) => {
     const gaps = openingsOn(plan, wall.id)
       .filter((opening) => openingSpecs[opening.kind].passable)
@@ -30,4 +30,4 @@ export function navBlockers(plan: BuildPlan): NavBlocker[] {
       .filter((_, index) => index % 2 === 0)
       .flatMap((from, index) => piecesOf(slicePath(wall.path, from, edges[index * 2 + 1])));
   });
-}
+};

@@ -22,7 +22,7 @@ type TasksPanelProps = {
  * can give any critter work; its agent picks it up in turn, wherever it runs.
  * A task no agent has started can be taken back.
  */
-export function TasksPanel({ critter, list, place, onQueue, onWithdraw }: TasksPanelProps) {
+export const TasksPanel = ({ critter, list, place, onQueue, onWithdraw }: TasksPanelProps) => {
   return (
     <div className="tasks-panel">
       <p className="critter-card__lede">
@@ -69,4 +69,4 @@ export function TasksPanel({ critter, list, place, onQueue, onWithdraw }: TasksP
       <TaskForm critterName={critter.name} key={critter.id} onQueue={onQueue} />
     </div>
   );
-}
+};

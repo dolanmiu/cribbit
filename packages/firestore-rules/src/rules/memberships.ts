@@ -10,7 +10,7 @@ import type { RootFunctions } from "./rootFunctions";
  * lists the cribs they belong to. A query may only ask for the caller's own,
  * which the rules can prove from its `uid` filter alone.
  */
-export function createMembershipsRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createMembershipsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return class extends FirestoreRulesModel {
     override get path(): string {
       return `/{path=**}/${collections.members}/{memberUid}`;
@@ -22,4 +22,4 @@ export function createMembershipsRules(root: RootFunctions): IFirestoreRulesMode
       );
     }
   };
-}
+};

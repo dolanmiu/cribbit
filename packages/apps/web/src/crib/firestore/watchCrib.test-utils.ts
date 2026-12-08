@@ -4,7 +4,7 @@ import type { CribSnapshot } from "../cribSnapshot";
 import { createFirestoreCribStore } from "./firestoreCribStore";
 
 /** Watches a crib through a fresh store, keeping everything it reports. */
-export function watchCrib(cribId: string) {
+export const watchCrib = (cribId: string) => {
   const store = createFirestoreCribStore(db);
   const seen: CribSnapshot[] = [];
   const errors: unknown[] = [];
@@ -15,4 +15,4 @@ export function watchCrib(cribId: string) {
   );
 
   return { store, seen, errors, stop, latest: () => seen.at(-1) };
-}
+};

@@ -7,7 +7,7 @@ export const sampleMinute = 9 * 60 + 40;
 export const owner = { uid: "pip-uid", displayName: "Pip" } as const;
 
 /** A runner in the sample crib, beating just now unless told otherwise. */
-export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunner {
+export const sampleRunner = (overrides: Partial<StoredRunner> = {}): StoredRunner => {
   return {
     id: "runner-1",
     uid: owner.uid,
@@ -19,7 +19,7 @@ export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunne
     heartbeatAtMs: Date.now(),
     ...overrides,
   };
-}
+};
 
 /** One of each status, so every way needs drain is in the crib. */
 const critters: readonly [StoredCritter, ...StoredCritter[]] = [
@@ -68,7 +68,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
 ];
 
 /** A local crib with three free critters and nobody running it, its clock set just now. */
-export function sampleCrib(): RunningCrib {
+export const sampleCrib = (): RunningCrib => {
   return {
     cribId: "crib-1",
     ownerUid: owner.uid,
@@ -78,4 +78,4 @@ export function sampleCrib(): RunningCrib {
     critters,
     tasks: [],
   };
-}
+};

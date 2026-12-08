@@ -8,9 +8,9 @@ import { pointer, stateWith } from "./modeFixtures.test-utils";
 
 const plan = built([p(1, 2), p(5, 2)]);
 
-function markerFor(cursor: BuildCursor, tool: "wall" | "door" = "wall") {
+const markerFor = (cursor: BuildCursor, tool: "wall" | "door" = "wall") => {
   return cursorMarker({ ...stateWith(plan, tool), cursor });
-}
+};
 
 describe("cursorMarker", () => {
   it("marks where a wall would start, joined to a wall or joint close by", () => {

@@ -30,7 +30,7 @@ const features: Feature[] = [
  * Summarises Cribbit's promise on the landing page, so visitors grasp the idea
  * before they commit to reading the docs.
  */
-export function HomepageFeatures(): ReactNode {
+export const HomepageFeatures = (): ReactNode => {
   return (
     <section className={styles.features}>
       <div className="container">
@@ -49,4 +49,4 @@ export function HomepageFeatures(): ReactNode {
       </div>
     </section>
   );
-}
+};

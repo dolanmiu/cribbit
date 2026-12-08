@@ -7,7 +7,7 @@ import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
  * the letterbox behind the task board. Each shows when someone is using it,
  * so the yard reads at a glance even where critters stand in each other's way.
  */
-export function Stations({ busy }: { readonly busy: ReadonlySet<StationKind> }) {
+export const Stations = ({ busy }: { readonly busy: ReadonlySet<StationKind> }) => {
   return (
     <group name="stations">
       {stationKinds.map((kind) => {
@@ -21,4 +21,4 @@ export function Stations({ busy }: { readonly busy: ReadonlySet<StationKind> }) 
       })}
     </group>
   );
-}
+};

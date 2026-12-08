@@ -6,7 +6,7 @@ import { useRibbonGeometry } from "../useRibbonGeometry";
 import { type WallPiece, wallPieces, wallSize } from "../wallGeometry";
 import { WallMaterial } from "../WallMaterial";
 
-function WallPieceMesh({ path, piece }: { path: Path; piece: WallPiece }) {
+const WallPieceMesh = ({ path, piece }: { path: Path; piece: WallPiece }) => {
   const geometry = useRibbonGeometry(path, piece.along, piece.up, wallSize.thickness * piece.depth);
 
   return (
@@ -14,7 +14,7 @@ function WallPieceMesh({ path, piece }: { path: Path; piece: WallPiece }) {
       <WallMaterial part={piece.part} tone={piece.tone} />
     </mesh>
   );
-}
+};
 
 type WallBodyProps = {
   view: WallView;
@@ -25,7 +25,7 @@ type WallBodyProps = {
  * Walls cast shadows but, like the cottage, do not receive them, which would
  * stripe their faces. Memoised, so walls a gesture leaves alone are not redrawn.
  */
-export const WallBody = memo(function WallBody({ view }: WallBodyProps) {
+export const WallBody = memo(({ view }: WallBodyProps) => {
   return (
     <group name={`wall ${view.id}`}>
       {wallPieces(view).map((piece) => (

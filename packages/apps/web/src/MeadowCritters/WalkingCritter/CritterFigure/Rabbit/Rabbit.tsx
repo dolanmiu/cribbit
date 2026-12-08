@@ -1,5 +1,5 @@
 /** A rabbit critter, in the cream and pink of its portrait in the tray. */
-export function Rabbit() {
+export const Rabbit = () => {
   return (
     <group name="rabbit">
       <mesh castShadow position={[0, 0.3, 0]}>
@@ -32,4 +32,4 @@ export function Rabbit() {
       </mesh>
     </group>
   );
-}
+};

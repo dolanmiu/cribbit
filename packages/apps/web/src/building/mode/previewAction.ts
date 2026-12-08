@@ -4,12 +4,12 @@ import { type BuildPlan, wallsAt } from "../plan/buildPlan";
 import { type BuildAction, buildPlanReducer, isActionAllowed } from "../plan/buildPlanReducer";
 import type { OpeningView, PlanView, Tone, WallView } from "./planViews";
 
-function mapWalls(view: PlanView, change: (wall: WallView) => WallView): PlanView {
+const mapWalls = (view: PlanView, change: (wall: WallView) => WallView): PlanView => {
   return { ...view, walls: view.walls.map(change) };
-}
+};
 
 /** Re-tones the listed fittings, leaving walls without any of them untouched. */
-function toneOpenings(wall: WallView, ids: ReadonlySet<string>, tone: Tone): WallView {
+const toneOpenings = (wall: WallView, ids: ReadonlySet<string>, tone: Tone): WallView => {
   return wall.openings.some((opening) => ids.has(opening.id))
     ? {
         ...wall,
@@ -18,13 +18,13 @@ function toneOpenings(wall: WallView, ids: ReadonlySet<string>, tone: Tone): Wal
         ),
       }
     : wall;
-}
+};
 
 /**
  * New walls as ghosts, with ghost posts at their ends where no joint stands yet.
  * A fitting the new wall would cut through is shown about to go.
  */
-function previewBuild(plan: BuildPlan, view: PlanView, paths: readonly Path[]): PlanView {
+const previewBuild = (plan: BuildPlan, view: PlanView, paths: readonly Path[]): PlanView => {
   const built = buildPlanReducer(plan, { type: "buildWalls", paths });
   const lost = new Set(
     Object.keys(plan.openings).filter((id) => !Object.hasOwn(built.openings, id)),
@@ -47,14 +47,14 @@ function previewBuild(plan: BuildPlan, view: PlanView, paths: readonly Path[]): 
     drafts,
     posts: [...view.posts, ...ends],
   };
-}
+};
 
-function previewRemoval(
+const previewRemoval = (
   plan: BuildPlan,
   view: PlanView,
   walls: ReadonlySet<string>,
   openings: ReadonlySet<string>,
-): PlanView {
+): PlanView => {
   return {
     ...mapWalls(view, (wall) =>
       walls.has(wall.id) ? { ...wall, tone: "remove" } : toneOpenings(wall, openings, "remove"),
@@ -65,18 +65,18 @@ function previewRemoval(
         : post,
     ),
   };
-}
+};
 
 /**
  * Lays the pending change over the built plan, so the preview is never tracked
  * apart from the change it previews. Walls the change leaves alone keep their
  * view objects, so the scene does not redraw them.
  */
-export function previewAction(
+export const previewAction = (
   plan: BuildPlan,
   view: PlanView,
   action: BuildAction | null,
-): PlanView {
+): PlanView => {
   if (action === null) {
     return view;
   }
@@ -112,4 +112,4 @@ export function previewAction(
     case "remove":
       return previewRemoval(plan, view, new Set(action.walls), new Set(action.openings));
   }
-}
+};

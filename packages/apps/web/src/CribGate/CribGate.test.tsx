@@ -16,13 +16,7 @@ vi.mock("@react-three/fiber", async () => {
 });
 
 vi.mock("../IsometricRtsDemo", () => ({
-  IsometricRtsDemo: function StageStandIn({
-    crib,
-    setClock,
-    editPlan,
-    queueTask,
-    withdrawTask,
-  }: OpenCrib) {
+  IsometricRtsDemo: ({ crib, setClock, editPlan, queueTask, withdrawTask }: OpenCrib) => {
     return (
       <main aria-label="Meadow">
         <p>{crib.critters.map((critter) => critter.name).join(", ")}</p>
@@ -46,7 +40,7 @@ vi.mock("../IsometricRtsDemo", () => ({
   },
 }));
 
-function renderGate(cribs: CribStore) {
+const renderGate = (cribs: CribStore) => {
   const view = render(
     <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
       <CribGate cribs={cribs} />
@@ -54,7 +48,7 @@ function renderGate(cribs: CribStore) {
   );
 
   return { ...view, user: userEvent.setup() };
-}
+};
 
 describe("CribGate", () => {
   it("queues a task at the back of the critter's queue, as the signed-in person", async () => {

@@ -20,7 +20,7 @@ const reach = 0.2;
  * paper tag on a stake beside it, so the bed shows at a glance which work
  * links back to something in the world.
  */
-export function TaskFlower({ flower, chosen, onFlower }: TaskFlowerProps) {
+export const TaskFlower = ({ flower, chosen, onFlower }: TaskFlowerProps) => {
   const keeps = flower.keepsakes.length > 0;
 
   return (
@@ -71,4 +71,4 @@ export function TaskFlower({ flower, chosen, onFlower }: TaskFlowerProps) {
       </mesh>
     </group>
   );
-}
+};

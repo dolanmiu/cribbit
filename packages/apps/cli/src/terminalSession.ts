@@ -78,9 +78,9 @@ export type TerminalSession = {
   readonly answer: (answer: PermissionAnswer) => void;
 };
 
-function messageOf(error: unknown): string {
+const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
-}
+};
 
 /**
  * Runs the terminal from start to finish: signs in (through the browser if no
@@ -91,10 +91,10 @@ function messageOf(error: unknown): string {
  * A crib is founded by the web app, which also builds its meadow, so someone
  * with none yet is sent there first.
  */
-export function startTerminal(
+export const startTerminal = (
   services: TerminalServices,
   onStep: (step: TerminalStep) => void,
-): TerminalSession {
+): TerminalSession => {
   const { accounts, db, webUrl, checkout } = services;
   const writes = createRunnerWrites(db);
   const tasks = createTaskWrites(db);
@@ -111,15 +111,15 @@ export function startTerminal(
     }
   };
 
-  async function signInThroughBrowser(): Promise<TerminalAccount> {
+  const signInThroughBrowser = async (): Promise<TerminalAccount> => {
     signIn = await services.startSignIn(webUrl);
     onStep({ kind: "signingIn", url: signIn.url });
     services.openInBrowser(signIn.url);
 
     return accounts.signInWithGoogle(await signIn.idToken);
-  }
+  };
 
-  async function run(): Promise<void> {
+  const run = async (): Promise<void> => {
     onStep({ kind: "starting" });
     const account = (await accounts.restore()) ?? (await signInThroughBrowser());
     const cribId = stopped ? null : await findCrib(db, account.uid);
@@ -230,7 +230,7 @@ export function startTerminal(
       },
       fail,
     );
-  }
+  };
 
   run().catch(fail);
 
@@ -245,4 +245,4 @@ export function startTerminal(
       await stopRunning?.();
     },
   };
-}
+};

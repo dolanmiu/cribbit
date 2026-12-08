@@ -17,11 +17,11 @@ type Storage = {
 let scratch: string;
 
 /** The storage as Firebase Auth makes and uses it: one instance of the class. */
-function open(path: string): Storage {
+const open = (path: string): Storage => {
   const FileSession = fileSession(path) as unknown as new () => Storage;
 
   return new FileSession();
-}
+};
 
 beforeEach(async () => {
   scratch = await mkdtemp(join(tmpdir(), "cribbit-session-"));

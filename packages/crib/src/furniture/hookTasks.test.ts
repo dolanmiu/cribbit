@@ -22,7 +22,7 @@ const wired: StoredHook = {
   setAtMs: 12 * hour,
 };
 
-function due(changes: Partial<Parameters<typeof hooksDue>[0]> = {}) {
+const due = (changes: Partial<Parameters<typeof hooksDue>[0]> = {}) => {
   return hooksDue({
     furniture: [calendar],
     hooks: [wired],
@@ -32,7 +32,7 @@ function due(changes: Partial<Parameters<typeof hooksDue>[0]> = {}) {
     lastAsked: new Map(),
     ...changes,
   }).map(({ title }) => title);
-}
+};
 
 describe("hook tasks", () => {
   it("names the piece and what its hook shows, so an agent can find both", () => {

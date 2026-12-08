@@ -9,7 +9,7 @@ import { strokeEnds } from "./strokePaths";
  * from, or where the one being drawn would end. Other tools point at walls, which
  * show their own previews, so they need no marker.
  */
-export function cursorMarker(state: BuildModeState): Anchor | null {
+export const cursorMarker = (state: BuildModeState): Anchor | null => {
   const { cursor, plan, lot } = state;
 
   if (buildTools[state.tool].gesture.kind !== "draw") {
@@ -26,4 +26,4 @@ export function cursorMarker(state: BuildModeState): Anchor | null {
     case "erase":
       return null;
   }
-}
+};

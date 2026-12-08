@@ -17,15 +17,15 @@ const notices: Readonly<Record<Exclude<CribState["kind"], "open">, string>> = {
 };
 
 /** Reports a write the crib turned down, which leaves the meadow as it was. */
-function reportFailedWrite(error: unknown) {
+const reportFailedWrite = (error: unknown) => {
   console.error("A change to the crib didn't save.", error);
-}
+};
 
 /**
  * Opens the signed-in person's crib before the meadow shows it, so the stage
  * only ever draws a crib Firestore has reported.
  */
-export function CribGate({ cribs }: { cribs: CribStore }) {
+export const CribGate = ({ cribs }: { cribs: CribStore }) => {
   const { account } = useSignedIn();
   const state = useCrib(cribs, account);
 
@@ -34,7 +34,7 @@ export function CribGate({ cribs }: { cribs: CribStore }) {
   }
 
   return <OpenMeadow account={account} crib={state.crib} cribs={cribs} />;
-}
+};
 
 type OpenMeadowProps = {
   account: Account;
@@ -46,7 +46,7 @@ type OpenMeadowProps = {
  * The meadow over an open crib, writing every change back for everyone in it
  * to see. While it is open, this tab is one of the computers running the crib.
  */
-function OpenMeadow({ account, crib, cribs }: OpenMeadowProps) {
+const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
   const { cribId } = crib;
   const { uid } = account;
 
@@ -88,4 +88,4 @@ function OpenMeadow({ account, crib, cribs }: OpenMeadowProps) {
   );
 
   return <IsometricRtsDemo crib={crib} queueTask={queueTask} {...writes} />;
-}
+};

@@ -47,24 +47,24 @@ export type BuildPlan = {
 export const emptyPlan: BuildPlan = { nodes: {}, walls: {}, openings: {}, nextId: 1 };
 
 /** The id the next fitting will get, so a gesture can keep hold of what it just fitted. */
-export function nextOpeningId(plan: BuildPlan): OpeningId {
+export const nextOpeningId = (plan: BuildPlan): OpeningId => {
   return `o${plan.nextId}`;
-}
+};
 
 /** The fittings in one wall, in order along it. */
-export function openingsOn(plan: BuildPlan, wall: WallId): Opening[] {
+export const openingsOn = (plan: BuildPlan, wall: WallId): Opening[] => {
   return Object.values(plan.openings)
     .filter((opening) => opening.wall === wall)
     .sort((a, b) => a.offset - b.offset);
-}
+};
 
 /** The walls that end at a node. A loop through only that node is listed once. */
-export function wallsAt(plan: BuildPlan, node: NodeId): Wall[] {
+export const wallsAt = (plan: BuildPlan, node: NodeId): Wall[] => {
   return Object.values(plan.walls).filter((wall) => wall.from === node || wall.to === node);
-}
+};
 
 /** The fitting whose gap covers the point of a wall nearest `at`, if any. */
-export function openingNear(plan: BuildPlan, wall: WallId, at: Vec2): Opening | null {
+export const openingNear = (plan: BuildPlan, wall: WallId, at: Vec2): Opening | null => {
   const { offset } = closestOnPath(plan.walls[wall].path, at);
 
   return (
@@ -72,4 +72,4 @@ export function openingNear(plan: BuildPlan, wall: WallId, at: Vec2): Opening | 
       (opening) => Math.abs(opening.offset - offset) <= openingSpecs[opening.kind].width / 2,
     ) ?? null
   );
-}
+};

@@ -14,7 +14,7 @@ const full = { hunger: 90, energy: 90, fun: 90, social: 90, hygiene: 90, comfort
  * with their work, and this terminal (`runner-1`) holding Pip. Pip is off for
  * a chat unless told otherwise.
  */
-function cribWith({ chatting = true, held = true } = {}): RunningCrib {
+const cribWith = ({ chatting = true, held = true } = {}): RunningCrib => {
   const crib = sampleCrib();
 
   return {
@@ -41,20 +41,20 @@ function cribWith({ chatting = true, held = true } = {}): RunningCrib {
           : critter,
     ),
   };
-}
+};
 
-function chat(lines: readonly string[], critters = ["pip", "bramble"]): StoredChat {
+const chat = (lines: readonly string[], critters = ["pip", "bramble"]): StoredChat => {
   return { id: "bramble_pip", critters, lines, over: false, updatedAtMs: Date.now() };
-}
+};
 
 /**
  * A chatter over an in-memory chat store, whose agent says whatever `says`
  * gives, or with `hold`, keeps thinking until it's stopped.
  */
-function start(
+const start = (
   crib: RunningCrib,
   { says = "Morning, Bramble!", willChat = true, chats = [] as StoredChat[], hold = false } = {},
-) {
+) => {
   let stored: readonly StoredChat[] = chats;
   let report: (chats: readonly StoredChat[]) => void = () => {};
   const asked: AgentTask[] = [];
@@ -108,7 +108,7 @@ function start(
   chatter.look(crib);
 
   return { chatter, store, runAgent, asked, notes, report: (next: StoredChat[]) => report(next) };
-}
+};
 
 let stopping: (() => Promise<void>) | null = null;
 

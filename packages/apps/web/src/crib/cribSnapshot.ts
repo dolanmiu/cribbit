@@ -24,9 +24,9 @@ export type InhabitedCrib = CribSnapshot & {
   readonly critters: readonly [StoredCritter, ...StoredCritter[]];
 };
 
-export function isInhabited(crib: CribSnapshot): crib is InhabitedCrib {
+export const isInhabited = (crib: CribSnapshot): crib is InhabitedCrib => {
   return crib.critters.length > 0;
-}
+};
 
 /** The clock as a player sets it; when it was set and kept is the server's to stamp. */
 export type ClockSetting = Pick<SharedClock, "minute" | "speed">;

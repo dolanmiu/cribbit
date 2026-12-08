@@ -40,9 +40,9 @@ const spots = [
   ),
 ];
 
-function crossesAnything(path: readonly Vec2[]): boolean {
+const crossesAnything = (path: readonly Vec2[]): boolean => {
   return path.slice(1).some((to, index) => isStepBlocked(blockers, path[index], to));
-}
+};
 
 describe("groundBlockers", () => {
   it("leaves a way from every spot to the garden and back, round the cottage, desks and fittings", () => {

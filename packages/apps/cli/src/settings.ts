@@ -10,25 +10,25 @@ export type CliSettings = {
 };
 
 /** The platform's place for a user's settings, as other command-line tools use it. */
-function defaultConfigDir(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+const defaultConfigDir = (env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string => {
   if (platform === "win32" && env.APPDATA !== undefined) {
     return join(env.APPDATA, "cribbit");
   }
 
   return join(env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "cribbit");
-}
+};
 
 /**
  * The settings this run uses. `CRIBBIT_CONFIG_DIR` and `CRIBBIT_WEB_URL`
  * override the defaults, so development can point the terminal at a local
  * web app and keep its session apart from a real one.
  */
-export function readSettings(
+export const readSettings = (
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
-): CliSettings {
+): CliSettings => {
   return {
     configDir: env.CRIBBIT_CONFIG_DIR ?? defaultConfigDir(env, platform),
     webUrl: (env.CRIBBIT_WEB_URL ?? "https://cribbit-app.web.app").replace(/\/+$/, ""),
   };
-}
+};

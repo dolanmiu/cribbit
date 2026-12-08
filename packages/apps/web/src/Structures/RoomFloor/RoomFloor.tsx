@@ -15,7 +15,7 @@ type RoomFloorProps = {
  * The floor of an indoor area, filling whatever shape its walls enclose. A floor
  * is what tells inside from out at a glance, so it shows in every mode.
  */
-export const RoomFloor = memo(function RoomFloor({ room, layer }: RoomFloorProps) {
+export const RoomFloor = memo(({ room, layer }: RoomFloorProps) => {
   const geometry = useMemo(
     // The shape is drawn in x–y and laid flat, which turns its y into -z.
     () => new ShapeGeometry(new Shape(room.outline.map((point) => new Vector2(point.x, -point.z)))),

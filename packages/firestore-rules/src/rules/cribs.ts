@@ -35,7 +35,7 @@ import { createRunnersRules } from "./runners";
  * sets and keeps the shared clock; only the owner renames it, chooses where it
  * runs or deletes it.
  */
-export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const clock = field<CribDocument>(incoming, "clock");
   const storedClock = field<CribDocument>(stored, "clock");
   // Setting the clock, or starting it again after it stopped: it counts on from
@@ -146,4 +146,4 @@ export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConst
       return this.defineModel(createLeasesRules(root));
     }
   };
-}
+};

@@ -13,7 +13,7 @@ type BuildLayerProps = {
 };
 
 /** A ring where a wall would end, filled in when the wall would join something there. */
-function CursorMarker({ marker }: { marker: Anchor }) {
+const CursorMarker = ({ marker }: { marker: Anchor }) => {
   return (
     <group
       name={marker.joined ? "joined marker" : "cursor marker"}
@@ -32,10 +32,10 @@ function CursorMarker({ marker }: { marker: Anchor }) {
       )}
     </group>
   );
-}
+};
 
 /** The scene overlays that exist only in build mode: the lot pad, the cursor and the ground picker. */
-export function BuildLayer({ lot, marker, onPointer }: BuildLayerProps) {
+export const BuildLayer = ({ lot, marker, onPointer }: BuildLayerProps) => {
   return (
     <group name="build layer">
       <LotPad lot={lot} />
@@ -43,4 +43,4 @@ export function BuildLayer({ lot, marker, onPointer }: BuildLayerProps) {
       {marker !== null && <CursorMarker marker={marker} />}
     </group>
   );
-}
+};

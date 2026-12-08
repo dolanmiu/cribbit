@@ -14,29 +14,32 @@ vi.mock("@react-three/fiber", async () => {
 const state = "a-long-enough-state-1234";
 
 /** Catches the forms the page submits, rather than leaving the page. */
-function catchSubmits(): { action: string; method: string; fields: object }[] {
+const catchSubmits = (): { action: string; method: string; fields: object }[] => {
   const sent: { action: string; method: string; fields: object }[] = [];
 
-  vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(function (
-    this: HTMLFormElement,
-  ) {
+  const submit = vi.spyOn(HTMLFormElement.prototype, "submit");
+
+  // The form submitting is the call's `this`, which the mock keeps for each call.
+  submit.mockImplementation(() => {
+    const form = submit.mock.contexts.at(-1) as HTMLFormElement;
+
     sent.push({
-      action: this.action,
-      method: this.method,
-      fields: Object.fromEntries(new FormData(this)),
+      action: form.action,
+      method: form.method,
+      fields: Object.fromEntries(new FormData(form)),
     });
   });
 
   return sent;
-}
+};
 
-function renderConnect(search: string, accounts = createFakeAccounts().accounts) {
+const renderConnect = (search: string, accounts = createFakeAccounts().accounts) => {
   render(
     <App backend={{ accounts, cribs: {} as never }} location={{ pathname: "/connect", search }} />,
   );
 
   return { accounts, user: userEvent.setup() };
-}
+};
 
 afterEach(() => {
   vi.restoreAllMocks();

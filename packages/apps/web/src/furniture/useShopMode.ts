@@ -41,7 +41,7 @@ export type ShopMode = {
  * The ground's pointer, as the shop hears it: where it is, a click, or gone.
  * A click points there first, since a touch screen has no pointer to follow.
  */
-function shopEventsOf(event: PlanPointerEvent): ShopEvent[] {
+const shopEventsOf = (event: PlanPointerEvent): ShopEvent[] => {
   switch (event.type) {
     case "pointerMove":
       return [{ type: "point", at: event.pointer.at }];
@@ -52,7 +52,7 @@ function shopEventsOf(event: PlanPointerEvent): ShopEvent[] {
     case "pointerUp":
       return [];
   }
-}
+};
 
 type FurnitureWrites = Pick<OpenCrib, "placeFurniture" | "moveFurniture" | "removeFurniture">;
 
@@ -62,12 +62,12 @@ type FurnitureWrites = Pick<OpenCrib, "placeFurniture" | "moveFurniture" | "remo
  * because Firestore reports a write to its own listeners before the server
  * has it.
  */
-export function useShopMode(
+export const useShopMode = (
   lot: Lot,
   active: boolean,
   crib: { readonly plan: BuildPlan; readonly furniture: readonly PlacedFurniture[] },
   writes: FurnitureWrites,
-): ShopMode {
+): ShopMode => {
   const [state, setState] = useState(idleShop);
   // Steps read the latest state and crib, so events arriving between renders build on each other.
   const world: FurnitureWorld = { lot, ...crib };
@@ -112,4 +112,4 @@ export function useShopMode(
     putAway: () => send({ type: "putAway" }),
     cancel: () => send({ type: "cancel" }),
   };
-}
+};

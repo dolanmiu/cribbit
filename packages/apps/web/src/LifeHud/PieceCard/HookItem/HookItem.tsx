@@ -18,7 +18,7 @@ type HookItemProps = {
  * how it was wired and kept, and who to ask. Once a critter has it in hand
  * the card says so instead, since the task's on its queue for all to see.
  */
-export function HookItem({ row, askers, onAsk }: HookItemProps) {
+export const HookItem = ({ row, askers, onAsk }: HookItemProps) => {
   const [failed, setFailed] = useState(false);
   const verb = row.shows === null ? "wire up" : "wire up again";
 
@@ -64,4 +64,4 @@ export function HookItem({ row, askers, onAsk }: HookItemProps) {
       </p>
     </li>
   );
-}
+};

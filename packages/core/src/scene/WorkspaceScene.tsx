@@ -4,7 +4,7 @@ import { Canvas } from "@react-three/fiber";
  * Gives every surface the same lightweight starting scene so real 3D features
  * can be developed once and carried consistently across deployments.
  */
-export function WorkspaceScene() {
+export const WorkspaceScene = () => {
   return (
     <div className="workspace__scene" aria-label="Interactive 3D workspace">
       <Canvas camera={{ position: [4, 3, 5], fov: 45 }} dpr={[1, 1.5]}>
@@ -22,4 +22,4 @@ export function WorkspaceScene() {
       </Canvas>
     </div>
   );
-}
+};

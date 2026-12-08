@@ -40,6 +40,21 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+      // Functions are written one way: an arrow assigned to a const (`export const myFunc = () =>`),
+      // never with `function`. Methods keep their shorthand, and a generator, which has no arrow
+      // form, may still use it.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "FunctionDeclaration[generator=false]",
+          message: "Write it as an arrow function: `export const myFunc = () => …`.",
+        },
+        {
+          selector:
+            "FunctionExpression[generator=false]:not(MethodDefinition > FunctionExpression, Property[method=true] > FunctionExpression, Property[kind='get'] > FunctionExpression, Property[kind='set'] > FunctionExpression)",
+          message: "Write it as an arrow function: `const myFunc = () => …`.",
+        },
+      ],
       // Aim for about 300 lines; past 400 a file has more than one job and should be split.
       "max-lines": ["error", { max: 400, skipBlankLines: false, skipComments: false }],
       "simple-import-sort/imports": [

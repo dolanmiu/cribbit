@@ -25,16 +25,16 @@ export type HookSpec = {
 export const fullLevel = 100;
 
 /** The whole number `value` holds, or `null` if it holds anything else. */
-function wholeNumberIn(value: string): number | null {
+const wholeNumberIn = (value: string): number | null => {
   return /^\d+$/.test(value.trim()) ? Number.parseInt(value.trim(), 10) : null;
-}
+};
 
 /**
  * What's wrong with showing `value` on a hook of `kind`, in a sentence an
  * agent can act on, or `null` where it's fine. Agents write hooks, so this is
  * where a wrong value is turned back with a reason rather than stored.
  */
-export function hookValueProblem(kind: HookKind, value: string): string | null {
+export const hookValueProblem = (kind: HookKind, value: string): string | null => {
   if (value.trim().length === 0) {
     return "Give it something to show.";
   }
@@ -56,12 +56,12 @@ export function hookValueProblem(kind: HookKind, value: string): string | null {
   }
 
   return null;
-}
+};
 
 /**
  * The number a count or level hook shows, or `null` for one that holds no
  * number, which its piece shows as if nothing were wired up.
  */
-export function hookNumber(value: string): number | null {
+export const hookNumber = (value: string): number | null => {
   return wholeNumberIn(value);
-}
+};

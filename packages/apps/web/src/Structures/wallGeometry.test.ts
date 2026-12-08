@@ -8,9 +8,9 @@ const straight = [
   { x: 4, z: 0 },
 ];
 
-function wall(openings: WallView["openings"], tone: WallView["tone"] = "solid"): WallView {
+const wall = (openings: WallView["openings"], tone: WallView["tone"] = "solid"): WallView => {
   return { id: "w1", path: straight, tone, openings };
-}
+};
 
 const summary = (view: WallView) =>
   wallPieces(view).map((piece) => [

@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useSignedIn } from "./AccountContext";
 
-function Reader() {
+const Reader = () => {
   useSignedIn();
   return null;
-}
+};
 
 describe("useSignedIn", () => {
   it("refuses to run outside a signed-in meadow", () => {

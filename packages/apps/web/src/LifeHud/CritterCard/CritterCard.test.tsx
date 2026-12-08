@@ -16,7 +16,7 @@ type HarnessProps = {
 };
 
 /** The card over a sample crib whose task writes land at once, as Firestore's listener brings them. */
-function Harness({ critterId = "pip", crib, queueTask }: HarnessProps) {
+const Harness = ({ critterId = "pip", crib, queueTask }: HarnessProps) => {
   const meadow = useSampleCrib();
 
   return (
@@ -29,20 +29,20 @@ function Harness({ critterId = "pip", crib, queueTask }: HarnessProps) {
       />
     </AccountProvider>
   );
-}
+};
 
-function openTasks() {
+const openTasks = () => {
   fireEvent.click(screen.getByRole("tab", { name: /^Tasks/ }));
 
   return screen.getByRole("region", { name: "Pip's tasks" });
-}
+};
 
-function queue(title: string) {
+const queue = (title: string) => {
   fireEvent.change(screen.getByRole("textbox", { name: "New task for Pip" }), {
     target: { value: title },
   });
   fireEvent.click(screen.getByRole("button", { name: "Queue" }));
-}
+};
 
 describe("CritterCard", () => {
   it("shows the critter's needs, and its tasks on the other tab", () => {

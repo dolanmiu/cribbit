@@ -11,12 +11,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function start() {
+const start = () => {
   const sent: string[] = [];
   const pacer = paced<string>(8000, (value) => sent.push(value));
 
   return { pacer, sent };
-}
+};
 
 describe("paced", () => {
   it("sends the first value at once, and nothing twice running", () => {

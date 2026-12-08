@@ -8,12 +8,12 @@ import { footprintOf, type PlacedFurniture, quarterTurnsOf } from "./footprint";
  * The sides of a footprint, starting with the one facing +z and going round
  * the way a quarter turn does, so `quarterTurnsOf` picks out the front.
  */
-function sidesOf(corners: {
+const sidesOf = (corners: {
   readonly minX: number;
   readonly maxX: number;
   readonly minZ: number;
   readonly maxZ: number;
-}): NavBlocker[] {
+}): NavBlocker[] => {
   const { minX, maxX, minZ, maxZ } = corners;
   const at = (x: number, z: number): Vec2 => ({ x, z });
 
@@ -23,17 +23,17 @@ function sidesOf(corners: {
     { from: at(maxX, minZ), to: at(minX, minZ) },
     { from: at(minX, minZ), to: at(minX, maxZ) },
   ];
-}
+};
 
 /**
  * The edges of each piece critters walk round, pushed out by `clearance` so
  * a critter's middle keeps that far off. One they sit or lie in leaves its
  * front open, so they can get in; one they walk over, such as a rug, has none.
  */
-export function furnitureBlockers(
+export const furnitureBlockers = (
   furniture: readonly PlacedFurniture[],
   clearance: number,
-): NavBlocker[] {
+): NavBlocker[] => {
   return furniture.flatMap((piece) => {
     const { blocks } = furnitureSpecs[piece.kind];
 
@@ -52,4 +52,4 @@ export function furnitureBlockers(
 
     return blocks === "all sides" ? sides : sides.filter((_, side) => side !== front);
   });
-}
+};

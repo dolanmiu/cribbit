@@ -11,14 +11,14 @@ const wall = wallBetween(plain, p(1, 2), p(5, 2));
 const stub = wallBetween(plain, p(1, 1), p(1.5, 1));
 const plan = fitted(plain, wall, "window", 1);
 
-function noteOver(tool: BuildTool, x: number, z: number, over: string | null) {
+const noteOver = (tool: BuildTool, x: number, z: number, over: string | null) => {
   const state = {
     ...stateWith(plan, tool),
     cursor: { kind: "hover", pointer: pointer(p(x, z), over) },
   } as const;
 
   return describeBuildNote(state, pendingAction(state));
-}
+};
 
 describe("describeBuildNote", () => {
   it("gives the tool's hint by default", () => {

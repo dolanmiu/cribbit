@@ -22,7 +22,7 @@ import { TerminalScreen } from "./ui/TerminalScreen";
 /** Steps after which the terminal has nothing more to do. */
 const finalSteps: ReadonlySet<TerminalStep["kind"]> = new Set(["noCrib", "failed"]);
 
-async function run(args: readonly string[]): Promise<number> {
+const run = async (args: readonly string[]): Promise<number> => {
   const settings = readSettings();
   const command = readCommand(args);
 
@@ -104,7 +104,7 @@ async function run(args: readonly string[]): Promise<number> {
   await session.stop();
 
   return latest.step.kind === "failed" ? 1 : 0;
-}
+};
 
 // Firebase keeps connections open, so the process is ended once the runner has left.
 run(process.argv.slice(2)).then(

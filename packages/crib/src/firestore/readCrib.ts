@@ -35,18 +35,18 @@ export type StoredCrib = Omit<CribDocument, "hosting" | "clock"> &
     readonly clock: Omit<MeadowClock, "keptAt"> & Partial<Pick<MeadowClock, "keptAt">>;
   };
 
-export function clockOf({ minute, speed, setAt, keptAt }: StoredCrib["clock"]): SharedClock {
+export const clockOf = ({ minute, speed, setAt, keptAt }: StoredCrib["clock"]): SharedClock => {
   return { minute, speed, setAtMs: setAt.toMillis(), keptAtMs: (keptAt ?? setAt).toMillis() };
-}
+};
 
 /** What the crib document itself contributes to the running crib. */
-export function cribOf(stored: StoredCrib): Pick<RunningCrib, "ownerUid" | "hosting" | "clock"> {
+export const cribOf = (stored: StoredCrib): Pick<RunningCrib, "ownerUid" | "hosting" | "clock"> => {
   return {
     ownerUid: stored.ownerUid,
     hosting: stored.hosting ?? "local",
     clock: clockOf(stored.clock),
   };
-}
+};
 
 /**
  * A critter or runner as it may be stored. Those stored before homes existed
@@ -64,7 +64,7 @@ type OlderCritter = Omit<Homeless<CritterDocument>, "activity"> &
   Partial<Pick<CritterDocument, "activity">>;
 
 /** A critter without its runner, which comes from its lease. */
-export function critterOf(snapshot: DocumentSnapshot): Omit<StoredCritter, "runner"> {
+export const critterOf = (snapshot: DocumentSnapshot): Omit<StoredCritter, "runner"> => {
   const { name, species, home, status, activity, needs } = snapshot.data() as OlderCritter;
 
   return {
@@ -76,15 +76,15 @@ export function critterOf(snapshot: DocumentSnapshot): Omit<StoredCritter, "runn
     activity: activity ?? null,
     needs,
   };
-}
+};
 
-export function taskOf(snapshot: DocumentSnapshot): QueuedTask {
+export const taskOf = (snapshot: DocumentSnapshot): QueuedTask => {
   const { critterId, title, state, order, updatedAt } = snapshot.data(estimate) as TaskDocument;
 
   return { id: snapshot.id, critterId, title, state, order, updatedAtMs: updatedAt.toMillis() };
-}
+};
 
-export function runnerOf(snapshot: DocumentSnapshot): StoredRunner {
+export const runnerOf = (snapshot: DocumentSnapshot): StoredRunner => {
   const { uid, displayName, kind, home, capacity, startedAt, heartbeatAt } = snapshot.data(
     estimate,
   ) as Homeless<RunnerDocument>;
@@ -99,9 +99,9 @@ export function runnerOf(snapshot: DocumentSnapshot): StoredRunner {
     startedAtMs: startedAt.toMillis(),
     heartbeatAtMs: heartbeatAt.toMillis(),
   };
-}
+};
 
 /** The runner holding each critter's lease, by the critter's id. */
-export function holderOf(snapshot: DocumentSnapshot): [string, string] {
+export const holderOf = (snapshot: DocumentSnapshot): [string, string] => {
   return [snapshot.id, (snapshot.data() as LeaseDocument).runner];
-}
+};

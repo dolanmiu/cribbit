@@ -23,7 +23,7 @@ type FlowerCardProps = {
  * work it blooms for, who finished it and when, and what its agent left in
  * the world (a page, a file, a record), so the meadow links back to it.
  */
-export function FlowerCard({ taskId, crib, onClose }: FlowerCardProps) {
+export const FlowerCard = ({ taskId, crib, onClose }: FlowerCardProps) => {
   const titleId = useId();
   const nowMs = useWallClock(null);
   const task = crib.tasks.find(({ id }) => id === taskId);
@@ -63,4 +63,4 @@ export function FlowerCard({ taskId, crib, onClose }: FlowerCardProps) {
       )}
     </section>
   );
-}
+};

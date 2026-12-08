@@ -22,7 +22,7 @@ export const deskReach = 0.6;
 export const deskSize = { width: 0.92, depth: 0.48 } as const;
 
 /** Where the critter in `slot` stands at its own desk in the work yard. */
-export function deskSpot(slot: number): Vec2 {
+export const deskSpot = (slot: number): Vec2 => {
   const column = slot % yard.perRow;
   const row = Math.floor(slot / yard.perRow) % yard.rows;
   const lap = Math.floor(slot / (yard.perRow * yard.rows));
@@ -31,7 +31,7 @@ export function deskSpot(slot: number): Vec2 {
     x: yard.left + column * yard.across + lap * yard.lap,
     z: yard.front - row * yard.deep,
   };
-}
+};
 
 /** Somewhere in the yard a critter walks up to: where it stands, which way it faces, and what it takes up. */
 export type YardFitting = {
@@ -80,11 +80,11 @@ export const outTray: YardFitting = {
  * Where the critter in `slot` stands at a fitting: a few places side by side,
  * so critters using it at once stand together rather than on top of each other.
  */
-export function standAt(fitting: YardFitting, slot: number): Vec2 {
+export const standAt = (fitting: YardFitting, slot: number): Vec2 => {
   const step = (slot % 3) - 1;
 
   return {
     x: fitting.stand.x + step * fitting.spread.x,
     z: fitting.stand.z + step * fitting.spread.z,
   };
-}
+};

@@ -39,16 +39,16 @@ const fillParts: Readonly<Record<OpeningKind, WallPart>> = { door: "door", windo
 /** A ghost for a fitting with no room stands proud of the wall instead of cutting it. */
 const blockedDepth = 1.4;
 
-function piece(part: WallPart, along: Range, up: Range, depth: number, tone: Tone): WallPiece {
+const piece = (part: WallPart, along: Range, up: Range, depth: number, tone: Tone): WallPiece => {
   return { key: `${part} ${along[0].toFixed(3)} ${up[0]}`, part, along, up, depth, tone };
-}
+};
 
 /**
  * Cuts each fitting's hole out of a wall: solid wall between the holes, wall
  * below and above each one, and the fitting itself in the gap. Every fitting
  * shares this, so a new one is only a new spec.
  */
-export function wallPieces(view: WallView): WallPiece[] {
+export const wallPieces = (view: WallView): WallPiece[] => {
   const { height } = wallSize;
   const toneOf = (own: Tone): Tone => (view.tone === "solid" ? own : view.tone);
   const cut = view.openings
@@ -92,4 +92,4 @@ export function wallPieces(view: WallView): WallPiece[] {
   return [...solid, ...fitted, ...blocked].filter(
     (block) => block.up[1] > block.up[0] && block.along[1] > block.along[0],
   );
-}
+};

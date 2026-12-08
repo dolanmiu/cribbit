@@ -27,7 +27,7 @@ const idle: WorkState = {
 };
 
 /** The sample crib with the checkout's critter in it, held by `holder`. */
-function runningStep(holder: string | null, critterHere = true, work = idle): TerminalStep {
+const runningStep = (holder: string | null, critterHere = true, work = idle): TerminalStep => {
   const crib = sampleCrib();
   const burrow: StoredCritter = {
     ...crib.critters[0],
@@ -54,7 +54,7 @@ function runningStep(holder: string | null, critterHere = true, work = idle): Te
       critters: critterHere ? [...crib.critters, burrow] : crib.critters,
     },
   };
-}
+};
 
 const frameOf = (step: TerminalStep): string =>
   render(<TerminalScreen step={step} />).lastFrame() ?? "";

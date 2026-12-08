@@ -8,14 +8,14 @@ const eslint = new ESLint({
   overrideConfigFile: true,
 });
 
-async function lint(source: string, filePath = "packages/core/src/Example.test.tsx") {
+const lint = async (source: string, filePath = "packages/core/src/Example.test.tsx") => {
   const [result] = await eslint.lintText(source, { filePath });
   return result.messages;
-}
+};
 
-function ruleIds(messages: Awaited<ReturnType<typeof lint>>) {
+const ruleIds = (messages: Awaited<ReturnType<typeof lint>>) => {
   return messages.map(({ ruleId }) => ruleId).filter((ruleId) => ruleId !== null);
-}
+};
 
 describe("ESLint configuration", () => {
   it("prefers type aliases over interfaces", async () => {
@@ -58,6 +58,55 @@ describe("ESLint configuration", () => {
     expect(ruleIds(messages)).not.toContain("simple-import-sort/imports");
   });
 
+  it("rejects functions written with the function keyword, exported, default or not", async () => {
+    const messages = await lint(
+      `
+        export function exported() {}
+        export default function named() {}
+        function inner() {}
+        const assigned = function () {};
+        [1].map(function (value) {
+          return value;
+        });
+
+        void [inner, assigned];
+      `,
+      "packages/core/src/Example.ts",
+    );
+
+    expect(ruleIds(messages).filter((ruleId) => ruleId === "no-restricted-syntax")).toHaveLength(5);
+  });
+
+  it("accepts arrow functions, method shorthand and generators", async () => {
+    const messages = await lint(
+      `
+        export const myFunc = (value: number) => value * 2;
+        export const tidy = async () => {};
+        const shelf = {
+          count() {
+            return 1;
+          },
+          get size() {
+            return 2;
+          },
+        };
+        class Pantry {
+          stock() {
+            return 3;
+          }
+        }
+        function* ids() {
+          yield 1;
+        }
+
+        void [shelf, Pantry, ids];
+      `,
+      "packages/core/src/Example.ts",
+    );
+
+    expect(ruleIds(messages)).not.toContain("no-restricted-syntax");
+  });
+
   it("rejects source files longer than 400 lines", async () => {
     const lines = (count: number) =>
       Array.from({ length: count }, (_, index) => `export const value${index} = ${index};`).join(
@@ -83,9 +132,9 @@ describe("ESLint configuration", () => {
     const messages = await lint(`
       import { screen } from "@testing-library/react";
 
-      async function findSaveButton() {
+      const findSaveButton = async () => {
         screen.findByRole("button", { name: "Save" });
-      }
+      };
 
       void findSaveButton;
     `);
@@ -97,9 +146,9 @@ describe("ESLint configuration", () => {
     const messages = await lint(`
       import { screen } from "@testing-library/react";
 
-      async function findSaveButton() {
+      const findSaveButton = async () => {
         await screen.getByRole("button", { name: "Save" });
-      }
+      };
 
       void findSaveButton;
     `);
@@ -152,11 +201,11 @@ describe("ESLint configuration", () => {
     const messages = await lint(`
       import { fireEvent, screen, waitFor } from "@testing-library/react";
 
-      async function clickSaveButton() {
+      const clickSaveButton = async () => {
         await waitFor(() => {
           fireEvent.click(screen.getByRole("button", { name: "Save" }));
         });
-      }
+      };
 
       void clickSaveButton;
     `);

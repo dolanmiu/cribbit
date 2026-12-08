@@ -5,7 +5,7 @@ import type { BuildModeState } from "./buildModeState";
 import { buildTools } from "./buildTools";
 
 /** The fitting the pointer rests on, if a fit or remove tool is over one. */
-function restingOn(state: BuildModeState) {
+const restingOn = (state: BuildModeState) => {
   const { cursor, plan } = state;
 
   if (cursor.kind !== "hover" || cursor.pointer.wall === null) {
@@ -15,14 +15,14 @@ function restingOn(state: BuildModeState) {
   return Object.hasOwn(plan.walls, cursor.pointer.wall)
     ? openingNear(plan, cursor.pointer.wall, cursor.pointer.at)
     : null;
-}
+};
 
 /**
  * The status line while building: the tool's hint, unless the pointer is on
  * something that needs explaining, such as a wall with no room for a fitting or a
  * fitting that pressing would pick up or take out.
  */
-export function describeBuildNote(state: BuildModeState, action: BuildAction | null): string {
+export const describeBuildNote = (state: BuildModeState, action: BuildAction | null): string => {
   const { gesture, hint } = buildTools[state.tool];
 
   if (action?.type === "fitOpening" && !isActionAllowed(state.plan, action)) {
@@ -40,4 +40,4 @@ export function describeBuildNote(state: BuildModeState, action: BuildAction | n
   return gesture.kind === "remove"
     ? `Click to take out this ${label}`
     : `Drag to slide this ${label}`;
-}
+};

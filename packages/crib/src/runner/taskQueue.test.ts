@@ -29,11 +29,11 @@ const withTasks = (...tasks: QueuedTask[]): RunningCrib => ({ ...sampleCrib(), t
  * The sample crib with Pip run by an agent in a checkout, its needs as given
  * and topped up otherwise, so it takes its breaks between tasks.
  */
-function withAgent(
+const withAgent = (
   levels: Partial<NeedLevels>,
   tending: NeedKind | null = null,
   status: AgentStatus = "working",
-): RunningCrib {
+): RunningCrib => {
   const crib = sampleCrib();
   const full = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 80, comfort: 80 };
   const [pip, ...rest] = crib.critters;
@@ -50,7 +50,7 @@ function withAgent(
       ...rest,
     ],
   };
-}
+};
 
 describe("the task queue", () => {
   it("takes up a critter's first waiting task, by its place in the queue", () => {

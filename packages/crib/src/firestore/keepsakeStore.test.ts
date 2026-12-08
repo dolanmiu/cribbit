@@ -19,9 +19,9 @@ const roadmap: NewKeepsake = {
   where: "https://www.notion.so/q3-roadmap",
 };
 
-function task(id: string, critterId: string, state: string, title = `Task ${id}`): void {
+const task = (id: string, critterId: string, state: string, title = `Task ${id}`): void => {
   firestore.docs.set(`cribs/crib-1/tasks/${id}`, { critterId, title, state, order: 1 });
-}
+};
 
 describe("createKeepsakeStore", () => {
   it("leaves a keepsake as whoever runs the agent, stamped by the server", async () => {

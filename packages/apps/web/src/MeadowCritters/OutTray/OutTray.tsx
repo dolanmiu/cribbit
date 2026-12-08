@@ -6,7 +6,7 @@ import { PaperStack } from "../PaperStack/PaperStack";
  * finished work: a sheet in the tray for each task the household has done,
  * so the pile grows as the work gets done.
  */
-export function OutTray({ finished }: { readonly finished: number }) {
+export const OutTray = ({ finished }: { readonly finished: number }) => {
   return (
     <group
       name="out tray"
@@ -28,4 +28,4 @@ export function OutTray({ finished }: { readonly finished: number }) {
       <PaperStack position={[0, 0.56, 0]} sheets={finished} />
     </group>
   );
-}
+};

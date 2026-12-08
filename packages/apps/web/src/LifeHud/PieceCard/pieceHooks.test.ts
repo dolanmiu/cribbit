@@ -23,7 +23,7 @@ const today = furnitureSpecs.calendar.hooks[0];
 const crib = sampleCrib();
 const pip = crib.critters[0];
 
-function hookOn(piece: PlacedFurniture, changes: Partial<StoredHook> = {}): StoredHook {
+const hookOn = (piece: PlacedFurniture, changes: Partial<StoredHook> = {}): StoredHook => {
   return {
     furnitureId: piece.id,
     hook: furnitureSpecs[piece.kind].hooks[0].key,
@@ -34,11 +34,11 @@ function hookOn(piece: PlacedFurniture, changes: Partial<StoredHook> = {}): Stor
     setAtMs: 0,
     ...changes,
   };
-}
+};
 
-function task(title: string, state: QueuedTask["state"]): QueuedTask {
+const task = (title: string, state: QueuedTask["state"]): QueuedTask => {
   return { id: "t1", critterId: pip.id, title, state, order: 1, updatedAtMs: 0 };
-}
+};
 
 describe("pieceHooks", () => {
   it("says what a hook is for before anyone wires it up", () => {

@@ -19,7 +19,7 @@ const today: NewHook = {
   critterId: "pip",
 };
 
-function place(id: string, kind: string): void {
+const place = (id: string, kind: string): void => {
   firestore.docs.set(`cribs/crib-1/furniture/${id}`, {
     kind,
     at: { x: 1, z: 4 },
@@ -27,7 +27,7 @@ function place(id: string, kind: string): void {
     placedBy: "uid-1",
     placedAt: { seconds: 1 },
   });
-}
+};
 
 describe("createFurnishingsStore", () => {
   it("reads what stands in the crib and what its hooks show, leaving out kinds it doesn't know", async () => {

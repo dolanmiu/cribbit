@@ -18,7 +18,7 @@ type Seen = {
  * only by a newer one, so a critter that hasn't finished one when the next
  * comes adds the new stops to what it still has to do.
  */
-export function useTrips(tasks: readonly QueuedTask[]): ReadonlyMap<string, Trip> {
+export const useTrips = (tasks: readonly QueuedTask[]): ReadonlyMap<string, Trip> => {
   const [seen, setSeen] = useState<Seen>({
     tasks,
     trips: new Map(),
@@ -41,4 +41,4 @@ export function useTrips(tasks: readonly QueuedTask[]): ReadonlyMap<string, Trip
   }
 
   return seen.trips;
-}
+};

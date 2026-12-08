@@ -6,34 +6,37 @@ import { furnitureSpecs } from "./catalogue";
 import type { HookSpec } from "./hooks";
 
 /** What a hook is called in a task: the piece's name and what the hook shows. */
-function hookName(kind: FurnitureKind, hook: HookSpec): string {
+const hookName = (kind: FurnitureKind, hook: HookSpec): string => {
   return `the ${furnitureSpecs[kind].name}'s "${hook.label}"`;
-}
+};
 
 /**
  * The task that asks a critter's agent to wire `hook` up on piece
  * `pieceId`. It names the piece's id, since that's how the crib's tools find
  * it, and says which tools to use, so any agent can take it from the title.
  */
-export function wireUpTitle(kind: FurnitureKind, hook: HookSpec, pieceId: string): string {
+export const wireUpTitle = (kind: FurnitureKind, hook: HookSpec, pieceId: string): string => {
   return `Wire up ${hookName(kind, hook)} (piece ${pieceId}) with the cribbit tools`;
-}
+};
 
 /**
  * The task that asks a critter's agent to look `hook` up again, the way it
  * was wired: list_furniture tells the agent how that was.
  */
-export function lookAgainTitle(kind: FurnitureKind, hook: HookSpec, pieceId: string): string {
+export const lookAgainTitle = (kind: FurnitureKind, hook: HookSpec, pieceId: string): string => {
   return `Look up ${hookName(kind, hook)} again (piece ${pieceId}), as it was wired up`;
-}
+};
 
 /** Tasks still to do, which a refresh already asked for would be among. */
 const stillToDo: ReadonlySet<QueuedTask["state"]> = new Set(["queued", "active", "blocked"]);
 
 /** The key a hook's last refresh is remembered by. */
-export function hookKey({ furnitureId, hook }: Pick<StoredHook, "furnitureId" | "hook">): string {
+export const hookKey = ({
+  furnitureId,
+  hook,
+}: Pick<StoredHook, "furnitureId" | "hook">): string => {
   return `${furnitureId} ${hook}`;
-}
+};
 
 /**
  * The refreshes `critterId`'s agent is due to do at `nowMs`: one task title
@@ -45,14 +48,14 @@ export function hookKey({ furnitureId, hook }: Pick<StoredHook, "furnitureId" | 
  * agent that fails to set a hook isn't asked again straight away: each ask
  * is an agent's turn, which costs tokens.
  */
-export function hooksDue(crib: {
+export const hooksDue = (crib: {
   readonly furniture: readonly StandingPiece[];
   readonly hooks: readonly StoredHook[];
   readonly tasks: readonly QueuedTask[];
   readonly critterId: string;
   readonly nowMs: number;
   readonly lastAsked: ReadonlyMap<string, number>;
-}): { readonly key: string; readonly title: string }[] {
+}): { readonly key: string; readonly title: string }[] => {
   const { furniture, hooks, tasks, critterId, nowMs, lastAsked } = crib;
   const waiting = new Set(
     tasks
@@ -85,4 +88,4 @@ export function hooksDue(crib: {
       ? [{ key, title }]
       : [];
   });
-}
+};

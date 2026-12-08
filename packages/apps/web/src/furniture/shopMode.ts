@@ -42,12 +42,12 @@ export const idleShop: ShopState = { held: null, at: null };
 /** How finely pieces line up: on a quarter-unit grid, so rows of them sit square. */
 const snapStep = 0.25;
 
-function snapped({ x, z }: Vec2): Vec2 {
+const snapped = ({ x, z }: Vec2): Vec2 => {
   return { x: Math.round(x / snapStep) * snapStep, z: Math.round(z / snapStep) * snapStep };
-}
+};
 
 /** The piece in hand where the pointer is, or `null` with nothing in hand or nowhere to put it. */
-export function ghostOf({ held, at }: ShopState, world: FurnitureWorld): ShopGhost | null {
+export const ghostOf = ({ held, at }: ShopState, world: FurnitureWorld): ShopGhost | null => {
   if (held === null || at === null) {
     return null;
   }
@@ -55,10 +55,10 @@ export function ghostOf({ held, at }: ShopState, world: FurnitureWorld): ShopGho
   const spot = { id: held.id, kind: held.kind, at, rotation: held.rotation };
 
   return { kind: held.kind, at, rotation: held.rotation, misfit: misfitOf(spot, world) };
-}
+};
 
 /** Putting the piece in hand down where the ghost stands, if it fits there. */
-function dropped(state: ShopState, world: FurnitureWorld): ShopCommit | null {
+const dropped = (state: ShopState, world: FurnitureWorld): ShopCommit | null => {
   const ghost = ghostOf(state, world);
 
   if (state.held === null || ghost === null || ghost.misfit !== null) {
@@ -70,7 +70,7 @@ function dropped(state: ShopState, world: FurnitureWorld): ShopCommit | null {
   return state.held.id === null
     ? { type: "place", piece: { kind, at, rotation } }
     : { type: "move", id: state.held.id, setting: { at, rotation } };
-}
+};
 
 /**
  * One step of the shop: the state after `event`, and anything it writes to
@@ -79,11 +79,11 @@ function dropped(state: ShopState, world: FurnitureWorld): ShopCommit | null {
  * wherever it fits. Putting it away takes a placed piece out of the crib, or
  * puts a new one back on the shelf.
  */
-export function shopStep(
+export const shopStep = (
   state: ShopState,
   event: ShopEvent,
   world: FurnitureWorld,
-): { readonly state: ShopState; readonly commit: ShopCommit | null } {
+): { readonly state: ShopState; readonly commit: ShopCommit | null } => {
   const { held } = state;
 
   switch (event.type) {
@@ -125,7 +125,7 @@ export function shopStep(
     case "cancel":
       return { state: { ...state, held: null }, commit: null };
   }
-}
+};
 
 /** What each reason a piece won't fit says to the player. */
 const misfitNotes: Readonly<Record<Misfit, string>> = {
@@ -135,7 +135,7 @@ const misfitNotes: Readonly<Record<Misfit, string>> = {
 };
 
 /** The tray's line for the shop: what to do next, or why the piece in hand won't go there. */
-export function shopNote(state: ShopState, world: FurnitureWorld): string {
+export const shopNote = (state: ShopState, world: FurnitureWorld): string => {
   const ghost = ghostOf(state, world);
 
   if (state.held === null) {
@@ -149,4 +149,4 @@ export function shopNote(state: ShopState, world: FurnitureWorld): string {
   return state.held.id === null
     ? "Click to put it down · R to turn"
     : "Click to put it down · R to turn · Delete to put it away";
-}
+};

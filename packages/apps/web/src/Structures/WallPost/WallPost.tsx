@@ -10,7 +10,7 @@ type WallPostProps = {
  * A round post at a joint. Walls meet at any angle, and a round joint closes the
  * seam at every one of them without mitring each wall.
  */
-export function WallPost({ post }: WallPostProps) {
+export const WallPost = ({ post }: WallPostProps) => {
   const radius = wallSize.thickness * 0.55;
 
   return (
@@ -23,4 +23,4 @@ export function WallPost({ post }: WallPostProps) {
       <WallMaterial part="wall" tone={post.tone} />
     </mesh>
   );
-}
+};

@@ -3,7 +3,7 @@ import { cottageFootprint } from "../sceneryLayout";
 const { x, z, width, depth } = cottageFootprint;
 
 /** The household's first home, already standing when the meadow opens. */
-export function Cottage() {
+export const Cottage = () => {
   return (
     <group name="cottage" position={[x, -0.05, z]}>
       <mesh castShadow position={[0, 0.62, 0]}>
@@ -32,4 +32,4 @@ export function Cottage() {
       </mesh>
     </group>
   );
-}
+};

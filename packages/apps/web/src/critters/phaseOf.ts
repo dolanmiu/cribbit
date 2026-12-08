@@ -3,6 +3,6 @@
  * moments and wanderings come at a time of its own, but at the same time for
  * every player.
  */
-export function phaseOf(id: string, period: number): number {
+export const phaseOf = (id: string, period: number): number => {
   return [...id].reduce((sum, letter) => sum + letter.charCodeAt(0) * 7, 0) % period;
-}
+};

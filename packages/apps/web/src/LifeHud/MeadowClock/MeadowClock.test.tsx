@@ -9,18 +9,18 @@ import { useMeadowLife } from "../../meadowLife/useMeadowLife";
 import { MeadowClock } from "./MeadowClock";
 
 /** Runs the clock on the meadow's own time, as the tray does. */
-function Harness({ kept = true }: { kept?: boolean }) {
+const Harness = ({ kept = true }: { kept?: boolean }) => {
   const { crib, setClock } = useSampleCrib(kept);
   const life = useMeadowLife(crib, setClock);
 
   return <MeadowClock minute={life.minute} onSpeedChange={life.setSpeed} speed={life.speed} />;
-}
+};
 
-function advanceMinutes(minutes: number, millisecondsPerMinute: number) {
+const advanceMinutes = (minutes: number, millisecondsPerMinute: number) => {
   act(() => {
     vi.advanceTimersByTime(minutes * millisecondsPerMinute);
   });
-}
+};
 
 beforeEach(() => {
   vi.useFakeTimers();

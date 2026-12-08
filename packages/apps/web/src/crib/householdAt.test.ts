@@ -6,7 +6,7 @@ import { sampleCritters } from "../critters/sampleCritters";
 import { currentTask, householdAt, idleTask } from "./householdAt";
 import { sampleCrib } from "./sampleCrib.test-utils";
 
-function task(overrides: Partial<QueuedTask>): QueuedTask {
+const task = (overrides: Partial<QueuedTask>): QueuedTask => {
   return {
     id: "t",
     critterId: "pip",
@@ -16,7 +16,7 @@ function task(overrides: Partial<QueuedTask>): QueuedTask {
     updatedAtMs: 0,
     ...overrides,
   };
-}
+};
 
 describe("currentTask", () => {
   it("names work in hand before work waiting, each in queue order", () => {

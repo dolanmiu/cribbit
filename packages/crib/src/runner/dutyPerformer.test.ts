@@ -15,14 +15,14 @@ const runner: RunnerIdentity = {
 };
 
 /** Writes the test settles by hand, so a duty can be caught while it is under way. */
-function heldWrites() {
+const heldWrites = () => {
   const pending: { resolve: () => void; reject: (error: unknown) => void }[] = [];
   const perform = vi.fn<RunnerWrites["perform"]>(
     () => new Promise<void>((resolve, reject) => pending.push({ resolve, reject })),
   );
 
   return { perform, pending };
-}
+};
 
 describe("createDutyPerformer", () => {
   it("starts each duty once while it is under way, and again once it settles", async () => {

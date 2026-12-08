@@ -48,7 +48,7 @@ const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 type ReadResult = { server: McpServer } | { error: string };
 
-function readServer(rawUrl: string, rawName: string, servers: readonly McpServer[]): ReadResult {
+const readServer = (rawUrl: string, rawName: string, servers: readonly McpServer[]): ReadResult => {
   const address = rawUrl.trim();
 
   if (address === "") {
@@ -81,20 +81,20 @@ function readServer(rawUrl: string, rawName: string, servers: readonly McpServer
   }
 
   return { server: { name: rawName.trim() || url.hostname, url: url.href } };
-}
+};
 
 /**
  * The manual way to give critters new tools: the player pastes a remote MCP
  * server's address. It only lists servers for now; connecting comes next.
  */
-export function PluginsPanel({ servers, onAdd, onRemove }: PluginsPanelProps) {
+export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) => {
   const [error, setError] = useState<string | null>(null);
   const urlId = useId();
   const nameId = useId();
   const hintId = useId();
   const errorId = useId();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -108,7 +108,7 @@ export function PluginsPanel({ servers, onAdd, onRemove }: PluginsPanelProps) {
     setError(null);
     onAdd(result.server);
     form.reset();
-  }
+  };
 
   return (
     <div className="options-panel">
@@ -192,4 +192,4 @@ export function PluginsPanel({ servers, onAdd, onRemove }: PluginsPanelProps) {
       </p>
     </div>
   );
-}
+};

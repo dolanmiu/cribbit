@@ -11,12 +11,12 @@ const fullPath = /^(\/|~[/\\]|[A-Za-z]:[/\\])/;
  * address nor a file's full path. A relative path is refused, since nobody
  * reading it later knows where it was relative to.
  */
-export function keepsakePlace(where: string): KeepsakePlace | null {
+export const keepsakePlace = (where: string): KeepsakePlace | null => {
   return webAddress.test(where) ? "web" : fullPath.test(where) ? "file" : null;
-}
+};
 
 /** Why a keepsake can't be left as given, said so an agent can put it right, or `null`. */
-export function keepsakeProblem(title: string, where: string): string | null {
+export const keepsakeProblem = (title: string, where: string): string | null => {
   if (title.trim() === "" || title.length > limits.title) {
     return `Say what it is in a line, in up to ${limits.title} characters.`;
   }
@@ -26,4 +26,4 @@ export function keepsakeProblem(title: string, where: string): string | null {
   return keepsakePlace(where) === null
     ? "Say where it is: a web address starting https://, or the file's full path."
     : null;
-}
+};

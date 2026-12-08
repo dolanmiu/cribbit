@@ -5,7 +5,7 @@ import { ribbonArrays } from "./ribbon";
 const p = (x: number, z: number) => ({ x, z });
 
 /** The face normal each triangle is wound towards, so tests can check faces point outwards. */
-function triangleFacings({ positions, indices }: ReturnType<typeof ribbonArrays>) {
+const triangleFacings = ({ positions, indices }: ReturnType<typeof ribbonArrays>) => {
   const corner = (index: number) => [0, 1, 2].map((axis) => positions[index * 3 + axis]);
 
   return Array.from({ length: indices.length / 3 }, (_, triangle) => {
@@ -15,7 +15,7 @@ function triangleFacings({ positions, indices }: ReturnType<typeof ribbonArrays>
 
     return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
   });
-}
+};
 
 describe("ribbonArrays", () => {
   it("builds both faces, a top and two ends for a straight band", () => {

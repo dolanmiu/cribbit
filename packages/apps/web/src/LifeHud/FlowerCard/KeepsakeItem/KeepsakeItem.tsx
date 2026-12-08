@@ -5,13 +5,13 @@ import { keepsakePlace } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
 
 /** The site a web keepsake lives on, which says more at a glance than its whole address. */
-function siteOf(where: string): string {
+const siteOf = (where: string): string => {
   try {
     return new URL(where).host;
   } catch {
     return where;
   }
-}
+};
 
 /**
  * One keepsake on a flower's card: what it is, and a way to it. One on the
@@ -19,7 +19,7 @@ function siteOf(where: string): string {
  * its path is shown with a way to copy it. An address is only ever a link
  * when it's `http` or `https`, whatever was stored.
  */
-export function KeepsakeItem({ keepsake }: { readonly keepsake: StoredKeepsake }) {
+export const KeepsakeItem = ({ keepsake }: { readonly keepsake: StoredKeepsake }) => {
   const [copied, setCopied] = useState(false);
   const onWeb = keepsake.place === "web" && keepsakePlace(keepsake.where) === "web";
 
@@ -56,4 +56,4 @@ export function KeepsakeItem({ keepsake }: { readonly keepsake: StoredKeepsake }
       )}
     </li>
   );
-}
+};

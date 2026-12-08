@@ -26,13 +26,13 @@ type FurnishingsProps = {
 };
 
 /** What `piece`'s hooks show, by hook. */
-function showsOn(piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<string, string> {
+const showsOn = (piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<string, string> => {
   return Object.fromEntries(
     hooks
       .filter(({ furnitureId }) => furnitureId === piece.id)
       .map(({ hook, value }) => [hook, value]),
   );
-}
+};
 
 /**
  * Every piece of furniture standing in the crib, drawn in every mode on top
@@ -40,44 +40,39 @@ function showsOn(piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<s
  * whatever agents have wired its hooks up to. Clicking a piece picks it up
  * in the shop, or opens its card in Live.
  */
-export const Furnishings = memo(function Furnishings({
-  furniture,
-  lifted,
-  onPiece,
-  chosen,
-  busy,
-  hooks,
-}: FurnishingsProps) {
-  return (
-    <group name="furnishings" position-y={sceneLevels.furniture}>
-      {furniture
-        .filter(({ id }) => id !== lifted)
-        .map((piece) => (
-          <group
-            key={piece.id}
-            name={`furniture ${piece.id}`}
-            position={[piece.at.x, 0, piece.at.z]}
-            rotation-y={piece.rotation}
-            {...(onPiece === null
-              ? {}
-              : {
-                  onPointerDown: (event: ThreeEvent<PointerEvent>) => {
-                    event.stopPropagation();
+export const Furnishings = memo(
+  ({ furniture, lifted, onPiece, chosen, busy, hooks }: FurnishingsProps) => {
+    return (
+      <group name="furnishings" position-y={sceneLevels.furniture}>
+        {furniture
+          .filter(({ id }) => id !== lifted)
+          .map((piece) => (
+            <group
+              key={piece.id}
+              name={`furniture ${piece.id}`}
+              position={[piece.at.x, 0, piece.at.z]}
+              rotation-y={piece.rotation}
+              {...(onPiece === null
+                ? {}
+                : {
+                    onPointerDown: (event: ThreeEvent<PointerEvent>) => {
+                      event.stopPropagation();
 
-                    if (event.button === 0) {
-                      onPiece(piece);
-                    }
-                  },
-                })}
-          >
-            {piece.id === chosen && <ChosenRing kind={piece.kind} />}
-            <FurnitureModel
-              busy={busy.has(piece.id)}
-              kind={piece.kind}
-              shows={showsOn(piece, hooks)}
-            />
-          </group>
-        ))}
-    </group>
-  );
-});
+                      if (event.button === 0) {
+                        onPiece(piece);
+                      }
+                    },
+                  })}
+            >
+              {piece.id === chosen && <ChosenRing kind={piece.kind} />}
+              <FurnitureModel
+                busy={busy.has(piece.id)}
+                kind={piece.kind}
+                shows={showsOn(piece, hooks)}
+              />
+            </group>
+          ))}
+      </group>
+    );
+  },
+);

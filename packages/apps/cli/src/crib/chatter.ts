@@ -45,9 +45,9 @@ export type Chatter = {
   readonly stop: () => Promise<void>;
 };
 
-function messageOf(error: unknown): string {
+const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
-}
+};
 
 /**
  * Lets the checkout's critter chat with its neighbours on its social breaks,
@@ -62,7 +62,7 @@ function messageOf(error: unknown): string {
  * word. A chat is only talk: the agent gets no tools and an empty folder,
  * and is refused anything it asks to do.
  */
-export function startChatter(options: ChatterOptions): Chatter {
+export const startChatter = (options: ChatterOptions): Chatter => {
   const { cribId, critterId, now } = options;
   const startEveryMs = chatSettings.startEveryMinutes * 60_000;
   const note = (error: unknown): void => options.onNote(`Couldn't chat: ${messageOf(error)}`);
@@ -73,11 +73,11 @@ export function startChatter(options: ChatterOptions): Chatter {
   let lastStartedMs = -Infinity;
   let stopped = false;
 
-  async function speak(
+  const speak = async (
     chat: StoredChat,
     launch: readonly string[],
     signal: AbortSignal,
-  ): Promise<void> {
+  ): Promise<void> => {
     const named = (id: string): string =>
       crib?.critters.find((critter) => critter.id === id)?.name ?? "";
     const prompt = crib === null ? "" : chatPrompt(crib, chat, critterId);
@@ -112,9 +112,9 @@ export function startChatter(options: ChatterOptions): Chatter {
 
     await options.chats.say(cribId, current, line);
     options.onNote(`Said to ${named(chat.critters.find((id) => id !== critterId) ?? "")}: ${line}`);
-  }
+  };
 
-  function check(): void {
+  const check = (): void => {
     if (stopped || crib === null || chats === null || speaking !== null) {
       return;
     }
@@ -164,7 +164,7 @@ export function startChatter(options: ChatterOptions): Chatter {
       lastStartedMs = nowMs;
       options.chats.start(cribId, options.uid, critterId, partner).catch(note);
     }
-  }
+  };
 
   const stopWatching = options.chats.watch(
     cribId,
@@ -189,4 +189,4 @@ export function startChatter(options: ChatterOptions): Chatter {
       await speaking?.done;
     },
   };
-}
+};

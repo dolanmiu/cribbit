@@ -30,7 +30,7 @@ type CribParts = {
 };
 
 /** The whole crib, once every listener has reported. */
-function runningCribOf(cribId: string, parts: CribParts): RunningCrib | null {
+const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => {
   const { crib, runners, critters, holders, tasks } = parts;
 
   if (!crib || !runners || !critters || !holders || !tasks) {
@@ -44,7 +44,7 @@ function runningCribOf(cribId: string, parts: CribParts): RunningCrib | null {
     critters: critters.map((critter) => ({ ...critter, runner: holders.get(critter.id) ?? null })),
     tasks,
   };
-}
+};
 
 /**
  * Calls back with the crib as a runner needs it whenever any part of it
@@ -54,12 +54,12 @@ function runningCribOf(cribId: string, parts: CribParts): RunningCrib | null {
  * write that strays from them, so what is read back is trusted to have that
  * shape.
  */
-export function watchRunningCrib(
+export const watchRunningCrib = (
   db: Firestore,
   cribId: string,
   onChange: (crib: RunningCrib) => void,
   onError: (error: unknown) => void,
-): () => void {
+): (() => void) => {
   const parts: CribParts = {};
   const report = (part: CribParts) => {
     Object.assign(parts, part);
@@ -109,4 +109,4 @@ export function watchRunningCrib(
   ];
 
   return () => listeners.forEach((stop) => stop());
-}
+};

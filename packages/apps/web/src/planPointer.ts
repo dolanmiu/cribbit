@@ -10,10 +10,10 @@ type ScenePointer = ThreeEvent<PointerEvent>;
  * walls, which name themselves as `wall`. Each stops the event, so only the
  * nearest surface under the pointer reports it.
  */
-export function planPointerHandlers(
+export const planPointerHandlers = (
   onPointer: (event: PlanPointerEvent) => void,
   wall: WallId | null,
-) {
+) => {
   const pointerOf = (event: ScenePointer): PlanPointer => ({
     at: { x: event.point.x, z: event.point.z },
     wall,
@@ -39,4 +39,4 @@ export function planPointerHandlers(
     },
     onPointerLeave: () => onPointer({ type: "pointerLeave" }),
   };
-}
+};

@@ -14,7 +14,7 @@ const room = built(...sides(1, 1, 3));
 const southWall = wallBetween(room, p(1, 1), p(4, 1));
 
 /** Breadth-first search, the simplest path-finder, to check what can reach what. */
-function canReach(plan: BuildPlan, from: Vec2, to: Vec2): boolean {
+const canReach = (plan: BuildPlan, from: Vec2, to: Vec2): boolean => {
   const blockers = navBlockers(plan);
   const goal = navCellKey(navCellAt(lot, to));
   const seen = new Set([navCellKey(navCellAt(lot, from))]);
@@ -30,14 +30,14 @@ function canReach(plan: BuildPlan, from: Vec2, to: Vec2): boolean {
   }
 
   return seen.has(goal);
-}
+};
 
 const inside = p(2.5, 2.5);
 const outside = p(5.5, 5.5);
 
-function withFitting(kind: OpeningKind): BuildPlan {
+const withFitting = (kind: OpeningKind): BuildPlan => {
   return fitted(room, southWall, kind, 1.5);
-}
+};
 
 describe("navigation", () => {
   it("walks freely across an empty lot, diagonals included", () => {

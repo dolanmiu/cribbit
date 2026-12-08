@@ -26,28 +26,28 @@ export type Footprint = {
 };
 
 /** How many quarter turns `rotation` is, from 0 to 3. */
-export function quarterTurnsOf(rotation: number): number {
+export const quarterTurnsOf = (rotation: number): number => {
   return ((Math.round(rotation / quarterTurn) % 4) + 4) % 4;
-}
+};
 
 /**
  * The ground `kind` covers along x and z when turned by `rotation`. Turned a
  * quarter either way, it lies across, so its width and depth swap.
  */
-export function groundSize(
+export const groundSize = (
   kind: FurnitureKind,
   rotation: number,
-): { readonly width: number; readonly depth: number } {
+): { readonly width: number; readonly depth: number } => {
   const { width, depth } = furnitureSpecs[kind];
 
   return quarterTurnsOf(rotation) % 2 === 0 ? { width, depth } : { width: depth, depth: width };
-}
+};
 
-export function footprintOf({
+export const footprintOf = ({
   kind,
   at,
   rotation,
-}: Pick<PlacedFurniture, "kind" | "at" | "rotation">): Footprint {
+}: Pick<PlacedFurniture, "kind" | "at" | "rotation">): Footprint => {
   const { width, depth } = groundSize(kind, rotation);
 
   return {
@@ -56,9 +56,9 @@ export function footprintOf({
     minZ: at.z - depth / 2,
     maxZ: at.z + depth / 2,
   };
-}
+};
 
 /** Whether two patches of ground share any of it; touching edges don't count. */
-export function overlaps(a: Footprint, b: Footprint): boolean {
+export const overlaps = (a: Footprint, b: Footprint): boolean => {
   return a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
-}
+};

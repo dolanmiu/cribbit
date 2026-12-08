@@ -10,7 +10,7 @@ import type { CribSnapshot, CribStore } from "../cribSnapshot";
  * A write the rules refused was overtaken by another runner, or by this one
  * going quiet. The next look at the crib works out afresh what is needed.
  */
-function overtaken(): void {}
+const overtaken = (): void => {};
 
 /**
  * Makes this tab one of the computers running a local crib, for as long as it
@@ -24,7 +24,7 @@ function overtaken(): void {}
  * beating instead, and the others take its critters over once the rules count
  * it as gone.
  */
-export function useCribRunner(cribs: CribStore, crib: CribSnapshot, account: Account): void {
+export const useCribRunner = (cribs: CribStore, crib: CribSnapshot, account: Account): void => {
   const [runner] = useState((): RunnerIdentity => ({
     id: crypto.randomUUID(),
     uid: account.uid,
@@ -67,4 +67,4 @@ export function useCribRunner(cribs: CribStore, crib: CribSnapshot, account: Acc
 
     return () => window.clearInterval(timer);
   }, [performDuties, isLocal, crib]);
-}
+};

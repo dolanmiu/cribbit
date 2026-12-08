@@ -13,7 +13,7 @@ const reach = 200;
  * An invisible floor that turns pointer gestures into plan events. Snapping and
  * clamping happen in build mode's reducer, so this stays a plain event source.
  */
-export function GroundPicker({ onPointer }: GroundPickerProps) {
+export const GroundPicker = ({ onPointer }: GroundPickerProps) => {
   return (
     <mesh
       name="ground picker"
@@ -25,4 +25,4 @@ export function GroundPicker({ onPointer }: GroundPickerProps) {
       <planeGeometry args={[reach, reach]} />
     </mesh>
   );
-}
+};

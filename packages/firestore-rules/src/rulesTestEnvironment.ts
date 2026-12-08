@@ -22,7 +22,7 @@ const rules = readFileSync(
  * needs no real Firebase project or login, and the random suffix keeps files
  * that run in parallel from clearing each other's data.
  */
-export function useRulesTestEnvironment(): () => RulesTestEnvironment {
+export const useRulesTestEnvironment = (): (() => RulesTestEnvironment) => {
   let environment: RulesTestEnvironment;
 
   beforeAll(async () => {
@@ -41,12 +41,12 @@ export function useRulesTestEnvironment(): () => RulesTestEnvironment {
   });
 
   return () => environment;
-}
+};
 
 export const ownerUid = "owner-1";
 export const playerUid = "player-1";
 export const strangerUid = "stranger-1";
 
-export function signedInAs(environment: RulesTestEnvironment, uid: string): RulesTestContext {
+export const signedInAs = (environment: RulesTestEnvironment, uid: string): RulesTestContext => {
   return environment.authenticatedContext(uid);
-}
+};

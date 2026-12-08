@@ -37,9 +37,9 @@ const view: PlanView = {
   ],
 };
 
-async function createScene(onPointer: Parameters<typeof Structures>[0]["onPointer"] = null) {
+const createScene = async (onPointer: Parameters<typeof Structures>[0]["onPointer"] = null) => {
   return ReactThreeTestRenderer.create(<Structures onPointer={onPointer} view={view} />);
-}
+};
 
 describe("Structures", () => {
   it("draws walls and drafts with their fittings cut in, posts at joints and room floors", async () => {

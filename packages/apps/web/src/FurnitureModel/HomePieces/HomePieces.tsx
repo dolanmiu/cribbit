@@ -4,7 +4,7 @@ import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
 
 /** A bowl of berries, as the picnic table has, for a table to hold. */
-function Berries({ y }: { readonly y: number }) {
+const Berries = ({ y }: { readonly y: number }) => {
   return (
     <group position={[0, y, 0]}>
       <mesh>
@@ -19,10 +19,10 @@ function Berries({ y }: { readonly y: number }) {
       ))}
     </group>
   );
-}
+};
 
 /** A low bed, open at the foot, with a lilac blanket and a pillow at its head. */
-export function Bed() {
+export const Bed = () => {
   const { width, depth } = furnitureSpecs.bed;
 
   return (
@@ -49,10 +49,10 @@ export function Bed() {
       </mesh>
     </group>
   );
-}
+};
 
 /** A little round table on one leg, with a bowl of berries. */
-export function SnackTable() {
+export const SnackTable = () => {
   const { width } = furnitureSpecs["snack-table"];
 
   return (
@@ -68,10 +68,10 @@ export function SnackTable() {
       <Berries y={0.51} />
     </group>
   );
-}
+};
 
 /** A deep pink armchair, open at the front for a critter to sit in. */
-export function Armchair() {
+export const Armchair = () => {
   const { width, depth } = furnitureSpecs.armchair;
 
   return (
@@ -92,10 +92,10 @@ export function Armchair() {
       ))}
     </group>
   );
-}
+};
 
 /** A white tub of water, with a few bubbles on top. */
-export function Bathtub() {
+export const Bathtub = () => {
   const { width, depth } = furnitureSpecs.bathtub;
 
   return (
@@ -131,10 +131,10 @@ export function Bathtub() {
       )}
     </group>
   );
-}
+};
 
 /** A terracotta chest with its lid up, a ball and a block on top. */
-export function ToyChest() {
+export const ToyChest = () => {
   const { width, depth } = furnitureSpecs["toy-chest"];
 
   return (
@@ -157,10 +157,10 @@ export function ToyChest() {
       </mesh>
     </group>
   );
-}
+};
 
 /** A low round table with a teapot and two cups, to gather round. */
-export function TeaTable() {
+export const TeaTable = () => {
   const { width } = furnitureSpecs["tea-table"];
 
   return (
@@ -190,10 +190,10 @@ export function TeaTable() {
       ))}
     </group>
   );
-}
+};
 
 /** A squashy butter beanbag to sink into. */
-export function Beanbag() {
+export const Beanbag = () => {
   const { width } = furnitureSpecs.beanbag;
 
   return (
@@ -204,4 +204,4 @@ export function Beanbag() {
       </mesh>
     </group>
   );
-}
+};

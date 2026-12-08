@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * than the meadow's, so they move about even while the clock is paused, and
  * every player sees them in the same place.
  */
-export function useWallClock(everyMs: number | null): number {
+export const useWallClock = (everyMs: number | null): number => {
   const [nowMs, setNowMs] = useState(Date.now);
 
   useEffect(() => {
@@ -20,4 +20,4 @@ export function useWallClock(everyMs: number | null): number {
   }, [everyMs]);
 
   return nowMs;
-}
+};

@@ -16,7 +16,7 @@ type CheckoutCritterProps = {
 const redrawMs = 1000;
 
 /** The time now, kept fresh so what is drawn from it moves on by itself. */
-function useNow(): number {
+const useNow = (): number => {
   const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
@@ -26,13 +26,13 @@ function useNow(): number {
   }, []);
 
   return now;
-}
+};
 
 /**
  * The critter that lives in this checkout: who it is, whether this terminal is
  * running it, and its needs, which drain and refill as the meadow's do.
  */
-export function CheckoutCritter({ crib, checkout, runnerId }: CheckoutCritterProps) {
+export const CheckoutCritter = ({ crib, checkout, runnerId }: CheckoutCritterProps) => {
   const lines = critterLines(crib, checkout, runnerId, useNow());
 
   if (lines === null) {
@@ -60,4 +60,4 @@ export function CheckoutCritter({ crib, checkout, runnerId }: CheckoutCritterPro
       </Box>
     </Box>
   );
-}
+};

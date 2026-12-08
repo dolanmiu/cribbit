@@ -4,7 +4,7 @@ import type { NeedLevels } from "@cribbit/crib";
 
 import { bandOf, describeMood, findUnmetNeed } from "./needViews";
 
-function levelsAt(level: number): NeedLevels {
+const levelsAt = (level: number): NeedLevels => {
   return {
     hunger: level,
     energy: level,
@@ -13,7 +13,7 @@ function levelsAt(level: number): NeedLevels {
     hygiene: level,
     comfort: level,
   };
-}
+};
 
 describe("bandOf", () => {
   it("turns a bar low exactly where a critter would go and tend it", () => {

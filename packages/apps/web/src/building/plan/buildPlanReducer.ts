@@ -27,7 +27,7 @@ export type BuildAction =
  * Whether an action can go ahead as described. Previews ask this too, so a
  * fitting with no room shows as blocked instead of silently doing nothing.
  */
-export function isActionAllowed(plan: BuildPlan, action: BuildAction): boolean {
+export const isActionAllowed = (plan: BuildPlan, action: BuildAction): boolean => {
   switch (action.type) {
     case "buildWalls":
       return action.paths.length > 0;
@@ -48,23 +48,23 @@ export function isActionAllowed(plan: BuildPlan, action: BuildAction): boolean {
     case "remove":
       return true;
   }
-}
+};
 
 /** Runs graph edits on a private draft, then tidies, so every plan comes out in its simplest shape. */
-function edit(plan: BuildPlan, change: (draft: PlanDraft) => void): BuildPlan {
+const edit = (plan: BuildPlan, change: (draft: PlanDraft) => void): BuildPlan => {
   const draft = draftOf(plan);
 
   change(draft);
   tidyPlan(draft);
 
   return draft;
-}
+};
 
 /**
  * Applies one change to the plan. Anything not allowed leaves the plan as it
  * was, so a stray gesture can never leave half a wall behind.
  */
-export function buildPlanReducer(plan: BuildPlan, action: BuildAction): BuildPlan {
+export const buildPlanReducer = (plan: BuildPlan, action: BuildAction): BuildPlan => {
   if (!isActionAllowed(plan, action)) {
     return plan;
   }
@@ -94,4 +94,4 @@ export function buildPlanReducer(plan: BuildPlan, action: BuildAction): BuildPla
           .forEach((id) => deleteWall(draft, id));
       });
   }
-}
+};

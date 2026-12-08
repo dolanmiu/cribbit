@@ -31,21 +31,21 @@ export type CribCollection = (typeof collections)[
   | "runners"
   | "leases"];
 
-export function userPath(uid: string): string {
+export const userPath = (uid: string): string => {
   return `${collections.users}/${uid}`;
-}
+};
 
-export function invitePath(code: string): string {
+export const invitePath = (code: string): string => {
   return `${collections.invites}/${code}`;
-}
+};
 
-export function cribPath(cribId: string): string {
+export const cribPath = (cribId: string): string => {
   return `${collections.cribs}/${cribId}`;
-}
+};
 
 /** A collection inside a crib, or one document in it when `id` is given. */
-export function cribChildPath(cribId: string, collection: CribCollection, id?: string): string {
+export const cribChildPath = (cribId: string, collection: CribCollection, id?: string): string => {
   const path = `${cribPath(cribId)}/${collection}`;
 
   return id === undefined ? path : `${path}/${id}`;
-}
+};

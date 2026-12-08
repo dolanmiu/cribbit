@@ -15,19 +15,21 @@ export type AccountState =
 /** Popup outcomes that are the visitor's own choice, not a failure to report. */
 const dismissals = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request"]);
 
-function isDismissal(error: unknown): boolean {
+const isDismissal = (error: unknown): boolean => {
   return (
     typeof error === "object" &&
     error !== null &&
     dismissals.has(String(Reflect.get(error, "code")))
   );
-}
+};
 
 /** Who is signed in, and a way to sign in that reports how it went. */
-export function useAccount(accounts: Accounts): {
+export const useAccount = (
+  accounts: Accounts,
+): {
   state: AccountState;
   signIn: () => void;
-} {
+} => {
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -55,4 +57,4 @@ export function useAccount(accounts: Accounts): {
       account === null ? { kind: "signedOut", pending, failed } : { kind: "signedIn", account },
     signIn,
   };
-}
+};

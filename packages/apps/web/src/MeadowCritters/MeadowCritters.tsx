@@ -74,98 +74,102 @@ const lookAgainMs = 1000;
  * ends it calls at the board or the tray on the way (`useTrips`). So every
  * player sees the same meadow, and nothing is written as a critter walks.
  */
-export const MeadowCritters = memo(function MeadowCritters({
-  critters,
-  tasks,
-  plan,
-  clock,
-  furniture,
-  hooks,
-  lifted,
-  onPiece,
-  chosen,
-  chats,
-  bubbles,
-}: MeadowCrittersProps) {
-  const household = critters.length;
-  const blockers = useMemo(
-    () => [...navBlockers(plan), ...groundBlockers(household, furniture)],
-    [plan, household, furniture],
-  );
-  // A piece in hand in the shop isn't anywhere to sit until it's put down.
-  const home = useMemo(
-    () =>
-      furnishedHome(
-        furniture.filter(({ id }) => id !== lifted),
-        plan,
-      ),
-    [furniture, lifted, plan],
-  );
-  const still = usePrefersReducedMotion();
-  const nowMs = useWallClock(lookAgainMs);
-  const minute = minuteAt(clock, nowMs);
-  const chatting = chattingAt(chats, nowMs);
-  const places = critterPlaces(
-    critters.map((critter) => ({
-      ...critter,
-      tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending,
-      chatting: chatting.has(critter.id),
-    })),
-    still ? 0 : nowMs,
-    home,
-  );
-  const inUse = places.flatMap(({ furnitureId }) => (furnitureId === null ? [] : [furnitureId]));
-  // Kept the same set while nobody changes piece, so the furniture isn't redrawn every second.
-  const inUseKey = [...inUse].sort().join(" ");
-  const busyFurniture = useMemo(
-    () => new Set(inUseKey === "" ? [] : inUseKey.split(" ")),
-    [inUseKey],
-  );
-  const busy = new Set(
-    critters.flatMap(({ activity }, slot) => {
-      const kind = places[slot].place === "station" ? stationKindOf(activity) : null;
+export const MeadowCritters = memo(
+  ({
+    critters,
+    tasks,
+    plan,
+    clock,
+    furniture,
+    hooks,
+    lifted,
+    onPiece,
+    chosen,
+    chats,
+    bubbles,
+  }: MeadowCrittersProps) => {
+    const household = critters.length;
+    const blockers = useMemo(
+      () => [...navBlockers(plan), ...groundBlockers(household, furniture)],
+      [plan, household, furniture],
+    );
+    // A piece in hand in the shop isn't anywhere to sit until it's put down.
+    const home = useMemo(
+      () =>
+        furnishedHome(
+          furniture.filter(({ id }) => id !== lifted),
+          plan,
+        ),
+      [furniture, lifted, plan],
+    );
+    const still = usePrefersReducedMotion();
+    const nowMs = useWallClock(lookAgainMs);
+    const minute = minuteAt(clock, nowMs);
+    const chatting = chattingAt(chats, nowMs);
+    const places = critterPlaces(
+      critters.map((critter) => ({
+        ...critter,
+        tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending,
+        chatting: chatting.has(critter.id),
+      })),
+      still ? 0 : nowMs,
+      home,
+    );
+    const inUse = places.flatMap(({ furnitureId }) => (furnitureId === null ? [] : [furnitureId]));
+    // Kept the same set while nobody changes piece, so the furniture isn't redrawn every second.
+    const inUseKey = [...inUse].sort().join(" ");
+    const busyFurniture = useMemo(
+      () => new Set(inUseKey === "" ? [] : inUseKey.split(" ")),
+      [inUseKey],
+    );
+    const busy = new Set(
+      critters.flatMap(({ activity }, slot) => {
+        const kind = places[slot].place === "station" ? stationKindOf(activity) : null;
 
-      return kind === null ? [] : [kind];
-    }),
-  );
-  const trips = useTrips(tasks);
-  const whereabouts = useMemo(() => new Map<string, Vec2>(), []);
-  const count = (keep: (task: QueuedTask) => boolean): number => tasks.filter(keep).length;
+        return kind === null ? [] : [kind];
+      }),
+    );
+    const trips = useTrips(tasks);
+    const whereabouts = useMemo(() => new Map<string, Vec2>(), []);
+    const count = (keep: (task: QueuedTask) => boolean): number => tasks.filter(keep).length;
 
-  return (
-    <group name="critters">
-      <Furnishings
-        busy={busyFurniture}
-        furniture={furniture}
-        hooks={hooks}
-        lifted={lifted}
-        onPiece={onPiece}
-        chosen={chosen}
-      />
-      <BreakSpots still={still} />
-      <Stations busy={busy} />
-      <TaskBoard cards={count(({ state }) => state === "queued")} />
-      <OutTray finished={count(({ state }) => state === "done" || state === "failed")} />
-      {critters.map((critter, slot) => (
-        <Desk
-          key={`desk ${slot}`}
-          slot={slot}
-          waiting={count(({ critterId, state }) => critterId === critter.id && state === "queued")}
+    return (
+      <group name="critters">
+        <Furnishings
+          busy={busyFurniture}
+          furniture={furniture}
+          hooks={hooks}
+          lifted={lifted}
+          onPiece={onPiece}
+          chosen={chosen}
         />
-      ))}
-      {critters.map((critter, slot) => (
-        <WalkingCritter
-          blockers={blockers}
-          key={critter.id}
-          placed={places[slot]}
-          slot={slot}
-          species={critter.species}
-          still={still}
-          trip={trips.get(critter.id) ?? null}
-          whereabouts={whereabouts}
-        />
-      ))}
-      <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
-    </group>
-  );
-});
+        <BreakSpots still={still} />
+        <Stations busy={busy} />
+        <TaskBoard cards={count(({ state }) => state === "queued")} />
+        <OutTray finished={count(({ state }) => state === "done" || state === "failed")} />
+        {critters.map((critter, slot) => (
+          <Desk
+            key={`desk ${slot}`}
+            slot={slot}
+            waiting={count(
+              ({ critterId, state }) => critterId === critter.id && state === "queued",
+            )}
+          />
+        ))}
+        {critters.map((critter, slot) => (
+          <WalkingCritter
+            blockers={blockers}
+            key={critter.id}
+            placed={places[slot]}
+            slot={slot}
+            species={critter.species}
+            still={still}
+            trip={trips.get(critter.id) ?? null}
+            whereabouts={whereabouts}
+          />
+        ))}
+        <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
+      </group>
+    );
+  },
+);

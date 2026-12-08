@@ -11,7 +11,7 @@ type WallMaterialProps = {
  * Standing walls are cel-shaded like the rest of the meadow; previews are flat,
  * see-through ghosts so they never read as already built.
  */
-export function WallMaterial({ tone, part }: WallMaterialProps) {
+export const WallMaterial = ({ tone, part }: WallMaterialProps) => {
   if (tone === "solid") {
     return (
       <meshToonMaterial
@@ -27,4 +27,4 @@ export function WallMaterial({ tone, part }: WallMaterialProps) {
   return (
     <meshBasicMaterial color={look.colour} depthWrite={false} opacity={look.opacity} transparent />
   );
-}
+};

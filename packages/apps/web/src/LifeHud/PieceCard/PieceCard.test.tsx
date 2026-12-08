@@ -20,13 +20,13 @@ const rug: PlacedFurniture = { id: "rug-1", kind: "rug", at: { x: 2, z: 4 }, rot
 const wireUpToday = wireUpTitle("calendar", furnitureSpecs.calendar.hooks[0], "cal-1");
 
 /** The sample crib with Pip moved into a checkout, so its agent can be asked. */
-function withAgent(crib: InhabitedCrib, hooks: readonly StoredHook[] = []): InhabitedCrib {
+const withAgent = (crib: InhabitedCrib, hooks: readonly StoredHook[] = []): InhabitedCrib => {
   const [pip, ...rest] = crib.critters;
 
   return { ...crib, critters: [{ ...pip, home: "burrow-home" }, ...rest], hooks };
-}
+};
 
-function Harness({
+const Harness = ({
   piece = calendar,
   hooks,
   agent = true,
@@ -36,7 +36,7 @@ function Harness({
   hooks?: readonly StoredHook[];
   agent?: boolean;
   onQueue?: (critterId: string, title: string) => Promise<void>;
-}) {
+}) => {
   const meadow = useSampleCrib();
   const [closed, setClosed] = useState(false);
   const crib = agent ? withAgent(meadow.crib, hooks) : meadow.crib;
@@ -49,7 +49,7 @@ function Harness({
       piece={piece}
     />
   );
-}
+};
 
 describe("PieceCard", () => {
   it("says what an unwired hook is for, and asks a critter's agent to wire it up", async () => {

@@ -31,7 +31,7 @@ type AnySpec = (
 
 type AnySchema = Readonly<Record<string, AnySpec>>;
 
-function typeCheck(value: string, spec: AnySpec): string {
+const typeCheck = (value: string, spec: AnySpec): string => {
   switch (spec.kind) {
     case "string": {
       return allOf(`${value} is string`, `${value}.size() <= ${spec.maxLength}`);
@@ -61,15 +61,15 @@ function typeCheck(value: string, spec: AnySpec): string {
       return matchesShape(value, spec.fields);
     }
   }
-}
+};
 
-function fieldCheck(value: string, spec: AnySpec): string {
+const fieldCheck = (value: string, spec: AnySpec): string => {
   const check = typeCheck(value, spec);
 
   return spec.nullable ? anyOf(`${value} == null`, check) : check;
-}
+};
 
-function matchesShape(value: string, schema: AnySchema): string {
+const matchesShape = (value: string, schema: AnySchema): string => {
   const keys = listOf(Object.keys(schema));
 
   return allOf(
@@ -78,7 +78,7 @@ function matchesShape(value: string, schema: AnySchema): string {
     `${value}.keys().hasOnly(${keys})`,
     ...Object.entries(schema).map(([name, spec]) => fieldCheck(`${value}.${name}`, spec)),
   );
-}
+};
 
 /**
  * Rules source that holds `value` to a document's schema from `@cribbit/models`:
@@ -87,6 +87,9 @@ function matchesShape(value: string, schema: AnySchema): string {
  * against the document type, a write the rules accept has the shape the type
  * promises.
  */
-export function matchesSchema<Document>(value: string, schema: DocumentSchema<Document>): string {
+export const matchesSchema = <Document>(
+  value: string,
+  schema: DocumentSchema<Document>,
+): string => {
   return matchesShape(value, schema as unknown as AnySchema);
-}
+};

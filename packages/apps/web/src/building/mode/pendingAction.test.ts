@@ -11,9 +11,9 @@ const plain = built([p(1, 2), p(5, 2)]);
 const wall = wallBetween(plain, p(1, 2), p(5, 2));
 const withWindow = fitted(plain, wall, "window", 1);
 
-function pending(plan: BuildPlan, tool: BuildTool, cursor: BuildCursor) {
+const pending = (plan: BuildPlan, tool: BuildTool, cursor: BuildCursor) => {
   return pendingAction({ ...stateWith(plan, tool), cursor });
-}
+};
 
 const hoverAt = (x: number) => ({ kind: "hover", pointer: pointer(p(x, 2.1), wall) }) as const;
 

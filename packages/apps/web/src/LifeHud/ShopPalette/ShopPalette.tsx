@@ -30,20 +30,20 @@ type ShopPaletteProps = {
  * are in Build: one aisle of the catalogue at a time, and what to do with the
  * piece in hand. Pressing a piece again puts it back on the shelf.
  */
-export function ShopPalette({ held, onChoose, onTurn, onPutAway }: ShopPaletteProps) {
+export const ShopPalette = ({ held, onChoose, onTurn, onPutAway }: ShopPaletteProps) => {
   const [aisle, setAisle] = useState<ShopAisle>("work");
   const chosen = held !== null && held.id === null ? held.kind : null;
   const stocked = furnitureKinds.filter((kind) => furnitureSpecs[kind].aisle === aisle);
 
-  function handleAisleChange(value: string[]) {
+  const handleAisleChange = (value: string[]) => {
     const next = aisles.find((option) => option.value === value[0]);
 
     if (next) {
       setAisle(next.value);
     }
-  }
+  };
 
-  function handlePieceChange(value: string[]) {
+  const handlePieceChange = (value: string[]) => {
     const kind = furnitureKinds.find((each) => each === value[0]);
 
     if (kind) {
@@ -51,7 +51,7 @@ export function ShopPalette({ held, onChoose, onTurn, onPutAway }: ShopPalettePr
     } else {
       onPutAway();
     }
-  }
+  };
 
   return (
     <section aria-label="Shop" className="shop-palette">
@@ -99,4 +99,4 @@ export function ShopPalette({ held, onChoose, onTurn, onPutAway }: ShopPalettePr
       )}
     </section>
   );
-}
+};

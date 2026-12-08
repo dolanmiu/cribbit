@@ -20,16 +20,16 @@ const taskPriority: Readonly<Record<TaskState, number>> = {
 export const idleTask = "Nothing queued";
 
 /** The title of the task a critter is on, or would pick up next. */
-export function currentTask(tasks: readonly QueuedTask[], critterId: string): string {
+export const currentTask = (tasks: readonly QueuedTask[], critterId: string): string => {
   const [first] = tasks
     .filter((task) => task.critterId === critterId)
     .sort((a, b) => taskPriority[a.state] - taskPriority[b.state] || a.order - b.order);
 
   return first?.title ?? idleTask;
-}
+};
 
 /** The household at `minute`. */
-export function householdAt(crib: InhabitedCrib, minute: number): Household {
+export const householdAt = (crib: InhabitedCrib, minute: number): Household => {
   const [first, ...rest] = crib.critters.map((critter): Critter => ({
     id: critter.id,
     name: critter.name,
@@ -42,4 +42,4 @@ export function householdAt(crib: InhabitedCrib, minute: number): Household {
   }));
 
   return [first, ...rest];
-}
+};

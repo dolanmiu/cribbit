@@ -10,7 +10,7 @@ const boardThickness = 0.07;
  * The raised bed finished work blooms in: dark soil boxed in by four wooden
  * boards, the furniture's wood, so it reads as made by the household.
  */
-export function GardenBed() {
+export const GardenBed = () => {
   const width = gardenBed.maxX - gardenBed.minX + 2 * rim;
   const depth = gardenBed.maxZ - gardenBed.minZ + 2 * rim;
   const boards: readonly { at: [number, number]; size: [number, number] }[] = [
@@ -37,4 +37,4 @@ export function GardenBed() {
       ))}
     </group>
   );
-}
+};

@@ -6,7 +6,7 @@ import { dutyKey, runnerDuties, type RunnerIdentity } from "./runnerDuties";
  * A write the rules refused was overtaken by another runner, or by this one
  * going quiet. The next look at the crib works out afresh what is needed.
  */
-function overtaken(): void {}
+const overtaken = (): void => {};
 
 /**
  * Carries out `runner`'s share of running a crib, each time it is handed the
@@ -15,11 +15,11 @@ function overtaken(): void {}
  * under way is never started a second time. Refused writes are dropped rather
  * than retried, since the next look decides afresh.
  */
-export function createDutyPerformer(
+export const createDutyPerformer = (
   writes: Pick<RunnerWrites, "perform">,
   cribId: string,
   runner: RunnerIdentity,
-): (crib: RunningCrib, nowMs: number) => void {
+): ((crib: RunningCrib, nowMs: number) => void) => {
   const inFlight = new Set<string>();
 
   return (crib, nowMs) => {
@@ -35,4 +35,4 @@ export function createDutyPerformer(
       }
     }
   };
-}
+};

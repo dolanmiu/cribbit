@@ -28,9 +28,9 @@ export type Founding = {
 export const foundingName = "Mossbell Meadow";
 
 /** Where the nth sample critter stands when the crib is founded: in a loose line across the lot. */
-function startingSpot(index: number): { x: number; z: number } {
+const startingSpot = (index: number): { x: number; z: number } => {
   return { x: -1.5 + index * 2, z: 3 + index * 2 };
-}
+};
 
 const taskStates: Readonly<Record<Critter["status"], TaskState>> = {
   working: "active",
@@ -38,11 +38,11 @@ const taskStates: Readonly<Record<Critter["status"], TaskState>> = {
   complete: "done",
 };
 
-function critterDocument(
+const critterDocument = (
   critter: Critter,
   index: number,
   stamp: FieldValue,
-): WithFieldValue<CritterDocument> {
+): WithFieldValue<CritterDocument> => {
   return {
     name: critter.name,
     species: critter.species,
@@ -53,14 +53,14 @@ function critterDocument(
     needs: { ...critter.needs, minute: openingMinute },
     createdAt: stamp,
   };
-}
+};
 
 /**
  * A new crib for `account`: its owner's membership, an empty plot, and the
  * sample household with each critter's task queued, all stamped by the server.
  * The household is sample data until real agents move in, and the tray says so.
  */
-export function foundCrib(account: Account): Founding {
+export const foundCrib = (account: Account): Founding => {
   const stamp = serverTimestamp();
 
   return {
@@ -98,4 +98,4 @@ export function foundCrib(account: Account): Founding {
       ]),
     ),
   };
-}
+};

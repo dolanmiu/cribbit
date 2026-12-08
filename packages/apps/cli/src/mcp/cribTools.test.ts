@@ -26,11 +26,11 @@ type Reply = {
 };
 
 /** The crib's tools, as an agent reaches them over MCP, on a crib holding `furniture`. */
-async function connect(
+const connect = async (
   furniture: readonly StandingPiece[],
   hooks: readonly StoredHook[] = [],
   { inHand = null, kept = [] }: { inHand?: TaskInHand | null; kept?: StoredKeepsake[] } = {},
-) {
+) => {
   const written: NewHook[] = [];
   const left: NewKeepsake[] = [];
   const keepsakes = {
@@ -85,7 +85,7 @@ async function connect(
     (await request("tools/call", { name, arguments: args })).result;
 
   return { request, call, store, written, left };
-}
+};
 
 describe("createCribTools", () => {
   it("offers an agent the crib's furniture and a way to show something on it", async () => {

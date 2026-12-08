@@ -18,13 +18,13 @@ const haloSpread = 0.08;
  * Basic materials draw each sphere as a flat disc from any side, and it skips
  * the depth test, so it reads like the tray's dot and nothing hides it.
  */
-export function NeedsYouCue({
+export const NeedsYouCue = ({
   height,
   still,
 }: {
   readonly height: number;
   readonly still: boolean;
-}) {
+}) => {
   const halo = useRef<Mesh>(null);
   const clock = useRef(0);
 
@@ -65,4 +65,4 @@ export function NeedsYouCue({
       </mesh>
     </group>
   );
-}
+};

@@ -10,7 +10,7 @@ import "./meadowBackdrop.css";
  * The meadow lying still under a light deep-leaf wash, behind whatever stands
  * between a visitor and their crib: signing in, or the crib opening.
  */
-export function MeadowBackdrop() {
+export const MeadowBackdrop = () => {
   return (
     <div aria-hidden className="meadow-backdrop">
       <Canvas
@@ -24,20 +24,20 @@ export function MeadowBackdrop() {
       </Canvas>
     </div>
   );
-}
+};
 
 /** A whole page of the still meadow, holding one card or notice in its middle. */
-export function MeadowPage({ children }: { children: ReactNode }) {
+export const MeadowPage = ({ children }: { children: ReactNode }) => {
   return (
     <main className="meadow-page">
       <MeadowBackdrop />
       {children}
     </main>
   );
-}
+};
 
 /** A small paper note over the still meadow, for a moment's wait or a problem. */
-export function MeadowNotice({ children }: { children: ReactNode }) {
+export const MeadowNotice = ({ children }: { children: ReactNode }) => {
   return (
     <MeadowPage>
       <p className="meadow-page__notice" role="status">
@@ -45,4 +45,4 @@ export function MeadowNotice({ children }: { children: ReactNode }) {
       </p>
     </MeadowPage>
   );
-}
+};

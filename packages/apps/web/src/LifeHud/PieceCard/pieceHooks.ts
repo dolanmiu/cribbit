@@ -40,7 +40,7 @@ const shownAs: Record<HookKind, (value: string) => string> = {
 };
 
 /** How often, in words: "hour", "3 hours", "day" or "90 minutes". */
-function everyLabel(minutes: number): string {
+const everyLabel = (minutes: number): string => {
   const [count, unit] =
     minutes % (24 * 60) === 0
       ? [minutes / (24 * 60), "day"]
@@ -49,13 +49,13 @@ function everyLabel(minutes: number): string {
         : [minutes, "minute"];
 
   return count === 1 ? unit : `${count} ${unit}s`;
-}
+};
 
-function keptBy(stored: StoredHook, wiredBy: string): string {
+const keptBy = (stored: StoredHook, wiredBy: string): string => {
   return stored.everyMinutes === 0
     ? `Wired by ${wiredBy}, set once`
     : `Wired by ${wiredBy}, looked up again every ${everyLabel(stored.everyMinutes)}`;
-}
+};
 
 /** Tasks still to do: asking again while one waits would only queue the same work twice. */
 const stillToDo = new Set(["queued", "active", "blocked"]);
@@ -65,10 +65,10 @@ const stillToDo = new Set(["queued", "active", "blocked"]);
  * A hook counts as in hand while a task to wire it up or look it up again is
  * still to do, so the card says who's on it rather than asking twice.
  */
-export function pieceHooks(
+export const pieceHooks = (
   piece: PlacedFurniture,
   crib: Pick<CribSnapshot, "critters" | "hooks" | "tasks">,
-): HookRow[] {
+): HookRow[] => {
   const nameOf = (critterId: string): string =>
     crib.critters.find(({ id }) => id === critterId)?.name ?? "a critter that's left";
 
@@ -96,12 +96,12 @@ export function pieceHooks(
       wireUp: wireUpTitle(piece.kind, spec, piece.id),
     };
   });
-}
+};
 
 /**
  * The critters that could be asked to wire a hook up: those with an agent,
  * which only a checkout's critters have.
  */
-export function askers(critters: readonly StoredCritter[]): Asker[] {
+export const askers = (critters: readonly StoredCritter[]): Asker[] => {
   return critters.filter(({ home }) => home !== null).map(({ id, name }) => ({ id, name }));
-}
+};

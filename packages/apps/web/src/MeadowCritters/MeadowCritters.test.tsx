@@ -21,28 +21,28 @@ const household = sampleCrib().critters;
 const pip = household.find((critter) => critter.name === "Pip");
 
 /** The household with Pip's status and activity changed, as its agent moves it along. */
-function withPip(status: AgentStatus, activity: AgentActivity | null = null) {
+const withPip = (status: AgentStatus, activity: AgentActivity | null = null) => {
   return household.map((critter) => (critter === pip ? { ...critter, status, activity } : critter));
-}
+};
 
 const pipSlot = household.findIndex((critter) => critter === pip);
 
-function spotOf(status: AgentStatus): Vec2 {
+const spotOf = (status: AgentStatus): Vec2 => {
   return critterPlaces(withPip(status).map((critter) => ({ ...critter, tending: null })))[pipSlot]
     .spot;
-}
+};
 
 /** One of Pip's tasks, in the state given. */
-function pipTask(id: string, state: QueuedTask["state"], order = 0): QueuedTask {
+const pipTask = (id: string, state: QueuedTask["state"], order = 0): QueuedTask => {
   return { id, critterId: "pip", title: `Task ${id}`, state, order, updatedAtMs: 0 };
-}
+};
 
-function meadowOf(
+const meadowOf = (
   status: AgentStatus,
   tasks: readonly QueuedTask[] = [],
   activity: AgentActivity | null = null,
   furniture: readonly PlacedFurniture[] = [],
-) {
+) => {
   return (
     <MeadowCritters
       clock={sampleCrib().clock}
@@ -58,14 +58,14 @@ function meadowOf(
       tasks={tasks}
     />
   );
-}
+};
 
-async function createMeadow(
+const createMeadow = async (
   status: AgentStatus,
   tasks: readonly QueuedTask[] = [],
   activity: AgentActivity | null = null,
   furniture: readonly PlacedFurniture[] = [],
-) {
+) => {
   const renderer = await ReactThreeTestRenderer.create(
     meadowOf(status, tasks, activity, furniture),
   );
@@ -93,9 +93,9 @@ async function createMeadow(
   };
 
   return { renderer, whereIsPip, pipFigure, closestTo };
-}
+};
 
-function preferLessMotion() {
+const preferLessMotion = () => {
   vi.stubGlobal(
     "matchMedia",
     vi.fn(() => ({
@@ -104,7 +104,7 @@ function preferLessMotion() {
       removeEventListener: vi.fn(),
     })),
   );
-}
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();

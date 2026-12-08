@@ -23,18 +23,18 @@ type WallEnd = {
   readonly reversed: boolean;
 };
 
-function leaving(wall: Wall, node: NodeId): WallEnd {
+const leaving = (wall: Wall, node: NodeId): WallEnd => {
   return wall.from === node
     ? { wall, path: wall.path, far: wall.to, reversed: false }
     : { wall, path: reversePath(wall.path), far: wall.from, reversed: true };
-}
+};
 
-function offsetIn(end: WallEnd, offset: number): number {
+const offsetIn = (end: WallEnd, offset: number): number => {
   return end.reversed ? pathLength(end.path) - offset : offset;
-}
+};
 
 /** Joins the two walls meeting at `node` into one when they carry on smoothly there. */
-function mergeAt(draft: PlanDraft, node: NodeId, [first, second]: readonly Wall[]): void {
+const mergeAt = (draft: PlanDraft, node: NodeId, [first, second]: readonly Wall[]): void => {
   const outgoing = leaving(second, node);
   const away = leaving(first, node);
   const incoming: WallEnd = { ...away, path: reversePath(away.path), reversed: !away.reversed };
@@ -67,13 +67,13 @@ function mergeAt(draft: PlanDraft, node: NodeId, [first, second]: readonly Wall[
   deleteWall(draft, first.id);
   deleteWall(draft, second.id);
   delete draft.nodes[node];
-}
+};
 
 /**
  * Keeps a plan in its simplest shape after any change: joints with nothing left
  * at them are cleared, and walls that run smoothly through a joint are merged.
  */
-export function tidyPlan(draft: PlanDraft): void {
+export const tidyPlan = (draft: PlanDraft): void => {
   for (const node of Object.keys(draft.nodes)) {
     const walls = wallsAt(draft, node);
     const isLoop = walls.some((wall) => wall.from === wall.to);
@@ -84,4 +84,4 @@ export function tidyPlan(draft: PlanDraft): void {
       mergeAt(draft, node, walls);
     }
   }
-}
+};

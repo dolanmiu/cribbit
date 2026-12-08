@@ -21,20 +21,20 @@ export type MeadowLife = {
 };
 
 /** The meadow as it stands when the visitor arrives. */
-export function openMeadow(household: Household): MeadowLife {
+export const openMeadow = (household: Household): MeadowLife => {
   return { minute: openingMinute, critters: household };
-}
+};
 
-function liveThroughMinute(critter: Critter): Critter {
+const liveThroughMinute = (critter: Critter): Critter => {
   return { ...critter, needs: passMinute(critter.needs, critter.status, critter.breaks) };
-}
+};
 
 /** One meadow minute later: the clock moves on and every critter lives through it. */
-export function passMeadowMinute(life: MeadowLife): MeadowLife {
+export const passMeadowMinute = (life: MeadowLife): MeadowLife => {
   const [first, ...rest] = life.critters;
 
   return {
     minute: life.minute + 1,
     critters: [liveThroughMinute(first), ...rest.map(liveThroughMinute)],
   };
-}
+};

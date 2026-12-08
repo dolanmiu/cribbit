@@ -10,7 +10,7 @@ import { viteBaseConfig } from "@cribbit/tooling/vite";
  * the environment, or the web app's `.env.local`), and a run of the built app
  * reads nothing at run time.
  */
-function firebaseDefines(mode: string): Record<string, string> {
+const firebaseDefines = (mode: string): Record<string, string> => {
   const env = {
     ...loadEnv(mode, resolve(import.meta.dirname, "../web"), "VITE_FIREBASE_"),
     ...process.env,
@@ -21,7 +21,7 @@ function firebaseDefines(mode: string): Record<string, string> {
       .filter(([name, value]) => name.startsWith("VITE_FIREBASE_") && value !== undefined)
       .map(([name, value]) => [`process.env.${name}`, JSON.stringify(value)]),
   );
-}
+};
 
 export default defineConfig(({ mode }) =>
   mergeConfig(viteBaseConfig, {

@@ -42,28 +42,28 @@ export type RunnerDuty =
 const ms = (seconds: number): number => seconds * 1000;
 
 /** Whether a runner beat recently enough to count, judged the way the rules judge it. */
-export function isLive(runner: StoredRunner, nowMs: number): boolean {
+export const isLive = (runner: StoredRunner, nowMs: number): boolean => {
   return nowMs - runner.heartbeatAtMs < ms(runnerSettings.staleAfterSeconds);
-}
+};
 
 /**
  * The first runner to arrive keeps the clock; the rest step in only once the
  * stamp is late enough that the first must have stopped beating.
  */
-function clockDuties(clock: SharedClock, rank: number, nowMs: number): RunnerDuty[] {
+const clockDuties = (clock: SharedClock, rank: number, nowMs: number): RunnerDuty[] => {
   const { keepClockSeconds, keepClockFallbackSeconds } = runnerSettings;
   const dueAfter = ms(rank === 0 ? keepClockSeconds : keepClockFallbackSeconds);
   const isDue = clock.speed !== "pause" && nowMs - clock.keptAtMs >= dueAfter;
 
   return isDue ? [{ type: "keepClock" }] : [];
-}
+};
 
-function critterDuties(
+const critterDuties = (
   crib: RunningCrib,
   runnerId: string,
   live: readonly StoredRunner[],
   nowMs: number,
-): RunnerDuty[] {
+): RunnerDuty[] => {
   const assignment = assignCritters(crib.critters, live);
   const minute = minuteAt(crib.clock, nowMs);
   const isLiveRunner = (id: string | null): boolean => live.some((runner) => runner.id === id);
@@ -89,13 +89,13 @@ function critterDuties(
 
     return [{ type: "checkpoint", critterId: critter.id, needs: { ...needs, minute } }];
   });
-}
+};
 
-function forgetDuties(runners: readonly StoredRunner[], nowMs: number): RunnerDuty[] {
+const forgetDuties = (runners: readonly StoredRunner[], nowMs: number): RunnerDuty[] => {
   return runners
     .filter((runner) => nowMs - runner.heartbeatAtMs >= ms(runnerSettings.forgetAfterSeconds))
     .map((runner) => ({ type: "forget", runnerId: runner.id }));
-}
+};
 
 /**
  * Everything runner `runnerId` should do for a local crib at `nowMs`.
@@ -107,7 +107,7 @@ function forgetDuties(runners: readonly StoredRunner[], nowMs: number): RunnerDu
  * see the crib differently can leave a critter waiting a moment, but never
  * run it twice.
  */
-export function runnerDuties(crib: RunningCrib, runnerId: string, nowMs: number): RunnerDuty[] {
+export const runnerDuties = (crib: RunningCrib, runnerId: string, nowMs: number): RunnerDuty[] => {
   const me = crib.runners.find((runner) => runner.id === runnerId);
 
   if (me === undefined) {
@@ -131,10 +131,10 @@ export function runnerDuties(crib: RunningCrib, runnerId: string, nowMs: number)
     ...critterDuties(crib, runnerId, live, nowMs),
     ...(rank === 0 ? forgetDuties(crib.runners, nowMs) : []),
   ];
-}
+};
 
 /** Names a duty, so the same one is never carried out twice at once. */
-export function dutyKey(duty: RunnerDuty): string {
+export const dutyKey = (duty: RunnerDuty): string => {
   switch (duty.type) {
     case "claim":
     case "release":
@@ -148,4 +148,4 @@ export function dutyKey(duty: RunnerDuty): string {
       return duty.type;
     }
   }
-}
+};
