@@ -2,7 +2,9 @@
  * What a critter does once it gets somewhere: work at its desk, catch your
  * eye, rest, take a card off the task board, or hand in its work at the tray,
  * cheered or crestfallen by how it went. On a break it snacks, naps, plays,
- * chats, splashes or curls up somewhere cosy, by the need it sees to.
+ * chats, splashes or curls up somewhere cosy, by the need it sees to. At work
+ * it reads at the bookshelf, rummages in the filing cabinet, hammers at the
+ * workbench, posts at the mailbox or ponders at its desk, by its agent's step.
  */
 export type Pose =
   | "desk"
@@ -16,7 +18,12 @@ export type Pose =
   | "play"
   | "chat"
   | "splash"
-  | "cosy";
+  | "cosy"
+  | "read"
+  | "rummage"
+  | "hammer"
+  | "post"
+  | "ponder";
 
 /**
  * How a critter holds itself at a moment: how high it is off the ground, how
@@ -137,6 +144,32 @@ const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
     ...restingPosture,
     lift: -0.03,
     stretch: -0.07 + 0.02 * Math.sin(seconds * 1.2),
+  }),
+  read: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.15,
+    turn: 0.25 * bump(seconds % 4, 0.5),
+  }),
+  rummage: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.35,
+    turn: 0.2 * Math.sin(seconds * 7),
+    lift: 0.02 * Math.abs(Math.sin(seconds * 7)),
+  }),
+  hammer: (seconds) => {
+    const swing = Math.abs(Math.sin(seconds * 5));
+
+    return { ...restingPosture, pitch: 0.28 * swing, lift: 0.04 * swing };
+  },
+  post: (seconds) => ({
+    ...restingPosture,
+    lift: 0.1 * bump(seconds % 3, 0.35),
+    stretch: 0.1 * bump((seconds % 3) - 0.35, 0.7),
+  }),
+  ponder: (seconds) => ({
+    ...restingPosture,
+    pitch: -0.12,
+    turn: 0.7 * Math.sin(seconds * 0.6),
   }),
 };
 

@@ -31,6 +31,7 @@ export function sampleCrib(): InhabitedCrib {
     species: critter.species,
     home: null,
     status: critter.status,
+    activity: null,
     needs: { ...critter.needs, minute: openingMinute },
     runner: null,
   }));

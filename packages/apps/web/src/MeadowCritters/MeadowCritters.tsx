@@ -13,10 +13,12 @@ import type { Vec2 } from "../building/geometry/vec2";
 import { navBlockers } from "../building/navigation/navBlockers";
 import type { BuildPlan } from "../building/plan/buildPlan";
 import { critterPlaces } from "../critters/places/critterPlaces";
+import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
 import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { OutTray } from "./OutTray/OutTray";
+import { Stations } from "./Stations/Stations";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import { useTrips } from "./useTrips";
@@ -40,8 +42,9 @@ const lookAgainMs = 1000;
  * The household out in the meadow, each critter with a desk in the work yard,
  * beside the board of waiting tasks and the out-tray of finished ones. Where a
  * critter goes follows from its status, its needs and the clock (`critterPlaces`):
- * it walks to its desk while its agent works, comes to you when it needs you,
- * and wanders the garden once it's done. A critter off seeing to a need goes
+ * it works at its desk, or at the station for what its agent is doing (the
+ * bookshelf, the filing cabinet, the workbench or the mailbox), comes to you
+ * when it needs you, and wanders the garden once it's done. A critter off seeing to a need goes
  * to that need's spot instead, unless it needs you. When a task begins or
  * ends it calls at the board or the tray on the way (`useTrips`). So every
  * player sees the same meadow, and nothing is written as a critter walks.
@@ -67,6 +70,13 @@ export const MeadowCritters = memo(function MeadowCritters({
     })),
     still ? 0 : nowMs,
   );
+  const busy = new Set(
+    critters.flatMap(({ activity }, slot) => {
+      const kind = places[slot].place === "station" ? stationKindOf(activity) : null;
+
+      return kind === null ? [] : [kind];
+    }),
+  );
   const trips = useTrips(tasks);
   const whereabouts = useMemo(() => new Map<string, Vec2>(), []);
   const count = (keep: (task: QueuedTask) => boolean): number => tasks.filter(keep).length;
@@ -74,6 +84,7 @@ export const MeadowCritters = memo(function MeadowCritters({
   return (
     <group name="critters">
       <BreakSpots still={still} />
+      <Stations busy={busy} />
       <TaskBoard cards={count(({ state }) => state === "queued")} />
       <OutTray finished={count(({ state }) => state === "done" || state === "failed")} />
       {critters.map((critter, slot) => (

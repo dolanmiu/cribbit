@@ -10,6 +10,7 @@ const task: AgentTask = {
   signal: new AbortController().signal,
   ask: async () => "no",
   report: () => {},
+  act: () => {},
 };
 
 describe("runLaunchedAgent", () => {

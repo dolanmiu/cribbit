@@ -34,7 +34,10 @@ Three.js into the CLI.
   once, `runInTerminal` carries out `runnerDuties` for a `cli` runner
   offering only the checkout's home, and `taskRunner` works through the
   critter's tasks with its agent while the terminal holds the critter, moving
-  each task and the critter's status along together. Between tasks it waits
+  each task and the critter's status along together. It passes on the kind of
+  each step the agent takes as the critter's `activity` (`acpTask` maps ACP's
+  tool kinds), through `paced` so it writes the latest at most every
+  `activityEverySeconds`. Between tasks it waits
   for the crib to show the last one over, then for any break the critter took
   (`onBreak`), looking again every couple of seconds while it's away.
 - `ui/` is the Ink screen, a pure function of the current step.

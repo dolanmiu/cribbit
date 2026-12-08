@@ -33,7 +33,7 @@ JavaScript SDK, which runs in Node as well as the browser.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
-  whenever it acts for a critter (as `setStatus` does too). `createTaskWrites`
+  whenever it acts for a critter (as `setStatus` and `setActivity` do too). `createTaskWrites`
   queues tasks and moves them along, which any member may do.
 
 Every interval and limit is in `runnerSettings` from `@cribbit/models`; read

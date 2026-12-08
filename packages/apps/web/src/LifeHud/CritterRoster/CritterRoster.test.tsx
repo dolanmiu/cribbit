@@ -42,6 +42,15 @@ describe("CritterRoster", () => {
     expect(screen.queryByText("Tidying up the README")).not.toBeInTheDocument();
   });
 
+  it("says what a working critter's agent is doing, when it says", () => {
+    const [pip, ...rest] = sampleCritters;
+
+    render(<Harness critters={[{ ...pip, activity: "running" }, ...rest]} />);
+
+    expect(screen.getByRole("button", { name: "Pip, running a command" })).toBeInTheDocument();
+    expect(screen.getByText("Running a command")).toBeInTheDocument();
+  });
+
   it("names a need a critter is running low on and has not seen to yet", () => {
     const [pip, ...rest] = sampleCritters;
     const sleepyPip = {

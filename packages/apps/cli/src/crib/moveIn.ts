@@ -41,6 +41,7 @@ export async function moveIn(
       species: checkout.species,
       home: checkout.home,
       status: "complete",
+      activity: null,
       position: doorstep,
       needs: {
         levels: Object.fromEntries(needKinds.map((need) => [need, settledIn])) as NeedLevels,

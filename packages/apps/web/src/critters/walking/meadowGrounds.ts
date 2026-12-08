@@ -3,6 +3,7 @@ import type { Lot } from "../../building/lot/lot";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
 import { cottageFootprint } from "../../MeadowScenery/sceneryLayout";
 import { needSpots } from "../places/needSpots";
+import { stations } from "../places/stations";
 import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/workYard";
 
 /**
@@ -10,7 +11,7 @@ import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/wor
  * the hills and the edge of the pond. Path-finding samples it, so a walk can
  * leave the lot to reach a desk or somewhere to take a break.
  */
-export const meadowGrounds: Lot = { minX: -5, minZ: -4, maxX: 7, maxZ: 9 };
+export const meadowGrounds: Lot = { minX: -5, minZ: -4, maxX: 8, maxZ: 9 };
 
 /** How far a critter's middle keeps from anything it walks round, about half its width. */
 const clearance = 0.3;
@@ -36,8 +37,9 @@ function outline(centre: Vec2, width: number, depth: number): NavBlocker[] {
 
 /**
  * What stands in the meadow besides the walls the household builds: the
- * cottage, the task board, the out-tray, the picnic table and a desk for each
- * of `household` critters. Critters walk round these as they do round walls.
+ * cottage, the task board, the out-tray, the stations, the picnic table and a
+ * desk for each of `household` critters. Critters walk round these as they do
+ * round walls.
  */
 export function groundBlockers(household: number): NavBlocker[] {
   const desks = Array.from({ length: household }, (_, slot) => {
@@ -48,7 +50,9 @@ export function groundBlockers(household: number): NavBlocker[] {
 
   return [
     ...outline(cottageFootprint, cottageFootprint.width, cottageFootprint.depth),
-    ...[taskBoard, outTray].flatMap(({ at, size }) => outline(at, size.width, size.depth)),
+    ...[taskBoard, outTray, ...Object.values(stations)].flatMap(({ at, size }) =>
+      outline(at, size.width, size.depth),
+    ),
     ...Object.values(needSpots).flatMap(({ blocks }) =>
       blocks === null ? [] : outline(blocks.at, blocks.width, blocks.depth),
     ),

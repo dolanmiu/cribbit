@@ -8,6 +8,7 @@ import {
   type RequestPermissionRequest,
   type RequestPermissionResponse,
   type StopReason,
+  type ToolKind,
 } from "@agentclientprotocol/sdk";
 import { describe, expect, it, vi } from "vitest";
 
@@ -33,6 +34,7 @@ function fakeAgent(script: Script, onCancel = vi.fn()) {
 
 function task(answer: PermissionAnswer = "once", controller = new AbortController()) {
   const reported: string[] = [];
+  const acted: string[] = [];
   const ask = vi.fn<AgentTask["ask"]>(async () => answer);
   const given: AgentTask = {
     prompt: "Fix the flaky test",
@@ -40,10 +42,18 @@ function task(answer: PermissionAnswer = "once", controller = new AbortControlle
     signal: controller.signal,
     ask,
     report: (line) => reported.push(line),
+    act: (activity) => acted.push(activity),
   };
 
-  return { given, ask, reported, controller };
+  return { given, ask, reported, acted, controller };
 }
+
+/** The agent taking a step of `kind`, as it tells the client before it does. */
+const step = (client: AgentContext, sessionId: string, title: string, kind?: ToolKind) =>
+  client.notify(methods.client.session.update, {
+    sessionId,
+    update: { sessionUpdate: "tool_call", toolCallId: title, title, kind },
+  });
 
 const say = (client: AgentContext, sessionId: string, text: string) =>
   client.notify(methods.client.session.update, {
@@ -88,6 +98,29 @@ describe("runAcpTask", () => {
 
     expect(outcome).toEqual({ ok: true, summary: "Fixed the race in the clock test." });
     expect(reported).toEqual(["Run npm test"]);
+  });
+
+  it("tells the meadow what kind of step the agent takes, and when it stops to think", async () => {
+    const { given, acted } = task();
+
+    await runAcpTask(
+      fakeAgent(async (client, sessionId) => {
+        await step(client, sessionId, "Read src/clock.ts", "read");
+        await client.notify(methods.client.session.update, {
+          sessionId,
+          update: { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "Hm." } },
+        });
+        await step(client, sessionId, "Search for setTimeout", "search");
+        await step(client, sessionId, "Delete old.ts", "delete");
+        await step(client, sessionId, "Fetch the docs", "fetch");
+        await step(client, sessionId, "Plan mode", "switch_mode");
+        await step(client, sessionId, "Something");
+        return "end_turn";
+      }),
+      given,
+    );
+
+    expect(acted).toEqual(["reading", "thinking", "searching", "writing", "fetching"]);
   });
 
   it.each([

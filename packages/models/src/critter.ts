@@ -7,6 +7,23 @@ export const agentStatuses = ["working", "blocked", "complete"] as const;
 
 export type AgentStatus = (typeof agentStatuses)[number];
 
+/**
+ * What a working agent is doing at the moment, in the meadow's words: the
+ * kind of step it last took. Reading, searching, running a command and
+ * fetching from the web each send its critter somewhere in the work yard;
+ * writing keeps it at its desk; thinking has it pondering there.
+ */
+export const agentActivities = [
+  "reading",
+  "writing",
+  "searching",
+  "running",
+  "fetching",
+  "thinking",
+] as const;
+
+export type AgentActivity = (typeof agentActivities)[number];
+
 /** The hand-drawn creatures a critter can be, each with its own portrait. */
 export const critterSpecies = ["frog", "rabbit", "bear"] as const;
 
@@ -49,6 +66,14 @@ export type CritterDocument = {
    */
   readonly home: string | null;
   readonly status: AgentStatus;
+  /**
+   * What its agent is doing right now, while it works, or `null`. Only the
+   * kind of step is stored, never the step itself, which can name files and
+   * commands. Its runner writes it when it changes, at most every
+   * `runnerSettings.activityEverySeconds`, and clears it with every change of
+   * status.
+   */
+  readonly activity: AgentActivity | null;
   readonly position: GroundPoint;
   readonly needs: StoredNeeds;
   readonly createdAt: Timestamp;
@@ -61,6 +86,7 @@ export const critterSchema: DocumentSchema<CritterDocument> = {
   species: { kind: "oneOf", values: critterSpecies },
   home: { kind: "string", maxLength: limits.id, nullable: true },
   status: { kind: "oneOf", values: agentStatuses },
+  activity: { kind: "oneOf", values: agentActivities, nullable: true },
   position: groundPointSpec,
   needs: {
     kind: "shape",

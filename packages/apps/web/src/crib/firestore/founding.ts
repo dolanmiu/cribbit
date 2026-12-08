@@ -48,6 +48,7 @@ function critterDocument(
     species: critter.species,
     home: null,
     status: critter.status,
+    activity: null,
     position: startingSpot(index),
     needs: { ...critter.needs, minute: openingMinute },
     createdAt: stamp,

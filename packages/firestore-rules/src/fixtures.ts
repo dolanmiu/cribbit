@@ -67,6 +67,7 @@ export function newCritter(): DocumentData {
     species: "frog",
     home: null,
     status: "working",
+    activity: "reading",
     position: { x: 1.5, z: 4 },
     needs: { levels, tending: null, minute: 580 },
     createdAt: serverTimestamp(),

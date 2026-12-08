@@ -2,7 +2,7 @@ import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import { type NeedKind, needSpecs } from "@cribbit/crib";
 
-import { type Critter, critterStatusLabels, type Household } from "../../critters/critter";
+import { type Critter, type Household, statusLabelOf } from "../../critters/critter";
 import { findUnmetNeed } from "../../critters/needs/needViews";
 import { NeedIcon } from "../NeedIcon";
 import { CritterPortrait } from "./CritterPortrait/CritterPortrait";
@@ -15,9 +15,12 @@ type CritterRosterProps = {
   onSelect: (id: string) => void;
 };
 
-/** What a portrait says after its critter's name: its status, then any need running low. */
+/**
+ * What a portrait says after its critter's name: its status, or what its agent
+ * is doing, then any need running low.
+ */
 function describePortrait(critter: Critter, unmet: NeedKind | null): readonly string[] {
-  const status = critterStatusLabels[critter.status];
+  const status = statusLabelOf(critter);
 
   return unmet === null ? [status] : [status, needSpecs[unmet].lowMood];
 }
@@ -30,7 +33,7 @@ function describePortrait(critter: Critter, unmet: NeedKind | null): readonly st
  * the selection, because the needs card follows it too.
  */
 export function CritterRoster({ critters, selected, onSelect }: CritterRosterProps) {
-  const selectedStatus = critterStatusLabels[selected.status];
+  const selectedStatus = statusLabelOf(selected);
 
   function handleValueChange(value: string[]) {
     const [id] = value;

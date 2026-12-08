@@ -9,7 +9,12 @@ import {
   strandedTasks,
 } from "@cribbit/crib";
 import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
-import type { AgentStatus, TaskState } from "@cribbit/models";
+import {
+  type AgentActivity,
+  type AgentStatus,
+  runnerSettings,
+  type TaskState,
+} from "@cribbit/models";
 
 import type { AgentChoice } from "../agents/agentChoice";
 import type {
@@ -18,6 +23,7 @@ import type {
   PermissionAnswer,
   PermissionQuestion,
 } from "../agents/agentTask";
+import { paced } from "./paced";
 
 /** What the checkout's agent is up to, which the terminal shows under its critter. */
 export type WorkState = {
@@ -44,7 +50,7 @@ export type TaskRunnerOptions = {
   readonly cwd: string;
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  readonly writes: Pick<RunnerWrites, "setStatus">;
+  readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity">;
   readonly tasks: Pick<TaskWrites, "setState">;
   readonly onWork: (work: WorkState) => void;
 };
@@ -123,7 +129,13 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
 
       return change === null ? undefined : options.writes.setStatus(cribId, runner, change);
     });
+  // What the agent is doing goes to the meadow no more often than the crib allows.
+  const activity = paced<AgentActivity>(runnerSettings.activityEverySeconds * 1000, (doing) =>
+    write(() => options.writes.setActivity(cribId, runner, critterId, doing)),
+  );
+  // A status change clears what the agent was doing, so the next step is news again.
   const move = (taskId: string, state: TaskState, status: AgentStatus): void => {
+    activity.reset();
     setState(taskId, state);
     setStatus(status);
   };
@@ -169,6 +181,7 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
         signal,
         ask: (question) => ask(task.id, signal, question),
         report: say,
+        act: activity.offer,
       })
       .catch((error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }));
 
@@ -248,6 +261,7 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
     answer: (answer) => answering?.(answer),
     stop: async () => {
       stopped = true;
+      activity.reset();
 
       if (breakCheck !== null) {
         clearTimeout(breakCheck);

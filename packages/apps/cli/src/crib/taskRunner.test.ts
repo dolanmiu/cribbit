@@ -58,6 +58,7 @@ function startRunner(
   const runs: { task: AgentTask; finish: (outcome: AgentOutcome) => void }[] = [];
   const work: WorkState[] = [];
   const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
+  const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
   const setState = vi.fn<TaskWrites["setState"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
@@ -73,7 +74,7 @@ function startRunner(
           finish({ ok: false, summary: "Stopped before it finished." }),
         );
       }),
-    writes: { setStatus },
+    writes: { setStatus, setActivity },
     tasks: { setState },
     onWork: (state) => work.push(state),
   });
@@ -83,7 +84,9 @@ function startRunner(
   const states = () => setState.mock.calls.map(([, taskId, state]) => `${taskId}:${state}`);
   const statuses = () => setStatus.mock.calls.map(([, , change]) => change.status);
 
-  return { taskRunner, runs, latest: () => work.at(-1), states, statuses };
+  const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
+
+  return { taskRunner, runs, latest: () => work.at(-1), states, statuses, activities };
 }
 
 afterEach(async () => {
@@ -166,6 +169,24 @@ describe("createTaskRunner", () => {
     taskRunner.look({ ...crib, clock: { ...crib.clock, speed: "pause" } });
 
     expect(runs).toHaveLength(1);
+  });
+
+  it("tells the meadow what the agent is doing, and starts afresh with each status", async () => {
+    const { taskRunner, runs, activities } = startRunner();
+
+    taskRunner.look(
+      cribWith([{ id: "first", title: "Fix the flaky test", state: "queued", order: 1 }]),
+    );
+    runs[0].task.act("reading");
+    runs[0].task.act("reading");
+    await vi.waitFor(() => expect(activities()).toEqual(["reading"]));
+
+    runs[0].task.act("running");
+    runs[0].finish({ ok: true, summary: "Fixed." });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    // The step offered too soon is dropped once the task is over.
+    expect(activities()).toEqual(["reading"]);
   });
 
   it("asks the person when the agent wants to act, showing the critter waiting on them", async () => {

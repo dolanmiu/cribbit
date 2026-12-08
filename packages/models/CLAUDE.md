@@ -62,6 +62,10 @@ the critter's needs. A runner from before `home` only ever beats, which the
 rules allow, and is forgotten once it stops. Remove that once no such critter
 is left.
 
+Critters stored before `activity` existed lack it too. Readers treat it as
+`null`, and a critter's runner adds it with any change it writes to the
+critter. Remove that once no such critter is left.
+
 Timestamps are typed by shape (`Timestamp`), so either Firebase SDK's class
 satisfies them. Write them with `serverTimestamp()`: the rules only accept the
 server's clock.

@@ -130,10 +130,12 @@ export function WalkingCritter({
     }
 
     const point = journeyAt(journey.current, now - journey.current.setOff);
-    const target = journey.current.legs[point.leg].target;
+    const legs = journey.current.legs;
+    // The last leg ends where the critter belongs, which can change what it
+    // does there without moving it, as when its agent stops writing to think.
+    const pose = point.leg === legs.length - 1 ? destination.pose : legs[point.leg].target.pose;
     const arrived = point.since !== null;
-    const posture =
-      still || !arrived ? restingPosture : postureAt(target.pose, point.since ?? 0, phase);
+    const posture = still || !arrived ? restingPosture : postureAt(pose, point.since ?? 0, phase);
     const looking = arrived && pointedAt.current;
     const facing = looking ? towardYou : point.facing + (arrived ? posture.turn : 0);
 
