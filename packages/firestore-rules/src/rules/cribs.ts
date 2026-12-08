@@ -33,7 +33,8 @@ import { createRunnersRules } from "./runners";
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
  * sets and keeps the shared clock; only the owner renames it, chooses where it
- * runs or deletes it.
+ * runs or deletes it. Cribbit's server finds the cribs chosen to be hosted and
+ * keeps their clocks running, and may do nothing else to them.
  */
 export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const clock = field<CribDocument>(incoming, "clock");
@@ -49,6 +50,14 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
     `${clock}.speed == ${storedClock}.speed`,
     `${clock}.setAt == ${storedClock}.setAt`,
   );
+  const isHosted = `${field<CribDocument>(stored, "hosting")} == 'hosted'`;
+  // The server keeps the clock as any runner does, but never sets it: the
+  // minute and speed are the players' to choose.
+  const serverKeepsClock = allOf(
+    call(root.isHostingServer, "cribId"),
+    changesOnly<CribDocument>("clock"),
+    anyOf(clockKept, allOf(clockSet, `${clock}.speed == ${storedClock}.speed`)),
+  );
   // Running on Cribbit's servers costs money, so only a subscriber chooses it.
   const mayHost = anyOf(
     `${field<CribDocument>(incoming, "hosting")} == 'local'`,
@@ -61,7 +70,12 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
     }
 
     override get(): Condition {
-      return rule(call(root.isCribMember, "cribId"));
+      return rule(anyOf(call(root.isCribMember, "cribId"), allOf(call(root.isServer), isHosted)));
+    }
+
+    // Only the server lists cribs, and only to find the hosted ones.
+    override list(): Condition {
+      return rule(allOf(call(root.isServer), isHosted));
     }
 
     // The crib is made in one batch with its owner's membership, so it is never
@@ -85,18 +99,23 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
     override update(): Condition {
       return rule(
         allOf(
-          call(root.isCribMember, "cribId"),
           call(root.isCrib, incoming),
           unchanged<CribDocument>("ownerUid"),
           unchanged<CribDocument>("createdAt"),
-          anyOf(unchanged<CribDocument>("clock"), clockSet, clockKept),
           anyOf(
-            changesOnly<CribDocument>("clock"),
             allOf(
-              call(root.isCribOwner, "cribId"),
-              changesOnly<CribDocument>("name", "clock", "hosting"),
-              anyOf(unchanged<CribDocument>("hosting"), mayHost),
+              call(root.isCribMember, "cribId"),
+              anyOf(unchanged<CribDocument>("clock"), clockSet, clockKept),
+              anyOf(
+                changesOnly<CribDocument>("clock"),
+                allOf(
+                  call(root.isCribOwner, "cribId"),
+                  changesOnly<CribDocument>("name", "clock", "hosting"),
+                  anyOf(unchanged<CribDocument>("hosting"), mayHost),
+                ),
+              ),
             ),
+            serverKeepsClock,
           ),
         ),
       );

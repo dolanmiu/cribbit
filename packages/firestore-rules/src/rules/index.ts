@@ -13,6 +13,7 @@ import {
   memberSchema,
   planSchema,
   runnerSchema,
+  serverClaim,
   taskSchema,
   userSchema,
 } from "@cribbit/models";
@@ -85,6 +86,41 @@ export default class RootRules extends FirestoreRulesModel {
     return this.defineFunc(
       rule(
         `(${source(this.isSignedIn.call([]))} && ${source(this.ctx.get(crib))}.data.ownerUid == ${signedInUid})`,
+      ),
+    );
+  }
+
+  // Cribbit's own server account. Only a custom token minted with the
+  // project's credentials carries the claim, never a person's sign-in.
+  get isServer(): BooleanFunction {
+    return this.defineFunc(
+      rule(
+        `(${source(this.isSignedIn.call([]))} && request.auth.token.get('${serverClaim}', false) == true)`,
+      ),
+    );
+  }
+
+  // The server, in a crib its owner chose to host. It runs the crib but is no
+  // member: it reads and writes only what running a crib takes.
+  get isHostingServer(): BooleanFunction {
+    const cribId = this.args("cribId");
+    const crib = documentPath(collections.cribs, `$(${source(cribId)})`);
+
+    return this.defineFunc(
+      rule(
+        `(${source(this.isServer.call([]))} && ${source(this.ctx.get(crib))}.data.get('hosting', 'local') == 'hosted')`,
+      ),
+    );
+  }
+
+  // Whoever may run the crib: its members on their own computers, or the
+  // server if the crib is hosted.
+  get isCribRunner(): BooleanFunction {
+    const cribId = this.args("cribId");
+
+    return this.defineFunc(
+      rule(
+        `(${source(this.isCribMember.call([cribId]))} || ${source(this.isHostingServer.call([cribId]))})`,
       ),
     );
   }

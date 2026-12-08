@@ -40,7 +40,7 @@ Three.js into the CLI.
 - `home/checkout.ts` works out the checkout's critter: its home (a hash of
   this computer's id and the checkout's top folder), name and species.
 - `crib/` is the terminal as a runner: `moveIn` writes the checkout's critter
-  once, `runInTerminal` carries out `runnerDuties` for a `cli` runner
+  once, `runCrib` (from `@cribbit/crib`) carries out `runnerDuties` for a `cli` runner
   offering only the checkout's home, and `taskRunner` works through the
   critter's tasks with its agent while the terminal holds the critter, moving
   each task and the critter's status along together. It passes on the kind of

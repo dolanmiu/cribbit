@@ -15,6 +15,7 @@ describe("runnerSettings", () => {
     dutyTickSeconds,
     browserCapacity,
     terminalCapacity,
+    serverCapacity,
   } = runnerSettings;
 
   it("counts a runner as gone only after several missed beats, and a hidden tab's slowed one", () => {
@@ -42,5 +43,6 @@ describe("runnerSettings", () => {
     expect(browserCapacity).toBeLessThanOrEqual(limits.capacity);
     expect(terminalCapacity).toBeGreaterThanOrEqual(1);
     expect(terminalCapacity).toBeLessThanOrEqual(limits.capacity);
+    expect(serverCapacity).toBe(limits.capacity);
   });
 });

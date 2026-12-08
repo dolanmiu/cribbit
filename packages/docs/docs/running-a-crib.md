@@ -20,8 +20,8 @@ crib's owner choose it while their account carries the `hosted` claim that billi
 
 ## Runners
 
-Every copy of Cribbit open on a local crib is a **runner**: a browser tab or the terminal app
-today, and later the desktop app or one of Cribbit's servers. A runner writes itself into the crib
+Every copy of Cribbit open on a crib is a **runner**: a browser tab or the terminal app, Cribbit's
+server for a [hosted crib](#hosted-cribs), and later the desktop app. A runner writes itself into the crib
 (`cribs/{cribId}/runners/{runnerId}`) and beats every 20 seconds. It counts as alive for 90
 seconds after its last beat. Nobody has to announce that a runner has gone: when a laptop sleeps,
 a tab crashes or the network drops, the beats stop and the runner stops counting.
@@ -253,13 +253,62 @@ the models tests check the values still fit together.
 
 ## Hosted cribs
 
-A hosted crib is run by Cribbit's servers, which take part as runners of kind `server` under the
-same rules. Players' apps only watch it. Still to come:
+A hosted crib is run by Cribbit's server, so life goes on in it with nobody there. Players' tabs
+only watch it. A terminal still runs its own checkout's critter, since the server has no checkout.
 
-- **Billing.** A Stripe subscription sets the `hosted` claim on its owner, and lapsing clears it and
-  turns the crib back to local.
-- **The hosted runner.** A server process that picks up every hosted crib. With many cribs, servers
-  would share cribs out between themselves the same way runners share critters.
+The server signs in as Cribbit's own account, `cribbit-server`, with a token it mints for itself
+through the Firebase Admin SDK, carrying the `server` claim. Nobody signing in with Google can
+carry that claim. From there it uses the same client SDK and the same `runCrib` as the terminal,
+so every write it makes goes through the same rules, judged by the same server clock. The Admin SDK
+could write past the rules, but the rules are what keep two runners from running one critter.
+
+It follows the list of hosted cribs and runs each one with a runner of its own, of kind `server`,
+offering the critters with no home and room for as many as a crib can hold (`serverCapacity`).
+That runner does what `runnerDuties` gives it, as any other does: it keeps the clock, claims the
+critters and saves their needs.
+
+- **Leaving.** When an owner goes back to their own computers, the crib drops off the list and the
+  server leaves it at once, so the tabs take the critters over straight away.
+- **Failing.** A crib whose watch fails for any other reason, such as a dropped connection, is
+  tried again 30 seconds later, and the rest keep running.
+- **Stopping.** Stopping the server leaves every crib. A server that dies without stopping loses
+  its critters the way any runner does, when its heartbeats lapse.
+
+The rules let the server do only what running a crib takes. It may:
+
+- list and read the cribs chosen to be hosted, and no others;
+- keep a hosted crib's clock running, or start it again from where it stopped at the speed the
+  players chose, but never set it;
+- write only `server` runners, which nobody else may write, and always take its own away;
+- take leases, read critters and tasks, and change what a critter it holds is doing.
+
+It can't read a crib's members, plan, furniture or chats, or write anything a player writes.
+
+### Trying it out
+
+Until billing exists, the `hosted` claim is handed out from the server's workspace, with the
+project's credentials (or against the emulators, with `VITE_FIREBASE_EMULATORS=true`):
+
+```sh
+npm run grant-hosting --workspace @cribbit/server -- <uid or email> [--revoke]
+```
+
+The server runs locally against the emulators with
+`VITE_FIREBASE_EMULATORS=true npm run serve --workspace @cribbit/server`. It reads the same
+`VITE_FIREBASE_*` settings as the web app.
+
+### Still to come for hosted cribs
+
+- **Choosing it in the app.** The Crib page shows hosting but can't switch to it yet.
+- **Running it somewhere.** The server is one long-running process, not yet deployed.
+- **Billing.** A subscription sets the `hosted` claim on its owner, and lapsing clears it and turns
+  the owner's cribs back to local. The server runs every crib marked hosted, so billing is what
+  ends hosting, not the server.
+- **More than one server.** One server runs every hosted crib. Two would be safe, since the leases
+  keep them from running one critter twice, but each would run every crib. With many cribs,
+  servers would share cribs out between themselves the same way runners share critters.
+- **Agents.** The server runs critters' lives but not their agents yet. That needs a checkout and a
+  sandbox for each task on the server.
 
 ## Still to come for local cribs
 

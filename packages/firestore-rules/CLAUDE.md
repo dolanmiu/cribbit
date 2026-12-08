@@ -62,6 +62,15 @@ whoever started it is named as having done so. People join only by writing their
 membership, either in the batch that founds the crib or with an open invite to
 that crib. Anything not matched is denied.
 
+Cribbit's server signs in with the `server` claim (`isServer`), which only a
+token minted with the project's credentials carries. It is no member: in a
+crib marked hosted (`isHostingServer`) it lists and reads the crib, keeps
+the clock without setting it, writes only `server` runners (which members
+may not), takes leases, reads critters and tasks, and changes only what a
+critter it holds is doing. `isCribRunner` (a member, or the server in a
+hosted crib) guards what both may do. It may always delete its own runner,
+so it can leave a crib that has just stopped being hosted.
+
 ## Tests run against the emulator
 
 `npm test` builds the rules, then runs Vitest inside

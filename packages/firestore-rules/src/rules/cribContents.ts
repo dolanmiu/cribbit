@@ -19,6 +19,7 @@ import {
   anyOf,
   type BooleanFunction,
   call,
+  changesOnly,
   type Condition,
   field,
   fieldOr,
@@ -41,6 +42,12 @@ type ContentRules = {
   readonly onCreate: readonly string[];
   /** What else a changed document must satisfy, usually that its history stays put. */
   readonly onUpdate: readonly string[];
+  /**
+   * What Cribbit's server may do here in a hosted crib, which is only what
+   * running the crib takes: read, and, where it names the conditions, update.
+   * Anything left out is the members' alone.
+   */
+  readonly server?: { readonly onUpdate?: readonly string[] };
 };
 
 /**
@@ -55,6 +62,10 @@ const createContentRules = (
   const isMember = (): string => call(root.isCribMember, "cribId");
   const isMemberAfter = (): string => call(root.isCribMemberAfter, "cribId");
   const isValid = call(content.isValid, incoming);
+  const isReader = (): string =>
+    content.server === undefined ? isMember() : call(root.isCribRunner, "cribId");
+  const byMember = allOf(isMemberAfter(), isValid, ...content.onUpdate);
+  const serverUpdate = content.server?.onUpdate;
 
   return class extends FirestoreRulesModel {
     override get path(): string {
@@ -62,11 +73,11 @@ const createContentRules = (
     }
 
     override get(): Condition {
-      return rule(isMember());
+      return rule(isReader());
     }
 
     override list(): Condition {
-      return rule(isMember());
+      return rule(isReader());
     }
 
     override create(): Condition {
@@ -74,7 +85,11 @@ const createContentRules = (
     }
 
     override update(): Condition {
-      return rule(allOf(isMemberAfter(), isValid, ...content.onUpdate));
+      return rule(
+        serverUpdate === undefined
+          ? byMember
+          : anyOf(byMember, allOf(call(root.isHostingServer, "cribId"), ...serverUpdate, isValid)),
+      );
     }
 
     override delete(): Condition {
@@ -113,11 +128,13 @@ const livedFields: readonly (keyof CritterDocument & string)[] = [
  * computer that lost the lease while it was asleep and wakes to write what it
  * last knew over the new runner's work. A critter's home never changes, since
  * its agent's work is in that checkout; one stored before homes existed has
- * none, and keeps none.
+ * none, and keeps none. In a hosted crib, Cribbit's server changes what a
+ * critter it holds is doing, and nothing else about it.
  */
 export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(critterId)`;
   const holder = `get(${lease}).data`;
+  const keepsHome = `${field<CritterDocument>(incoming, "home")} == ${fieldOr<CritterDocument>(stored, "home", "null")}`;
 
   return createContentRules(root, {
     path: `/${collections.critters}/{critterId}`,
@@ -125,7 +142,7 @@ export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelCo
     onCreate: [stampedNow<CritterDocument>("createdAt")],
     onUpdate: [
       unchanged<CritterDocument>("createdAt"),
-      `${field<CritterDocument>(incoming, "home")} == ${fieldOr<CritterDocument>(stored, "home", "null")}`,
+      keepsHome,
       anyOf(
         `!${incoming}.diff(${stored}).affectedKeys().hasAny(${listOf(livedFields)})`,
         `!exists(${lease})`,
@@ -133,6 +150,14 @@ export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelCo
         `!${isLiveRunner(field<LeaseDocument>(holder, "runner"))}`,
       ),
     ],
+    server: {
+      onUpdate: [
+        changesOnly<CritterDocument>(...livedFields, "home"),
+        keepsHome,
+        `exists(${lease})`,
+        `${field<LeaseDocument>(holder, "uid")} == ${signedInUid}`,
+      ],
+    },
   });
 };
 
@@ -150,6 +175,8 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       unchanged<TaskDocument>("createdAt"),
       stampedNow<TaskDocument>("updatedAt"),
     ],
+    // A hosted crib's runner reads the queue to see what each critter has to do.
+    server: {},
   });
 };
 

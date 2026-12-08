@@ -14,6 +14,9 @@ export type RootFunctions = {
   readonly isCribMember: BooleanFunction;
   readonly isCribMemberAfter: BooleanFunction;
   readonly isCribOwner: BooleanFunction;
+  readonly isServer: BooleanFunction;
+  readonly isHostingServer: BooleanFunction;
+  readonly isCribRunner: BooleanFunction;
   readonly isUser: BooleanFunction;
   readonly isInvite: BooleanFunction;
   readonly isCrib: BooleanFunction;

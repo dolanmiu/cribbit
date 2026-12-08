@@ -9,10 +9,12 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 - `packages/apps/desktop` is a thin Tauri shell around the web build.
 - `packages/apps/extension` is a Manifest V3 Chrome extension popup.
 - `packages/apps/cli` is the Ink terminal surface, published to npm as `cribbit`.
+- `packages/apps/server` is Cribbit's server: a Node process that runs the
+  cribs their owners chose to host.
 - `packages/core` owns shared React components, the R3F scene, and domain types.
 - `packages/crib` is how a crib runs: the clock, critters' needs, sharing
   critters out between runners and the Firestore writes behind it. Every
-  runner (web, CLI, and later desktop and server) shares it, so it stays
+  runner (web, CLI, server, and later desktop) shares it, so it stays
   browser-free.
 - `packages/models` is the shape of every Firestore document, with a schema per
   document that the rules are generated from.
