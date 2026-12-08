@@ -1,16 +1,17 @@
-import type { NeedKind } from "@cribbit/crib";
+import type { FurnitureUse, NeedKind } from "@cribbit/crib";
 import type { AgentActivity, AgentStatus } from "@cribbit/models";
 
 import type { Vec2 } from "../../building/geometry/vec2";
 import { clampToLot, meadowLot } from "../../building/lot/lot";
 import { phaseOf } from "../phaseOf";
 import type { Pose } from "../walking/poses";
+import { type FurnishedHome, isTaken, unfurnished, type WorldSeat } from "./furnishedHome";
 import { needSeat, needSpots } from "./needSpots";
 import { type Station, stationFor } from "./stations";
 import { deskSpot, standAt } from "./workYard";
 
 /** Where in the meadow a critter goes for what it is doing. */
-export type CritterPlace = "desk" | "station" | "you" | "rest" | "need";
+export type CritterPlace = "desk" | "station" | "furniture" | "you" | "rest" | "need";
 
 /** A critter, and the spot in the meadow its status sends it to. */
 export type PlacedCritter = {
@@ -21,6 +22,10 @@ export type PlacedCritter = {
   readonly spot: Vec2;
   /** Which way it faces there, as a turn about the vertical from facing +z. */
   readonly facing: number;
+  /** How high it sits once there, in a bed or an armchair, say. */
+  readonly rise: number;
+  /** The piece of the crib's furniture it is using, if any. */
+  readonly furnitureId: string | null;
 };
 
 /**
@@ -93,6 +98,27 @@ const restingSpots: readonly Vec2[] = [
   { x: -4, z: 5.6 },
 ];
 
+/**
+ * What a critter does at a piece used for its agent's step: the same as at
+ * the yard's station for it, or pondering in an armchair.
+ */
+function workPose(activity: PlaceableCritter["activity"]): Pose {
+  return stationFor(activity)?.pose ?? "ponder";
+}
+
+/** A critter using a seat at a piece of the crib's furniture. */
+function atSeat(id: string, place: CritterPlace, pose: Pose, seat: WorldSeat): PlacedCritter {
+  return {
+    id,
+    place,
+    pose,
+    spot: seat.at,
+    facing: seat.facing,
+    rise: seat.rise,
+    furnitureId: seat.furnitureId,
+  };
+}
+
 /** How many critters use a station at once, side by side, as `standAt` places them. */
 const standsAtStation = 3;
 
@@ -108,42 +134,83 @@ function wanderRound(id: string, nowMs: number): number {
   return Math.floor((nowMs / 1000 + phaseOf(id, wanderEvery)) / wanderEvery);
 }
 
+/** How many laps further along a crowded critter looks for open ground before it gives up. */
+const lapsToTry = 8;
+
 /**
  * The spot the critter in `slot` of `household` rests in on wandering round
- * `round`. Each critter wanders between spots of its own, every
- * `household`th one, so two never sit in the same place however they wander.
- * A household too big for the lawn sits a little further along each lap.
+ * `round`, out of the resting spots no furniture covers in `home`. Each
+ * critter wanders between spots of its own, every `household`th one, so two
+ * never sit in the same place however they wander. A household too big for
+ * the lawn sits a little further along each lap, and further again where a
+ * piece of furniture stands.
  */
-function restingSpot(slot: number, household: number, round: number): Vec2 {
-  const ownSpots = Math.max(1, Math.floor(restingSpots.length / household));
-  const index = (slot % restingSpots.length) + (round % ownSpots) * household;
-  const spot = restingSpots[index % restingSpots.length];
-  const lap = Math.floor(slot / restingSpots.length);
+function restingSpot(home: FurnishedHome, slot: number, household: number, round: number): Vec2 {
+  const open = restingSpots.filter((spot) => !isTaken(home, spot));
+  const spots = open.length > 0 ? open : restingSpots;
+  const ownSpots = Math.max(1, Math.floor(spots.length / household));
+  const index = (slot % spots.length) + (round % ownSpots) * household;
+  const spot = spots[index % spots.length];
+  const firstLap = Math.floor(slot / spots.length);
+  const lapped = (lap: number) =>
+    clampToLot(meadowLot, { x: spot.x + lap * 0.5, z: spot.z + lap * 0.5 });
+  const lap =
+    Array.from({ length: lapsToTry }, (_, step) => firstLap + step).find(
+      (tried) => !isTaken(home, lapped(tried)),
+    ) ?? firstLap;
 
-  return clampToLot(meadowLot, {
-    x: spot.x + lap * 0.5,
-    z: spot.z + lap * 0.5,
-  });
+  return lapped(lap);
 }
 
 /**
  * Where each critter in the crib goes for what it is doing at `nowMs`. It is
- * worked out from the critters' statuses, the needs they are seeing to and
- * the real clock alone, so every player's meadow agrees without anyone
- * writing where a critter stands. Slots follow the crib's order of critters,
- * which is the same for everyone. Leave out `nowMs` and resting critters stay
- * put.
+ * worked out from the critters' statuses, the needs they are seeing to, the
+ * furniture in `home` and the real clock alone, so every player's meadow
+ * agrees without anyone writing where a critter stands. Slots follow the
+ * crib's order of critters, which is the same for everyone. Leave out `nowMs`
+ * and resting critters stay put.
+ *
+ * Furniture the household has built comes first: a critter reads at a built
+ * bookshelf or naps in a built bed, one to a seat, before going out to the
+ * yard's station or the need's spot, or getting on at its desk. Nobody rests
+ * or waits on ground a piece covers.
  */
-export function critterPlaces(critters: readonly PlaceableCritter[], nowMs = 0): PlacedCritter[] {
+export function critterPlaces(
+  critters: readonly PlaceableCritter[],
+  nowMs = 0,
+  home: FurnishedHome = unfurnished,
+): PlacedCritter[] {
   let waiting = 0;
   const onBreak = new Map<NeedKind, number>();
   const atStation = new Map<Station, number>();
+  const seated = new Set<WorldSeat>();
 
-  return critters.map((critter, slot) => {
+  /** The first free seat at a piece used for `use`, which it then takes. */
+  const takeSeat = (fits: (use: FurnitureUse) => boolean): WorldSeat | null => {
+    const seat = home.seats.find((free) => !seated.has(free) && free.uses.some(fits)) ?? null;
+
+    if (seat !== null) {
+      seated.add(seat);
+    }
+
+    return seat;
+  };
+
+  return critters.map((critter, slot): PlacedCritter => {
     const { id, tending, activity } = critter;
     const place = placeOf(critter);
+    const standing = { rise: 0, furnitureId: null };
 
     if (place === "desk") {
+      const seat =
+        activity === null
+          ? null
+          : takeSeat((use) => "activity" in use && use.activity === activity);
+
+      if (seat !== null) {
+        return atSeat(id, "furniture", workPose(activity), seat);
+      }
+
       const station = stationFor(activity);
       const turn = station === null ? 0 : (atStation.get(station) ?? 0);
 
@@ -157,6 +224,7 @@ export function critterPlaces(critters: readonly PlaceableCritter[], nowMs = 0):
           pose: station.pose,
           spot: standAt(station, turn),
           facing: station.standFacing,
+          ...standing,
         };
       }
 
@@ -166,24 +234,37 @@ export function critterPlaces(critters: readonly PlaceableCritter[], nowMs = 0):
         pose: activity === "thinking" ? "ponder" : "desk",
         spot: deskSpot(slot),
         facing: 0,
+        ...standing,
       };
     }
 
     if (place === "you") {
+      // Furniture may stand where someone would wait; they wait a place along.
+      while (isTaken(home, meetingSpot(waiting)) && waiting < critters.length + 20) {
+        waiting += 1;
+      }
+
       const spot = meetingSpot(waiting);
 
       waiting += 1;
 
-      return { id, place, pose: "you", spot, facing: towardYou };
+      return { id, place, pose: "you", spot, facing: towardYou, ...standing };
     }
 
     if (place === "need" && tending !== null) {
+      const pose = needSpots[tending].pose;
+      const built = takeSeat((use) => "need" in use && use.need === tending);
+
+      if (built !== null) {
+        return atSeat(id, "furniture", pose, built);
+      }
+
       const turn = onBreak.get(tending) ?? 0;
       const seat = needSeat(tending, turn);
 
       onBreak.set(tending, turn + 1);
 
-      return { id, place, pose: needSpots[tending].pose, spot: seat.at, facing: seat.facing };
+      return { id, place, pose, spot: seat.at, facing: seat.facing, ...standing };
     }
 
     const round = nowMs === 0 ? 0 : wanderRound(id, nowMs);
@@ -192,8 +273,9 @@ export function critterPlaces(critters: readonly PlaceableCritter[], nowMs = 0):
       id,
       place,
       pose: "rest",
-      spot: restingSpot(slot, critters.length, round),
+      spot: restingSpot(home, slot, critters.length, round),
       facing: towardYou + (((slot + round) % 3) - 1) * 0.35,
+      ...standing,
     };
   });
 }

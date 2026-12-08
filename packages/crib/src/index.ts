@@ -21,6 +21,7 @@ export {
 } from "./needs/passMinute";
 export {
   type FurnitureBlocks,
+  type FurnitureSeat,
   type FurnitureSpec,
   type FurnitureUse,
   furnitureSpecs,

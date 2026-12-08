@@ -9,9 +9,11 @@ import { distance, type Vec2 } from "../building/geometry/vec2";
 import { meadowLot } from "../building/lot/lot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { critterPlaces, towardYou } from "../critters/places/critterPlaces";
+import { furnishedHome } from "../critters/places/furnishedHome";
 import { needSeat } from "../critters/places/needSpots";
 import { stations } from "../critters/places/stations";
 import { deskSpot, outTray, standAt, taskBoard } from "../critters/places/workYard";
+import type { PlacedFurniture } from "../furniture/footprint";
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { MeadowCritters } from "./MeadowCritters";
 
@@ -39,12 +41,15 @@ function meadowOf(
   status: AgentStatus,
   tasks: readonly QueuedTask[] = [],
   activity: AgentActivity | null = null,
+  furniture: readonly PlacedFurniture[] = [],
 ) {
   return (
     <MeadowCritters
       clock={sampleCrib().clock}
       critters={withPip(status, activity)}
-      furniture={[]}
+      furniture={furniture}
+      lifted={null}
+      onPickUp={null}
       plan={emptyPlan}
       tasks={tasks}
     />
@@ -55,11 +60,14 @@ async function createMeadow(
   status: AgentStatus,
   tasks: readonly QueuedTask[] = [],
   activity: AgentActivity | null = null,
+  furniture: readonly PlacedFurniture[] = [],
 ) {
-  const renderer = await ReactThreeTestRenderer.create(meadowOf(status, tasks, activity));
+  const renderer = await ReactThreeTestRenderer.create(
+    meadowOf(status, tasks, activity, furniture),
+  );
   const pipFigure = () =>
     renderer.scene.find(named(`critter ${pip?.id}`)).instance as unknown as {
-      position: { x: number; z: number };
+      position: { x: number; y: number; z: number };
       rotation: { x: number; y: number };
     };
   const whereIsPip = () => {
@@ -208,6 +216,33 @@ describe("MeadowCritters", () => {
 
     expect(distance(whereIsPip(), standAt(stations.reading, 0))).toBeLessThan(0.01);
     expect(renderer.scene.findAll(named("book out"))).toHaveLength(1);
+  });
+
+  it("reads at a bookshelf the household built, and shows that one in use", async () => {
+    const shelf: PlacedFurniture = { id: "f1", kind: "bookshelf", at: { x: 0, z: 5 }, rotation: 0 };
+    const { renderer, whereIsPip } = await createMeadow("working", [], "reading", [shelf]);
+
+    await renderer.advanceFrames(150, 0.1);
+
+    expect(distance(whereIsPip(), furnishedHome([shelf], emptyPlan).seats[0].at)).toBeLessThan(
+      0.01,
+    );
+    expect(renderer.scene.find(named("furniture f1")).findAll(named("book out"))).toHaveLength(1);
+    expect(renderer.scene.find(named("stations")).findAll(named("book out"))).toHaveLength(0);
+  });
+
+  it("climbs into an armchair the household built to think", async () => {
+    const chair: PlacedFurniture = { id: "f1", kind: "armchair", at: { x: 0, z: 5 }, rotation: 0 };
+    const { renderer, whereIsPip, pipFigure } = await createMeadow("working", [], "thinking", [
+      chair,
+    ]);
+
+    await renderer.advanceFrames(150, 0.1);
+
+    expect(distance(whereIsPip(), furnishedHome([chair], emptyPlan).seats[0].at)).toBeLessThan(
+      0.01,
+    );
+    expect(pipFigure().position.y).toBeGreaterThan(0.15);
   });
 
   it("shows each station in use while someone's there", async () => {

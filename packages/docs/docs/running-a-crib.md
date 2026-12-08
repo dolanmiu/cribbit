@@ -184,10 +184,13 @@ latest at most every `activityEverySeconds` (8) and only when it changes, which 
 writes a minute while the agent works and gives the critter time to get somewhere. A new status
 clears it.
 
-In the meadow, a working critter goes where its agent's step calls for: the bookshelf to read, the
-filing cabinet to search, the workbench to run a command, or the mailbox to fetch from the web. It
-writes at its desk and stops there to ponder while its agent thinks. A station has room for three;
-anyone else gets on with it at their own desk.
+In the meadow, a working critter goes where its agent's step calls for: a bookshelf to read, a
+filing cabinet to search, a workbench to run a command, or a letterbox to fetch from the web. It
+writes at its desk and stops there to ponder while its agent thinks, unless the household has built
+an armchair to think in. Furniture the household builds comes first, a critter to a seat; then the
+station in the work yard, which has room for three; anyone else gets on with it at their own desk.
+A critter on a break uses built furniture the same way: a bed to nap in, a snack table, a bathtub, a
+toy chest, a tea table, or an armchair or beanbag to get cosy in.
 
 ## Tuning
 

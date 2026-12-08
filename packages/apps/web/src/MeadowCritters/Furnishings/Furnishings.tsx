@@ -1,8 +1,9 @@
 import type { ThreeEvent } from "@react-three/fiber";
+import { memo } from "react";
 
-import type { PlacedFurniture } from "../furniture/footprint";
-import { FurnitureModel } from "../FurnitureModel/FurnitureModel";
-import { sceneLevels } from "../sceneLevels";
+import type { PlacedFurniture } from "../../furniture/footprint";
+import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
+import { sceneLevels } from "../../sceneLevels";
 
 type FurnishingsProps = {
   readonly furniture: readonly PlacedFurniture[];
@@ -10,14 +11,21 @@ type FurnishingsProps = {
   readonly lifted: string | null;
   /** Picks a piece up, while the shop is open with nothing in hand. */
   readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
+  /** The pieces critters are using, which some show: a book out, a lamp lit. */
+  readonly busy: ReadonlySet<string>;
 };
 
 /**
  * Every piece of furniture standing in the crib, drawn in every mode on top
- * of any floor beneath it. While the shop is open with nothing in hand,
- * clicking a piece picks it up.
+ * of any floor beneath it, each showing when a critter is using it. While the
+ * shop is open with nothing in hand, clicking a piece picks it up.
  */
-export function Furnishings({ furniture, lifted, onPickUp }: FurnishingsProps) {
+export const Furnishings = memo(function Furnishings({
+  furniture,
+  lifted,
+  onPickUp,
+  busy,
+}: FurnishingsProps) {
   return (
     <group name="furnishings" position-y={sceneLevels.furniture}>
       {furniture
@@ -40,9 +48,9 @@ export function Furnishings({ furniture, lifted, onPickUp }: FurnishingsProps) {
                   },
                 })}
           >
-            <FurnitureModel kind={piece.kind} />
+            <FurnitureModel busy={busy.has(piece.id)} kind={piece.kind} />
           </group>
         ))}
     </group>
   );
-}
+});

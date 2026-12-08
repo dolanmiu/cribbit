@@ -6,7 +6,6 @@ import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
 import type { OpenCrib } from "./crib/cribSnapshot";
-import { Furnishings } from "./Furnishings/Furnishings";
 import { useShopMode } from "./furniture/useShopMode";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
@@ -92,11 +91,12 @@ export function IsometricRtsDemo({
         >
           <MeadowScenery />
           <Structures onPointer={build.onPointer} view={build.view} />
-          <Furnishings furniture={crib.furniture} lifted={shop.lifted} onPickUp={shop.onPickUp} />
           <MeadowCritters
             clock={crib.clock}
             critters={crib.critters}
             furniture={crib.furniture}
+            lifted={shop.lifted}
+            onPickUp={shop.onPickUp}
             plan={crib.plan}
             tasks={crib.tasks}
           />

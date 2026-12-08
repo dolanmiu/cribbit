@@ -25,4 +25,18 @@ describe("furnitureSpecs", () => {
       true,
     );
   });
+
+  it("seats someone at every piece that's for something, out of the way of a solid piece's edges", () => {
+    for (const [kind, { uses, seats, blocks, width, depth }] of Object.entries(furnitureSpecs)) {
+      expect(seats.length > 0, kind).toBe(uses.length > 0);
+
+      if (blocks === "all sides") {
+        const clear = seats.every(
+          ({ x, z }) => Math.abs(x) - width / 2 > 0.3 || Math.abs(z) - depth / 2 > 0.3,
+        );
+
+        expect(clear, kind).toBe(true);
+      }
+    }
+  });
 });
