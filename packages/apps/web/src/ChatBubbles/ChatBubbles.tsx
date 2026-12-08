@@ -1,0 +1,93 @@
+import { useEffect, useRef } from "react";
+
+import type { StoredChat, StoredCritter } from "@cribbit/crib";
+
+import { speechOf } from "../chats/speech";
+import { useWallClock } from "../useWallClock";
+
+import "./chatBubbles.css";
+
+/** How often the bubbles are looked at again, so a finished chat's goodbye comes down. */
+const lookAgainMs = 1000;
+
+type ChatBubblesProps = {
+  readonly chats: readonly StoredChat[];
+  readonly critters: readonly Pick<StoredCritter, "id" | "name">[];
+  /** Each bubble showing, by the critter it's over, for the meadow to keep over its head. */
+  readonly bubbles: Map<string, HTMLElement>;
+};
+
+type BubbleProps = {
+  readonly critterId: string;
+  readonly name: string;
+  /** Its line, or `null` while its agent thinks of one. */
+  readonly words: string | null;
+  readonly bubbles: Map<string, HTMLElement>;
+};
+
+/** One critter's bubble, which tells the meadow it's up so it can be kept over its head. */
+function Bubble({ critterId, name, words, bubbles }: BubbleProps) {
+  const ref = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    const bubble = ref.current;
+
+    if (bubble === null) {
+      return undefined;
+    }
+
+    bubbles.set(critterId, bubble);
+
+    return () => {
+      bubbles.delete(critterId);
+    };
+  }, [bubbles, critterId]);
+
+  return (
+    <li className="chat-bubble" ref={ref}>
+      {words === null ? (
+        <p className="chat-bubble__words chat-bubble__words--thinking" key="thinking">
+          <span className="chat-bubble__who">{name} is thinking what to say</span>
+          <span aria-hidden="true" className="chat-bubble__dots">
+            …
+          </span>
+        </p>
+      ) : (
+        // Keyed by the line, so each new one pops up afresh.
+        <p className="chat-bubble__words" key={words}>
+          <span className="chat-bubble__who">{name}: </span>
+          {words}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/**
+ * What critters' agents are saying to each other in their chats on the
+ * bench, as paper speech bubbles over their heads: each line over whoever
+ * said it, and a thought over whoever's agent is thinking of the next. They
+ * sit on the page over the meadow, which keeps each over its critter
+ * (`SpeechAnchors`), and never take a click from it.
+ */
+export function ChatBubbles({ chats, critters, bubbles }: ChatBubblesProps) {
+  const nowMs = useWallClock(lookAgainMs);
+  const names = new Map(critters.map(({ id, name }) => [id, name]));
+  const speech = speechOf(chats, nowMs).flatMap(({ critterId, words }) => {
+    const name = names.get(critterId);
+
+    return name === undefined ? [] : [{ critterId, name, words }];
+  });
+
+  if (speech.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul aria-label="What the critters are saying" className="chat-bubbles">
+      {speech.map(({ critterId, name, words }) => (
+        <Bubble bubbles={bubbles} critterId={critterId} key={critterId} name={name} words={words} />
+      ))}
+    </ul>
+  );
+}

@@ -134,7 +134,7 @@ export async function runAcpTask(agent: Stream | AgentApp, task: AgentTask): Pro
         });
 
         return stopReason === "end_turn"
-          ? { ok: true, summary: summaryOf(said) }
+          ? { ok: true, summary: summaryOf(said), said: said.trim() }
           : { ok: false, summary: stopped[stopReason] };
       } finally {
         task.signal.removeEventListener("abort", cancel);

@@ -1,0 +1,120 @@
+/*
+ * Speech over critters' heads while their agents chat: paper on the page, so
+ * the words read at any zoom. The meadow moves each bubble over its critter
+ * every frame, and shows it once it has.
+ */
+.chat-bubbles {
+  position: absolute;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  inset: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+/* A point over the critter's head, which its words sit above. */
+.chat-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.chat-bubble__words {
+  position: absolute;
+  bottom: 11px;
+  left: 0;
+  width: max-content;
+  max-width: 15rem;
+  margin: 0;
+  padding: 0.35rem 0.75rem 0.4rem;
+  border: 1.5px solid rgb(119 147 123 / 45%);
+  border-radius: 1rem;
+  background: #fff9e8;
+  box-shadow:
+    0 8px 18px rgb(83 105 93 / 14%),
+    0 1px 3px rgb(83 105 93 / 12%);
+  color: #475f54;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  text-wrap: pretty;
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+  animation: chat-bubble-pop 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The tail, pointing down at whoever's speaking. */
+.chat-bubble__words::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 1.5px solid rgb(119 147 123 / 45%);
+  border-bottom: 1.5px solid rgb(119 147 123 / 45%);
+  margin-top: -5px;
+  margin-left: -5px;
+  background: inherit;
+  content: "";
+  rotate: 45deg;
+}
+
+/*
+ * Two bubbles over heads close together lean apart, as on the bench: each
+ * clears the other, its tail near the inner corner pointing down at its own
+ * critter.
+ */
+.chat-bubble[data-lean="left"] .chat-bubble__words {
+  transform-origin: calc(100% - 0.9rem) 100%;
+  translate: calc(-100% + 0.3rem) 0;
+}
+
+.chat-bubble[data-lean="left"] .chat-bubble__words::after {
+  left: calc(100% - 0.9rem);
+}
+
+.chat-bubble[data-lean="right"] .chat-bubble__words {
+  transform-origin: 0.9rem 100%;
+  translate: -0.3rem 0;
+}
+
+.chat-bubble[data-lean="right"] .chat-bubble__words::after {
+  left: 0.9rem;
+}
+
+/* A critter thinking of its line: a small, quieter bubble of dots. */
+.chat-bubble__words--thinking {
+  padding: 0.1rem 0.6rem 0.3rem;
+  color: #647669;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.chat-bubble__dots {
+  display: inline-block;
+  animation: chat-bubble-think 1.6s ease-in-out infinite;
+}
+
+/* Said for screen readers, since sighted players see who's speaking. */
+.chat-bubble__who {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes chat-bubble-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@keyframes chat-bubble-think {
+  50% {
+    opacity: 0.45;
+  }
+}

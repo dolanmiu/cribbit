@@ -136,6 +136,20 @@ most once an hour. **Each one is an agent's turn, which costs tokens** on whiche
 agent uses. Run `cribbit --no-refresh` to keep the terminal from asking, and the hooks keep
 whatever they last showed until someone asks again.
 
+### Chats
+
+When its critter goes off for a chat on a social break, the terminal asks another critter whose
+terminal is running, and which is done with its work, to chat on the bench. Then the two agents
+take turns: whenever it's its critter's turn, each terminal asks its own agent for the next line,
+telling it what both critters finished lately and what's been said. The lines show over the
+critters' heads in the meadow, and in the terminal as the agent says them.
+
+**Every line is an agent's turn, which costs tokens**, so chats are kept small: six lines at most
+(three for each agent), and a terminal starts one at most every half an hour, whatever the clock's
+speed. A chat is only talk: the agent works in an empty folder, gets none of the crib's tools, and
+is refused anything it asks to do. Run `cribbit --no-chats` to keep the agent out of them; any chat
+another critter starts with it then ends straight away, without its agent being asked.
+
 ## Commands
 
 | Command                    | What it does                                             |
@@ -144,6 +158,7 @@ whatever they last showed until someone asks again.
 | `cribbit <task>`           | Gives the critter a task, then runs it                   |
 | `cribbit --agent <name> …` | Works with that agent rather than the first with a key   |
 | `cribbit --no-refresh …`   | Never looks wired-up furniture up again                  |
+| `cribbit --no-chats …`     | Keeps the critter's agent out of chats on its breaks     |
 | `cribbit sign-out`         | Signs this computer's terminal out of Cribbit            |
 | `cribbit mcp …`            | Serves the crib's tools to an agent (agents start it)    |
 | `cribbit --help`           | Shows how to use it                                      |

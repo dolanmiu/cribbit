@@ -25,6 +25,7 @@ cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue)
 cribs/{cribId}/furniture/{itemId}    FurnitureDocument
 cribs/{cribId}/hooks/{hookId}        HookDocument (what a piece shows from outside the crib)
 cribs/{cribId}/keepsakes/{id}        KeepsakeDocument (what finished work left in the world)
+cribs/{cribId}/chats/{chatId}        ChatDocument (two critters' agents chatting on the bench)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
 ```
@@ -77,6 +78,10 @@ A hook's value lives in a document of its own beside its piece, one per hook
 (`hookDocumentId`), so an agent writing what a calendar shows never touches
 where the calendar stands, and pieces placed before hooks existed need no
 change.
+
+A pair of critters keeps one chat document (`chatDocumentId`), started over
+for each chat, so chats never pile up. A schema can only count a list's
+items, so the rules hold each line to `chatSettings.lineLength` themselves.
 
 A keepsake is written once and never changed, so it lives in a collection of
 its own rather than on its task, which runners and players keep moving along.

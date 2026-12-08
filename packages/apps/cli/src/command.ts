@@ -8,6 +8,8 @@ export type Command =
       readonly task?: string;
       /** Whether to look the critter's wired-up hooks up again as they come due. */
       readonly refresh: boolean;
+      /** Whether the critter's agent chats with its neighbours' on a break. */
+      readonly chats: boolean;
     }
   | { readonly kind: "signOut" }
   | { readonly kind: "mcp"; readonly cribId: string; readonly critterId: string }
@@ -21,6 +23,7 @@ export const usage = `Usage: cribbit [--agent <name>] ["a task for this checkout
   cribbit "fix the test"  Give the critter a task, and run it
   --agent <name>          The agent to work with: claude, codex, gemini or qwen
   --no-refresh            Don't queue tasks to look wired-up furniture up again
+  --no-chats              Don't let the critter's agent chat on its breaks
   cribbit sign-out        Sign this computer's terminal out of Cribbit
   cribbit mcp --crib <id> --critter <id>
                           Serve the crib's tools to an agent over MCP (the
@@ -28,7 +31,11 @@ export const usage = `Usage: cribbit [--agent <name>] ["a task for this checkout
 
 An agent needs its API key set (ANTHROPIC_API_KEY, OPENAI_API_KEY or
 GEMINI_API_KEY). CRIBBIT_AGENT_COMMAND runs any agent that speaks the Agent
-Client Protocol instead.`;
+Client Protocol instead. Chats and looking hooks up again are agent turns as
+well, which cost tokens.`;
+
+/** Options that turn something off, and take no value. */
+const switches = ["--no-refresh", "--no-chats"];
 
 /** Reads `cribbit mcp`'s arguments: which crib, and which critter's agent it serves. */
 function mcpCommand(args: readonly string[]): Command {
@@ -74,7 +81,7 @@ export function readCommand(args: readonly string[]): Command {
   }
 
   const words = args.filter(
-    (word, index) => word !== "--no-refresh" && (at === -1 || (index !== at && index !== at + 1)),
+    (word, index) => !switches.includes(word) && (at === -1 || (index !== at && index !== at + 1)),
   );
   const unknown = words.find((word) => word.startsWith("--"));
 
@@ -93,5 +100,6 @@ export function readCommand(args: readonly string[]): Command {
     agent,
     task: task.length > 0 ? task : undefined,
     refresh: !args.includes("--no-refresh"),
+    chats: !args.includes("--no-chats"),
   };
 }

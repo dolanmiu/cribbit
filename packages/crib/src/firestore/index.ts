@@ -19,6 +19,7 @@ export {
   type StoredCrib,
   taskOf,
 } from "./readCrib";
+export { type ChatStore, chatsOf, createChatStore } from "./chatStore";
 export {
   createKeepsakeStore,
   type KeepsakeStore,

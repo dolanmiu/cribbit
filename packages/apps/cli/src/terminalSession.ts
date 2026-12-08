@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { nextOrder, type RunningCrib } from "@cribbit/crib";
 import {
+  createChatStore,
   createFurnishingsStore,
   createRunnerWrites,
   createTaskWrites,
@@ -14,6 +15,7 @@ import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
 import type { AgentChoice } from "./agents/agentChoice";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agents/agentTask";
+import { startChatter } from "./crib/chatter";
 import { startHookRefresher } from "./crib/hookRefresher";
 import { moveIn } from "./crib/moveIn";
 import { createTaskRunner, idleWork, type WorkState } from "./crib/taskRunner";
@@ -55,10 +57,20 @@ export type TerminalServices = {
    * again when it comes due. Each is an agent's turn, which costs tokens.
    */
   readonly refresh: boolean;
+  /**
+   * Whether the critter's agent chats with its neighbours' on its social
+   * breaks. Each line is an agent's turn, which costs tokens.
+   */
+  readonly chats: boolean;
+  /** An empty folder the agent chats from, so it has nothing to look at. */
+  readonly chatFolder: string;
 };
 
 /** How often the terminal sees whether a wired-up hook is due, since time passing writes nothing. */
 const lookForHooksEveryMs = 60_000;
+
+/** How often the terminal sees whether its critter has gone off for a chat, for the same reason. */
+const lookForChatsEveryMs = 5000;
 
 /** The running terminal: stopped to leave, and answered when its agent asks. */
 export type TerminalSession = {
@@ -91,6 +103,7 @@ export function startTerminal(
   let stopRunning: (() => Promise<void>) | null = null;
   let stopWorking: (() => Promise<void>) | null = null;
   let stopRefreshing: (() => void) | null = null;
+  let stopChatting: (() => Promise<void>) | null = null;
   let answer: (answer: PermissionAnswer) => void = () => {};
   const fail = (error: unknown): void => {
     if (!stopped) {
@@ -161,7 +174,23 @@ export function startTerminal(
         })
       : null;
 
+    const chatter = startChatter({
+      cribId,
+      critterId: checkout.home,
+      uid: account.uid,
+      runnerId: runner.id,
+      launch: services.agent.kind === "chosen" ? services.agent.launch : null,
+      runAgent: services.runAgent,
+      cwd: services.chatFolder,
+      chats: createChatStore(db),
+      willChat: services.chats,
+      now: Date.now,
+      lookEveryMs: lookForChatsEveryMs,
+      onNote: taskRunner.note,
+    });
+
     answer = taskRunner.answer;
+    stopChatting = chatter.stop;
     stopWorking = taskRunner.stop;
     stopRefreshing = refresher?.stop ?? null;
     stopRunning = runInTerminal(
@@ -197,6 +226,7 @@ export function startTerminal(
         show(latestWork);
         taskRunner.look(crib);
         refresher?.look(crib);
+        chatter.look(crib);
       },
       fail,
     );
@@ -210,6 +240,7 @@ export function startTerminal(
       stopped = true;
       signIn?.close();
       stopRefreshing?.();
+      await stopChatting?.();
       await stopWorking?.();
       await stopRunning?.();
     },

@@ -10,8 +10,9 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import type { RunningCrib } from "@cribbit/crib";
+import type { RunningCrib, StoredChat } from "@cribbit/crib";
 import {
+  createChatStore,
   createFurnishingsStore,
   createKeepsakeStore,
   createRunnerWrites,
@@ -62,6 +63,7 @@ async function foundCribAt(db: Firestore, cribId: string, account: Account): Pro
 export function createFirestoreCribStore(db: Firestore): CribStore {
   const furnishings = createFurnishingsStore(db);
   const keepsakeStore = createKeepsakeStore(db);
+  const chatStore = createChatStore(db);
 
   return {
     async openCrib(account) {
@@ -91,16 +93,17 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
 
     // The crib as runners see it, its plan and its furniture are held back
     // until all have reported once, so the meadow never opens half-loaded;
-    // hooks and keepsakes only add to what's drawn, so they follow when heard.
+    // hooks, keepsakes and chats only add to what's drawn, so they follow when heard.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
       let furniture: readonly PlacedFurniture[] | undefined;
       let hooks: readonly StoredHook[] = [];
       let keepsakes: readonly StoredKeepsake[] = [];
+      let chats: readonly StoredChat[] = [];
       const report = () => {
         if (running !== undefined && plan !== undefined && furniture !== undefined) {
-          onChange({ ...running, plan, furniture, hooks, keepsakes });
+          onChange({ ...running, plan, furniture, hooks, keepsakes, chats });
         }
       };
       const listeners = [
@@ -134,6 +137,14 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
           cribId,
           (left) => {
             keepsakes = left;
+            report();
+          },
+          onError,
+        ),
+        chatStore.watch(
+          cribId,
+          (said) => {
+            chats = said;
             report();
           },
           onError,

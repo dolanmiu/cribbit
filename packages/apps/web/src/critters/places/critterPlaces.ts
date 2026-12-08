@@ -30,26 +30,38 @@ export type PlacedCritter = {
 
 /**
  * A critter as placing it needs it: its agent's status and what the agent is
- * doing, and the need it is away seeing to.
+ * doing, the need it is away seeing to, and whether its agent is chatting.
  */
 export type PlaceableCritter = {
   readonly id: string;
   readonly status: AgentStatus;
   readonly activity: AgentActivity | null;
   readonly tending: NeedKind | null;
+  /** Whether its agent is in a chat; a critter with nothing else to do meets at the bench for it. */
+  readonly chatting?: boolean;
 };
+
+/**
+ * The need a critter is seeing to, if any: the one it's away for, or a chat
+ * its agent was drawn into while it had nothing else to do.
+ */
+function needOf({ status, tending, chatting = false }: PlaceableCritter): NeedKind | null {
+  return tending ?? (chatting && status === "complete" ? "social" : null);
+}
 
 /**
  * Coming to you while it waits on you comes first; then off seeing to a need
  * if it is; then working, or resting once it's done. Where at work it goes
  * depends on who else is there (`critterPlaces`).
  */
-function placeOf({ status, tending }: PlaceableCritter): "desk" | "you" | "rest" | "need" {
+function placeOf(critter: PlaceableCritter): "desk" | "you" | "rest" | "need" {
+  const { status } = critter;
+
   if (status === "blocked") {
     return "you";
   }
 
-  if (tending !== null) {
+  if (needOf(critter) !== null) {
     return "need";
   }
 
@@ -197,8 +209,9 @@ export function critterPlaces(
   };
 
   return critters.map((critter, slot): PlacedCritter => {
-    const { id, tending, activity } = critter;
+    const { id, activity } = critter;
     const place = placeOf(critter);
+    const tending = needOf(critter);
     const standing = { rise: 0, furnitureId: null };
 
     if (place === "desk") {

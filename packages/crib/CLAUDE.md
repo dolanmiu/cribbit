@@ -39,6 +39,10 @@ JavaScript SDK, which runs in Node as well as the browser.
   (`hookValueProblem`). `furniture/hookTasks.ts` writes the tasks that ask an
   agent to wire a hook up or look it up again, and says which are due
   (`hooksDue`), so the web app and the terminal word them alike.
+- `chats/chats.ts` is how critters' agents chat: whose turn it is
+  (`whoseTurn`), whether a chat is still going (`chatIsLive`), who a critter
+  could chat with (`chatPartner`), what its agent is asked for a line
+  (`chatPrompt`), and how its answer is tidied into one (`chatLine`).
 - `keepsakes/keepsakes.ts` says where a keepsake is kept (`keepsakePlace`:
   a web address or a file's full path) and why one can't be left
   (`keepsakeProblem`).
@@ -51,6 +55,7 @@ JavaScript SDK, which runs in Node as well as the browser.
   show, writes a hook, and takes a piece away with its hooks, for the web app and
   the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
   leaves keepsakes, and finds the task a critter's agent has in hand.
+  `createChatStore` follows chats, starts one and adds each line.
 
 Every interval and limit is in `runnerSettings` from `@cribbit/models`; read
 it rather than writing a number.

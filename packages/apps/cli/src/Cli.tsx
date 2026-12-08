@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { render } from "ink";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 
 import { startBrowserSignIn } from "./account/browserSignIn";
 import { forgetSession } from "./account/fileSession";
@@ -47,6 +49,10 @@ async function run(args: readonly string[]): Promise<number> {
   }
 
   const checkout = await findCheckout(process.cwd(), await machineId(settings.configDir));
+  // A chatting agent works in a folder of its own with nothing in it, so there's nothing to look at.
+  const chatFolder = join(settings.configDir, "chat");
+
+  await mkdir(chatFolder, { recursive: true });
   // The session reports its first step before it is returned, so the screen
   // reaches it through here once it is.
   const latest: { step: TerminalStep; session: TerminalSession | null } = {
@@ -79,6 +85,8 @@ async function run(args: readonly string[]): Promise<number> {
       ],
       queue: command.task,
       refresh: command.refresh,
+      chats: command.chats,
+      chatFolder,
     },
     (step) => {
       latest.step = step;

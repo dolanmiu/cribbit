@@ -49,6 +49,8 @@ function meadowOf(
       critters={withPip(status, activity)}
       furniture={furniture}
       hooks={[]}
+      chats={[]}
+      bubbles={new Map()}
       lifted={null}
       chosen={null}
       onPiece={null}

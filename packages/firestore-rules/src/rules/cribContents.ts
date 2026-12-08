@@ -1,6 +1,8 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
 import {
+  type ChatDocument,
+  chatSettings,
   collections,
   type CritterDocument,
   type FurnitureDocument,
@@ -180,6 +182,48 @@ export function createHooksRules(root: RootFunctions): IFirestoreRulesModelConst
     isValid: root.isHook,
     onCreate: stamped,
     onUpdate: stamped,
+  });
+}
+
+/**
+ * Two critters' agents chatting, each line written by the terminal running
+ * the critter whose turn it is. A pair keeps one document, under the id their
+ * two critters make in either order, and every write is stamped with the
+ * server's time, so a chat left hanging can be seen to be.
+ */
+export function createChatsRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+  const critter = (index: number): string =>
+    `${field<ChatDocument>(incoming, "critters")}[${index}]`;
+  const lines = field<ChatDocument>(incoming, "lines");
+  // The schema can only count the lines, so each is held to a sentence or two here.
+  const eachLine = Array.from({ length: chatSettings.mostLines }, (_, index) =>
+    anyOf(
+      `${lines}.size() <= ${index}`,
+      `(${lines}[${index}] is string && ${lines}[${index}].size() <= ${chatSettings.lineLength})`,
+    ),
+  );
+  const stamped = [
+    `${field<ChatDocument>(incoming, "critters")}.size() == 2`,
+    ...eachLine,
+    `chatId in [${critter(0)} + '_' + ${critter(1)}, ${critter(1)} + '_' + ${critter(0)}]`,
+    stampedNow<ChatDocument>("updatedAt"),
+  ];
+
+  return createContentRules(root, {
+    path: `/${collections.chats}/{chatId}`,
+    isValid: root.isChat,
+    onCreate: [
+      ...stamped,
+      `${field<ChatDocument>(incoming, "startedBy")} == ${signedInUid}`,
+      stampedNow<ChatDocument>("startedAt"),
+    ],
+    onUpdate: [
+      ...stamped,
+      anyOf(
+        unchanged<ChatDocument>("startedBy"),
+        `${field<ChatDocument>(incoming, "startedBy")} == ${signedInUid}`,
+      ),
+    ],
   });
 }
 

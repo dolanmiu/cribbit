@@ -1,6 +1,7 @@
 import { FirestoreRulesModel } from "@firestore-rules/model";
 
 import {
+  chatSchema,
   collections,
   cribSchema,
   critterSchema,
@@ -126,6 +127,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isKeepsake(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), keepsakeSchema)));
+  }
+
+  get isChat(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), chatSchema)));
   }
 
   get isRunner(): BooleanFunction {
