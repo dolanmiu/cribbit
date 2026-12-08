@@ -10,18 +10,21 @@ describe("readCommand", () => {
       agent: undefined,
       task: undefined,
       refresh: true,
+      chats: true,
     });
     expect(readCommand(["fix", "the", "flaky", "test"])).toEqual({
       kind: "run",
       agent: undefined,
       task: "fix the flaky test",
       refresh: true,
+      chats: true,
     });
     expect(readCommand(["--agent", "codex", "tidy the README"])).toEqual({
       kind: "run",
       agent: "codex",
       task: "tidy the README",
       refresh: true,
+      chats: true,
     });
   });
 
@@ -31,6 +34,17 @@ describe("readCommand", () => {
       agent: undefined,
       task: "tidy up",
       refresh: false,
+      chats: true,
+    });
+  });
+
+  it("keeps the critter's agent out of chats when asked to", () => {
+    expect(readCommand(["--no-chats", "tidy", "up", "--no-refresh"])).toEqual({
+      kind: "run",
+      agent: undefined,
+      task: "tidy up",
+      refresh: false,
+      chats: false,
     });
   });
 

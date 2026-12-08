@@ -1,10 +1,11 @@
 import { Canvas } from "@react-three/fiber";
-import { type KeyboardEvent, useCallback, useState } from "react";
+import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 
 import { meadowLot } from "./building/lot/lot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
+import { ChatBubbles } from "./ChatBubbles/ChatBubbles";
 import type { OpenCrib } from "./crib/cribSnapshot";
 import type { PlacedFurniture } from "./furniture/footprint";
 import { useShopMode } from "./furniture/useShopMode";
@@ -64,6 +65,8 @@ export function IsometricRtsDemo({
   );
   const chooseFlower = useCallback((taskId: string) => setChosen({ kind: "flower", taskId }), []);
   const closeCard = useCallback(() => setChosen(null), []);
+  // The speech bubbles up over the meadow, which keeps each over its critter's head.
+  const bubbles = useMemo(() => new Map<string, HTMLElement>(), []);
   const live = mode === "live";
   const piece =
     live && chosen?.kind === "piece"
@@ -123,6 +126,8 @@ export function IsometricRtsDemo({
             critters={crib.critters}
             furniture={crib.furniture}
             hooks={crib.hooks}
+            chats={crib.chats}
+            bubbles={bubbles}
             lifted={shop.lifted}
             chosen={piece?.id ?? null}
             onPiece={live ? choosePiece : shop.onPickUp}
@@ -143,6 +148,7 @@ export function IsometricRtsDemo({
           )}
           <CameraRig {...pan.rigRefs} />
         </Canvas>
+        <ChatBubbles bubbles={bubbles} chats={crib.chats} critters={crib.critters} />
       </section>
 
       <LifeHud

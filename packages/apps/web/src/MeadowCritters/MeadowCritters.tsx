@@ -6,6 +6,7 @@ import {
   needsAt,
   type QueuedTask,
   type SharedClock,
+  type StoredChat,
   type StoredCritter,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
@@ -13,6 +14,7 @@ import type { StoredHook } from "@cribbit/crib/firestore";
 import type { Vec2 } from "../building/geometry/vec2";
 import { navBlockers } from "../building/navigation/navBlockers";
 import type { BuildPlan } from "../building/plan/buildPlan";
+import { chattingAt } from "../chats/speech";
 import { critterPlaces } from "../critters/places/critterPlaces";
 import { furnishedHome } from "../critters/places/furnishedHome";
 import { stationKindOf } from "../critters/places/stations";
@@ -23,6 +25,7 @@ import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { Furnishings } from "./Furnishings/Furnishings";
 import { OutTray } from "./OutTray/OutTray";
+import { SpeechAnchors } from "./SpeechAnchors/SpeechAnchors";
 import { Stations } from "./Stations/Stations";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
@@ -47,6 +50,10 @@ type MeadowCrittersProps = {
   readonly onPiece: ((piece: PlacedFurniture) => void) | null;
   /** The piece whose card is open. */
   readonly chosen: string | null;
+  /** The chats critters' agents are having, which bring them to the bench. */
+  readonly chats: readonly StoredChat[];
+  /** Each speech bubble showing, by the critter it's over, which this keeps over its head. */
+  readonly bubbles: ReadonlyMap<string, HTMLElement>;
 };
 
 /** How often the critters are looked at again, to see if a break has begun or it's time to wander. */
@@ -61,6 +68,8 @@ const lookAgainMs = 1000;
  * workbench or a letterbox, built or in the yard), comes to you when it needs
  * you, and wanders the garden once it's done. A critter off seeing to a need
  * goes to a piece for that need, or the need's own spot, unless it needs you.
+ * A critter whose agent is chatting with another's meets it at the bench, if
+ * it has nothing else to do, with what's said over their heads (`SpeechAnchors`).
  * The furniture is drawn here, since it shows who is using it. When a task begins or
  * ends it calls at the board or the tray on the way (`useTrips`). So every
  * player sees the same meadow, and nothing is written as a critter walks.
@@ -75,6 +84,8 @@ export const MeadowCritters = memo(function MeadowCritters({
   lifted,
   onPiece,
   chosen,
+  chats,
+  bubbles,
 }: MeadowCrittersProps) {
   const household = critters.length;
   const blockers = useMemo(
@@ -93,10 +104,12 @@ export const MeadowCritters = memo(function MeadowCritters({
   const still = usePrefersReducedMotion();
   const nowMs = useWallClock(lookAgainMs);
   const minute = minuteAt(clock, nowMs);
+  const chatting = chattingAt(chats, nowMs);
   const places = critterPlaces(
     critters.map((critter) => ({
       ...critter,
       tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending,
+      chatting: chatting.has(critter.id),
     })),
     still ? 0 : nowMs,
     home,
@@ -152,6 +165,7 @@ export const MeadowCritters = memo(function MeadowCritters({
           whereabouts={whereabouts}
         />
       ))}
+      <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
     </group>
   );
 });

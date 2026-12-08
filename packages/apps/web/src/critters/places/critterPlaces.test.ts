@@ -106,6 +106,18 @@ describe("critterPlaces", () => {
     expect(new Set(snacking).size).toBe(4);
   });
 
+  it("meets a critter at the bench for a chat its agent was drawn into, unless it's busy", () => {
+    const [starter, drawnIn, working] = critterPlaces([
+      { id: "pip", status: "complete", activity: null, tending: "social", chatting: true },
+      { id: "clover", status: "complete", activity: null, tending: null, chatting: true },
+      { id: "bramble", status: "working", activity: null, tending: null, chatting: true },
+    ]);
+
+    expect(starter).toMatchObject({ place: "need", pose: "chat", spot: needSeat("social", 0).at });
+    expect(drawnIn).toMatchObject({ place: "need", pose: "chat", spot: needSeat("social", 1).at });
+    expect(working.place).toBe("desk");
+  });
+
   it("sends a working critter where its agent's step calls for, and keeps it at its desk to write or think", () => {
     const [reading, searching, running, fetching, writing, thinking] = critterPlaces(
       (["reading", "searching", "running", "fetching", "writing", "thinking"] as const).map(

@@ -35,4 +35,10 @@ export type AgentTask = {
 export type AgentOutcome = {
   readonly ok: boolean;
   readonly summary: string;
+  /**
+   * Everything the agent said after its last step, as it said it, when it
+   * finished: a chat line is all of it, where a task's summary is cut short
+   * and says "Done." for silence.
+   */
+  readonly said?: string;
 };

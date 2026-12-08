@@ -34,6 +34,16 @@ export {
   type HookSpec,
   hookValueProblem,
 } from "./furniture/hooks";
+export {
+  chatIsLive,
+  chatLine,
+  chatPartner,
+  chatPrompt,
+  chatWith,
+  speakerOf,
+  type StoredChat,
+  whoseTurn,
+} from "./chats/chats";
 export { hookKey, hooksDue, lookAgainTitle, wireUpTitle } from "./furniture/hookTasks";
 export { keepsakePlace, keepsakeProblem } from "./keepsakes/keepsakes";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";

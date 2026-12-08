@@ -55,6 +55,7 @@ export function sampleCrib(): InhabitedCrib {
     furniture: [],
     hooks: [],
     keepsakes: [],
+    chats: [],
   };
 }
 

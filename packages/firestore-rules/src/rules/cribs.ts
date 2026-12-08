@@ -17,6 +17,7 @@ import {
   unchanged,
 } from "./conditions";
 import {
+  createChatsRules,
   createCrittersRules,
   createFurnitureRules,
   createHooksRules,
@@ -131,6 +132,10 @@ export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConst
 
     get keepsakes(): void {
       return this.defineModel(createKeepsakesRules(root));
+    }
+
+    get chats(): void {
+      return this.defineModel(createChatsRules(root));
     }
 
     get runners(): void {

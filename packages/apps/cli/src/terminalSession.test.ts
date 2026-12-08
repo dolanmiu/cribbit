@@ -54,6 +54,8 @@ function fakeServices(
     runAgent: vi.fn(),
     cribTools: () => [],
     refresh: false,
+    chats: false,
+    chatFolder: "/tmp/chat",
     ...extra,
   };
 

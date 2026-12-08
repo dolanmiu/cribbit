@@ -105,7 +105,11 @@ describe("runAcpTask", () => {
       given,
     );
 
-    expect(outcome).toEqual({ ok: true, summary: "Fixed the race in the clock test." });
+    expect(outcome).toEqual({
+      ok: true,
+      summary: "Fixed the race in the clock test.",
+      said: "Fixed the race in the clock test.",
+    });
     expect(reported).toEqual(["Run npm test"]);
   });
 

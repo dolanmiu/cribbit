@@ -56,7 +56,9 @@ only its owner changes the critter's status, activity, needs or position. A hook
 stamped with the server's time, under the id its piece and hook make, so two
 documents never claim one hook. A keepsake is written once, as the person
 writing it with the server's time, and never changed; one on the web must be
-an `http` or `https` address, so it can never be a script. People join only by writing their own
+an `http` or `https` address, so it can never be a script. A chat lives
+under the id its two critters make, each line held to its length, and only
+whoever started it is named as having done so. People join only by writing their own
 membership, either in the batch that founds the crib or with an open invite to
 that crib. Anything not matched is denied.
 

@@ -53,7 +53,14 @@ Three.js into the CLI.
   due (`hooksDue`), it queues the agent a task to look it up again. Each is
   an agent's turn and costs tokens, so it asks at most once per hook per
   `everyMinutes`, only while this runner holds the critter, and not at all
-  with `--no-refresh`.
+  with `--no-refresh`. `chatter` has the critter's agent chat with a
+  neighbour's on its social breaks: it starts a chat with another critter a
+  terminal runs (`chatPartner`), and on its critter's turn asks its agent for
+  a line (`chatPrompt`), from an empty folder, with no tools and every
+  permission refused. Each line is an agent's turn too, so chats are short,
+  start at most every `startEveryMinutes`, and `--no-chats` ends any it's
+  drawn into. Its lines show among the agent's work, through the task
+  runner's `note`.
 - `ui/` is the Ink screen, a pure function of the current step.
   `WorkPanel` shows the agent's work and asks the person before it acts.
 

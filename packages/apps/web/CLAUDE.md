@@ -175,6 +175,19 @@ snapshot). `src/TaskGarden` draws the bed and its flowers, a paper tag on
 those with a keepsake, and opens a flower's card in Live. It reads the time
 through `src/useWallClock`, shared with `MeadowCritters`.
 
+## Chats
+
+Critters' agents chat on the bench, a line at a time, each written by the
+terminal running its critter (see `packages/docs/docs/running-a-crib.md`);
+the meadow only shows them, from the crib's `chats` in the snapshot.
+`src/chats/speech.ts` is browser-free: `speechOf` says what's said over whose
+head (the last line over its speaker, a thought over whoever speaks next),
+and `chattingAt` who is in a chat going on, which `critterPlaces` sends to
+the bench if it has nothing else to do. `src/ChatBubbles` draws the bubbles
+as paper on the page, so the words read at any zoom, and
+`src/MeadowCritters/SpeechAnchors` keeps each over its critter's head every
+frame, leaning two close together apart (`bubbleLean`).
+
 ## Build mode
 
 Build mode lets the household draw walls freely on `meadowLot` (straight,

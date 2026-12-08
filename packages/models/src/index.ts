@@ -21,6 +21,8 @@ export { furnitureKinds, furnitureSchema } from "./furniture";
 export type { GroundPoint } from "./ground";
 export type { HookDocument } from "./hook";
 export { hookDocumentId, hookMinutes, hookSchema } from "./hook";
+export type { ChatDocument } from "./chat";
+export { chatDocumentId, chatSchema, chatSettings } from "./chat";
 export type { KeepsakeDocument, KeepsakePlace } from "./keepsake";
 export { keepsakePlaces, keepsakeSchema } from "./keepsake";
 export type { InviteDocument } from "./invite";

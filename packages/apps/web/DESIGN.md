@@ -450,6 +450,13 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Header and lede:** The task's title in bold deep leaf, wrapping rather than cut short, with the ghost ×; then "Name finished it today" (or "yesterday", "3 days ago") in the muted lede.
 - **Keepsakes:** Each is a slip like a hook's: its title in 1.05rem ink, then for one on the web an underlined deep-leaf "Open on site" link that opens a new tab, or for a file its full path in small muted monospace beside an outline "Copy" pill, which says "Copied" once it has. With none, a muted line says the critter left no keepsake for it.
 
+### Speech Bubbles
+
+- **Character:** What two critters' agents say to each other on the bench, as rounded paper bubbles over their heads, like a comic's: on the page rather than in the scene, so the words read at any zoom, and never in the way of a click.
+- **Look:** Warm paper (#fff9e8) with a sage hairline, a 1rem radius, a soft shadow and a small tail pointing down at whoever is speaking; the line in 0.85rem Kalam ink, up to 15rem wide and wrapping. Each new line pops up from its tail.
+- **Thinking:** Whoever's agent is thinking of the next line has a small bubble of muted dots that breathe.
+- **Side by side:** Two bubbles over heads close together lean apart, the left one left, each tail near its inner corner, so neither covers the other.
+
 ### Garden in the Scene
 
 - **Bed:** A raised bed beyond the work yard, off the lot: warm soil (#a8835f) boxed in by four boards of the furniture's wood.

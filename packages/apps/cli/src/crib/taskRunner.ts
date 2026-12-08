@@ -64,6 +64,8 @@ export type TaskRunner = {
   readonly look: (crib: RunningCrib) => void;
   /** Answers the question the agent is waiting on. */
   readonly answer: (answer: PermissionAnswer) => void;
+  /** Adds a line to what the person sees of the agent, for work done beside its tasks. */
+  readonly note: (line: string) => void;
   /** Stops the task under way, and resolves once its last writes are made. */
   readonly stop: () => Promise<void>;
 };
@@ -264,6 +266,7 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
   return {
     look,
     answer: (answer) => answering?.(answer),
+    note: say,
     stop: async () => {
       stopped = true;
       activity.reset();

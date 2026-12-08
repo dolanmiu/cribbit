@@ -168,6 +168,26 @@ In the meadow, a critter on a break goes to the place for its need: the picnic t
 the nap mats, the butterflies over the flower bed, the bench for a chat, the edge of the pond for a
 splash, or the cushions somewhere cosy.
 
+### Chats
+
+A chat on the bench is two agents talking. When a critter run by a terminal goes off for a chat,
+its terminal asks another critter whose terminal is running, done with its work and in no other
+chat (`chatPartner`), the one it chatted with longest ago first. The pair keep one document in the
+crib's `chats` collection, started over for each chat. The critters take turns, the one who started
+first: whenever it's its critter's turn, each terminal asks its own agent for the next line
+(`chatPrompt`), telling it what the two have finished lately so they talk about the household's real
+work, and adds the line. A critter with nothing else to do meets the other at the bench, and every
+player sees the latest line over its speaker's head, with a thought over whoever is thinking of the
+next.
+
+Each line is an agent's turn, which costs tokens, so `chatSettings` keeps chats small: six lines at
+most, each a sentence or two, and a terminal starts one at most every half an hour. A chat nobody
+has added to for three minutes, because the other terminal closed, say, is over without anyone
+saying so. An agent in a chat works in an empty folder, with none of the crib's tools, and the
+terminal refuses anything it asks to do. A terminal started with `--no-chats` ends any chat its
+critter is drawn into without asking its agent. The rules hold each line to its length, and check
+that a pair's chat lives under the id their two critters make.
+
 The agent is any program that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com). The terminal starts a fresh one in the
 checkout for each task, gives it the task's title as its prompt, and shows each step it takes. It

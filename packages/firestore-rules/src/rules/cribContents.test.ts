@@ -169,6 +169,43 @@ describe("what a crib holds", () => {
     await assertSucceeds(deleteDoc(ref));
   });
 
+  it("lets two critters' agents chat a line at a time, one document to a pair", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "chats", "clover_pip"));
+    const chat = {
+      critters: ["pip", "clover"],
+      lines: [],
+      over: false,
+      startedBy: playerUid,
+      startedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    await assertSucceeds(setDoc(ref, chat));
+    await assertSucceeds(
+      updateDoc(ref, { lines: ["Morning, Clover!"], updatedAt: serverTimestamp() }),
+    );
+    await assertFails(updateDoc(ref, { lines: ["Morning, Clover!", "Hi!"] }));
+    await assertFails(
+      updateDoc(ref, {
+        lines: Array.from({ length: 7 }, () => "Hi"),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(ref, { lines: ["Morning!", "x".repeat(161)], updatedAt: serverTimestamp() }),
+    );
+    await assertFails(setDoc(doc(db, cribChildPath(cribId, "chats", "bramble_pip")), chat));
+    await assertFails(
+      setDoc(doc(db, cribChildPath(cribId, "chats", "clover_pip")), {
+        ...chat,
+        startedBy: strangerUid,
+      }),
+    );
+    await assertSucceeds(deleteDoc(ref));
+  });
+
   it("keeps what an agent left, as whoever runs it, with only web links players can open", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), playerUid).firestore();
