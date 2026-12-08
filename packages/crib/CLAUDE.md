@@ -34,11 +34,17 @@ JavaScript SDK, which runs in Node as well as the browser.
   piece's name, the ground it covers, which sides critters walk round, what
   they do there (an agent's step or a need) and the seats they take, in the
   piece's own frame, shared so every player and runner reads a piece alike.
+  `hooks` lists what a piece can show from outside the crib (`HookSpec`), and
+  `furniture/hooks.ts` checks a value for a hook's kind
+  (`hookValueProblem`).
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
   whenever it acts for a critter (as `setStatus` and `setActivity` do too). `createTaskWrites`
   queues tasks and moves them along, which any member may do.
+  `createFurnishingsStore` reads the furniture and what its hooks show,
+  writes a hook, and takes a piece away with its hooks, for the web app and
+  the terminal's MCP server alike.
 
 Every interval and limit is in `runnerSettings` from `@cribbit/models`; read
 it rather than writing a number.

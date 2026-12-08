@@ -103,6 +103,23 @@ every time, set `CRIBBIT_AGENT` to its name instead.
 Each task starts a fresh agent in the checkout and stops it when the task ends, so nothing from one
 task carries into the next.
 
+## The crib's tools
+
+Every task gives the agent Cribbit's own tools, as an [MCP](https://modelcontextprotocol.io)
+server named `cribbit`. The agent starts it itself, as `cribbit mcp`, and it acts as whoever the
+terminal is signed in as, so the agent needs no Cribbit credentials of its own.
+
+- **`list_furniture`** lists the furniture in the crib, with each piece's hooks: what it can show
+  from outside the crib, and what it shows now.
+- **`set_hook`** shows something on a hook, and records how the agent wired it up.
+
+Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
+letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.
+The agent fills them in with whatever else it can reach, such as a calendar, an inbox or a build,
+so any tool you've given your agent can show up in the meadow. To wire one up, give a critter a
+task such as `cribbit "show today's meetings on the calendar"`. Like any tool, the agent asks you
+before it calls them.
+
 ## Commands
 
 | Command                    | What it does                                             |
@@ -111,6 +128,7 @@ task carries into the next.
 | `cribbit <task>`           | Gives the critter a task, then runs it                   |
 | `cribbit --agent <name> …` | Works with that agent rather than the first with a key   |
 | `cribbit sign-out`         | Signs this computer's terminal out of Cribbit            |
+| `cribbit mcp …`            | Serves the crib's tools to an agent (agents start it)    |
 | `cribbit --help`           | Shows how to use it                                      |
 
 ## Settings

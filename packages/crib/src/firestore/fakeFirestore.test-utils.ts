@@ -64,19 +64,19 @@ export const firestore = (() => {
         { group }: { group: string },
         { field, value }: { field: string; value: unknown },
       ) => ({ group, field, value }),
-      getDocs: async ({
-        group,
-        field,
-        value,
-      }: {
-        group: string;
-        field: string;
-        value: unknown;
-      }) => ({
-        docs: [...docs.entries()]
-          .filter(([path, data]) => path.split("/").at(-2) === group && data[field] === value)
-          .map(([path]) => snapshotOf(path)),
-      }),
+      getDocs: async (
+        ref: { group: string; field: string; value: unknown } | { path: string; collection: true },
+      ) =>
+        "path" in ref
+          ? { docs: childrenOf(ref.path) }
+          : {
+              docs: [...docs.entries()]
+                .filter(
+                  ([path, data]) =>
+                    path.split("/").at(-2) === ref.group && data[ref.field] === ref.value,
+                )
+                .map(([path]) => snapshotOf(path)),
+            },
       onSnapshot: (
         ref: { path: string; collection?: boolean },
         onNext: (snapshot: unknown) => void,
@@ -103,6 +103,7 @@ export const firestore = (() => {
         return {
           set: (ref: { path: string }, data: Record<string, unknown>) =>
             writes.push(() => write(ref.path, data)),
+          delete: (ref: { path: string }) => writes.push(() => remove(ref.path)),
           commit: () => commit(() => writes.forEach((apply) => apply())),
         };
       },

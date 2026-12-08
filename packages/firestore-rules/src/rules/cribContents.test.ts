@@ -142,4 +142,30 @@ describe("what a crib holds", () => {
     );
     await assertSucceeds(deleteDoc(ref));
   });
+
+  it("lets an agent wire up a hook as whoever runs it, one document to a hook", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "hooks", "f1_today"));
+    const today = {
+      furnitureId: "f1",
+      hook: "today",
+      value: "Stand-up at 10, dentist at 3",
+      wiring: "Google Calendar: today's events on the primary calendar",
+      everyMinutes: 60,
+      critterId: "pip",
+      setBy: playerUid,
+      setAt: serverTimestamp(),
+    };
+
+    await assertSucceeds(setDoc(ref, today));
+    await assertSucceeds(updateDoc(ref, { value: "Nothing on", setAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(ref, { value: "Lunch", setBy: strangerUid, setAt: serverTimestamp() }),
+    );
+    await assertFails(updateDoc(ref, { value: "Lunch" }));
+    await assertFails(setDoc(doc(db, cribChildPath(cribId, "hooks", "f2_today")), today));
+    await assertFails(setDoc(ref, { ...today, value: "x".repeat(121) }));
+    await assertSucceeds(deleteDoc(ref));
+  });
 });

@@ -47,9 +47,11 @@
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "^2.12.1",
+    "@modelcontextprotocol/server": "^2.4.0",
     "firebase": "^13.4.0",
     "ink": "^8.0.0",
-    "react": "^19.3.1"
+    "react": "^19.3.1",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "@cribbit/tooling": "0.1.0",

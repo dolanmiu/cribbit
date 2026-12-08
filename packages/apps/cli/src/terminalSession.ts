@@ -1,3 +1,4 @@
+import type { McpServer } from "@agentclientprotocol/sdk";
 import type { Firestore } from "firebase/firestore";
 import { randomUUID } from "node:crypto";
 
@@ -39,6 +40,8 @@ export type TerminalServices = {
   /** The agent that works through the critter's tasks, or why there is none. */
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  /** The crib's tools for the agent working for `critterId` in `cribId`. */
+  readonly cribTools: (cribId: string, critterId: string) => readonly McpServer[];
   /** A task to add to the critter's queue once the terminal is in the crib. */
   readonly queue?: string;
 };
@@ -118,6 +121,7 @@ export function startTerminal(
       runner,
       cwd: checkout.path,
       agent: services.agent,
+      mcpServers: services.cribTools(cribId, checkout.home),
       runAgent: services.runAgent,
       writes,
       tasks,

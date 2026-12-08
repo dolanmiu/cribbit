@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   doc,
   type DocumentSnapshot,
   type Firestore,
@@ -15,9 +14,13 @@ import {
 
 import type { RunningCrib } from "@cribbit/crib";
 import {
+  createFurnishingsStore,
   createRunnerWrites,
   createTaskWrites,
   findCrib,
+  furnitureOf,
+  hooksOf,
+  type StoredHook,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
 import {
@@ -34,7 +37,6 @@ import type { PlacedFurniture } from "../../furniture/footprint";
 import type { CribStore } from "../cribSnapshot";
 import { rebaseEdit } from "../planEdits";
 import { foundCrib } from "./founding";
-import { furnitureOf } from "./readFurniture";
 import { planOf } from "./readPlan";
 
 /** Writes a new crib and everything in it as one batch, so it is never half-founded. */
@@ -60,6 +62,8 @@ async function foundCribAt(db: Firestore, cribId: string, account: Account): Pro
  * trusted to have that shape.
  */
 export function createFirestoreCribStore(db: Firestore): CribStore {
+  const furnishings = createFurnishingsStore(db);
+
   return {
     async openCrib(account) {
       const cribId = await findCrib(db, account.uid);
@@ -86,15 +90,22 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
       return account.uid;
     },
 
-    // The crib as runners see it, its plan and its furniture are held back
-    // until all have reported once, so the meadow never opens half-loaded.
+    // The crib as runners see it, its plan, its furniture and what that shows
+    // are held back until all have reported once, so the meadow never opens
+    // half-loaded.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
       let furniture: readonly PlacedFurniture[] | undefined;
+      let hooks: readonly StoredHook[] | undefined;
       const report = () => {
-        if (running !== undefined && plan !== undefined && furniture !== undefined) {
-          onChange({ ...running, plan, furniture });
+        if (
+          running !== undefined &&
+          plan !== undefined &&
+          furniture !== undefined &&
+          hooks !== undefined
+        ) {
+          onChange({ ...running, plan, furniture, hooks });
         }
       };
       const listeners = [
@@ -119,6 +130,14 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
           collection(db, cribChildPath(cribId, "furniture")),
           (snapshot: QuerySnapshot) => {
             furniture = furnitureOf(snapshot.docs);
+            report();
+          },
+          onError,
+        ),
+        onSnapshot(
+          collection(db, cribChildPath(cribId, "hooks")),
+          (snapshot: QuerySnapshot) => {
+            hooks = hooksOf(snapshot.docs);
             report();
           },
           onError,
@@ -174,7 +193,7 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
     },
 
     async removeFurniture(cribId, id) {
-      await deleteDoc(doc(db, cribChildPath(cribId, "furniture", id)));
+      await furnishings.removePiece(cribId, id);
     },
 
     ...createRunnerWrites(db),

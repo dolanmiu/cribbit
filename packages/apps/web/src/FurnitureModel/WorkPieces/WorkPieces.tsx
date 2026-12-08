@@ -1,4 +1,4 @@
-import { furnitureSpecs } from "@cribbit/crib";
+import { furnitureSpecs, hookNumber } from "@cribbit/crib";
 
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
@@ -167,8 +167,18 @@ export function Workbench({ busy }: BusyProps) {
   );
 }
 
-/** A letterbox on a post, its flag up and a letter in its mouth while someone fetches. */
-export function Letterbox({ busy }: BusyProps) {
+/**
+ * A letterbox on a post, its flag up and a letter in its mouth while someone
+ * fetches. Wired up to an inbox, its flag stays up while letters wait, a few
+ * poking out of its mouth.
+ */
+export function Letterbox({
+  busy,
+  shows,
+}: BusyProps & { readonly shows: Readonly<Record<string, string>> }) {
+  const waiting = Math.min(hookNumber(shows.unread ?? "") ?? 0, 3);
+  const flagUp = busy || waiting > 0;
+
   return (
     <group name="letterbox">
       <mesh castShadow position={[0, 0.32, 0]}>
@@ -189,10 +199,24 @@ export function Letterbox({ busy }: BusyProps) {
           <Paint color={colours.paper} />
         </mesh>
       )}
+      {waiting > 0 && (
+        <group name={`letters waiting: ${waiting}`}>
+          {Array.from({ length: waiting }, (_, index) => (
+            <mesh
+              key={index}
+              position={[(index - 1) * 0.015, 0.67 + index * 0.025, 0.19]}
+              rotation-y={(index - 1) * 0.15}
+            >
+              <boxGeometry args={[0.15, 0.012, 0.1]} />
+              <Paint color={index % 2 === 0 ? colours.paper : colours.butter} />
+            </mesh>
+          ))}
+        </group>
+      )}
       <group
-        name={busy ? "flag up" : "flag down"}
+        name={flagUp ? "flag up" : "flag down"}
         position={[0.11, 0.72, -0.08]}
-        rotation-x={busy ? 0 : Math.PI / 2}
+        rotation-x={flagUp ? 0 : Math.PI / 2}
       >
         <mesh position={[0, 0.1, 0]}>
           <boxGeometry args={[0.015, 0.2, 0.015]} />

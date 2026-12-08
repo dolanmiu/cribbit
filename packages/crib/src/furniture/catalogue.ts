@@ -1,5 +1,7 @@
 import type { AgentActivity, FurnitureKind, NeedKind } from "@cribbit/models";
 
+import type { HookSpec } from "./hooks";
+
 /**
  * What a critter can do at a piece: an agent's step, such as reading at a
  * bookshelf, or seeing to a need, such as napping in a bed.
@@ -44,6 +46,8 @@ export type FurnitureSpec = {
   readonly uses: readonly FurnitureUse[];
   /** Where critters using it go, one each, the first free one first. */
   readonly seats: readonly FurnitureSeat[];
+  /** What it can show from outside the crib, once an agent wires it up. */
+  readonly hooks: readonly HookSpec[];
 };
 
 /**
@@ -75,6 +79,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [{ activity: "reading" }],
     seats: inFront(0.55, [-0.25, 0.25]),
+    hooks: [],
   },
   "filing-cabinet": {
     name: "Filing cabinet",
@@ -85,6 +90,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [{ activity: "searching" }],
     seats: inFront(0.55),
+    hooks: [],
   },
   workbench: {
     name: "Workbench",
@@ -95,6 +101,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [{ activity: "running" }],
     seats: inFront(0.6, [-0.22, 0.22]),
+    hooks: [],
   },
   letterbox: {
     name: "Letterbox",
@@ -105,6 +112,32 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [{ activity: "fetching" }],
     seats: inFront(0.55),
+    hooks: [
+      {
+        key: "unread",
+        label: "Letters waiting",
+        kind: "count",
+        hint: "How many unread emails or messages are waiting, from an inbox such as Gmail or Outlook",
+      },
+    ],
+  },
+  calendar: {
+    name: "Calendar",
+    blurb: "A calendar on a stand, showing what's on today",
+    aisle: "work",
+    width: 0.55,
+    depth: 0.3,
+    blocks: "all sides",
+    uses: [],
+    seats: [],
+    hooks: [
+      {
+        key: "today",
+        label: "What's on today",
+        kind: "text",
+        hint: "Today's events in a short line, from a calendar such as Google Calendar, Outlook or Notion",
+      },
+    ],
   },
   bed: {
     name: "Bed",
@@ -115,6 +148,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "back and sides",
     uses: [{ need: "energy" }],
     seats: inside(0.2),
+    hooks: [],
   },
   "snack-table": {
     name: "Snack table",
@@ -125,6 +159,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [{ need: "hunger" }],
     seats: [...inFront(0.65), { x: 0.65, z: 0, facing: -Math.PI / 2, rise: 0 }],
+    hooks: [],
   },
   armchair: {
     name: "Armchair",
@@ -135,6 +170,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "back and sides",
     uses: [{ need: "comfort" }, { activity: "thinking" }],
     seats: inside(0.22),
+    hooks: [],
   },
   bathtub: {
     name: "Bathtub",
@@ -145,6 +181,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [{ need: "hygiene" }],
     seats: inFront(0.65, [-0.25, 0.25]),
+    hooks: [],
   },
   "toy-chest": {
     name: "Toy chest",
@@ -155,6 +192,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [{ need: "fun" }],
     seats: inFront(0.6, [-0.22, 0.22]),
+    hooks: [],
   },
   "tea-table": {
     name: "Tea table",
@@ -169,6 +207,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
       { x: 0.75, z: 0, facing: -Math.PI / 2, rise: 0 },
       { x: -0.75, z: 0, facing: Math.PI / 2, rise: 0 },
     ],
+    hooks: [],
   },
   beanbag: {
     name: "Beanbag",
@@ -179,6 +218,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "nothing",
     uses: [{ need: "comfort" }],
     seats: inside(0.14),
+    hooks: [],
   },
   "potted-plant": {
     name: "Potted plant",
@@ -189,6 +229,14 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "all sides",
     uses: [],
     seats: [],
+    hooks: [
+      {
+        key: "health",
+        label: "How it's growing",
+        kind: "level",
+        hint: "How well something the household cares about is going, from 0 to 100, such as a build's pass rate or progress towards a goal",
+      },
+    ],
   },
   rug: {
     name: "Rug",
@@ -199,5 +247,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     blocks: "nothing",
     uses: [],
     seats: [],
+    hooks: [],
   },
 };

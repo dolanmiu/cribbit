@@ -4,6 +4,7 @@ import {
   collections,
   type CritterDocument,
   type FurnitureDocument,
+  type HookDocument,
   type LeaseDocument,
   mainPlanId,
   type PlanDocument,
@@ -158,5 +159,25 @@ export function createFurnitureRules(root: RootFunctions): IFirestoreRulesModelC
       stampedNow<FurnitureDocument>("placedAt"),
     ],
     onUpdate: [unchanged<FurnitureDocument>("placedBy"), unchanged<FurnitureDocument>("placedAt")],
+  });
+}
+
+/**
+ * What furniture shows from outside the crib, written by an agent through
+ * its runner's account. Each hook has one document, whose id says which
+ * piece and hook it is, so two documents never claim the same hook.
+ */
+export function createHooksRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+  const stamped = [
+    `hookId == ${field<HookDocument>(incoming, "furnitureId")} + '_' + ${field<HookDocument>(incoming, "hook")}`,
+    `${field<HookDocument>(incoming, "setBy")} == ${signedInUid}`,
+    stampedNow<HookDocument>("setAt"),
+  ];
+
+  return createContentRules(root, {
+    path: `/${collections.hooks}/{hookId}`,
+    isValid: root.isHook,
+    onCreate: stamped,
+    onUpdate: stamped,
   });
 }

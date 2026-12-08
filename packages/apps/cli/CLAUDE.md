@@ -24,6 +24,14 @@ Three.js into the CLI.
   ACP over its stdio, and `acpTask` runs one task over a connection, turning
   its permission requests into `PermissionQuestion`s. `AgentTask` is the seam
   the rest of the CLI sees.
+- `mcp/` is the crib's own tools for an agent, as an MCP server
+  (`@modelcontextprotocol/server`): `createCribTools` lists the furniture
+  and its hooks and shows a value on one (`set_hook`, checked by `hookFrom`
+  so a wrong value goes back to the agent with a reason).
+  `serveCribTools` runs it over stdio as `cribbit mcp`, signed in from the
+  terminal's own session. `agents/cribToolsServer` describes that command to
+  ACP so each task's agent starts it for itself, from wherever it runs, even
+  in development under `tsx`; `terminalSession` hands it to every task.
 - `account/` signs the terminal in. `startBrowserSignIn` listens on
   `127.0.0.1` for the web app's `/connect` page to post back Google's ID token,
   and `TerminalAccounts` signs in to Firebase with it. `fileSession` is the
@@ -54,13 +62,17 @@ web app's `.env.local` too. To try it against the emulators, run
 CLI with `VITE_FIREBASE_EMULATORS=true CRIBBIT_WEB_URL=<web app URL>` and a
 scratch `CRIBBIT_CONFIG_DIR`.
 
+`cribbit mcp` writes only MCP to stdout; anything for a person goes to
+stderr.
+
 ## Testing
 
 Test the Ink screen with `ink-testing-library`, and the session against the
 fake Firestore from `@cribbit/crib/testing/fakeFirestore`. Test the ACP
 client against an in-process agent made with the SDK's `agent()` builder, so
 it speaks the real protocol without starting a model; tests never run a real
-agent or spend an API key. CLI tests run in the
+agent or spend an API key. Test the crib's tools over a real MCP exchange
+with the server SDK's `InMemoryTransport`. CLI tests run in the
 `node` environment (`// @vitest-environment node`), since they use real
 sockets and files.
 

@@ -52,6 +52,7 @@ function fakeServices(
     openInBrowser: vi.fn(),
     agent: { kind: "none", reason: "No agent is set up to run tasks." },
     runAgent: vi.fn(),
+    cribTools: () => [],
     ...extra,
   };
 

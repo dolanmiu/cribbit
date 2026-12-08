@@ -1,4 +1,4 @@
-import { furnitureSpecs } from "@cribbit/crib";
+import { furnitureSpecs, hookNumber } from "@cribbit/crib";
 
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
@@ -13,12 +13,36 @@ const leaves: readonly (readonly [number, number, number])[] = [
   [5.3, 0.55, -0.06],
 ];
 
-/** A leafy plant in a terracotta pot. */
-export function PottedPlant() {
+/** How a plant wired up to something is growing, from how well that is going. */
+type Growth = "wilting" | "growing" | "flowering";
+
+function growthOf(level: number | null): Growth {
+  if (level === null) {
+    return "growing";
+  }
+
+  return level < 40 ? "wilting" : level >= 80 ? "flowering" : "growing";
+}
+
+/** Where the flowers sit on a plant that's flowering. */
+const flowers: readonly (readonly [number, number, number])[] = [
+  [0.05, 0.66, 0.04],
+  [-0.08, 0.6, -0.03],
+  [0.03, 0.58, -0.09],
+];
+
+/**
+ * A leafy plant in a terracotta pot. Wired up to how something is going, it
+ * wilts, its leaves drooping and yellowing, while that goes badly, and
+ * flowers while it goes well.
+ */
+export function PottedPlant({ shows }: { readonly shows: Readonly<Record<string, string>> }) {
   const { width } = furnitureSpecs["potted-plant"];
+  const growth = growthOf(hookNumber(shows.health ?? ""));
+  const droop = growth === "wilting" ? 0.6 : 0;
 
   return (
-    <group name="potted plant">
+    <group name={`potted plant ${growth}`}>
       <mesh castShadow position={[0, 0.13, 0]} receiveShadow>
         <cylinderGeometry args={[width / 2 - 0.04, width / 2 - 0.09, 0.26, 12]} />
         <Paint color={colours.terracotta} />
@@ -27,14 +51,35 @@ export function PottedPlant() {
         <mesh
           castShadow
           key={turn}
-          position={[Math.sin(turn) * lean * 0.18, 0.42 + drop, Math.cos(turn) * lean * 0.18]}
-          rotation={[Math.cos(turn) * lean, 0, -Math.sin(turn) * lean]}
+          position={[
+            Math.sin(turn) * (lean + droop) * 0.18,
+            0.42 + drop - droop * 0.08,
+            Math.cos(turn) * (lean + droop) * 0.18,
+          ]}
+          rotation={[Math.cos(turn) * (lean + droop), 0, -Math.sin(turn) * (lean + droop)]}
           scale={[0.7, 1, 0.7]}
         >
           <coneGeometry args={[0.09, 0.36, 6]} />
-          <Paint color={turn % 2 < 1 ? colours.sage : colours.leaf} />
+          <Paint
+            color={
+              growth === "wilting"
+                ? turn % 2 < 1
+                  ? colours.butter
+                  : colours.wood
+                : turn % 2 < 1
+                  ? colours.sage
+                  : colours.leaf
+            }
+          />
         </mesh>
       ))}
+      {growth === "flowering" &&
+        flowers.map(([x, y, z], index) => (
+          <mesh key={index} position={[x, y, z]}>
+            <sphereGeometry args={[0.045, 8, 6]} />
+            <Paint color={index === 1 ? colours.butter : colours.pink} />
+          </mesh>
+        ))}
     </group>
   );
 }

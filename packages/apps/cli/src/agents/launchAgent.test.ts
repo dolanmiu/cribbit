@@ -7,6 +7,7 @@ import { runLaunchedAgent } from "./launchAgent";
 const task: AgentTask = {
   prompt: "Fix the flaky test",
   cwd: process.cwd(),
+  mcpServers: [],
   signal: new AbortController().signal,
   ask: async () => "no",
   report: () => {},

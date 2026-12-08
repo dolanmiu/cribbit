@@ -95,6 +95,7 @@ export function IsometricRtsDemo({
             clock={crib.clock}
             critters={crib.critters}
             furniture={crib.furniture}
+            hooks={crib.hooks}
             lifted={shop.lifted}
             onPickUp={shop.onPickUp}
             plan={crib.plan}

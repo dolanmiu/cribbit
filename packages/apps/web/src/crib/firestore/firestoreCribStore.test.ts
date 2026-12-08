@@ -60,6 +60,7 @@ describe("createFirestoreCribStore", () => {
       runners: [],
       plan: emptyPlan,
       furniture: [],
+      hooks: [],
     });
     expect(latest()?.critters.map((critter) => critter.name)).toEqual(["Bramble", "Clover", "Pip"]);
     expect(latest()?.tasks).toHaveLength(3);
@@ -132,6 +133,44 @@ describe("createFirestoreCribStore", () => {
     await store.removeFurniture(pip.uid, "f1");
 
     expect(latest()?.furniture).toEqual([]);
+  });
+
+  it("shows what agents wire up on the furniture, and clears it when the piece goes", async () => {
+    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+
+    await store.placeFurniture(pip.uid, pip.uid, {
+      id: "c1",
+      kind: "calendar",
+      at: p(1, 5),
+      rotation: 0,
+    });
+    firestore.docs.set(`cribs/${pip.uid}/hooks/c1_today`, {
+      furnitureId: "c1",
+      hook: "today",
+      value: "Stand-up at 10",
+      wiring: "Google Calendar",
+      everyMinutes: 0,
+      critterId: "pip",
+      setBy: pip.uid,
+      setAt: { toMillis: () => 9000 },
+    });
+    await store.moveFurniture(pip.uid, "c1", { at: p(1, 6), rotation: 0 });
+
+    expect(latest()?.hooks).toEqual([
+      {
+        furnitureId: "c1",
+        hook: "today",
+        value: "Stand-up at 10",
+        wiring: "Google Calendar",
+        everyMinutes: 0,
+        critterId: "pip",
+        setAtMs: 9000,
+      },
+    ]);
+
+    await store.removeFurniture(pip.uid, "c1");
+
+    expect(latest()?.hooks).toEqual([]);
   });
 
   it("leaves out a piece of a kind this build doesn't sell, rather than drawing it wrong", async () => {

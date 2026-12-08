@@ -20,6 +20,7 @@ const glyphs: Readonly<Record<FurnitureKind, readonly string[]>> = {
     "M7.5 12.5h9v-3a3 3 0 0 0-3-3h-3a3 3 0 0 0-3 3z",
     "M16.5 9V5h2.5v2h-2.5",
   ],
+  calendar: ["M5.5 6.5h13v13h-13z", "M5.5 10.5h13", "M9 4.5v4M15 4.5v4", "M9 14h2M13 14h2M9 17h2"],
   bed: [
     "M4 17.5v-5h16v5",
     "M4 19v-1.5M20 19v-1.5",

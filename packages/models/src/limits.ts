@@ -17,6 +17,10 @@ export const limits = {
   minute: 1_000_000_000,
   /** How far from the origin anything on the ground can be, in world units. */
   ground: 1000,
+  /** What one of a piece's hooks shows, such as what's on today, in a line. */
+  hookValue: 120,
+  /** How an agent wired a hook up, said in a sentence or two. */
+  wiring: 300,
   /** The most critters one runner offers to run at once. */
   capacity: 100,
 } as const;

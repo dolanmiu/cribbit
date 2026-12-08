@@ -192,6 +192,15 @@ station in the work yard, which has room for three; anyone else gets on with it 
 A critter on a break uses built furniture the same way: a bed to nap in, a snack table, a bathtub, a
 toy chest, a tea table, or an armchair or beanbag to get cosy in.
 
+### Hooks
+
+Some furniture shows things from outside the crib: a calendar what's on today, a letterbox how
+many letters wait, a potted plant how well something is going. Each is a hook, and an agent wires
+it up through the crib's tools (`cribbit mcp`), finding the value with whatever else it can reach
+and writing it to the crib's `hooks` collection. It records how it wired the hook up and how often
+it should be looked up again (`everyMinutes`, at least hourly), as whoever runs it. Every player
+sees the hook at once, and taking the piece away clears it.
+
 ## Tuning
 
 Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented

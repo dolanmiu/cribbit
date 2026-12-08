@@ -7,9 +7,11 @@ import { openInBrowser } from "./account/openInBrowser";
 import { createTerminalAccounts } from "./account/terminalAccounts";
 import { chooseAgent } from "./agents/agentChoice";
 import type { PermissionAnswer } from "./agents/agentTask";
+import { cribToolsServer } from "./agents/cribToolsServer";
 import { runLaunchedAgent } from "./agents/launchAgent";
 import { readCommand, usage } from "./command";
 import { findCheckout, machineId } from "./home/checkout";
+import { serveCribTools } from "./mcp/serveCribTools";
 import { connectFirebase, sessionFile } from "./services/firebase";
 import { readSettings } from "./settings";
 import { startTerminal, type TerminalSession, type TerminalStep } from "./terminalSession";
@@ -28,7 +30,7 @@ async function run(args: readonly string[]): Promise<number> {
     return 0;
   }
 
-  if (command.kind !== "run") {
+  if (command.kind === "help" || command.kind === "wrong") {
     console.log(command.kind === "help" ? usage : command.message);
     return command.kind === "help" ? 0 : 1;
   }
@@ -38,6 +40,10 @@ async function run(args: readonly string[]): Promise<number> {
   if (firebase === null) {
     console.error("This build of cribbit has no Firebase configuration, so it can't sign in.");
     return 1;
+  }
+
+  if (command.kind === "mcp") {
+    return serveCribTools(firebase, command);
   }
 
   const checkout = await findCheckout(process.cwd(), await machineId(settings.configDir));
@@ -59,6 +65,18 @@ async function run(args: readonly string[]): Promise<number> {
       openInBrowser,
       agent: chooseAgent(process.env, command.agent),
       runAgent: runLaunchedAgent,
+      cribTools: (cribId, critterId) => [
+        cribToolsServer(
+          { cribId, critterId, configDir: settings.configDir },
+          {
+            execPath: process.execPath,
+            execArgv: process.execArgv,
+            script: process.argv[1],
+            resolve: (specifier) => import.meta.resolve(specifier),
+          },
+          process.env,
+        ),
+      ],
       queue: command.task,
     },
     (step) => {

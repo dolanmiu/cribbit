@@ -1,0 +1,124 @@
+import {
+  collection,
+  doc,
+  type Firestore,
+  getDocs,
+  type QueryDocumentSnapshot,
+  serverTimestamp,
+  setDoc,
+  writeBatch,
+} from "firebase/firestore";
+
+import {
+  cribChildPath,
+  type FurnitureDocument,
+  type FurnitureKind,
+  furnitureKinds,
+  type GroundPoint,
+  type HookDocument,
+  hookDocumentId,
+} from "@cribbit/models";
+
+import { furnitureSpecs } from "../furniture/catalogue";
+
+/** A piece of furniture standing in the crib, as every reader sees it. */
+export type StandingPiece = {
+  readonly id: string;
+  readonly kind: FurnitureKind;
+  readonly at: GroundPoint;
+  readonly rotation: number;
+};
+
+/** What one of a piece's hooks shows, and how it was wired up. */
+export type StoredHook = Omit<HookDocument, "setBy" | "setAt"> & {
+  /** When it was last written, or `null` while the server has yet to stamp it. */
+  readonly setAtMs: number | null;
+};
+
+/** A hook as an agent writes it, with what it shows and how it was wired up. */
+export type NewHook = Omit<StoredHook, "setAtMs">;
+
+function byId<Item extends { readonly id: string }>(a: Item, b: Item): number {
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/**
+ * The pieces standing in the crib, in id order so every reader lists them
+ * alike. A piece of a kind this build doesn't sell yet, placed from a newer
+ * one, is left out rather than drawn or described as something it isn't.
+ */
+export function furnitureOf(docs: readonly QueryDocumentSnapshot[]): StandingPiece[] {
+  return docs
+    .map((snapshot) => ({ id: snapshot.id, ...(snapshot.data() as FurnitureDocument) }))
+    .filter(({ kind }) => (furnitureKinds as readonly string[]).includes(kind))
+    .map(({ id, kind, at, rotation }) => ({ id, kind, at: { x: at.x, z: at.z }, rotation }))
+    .sort(byId);
+}
+
+/** Every hook wired up in the crib, in id order. */
+export function hooksOf(docs: readonly QueryDocumentSnapshot[]): StoredHook[] {
+  return docs
+    .map((snapshot) => ({ id: snapshot.id, data: snapshot.data() as HookDocument }))
+    .sort(byId)
+    .map(({ data }) => ({
+      furnitureId: data.furnitureId,
+      hook: data.hook,
+      value: data.value,
+      wiring: data.wiring,
+      everyMinutes: data.everyMinutes,
+      critterId: data.critterId,
+      setAtMs: data.setAt?.toMillis() ?? null,
+    }));
+}
+
+/** Every hook key in the catalogue, so taking a piece away can clear whichever it had. */
+const everyHookKey = [
+  ...new Set(Object.values(furnitureSpecs).flatMap(({ hooks }) => hooks.map(({ key }) => key))),
+];
+
+/** Reading and writing what the crib's furniture shows. */
+export type FurnishingsStore = {
+  /** The pieces standing in the crib and every hook wired up on them, read once. */
+  read(cribId: string): Promise<{
+    readonly furniture: readonly StandingPiece[];
+    readonly hooks: readonly StoredHook[];
+  }>;
+  /** Shows `hook` on its piece, as the person `uid` runs the agent that wired it up. */
+  setHook(cribId: string, uid: string, hook: NewHook): Promise<void>;
+  /** Takes a piece away, and with it whatever its hooks showed. */
+  removePiece(cribId: string, furnitureId: string): Promise<void>;
+};
+
+export function createFurnishingsStore(db: Firestore): FurnishingsStore {
+  return {
+    async read(cribId) {
+      const [furniture, hooks] = await Promise.all([
+        getDocs(collection(db, cribChildPath(cribId, "furniture"))),
+        getDocs(collection(db, cribChildPath(cribId, "hooks"))),
+      ]);
+
+      return { furniture: furnitureOf(furniture.docs), hooks: hooksOf(hooks.docs) };
+    },
+    async setHook(cribId, uid, hook) {
+      const id = hookDocumentId(hook.furnitureId, hook.hook);
+
+      await setDoc(doc(db, cribChildPath(cribId, "hooks", id)), {
+        ...hook,
+        setBy: uid,
+        setAt: serverTimestamp(),
+      });
+    },
+    async removePiece(cribId, furnitureId) {
+      // Clearing a hook that was never wired up is harmless, and saves reading which were.
+      const batch = writeBatch(db);
+
+      batch.delete(doc(db, cribChildPath(cribId, "furniture", furnitureId)));
+
+      for (const key of everyHookKey) {
+        batch.delete(doc(db, cribChildPath(cribId, "hooks", hookDocumentId(furnitureId, key))));
+      }
+
+      await batch.commit();
+    },
+  };
+}

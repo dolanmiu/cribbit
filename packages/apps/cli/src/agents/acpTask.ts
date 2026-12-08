@@ -119,7 +119,7 @@ export async function runAcpTask(agent: Stream | AgentApp, task: AgentTask): Pro
       });
       const { sessionId } = await connection.request(methods.agent.session.new, {
         cwd: task.cwd,
-        mcpServers: [],
+        mcpServers: [...task.mcpServers],
       });
       const cancel = (): void => {
         void connection.notify(methods.agent.session.cancel, { sessionId });

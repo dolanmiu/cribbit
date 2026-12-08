@@ -8,6 +8,7 @@ import {
   type SharedClock,
   type StoredCritter,
 } from "@cribbit/crib";
+import type { StoredHook } from "@cribbit/crib/firestore";
 
 import type { Vec2 } from "../building/geometry/vec2";
 import { navBlockers } from "../building/navigation/navBlockers";
@@ -38,6 +39,8 @@ type MeadowCrittersProps = {
   readonly clock: SharedClock;
   /** The furniture standing in the crib, which they use and walk round. */
   readonly furniture: readonly PlacedFurniture[];
+  /** What agents have wired the furniture's hooks up to show. */
+  readonly hooks: readonly StoredHook[];
   /** A piece picked up in the shop, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
   /** Picks a piece up, while the shop is open with nothing in hand. */
@@ -66,6 +69,7 @@ export const MeadowCritters = memo(function MeadowCritters({
   plan,
   clock,
   furniture,
+  hooks,
   lifted,
   onPickUp,
 }: MeadowCrittersProps) {
@@ -114,7 +118,13 @@ export const MeadowCritters = memo(function MeadowCritters({
 
   return (
     <group name="critters">
-      <Furnishings busy={busyFurniture} furniture={furniture} lifted={lifted} onPickUp={onPickUp} />
+      <Furnishings
+        busy={busyFurniture}
+        furniture={furniture}
+        hooks={hooks}
+        lifted={lifted}
+        onPickUp={onPickUp}
+      />
       <BreakSpots still={still} />
       <Stations busy={busy} />
       <TaskBoard cards={count(({ state }) => state === "queued")} />

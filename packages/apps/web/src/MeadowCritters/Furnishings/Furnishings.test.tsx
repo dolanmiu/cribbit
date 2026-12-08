@@ -1,5 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { StoredHook } from "@cribbit/crib/firestore";
 
 import { p } from "../../building/planFixtures.test-utils";
 import type { PlacedFurniture } from "../../furniture/footprint";
@@ -16,7 +18,7 @@ const none: ReadonlySet<string> = new Set();
 describe("Furnishings", () => {
   it("stands every piece where it was placed, turned as it was left", async () => {
     const renderer = await ReactThreeTestRenderer.create(
-      <Furnishings furniture={furniture} busy={none} lifted={null} onPickUp={null} />,
+      <Furnishings busy={none} furniture={furniture} hooks={[]} lifted={null} onPickUp={null} />,
     );
     const shelf = renderer.scene.find(named("furniture f2"));
 
@@ -29,7 +31,13 @@ describe("Furnishings", () => {
   it("picks a piece up when clicked in the shop, and leaves it out while it's in hand", async () => {
     const onPickUp = vi.fn();
     const renderer = await ReactThreeTestRenderer.create(
-      <Furnishings furniture={furniture} busy={none} lifted={null} onPickUp={onPickUp} />,
+      <Furnishings
+        busy={none}
+        furniture={furniture}
+        hooks={[]}
+        lifted={null}
+        onPickUp={onPickUp}
+      />,
     );
 
     await renderer.fireEvent(renderer.scene.find(named("furniture f1")), "onPointerDown", {
@@ -40,7 +48,7 @@ describe("Furnishings", () => {
     expect(onPickUp).toHaveBeenCalledWith(furniture[0]);
 
     await renderer.update(
-      <Furnishings busy={none} furniture={furniture} lifted="f1" onPickUp={null} />,
+      <Furnishings busy={none} furniture={furniture} hooks={[]} lifted="f1" onPickUp={null} />,
     );
 
     expect(renderer.scene.findAll(named("furniture f1"))).toHaveLength(0);
@@ -49,9 +57,80 @@ describe("Furnishings", () => {
 
   it("shows the pieces critters are using", async () => {
     const renderer = await ReactThreeTestRenderer.create(
-      <Furnishings busy={new Set(["f2"])} furniture={furniture} lifted={null} onPickUp={null} />,
+      <Furnishings
+        busy={new Set(["f2"])}
+        furniture={furniture}
+        hooks={[]}
+        lifted={null}
+        onPickUp={null}
+      />,
     );
 
     expect(renderer.scene.findAll(named("book out"))).toHaveLength(1);
   });
+
+  it("shows what agents wire up: the calendar's day, letters waiting and how a plant grows", async () => {
+    // The test DOM has no canvas, so the page stays paper; what it shows is still named.
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+
+    const pieces: readonly PlacedFurniture[] = [
+      { id: "c", kind: "calendar", at: p(0, 4), rotation: 0 },
+      { id: "l", kind: "letterbox", at: p(1, 4), rotation: 0 },
+      { id: "g", kind: "potted-plant", at: p(2, 4), rotation: 0 },
+      { id: "w", kind: "potted-plant", at: p(3, 4), rotation: 0 },
+    ];
+    const hook = (furnitureId: string, key: string, value: string): StoredHook => ({
+      furnitureId,
+      hook: key,
+      value,
+      wiring: "by hand",
+      everyMinutes: 0,
+      critterId: "pip",
+      setAtMs: 1,
+    });
+    const renderer = await ReactThreeTestRenderer.create(
+      <Furnishings
+        busy={none}
+        furniture={pieces}
+        hooks={[
+          hook("c", "today", "Stand-up at 10"),
+          hook("l", "unread", "7"),
+          hook("g", "health", "95"),
+          hook("w", "health", "12"),
+        ]}
+        lifted={null}
+        onPickUp={null}
+      />,
+    );
+
+    expect(renderer.scene.findAll(named("calendar page: Stand-up at 10"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("letters waiting: 3"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("flag up"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("potted plant flowering"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("potted plant wilting"))).toHaveLength(1);
+  });
+
+  it("shows a piece with nothing wired up as it always was", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+
+    const renderer = await ReactThreeTestRenderer.create(
+      <Furnishings
+        busy={none}
+        furniture={[
+          { id: "c", kind: "calendar", at: p(0, 4), rotation: 0 },
+          { id: "g", kind: "potted-plant", at: p(2, 4), rotation: 0 },
+        ]}
+        hooks={[]}
+        lifted={null}
+        onPickUp={null}
+      />,
+    );
+
+    expect(renderer.scene.findAll(named("calendar page: nothing wired up"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("potted plant growing"))).toHaveLength(1);
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });

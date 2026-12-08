@@ -27,6 +27,13 @@ export {
   furnitureSpecs,
   type ShopAisle,
 } from "./furniture/catalogue";
+export {
+  fullLevel,
+  hookNumber,
+  type HookKind,
+  type HookSpec,
+  hookValueProblem,
+} from "./furniture/hooks";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export {

@@ -1,6 +1,8 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { memo } from "react";
 
+import type { StoredHook } from "@cribbit/crib/firestore";
+
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 import { sceneLevels } from "../../sceneLevels";
@@ -13,18 +15,31 @@ type FurnishingsProps = {
   readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
   /** The pieces critters are using, which some show: a book out, a lamp lit. */
   readonly busy: ReadonlySet<string>;
+  /** What agents have wired the pieces' hooks up to show. */
+  readonly hooks: readonly StoredHook[];
 };
+
+/** What `piece`'s hooks show, by hook. */
+function showsOn(piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<string, string> {
+  return Object.fromEntries(
+    hooks
+      .filter(({ furnitureId }) => furnitureId === piece.id)
+      .map(({ hook, value }) => [hook, value]),
+  );
+}
 
 /**
  * Every piece of furniture standing in the crib, drawn in every mode on top
- * of any floor beneath it, each showing when a critter is using it. While the
- * shop is open with nothing in hand, clicking a piece picks it up.
+ * of any floor beneath it, each showing when a critter is using it and
+ * whatever agents have wired its hooks up to. While the shop is open with
+ * nothing in hand, clicking a piece picks it up.
  */
 export const Furnishings = memo(function Furnishings({
   furniture,
   lifted,
   onPickUp,
   busy,
+  hooks,
 }: FurnishingsProps) {
   return (
     <group name="furnishings" position-y={sceneLevels.furniture}>
@@ -48,7 +63,11 @@ export const Furnishings = memo(function Furnishings({
                   },
                 })}
           >
-            <FurnitureModel busy={busy.has(piece.id)} kind={piece.kind} />
+            <FurnitureModel
+              busy={busy.has(piece.id)}
+              kind={piece.kind}
+              shows={showsOn(piece, hooks)}
+            />
           </group>
         ))}
     </group>

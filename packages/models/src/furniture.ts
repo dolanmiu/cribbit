@@ -12,6 +12,7 @@ export const furnitureKinds = [
   "filing-cabinet",
   "workbench",
   "letterbox",
+  "calendar",
   "bed",
   "snack-table",
   "armchair",
