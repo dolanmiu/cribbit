@@ -75,6 +75,7 @@ describe("hooksDue", () => {
       title: lookAgainTitle("calendar", today, "cal-1"),
       state: "queued",
       order: 1,
+      updatedAtMs: 0,
     };
 
     expect(due({ tasks: [asked] })).toEqual([]);

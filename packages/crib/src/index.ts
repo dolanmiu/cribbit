@@ -35,6 +35,7 @@ export {
   hookValueProblem,
 } from "./furniture/hooks";
 export { hookKey, hooksDue, lookAgainTitle, wireUpTitle } from "./furniture/hookTasks";
+export { keepsakePlace, keepsakeProblem } from "./keepsakes/keepsakes";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export {

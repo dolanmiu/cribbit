@@ -35,13 +35,13 @@ export function PieceCard({ piece, crib, onQueue, onClose }: PieceCardProps) {
 
   return (
     <section aria-labelledby={titleId} className="hud-card piece-card">
-      <header className="piece-card__header">
-        <h2 className="piece-card__title" id={titleId}>
+      <header className="hud-card__header">
+        <h2 className="hud-card__title" id={titleId}>
           {name}
         </h2>
         <Button
           aria-label={`Close the ${name}'s card`}
-          className="piece-card__close"
+          className="hud-card__close"
           onClick={onClose}
           size="icon-xs"
           variant="ghost"
@@ -51,7 +51,7 @@ export function PieceCard({ piece, crib, onQueue, onClose }: PieceCardProps) {
       </header>
 
       {rows.length === 0 ? (
-        <p className="piece-card__lede">{`Nothing on the ${name} to wire up.`}</p>
+        <p className="hud-card__lede">{`Nothing on the ${name} to wire up.`}</p>
       ) : (
         <>
           <ul className="piece-card__hooks">
@@ -64,7 +64,7 @@ export function PieceCard({ piece, crib, onQueue, onClose }: PieceCardProps) {
               />
             ))}
           </ul>
-          <p className="piece-card__lede">
+          <p className="hud-card__lede">
             {canAsk.length === 0
               ? "Only a critter with an agent can wire a hook up: run cribbit in a checkout to bring one."
               : "Wiring a hook, and looking it up again, are tasks for that critter's agent."}

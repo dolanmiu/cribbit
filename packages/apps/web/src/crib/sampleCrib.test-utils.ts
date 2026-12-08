@@ -49,10 +49,12 @@ export function sampleCrib(): InhabitedCrib {
       title: critter.task,
       state: critter.status === "complete" ? "done" : "active",
       order,
+      updatedAtMs: Date.now(),
     })),
     plan: emptyPlan,
     furniture: [],
     hooks: [],
+    keepsakes: [],
   };
 }
 
@@ -94,6 +96,7 @@ export function useSampleCrib(
             title,
             state: "queued",
             order: nextOrder(current, critterId),
+            updatedAtMs: Date.now(),
           },
         ],
       }));

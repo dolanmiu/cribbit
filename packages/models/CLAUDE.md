@@ -24,6 +24,7 @@ cribs/{cribId}/critters/{critterId}  CritterDocument
 cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue)
 cribs/{cribId}/furniture/{itemId}    FurnitureDocument
 cribs/{cribId}/hooks/{hookId}        HookDocument (what a piece shows from outside the crib)
+cribs/{cribId}/keepsakes/{id}        KeepsakeDocument (what finished work left in the world)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
 ```
@@ -33,7 +34,7 @@ writes it and what must stay consistent:
 
 - The build plan is one document because walls form a graph. A gesture rewrites
   several walls at once, so it runs as a transaction over the whole plan.
-- Critters, tasks, furniture, hooks and members each get a document per item. They
+- Critters, tasks, furniture, hooks, keepsakes and members each get a document per item. They
   stand alone and are written by different people, often at the same time.
 - Values that change every tick are stored as a snapshot plus the time it was
   taken, and every client steps them on from there: the clock (`minute` at
@@ -76,6 +77,11 @@ A hook's value lives in a document of its own beside its piece, one per hook
 (`hookDocumentId`), so an agent writing what a calendar shows never touches
 where the calendar stands, and pieces placed before hooks existed need no
 change.
+
+A keepsake is written once and never changed, so it lives in a collection of
+its own rather than on its task, which runners and players keep moving along.
+One on the web (`place: "web"`) is a link players open, so its `where` is
+always `http` or `https`.
 
 Timestamps are typed by shape (`Timestamp`), so either Firebase SDK's class
 satisfies them. Write them with `serverTimestamp()`: the rules only accept the

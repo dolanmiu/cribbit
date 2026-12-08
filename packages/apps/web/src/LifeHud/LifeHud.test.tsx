@@ -16,11 +16,14 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   buildNote?: string;
   /** A piece clicked in the meadow before the tray is looked at. */
   piece?: PlacedFurniture;
+  /** A finished task whose flower was clicked before the tray is looked at. */
+  flowerTask?: string;
 };
 
 /** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
-function Harness({ panStatus, onRecentre = vi.fn(), buildNote, piece }: HarnessProps) {
+function Harness({ panStatus, onRecentre = vi.fn(), buildNote, piece, flowerTask }: HarnessProps) {
   const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
+  const [flower, setFlower] = useState<string | null>(flowerTask ?? null);
   const [mode, setMode] = useState<HudMode>("live");
   const [tool, setTool] = useState<BuildTool>("wall");
   const [held, setHeld] = useState<HeldPiece | null>(null);
@@ -42,7 +45,14 @@ function Harness({ panStatus, onRecentre = vi.fn(), buildNote, piece }: HarnessP
         onModeChange={setMode}
         onRecentre={onRecentre}
         panStatus={panStatus}
-        piece={{ chosen, close: () => setChosen(null) }}
+        chosen={{
+          piece: chosen,
+          flower,
+          close: () => {
+            setChosen(null);
+            setFlower(null);
+          },
+        }}
       />
     </AccountProvider>
   );
@@ -138,6 +148,18 @@ describe("LifeHud", () => {
 
     expect(screen.queryByRole("region", { name: "Calendar" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
+  });
+
+  it("raises a finished task's flower card in place of the critter's", () => {
+    render(<Harness flowerTask="bramble-task" panStatus="idle" />);
+
+    expect(screen.getByRole("region", { name: "Finished the test sweep" })).toHaveTextContent(
+      "Bramble finished it today.",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Close the flower's card" }));
+
+    expect(screen.getByRole("region", { name: "Pip's needs" })).toBeInTheDocument();
   });
 
   it("keeps showing tasks as the selection moves down the household", () => {

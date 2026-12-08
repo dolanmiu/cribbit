@@ -444,6 +444,17 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Pieces:** 4.6rem tiles with a 1.4rem glyph above the name, which may wrap to two lines, with the build tiles' hover and pressed states and a tooltip saying what the piece is for. Pressing the piece in hand again puts it back.
 - **In hand:** Outline Turn and Put away buttons (Put back for a new piece) at the palette's foot. The status line says what to do next (click to put it down, R to turn, Delete to put it away) or why the piece won't go: off the lot, across a wall, or on another piece.
 
+### Flower Card
+
+- **Character:** A flower clicked in the garden, raised in the critter card's place with the piece card's shell and header: the work it blooms for, and what that work left in the world.
+- **Header and lede:** The task's title in bold deep leaf, wrapping rather than cut short, with the ghost ×; then "Name finished it today" (or "yesterday", "3 days ago") in the muted lede.
+- **Keepsakes:** Each is a slip like a hook's: its title in 1.05rem ink, then for one on the web an underlined deep-leaf "Open on site" link that opens a new tab, or for a file its full path in small muted monospace beside an outline "Copy" pill, which says "Copied" once it has. With none, a muted line says the critter left no keepsake for it.
+
+### Garden in the Scene
+
+- **Bed:** A raised bed beyond the work yard, off the lot: warm soil (#a8835f) boxed in by four boards of the furniture's wood.
+- **Flowers:** Each task done in the last week blooms there, drawn as the meadow's own flowers are: a sage stem and a round head in pink, butter, lilac or teal. A flower whose agent left a keepsake carries a small paper tag on a dark-wood stake beside it. The chosen flower stands in a deep-leaf ring.
+
 ### Furniture in the Scene
 
 - **Look:** Cel-shaded, low-poly pieces in the meadow's own colours, front facing the way they're turned: a wooden bookshelf of butter, sage, lilac, teal and terracotta books; a sage filing cabinet; a workbench with a terracotta toolbox and a lamp; a teal letterbox with a terracotta flag; a calendar on a wooden stand, its paper page under a terracotta band with the month, the day large in deep leaf and what's on beneath; a low bed with a lilac blanket and butter pillow; a round snack table with berries; a pink armchair; a white tub of teal water with bubbles; a terracotta toy chest with a ball and a block; a low tea table with a pink teapot; a butter beanbag; a leafy potted plant; and a round lilac rug with a paper ring.

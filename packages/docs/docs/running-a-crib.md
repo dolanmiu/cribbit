@@ -207,6 +207,21 @@ a terminal, the terminal queues it a task to look the hook up again whenever it'
 (`hooksDue`), unless it was started with `--no-refresh`. Only the runner holding the critter asks,
 and never while one such task is still to do, so the same refresh is never queued twice.
 
+### The garden
+
+Finished work leaves a mark: every task done in the last week blooms as a flower in the raised bed
+beyond the work yard, so a busy week shows as a fuller garden. A flower takes the patch its task's
+id points to, older flowers choosing first, so it stays put as new ones come up, and every player
+sees the same bed. When there are more than the bed holds, the newest bloom.
+
+While it works, an agent can leave a keepsake of the task through the crib's tools
+(`leave_keepsake`): something lasting it made, such as a saved file, a Notion page, a database
+record or a pull request. A keepsake is written once, as whoever runs the agent, into the crib's
+`keepsakes` collection, and its flower carries a paper tag. Clicking a flower in Live mode opens
+its card: the work, who finished it and when, and each keepsake, opened in a new tab if it's on
+the web or shown as a path to copy if it's a file. Only `http` and `https` addresses are ever
+links, which the rules insist on too.
+
 ## Tuning
 
 Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented

@@ -103,7 +103,10 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   in the critter card's place (`IsometricRtsDemo` holds which, and choosing a
   critter closes it): each hook written out in full (`pieceHooks`), and
   buttons that queue a critter's agent the task to wire it up. Both cards
-  share their paper shell, `hudCard.css`. The roster
+  share their paper shell, header and slips, `hudCard.css`. A flower clicked in
+  the garden raises `src/LifeHud/FlowerCard` the same way: the finished task
+  and each keepsake its agent left, a web one as a link (only ever `http` or
+  `https`) and a file as a path to copy. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
   with a thought bubble, so the household reads at a glance.
 - Critters walk the meadow by their status, their needs and the clock, so
@@ -160,6 +163,17 @@ values each piece is drawn with (`FurnitureModel`'s `shows`).
   picker and the ghost while the shop is open. `src/GroundPicker` and
   `src/LotPad` are shared with build mode.
 - `src/LifeHud/ShopPalette` is the shop in the tray, an aisle at a time.
+
+## The garden
+
+Finished work blooms in a raised bed beyond the work yard, off the lot and
+the ground critters walk. `src/garden` is browser-free: `gardenFlowers` turns
+the tasks done in the last `bloomDays` into flowers, each in the patch its
+task's id points to (older flowers choose first, so none moves as new ones
+come up), with the keepsakes its agent left (the crib's `keepsakes`, in the
+snapshot). `src/TaskGarden` draws the bed and its flowers, a paper tag on
+those with a keepsake, and opens a flower's card in Live. It reads the time
+through `src/useWallClock`, shared with `MeadowCritters`.
 
 ## Build mode
 

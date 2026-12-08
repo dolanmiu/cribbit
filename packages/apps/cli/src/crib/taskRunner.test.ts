@@ -28,7 +28,7 @@ const toppedUp = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 80, com
  * up, unless `critter` says otherwise.
  */
 function cribWith(
-  tasks: Omit<QueuedTask, "critterId">[],
+  tasks: Omit<QueuedTask, "critterId" | "updatedAtMs">[],
   holder: string | null = runner.id,
   critter: Partial<StoredCritter> = {},
 ): RunningCrib {
@@ -46,7 +46,7 @@ function cribWith(
   return {
     ...crib,
     critters: [...crib.critters, burrow],
-    tasks: tasks.map((task) => ({ ...task, critterId: "burrow" })),
+    tasks: tasks.map((task) => ({ ...task, critterId: "burrow", updatedAtMs: 0 })),
   };
 }
 

@@ -17,6 +17,7 @@ import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";
 import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
+import { FlowerCard } from "./FlowerCard/FlowerCard";
 import { RecentreIcon } from "./HudIcon";
 import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
@@ -49,9 +50,14 @@ export type HudShopControls = Pick<ShopMode, "held" | "note" | "choose" | "turn"
 /** The stored crib the tray brings to life, and the writes a player makes from it. */
 export type HudMeadow = Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask">;
 
-/** The piece clicked in the meadow, whose card shows in Live in place of the critter's. */
-export type HudPiece = {
-  readonly chosen: PlacedFurniture | null;
+/**
+ * What was clicked in the meadow, whose card shows in Live in place of the
+ * critter's: a piece of furniture, or the flower a finished task left.
+ */
+export type HudChosen = {
+  readonly piece: PlacedFurniture | null;
+  /** The finished task whose flower was clicked. */
+  readonly flower: string | null;
   readonly close: () => void;
 };
 
@@ -63,7 +69,7 @@ type LifeHudProps = {
   onModeChange: (mode: HudMode) => void;
   build: HudBuildControls;
   shop: HudShopControls;
-  piece: HudPiece;
+  chosen: HudChosen;
 };
 
 /** Build and Shop each say what to do next, or why the change in hand won't go. */
@@ -90,7 +96,7 @@ export function LifeHud({
   onModeChange,
   build,
   shop,
-  piece,
+  chosen,
 }: LifeHudProps) {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
   const [selectedId, setSelectedId] = useState(life.critters[0].id);
@@ -108,7 +114,7 @@ export function LifeHud({
           critters={life.critters}
           onSelect={(critterId) => {
             setSelectedId(critterId);
-            piece.close();
+            chosen.close();
           }}
           selected={selected}
         />
@@ -144,15 +150,18 @@ export function LifeHud({
           <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>
 
-        {mode === "live" && piece.chosen !== null && (
+        {mode === "live" && chosen.piece !== null && (
           <PieceCard
             crib={meadow.crib}
-            onClose={piece.close}
+            onClose={chosen.close}
             onQueue={meadow.queueTask}
-            piece={piece.chosen}
+            piece={chosen.piece}
           />
         )}
-        {mode === "live" && piece.chosen === null && (
+        {mode === "live" && chosen.piece === null && chosen.flower !== null && (
+          <FlowerCard crib={meadow.crib} onClose={chosen.close} taskId={chosen.flower} />
+        )}
+        {mode === "live" && chosen.piece === null && chosen.flower === null && (
           <CritterCard
             crib={meadow.crib}
             critter={selected}

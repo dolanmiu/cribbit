@@ -57,6 +57,11 @@ export type QueuedTask = {
   readonly title: string;
   readonly state: TaskState;
   readonly order: number;
+  /**
+   * When it last moved on, by the server's clock (estimated until the server
+   * has stamped it): for a finished task, when it finished.
+   */
+  readonly updatedAtMs: number;
 };
 
 /**

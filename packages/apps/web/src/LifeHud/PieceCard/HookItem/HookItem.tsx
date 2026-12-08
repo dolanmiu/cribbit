@@ -23,7 +23,7 @@ export function HookItem({ row, askers, onAsk }: HookItemProps) {
   const verb = row.shows === null ? "wire up" : "wire up again";
 
   return (
-    <li className="hook-item" data-wired={row.shows !== null}>
+    <li className="hud-slip hook-item" data-wired={row.shows !== null}>
       <h3 className="hook-item__label">
         <PluginIcon />
         {row.label}

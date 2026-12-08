@@ -10,6 +10,7 @@ const task = (id: string, state: QueuedTask["state"], order: number, critterId =
   title: `Task ${id}`,
   state,
   order,
+  updatedAtMs: 0,
 });
 
 describe("taskList", () => {

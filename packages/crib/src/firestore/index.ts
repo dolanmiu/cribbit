@@ -19,6 +19,14 @@ export {
   type StoredCrib,
   taskOf,
 } from "./readCrib";
+export {
+  createKeepsakeStore,
+  type KeepsakeStore,
+  keepsakesOf,
+  type NewKeepsake,
+  type StoredKeepsake,
+  type TaskInHand,
+} from "./keepsakeStore";
 export { createRunnerWrites, type RunnerWrites } from "./runnerWrites";
 export { createTaskWrites, type NewTask, type TaskWrites } from "./taskWrites";
 export { watchRunningCrib } from "./watchRunningCrib";

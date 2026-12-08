@@ -27,7 +27,8 @@ Three.js into the CLI.
 - `mcp/` is the crib's own tools for an agent, as an MCP server
   (`@modelcontextprotocol/server`): `createCribTools` lists the furniture
   and its hooks and shows a value on one (`set_hook`, checked by `hookFrom`
-  so a wrong value goes back to the agent with a reason).
+  so a wrong value goes back to the agent with a reason). `keepsakeTools`
+  leaves a keepsake of the task in hand and lists what earlier tasks left.
   `serveCribTools` runs it over stdio as `cribbit mcp`, signed in from the
   terminal's own session. `agents/cribToolsServer` describes that command to
   ACP so each task's agent starts it for itself, from wherever it runs, even

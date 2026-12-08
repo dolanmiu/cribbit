@@ -1,5 +1,5 @@
 import type { RunningCrib, SharedClock, StoredCritter } from "@cribbit/crib";
-import type { RunnerWrites, StoredHook, TaskWrites } from "@cribbit/crib/firestore";
+import type { RunnerWrites, StoredHook, StoredKeepsake, TaskWrites } from "@cribbit/crib/firestore";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
@@ -7,13 +7,14 @@ import type { FurnitureSetting, PlacedFurniture } from "../furniture/footprint";
 
 /**
  * Everything the meadow shows of a crib, as its listeners last reported it:
- * the crib as every runner sees it, plus the walls and furniture it draws and
- * what the furniture's hooks show.
+ * the crib as every runner sees it, plus the walls and furniture it draws,
+ * what the furniture's hooks show, and the keepsakes finished work left.
  */
 export type CribSnapshot = RunningCrib & {
   readonly plan: BuildPlan;
   readonly furniture: readonly PlacedFurniture[];
   readonly hooks: readonly StoredHook[];
+  readonly keepsakes: readonly StoredKeepsake[];
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */

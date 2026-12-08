@@ -112,6 +112,11 @@ terminal is signed in as, so the agent needs no Cribbit credentials of its own.
 - **`list_furniture`** lists the furniture in the crib, with each piece's hooks: what it can show
   from outside the crib, and what it shows now.
 - **`set_hook`** shows something on a hook, and records how the agent wired it up.
+- **`leave_keepsake`** leaves a keepsake of the task in hand: something lasting the agent made,
+  such as a file it saved, a Notion page, a database record or a pull request. The task's flower
+  in the garden links to it.
+- **`list_keepsakes`** lists what earlier tasks left, newest first, so an agent can find work done
+  before wherever it was kept.
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.
