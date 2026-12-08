@@ -52,7 +52,9 @@ Running a crib is guarded by liveness, judged by the server's clock against
 own runner, and anyone may clear one that stopped beating. A lease can only
 name the claimant's own live runner, for a critter that exists, and cannot be
 taken from a runner still beating. While a live runner holds a critter's lease,
-only its owner changes the critter's status, activity, needs or position. People join only by writing their own
+only its owner changes the critter's status, activity, needs or position. A hook is written as the person writing it,
+stamped with the server's time, under the id its piece and hook make, so two
+documents never claim one hook. People join only by writing their own
 membership, either in the batch that founds the crib or with an open invite to
 that crib. Anything not matched is denied.
 

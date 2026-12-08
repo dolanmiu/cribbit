@@ -48,6 +48,7 @@ function meadowOf(
       clock={sampleCrib().clock}
       critters={withPip(status, activity)}
       furniture={furniture}
+      hooks={[]}
       lifted={null}
       onPickUp={null}
       plan={emptyPlan}

@@ -1,0 +1,70 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
+import { createFurnishingsStore, type NewHook } from "./furnitureStore";
+
+vi.mock(
+  "firebase/firestore",
+  async () => (await import("./fakeFirestore.test-utils")).firestore.module,
+);
+
+afterEach(resetFirestore);
+
+const today: NewHook = {
+  furnitureId: "cal",
+  hook: "today",
+  value: "Stand-up at 10",
+  wiring: "Google Calendar: today's events",
+  everyMinutes: 60,
+  critterId: "pip",
+};
+
+function place(id: string, kind: string): void {
+  firestore.docs.set(`cribs/crib-1/furniture/${id}`, {
+    kind,
+    at: { x: 1, z: 4 },
+    rotation: 0,
+    placedBy: "uid-1",
+    placedAt: { seconds: 1 },
+  });
+}
+
+describe("createFurnishingsStore", () => {
+  it("reads what stands in the crib and what its hooks show, leaving out kinds it doesn't know", async () => {
+    const store = createFurnishingsStore(db);
+
+    place("cal", "calendar");
+    place("ufo", "spaceship");
+    await store.setHook("crib-1", "uid-1", today);
+
+    const { furniture, hooks } = await store.read("crib-1");
+
+    expect(furniture).toEqual([{ id: "cal", kind: "calendar", at: { x: 1, z: 4 }, rotation: 0 }]);
+    expect(hooks).toEqual([{ ...today, setAtMs: 5000 }]);
+    expect(firestore.docs.get("cribs/crib-1/hooks/cal_today")).toMatchObject({ setBy: "uid-1" });
+  });
+
+  it("writes a hook again over what it showed", async () => {
+    const store = createFurnishingsStore(db);
+
+    await store.setHook("crib-1", "uid-1", today);
+    await store.setHook("crib-1", "uid-2", { ...today, value: "Nothing on" });
+
+    expect((await store.read("crib-1")).hooks.map(({ value }) => value)).toEqual(["Nothing on"]);
+  });
+
+  it("takes a piece away with whatever its hooks showed", async () => {
+    const store = createFurnishingsStore(db);
+
+    place("cal", "calendar");
+    place("box", "letterbox");
+    await store.setHook("crib-1", "uid-1", today);
+    await store.setHook("crib-1", "uid-1", { ...today, furnitureId: "box", hook: "unread" });
+    await store.removePiece("crib-1", "cal");
+
+    const { furniture, hooks } = await store.read("crib-1");
+
+    expect(furniture.map(({ id }) => id)).toEqual(["box"]);
+    expect(hooks.map(({ furnitureId }) => furnitureId)).toEqual(["box"]);
+  });
+});

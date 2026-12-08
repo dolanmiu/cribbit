@@ -1,3 +1,5 @@
+import type { McpServer } from "@agentclientprotocol/sdk";
+
 import {
   type NeedKind,
   nextTask,
@@ -49,6 +51,8 @@ export type TaskRunnerOptions = {
   readonly runner: RunnerIdentity;
   readonly cwd: string;
   readonly agent: AgentChoice;
+  /** Tools the agent gets for every task, such as the crib's own. */
+  readonly mcpServers: readonly McpServer[];
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity">;
   readonly tasks: Pick<TaskWrites, "setState">;
@@ -178,6 +182,7 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
       .runAgent(launch, {
         prompt: task.title,
         cwd,
+        mcpServers: options.mcpServers,
         signal,
         ask: (question) => ask(task.id, signal, question),
         report: say,

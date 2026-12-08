@@ -32,6 +32,14 @@ function fakeAgent(script: Script, onCancel = vi.fn()) {
     .onNotification(methods.agent.session.cancel, onCancel);
 }
 
+/** The crib's tools, as the terminal hands them to its critter's agent. */
+const cribTools = {
+  name: "cribbit",
+  command: "/usr/bin/node",
+  args: ["/cribbit/Cli.js", "mcp", "--crib", "c1", "--critter", "burrow"],
+  env: [],
+};
+
 function task(answer: PermissionAnswer = "once", controller = new AbortController()) {
   const reported: string[] = [];
   const acted: string[] = [];
@@ -39,6 +47,7 @@ function task(answer: PermissionAnswer = "once", controller = new AbortControlle
   const given: AgentTask = {
     prompt: "Fix the flaky test",
     cwd: "/work/burrow",
+    mcpServers: [cribTools],
     signal: controller.signal,
     ask,
     report: (line) => reported.push(line),
@@ -182,6 +191,23 @@ describe("runAcpTask", () => {
     );
 
     expect(outcome).toEqual({ ok: false, summary: "Stopped before it finished." });
+  });
+
+  it("gives the agent the crib's tools for the task", async () => {
+    const { given } = task();
+    const opened = vi.fn();
+    const withTools = agent({ name: "tools" })
+      .onRequest(methods.agent.initialize, () => ({ protocolVersion: PROTOCOL_VERSION }))
+      .onRequest(methods.agent.session.new, ({ params }) => {
+        opened(params);
+
+        return { sessionId: "session-1" };
+      })
+      .onRequest(methods.agent.session.prompt, () => ({ stopReason: "end_turn" as const }));
+
+    await runAcpTask(withTools, given);
+
+    expect(opened).toHaveBeenCalledWith({ cwd: "/work/burrow", mcpServers: [cribTools] });
   });
 
   it("says when an agent needs signing in first", async () => {

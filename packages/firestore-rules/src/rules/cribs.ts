@@ -19,6 +19,7 @@ import {
 import {
   createCrittersRules,
   createFurnitureRules,
+  createHooksRules,
   createPlansRules,
   createTasksRules,
 } from "./cribContents";
@@ -121,6 +122,10 @@ export function createCribsRules(root: RootFunctions): IFirestoreRulesModelConst
 
     get furniture(): void {
       return this.defineModel(createFurnitureRules(root));
+    }
+
+    get hooks(): void {
+      return this.defineModel(createHooksRules(root));
     }
 
     get runners(): void {

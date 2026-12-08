@@ -19,6 +19,8 @@ export {
 export type { FurnitureDocument, FurnitureKind } from "./furniture";
 export { furnitureKinds, furnitureSchema } from "./furniture";
 export type { GroundPoint } from "./ground";
+export type { HookDocument } from "./hook";
+export { hookDocumentId, hookMinutes, hookSchema } from "./hook";
 export type { InviteDocument } from "./invite";
 export { inviteSchema } from "./invite";
 export { limits } from "./limits";

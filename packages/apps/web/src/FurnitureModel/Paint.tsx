@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react";
+import type { Texture } from "three";
 
 import { ghostLooks } from "../Structures/wallLook";
 
@@ -25,18 +26,26 @@ export function PaintAs({
 /**
  * A furniture part's material: cel-shaded in its own colour, like the rest
  * of the meadow, or the ghost look the piece is drawn in. Models paint every
- * part through this, so any of them can be a ghost without knowing it.
+ * part through this, so any of them can be a ghost without knowing it. A part
+ * can carry a picture, such as a calendar's page, which a ghost leaves off.
  */
 export function Paint({
   color,
   glow = null,
+  picture = null,
 }: {
   readonly color: string;
   readonly glow?: string | null;
+  readonly picture?: Texture | null;
 }) {
   const tone = useContext(ToneContext);
 
   if (tone === "solid") {
+    if (picture !== null) {
+      // A new material for each picture, since three only compiles a map in when a material is made.
+      return <meshToonMaterial color={color} key={picture.uuid} map={picture} />;
+    }
+
     return glow === null ? (
       <meshToonMaterial color={color} />
     ) : (

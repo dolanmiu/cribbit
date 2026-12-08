@@ -4,6 +4,7 @@ import { limits } from "@cribbit/models";
 export type Command =
   | { readonly kind: "run"; readonly agent?: string; readonly task?: string }
   | { readonly kind: "signOut" }
+  | { readonly kind: "mcp"; readonly cribId: string; readonly critterId: string }
   | { readonly kind: "help" }
   | { readonly kind: "wrong"; readonly message: string };
 
@@ -14,10 +15,32 @@ export const usage = `Usage: cribbit [--agent <name>] ["a task for this checkout
   cribbit "fix the test"  Give the critter a task, and run it
   --agent <name>          The agent to work with: claude, codex, gemini or qwen
   cribbit sign-out        Sign this computer's terminal out of Cribbit
+  cribbit mcp --crib <id> --critter <id>
+                          Serve the crib's tools to an agent over MCP (the
+                          terminal starts this for its critter's agent)
 
 An agent needs its API key set (ANTHROPIC_API_KEY, OPENAI_API_KEY or
 GEMINI_API_KEY). CRIBBIT_AGENT_COMMAND runs any agent that speaks the Agent
 Client Protocol instead.`;
+
+/** Reads `cribbit mcp`'s arguments: which crib, and which critter's agent it serves. */
+function mcpCommand(args: readonly string[]): Command {
+  const valueOf = (option: string): string | undefined => {
+    const at = args.indexOf(option);
+    const value = at === -1 ? undefined : args[at + 1];
+
+    return value === undefined || value.startsWith("-") ? undefined : value;
+  };
+  const cribId = valueOf("--crib");
+  const critterId = valueOf("--critter");
+
+  return cribId === undefined || critterId === undefined || args.length !== 4
+    ? {
+        kind: "wrong",
+        message: "Say which crib and critter: cribbit mcp --crib <id> --critter <id>",
+      }
+    : { kind: "mcp", cribId, critterId };
+}
 
 /**
  * Reads the terminal app's arguments. Anything that isn't an option is the
@@ -26,6 +49,10 @@ Client Protocol instead.`;
 export function readCommand(args: readonly string[]): Command {
   if (args[0] === "sign-out") {
     return args.length === 1 ? { kind: "signOut" } : { kind: "wrong", message: usage };
+  }
+
+  if (args[0] === "mcp") {
+    return mcpCommand(args.slice(1));
   }
 
   if (args.includes("--help") || args.includes("-h")) {

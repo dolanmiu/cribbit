@@ -1,0 +1,174 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
+
+import { furnitureSpecs, hookValueProblem } from "@cribbit/crib";
+import type { FurnishingsStore, NewHook, StandingPiece } from "@cribbit/crib/firestore";
+import { hookMinutes, limits } from "@cribbit/models";
+
+/** Who the tools act for, and where they read and write the crib. */
+export type CribToolsContext = {
+  readonly cribId: string;
+  /** The critter whose agent is using them, which looks its hooks up again. */
+  readonly critterId: string;
+  /** Whoever the terminal is signed in as, who the writes are made as. */
+  readonly uid: string;
+  readonly store: Pick<FurnishingsStore, "read" | "setHook">;
+};
+
+/** What an agent sends to show something on a hook. */
+type HookInput = {
+  readonly furniture_id: string;
+  readonly hook: string;
+  readonly value: string | number;
+  readonly wiring: string;
+  readonly every_minutes?: number;
+};
+
+function said(text: string, isError = false) {
+  return { content: [{ type: "text" as const, text }], isError };
+}
+
+/**
+ * The hook `input` asks for on one of `furniture`, or why it can't be shown,
+ * in a sentence the agent can act on.
+ */
+export function hookFrom(
+  input: HookInput,
+  furniture: readonly StandingPiece[],
+  critterId: string,
+): NewHook | string {
+  const piece = furniture.find(({ id }) => id === input.furniture_id);
+
+  if (piece === undefined) {
+    return `There's no piece ${input.furniture_id} in the crib: list_furniture lists them.`;
+  }
+
+  const { name, hooks } = furnitureSpecs[piece.kind];
+  const spec = hooks.find(({ key }) => key === input.hook);
+
+  if (spec === undefined) {
+    const keys = hooks.map(({ key }) => key);
+
+    return keys.length === 0
+      ? `The ${name} has no hooks.`
+      : `The ${name}'s hooks are ${keys.join(", ")}.`;
+  }
+
+  const value = String(input.value).trim();
+  const wiring = input.wiring.trim();
+  const everyMinutes = input.every_minutes ?? 0;
+
+  if (wiring.length === 0 || wiring.length > limits.wiring) {
+    return `Say how you wired it up, in up to ${limits.wiring} characters.`;
+  }
+
+  if (everyMinutes !== 0 && (everyMinutes < hookMinutes.least || everyMinutes > hookMinutes.most)) {
+    return `every_minutes is 0, or from ${hookMinutes.least} to ${hookMinutes.most}.`;
+  }
+
+  return (
+    hookValueProblem(spec.kind, value) ?? {
+      furnitureId: piece.id,
+      hook: spec.key,
+      value,
+      wiring,
+      everyMinutes,
+      critterId,
+    }
+  );
+}
+
+/**
+ * The crib's tools for an agent, as an MCP server: what furniture stands in
+ * the crib and what its hooks can show, and a way to show something on one.
+ * The agent finds the value itself with whatever else it has (a calendar, an
+ * inbox, a build), so any integration the person has given their agent can
+ * feed the meadow.
+ */
+export function createCribTools(context: CribToolsContext): McpServer {
+  const { cribId, critterId, uid, store } = context;
+  const server = new McpServer({ name: "cribbit", version: "1.0.0" });
+
+  server.registerTool(
+    "list_furniture",
+    {
+      title: "List the crib's furniture",
+      description:
+        "Lists the furniture in the household's Cribbit crib, with each piece's hooks: things it can " +
+        "show from the world outside the crib, such as a calendar's events for today. Each hook " +
+        "says what kind of value it takes and where it might come from, what it shows now, and " +
+        "how it was wired up. Call it before set_hook to find the piece's id.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      const { furniture, hooks } = await store.read(cribId);
+      const listed = furniture.map((piece) => ({
+        id: piece.id,
+        name: furnitureSpecs[piece.kind].name,
+        hooks: furnitureSpecs[piece.kind].hooks.map((spec) => {
+          const wired = hooks.find(
+            ({ furnitureId, hook }) => furnitureId === piece.id && hook === spec.key,
+          );
+
+          return {
+            hook: spec.key,
+            shows: spec.label,
+            kind: spec.kind,
+            hint: spec.hint,
+            value: wired?.value ?? null,
+            wiring: wired?.wiring ?? null,
+            every_minutes: wired?.everyMinutes ?? null,
+          };
+        }),
+      }));
+
+      return said(
+        listed.length === 0
+          ? "Nothing stands in the crib yet: the household buys furniture in the meadow's shop."
+          : JSON.stringify(listed, null, 2),
+      );
+    },
+  );
+
+  server.registerTool(
+    "set_hook",
+    {
+      title: "Show something on a piece of furniture",
+      description:
+        "Shows a value on one of a piece's hooks in the household's Cribbit crib, such as today's " +
+        "events on the calendar, and records how you wired it up so anyone can see where it " +
+        "comes from and it can be looked up again. Find the value with your other tools first. " +
+        "A text hook takes a short line, a count hook a whole number, and a level hook a whole " +
+        `number from 0 to 100. every_minutes is how often to look it up again: 0 for only when ` +
+        `asked, or ${hookMinutes.least} to ${hookMinutes.most}.`,
+      inputSchema: z.object({
+        furniture_id: z.string().describe("The piece's id, from list_furniture"),
+        hook: z.string().describe("Which of the piece's hooks, such as today"),
+        value: z.union([z.string(), z.number()]).describe("What it should show now"),
+        wiring: z
+          .string()
+          .describe("How you wired it up, so it can be looked up again the same way"),
+        every_minutes: z.number().int().optional().describe("How often to look it up again"),
+      }),
+    },
+    async (input) => {
+      const { furniture } = await store.read(cribId);
+      const hook = hookFrom(input, furniture, critterId);
+
+      if (typeof hook === "string") {
+        return said(hook, true);
+      }
+
+      await store.setHook(cribId, uid, hook);
+
+      const piece = furniture.find(({ id }) => id === hook.furnitureId);
+
+      return said(
+        `The ${piece === undefined ? "piece" : furnitureSpecs[piece.kind].name} now shows ${hook.value}.`,
+      );
+    },
+  );
+
+  return server;
+}

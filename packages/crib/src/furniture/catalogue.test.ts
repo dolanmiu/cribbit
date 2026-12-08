@@ -39,4 +39,18 @@ describe("furnitureSpecs", () => {
       }
     }
   });
+
+  it("names each piece's hooks once, each with a hint for the agent wiring it up", () => {
+    for (const [kind, { hooks }] of Object.entries(furnitureSpecs)) {
+      const keys = hooks.map(({ key }) => key);
+
+      expect(new Set(keys).size, kind).toBe(keys.length);
+      expect(
+        hooks.every(({ key, hint }) => /^[a-z]+$/.test(key) && hint.length > 0),
+        kind,
+      ).toBe(true);
+    }
+
+    expect(furnitureSpecs.calendar.hooks.map(({ key }) => key)).toEqual(["today"]);
+  });
 });

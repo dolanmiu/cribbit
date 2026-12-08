@@ -130,8 +130,12 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 
 Shop mode furnishes the crib. Each piece is a document of its own in the
 crib's `furniture` collection, and the catalogue of what can be placed
-(`furnitureSpecs`: names, sizes, which sides critters walk round, and what
-each is for) lives in `@cribbit/crib`, since agents will read it too.
+(`furnitureSpecs`: names, sizes, which sides critters walk round, what each
+is for and its hooks) lives in `@cribbit/crib`, since agents read it too.
+Hooks are what a piece shows from outside the crib, such as a calendar's
+events for today. Agents write them through the terminal's MCP server, and
+the crib's `hooks` collection brings them to the snapshot (`hooks`), whose
+values each piece is drawn with (`FurnitureModel`'s `shows`).
 
 - `src/furniture` is browser-free: `footprint` works out the square-cornered
   ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
@@ -142,6 +146,8 @@ each is for) lives in `@cribbit/crib`, since agents will read it too.
   critters walk round, leaving a bed or armchair open at the front.
 - `src/FurnitureModel` draws each piece through `Paint`, so `PaintAs` can make
   any of them the shop's ghost. The work yard's stations are the same models.
+  `Calendar` draws its page on a canvas (`usePageTexture`); the test DOM has
+  no canvas, so its tests stub `getContext` and read the page's name.
 - `src/MeadowCritters/Furnishings` stands the pieces in the scene in every
   mode, showing which are in use, and picks one up when clicked in the shop.
   It's drawn with the critters, since only they know who's using what. `src/ShopLayer` adds the lot pad, the ground

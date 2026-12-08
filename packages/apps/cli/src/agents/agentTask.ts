@@ -1,3 +1,5 @@
+import type { McpServer } from "@agentclientprotocol/sdk";
+
 import type { AgentActivity } from "@cribbit/models";
 
 /** What an agent asks the person before it acts, and the answers it offers. */
@@ -17,6 +19,8 @@ export type PermissionAnswer = "once" | "always" | "no";
 export type AgentTask = {
   readonly prompt: string;
   readonly cwd: string;
+  /** Tools the agent is given for the task, such as the crib's own. */
+  readonly mcpServers: readonly McpServer[];
   /** Aborts the task, as leaving the terminal or losing the critter does. */
   readonly signal: AbortSignal;
   /** Asks the person, and waits for their answer. */

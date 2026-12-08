@@ -66,6 +66,7 @@ function startRunner(
     runner,
     cwd: "/work/burrow",
     agent,
+    mcpServers: [],
     // Like a real agent, it stops when told to.
     runAgent: (_launch, task) =>
       new Promise((finish) => {

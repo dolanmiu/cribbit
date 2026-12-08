@@ -23,6 +23,7 @@ cribs/{cribId}/plans/main            PlanDocument (every wall and fitting)
 cribs/{cribId}/critters/{critterId}  CritterDocument
 cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue)
 cribs/{cribId}/furniture/{itemId}    FurnitureDocument
+cribs/{cribId}/hooks/{hookId}        HookDocument (what a piece shows from outside the crib)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
 ```
@@ -32,7 +33,7 @@ writes it and what must stay consistent:
 
 - The build plan is one document because walls form a graph. A gesture rewrites
   several walls at once, so it runs as a transaction over the whole plan.
-- Critters, tasks, furniture and members each get a document per item. They
+- Critters, tasks, furniture, hooks and members each get a document per item. They
   stand alone and are written by different people, often at the same time.
 - Values that change every tick are stored as a snapshot plus the time it was
   taken, and every client steps them on from there: the clock (`minute` at
@@ -70,6 +71,11 @@ A piece of furniture's `kind` is one of `furnitureKinds`, so the rules refuse
 anything the shop doesn't sell. Readers leave out a kind they don't know, so a
 piece placed from a newer build is skipped rather than drawn wrong by an older
 one.
+
+A hook's value lives in a document of its own beside its piece, one per hook
+(`hookDocumentId`), so an agent writing what a calendar shows never touches
+where the calendar stands, and pieces placed before hooks existed need no
+change.
 
 Timestamps are typed by shape (`Timestamp`), so either Firebase SDK's class
 satisfies them. Write them with `serverTimestamp()`: the rules only accept the

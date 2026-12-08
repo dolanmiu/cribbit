@@ -18,6 +18,17 @@ describe("readCommand", () => {
     });
   });
 
+  it("serves the crib's tools to a critter's agent", () => {
+    expect(readCommand(["mcp", "--crib", "c1", "--critter", "pip"])).toEqual({
+      kind: "mcp",
+      cribId: "c1",
+      critterId: "pip",
+    });
+    expect(readCommand(["mcp", "--critter", "pip", "--crib", "c1"])).toMatchObject({ kind: "mcp" });
+    expect(readCommand(["mcp", "--crib", "c1"])).toMatchObject({ kind: "wrong" });
+    expect(readCommand(["mcp", "--crib", "--critter", "pip"])).toMatchObject({ kind: "wrong" });
+  });
+
   it("signs out, or shows how to use it", () => {
     expect(readCommand(["sign-out"])).toEqual({ kind: "signOut" });
     expect(readCommand(["--help"])).toEqual({ kind: "help" });
