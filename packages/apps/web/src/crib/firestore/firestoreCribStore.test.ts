@@ -59,6 +59,7 @@ describe("createFirestoreCribStore", () => {
       clock: { speed: "play", setAtMs: firestore.stampedAt, keptAtMs: firestore.stampedAt },
       runners: [],
       plan: emptyPlan,
+      furniture: [],
     });
     expect(latest()?.critters.map((critter) => critter.name)).toEqual(["Bramble", "Clover", "Pip"]);
     expect(latest()?.tasks).toHaveLength(3);
@@ -105,5 +106,45 @@ describe("createFirestoreCribStore", () => {
     await store.editPlan("bare", pip.uid, { type: "buildWalls", paths: [[p(0, 0), p(4, 0)]] });
 
     expect(Object.keys(firestore.docs.get("cribs/bare/plans/main")?.walls ?? {})).toHaveLength(1);
+  });
+
+  it("places, moves and takes away furniture, recording who placed each piece", async () => {
+    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+
+    await store.placeFurniture(pip.uid, pip.uid, {
+      id: "f1",
+      kind: "bed",
+      at: p(1, 5),
+      rotation: 0,
+    });
+
+    expect(latest()?.furniture).toEqual([{ id: "f1", kind: "bed", at: p(1, 5), rotation: 0 }]);
+    expect(firestore.docs.get(`cribs/${pip.uid}/furniture/f1`)).toMatchObject({
+      placedBy: pip.uid,
+    });
+
+    await store.moveFurniture(pip.uid, "f1", { at: p(-2, 3), rotation: Math.PI });
+
+    expect(latest()?.furniture).toEqual([
+      { id: "f1", kind: "bed", at: p(-2, 3), rotation: Math.PI },
+    ]);
+
+    await store.removeFurniture(pip.uid, "f1");
+
+    expect(latest()?.furniture).toEqual([]);
+  });
+
+  it("leaves out a piece of a kind this build doesn't sell, rather than drawing it wrong", async () => {
+    const { latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+
+    firestore.docs.set(`cribs/${pip.uid}/furniture/b`, {
+      kind: "hot-tub",
+      at: p(0, 4),
+      rotation: 0,
+    });
+    firestore.docs.set(`cribs/${pip.uid}/furniture/a`, { kind: "rug", at: p(0, 6), rotation: 0 });
+    await createFirestoreCribStore(db).moveFurniture(pip.uid, "a", { at: p(0, 7), rotation: 0 });
+
+    expect(latest()?.furniture.map(({ kind }) => kind)).toEqual(["rug"]);
   });
 });

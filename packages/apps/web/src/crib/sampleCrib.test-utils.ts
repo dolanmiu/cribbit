@@ -51,6 +51,7 @@ export function sampleCrib(): InhabitedCrib {
       order,
     })),
     plan: emptyPlan,
+    furniture: [],
   };
 }
 

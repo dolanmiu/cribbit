@@ -29,6 +29,9 @@ function renderStage() {
         crib={sampleCrib()}
         editPlan={vi.fn(async () => {})}
         queueTask={vi.fn(async () => {})}
+        moveFurniture={vi.fn()}
+        placeFurniture={vi.fn()}
+        removeFurniture={vi.fn()}
         setClock={vi.fn()}
         withdrawTask={vi.fn()}
       />
@@ -143,5 +146,26 @@ describe("IsometricRtsDemo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+  });
+
+  it("opens the shop in Shop mode, turns the piece in hand with R, and puts it back with Escape", () => {
+    renderStage();
+    const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Shop" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Pick something from the shop, or click a piece to move it",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Bookshelf" }));
+    expect(screen.getByRole("button", { name: "Turn" })).toBeInTheDocument();
+
+    fireEvent.keyDown(stage, { key: "r" });
+    fireEvent.keyDown(stage, { key: "Escape" });
+    expect(screen.queryByRole("button", { name: "Turn" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Bookshelf" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 });

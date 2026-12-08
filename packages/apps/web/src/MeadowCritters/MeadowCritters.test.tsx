@@ -44,6 +44,7 @@ function meadowOf(
     <MeadowCritters
       clock={sampleCrib().clock}
       critters={withPip(status, activity)}
+      furniture={[]}
       plan={emptyPlan}
       tasks={tasks}
     />

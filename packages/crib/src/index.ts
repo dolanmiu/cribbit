@@ -19,6 +19,13 @@ export {
   mayStartBreak,
   passMinute,
 } from "./needs/passMinute";
+export {
+  type FurnitureBlocks,
+  type FurnitureSpec,
+  type FurnitureUse,
+  furnitureSpecs,
+  type ShopAisle,
+} from "./furniture/catalogue";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export {

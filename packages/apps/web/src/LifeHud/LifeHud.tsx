@@ -11,6 +11,7 @@ import {
 import type { BuildTool } from "../building/mode/buildTools";
 import type { OpenCrib } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";
+import type { ShopMode } from "../furniture/useShopMode";
 import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";
 import { CritterCard } from "./CritterCard/CritterCard";
@@ -19,6 +20,7 @@ import { RecentreIcon } from "./HudIcon";
 import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
+import { ShopPalette } from "./ShopPalette/ShopPalette";
 
 import "./lifeHud.css";
 
@@ -39,6 +41,9 @@ export type HudBuildControls = {
   onToolChange: (tool: BuildTool) => void;
 };
 
+/** The shop as the tray drives it: the piece in hand, the line for the status, and what to do with it. */
+export type HudShopControls = Pick<ShopMode, "held" | "note" | "choose" | "turn" | "putAway">;
+
 /** The stored crib the tray brings to life, and the writes a player makes from it. */
 export type HudMeadow = Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask">;
 
@@ -49,14 +54,15 @@ type LifeHudProps = {
   mode: HudMode;
   onModeChange: (mode: HudMode) => void;
   build: HudBuildControls;
+  shop: HudShopControls;
 };
 
-/** Shop says plainly that it is not ready, rather than doing nothing. */
-function getModeNote(mode: HudMode, build: HudBuildControls): string | null {
+/** Build and Shop each say what to do next, or why the change in hand won't go. */
+function getModeNote(mode: HudMode, build: HudBuildControls, shop: HudShopControls): string | null {
   const notes: Record<HudMode, string | null> = {
     live: null,
     build: build.note,
-    shop: "The shop hasn't opened yet",
+    shop: shop.note,
   };
 
   return notes[mode];
@@ -74,11 +80,12 @@ export function LifeHud({
   mode,
   onModeChange,
   build,
+  shop,
 }: LifeHudProps) {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
   const [selectedId, setSelectedId] = useState(life.critters[0].id);
   const selected = findCritter(life.critters, selectedId);
-  const modeNote = getModeNote(mode, build);
+  const modeNote = getModeNote(mode, build, shop);
   const statusMessage =
     panStatus === "idle" && modeNote !== null ? modeNote : panMessages[panStatus];
 
@@ -129,6 +136,14 @@ export function LifeHud({
           />
         )}
         {mode === "build" && <BuildPalette onToolChange={build.onToolChange} tool={build.tool} />}
+        {mode === "shop" && (
+          <ShopPalette
+            held={shop.held}
+            onChoose={shop.choose}
+            onPutAway={shop.putAway}
+            onTurn={shop.turn}
+          />
+        )}
       </section>
     </TooltipProvider>
   );

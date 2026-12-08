@@ -1,6 +1,8 @@
 import type { Vec2 } from "../../building/geometry/vec2";
 import type { Lot } from "../../building/lot/lot";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
+import type { PlacedFurniture } from "../../furniture/footprint";
+import { furnitureBlockers } from "../../furniture/furnitureBlockers";
 import { cottageFootprint } from "../../MeadowScenery/sceneryLayout";
 import { needSpots } from "../places/needSpots";
 import { stations } from "../places/stations";
@@ -37,11 +39,14 @@ function outline(centre: Vec2, width: number, depth: number): NavBlocker[] {
 
 /**
  * What stands in the meadow besides the walls the household builds: the
- * cottage, the task board, the out-tray, the stations, the picnic table and a
- * desk for each of `household` critters. Critters walk round these as they do
- * round walls.
+ * cottage, the task board, the out-tray, the stations, the picnic table, a
+ * desk for each of `household` critters, and the furniture they've placed.
+ * Critters walk round these as they do round walls.
  */
-export function groundBlockers(household: number): NavBlocker[] {
+export function groundBlockers(
+  household: number,
+  furniture: readonly PlacedFurniture[] = [],
+): NavBlocker[] {
   const desks = Array.from({ length: household }, (_, slot) => {
     const spot = deskSpot(slot);
 
@@ -57,5 +62,6 @@ export function groundBlockers(household: number): NavBlocker[] {
       blocks === null ? [] : outline(blocks.at, blocks.width, blocks.depth),
     ),
     ...desks.flat(),
+    ...furnitureBlockers(furniture, clearance),
   ];
 }

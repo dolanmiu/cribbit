@@ -30,6 +30,10 @@ JavaScript SDK, which runs in Node as well as the browser.
   `nextOrder`) and works out a `statusChange`, which starts a break the moment
   a task ends if a need is low; `onBreak` says whether that break still holds
   up the next task. All are pure.
+- `furniture/catalogue.ts` is the shop's catalogue (`furnitureSpecs`): each
+  piece's name, the ground it covers, which sides critters walk round and what
+  they do there (an agent's step or a need), shared so every player and
+  runner reads a piece alike.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction

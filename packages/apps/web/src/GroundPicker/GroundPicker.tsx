@@ -1,6 +1,6 @@
-import type { PlanPointerEvent } from "../../building/mode/buildModeState";
-import { planPointerHandlers } from "../../planPointer";
-import { sceneLevels } from "../../sceneLevels";
+import type { PlanPointerEvent } from "../building/mode/buildModeState";
+import { planPointerHandlers } from "../planPointer";
+import { sceneLevels } from "../sceneLevels";
 
 type GroundPickerProps = {
   onPointer: (event: PlanPointerEvent) => void;

@@ -1,10 +1,14 @@
 import {
+  collection,
+  deleteDoc,
   doc,
   type DocumentSnapshot,
   type Firestore,
   onSnapshot,
+  type QuerySnapshot,
   runTransaction,
   serverTimestamp,
+  setDoc,
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
@@ -16,13 +20,21 @@ import {
   findCrib,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
-import { cribChildPath, cribPath, mainPlanId, type PlanDocument } from "@cribbit/models";
+import {
+  cribChildPath,
+  cribPath,
+  type FurnitureDocument,
+  mainPlanId,
+  type PlanDocument,
+} from "@cribbit/models";
 
 import type { Account } from "../../account/account";
 import type { BuildPlan } from "../../building/plan/buildPlan";
+import type { PlacedFurniture } from "../../furniture/footprint";
 import type { CribStore } from "../cribSnapshot";
 import { rebaseEdit } from "../planEdits";
 import { foundCrib } from "./founding";
+import { furnitureOf } from "./readFurniture";
 import { planOf } from "./readPlan";
 
 /** Writes a new crib and everything in it as one batch, so it is never half-founded. */
@@ -74,14 +86,15 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
       return account.uid;
     },
 
-    // The crib as runners see it, and its plan, are held back until both have
-    // reported once, so the meadow never opens half-loaded.
+    // The crib as runners see it, its plan and its furniture are held back
+    // until all have reported once, so the meadow never opens half-loaded.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
+      let furniture: readonly PlacedFurniture[] | undefined;
       const report = () => {
-        if (running !== undefined && plan !== undefined) {
-          onChange({ ...running, plan });
+        if (running !== undefined && plan !== undefined && furniture !== undefined) {
+          onChange({ ...running, plan, furniture });
         }
       };
       const listeners = [
@@ -98,6 +111,14 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
           doc(db, cribChildPath(cribId, "plans", mainPlanId)),
           (snapshot: DocumentSnapshot) => {
             plan = planOf(snapshot.data() as PlanDocument | undefined);
+            report();
+          },
+          onError,
+        ),
+        onSnapshot(
+          collection(db, cribChildPath(cribId, "furniture")),
+          (snapshot: QuerySnapshot) => {
+            furniture = furnitureOf(snapshot.docs);
             report();
           },
           onError,
@@ -134,6 +155,26 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
           updatedAt: serverTimestamp(),
         });
       });
+    },
+
+    async placeFurniture(cribId, uid, { id, kind, at, rotation }) {
+      const piece: Record<keyof FurnitureDocument, unknown> = {
+        kind,
+        at,
+        rotation,
+        placedBy: uid,
+        placedAt: serverTimestamp(),
+      };
+
+      await setDoc(doc(db, cribChildPath(cribId, "furniture", id)), piece);
+    },
+
+    async moveFurniture(cribId, id, { at, rotation }) {
+      await updateDoc(doc(db, cribChildPath(cribId, "furniture", id)), { at, rotation });
+    },
+
+    async removeFurniture(cribId, id) {
+      await deleteDoc(doc(db, cribChildPath(cribId, "furniture", id)));
     },
 
     ...createRunnerWrites(db),

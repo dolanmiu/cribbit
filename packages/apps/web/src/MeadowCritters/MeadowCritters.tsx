@@ -15,6 +15,7 @@ import type { BuildPlan } from "../building/plan/buildPlan";
 import { critterPlaces } from "../critters/places/critterPlaces";
 import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
+import type { PlacedFurniture } from "../furniture/footprint";
 import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { OutTray } from "./OutTray/OutTray";
@@ -33,6 +34,8 @@ type MeadowCrittersProps = {
   readonly plan: BuildPlan;
   /** The shared clock, which says which needs the critters are away seeing to. */
   readonly clock: SharedClock;
+  /** The furniture standing in the crib, which they walk round. */
+  readonly furniture: readonly PlacedFurniture[];
 };
 
 /** How often the critters are looked at again, to see if a break has begun or it's time to wander. */
@@ -54,11 +57,12 @@ export const MeadowCritters = memo(function MeadowCritters({
   tasks,
   plan,
   clock,
+  furniture,
 }: MeadowCrittersProps) {
   const household = critters.length;
   const blockers = useMemo(
-    () => [...navBlockers(plan), ...groundBlockers(household)],
-    [plan, household],
+    () => [...navBlockers(plan), ...groundBlockers(household, furniture)],
+    [plan, household, furniture],
   );
   const still = usePrefersReducedMotion();
   const nowMs = useWallClock(lookAgainMs);

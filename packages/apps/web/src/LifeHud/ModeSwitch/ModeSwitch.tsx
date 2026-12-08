@@ -5,8 +5,8 @@ import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle
 import { BuildIcon, LiveIcon, ShopIcon } from "../HudIcon";
 
 /**
- * The life-sim modes the HUD offers. Live and Build work today; Shop exists so
- * the tray shows where furniture will live.
+ * The life-sim modes the HUD offers: Live to watch and tend the household,
+ * Build to put up walls, and Shop to furnish the crib.
  */
 export type HudMode = "live" | "build" | "shop";
 

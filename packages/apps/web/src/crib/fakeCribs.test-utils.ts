@@ -13,6 +13,12 @@ export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
   let current = crib;
   let watcher: ((crib: CribSnapshot) => void) | null = null;
   let failWatch: ((error: unknown) => void) | null = null;
+  const changeFurniture = (
+    change: (furniture: CribSnapshot["furniture"]) => CribSnapshot["furniture"],
+  ) => {
+    current = { ...current, furniture: change(current.furniture) };
+    watcher?.(current);
+  };
   const changeTasks = (change: (tasks: CribSnapshot["tasks"]) => CribSnapshot["tasks"]) => {
     current = { ...current, tasks: change(current.tasks) };
     watcher?.(current);
@@ -34,6 +40,17 @@ export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
       watcher?.(current);
     }),
     editPlan: vi.fn(async () => {}),
+    placeFurniture: vi.fn<CribStore["placeFurniture"]>(async (_cribId, _uid, piece) =>
+      changeFurniture((furniture) => [...furniture, piece]),
+    ),
+    moveFurniture: vi.fn<CribStore["moveFurniture"]>(async (_cribId, id, setting) =>
+      changeFurniture((furniture) =>
+        furniture.map((piece) => (piece.id === id ? { ...piece, ...setting } : piece)),
+      ),
+    ),
+    removeFurniture: vi.fn<CribStore["removeFurniture"]>(async (_cribId, id) =>
+      changeFurniture((furniture) => furniture.filter((piece) => piece.id !== id)),
+    ),
     perform: vi.fn<CribStore["perform"]>(async () => {}),
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
     setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),

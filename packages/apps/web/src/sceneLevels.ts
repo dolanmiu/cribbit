@@ -4,11 +4,13 @@
  */
 export const sceneLevels = {
   ground: 0,
-  /** The lot's pale pad, shown only while building. */
+  /** The lot's pale pad, shown while building or furnishing. */
   pad: 0.03,
   /** Room floors, over the pad so building never tints them. */
   floor: 0.04,
   /** Rooms inside rooms are lifted this much per layer, so their floors never flicker. */
   floorStep: 0.002,
   marker: 0.07,
+  /** Where furniture stands: on any floor, so a rug laid indoors isn't swallowed by it. */
+  furniture: 0.05,
 } as const;
