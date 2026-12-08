@@ -8,32 +8,6 @@
   width: 23rem;
 }
 
-.piece-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.piece-card__title {
-  margin: 0;
-  color: var(--hud-leaf);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.piece-card__close.piece-card__close {
-  color: var(--hud-muted);
-}
-
-.piece-card__lede {
-  margin: 0;
-  color: var(--hud-muted);
-  font-size: 0.85rem;
-  line-height: 1.3;
-}
-
 .piece-card__hooks {
   display: grid;
   gap: 0.5rem;
@@ -43,19 +17,10 @@
 }
 
 /*
- * Each hook is a paper slip: what it shows large in ink, then how it was wired
- * and kept in the muted voice. A hook not wired yet shows what it's for, in a
- * dashed slip, as a fitting not fitted yet would.
+ * Each hook is a paper slip (hudCard.css): what it shows large in ink, then how
+ * it was wired and kept in the muted voice. A hook not wired yet shows what
+ * it's for, in a dashed slip, as a fitting not fitted yet would.
  */
-.hook-item {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.55rem 0.7rem 0.4rem;
-  border: 1px solid var(--hud-line);
-  border-radius: 0.9rem;
-  background: #fffdf4;
-}
-
 .hook-item[data-wired="false"] {
   border-style: dashed;
   background: transparent;

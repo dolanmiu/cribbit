@@ -61,22 +61,27 @@ export const firestore = (() => {
       where: (field: string, _op: string, value: unknown) => ({ field, value }),
       limit: () => null,
       query: (
-        { group }: { group: string },
-        { field, value }: { field: string; value: unknown },
-      ) => ({ group, field, value }),
+        ref: { group: string } | { path: string; collection: true },
+        ...parts: readonly ({ field: string; value: unknown } | null)[]
+      ) => ({ ...ref, conditions: parts.filter((part) => part !== null) }),
       getDocs: async (
-        ref: { group: string; field: string; value: unknown } | { path: string; collection: true },
-      ) =>
-        "path" in ref
-          ? { docs: childrenOf(ref.path) }
-          : {
-              docs: [...docs.entries()]
-                .filter(
-                  ([path, data]) =>
-                    path.split("/").at(-2) === ref.group && data[ref.field] === ref.value,
-                )
-                .map(([path]) => snapshotOf(path)),
-            },
+        ref: ({ group: string } | { path: string; collection: true }) & {
+          conditions?: readonly { field: string; value: unknown }[];
+        },
+      ) => {
+        const found =
+          "path" in ref
+            ? childrenOf(ref.path)
+            : [...docs.keys()]
+                .filter((path) => path.split("/").at(-2) === ref.group)
+                .map(snapshotOf);
+
+        return {
+          docs: found.filter((snapshot) =>
+            (ref.conditions ?? []).every(({ field, value }) => snapshot.data()?.[field] === value),
+          ),
+        };
+      },
       onSnapshot: (
         ref: { path: string; collection?: boolean },
         onNext: (snapshot: unknown) => void,

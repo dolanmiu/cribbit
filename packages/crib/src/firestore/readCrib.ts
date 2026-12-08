@@ -79,9 +79,9 @@ export function critterOf(snapshot: DocumentSnapshot): Omit<StoredCritter, "runn
 }
 
 export function taskOf(snapshot: DocumentSnapshot): QueuedTask {
-  const { critterId, title, state, order } = snapshot.data() as TaskDocument;
+  const { critterId, title, state, order, updatedAt } = snapshot.data(estimate) as TaskDocument;
 
-  return { id: snapshot.id, critterId, title, state, order };
+  return { id: snapshot.id, critterId, title, state, order, updatedAtMs: updatedAt.toMillis() };
 }
 
 export function runnerOf(snapshot: DocumentSnapshot): StoredRunner {

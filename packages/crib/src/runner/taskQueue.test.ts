@@ -20,6 +20,7 @@ const task = (
   title: `Task ${id}`,
   state,
   order,
+  updatedAtMs: 0,
 });
 
 const withTasks = (...tasks: QueuedTask[]): RunningCrib => ({ ...sampleCrib(), tasks });

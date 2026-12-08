@@ -6,7 +6,7 @@ import { outTray, standAt, taskBoard } from "../places/workYard";
 import { stopsAfter, stopTarget } from "./trips";
 
 function task(id: string, state: QueuedTask["state"], critterId: string | null = "pip") {
-  return { id, critterId, title: id, state, order: 0 };
+  return { id, critterId, title: id, state, order: 0, updatedAtMs: 0 };
 }
 
 describe("stopsAfter", () => {

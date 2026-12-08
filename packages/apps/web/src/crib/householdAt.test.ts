@@ -7,7 +7,15 @@ import { currentTask, householdAt, idleTask } from "./householdAt";
 import { sampleCrib } from "./sampleCrib.test-utils";
 
 function task(overrides: Partial<QueuedTask>): QueuedTask {
-  return { id: "t", critterId: "pip", title: "A task", state: "queued", order: 0, ...overrides };
+  return {
+    id: "t",
+    critterId: "pip",
+    title: "A task",
+    state: "queued",
+    order: 0,
+    updatedAtMs: 0,
+    ...overrides,
+  };
 }
 
 describe("currentTask", () => {

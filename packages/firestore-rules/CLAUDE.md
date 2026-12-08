@@ -54,7 +54,9 @@ name the claimant's own live runner, for a critter that exists, and cannot be
 taken from a runner still beating. While a live runner holds a critter's lease,
 only its owner changes the critter's status, activity, needs or position. A hook is written as the person writing it,
 stamped with the server's time, under the id its piece and hook make, so two
-documents never claim one hook. People join only by writing their own
+documents never claim one hook. A keepsake is written once, as the person
+writing it with the server's time, and never changed; one on the web must be
+an `http` or `https` address, so it can never be a script. People join only by writing their own
 membership, either in the batch that founds the crib or with an open invite to
 that crib. Anything not matched is denied.
 

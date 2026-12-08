@@ -168,4 +168,29 @@ describe("what a crib holds", () => {
     await assertFails(setDoc(ref, { ...today, value: "x".repeat(121) }));
     await assertSucceeds(deleteDoc(ref));
   });
+
+  it("keeps what an agent left, as whoever runs it, with only web links players can open", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "keepsakes", "k1"));
+    const roadmap = {
+      taskId: "t1",
+      critterId: "pip",
+      title: "Q3 roadmap in Notion",
+      place: "web",
+      where: "https://www.notion.so/q3-roadmap",
+      leftBy: playerUid,
+      leftAt: serverTimestamp(),
+    };
+    const elsewhere = (changes: object) =>
+      setDoc(doc(db, cribChildPath(cribId, "keepsakes", "k2")), { ...roadmap, ...changes });
+
+    await assertSucceeds(setDoc(ref, roadmap));
+    await assertFails(updateDoc(ref, { title: "Q4 roadmap" }));
+    await assertSucceeds(elsewhere({ place: "file", where: "/home/sam/notes/roadmap.md" }));
+    await assertFails(elsewhere({ where: "javascript:alert(1)" }));
+    await assertFails(elsewhere({ place: "attic" }));
+    await assertFails(elsewhere({ leftBy: strangerUid }));
+    await assertSucceeds(deleteDoc(ref));
+  });
 });

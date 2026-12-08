@@ -5,6 +5,7 @@ import {
   type CritterDocument,
   type FurnitureDocument,
   type HookDocument,
+  type KeepsakeDocument,
   type LeaseDocument,
   mainPlanId,
   type PlanDocument,
@@ -179,5 +180,24 @@ export function createHooksRules(root: RootFunctions): IFirestoreRulesModelConst
     isValid: root.isHook,
     onCreate: stamped,
     onUpdate: stamped,
+  });
+}
+
+/**
+ * What finished work left in the world, written once by an agent through its
+ * runner's account and never changed, though anyone in the crib may clear one
+ * away. A keepsake on the web is a link players open, so it must be `http` or
+ * `https`: never a `javascript:` or `data:` address.
+ */
+export function createKeepsakesRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+  return createContentRules(root, {
+    path: `/${collections.keepsakes}/{keepsakeId}`,
+    isValid: root.isKeepsake,
+    onCreate: [
+      `${field<KeepsakeDocument>(incoming, "leftBy")} == ${signedInUid}`,
+      stampedNow<KeepsakeDocument>("leftAt"),
+      `(${field<KeepsakeDocument>(incoming, "place")} != 'web' || ${field<KeepsakeDocument>(incoming, "where")}.matches('https?://.+'))`,
+    ],
+    onUpdate: ["false"],
   });
 }

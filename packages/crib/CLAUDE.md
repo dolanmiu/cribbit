@@ -39,6 +39,9 @@ JavaScript SDK, which runs in Node as well as the browser.
   (`hookValueProblem`). `furniture/hookTasks.ts` writes the tasks that ask an
   agent to wire a hook up or look it up again, and says which are due
   (`hooksDue`), so the web app and the terminal word them alike.
+- `keepsakes/keepsakes.ts` says where a keepsake is kept (`keepsakePlace`:
+  a web address or a file's full path) and why one can't be left
+  (`keepsakeProblem`).
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
@@ -46,7 +49,8 @@ JavaScript SDK, which runs in Node as well as the browser.
   queues tasks and moves them along, which any member may do.
   `createFurnishingsStore` reads or follows the furniture and what its hooks
   show, writes a hook, and takes a piece away with its hooks, for the web app and
-  the terminal's MCP server alike.
+  the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
+  leaves keepsakes, and finds the task a critter's agent has in hand.
 
 Every interval and limit is in `runnerSettings` from `@cribbit/models`; read
 it rather than writing a number.

@@ -13,10 +13,12 @@ import {
 import type { RunningCrib } from "@cribbit/crib";
 import {
   createFurnishingsStore,
+  createKeepsakeStore,
   createRunnerWrites,
   createTaskWrites,
   findCrib,
   type StoredHook,
+  type StoredKeepsake,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
 import {
@@ -59,6 +61,7 @@ async function foundCribAt(db: Firestore, cribId: string, account: Account): Pro
  */
 export function createFirestoreCribStore(db: Firestore): CribStore {
   const furnishings = createFurnishingsStore(db);
+  const keepsakeStore = createKeepsakeStore(db);
 
   return {
     async openCrib(account) {
@@ -86,17 +89,18 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
       return account.uid;
     },
 
-    // The crib as runners see it, its plan, its furniture and what that shows
-    // are held back until all have reported once, so the meadow never opens
-    // half-loaded.
+    // The crib as runners see it, its plan and its furniture are held back
+    // until all have reported once, so the meadow never opens half-loaded;
+    // hooks and keepsakes only add to what's drawn, so they follow when heard.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
       let furniture: readonly PlacedFurniture[] | undefined;
-      let hooks: readonly StoredHook[] | undefined;
+      let hooks: readonly StoredHook[] = [];
+      let keepsakes: readonly StoredKeepsake[] = [];
       const report = () => {
         if (running !== undefined && plan !== undefined && furniture !== undefined) {
-          onChange({ ...running, plan, furniture, hooks: hooks ?? [] });
+          onChange({ ...running, plan, furniture, hooks, keepsakes });
         }
       };
       const listeners = [
@@ -122,6 +126,14 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
           (furnished) => {
             furniture = furnished.furniture;
             hooks = furnished.hooks;
+            report();
+          },
+          onError,
+        ),
+        keepsakeStore.watch(
+          cribId,
+          (left) => {
+            keepsakes = left;
             report();
           },
           onError,

@@ -34,7 +34,7 @@ function spotOf(status: AgentStatus): Vec2 {
 
 /** One of Pip's tasks, in the state given. */
 function pipTask(id: string, state: QueuedTask["state"], order = 0): QueuedTask {
-  return { id, critterId: "pip", title: `Task ${id}`, state, order };
+  return { id, critterId: "pip", title: `Task ${id}`, state, order, updatedAtMs: 0 };
 }
 
 function meadowOf(

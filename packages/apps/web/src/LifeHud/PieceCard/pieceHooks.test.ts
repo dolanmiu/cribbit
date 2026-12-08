@@ -37,7 +37,7 @@ function hookOn(piece: PlacedFurniture, changes: Partial<StoredHook> = {}): Stor
 }
 
 function task(title: string, state: QueuedTask["state"]): QueuedTask {
-  return { id: "t1", critterId: pip.id, title, state, order: 1 };
+  return { id: "t1", critterId: pip.id, title, state, order: 1, updatedAtMs: 0 };
 }
 
 describe("pieceHooks", () => {

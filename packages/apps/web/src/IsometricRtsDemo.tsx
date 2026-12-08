@@ -14,6 +14,7 @@ import { MeadowCritters } from "./MeadowCritters/MeadowCritters";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
 import { ShopLayer } from "./ShopLayer/ShopLayer";
 import { Structures } from "./Structures/Structures";
+import { TaskGarden } from "./TaskGarden/TaskGarden";
 import { useCameraPan } from "./useCameraPan";
 
 import "./isometric.css";
@@ -25,6 +26,11 @@ const shopKeys: Readonly<Record<string, "turn" | "putAway">> = {
   Delete: "putAway",
   Backspace: "putAway",
 };
+
+/** What a click in the meadow chose, whose card the tray raises in Live. */
+type Chosen =
+  | { readonly kind: "piece"; readonly id: string }
+  | { readonly kind: "flower"; readonly taskId: string };
 
 /**
  * The full-screen meadow and its one floating tray, showing an open crib. It
@@ -50,16 +56,28 @@ export function IsometricRtsDemo({
     removeFurniture,
   });
 
-  // The piece whose card is open, in Live; it closes if the piece is taken away.
-  const [pieceId, setPieceId] = useState<string | null>(null);
-  const choosePiece = useCallback((piece: PlacedFurniture) => setPieceId(piece.id), []);
-  const closePiece = useCallback(() => setPieceId(null), []);
-  const piece = mode === "live" ? (crib.furniture.find(({ id }) => id === pieceId) ?? null) : null;
+  // The piece or flower whose card is open, in Live; it closes if the thing goes.
+  const [chosen, setChosen] = useState<Chosen | null>(null);
+  const choosePiece = useCallback(
+    (piece: PlacedFurniture) => setChosen({ kind: "piece", id: piece.id }),
+    [],
+  );
+  const chooseFlower = useCallback((taskId: string) => setChosen({ kind: "flower", taskId }), []);
+  const closeCard = useCallback(() => setChosen(null), []);
+  const live = mode === "live";
+  const piece =
+    live && chosen?.kind === "piece"
+      ? (crib.furniture.find(({ id }) => id === chosen.id) ?? null)
+      : null;
+  const flower =
+    live && chosen?.kind === "flower" && crib.tasks.some(({ id }) => id === chosen.taskId)
+      ? chosen.taskId
+      : null;
 
   function handleModeChange(nextMode: HudMode) {
     build.cancel();
     shop.cancel();
-    setPieceId(null);
+    setChosen(null);
     setMode(nextMode);
   }
 
@@ -69,7 +87,7 @@ export function IsometricRtsDemo({
     if (event.key === "Escape") {
       build.cancel();
       shop.cancel();
-      setPieceId(null);
+      setChosen(null);
     } else if (shopKey !== undefined) {
       event.preventDefault();
       shop[shopKey]();
@@ -107,8 +125,14 @@ export function IsometricRtsDemo({
             hooks={crib.hooks}
             lifted={shop.lifted}
             chosen={piece?.id ?? null}
-            onPiece={mode === "live" ? choosePiece : shop.onPickUp}
+            onPiece={live ? choosePiece : shop.onPickUp}
             plan={crib.plan}
+            tasks={crib.tasks}
+          />
+          <TaskGarden
+            chosen={flower}
+            keepsakes={crib.keepsakes}
+            onFlower={live ? chooseFlower : null}
             tasks={crib.tasks}
           />
           {build.onPointer !== null && (
@@ -128,7 +152,7 @@ export function IsometricRtsDemo({
         mode={mode}
         onModeChange={handleModeChange}
         onRecentre={pan.recentre}
-        piece={{ chosen: piece, close: closePiece }}
+        chosen={{ piece, flower, close: closeCard }}
         panStatus={pan.panStatus}
       />
     </main>

@@ -18,6 +18,7 @@ import { furnishedHome } from "../critters/places/furnishedHome";
 import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
 import type { PlacedFurniture } from "../furniture/footprint";
+import { useWallClock } from "../useWallClock";
 import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { Furnishings } from "./Furnishings/Furnishings";
@@ -26,7 +27,6 @@ import { Stations } from "./Stations/Stations";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import { useTrips } from "./useTrips";
-import { useWallClock } from "./useWallClock";
 import { WalkingCritter } from "./WalkingCritter/WalkingCritter";
 
 type MeadowCrittersProps = {

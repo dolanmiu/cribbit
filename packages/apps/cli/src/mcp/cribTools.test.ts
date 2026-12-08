@@ -2,7 +2,14 @@
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { describe, expect, it, vi } from "vitest";
 
-import type { NewHook, StandingPiece, StoredHook } from "@cribbit/crib/firestore";
+import type {
+  NewHook,
+  NewKeepsake,
+  StandingPiece,
+  StoredHook,
+  StoredKeepsake,
+  TaskInHand,
+} from "@cribbit/crib/firestore";
 
 import { createCribTools } from "./cribTools";
 
@@ -19,8 +26,20 @@ type Reply = {
 };
 
 /** The crib's tools, as an agent reaches them over MCP, on a crib holding `furniture`. */
-async function connect(furniture: readonly StandingPiece[], hooks: readonly StoredHook[] = []) {
+async function connect(
+  furniture: readonly StandingPiece[],
+  hooks: readonly StoredHook[] = [],
+  { inHand = null, kept = [] }: { inHand?: TaskInHand | null; kept?: StoredKeepsake[] } = {},
+) {
   const written: NewHook[] = [];
+  const left: NewKeepsake[] = [];
+  const keepsakes = {
+    read: vi.fn(async () => kept),
+    leave: vi.fn(async (_cribId: string, _uid: string, keepsake: NewKeepsake) => {
+      left.push(keepsake);
+    }),
+    taskInHand: vi.fn(async () => inHand),
+  };
   const store = {
     read: vi.fn(async () => ({ furniture, hooks })),
     setHook: vi.fn(async (_cribId: string, _uid: string, hook: NewHook) => {
@@ -36,9 +55,14 @@ async function connect(furniture: readonly StandingPiece[], hooks: readonly Stor
 
     replies.get(reply.id)?.(reply);
   };
-  await createCribTools({ cribId: "crib-1", critterId: "pip", uid: "uid-1", store }).connect(
-    serverEnd,
-  );
+  await createCribTools({
+    cribId: "crib-1",
+    critterId: "pip",
+    uid: "uid-1",
+    store,
+    keepsakes,
+    newId: () => `k${left.length + 1}`,
+  }).connect(serverEnd);
   await agentEnd.start();
 
   const request = (method: string, params: Record<string, unknown>): Promise<Reply> => {
@@ -60,7 +84,7 @@ async function connect(furniture: readonly StandingPiece[], hooks: readonly Stor
   const call = async (name: string, args: Record<string, unknown> = {}) =>
     (await request("tools/call", { name, arguments: args })).result;
 
-  return { request, call, store, written };
+  return { request, call, store, written, left };
 }
 
 describe("createCribTools", () => {
@@ -68,7 +92,12 @@ describe("createCribTools", () => {
     const { request } = await connect([calendar]);
     const { result } = await request("tools/list", {});
 
-    expect(result.tools?.map(({ name }) => name)).toEqual(["list_furniture", "set_hook"]);
+    expect(result.tools?.map(({ name }) => name)).toEqual([
+      "list_furniture",
+      "set_hook",
+      "leave_keepsake",
+      "list_keepsakes",
+    ]);
   });
 
   it("lists each piece with its hooks, what they show and how they were wired", async () => {
@@ -157,5 +186,71 @@ describe("createCribTools", () => {
     );
     expect(await refused({ value: "x".repeat(121) })).toBe("Keep it to 120 characters.");
     expect(written).toEqual([]);
+  });
+
+  it("leaves a keepsake with the task in hand, wherever it's kept", async () => {
+    const { call, left } = await connect([], [], {
+      inHand: { id: "t1", title: "Write the Q3 roadmap" },
+    });
+    const reply = await call("leave_keepsake", {
+      title: "Q3 roadmap in Notion",
+      where: " https://www.notion.so/q3-roadmap ",
+    });
+
+    expect(reply.content[0].text).toBe(
+      'Left "Q3 roadmap in Notion" with the task "Write the Q3 roadmap".',
+    );
+    expect(left).toEqual([
+      {
+        id: "k1",
+        taskId: "t1",
+        critterId: "pip",
+        title: "Q3 roadmap in Notion",
+        place: "web",
+        where: "https://www.notion.so/q3-roadmap",
+      },
+    ]);
+  });
+
+  it("turns a keepsake back that no one could open, or that no task is in hand for", async () => {
+    const { call, left } = await connect([], [], {
+      inHand: { id: "t1", title: "Write the Q3 roadmap" },
+    });
+    const idle = await connect([]);
+
+    expect(
+      await call("leave_keepsake", { title: "Roadmap", where: "javascript:alert(1)" }),
+    ).toMatchObject({ isError: true });
+    expect(
+      await idle.call("leave_keepsake", { title: "Roadmap", where: "/home/sam/roadmap.md" }),
+    ).toMatchObject({
+      isError: true,
+      content: [{ text: expect.stringContaining("none is in hand") }],
+    });
+    expect([...left, ...idle.left]).toEqual([]);
+  });
+
+  it("lists what earlier tasks left, newest first", async () => {
+    const earlier: StoredKeepsake = {
+      id: "k1",
+      taskId: "t1",
+      critterId: "pip",
+      title: "Notes",
+      place: "file",
+      where: "/home/sam/notes.md",
+      leftAtMs: 0,
+    };
+    const { call } = await connect([], [], {
+      kept: [earlier, { ...earlier, id: "k2", title: "Roadmap", leftAtMs: 60_000 }],
+    });
+    const listed = JSON.parse((await call("list_keepsakes")).content[0].text) as {
+      title: string;
+      kept: string;
+    }[];
+
+    expect(listed.map(({ title, kept }) => [title, kept])).toEqual([
+      ["Roadmap", "as a file"],
+      ["Notes", "as a file"],
+    ]);
   });
 });

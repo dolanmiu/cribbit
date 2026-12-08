@@ -5,9 +5,11 @@ import { furnitureSpecs, hookValueProblem } from "@cribbit/crib";
 import type { FurnishingsStore, NewHook, StandingPiece } from "@cribbit/crib/firestore";
 import { hookMinutes, limits } from "@cribbit/models";
 
+import { type KeepsakeToolsContext, registerKeepsakeTools } from "./keepsakeTools";
+import { said } from "./said";
+
 /** Who the tools act for, and where they read and write the crib. */
-export type CribToolsContext = {
-  readonly cribId: string;
+export type CribToolsContext = KeepsakeToolsContext & {
   /** The critter whose agent is using them, which looks its hooks up again. */
   readonly critterId: string;
   /** Whoever the terminal is signed in as, who the writes are made as. */
@@ -23,10 +25,6 @@ type HookInput = {
   readonly wiring: string;
   readonly every_minutes?: number;
 };
-
-function said(text: string, isError = false) {
-  return { content: [{ type: "text" as const, text }], isError };
-}
 
 /**
  * The hook `input` asks for on one of `furniture`, or why it can't be shown,
@@ -80,7 +78,8 @@ export function hookFrom(
 
 /**
  * The crib's tools for an agent, as an MCP server: what furniture stands in
- * the crib and what its hooks can show, and a way to show something on one.
+ * the crib and what its hooks can show, a way to show something on one, and
+ * keepsakes of its work (`registerKeepsakeTools`).
  * The agent finds the value itself with whatever else it has (a calendar, an
  * inbox, a build), so any integration the person has given their agent can
  * feed the meadow.
@@ -169,6 +168,8 @@ export function createCribTools(context: CribToolsContext): McpServer {
       );
     },
   );
+
+  registerKeepsakeTools(server, context);
 
   return server;
 }
