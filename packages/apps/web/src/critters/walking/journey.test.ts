@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+
+import { journeyAt, planJourney, standingAt, type Target, targetsAhead } from "./journey";
+import { walkSpeed } from "./walking";
+
+const target = (x: number, z: number, linger: number): Target => ({
+  spot: { x, z },
+  facing: 1,
+  linger,
+  pose: "board",
+});
+
+/** Along the x axis: 1.6 units to a stop it lingers at for 1 second, then 1.6 more. */
+const journey = planJourney([], { x: 0, z: 0 }, [target(1.6, 0, 1), target(3.2, 0, 0)], 0);
+
+describe("journeyAt", () => {
+  it("walks each leg at the usual pace, facing the way it goes", () => {
+    const point = journeyAt(journey, 0.5);
+
+    expect(point.at.x).toBeCloseTo(0.5 * walkSpeed);
+    expect(point.facing).toBeCloseTo(Math.PI / 2);
+    expect(point.since).toBeNull();
+  });
+
+  it("lingers at a stop, facing as the stop asks, then goes on", () => {
+    const lingering = journeyAt(journey, 1.5);
+    const goingOn = journeyAt(journey, 2.5);
+
+    expect(lingering).toMatchObject({
+      at: { x: 1.6, z: 0 },
+      facing: 1,
+      leg: 0,
+    });
+    expect(lingering.since).toBeCloseTo(0.5);
+    expect(goingOn.leg).toBe(1);
+    expect(goingOn.at.x).toBeCloseTo(1.6 + 0.5 * walkSpeed);
+  });
+
+  it("stays at the last target for good", () => {
+    expect(journeyAt(journey, 60)).toMatchObject({
+      at: { x: 3.2, z: 0 },
+      leg: 1,
+    });
+  });
+
+  it("is already there for a critter standing still", () => {
+    expect(journeyAt(standingAt(target(2, 2, 0)), 0)).toMatchObject({
+      at: { x: 2, z: 2 },
+      since: 0,
+    });
+  });
+});
+
+describe("targetsAhead", () => {
+  it("keeps the stop a critter is walking to, but not one it has reached", () => {
+    expect(targetsAhead(journey, journeyAt(journey, 0.5))).toEqual([target(1.6, 0, 1)]);
+    expect(targetsAhead(journey, journeyAt(journey, 1.5))).toEqual([]);
+  });
+});

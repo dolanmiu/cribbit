@@ -2,7 +2,7 @@ import type { Vec2 } from "../../building/geometry/vec2";
 import type { Lot } from "../../building/lot/lot";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
 import { cottageFootprint } from "../../MeadowScenery/sceneryLayout";
-import { deskReach, deskSize, deskSpot } from "../places/critterPlaces";
+import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/workYard";
 
 /**
  * The ground critters walk over: the lot and the work yard beside it, up to
@@ -27,13 +27,16 @@ function outline(centre: Vec2, width: number, depth: number): NavBlocker[] {
     { x: left, z: front },
   ];
 
-  return corners.map((from, index) => ({ from, to: corners[(index + 1) % corners.length] }));
+  return corners.map((from, index) => ({
+    from,
+    to: corners[(index + 1) % corners.length],
+  }));
 }
 
 /**
  * What stands in the meadow besides the walls the household builds: the
- * cottage, and a desk for each of `household` critters. Critters walk round
- * these as they do round walls.
+ * cottage, the task board, the out-tray, and a desk for each of `household`
+ * critters. Critters walk round these as they do round walls.
  */
 export function groundBlockers(household: number): NavBlocker[] {
   const desks = Array.from({ length: household }, (_, slot) => {
@@ -44,6 +47,7 @@ export function groundBlockers(household: number): NavBlocker[] {
 
   return [
     ...outline(cottageFootprint, cottageFootprint.width, cottageFootprint.depth),
+    ...[taskBoard, outTray].flatMap(({ at, size }) => outline(at, size.width, size.depth)),
     ...desks.flat(),
   ];
 }

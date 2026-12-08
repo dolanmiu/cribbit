@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { meadowLot } from "../../building/lot/lot";
-import { critterPlaces, deskSpot } from "./critterPlaces";
+import { critterPlaces, wanderEvery } from "./critterPlaces";
+import { deskSpot } from "./workYard";
 
 const household = [
   { id: "pip", status: "working" },
@@ -55,6 +56,17 @@ describe("critterPlaces", () => {
     const outdoors = critterPlaces(crowdOf(24)).filter(({ place }) => place !== "desk");
 
     expect(outdoors.every(({ spot }) => onLot(spot))).toBe(true);
+  });
+
+  it("wanders resting critters between spots of their own as time goes by", () => {
+    const resting = crowdOf(3, "complete");
+    const at = (seconds: number) =>
+      critterPlaces(resting, seconds * 1000).map(({ spot }) => `${spot.x},${spot.z}`);
+    const rounds = Array.from({ length: 8 }, (_, round) => at(round * wanderEvery + 1));
+
+    expect(new Set(rounds.map((spots) => spots[0])).size).toBeGreaterThan(1);
+    expect(rounds.every((spots) => new Set(spots).size === spots.length)).toBe(true);
+    expect(critterPlaces(resting)).toEqual(critterPlaces(resting, 0));
   });
 
   it("is the same for everyone looking at the same crib", () => {

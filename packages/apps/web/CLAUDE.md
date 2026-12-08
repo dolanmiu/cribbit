@@ -102,14 +102,20 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   who is in view. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
   with a thought bubble, so the household reads at a glance.
-- Critters walk the meadow by their status alone, so every player sees the
-  same and nothing is written as they walk. `src/critters/places` says where
-  each goes (`critterPlaces`: its desk in the work yard while working, the
-  front of the garden when it needs you, the lawn when done), and
-  `src/critters/walking` how it gets there: `strideAt` along a `findPath`
-  route over `meadowGrounds`, around walls and `groundBlockers` (the cottage
-  and desks). `src/MeadowCritters` draws them, moving each in `useFrame` from
-  refs so walking never re-renders React, and honours reduced motion.
+- Critters walk the meadow by their status and the real clock, so every
+  player sees the same and nothing is written as they walk.
+  `src/critters/places` says where each goes (`critterPlaces`: its desk while
+  working, the front of the garden when it needs you, wandering the lawn when
+  done), and `workYard` lays out the desks, the task board and the out-tray.
+  `src/critters/trips` turns the queue moving on into calls on the way
+  (`stopsAfter`: the tray for a task that ended, the board for one that
+  began), which the meadow sees as they happen rather than stores.
+  `src/critters/walking` is how a critter gets there and what it does:
+  `planJourney`/`journeyAt` walk it through its targets along `findPath`
+  routes over `meadowGrounds`, around walls and `groundBlockers`, and
+  `postureAt` gives each pose its small moments. `src/MeadowCritters` draws
+  them, moving each in `useFrame` from refs so walking never re-renders React,
+  and honours reduced motion.
 
 ## Build mode
 

@@ -1,12 +1,15 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { QueuedTask } from "@cribbit/crib";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
 import type { AgentStatus } from "@cribbit/models";
 
-import type { Vec2 } from "../building/geometry/vec2";
+import { distance, type Vec2 } from "../building/geometry/vec2";
+import { meadowLot } from "../building/lot/lot";
 import { emptyPlan } from "../building/plan/buildPlan";
-import { critterPlaces, deskSpot } from "../critters/places/critterPlaces";
+import { critterPlaces, towardYou } from "../critters/places/critterPlaces";
+import { deskSpot, outTray, standAt, taskBoard } from "../critters/places/workYard";
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { MeadowCritters } from "./MeadowCritters";
 
@@ -18,31 +21,57 @@ function withPip(status: AgentStatus) {
   return household.map((critter) => (critter === pip ? { ...critter, status } : critter));
 }
 
-function spotOf(status: AgentStatus): Vec2 {
-  const critters = withPip(status);
+const pipSlot = household.findIndex((critter) => critter === pip);
 
-  return critterPlaces(critters)[critters.findIndex((critter) => critter.name === "Pip")].spot;
+function spotOf(status: AgentStatus): Vec2 {
+  return critterPlaces(withPip(status))[pipSlot].spot;
 }
 
-async function createMeadow(status: AgentStatus) {
-  const renderer = await ReactThreeTestRenderer.create(
-    <MeadowCritters critters={withPip(status)} plan={emptyPlan} />,
-  );
-  const whereIsPip = () => {
-    const { position } = renderer.scene.find(named(`critter ${pip?.id}`)).instance as unknown as {
+/** One of Pip's tasks, in the state given. */
+function pipTask(id: string, state: QueuedTask["state"], order = 0): QueuedTask {
+  return { id, critterId: "pip", title: `Task ${id}`, state, order };
+}
+
+function meadowOf(status: AgentStatus, tasks: readonly QueuedTask[] = []) {
+  return <MeadowCritters critters={withPip(status)} plan={emptyPlan} tasks={tasks} />;
+}
+
+async function createMeadow(status: AgentStatus, tasks: readonly QueuedTask[] = []) {
+  const renderer = await ReactThreeTestRenderer.create(meadowOf(status, tasks));
+  const pipFigure = () =>
+    renderer.scene.find(named(`critter ${pip?.id}`)).instance as unknown as {
       position: { x: number; z: number };
+      rotation: { y: number };
     };
+  const whereIsPip = () => {
+    const { position } = pipFigure();
 
     return { x: position.x, z: position.z };
   };
 
-  return { renderer, whereIsPip };
+  /** Steps the meadow on a frame at a time, saying how close Pip came to `spot`. */
+  const closestTo = async (spot: Vec2, frames: number): Promise<number> => {
+    let closest = Infinity;
+
+    for (let frame = 0; frame < frames; frame += 1) {
+      await renderer.advanceFrames(1, 0.1);
+      closest = Math.min(closest, distance(whereIsPip(), spot));
+    }
+
+    return closest;
+  };
+
+  return { renderer, whereIsPip, pipFigure, closestTo };
 }
 
 function preferLessMotion() {
   vi.stubGlobal(
     "matchMedia",
-    vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    vi.fn(() => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
   );
 }
 
@@ -66,7 +95,7 @@ describe("MeadowCritters", () => {
 
     expect(renderer.scene.findAll(named("needs you"))).toHaveLength(1);
 
-    await renderer.update(<MeadowCritters critters={withPip("blocked")} plan={emptyPlan} />);
+    await renderer.update(meadowOf("blocked"));
 
     expect(renderer.scene.findAll(named("needs you"))).toHaveLength(2);
   });
@@ -77,7 +106,75 @@ describe("MeadowCritters", () => {
     await renderer.advanceFrames(1, 0.016);
 
     expect(whereIsPip()).toEqual(spotOf("working"));
-    expect(whereIsPip()).toEqual(deskSpot(household.indexOf(pip ?? household[0])));
+    expect(whereIsPip()).toEqual(deskSpot(pipSlot));
+  });
+
+  it("pins a card on the board for each waiting task, and stacks them on their critter's desk", async () => {
+    const { renderer } = await createMeadow("working", [
+      pipTask("a", "active"),
+      pipTask("b", "queued", 1),
+      pipTask("c", "queued", 2),
+      { ...pipTask("d", "queued"), critterId: null },
+      pipTask("e", "done"),
+    ]);
+    const board = renderer.scene.find(named("task board"));
+    const desk = renderer.scene.find(named(`desk ${pipSlot}`));
+    const tray = renderer.scene.find(named("out tray"));
+
+    expect(board.findAll(named("card"))).toHaveLength(3);
+    expect(desk.findAll(named("sheet"))).toHaveLength(2);
+    expect(tray.findAll(named("sheet"))).toHaveLength(1);
+  });
+
+  it("hands finished work in at the out-tray on the way to rest", async () => {
+    const { renderer, whereIsPip, closestTo } = await createMeadow("working", [
+      pipTask("a", "active"),
+    ]);
+
+    await renderer.update(meadowOf("complete", [pipTask("a", "done")]));
+
+    expect(await closestTo(standAt(outTray, pipSlot), 80)).toBeLessThan(0.05);
+
+    await renderer.advanceFrames(150, 0.1);
+
+    expect(whereIsPip().z).toBeGreaterThanOrEqual(meadowLot.minZ);
+    expect(distance(whereIsPip(), standAt(outTray, pipSlot))).toBeGreaterThan(0.5);
+  });
+
+  it("takes the next task's card down from the board before settling at its desk", async () => {
+    const { renderer, whereIsPip, closestTo } = await createMeadow("working", [
+      pipTask("a", "active"),
+      pipTask("b", "queued", 1),
+    ]);
+
+    await renderer.update(meadowOf("working", [pipTask("a", "done"), pipTask("b", "active", 1)]));
+
+    expect(await closestTo(standAt(outTray, pipSlot), 80)).toBeLessThan(0.05);
+    expect(await closestTo(standAt(taskBoard, pipSlot), 120)).toBeLessThan(0.05);
+
+    await renderer.advanceFrames(100, 0.1);
+
+    expect(whereIsPip().x).toBeCloseTo(deskSpot(pipSlot).x);
+    expect(whereIsPip().z).toBeCloseTo(deskSpot(pipSlot).z);
+  });
+
+  it("drops its calls and comes straight to you when it needs you", async () => {
+    const { renderer, closestTo } = await createMeadow("working", [pipTask("a", "active")]);
+
+    await renderer.update(meadowOf("blocked", [pipTask("a", "done"), pipTask("b", "blocked")]));
+
+    expect(await closestTo(standAt(outTray, pipSlot), 120)).toBeGreaterThan(1);
+  });
+
+  it("turns to look at you when you point at it", async () => {
+    const { renderer, pipFigure } = await createMeadow("working");
+
+    await renderer.fireEvent(renderer.scene.find(named(`critter ${pip?.id}`)), "onPointerOver", {
+      stopPropagation: () => {},
+    });
+    await renderer.advanceFrames(20, 0.1);
+
+    expect(pipFigure().rotation.y).toBeCloseTo(towardYou);
   });
 
   it("walks a critter over to you when it needs you, a step at a time", async () => {
@@ -85,7 +182,7 @@ describe("MeadowCritters", () => {
     const desk = spotOf("working");
     const you = spotOf("blocked");
 
-    await renderer.update(<MeadowCritters critters={withPip("blocked")} plan={emptyPlan} />);
+    await renderer.update(meadowOf("blocked"));
     await renderer.advanceFrames(5, 0.1);
 
     const partWay = whereIsPip();
@@ -104,7 +201,7 @@ describe("MeadowCritters", () => {
 
     const { renderer, whereIsPip } = await createMeadow("working");
 
-    await renderer.update(<MeadowCritters critters={withPip("complete")} plan={emptyPlan} />);
+    await renderer.update(meadowOf("complete", [pipTask("a", "done")]));
     await renderer.advanceFrames(1, 0.016);
 
     expect(whereIsPip()).toEqual(spotOf("complete"));

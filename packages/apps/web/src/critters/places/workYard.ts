@@ -1,0 +1,88 @@
+import type { Vec2 } from "../../building/geometry/vec2";
+
+/**
+ * The work yard beside the cottage, between its garden path and the pond. It
+ * lies off the lot, so building never runs a wall through a desk. Desks stand
+ * in rows across it, and a big household doubles up beside them.
+ */
+const yard = {
+  left: 0.6,
+  front: -0.9,
+  across: 1.3,
+  deep: 1.5,
+  perRow: 5,
+  rows: 2,
+  lap: 0.45,
+};
+
+/** How far in front of a critter its desk stands, along +z, which it faces. */
+export const deskReach = 0.6;
+
+/** The size of a desk's top, which is all the ground it takes up. */
+export const deskSize = { width: 0.92, depth: 0.48 } as const;
+
+/** Where the critter in `slot` stands at its own desk in the work yard. */
+export function deskSpot(slot: number): Vec2 {
+  const column = slot % yard.perRow;
+  const row = Math.floor(slot / yard.perRow) % yard.rows;
+  const lap = Math.floor(slot / (yard.perRow * yard.rows));
+
+  return {
+    x: yard.left + column * yard.across + lap * yard.lap,
+    z: yard.front - row * yard.deep,
+  };
+}
+
+/** Somewhere in the yard a critter walks up to: where it stands, which way it faces, and what it takes up. */
+export type YardFitting = {
+  /** The middle of the fitting itself. */
+  readonly at: Vec2;
+  /** Its turn about the vertical, from facing +z. */
+  readonly facing: number;
+  /** The ground it covers along x and z, which critters walk round. */
+  readonly size: { readonly width: number; readonly depth: number };
+  /** Where a critter using it stands, and which way the critter faces. */
+  readonly stand: Vec2;
+  readonly standFacing: number;
+  /** How far apart critters using it at once stand, along z. */
+  readonly spread: number;
+};
+
+/**
+ * The noticeboard at the yard's far end, behind the cottage, where the
+ * household's queued tasks hang as cards. A critter starting a task walks
+ * over and takes its card down before it settles at its desk.
+ */
+export const taskBoard: YardFitting = {
+  at: { x: -1, z: -1.5 },
+  facing: Math.PI / 2,
+  size: { width: 0.1, depth: 0.9 },
+  stand: { x: -0.45, z: -1.5 },
+  standFacing: -Math.PI / 2,
+  spread: 0.4,
+};
+
+/**
+ * The out-tray on its little table in front of the desks, by the garden
+ * path, where a critter drops its finished work before it goes off to rest.
+ * It stands just off the lot, so nobody builds over it.
+ */
+export const outTray: YardFitting = {
+  at: { x: 4.6, z: 0.8 },
+  facing: -Math.PI / 2,
+  size: { width: 0.5, depth: 0.5 },
+  stand: { x: 3.9, z: 0.8 },
+  standFacing: Math.PI / 2,
+  spread: 0.45,
+};
+
+/**
+ * Where the critter in `slot` stands at a fitting: a few places side by side,
+ * so critters using it at once stand together rather than on top of each other.
+ */
+export function standAt(fitting: YardFitting, slot: number): Vec2 {
+  return {
+    x: fitting.stand.x,
+    z: fitting.stand.z + ((slot % 3) - 1) * fitting.spread,
+  };
+}

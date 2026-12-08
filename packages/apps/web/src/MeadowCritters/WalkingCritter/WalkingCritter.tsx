@@ -1,15 +1,24 @@
 import { useFrame } from "@react-three/fiber";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
 
 import type { CritterSpecies } from "@cribbit/models";
 
-import type { Vec2 } from "../../building/geometry/vec2";
-import { findPath } from "../../building/navigation/findPath";
+import { distance, type Vec2 } from "../../building/geometry/vec2";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
-import type { PlacedCritter } from "../../critters/places/critterPlaces";
-import { meadowGrounds } from "../../critters/walking/meadowGrounds";
-import { idleLift, strideAt, turnToward } from "../../critters/walking/walking";
+import { phaseOf } from "../../critters/phaseOf";
+import { type PlacedCritter, towardYou } from "../../critters/places/critterPlaces";
+import { stopTarget, type Trip } from "../../critters/trips/trips";
+import {
+  type Journey,
+  journeyAt,
+  planJourney,
+  standingAt,
+  type Target,
+  targetsAhead,
+} from "../../critters/walking/journey";
+import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
+import { turnToward } from "../../critters/walking/walking";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
 import { NeedsYouCue } from "./NeedsYouCue/NeedsYouCue";
@@ -20,44 +29,78 @@ const ground = -0.03;
 /** How far above a critter's head its "needs you" dot floats. */
 const cueGap = 0.3;
 
-/** The way a critter is walking, and when it set off by its own clock. */
-type Walk = {
-  readonly path: readonly Vec2[];
-  readonly setOff: number;
-  readonly to: Vec2;
-};
+/** How close a passing critter comes before the two nod hello, and how long before they nod again. */
+const nodReach = 1;
+const nodAgainAfter = 5;
 
-function standingAt(spot: Vec2): Walk {
-  return { path: [spot], setOff: 0, to: spot };
+/** How quickly a critter leans into or out of a pose, per second. */
+const leanRate = 8;
+
+/** Where a critter is finally going, and what it does once there. */
+function destinationOf(placed: PlacedCritter): Target {
+  return {
+    spot: placed.spot,
+    facing: placed.facing,
+    linger: 0,
+    pose: placed.place,
+  };
 }
 
 type WalkingCritterProps = {
   readonly species: CritterSpecies;
   readonly placed: PlacedCritter;
-  /** Everything it walks around: walls, the cottage and the desks. */
+  /** Its place in the household, which spaces it from others at the board or tray. */
+  readonly slot: number;
+  /** Where it calls on the way: the task board, the out-tray, or nowhere. */
+  readonly trip: Trip | null;
+  /** Everything it walks around: walls, the cottage, the desks, the board and the tray. */
   readonly blockers: readonly NavBlocker[];
-  /** Skip walking and bobbing, for people who ask for less motion. */
+  /** Where every critter is, which each keeps up to date, so passers-by can nod to each other. */
+  readonly whereabouts: Map<string, Vec2>;
+  /** Skip walking, bobbing and small moments, for people who ask for less motion. */
   readonly still: boolean;
 };
 
 /**
- * One critter, which walks to wherever its status sends it, around any walls,
- * and then shows what it's doing there, with the tray's "needs you" dot over
- * its head while it waits on someone. Somewhere walled off with no door it
- * walks straight to, rather than vanish and reappear. It moves in `useFrame` from refs, so
- * walking never re-renders React. It keeps its own clock from frame times, so
- * it starts out standing wherever it belongs when the meadow opens, and a
- * walk always starts from wherever it has got to, even halfway along another.
+ * One critter, which walks to wherever its status sends it, calling at the
+ * task board or out-tray on the way when a task begins or ends, and then
+ * shows what it's doing there, with the tray's "needs you" dot over its head
+ * while it waits on someone. Along the way it nods to critters it passes, and
+ * it turns to look at you when you point at it.
+ *
+ * It moves in `useFrame` from refs, so walking never re-renders React. It
+ * keeps its own clock from frame times, so it starts out standing wherever it
+ * belongs when the meadow opens, and a new journey always starts from
+ * wherever it has got to, even halfway along another, keeping any calls it
+ * hasn't made yet unless it's hurrying to you.
  */
-export function WalkingCritter({ species, placed, blockers, still }: WalkingCritterProps) {
+export function WalkingCritter({
+  species,
+  placed,
+  slot,
+  trip,
+  blockers,
+  whereabouts,
+  still,
+}: WalkingCritterProps) {
   const body = useRef<Group>(null);
   const clock = useRef(0);
-  const walk = useRef<Walk>(standingAt(placed.spot));
+  const journey = useRef<Journey>(standingAt(destinationOf(placed)));
+  const routed = useRef({ to: placed.spot, trip: trip?.id ?? null });
+  const lastNod = useRef(-Infinity);
+  const pointedAt = useRef(false);
   const [start] = useState(placed);
+  const phase = phaseOf(placed.id, 10);
+
+  useEffect(
+    () => () => {
+      whereabouts.delete(placed.id);
+    },
+    [whereabouts, placed.id],
+  );
 
   useFrame((_, delta) => {
     const group = body.current;
-    const { spot } = placed;
 
     if (group === null) {
       return;
@@ -66,31 +109,64 @@ export function WalkingCritter({ species, placed, blockers, still }: WalkingCrit
     clock.current += delta;
 
     const now = clock.current;
+    const tripId = trip?.id ?? null;
+    const destination = destinationOf(placed);
 
-    if (walk.current.to.x !== spot.x || walk.current.to.z !== spot.z) {
-      const from = strideAt(walk.current.path, now - walk.current.setOff).at;
-      walk.current = still
-        ? standingAt(spot)
-        : {
-            path: findPath(blockers, meadowGrounds, from, spot) ?? [from, spot],
-            setOff: now,
-            to: spot,
-          };
+    if (distance(routed.current.to, placed.spot) > 0 || routed.current.trip !== tripId) {
+      const here = journeyAt(journey.current, now - journey.current.setOff);
+      const newStops = routed.current.trip === tripId ? [] : (trip?.stops ?? []);
+      const calls =
+        placed.place === "you"
+          ? []
+          : [
+              ...targetsAhead(journey.current, here),
+              ...newStops.map((stop) => stopTarget(stop, slot)),
+            ];
+
+      journey.current = still
+        ? standingAt(destination, now)
+        : planJourney(blockers, here.at, [...calls, destination], now);
+      routed.current = { to: placed.spot, trip: tripId };
     }
 
-    const stride = strideAt(walk.current.path, now - walk.current.setOff);
-    const facing = stride.arrived ? placed.facing : stride.facing;
-    const lift = still ? 0 : stride.arrived ? idleLift(placed.place, now) : stride.lift;
+    const point = journeyAt(journey.current, now - journey.current.setOff);
+    const target = journey.current.legs[point.leg].target;
+    const arrived = point.since !== null;
+    const posture =
+      still || !arrived ? restingPosture : postureAt(target.pose, point.since ?? 0, phase);
+    const looking = arrived && pointedAt.current;
+    const facing = looking ? towardYou : point.facing + (arrived ? posture.turn : 0);
 
-    group.position.set(stride.at.x, ground + lift, stride.at.z);
+    whereabouts.set(placed.id, point.at);
+
+    if (!still && !arrived && now - lastNod.current > nodAgainAfter) {
+      const passing = [...whereabouts].some(
+        ([id, at]) => id !== placed.id && distance(at, point.at) < nodReach,
+      );
+
+      lastNod.current = passing ? now : lastNod.current;
+    }
+
+    const pitch = posture.pitch + (still ? 0 : nodPitch(now - lastNod.current));
+    const ease = Math.min(1, delta * leanRate);
+
+    group.position.set(point.at.x, ground + (still ? 0 : point.lift + posture.lift), point.at.z);
     group.rotation.y = still ? facing : turnToward(group.rotation.y, facing, delta);
+    group.rotation.x += (pitch - group.rotation.x) * (still ? 1 : ease);
+    group.scale.set(1 - posture.stretch / 2, 1 + posture.stretch, 1 - posture.stretch / 2);
   });
 
   return (
     <group
       name={`critter ${placed.id}`}
+      onPointerOut={() => (pointedAt.current = false)}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        pointedAt.current = true;
+      }}
       position={[start.spot.x, ground, start.spot.z]}
       ref={body}
+      rotation-order="YXZ"
       rotation-y={start.facing}
     >
       <CritterFigure species={species} />
