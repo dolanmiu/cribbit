@@ -1,9 +1,13 @@
+import { cottageFootprint } from "../sceneryLayout";
+
+const { x, z, width, depth } = cottageFootprint;
+
 /** The household's first home, already standing when the meadow opens. */
 export function Cottage() {
   return (
-    <group name="cottage" position={[-1.8, -0.05, 0.2]}>
+    <group name="cottage" position={[x, -0.05, z]}>
       <mesh castShadow position={[0, 0.62, 0]}>
-        <boxGeometry args={[1.8, 1.2, 1.45]} />
+        <boxGeometry args={[width, 1.2, depth]} />
         <meshToonMaterial color="#f0c4aa" />
       </mesh>
       <mesh castShadow position={[-0.36, 1.34, 0]} rotation-z={0.55}>

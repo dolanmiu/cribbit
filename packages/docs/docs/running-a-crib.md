@@ -144,6 +144,11 @@ critter's status changes how its needs move. The terminal makes a critter's writ
 another, so the last one made is the one that stands. A task some earlier run left `active` or
 `blocked` is marked `failed` rather than run again over its half-made changes.
 
+The meadow shows each status where you can see it. A working critter walks to its desk, one whose
+agent is asking to act comes to the front of the garden with a terracotta dot over its head, and a
+finished one goes and sits on the lawn. Where a critter goes follows from its status alone, so
+every player's meadow agrees and nothing is written as it walks.
+
 The agent is any program that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com). The terminal starts a fresh one in the
 checkout for each task, gives it the task's title as its prompt, and shows each step it takes. It
@@ -171,8 +176,6 @@ same rules. Players' apps only watch it. Still to come:
 
 ## Still to come for local cribs
 
-- **Moving critters about the meadow.** A critter's status changes as its agent works, but it
-  doesn't yet walk to its desk or to you.
 - **Not moving busy critters.** Once a critter's agent is mid-task on one computer, the sharing-out
   should leave it there until the task ends, rather than move it to balance the load.
 - **Clock drift.** Liveness is judged by each computer's own clock, so one running far ahead keeps

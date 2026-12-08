@@ -1,6 +1,5 @@
 import { memo } from "react";
 
-import { Bunny } from "./Bunny/Bunny";
 import { Cottage } from "./Cottage/Cottage";
 import {
   contourRings,
@@ -69,7 +68,6 @@ export const MeadowScenery = memo(function MeadowScenery() {
       ))}
 
       <Cottage />
-      <Bunny />
 
       {treePositions.map((tree) => (
         <group

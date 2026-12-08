@@ -1,0 +1,49 @@
+import type { Vec2 } from "../../building/geometry/vec2";
+import type { Lot } from "../../building/lot/lot";
+import type { NavBlocker } from "../../building/navigation/navBlockers";
+import { cottageFootprint } from "../../MeadowScenery/sceneryLayout";
+import { deskReach, deskSize, deskSpot } from "../places/critterPlaces";
+
+/**
+ * The ground critters walk over: the lot and the work yard beside it, up to
+ * the hills and the pond. Path-finding samples it, so a walk can leave the lot
+ * to reach a desk.
+ */
+export const meadowGrounds: Lot = { minX: -5, minZ: -3, maxX: 7, maxZ: 9 };
+
+/** How far a critter's middle keeps from anything it walks round, about half its width. */
+const clearance = 0.3;
+
+/** The four sides of a rectangle, pushed out by `clearance`, as walls nobody can cross. */
+function outline(centre: Vec2, width: number, depth: number): NavBlocker[] {
+  const left = centre.x - width / 2 - clearance;
+  const right = centre.x + width / 2 + clearance;
+  const back = centre.z - depth / 2 - clearance;
+  const front = centre.z + depth / 2 + clearance;
+  const corners = [
+    { x: left, z: back },
+    { x: right, z: back },
+    { x: right, z: front },
+    { x: left, z: front },
+  ];
+
+  return corners.map((from, index) => ({ from, to: corners[(index + 1) % corners.length] }));
+}
+
+/**
+ * What stands in the meadow besides the walls the household builds: the
+ * cottage, and a desk for each of `household` critters. Critters walk round
+ * these as they do round walls.
+ */
+export function groundBlockers(household: number): NavBlocker[] {
+  const desks = Array.from({ length: household }, (_, slot) => {
+    const spot = deskSpot(slot);
+
+    return outline({ x: spot.x, z: spot.z + deskReach }, deskSize.width, deskSize.depth);
+  });
+
+  return [
+    ...outline(cottageFootprint, cottageFootprint.width, cottageFootprint.depth),
+    ...desks.flat(),
+  ];
+}
