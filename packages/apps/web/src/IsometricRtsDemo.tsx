@@ -59,7 +59,12 @@ export function IsometricRtsDemo({ crib, setClock, editPlan, queueTask, withdraw
         >
           <MeadowScenery />
           <Structures onPointer={build.onPointer} view={build.view} />
-          <MeadowCritters critters={crib.critters} plan={crib.plan} tasks={crib.tasks} />
+          <MeadowCritters
+            clock={crib.clock}
+            critters={crib.critters}
+            plan={crib.plan}
+            tasks={crib.tasks}
+          />
           {build.onPointer !== null && (
             <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
           )}

@@ -1,7 +1,9 @@
 import type { AgentStatus, StoredNeeds } from "@cribbit/models";
 
 import { minuteAt } from "../clock";
+import type { NeedKind } from "../needs/needs";
 import { needsAt } from "../needs/needsAt";
+import { breaksOf, findNeglectedNeed, mayStartBreak } from "../needs/passMinute";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 
 const byOrder = (a: QueuedTask, b: QueuedTask): number => a.order - b.order;
@@ -50,6 +52,11 @@ export type StatusChange = {
  * Needs drain by status, so they are replayed to now under the old status and
  * stored there; every player then replays them on from that minute under the
  * new one. `null` if the critter isn't in the crib.
+ *
+ * A critter that takes its breaks between tasks starts one the moment its task
+ * ends if a need is low, rather than a minute later, so its runner sees the
+ * break before it reaches for the next task. Its agent taking up work again
+ * cuts any break short, as happens when the clock is paused mid-break.
  */
 export function statusChange(
   crib: RunningCrib,
@@ -63,8 +70,28 @@ export function statusChange(
     return null;
   }
 
+  const breaks = breaksOf(critter);
   const minute = minuteAt(crib.clock, nowMs);
-  const { levels, tending } = needsAt(critter.needs, critter.status, minute);
+  const { levels, tending } = needsAt(critter.needs, critter.status, minute, breaks);
+  const nowTending = mayStartBreak(status, breaks) ? (tending ?? findNeglectedNeed(levels)) : null;
 
-  return { critterId, status, needs: { levels, tending, minute } };
+  return { critterId, status, needs: { levels, tending: nowTending, minute } };
+}
+
+/**
+ * The need a critter is away seeing to at `nowMs`, which holds up its next
+ * task until it's back, or `null`. A paused clock holds nothing up: needs
+ * don't move while it's paused, so the break would never end, and the
+ * household's work shouldn't wait on the life-sim.
+ */
+export function onBreak(crib: RunningCrib, critterId: string, nowMs: number): NeedKind | null {
+  const critter = crib.critters.find(({ id }) => id === critterId);
+
+  if (critter === undefined || crib.clock.speed === "pause") {
+    return null;
+  }
+
+  const minute = minuteAt(crib.clock, nowMs);
+
+  return needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending;
 }

@@ -1,5 +1,7 @@
 import {
+  type NeedKind,
   nextTask,
+  onBreak,
   type QueuedTask,
   type RunnerIdentity,
   type RunningCrib,
@@ -25,7 +27,14 @@ export type WorkState = {
   readonly activity: readonly string[];
   /** What the agent is waiting for the person to allow, if anything. */
   readonly question: PermissionQuestion | null;
+  /** The need the critter is away seeing to before it takes up its next task, if any. */
+  readonly onBreak: NeedKind | null;
 };
+
+/** A runner with nothing yet to show. */
+export function idleWork(agent: AgentChoice): WorkState {
+  return { agent, task: null, activity: [], question: null, onBreak: null };
+}
 
 /** Everything the task runner reaches outside itself, so tests can stand in for each. */
 export type TaskRunnerOptions = {
@@ -52,6 +61,13 @@ export type TaskRunner = {
 /** How many lines of what the agent did are kept on screen. */
 const shownActivity = 6;
 
+/**
+ * How often a critter on a break is looked at again, to see if it's back.
+ * A break ends as the clock runs on, which writes nothing, so nothing else
+ * would wake the runner.
+ */
+const breakCheckMs = 2000;
+
 /** A write the rules refused was overtaken, as when the critter passed to another runner. */
 function overtaken(): void {}
 
@@ -68,14 +84,22 @@ function messageOf(error: unknown): string {
  * A task under way when the terminal loses the critter is stopped, since only
  * its runner may say what the critter is doing. Tasks some earlier run left
  * under way are marked failed rather than run again over half-made changes.
+ *
+ * Between tasks the critter may go off to see to a need it let run low while
+ * it worked (`statusChange` starts the break as the task ends), and its next
+ * task waits until it's back. So the runner waits for the crib to show the
+ * finished task's status before it reaches for the next.
  */
 export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
   const { cribId, critterId, runner, cwd, agent } = options;
   let latest: RunningCrib | null = null;
-  let work: WorkState = { agent, task: null, activity: [], question: null };
+  let work: WorkState = idleWork(agent);
   let running: { readonly controller: AbortController; readonly done: Promise<void> } | null = null;
   let answering: ((answer: PermissionAnswer) => void) | null = null;
   let stopped = false;
+  // A task has just ended, and the crib doesn't show the critter done with it yet.
+  let settling = false;
+  let breakCheck: ReturnType<typeof setTimeout> | null = null;
   // The critter's writes go one after another, so the last one made is the one that stands.
   let writing: Promise<void> = Promise.resolve();
   // Tasks this terminal has taken up or given up on, whatever the crib last said of them.
@@ -148,20 +172,50 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
       })
       .catch((error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }));
 
+    settling = true;
     move(task.id, outcome.ok ? "done" : "failed", "complete");
     say(`${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`);
     show({ task: null, question: null });
   }
 
+  /** Whether the critter is away on a break, looking again shortly if it is. */
+  function isAway(crib: RunningCrib): boolean {
+    const need = onBreak(crib, critterId, Date.now());
+
+    if (need !== work.onBreak) {
+      show({ onBreak: need });
+    }
+
+    if (need !== null && breakCheck === null) {
+      breakCheck = setTimeout(() => {
+        breakCheck = null;
+
+        if (latest !== null) {
+          look(latest);
+        }
+      }, breakCheckMs);
+    }
+
+    return need !== null;
+  }
+
   function look(crib: RunningCrib): void {
     latest = crib;
 
-    if (crib.critters.find(({ id }) => id === critterId)?.runner !== runner.id) {
+    const critter = crib.critters.find(({ id }) => id === critterId);
+
+    if (critter?.runner !== runner.id) {
       running?.controller.abort();
       return;
     }
 
     if (stopped || running !== null || agent.kind !== "chosen") {
+      return;
+    }
+
+    settling = settling && critter.status !== "complete";
+
+    if (settling || isAway(crib)) {
       return;
     }
 
@@ -194,6 +248,11 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
     answer: (answer) => answering?.(answer),
     stop: async () => {
       stopped = true;
+
+      if (breakCheck !== null) {
+        clearTimeout(breakCheck);
+      }
+
       running?.controller.abort();
       await running?.done;
       await writing;

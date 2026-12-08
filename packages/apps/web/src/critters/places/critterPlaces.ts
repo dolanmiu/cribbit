@@ -1,28 +1,49 @@
+import type { NeedKind } from "@cribbit/crib";
 import type { AgentStatus } from "@cribbit/models";
 
 import type { Vec2 } from "../../building/geometry/vec2";
 import { clampToLot, meadowLot } from "../../building/lot/lot";
 import { phaseOf } from "../phaseOf";
+import type { Pose } from "../walking/poses";
+import { needSeat, needSpots } from "./needSpots";
 import { deskSpot } from "./workYard";
 
 /** Where in the meadow a critter goes for what it is doing. */
-export type CritterPlace = "desk" | "you" | "rest";
+export type CritterPlace = "desk" | "you" | "rest" | "need";
 
 /** A critter, and the spot in the meadow its status sends it to. */
 export type PlacedCritter = {
   readonly id: string;
   readonly place: CritterPlace;
+  /** What it does once there. */
+  readonly pose: Pose;
   readonly spot: Vec2;
   /** Which way it faces there, as a turn about the vertical from facing +z. */
   readonly facing: number;
 };
 
-/** Working at its desk, coming to you while it waits on you, resting once it's done. */
-const placeOf: Readonly<Record<AgentStatus, CritterPlace>> = {
-  working: "desk",
-  blocked: "you",
-  complete: "rest",
+/** A critter as placing it needs it: its agent's status, and the need it is away seeing to. */
+export type PlaceableCritter = {
+  readonly id: string;
+  readonly status: AgentStatus;
+  readonly tending: NeedKind | null;
 };
+
+/**
+ * Coming to you while it waits on you comes first; then off seeing to a need
+ * if it is; then working at its desk, or resting once it's done.
+ */
+function placeOf({ status, tending }: PlaceableCritter): CritterPlace {
+  if (status === "blocked") {
+    return "you";
+  }
+
+  if (tending !== null) {
+    return "need";
+  }
+
+  return status === "working" ? "desk" : "rest";
+}
 
 /** Facing the camera, which looks across the meadow from the front right. */
 export const towardYou = Math.PI / 4;
@@ -98,22 +119,22 @@ function restingSpot(slot: number, household: number, round: number): Vec2 {
 
 /**
  * Where each critter in the crib goes for what it is doing at `nowMs`. It is
- * worked out from the critters' statuses and the real clock alone, so every
- * player's meadow agrees without anyone writing where a critter stands. Slots
- * follow the crib's order of critters, which is the same for everyone. Leave
- * out `nowMs` and resting critters stay put.
+ * worked out from the critters' statuses, the needs they are seeing to and
+ * the real clock alone, so every player's meadow agrees without anyone
+ * writing where a critter stands. Slots follow the crib's order of critters,
+ * which is the same for everyone. Leave out `nowMs` and resting critters stay
+ * put.
  */
-export function critterPlaces(
-  critters: readonly { readonly id: string; readonly status: AgentStatus }[],
-  nowMs = 0,
-): PlacedCritter[] {
+export function critterPlaces(critters: readonly PlaceableCritter[], nowMs = 0): PlacedCritter[] {
   let waiting = 0;
+  const onBreak = new Map<NeedKind, number>();
 
-  return critters.map(({ id, status }, slot) => {
-    const place = placeOf[status];
+  return critters.map((critter, slot) => {
+    const { id, tending } = critter;
+    const place = placeOf(critter);
 
     if (place === "desk") {
-      return { id, place, spot: deskSpot(slot), facing: 0 };
+      return { id, place, pose: "desk", spot: deskSpot(slot), facing: 0 };
     }
 
     if (place === "you") {
@@ -121,7 +142,16 @@ export function critterPlaces(
 
       waiting += 1;
 
-      return { id, place, spot, facing: towardYou };
+      return { id, place, pose: "you", spot, facing: towardYou };
+    }
+
+    if (place === "need" && tending !== null) {
+      const turn = onBreak.get(tending) ?? 0;
+      const seat = needSeat(tending, turn);
+
+      onBreak.set(tending, turn + 1);
+
+      return { id, place, pose: needSpots[tending].pose, spot: seat.at, facing: seat.facing };
     }
 
     const round = nowMs === 0 ? 0 : wanderRound(id, nowMs);
@@ -129,6 +159,7 @@ export function critterPlaces(
     return {
       id,
       place,
+      pose: "rest",
       spot: restingSpot(slot, critters.length, round),
       facing: towardYou + (((slot + round) % 3) - 1) * 0.35,
     };

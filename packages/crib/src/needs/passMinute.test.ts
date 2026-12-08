@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AgentStatus } from "@cribbit/models";
 
 import type { CritterNeeds, NeedLevels } from "./needs";
-import { passMinute } from "./passMinute";
+import { breaksOf, passMinute } from "./passMinute";
 
 function levelsAt(level: number, overrides: Partial<NeedLevels> = {}): NeedLevels {
   return {
@@ -19,7 +19,7 @@ function levelsAt(level: number, overrides: Partial<NeedLevels> = {}): NeedLevel
 
 function passMinutes(needs: CritterNeeds, status: AgentStatus, minutes: number): CritterNeeds {
   return Array.from({ length: minutes }).reduce<CritterNeeds>(
-    (current) => passMinute(current, status),
+    (current) => passMinute(current, status, "anytime"),
     needs,
   );
 }
@@ -41,13 +41,13 @@ describe("passMinute", () => {
   it("sends a critter to its lowest need once that is nearly empty", () => {
     const needs = { levels: levelsAt(80, { hunger: 15, comfort: 10 }), tending: null };
 
-    expect(passMinute(needs, "working").tending).toBe("comfort");
+    expect(passMinute(needs, "working", "anytime").tending).toBe("comfort");
   });
 
   it("lets a need run low for a while before the critter sees to it", () => {
     const needs = { levels: levelsAt(25), tending: null };
 
-    expect(passMinute(needs, "blocked").tending).toBeNull();
+    expect(passMinute(needs, "blocked", "anytime").tending).toBeNull();
   });
 
   it("refills the tended need while the rest keep draining", () => {
@@ -63,21 +63,37 @@ describe("passMinute", () => {
   it("finishes topping a need up before moving on", () => {
     const needs: CritterNeeds = { levels: levelsAt(80, { hunger: 94 }), tending: "hunger" };
 
-    const later = passMinute(needs, "complete");
+    const later = passMinute(needs, "complete", "anytime");
 
     expect(later.levels.hunger).toBeCloseTo(96);
     expect(later.tending).toBeNull();
   });
 
   it("keeps every level between empty and full", () => {
-    const empty = passMinute({ levels: levelsAt(0), tending: null }, "working");
+    const empty = passMinute({ levels: levelsAt(0), tending: null }, "working", "anytime");
     const brimming = passMinute(
       { levels: levelsAt(80, { hunger: 99.5 }), tending: "hunger" },
       "working",
+      "anytime",
     );
 
     expect(empty.levels).toEqual(levelsAt(0));
     expect(empty.tending).toBe("hunger");
     expect(brimming.levels.hunger).toBe(100);
+  });
+
+  it("keeps a critter whose agent works at its task until the task is over", () => {
+    const low = { levels: levelsAt(80, { hunger: 10 }), tending: null };
+
+    expect(passMinute(low, "working", "between tasks").tending).toBeNull();
+    expect(passMinute(low, "blocked", "between tasks").tending).toBeNull();
+    expect(passMinute(low, "complete", "between tasks").tending).toBe("hunger");
+  });
+});
+
+describe("breaksOf", () => {
+  it("lets a critter with no agent take a break whenever it likes", () => {
+    expect(breaksOf({ home: null })).toBe("anytime");
+    expect(breaksOf({ home: "checkout" })).toBe("between tasks");
   });
 });

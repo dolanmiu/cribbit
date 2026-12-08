@@ -26,7 +26,7 @@ export function openMeadow(household: Household): MeadowLife {
 }
 
 function liveThroughMinute(critter: Critter): Critter {
-  return { ...critter, needs: passMinute(critter.needs, critter.status) };
+  return { ...critter, needs: passMinute(critter.needs, critter.status, critter.breaks) };
 }
 
 /** One meadow minute later: the clock moves on and every critter lives through it. */

@@ -1,5 +1,7 @@
 import { Box, Text } from "ink";
 
+import { needSpecs } from "@cribbit/crib";
+
 import type { PermissionAnswer } from "../../agents/agentTask";
 import type { WorkState } from "../../crib/taskRunner";
 import { PermissionPrompt } from "./PermissionPrompt";
@@ -28,7 +30,12 @@ export function WorkPanel({ critterName, work, waiting, onAnswer }: WorkPanelPro
         Agent: {work.agent.label}
         {waiting > 0 ? ` · ${waiting} more ${waiting === 1 ? "task" : "tasks"} waiting` : ""}
       </Text>
-      {work.task === null ? (
+      {work.task === null && work.onBreak !== null ? (
+        <Text>
+          On a break: {needSpecs[work.onBreak].activity.toLowerCase()}
+          {waiting > 0 ? ". The next task waits until it's back." : "."}
+        </Text>
+      ) : work.task === null ? (
         <Text dimColor>
           No task right now. Give {critterName} one in the meadow, or run cribbit "…" here.
         </Text>

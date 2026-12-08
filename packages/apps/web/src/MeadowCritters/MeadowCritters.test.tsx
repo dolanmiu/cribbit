@@ -9,6 +9,7 @@ import { distance, type Vec2 } from "../building/geometry/vec2";
 import { meadowLot } from "../building/lot/lot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { critterPlaces, towardYou } from "../critters/places/critterPlaces";
+import { needSeat } from "../critters/places/needSpots";
 import { deskSpot, outTray, standAt, taskBoard } from "../critters/places/workYard";
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { MeadowCritters } from "./MeadowCritters";
@@ -24,7 +25,8 @@ function withPip(status: AgentStatus) {
 const pipSlot = household.findIndex((critter) => critter === pip);
 
 function spotOf(status: AgentStatus): Vec2 {
-  return critterPlaces(withPip(status))[pipSlot].spot;
+  return critterPlaces(withPip(status).map((critter) => ({ ...critter, tending: null })))[pipSlot]
+    .spot;
 }
 
 /** One of Pip's tasks, in the state given. */
@@ -33,7 +35,14 @@ function pipTask(id: string, state: QueuedTask["state"], order = 0): QueuedTask 
 }
 
 function meadowOf(status: AgentStatus, tasks: readonly QueuedTask[] = []) {
-  return <MeadowCritters critters={withPip(status)} plan={emptyPlan} tasks={tasks} />;
+  return (
+    <MeadowCritters
+      clock={sampleCrib().clock}
+      critters={withPip(status)}
+      plan={emptyPlan}
+      tasks={tasks}
+    />
+  );
 }
 
 async function createMeadow(status: AgentStatus, tasks: readonly QueuedTask[] = []) {
@@ -164,6 +173,19 @@ describe("MeadowCritters", () => {
     await renderer.update(meadowOf("blocked", [pipTask("a", "done"), pipTask("b", "blocked")]));
 
     expect(await closestTo(standAt(outTray, pipSlot), 120)).toBeGreaterThan(1);
+  });
+
+  it("sends a critter on a break to see to its need, at the spot for it", async () => {
+    const { renderer } = await createMeadow("working");
+    const bramble = household.find((critter) => critter.name === "Bramble");
+    const { position } = renderer.scene.find(named(`critter ${bramble?.id}`))
+      .instance as unknown as {
+      position: { x: number; z: number };
+    };
+
+    expect(bramble?.needs.tending).toBe("hunger");
+    expect({ x: position.x, z: position.z }).toEqual(needSeat("hunger", 0).at);
+    expect(renderer.scene.findAll(named("picnic table"))).toHaveLength(1);
   });
 
   it("turns to look at you when you point at it", async () => {

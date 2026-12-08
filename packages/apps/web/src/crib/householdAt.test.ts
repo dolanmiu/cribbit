@@ -37,6 +37,6 @@ describe("householdAt", () => {
     expect(household.map(({ name, task }) => ({ name, task }))).toEqual(
       sampleCritters.map(({ name, task }) => ({ name, task })),
     );
-    expect(household[0].needs).toEqual(passMinute(sampleCritters[0].needs, "working"));
+    expect(household[0].needs).toEqual(passMinute(sampleCritters[0].needs, "working", "anytime"));
   });
 });

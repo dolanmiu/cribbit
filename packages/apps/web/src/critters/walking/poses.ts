@@ -1,9 +1,22 @@
 /**
  * What a critter does once it gets somewhere: work at its desk, catch your
  * eye, rest, take a card off the task board, or hand in its work at the tray,
- * cheered or crestfallen by how it went.
+ * cheered or crestfallen by how it went. On a break it snacks, naps, plays,
+ * chats, splashes or curls up somewhere cosy, by the need it sees to.
  */
-export type Pose = "desk" | "you" | "rest" | "board" | "cheer" | "slump";
+export type Pose =
+  | "desk"
+  | "you"
+  | "rest"
+  | "board"
+  | "cheer"
+  | "slump"
+  | "snack"
+  | "nap"
+  | "play"
+  | "chat"
+  | "splash"
+  | "cosy";
 
 /**
  * How a critter holds itself at a moment: how high it is off the ground, how
@@ -94,6 +107,37 @@ const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
     lift: -0.03 * Math.min(1, seconds / 0.4),
     pitch: 0.3 * Math.min(1, seconds / 0.4),
   }),
+  snack: (seconds) => {
+    const munch = Math.abs(Math.sin(seconds * 6));
+
+    return { ...restingPosture, lift: -0.02 * munch, pitch: 0.12 * munch };
+  },
+  nap: (seconds) => ({
+    ...restingPosture,
+    lift: -0.06,
+    pitch: 0.25,
+    stretch: -0.05 + 0.03 * Math.sin(seconds * 1.5),
+  }),
+  play: (seconds) => ({
+    ...restingPosture,
+    lift: 0.18 * Math.abs(Math.sin(seconds * 3)),
+    turn: 1.2 * Math.sin(seconds * 0.8),
+  }),
+  chat: (seconds) => ({
+    ...restingPosture,
+    lift: seconds % 3 < 1.5 ? 0.03 * Math.abs(Math.sin(seconds * 8)) : 0,
+    turn: 0.3 * Math.sin(seconds * 0.9),
+  }),
+  splash: (seconds) => ({
+    ...restingPosture,
+    lift: 0.08 * Math.abs(Math.sin(seconds * 5)),
+    turn: 0.2 * Math.sin(seconds * 10),
+  }),
+  cosy: (seconds) => ({
+    ...restingPosture,
+    lift: -0.03,
+    stretch: -0.07 + 0.02 * Math.sin(seconds * 1.2),
+  }),
 };
 
 /**
@@ -105,7 +149,7 @@ export function postureAt(pose: Pose, seconds: number, phase = 0): Posture {
 }
 
 /** How long a critter lingers at a stop on its way somewhere, in seconds. */
-export const lingerFor: Readonly<Record<Exclude<Pose, "desk" | "you" | "rest">, number>> = {
+export const lingerFor: Readonly<Record<"board" | "cheer" | "slump", number>> = {
   board: 1.1,
   cheer: 1,
   slump: 1.6,

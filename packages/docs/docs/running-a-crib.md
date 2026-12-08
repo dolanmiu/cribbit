@@ -154,6 +154,20 @@ and a sheet of paper on its critter's desk, and finished work piles up in the ou
 critter's task ends it walks over and hands it in, and when it starts the next it takes the card
 down from the board on its way back to its desk.
 
+### Breaks between tasks
+
+A critter goes off to see to a need that has run low, as a life-sim resident does, but a critter
+whose agent does real work only goes between tasks, never in the middle of one. When a task ends and
+a need is low, the status change starts the break at once (`statusChange`), and the terminal holds
+the critter's next task until the need is topped up (`onBreak`) and says so. Breaks are short: at
+play speed a meadow hour is a real minute, so even a nap is over in a couple of minutes. A paused
+clock holds nothing up, since needs don't move while it's paused, and taking up work again cuts any
+break short. A critter with no agent, such as the sample household, takes a break whenever it likes.
+
+In the meadow, a critter on a break goes to the place for its need: the picnic table for a snack,
+the nap mats, the butterflies over the flower bed, the bench for a chat, the edge of the pond for a
+splash, or the cushions somewhere cosy.
+
 The agent is any program that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com). The terminal starts a fresh one in the
 checkout for each task, gives it the task's title as its prompt, and shows each step it takes. It

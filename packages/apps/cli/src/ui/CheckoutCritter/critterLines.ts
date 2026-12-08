@@ -1,4 +1,12 @@
-import { isLive, minuteAt, needOrder, needsAt, needSpecs, type RunningCrib } from "@cribbit/crib";
+import {
+  breaksOf,
+  isLive,
+  minuteAt,
+  needOrder,
+  needsAt,
+  needSpecs,
+  type RunningCrib,
+} from "@cribbit/crib";
 import type { AgentStatus } from "@cribbit/models";
 
 import type { Checkout } from "../../home/checkout";
@@ -66,13 +74,18 @@ export function critterLines(
     return null;
   }
 
-  const { levels } = needsAt(critter.needs, critter.status, minuteAt(crib.clock, nowMs));
+  const { levels, tending } = needsAt(
+    critter.needs,
+    critter.status,
+    minuteAt(crib.clock, nowMs),
+    breaksOf(critter),
+  );
 
   return {
     name: critter.name,
     species: critter.species,
     place: placeOf(crib, runnerId, critter.runner, nowMs),
-    status: statusWords[critter.status],
+    status: tending === null ? statusWords[critter.status] : needSpecs[tending].activity,
     needs: needOrder.map((need) => {
       const level = Math.round(levels[need]);
 

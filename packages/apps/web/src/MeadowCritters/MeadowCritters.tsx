@@ -1,12 +1,20 @@
 import { memo, useMemo } from "react";
 
-import type { QueuedTask, StoredCritter } from "@cribbit/crib";
+import {
+  breaksOf,
+  minuteAt,
+  needsAt,
+  type QueuedTask,
+  type SharedClock,
+  type StoredCritter,
+} from "@cribbit/crib";
 
 import type { Vec2 } from "../building/geometry/vec2";
 import { navBlockers } from "../building/navigation/navBlockers";
 import type { BuildPlan } from "../building/plan/buildPlan";
 import { critterPlaces } from "../critters/places/critterPlaces";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
+import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { OutTray } from "./OutTray/OutTray";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
@@ -21,24 +29,28 @@ type MeadowCrittersProps = {
   readonly tasks: readonly QueuedTask[];
   /** The walls they walk around, as well as the cottage and the work yard. */
   readonly plan: BuildPlan;
+  /** The shared clock, which says which needs the critters are away seeing to. */
+  readonly clock: SharedClock;
 };
 
-/** How often resting critters are looked at again, to see if it's time they wandered. */
-const wanderCheckMs = 1000;
+/** How often the critters are looked at again, to see if a break has begun or it's time to wander. */
+const lookAgainMs = 1000;
 
 /**
  * The household out in the meadow, each critter with a desk in the work yard,
  * beside the board of waiting tasks and the out-tray of finished ones. Where a
- * critter goes follows from its status and the real clock (`critterPlaces`):
+ * critter goes follows from its status, its needs and the clock (`critterPlaces`):
  * it walks to its desk while its agent works, comes to you when it needs you,
- * and wanders the garden once it's done. When a task begins or ends it calls
- * at the board or the tray on the way (`useTrips`). So every player sees the
- * same meadow, and nothing is written as a critter walks.
+ * and wanders the garden once it's done. A critter off seeing to a need goes
+ * to that need's spot instead, unless it needs you. When a task begins or
+ * ends it calls at the board or the tray on the way (`useTrips`). So every
+ * player sees the same meadow, and nothing is written as a critter walks.
  */
 export const MeadowCritters = memo(function MeadowCritters({
   critters,
   tasks,
   plan,
+  clock,
 }: MeadowCrittersProps) {
   const household = critters.length;
   const blockers = useMemo(
@@ -46,14 +58,22 @@ export const MeadowCritters = memo(function MeadowCritters({
     [plan, household],
   );
   const still = usePrefersReducedMotion();
-  const nowMs = useWallClock(still ? null : wanderCheckMs);
-  const places = critterPlaces(critters, still ? 0 : nowMs);
+  const nowMs = useWallClock(lookAgainMs);
+  const minute = minuteAt(clock, nowMs);
+  const places = critterPlaces(
+    critters.map((critter) => ({
+      ...critter,
+      tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending,
+    })),
+    still ? 0 : nowMs,
+  );
   const trips = useTrips(tasks);
   const whereabouts = useMemo(() => new Map<string, Vec2>(), []);
   const count = (keep: (task: QueuedTask) => boolean): number => tasks.filter(keep).length;
 
   return (
     <group name="critters">
+      <BreakSpots still={still} />
       <TaskBoard cards={count(({ state }) => state === "queued")} />
       <OutTray finished={count(({ state }) => state === "done" || state === "failed")} />
       {critters.map((critter, slot) => (

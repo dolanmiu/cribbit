@@ -1,4 +1,4 @@
-import { needsAt, type QueuedTask } from "@cribbit/crib";
+import { breaksOf, needsAt, type QueuedTask } from "@cribbit/crib";
 import type { TaskState } from "@cribbit/models";
 
 import type { Critter, Household } from "../critters/critter";
@@ -36,7 +36,8 @@ export function householdAt(crib: InhabitedCrib, minute: number): Household {
     species: critter.species,
     status: critter.status,
     task: currentTask(crib.tasks, critter.id),
-    needs: needsAt(critter.needs, critter.status, minute),
+    needs: needsAt(critter.needs, critter.status, minute, breaksOf(critter)),
+    breaks: breaksOf(critter),
   }));
 
   return [first, ...rest];
