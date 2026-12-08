@@ -3,7 +3,9 @@ import {
   doc,
   type Firestore,
   getDocs,
+  onSnapshot,
   type QueryDocumentSnapshot,
+  type QuerySnapshot,
   serverTimestamp,
   setDoc,
   writeBatch,
@@ -76,13 +78,25 @@ const everyHookKey = [
   ...new Set(Object.values(furnitureSpecs).flatMap(({ hooks }) => hooks.map(({ key }) => key))),
 ];
 
+/** The pieces standing in a crib, and every hook wired up on them. */
+export type Furnishings = {
+  readonly furniture: readonly StandingPiece[];
+  readonly hooks: readonly StoredHook[];
+};
+
 /** Reading and writing what the crib's furniture shows. */
 export type FurnishingsStore = {
   /** The pieces standing in the crib and every hook wired up on them, read once. */
-  read(cribId: string): Promise<{
-    readonly furniture: readonly StandingPiece[];
-    readonly hooks: readonly StoredHook[];
-  }>;
+  read(cribId: string): Promise<Furnishings>;
+  /**
+   * Follows the crib's furniture and hooks, reporting both once each has
+   * been heard from, and again whenever either changes. Returns a stop.
+   */
+  watch(
+    cribId: string,
+    onChange: (furnishings: Furnishings) => void,
+    onError: (error: Error) => void,
+  ): () => void;
   /** Shows `hook` on its piece, as the person `uid` runs the agent that wired it up. */
   setHook(cribId: string, uid: string, hook: NewHook): Promise<void>;
   /** Takes a piece away, and with it whatever its hooks showed. */
@@ -98,6 +112,35 @@ export function createFurnishingsStore(db: Firestore): FurnishingsStore {
       ]);
 
       return { furniture: furnitureOf(furniture.docs), hooks: hooksOf(hooks.docs) };
+    },
+    watch(cribId, onChange, onError) {
+      let furniture: readonly StandingPiece[] | undefined;
+      let hooks: readonly StoredHook[] | undefined;
+      const report = () => {
+        if (furniture !== undefined && hooks !== undefined) {
+          onChange({ furniture, hooks });
+        }
+      };
+      const listeners = [
+        onSnapshot(
+          collection(db, cribChildPath(cribId, "furniture")),
+          (snapshot: QuerySnapshot) => {
+            furniture = furnitureOf(snapshot.docs);
+            report();
+          },
+          onError,
+        ),
+        onSnapshot(
+          collection(db, cribChildPath(cribId, "hooks")),
+          (snapshot: QuerySnapshot) => {
+            hooks = hooksOf(snapshot.docs);
+            report();
+          },
+          onError,
+        ),
+      ];
+
+      return () => listeners.forEach((stop) => stop());
     },
     async setHook(cribId, uid, hook) {
       const id = hookDocumentId(hook.furnitureId, hook.hook);

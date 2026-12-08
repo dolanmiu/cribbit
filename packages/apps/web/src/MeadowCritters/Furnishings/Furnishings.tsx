@@ -6,13 +6,19 @@ import type { StoredHook } from "@cribbit/crib/firestore";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 import { sceneLevels } from "../../sceneLevels";
+import { ChosenRing } from "./ChosenRing";
 
 type FurnishingsProps = {
   readonly furniture: readonly PlacedFurniture[];
   /** A piece picked up to move, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
-  /** Picks a piece up, while the shop is open with nothing in hand. */
-  readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
+  /**
+   * What clicking a piece does: picks it up while the shop is open with
+   * nothing in hand, or opens its card in Live. `null` where it does nothing.
+   */
+  readonly onPiece: ((piece: PlacedFurniture) => void) | null;
+  /** The piece whose card is open, ringed on the ground so it's clear which. */
+  readonly chosen: string | null;
   /** The pieces critters are using, which some show: a book out, a lamp lit. */
   readonly busy: ReadonlySet<string>;
   /** What agents have wired the pieces' hooks up to show. */
@@ -31,13 +37,14 @@ function showsOn(piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<s
 /**
  * Every piece of furniture standing in the crib, drawn in every mode on top
  * of any floor beneath it, each showing when a critter is using it and
- * whatever agents have wired its hooks up to. While the shop is open with
- * nothing in hand, clicking a piece picks it up.
+ * whatever agents have wired its hooks up to. Clicking a piece picks it up
+ * in the shop, or opens its card in Live.
  */
 export const Furnishings = memo(function Furnishings({
   furniture,
   lifted,
-  onPickUp,
+  onPiece,
+  chosen,
   busy,
   hooks,
 }: FurnishingsProps) {
@@ -51,18 +58,19 @@ export const Furnishings = memo(function Furnishings({
             name={`furniture ${piece.id}`}
             position={[piece.at.x, 0, piece.at.z]}
             rotation-y={piece.rotation}
-            {...(onPickUp === null
+            {...(onPiece === null
               ? {}
               : {
                   onPointerDown: (event: ThreeEvent<PointerEvent>) => {
                     event.stopPropagation();
 
                     if (event.button === 0) {
-                      onPickUp(piece);
+                      onPiece(piece);
                     }
                   },
                 })}
           >
+            {piece.id === chosen && <ChosenRing kind={piece.kind} />}
             <FurnitureModel
               busy={busy.has(piece.id)}
               kind={piece.kind}

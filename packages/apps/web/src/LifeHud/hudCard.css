@@ -1,0 +1,57 @@
+/*
+ * A card the tray raises over the household while Live is the mode: the
+ * selected critter's, or a piece's. It sits inside the tray, so it shares the
+ * tray's custom properties.
+ */
+.hud-card {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 1rem);
+  left: 1.15rem;
+  padding: 0.7rem 1rem 0.85rem;
+  border: 2px solid var(--hud-rim);
+  border-radius: 1.4rem;
+  background: var(--hud-paper);
+  box-shadow:
+    0 14px 30px rgb(83 105 93 / 13%),
+    0 2px 6px rgb(83 105 93 / 10%);
+  animation: hud-card-rise 320ms var(--hud-ease);
+}
+
+/* The Nested-Contour Rule, at the build palette's radius. */
+.hud-card::after {
+  position: absolute;
+  border: 1px dashed rgb(91 122 103 / 32%);
+  border-radius: 1.05rem;
+  content: "";
+  inset: 4px;
+  pointer-events: none;
+}
+
+@keyframes hud-card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/*
+ * On the compact tray the card centres over it, as the tray itself does, and sits
+ * higher so it clears the sample tag riding the tray's top edge.
+ */
+@media (max-width: 1120px) {
+  .hud-card {
+    bottom: calc(100% + 1.6rem);
+    left: 50%;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    translate: -50% 0;
+  }
+}
+
+/* On a phone the card spans the screen. */
+@media (max-width: 480px) {
+  .hud-card {
+    width: calc(100vw - 1.5rem);
+  }
+}

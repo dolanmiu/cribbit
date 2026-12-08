@@ -3,12 +3,18 @@ import type { Firestore } from "firebase/firestore";
 import { randomUUID } from "node:crypto";
 
 import { nextOrder, type RunningCrib } from "@cribbit/crib";
-import { createRunnerWrites, createTaskWrites, findCrib } from "@cribbit/crib/firestore";
+import {
+  createFurnishingsStore,
+  createRunnerWrites,
+  createTaskWrites,
+  findCrib,
+} from "@cribbit/crib/firestore";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
 import type { AgentChoice } from "./agents/agentChoice";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agents/agentTask";
+import { startHookRefresher } from "./crib/hookRefresher";
 import { moveIn } from "./crib/moveIn";
 import { createTaskRunner, idleWork, type WorkState } from "./crib/taskRunner";
 import { runInTerminal, terminalRunner } from "./crib/terminalRunner";
@@ -44,7 +50,15 @@ export type TerminalServices = {
   readonly cribTools: (cribId: string, critterId: string) => readonly McpServer[];
   /** A task to add to the critter's queue once the terminal is in the crib. */
   readonly queue?: string;
+  /**
+   * Whether to queue the critter's agent a task to look each hook it wired up
+   * again when it comes due. Each is an agent's turn, which costs tokens.
+   */
+  readonly refresh: boolean;
 };
+
+/** How often the terminal sees whether a wired-up hook is due, since time passing writes nothing. */
+const lookForHooksEveryMs = 60_000;
 
 /** The running terminal: stopped to leave, and answered when its agent asks. */
 export type TerminalSession = {
@@ -76,6 +90,7 @@ export function startTerminal(
   let signIn: BrowserSignIn | null = null;
   let stopRunning: (() => Promise<void>) | null = null;
   let stopWorking: (() => Promise<void>) | null = null;
+  let stopRefreshing: (() => void) | null = null;
   let answer: (answer: PermissionAnswer) => void = () => {};
   const fail = (error: unknown): void => {
     if (!stopped) {
@@ -131,8 +146,24 @@ export function startTerminal(
       },
     });
 
+    const refresher = services.refresh
+      ? startHookRefresher({
+          cribId,
+          critterId: checkout.home,
+          uid: account.uid,
+          runnerId: runner.id,
+          watch: createFurnishingsStore(db).watch,
+          queue: tasks.queue,
+          newId: randomUUID,
+          now: Date.now,
+          lookEveryMs: lookForHooksEveryMs,
+          onError: fail,
+        })
+      : null;
+
     answer = taskRunner.answer;
     stopWorking = taskRunner.stop;
+    stopRefreshing = refresher?.stop ?? null;
     stopRunning = runInTerminal(
       db,
       writes,
@@ -165,6 +196,7 @@ export function startTerminal(
 
         show(latestWork);
         taskRunner.look(crib);
+        refresher?.look(crib);
       },
       fail,
     );
@@ -177,6 +209,7 @@ export function startTerminal(
     stop: async () => {
       stopped = true;
       signIn?.close();
+      stopRefreshing?.();
       await stopWorking?.();
       await stopRunning?.();
     },

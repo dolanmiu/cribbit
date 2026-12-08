@@ -99,7 +99,11 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   tasks (`TasksPanel`), where anyone in the crib can queue work for it or take
   back a task no agent has started. `taskList` decides which tasks it lists.
   The tray owns the selection, so `CritterRoster` and the card always agree on
-  who is in view. The roster
+  who is in view. A piece clicked in the meadow raises `src/LifeHud/PieceCard`
+  in the critter card's place (`IsometricRtsDemo` holds which, and choosing a
+  critter closes it): each hook written out in full (`pieceHooks`), and
+  buttons that queue a critter's agent the task to wire it up. Both cards
+  share their paper shell, `hudCard.css`. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
   with a thought bubble, so the household reads at a glance.
 - Critters walk the meadow by their status, their needs and the clock, so
@@ -149,7 +153,9 @@ values each piece is drawn with (`FurnitureModel`'s `shows`).
   `Calendar` draws its page on a canvas (`usePageTexture`); the test DOM has
   no canvas, so its tests stub `getContext` and read the page's name.
 - `src/MeadowCritters/Furnishings` stands the pieces in the scene in every
-  mode, showing which are in use, and picks one up when clicked in the shop.
+  mode, showing which are in use. Clicking a piece (`onPiece`) picks it up in
+  the shop or opens its card in Live, and the piece whose card is open stands
+  in a `ChosenRing`.
   It's drawn with the critters, since only they know who's using what. `src/ShopLayer` adds the lot pad, the ground
   picker and the ghost while the shop is open. `src/GroundPicker` and
   `src/LotPad` are shared with build mode.

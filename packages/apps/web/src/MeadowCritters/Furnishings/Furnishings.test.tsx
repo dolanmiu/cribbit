@@ -18,7 +18,14 @@ const none: ReadonlySet<string> = new Set();
 describe("Furnishings", () => {
   it("stands every piece where it was placed, turned as it was left", async () => {
     const renderer = await ReactThreeTestRenderer.create(
-      <Furnishings busy={none} furniture={furniture} hooks={[]} lifted={null} onPickUp={null} />,
+      <Furnishings
+        busy={none}
+        furniture={furniture}
+        hooks={[]}
+        lifted={null}
+        chosen={null}
+        onPiece={null}
+      />,
     );
     const shelf = renderer.scene.find(named("furniture f2"));
 
@@ -29,14 +36,15 @@ describe("Furnishings", () => {
   });
 
   it("picks a piece up when clicked in the shop, and leaves it out while it's in hand", async () => {
-    const onPickUp = vi.fn();
+    const onPiece = vi.fn();
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings
         busy={none}
         furniture={furniture}
         hooks={[]}
         lifted={null}
-        onPickUp={onPickUp}
+        chosen={null}
+        onPiece={onPiece}
       />,
     );
 
@@ -45,14 +53,39 @@ describe("Furnishings", () => {
       stopPropagation: () => {},
     });
 
-    expect(onPickUp).toHaveBeenCalledWith(furniture[0]);
+    expect(onPiece).toHaveBeenCalledWith(furniture[0]);
 
     await renderer.update(
-      <Furnishings busy={none} furniture={furniture} hooks={[]} lifted="f1" onPickUp={null} />,
+      <Furnishings
+        busy={none}
+        furniture={furniture}
+        hooks={[]}
+        lifted="f1"
+        chosen={null}
+        onPiece={null}
+      />,
     );
 
     expect(renderer.scene.findAll(named("furniture f1"))).toHaveLength(0);
     expect(renderer.scene.findAll(named("furniture f2"))).toHaveLength(1);
+  });
+
+  it("rings the piece whose card is open, and only that one", async () => {
+    const renderer = await ReactThreeTestRenderer.create(
+      <Furnishings
+        busy={none}
+        chosen="f2"
+        furniture={furniture}
+        hooks={[]}
+        lifted={null}
+        onPiece={null}
+      />,
+    );
+
+    expect(renderer.scene.findAll(named("chosen ring"))).toHaveLength(1);
+    expect(renderer.scene.find(named("furniture f2")).findAll(named("chosen ring"))).toHaveLength(
+      1,
+    );
   });
 
   it("shows the pieces critters are using", async () => {
@@ -62,7 +95,8 @@ describe("Furnishings", () => {
         furniture={furniture}
         hooks={[]}
         lifted={null}
-        onPickUp={null}
+        chosen={null}
+        onPiece={null}
       />,
     );
 
@@ -99,7 +133,8 @@ describe("Furnishings", () => {
           hook("w", "health", "12"),
         ]}
         lifted={null}
-        onPickUp={null}
+        chosen={null}
+        onPiece={null}
       />,
     );
 
@@ -122,7 +157,8 @@ describe("Furnishings", () => {
         ]}
         hooks={[]}
         lifted={null}
-        onPickUp={null}
+        chosen={null}
+        onPiece={null}
       />,
     );
 

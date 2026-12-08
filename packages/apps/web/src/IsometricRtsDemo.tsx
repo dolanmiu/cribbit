@@ -1,11 +1,12 @@
 import { Canvas } from "@react-three/fiber";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useCallback, useState } from "react";
 
 import { meadowLot } from "./building/lot/lot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
 import type { OpenCrib } from "./crib/cribSnapshot";
+import type { PlacedFurniture } from "./furniture/footprint";
 import { useShopMode } from "./furniture/useShopMode";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
@@ -49,9 +50,16 @@ export function IsometricRtsDemo({
     removeFurniture,
   });
 
+  // The piece whose card is open, in Live; it closes if the piece is taken away.
+  const [pieceId, setPieceId] = useState<string | null>(null);
+  const choosePiece = useCallback((piece: PlacedFurniture) => setPieceId(piece.id), []);
+  const closePiece = useCallback(() => setPieceId(null), []);
+  const piece = mode === "live" ? (crib.furniture.find(({ id }) => id === pieceId) ?? null) : null;
+
   function handleModeChange(nextMode: HudMode) {
     build.cancel();
     shop.cancel();
+    setPieceId(null);
     setMode(nextMode);
   }
 
@@ -61,6 +69,7 @@ export function IsometricRtsDemo({
     if (event.key === "Escape") {
       build.cancel();
       shop.cancel();
+      setPieceId(null);
     } else if (shopKey !== undefined) {
       event.preventDefault();
       shop[shopKey]();
@@ -97,7 +106,8 @@ export function IsometricRtsDemo({
             furniture={crib.furniture}
             hooks={crib.hooks}
             lifted={shop.lifted}
-            onPickUp={shop.onPickUp}
+            chosen={piece?.id ?? null}
+            onPiece={mode === "live" ? choosePiece : shop.onPickUp}
             plan={crib.plan}
             tasks={crib.tasks}
           />
@@ -118,6 +128,7 @@ export function IsometricRtsDemo({
         mode={mode}
         onModeChange={handleModeChange}
         onRecentre={pan.recentre}
+        piece={{ chosen: piece, close: closePiece }}
         panStatus={pan.panStatus}
       />
     </main>

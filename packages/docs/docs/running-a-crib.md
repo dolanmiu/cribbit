@@ -201,6 +201,12 @@ and writing it to the crib's `hooks` collection. It records how it wired the hoo
 it should be looked up again (`everyMinutes`, at least hourly), as whoever runs it. Every player
 sees the hook at once, and taking the piece away clears it.
 
+Clicking a piece in Live mode opens its card, which writes out what each hook shows and asks a
+critter with an agent to wire one up, as a task on its queue. While a hook's critter is running in
+a terminal, the terminal queues it a task to look the hook up again whenever it's due
+(`hooksDue`), unless it was started with `--no-refresh`. Only the runner holding the critter asks,
+and never while one such task is still to do, so the same refresh is never queued twice.
+
 ## Tuning
 
 Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented

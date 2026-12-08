@@ -48,6 +48,11 @@ Three.js into the CLI.
   `activityEverySeconds`. Between tasks it waits
   for the crib to show the last one over, then for any break the critter took
   (`onBreak`), looking again every couple of seconds while it's away.
+  `hookRefresher` keeps the hooks the critter wired up current: when one is
+  due (`hooksDue`), it queues the agent a task to look it up again. Each is
+  an agent's turn and costs tokens, so it asks at most once per hook per
+  `everyMinutes`, only while this runner holds the critter, and not at all
+  with `--no-refresh`.
 - `ui/` is the Ink screen, a pure function of the current step.
   `WorkPanel` shows the agent's work and asks the person before it acts.
 

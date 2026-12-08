@@ -53,6 +53,7 @@ function fakeServices(
     agent: { kind: "none", reason: "No agent is set up to run tasks." },
     runAgent: vi.fn(),
     cribTools: () => [],
+    refresh: false,
     ...extra,
   };
 
@@ -223,6 +224,49 @@ describe("startTerminal", () => {
     expect((last() as Extract<TerminalStep, { kind: "running" }>).work.activity).toContain(
       "Done: Fixed the race.",
     );
+  });
+
+  it("asks the critter's agent to look a hook it wired up again, unless told not to", async () => {
+    const hour = 60 * 60_000;
+
+    joinSampleCrib();
+    firestore.docs.set("cribs/crib-1/furniture/cal-1", {
+      kind: "calendar",
+      at: { x: 1, z: 4 },
+      rotation: 0,
+      placedBy: "sam-uid",
+      placedAt: { seconds: 1 },
+    });
+    firestore.docs.set("cribs/crib-1/hooks/cal-1_today", {
+      furnitureId: "cal-1",
+      hook: "today",
+      value: "Stand-up at 10",
+      wiring: "Google Calendar: today's events",
+      everyMinutes: 60,
+      critterId: "burrow-home",
+      setBy: "sam-uid",
+      setAt: { toMillis: () => -2 * hour },
+    });
+    const titles = () =>
+      [...firestore.docs.entries()]
+        .filter(
+          ([path, task]) =>
+            path.startsWith("cribs/crib-1/tasks/") && task.critterId === "burrow-home",
+        )
+        .map(([, task]) => task.title);
+
+    const quiet = start(fakeServices().services);
+    await settle();
+    await quiet.stop();
+
+    expect(titles()).toEqual([]);
+
+    start(fakeServices(account, { refresh: true }).services);
+    await settle();
+
+    expect(titles()).toEqual([
+      `Look up the Calendar's "What's on today" again (piece cal-1), as it was wired up`,
+    ]);
   });
 
   it("says what went wrong", async () => {

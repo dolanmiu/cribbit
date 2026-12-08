@@ -1,36 +1,10 @@
-/*
- * The critter card rises out of the tray over the household while Live is the
- * mode. It sits inside the tray, so it shares the tray's custom properties.
- */
+/* The critter card's views, in the card the tray raises (hudCard.css). */
 .critter-card {
   /*
    * The needs list's width: two columns of fixed need rows (see needsPanel.css).
    * The tasks view takes the same width, so switching views never resizes the card.
    */
   --critter-card-body: calc(2 * (10.3rem + 3 * 0.4rem) + 1.1rem);
-
-  position: absolute;
-  z-index: 1;
-  bottom: calc(100% + 1rem);
-  left: 1.15rem;
-  padding: 0.7rem 1rem 0.85rem;
-  border: 2px solid var(--hud-rim);
-  border-radius: 1.4rem;
-  background: var(--hud-paper);
-  box-shadow:
-    0 14px 30px rgb(83 105 93 / 13%),
-    0 2px 6px rgb(83 105 93 / 10%);
-  animation: critter-card-rise 320ms var(--hud-ease);
-}
-
-/* The Nested-Contour Rule, at the build palette's radius. */
-.critter-card::after {
-  position: absolute;
-  border: 1px dashed rgb(91 122 103 / 32%);
-  border-radius: 1.05rem;
-  content: "";
-  inset: 4px;
-  pointer-events: none;
 }
 
 .critter-card__tabs.critter-card__tabs {
@@ -120,32 +94,9 @@
   color: var(--hud-paper);
 }
 
-@keyframes critter-card-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-}
-
-/*
- * On the compact tray the card centres over it, as the tray itself does, and sits
- * higher so it clears the sample tag riding the tray's top edge.
- */
-@media (max-width: 1120px) {
-  .critter-card {
-    bottom: calc(100% + 1.6rem);
-    left: 50%;
-    width: max-content;
-    max-width: calc(100vw - 1.5rem);
-    translate: -50% 0;
-  }
-}
-
-/* On a phone the card spans the screen, and both views fill it. */
+/* On a phone the card spans the screen (see hudCard.css), and both views fill it. */
 @media (max-width: 480px) {
   .critter-card {
     --critter-card-body: auto;
-
-    width: calc(100vw - 1.5rem);
   }
 }

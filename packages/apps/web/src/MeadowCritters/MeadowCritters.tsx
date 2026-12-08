@@ -43,8 +43,10 @@ type MeadowCrittersProps = {
   readonly hooks: readonly StoredHook[];
   /** A piece picked up in the shop, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
-  /** Picks a piece up, while the shop is open with nothing in hand. */
-  readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
+  /** What clicking a piece does in this mode, if anything: see `Furnishings`. */
+  readonly onPiece: ((piece: PlacedFurniture) => void) | null;
+  /** The piece whose card is open. */
+  readonly chosen: string | null;
 };
 
 /** How often the critters are looked at again, to see if a break has begun or it's time to wander. */
@@ -71,7 +73,8 @@ export const MeadowCritters = memo(function MeadowCritters({
   furniture,
   hooks,
   lifted,
-  onPickUp,
+  onPiece,
+  chosen,
 }: MeadowCrittersProps) {
   const household = critters.length;
   const blockers = useMemo(
@@ -123,7 +126,8 @@ export const MeadowCritters = memo(function MeadowCritters({
         furniture={furniture}
         hooks={hooks}
         lifted={lifted}
-        onPickUp={onPickUp}
+        onPiece={onPiece}
+        chosen={chosen}
       />
       <BreakSpots still={still} />
       <Stations busy={busy} />

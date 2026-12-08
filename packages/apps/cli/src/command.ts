@@ -2,7 +2,13 @@ import { limits } from "@cribbit/models";
 
 /** What someone asked the terminal app to do, read from its arguments. */
 export type Command =
-  | { readonly kind: "run"; readonly agent?: string; readonly task?: string }
+  | {
+      readonly kind: "run";
+      readonly agent?: string;
+      readonly task?: string;
+      /** Whether to look the critter's wired-up hooks up again as they come due. */
+      readonly refresh: boolean;
+    }
   | { readonly kind: "signOut" }
   | { readonly kind: "mcp"; readonly cribId: string; readonly critterId: string }
   | { readonly kind: "help" }
@@ -14,6 +20,7 @@ export const usage = `Usage: cribbit [--agent <name>] ["a task for this checkout
   cribbit                 Connect this checkout to your crib and run its critter
   cribbit "fix the test"  Give the critter a task, and run it
   --agent <name>          The agent to work with: claude, codex, gemini or qwen
+  --no-refresh            Don't queue tasks to look wired-up furniture up again
   cribbit sign-out        Sign this computer's terminal out of Cribbit
   cribbit mcp --crib <id> --critter <id>
                           Serve the crib's tools to an agent over MCP (the
@@ -66,7 +73,9 @@ export function readCommand(args: readonly string[]): Command {
     return { kind: "wrong", message: "Say which agent after --agent, such as --agent claude." };
   }
 
-  const words = args.filter((_word, index) => at === -1 || (index !== at && index !== at + 1));
+  const words = args.filter(
+    (word, index) => word !== "--no-refresh" && (at === -1 || (index !== at && index !== at + 1)),
+  );
   const unknown = words.find((word) => word.startsWith("--"));
 
   if (unknown !== undefined) {
@@ -79,5 +88,10 @@ export function readCommand(args: readonly string[]): Command {
     return { kind: "wrong", message: `Keep the task to ${limits.title} characters.` };
   }
 
-  return { kind: "run", agent, task: task.length > 0 ? task : undefined };
+  return {
+    kind: "run",
+    agent,
+    task: task.length > 0 ? task : undefined,
+    refresh: !args.includes("--no-refresh"),
+  };
 }
