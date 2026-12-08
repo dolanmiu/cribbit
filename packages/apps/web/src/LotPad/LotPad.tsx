@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import type { Lot } from "../../building/lot/lot";
-import { sceneLevels } from "../../sceneLevels";
+import type { Lot } from "../building/lot/lot";
+import { sceneLevels } from "../sceneLevels";
 
 type LotPadProps = {
   lot: Lot;
@@ -20,7 +20,7 @@ function outlinePositions(lot: Lot, y: number): Float32Array {
 }
 
 /**
- * The buildable lot as a pale pad with a fine outline, shown only while building.
+ * The buildable lot as a pale pad with a fine outline, shown while building or furnishing.
  * There is no grid: walls go wherever they are drawn, and the pad only says
  * where building may happen.
  */

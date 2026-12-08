@@ -3,13 +3,15 @@ import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
+import type { FurnitureSetting, PlacedFurniture } from "../furniture/footprint";
 
 /**
  * Everything the meadow shows of a crib, as its listeners last reported it:
- * the crib as every runner sees it, plus the walls it draws.
+ * the crib as every runner sees it, plus the walls and furniture it draws.
  */
 export type CribSnapshot = RunningCrib & {
   readonly plan: BuildPlan;
+  readonly furniture: readonly PlacedFurniture[];
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */
@@ -42,6 +44,12 @@ export type OpenCrib = {
   readonly queueTask: (critterId: string, title: string) => Promise<void>;
   /** Takes a task back out of its queue, if no agent has started on it. */
   readonly withdrawTask: (taskId: string) => void;
+  /** Puts a new piece of furniture down, as the signed-in player. */
+  readonly placeFurniture: (piece: Omit<PlacedFurniture, "id">) => void;
+  /** Moves or turns a piece that stands in the crib, whoever placed it. */
+  readonly moveFurniture: (id: string, setting: FurnitureSetting) => void;
+  /** Takes a piece away. */
+  readonly removeFurniture: (id: string) => void;
 };
 
 /**
@@ -66,4 +74,8 @@ export type CribStore = RunnerWrites &
     setClock(cribId: string, clock: ClockSetting): Promise<void>;
     /** Applies one building gesture to the stored plan, as a transaction. */
     editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
+    /** Stores a new piece of furniture under `piece.id`, placed by `uid`. */
+    placeFurniture(cribId: string, uid: string, piece: PlacedFurniture): Promise<void>;
+    moveFurniture(cribId: string, id: string, setting: FurnitureSetting): Promise<void>;
+    removeFurniture(cribId: string, id: string): Promise<void>;
   };

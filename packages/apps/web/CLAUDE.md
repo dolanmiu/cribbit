@@ -11,7 +11,7 @@ draws the household walking about it, `src/CameraRig` with
 described below. Keep this out of shared core UI until another surface needs it.
 The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tray
 over it. Its critters are sample data stored in the crib and are labelled as
-such, and Shop is a placeholder mode. Its options button opens `src/LifeHud/OptionsDialog`; the
+such. Its options button opens `src/LifeHud/OptionsDialog`; the
 Plugins page lists hand-entered MCP server addresses in memory only and does not
 connect to them yet, and the Crib page shows where the crib runs.
 
@@ -121,6 +121,28 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   `postureAt` gives each pose its small moments. `src/MeadowCritters` draws
   them, moving each in `useFrame` from refs so walking never re-renders React,
   and honours reduced motion.
+
+## Shop mode
+
+Shop mode furnishes the crib. Each piece is a document of its own in the
+crib's `furniture` collection, and the catalogue of what can be placed
+(`furnitureSpecs`: names, sizes, which sides critters walk round, and what
+each is for) lives in `@cribbit/crib`, since agents will read it too.
+
+- `src/furniture` is browser-free: `footprint` works out the square-cornered
+  ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
+  says why a piece can't go somewhere (off the lot, across a wall, on another
+  piece), and `shopMode` is the shop as one pure step function over
+  `ShopEvent`s, giving the next state and any write. `useShopMode` wires it to
+  the stored crib; `furnitureBlockers` turns standing pieces into edges
+  critters walk round, leaving a bed or armchair open at the front.
+- `src/FurnitureModel` draws each piece through `Paint`, so `PaintAs` can make
+  any of them the shop's ghost. The work yard's stations are the same models.
+- `src/Furnishings` stands the pieces in the scene in every mode, and picks one
+  up when clicked in the shop. `src/ShopLayer` adds the lot pad, the ground
+  picker and the ghost while the shop is open. `src/GroundPicker` and
+  `src/LotPad` are shared with build mode.
+- `src/LifeHud/ShopPalette` is the shop in the tray, an aisle at a time.
 
 ## Build mode
 

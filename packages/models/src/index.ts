@@ -16,8 +16,8 @@ export {
   critterSpecies,
   needKinds,
 } from "./critter";
-export type { FurnitureDocument } from "./furniture";
-export { furnitureSchema } from "./furniture";
+export type { FurnitureDocument, FurnitureKind } from "./furniture";
+export { furnitureKinds, furnitureSchema } from "./furniture";
 export type { GroundPoint } from "./ground";
 export type { InviteDocument } from "./invite";
 export { inviteSchema } from "./invite";

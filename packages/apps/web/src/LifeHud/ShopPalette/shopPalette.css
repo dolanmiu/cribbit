@@ -1,0 +1,111 @@
+/*
+ * The shop rises out of the tray while Shop is the mode, as the build palette
+ * does in Build, and shares its paper, rim and contour. Unlayered for the same
+ * reason: it restyles shadcn toggles and must beat their utilities.
+ */
+.shop-palette {
+  position: absolute;
+  z-index: 1;
+  right: 1.15rem;
+  bottom: calc(100% + 1rem);
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.55rem;
+  border: 2px solid var(--hud-rim);
+  border-radius: 1.4rem;
+  background: var(--hud-paper);
+  box-shadow:
+    0 14px 30px rgb(83 105 93 / 13%),
+    0 2px 6px rgb(83 105 93 / 10%);
+  animation: build-palette-rise 320ms var(--hud-ease);
+  justify-items: start;
+}
+
+/* The Nested-Contour Rule, at the palette's smaller radius. */
+.shop-palette::after {
+  position: absolute;
+  border: 1px dashed rgb(91 122 103 / 32%);
+  border-radius: 1.05rem;
+  content: "";
+  inset: 4px;
+  pointer-events: none;
+}
+
+.shop-palette__aisles.shop-palette__aisles {
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: var(--hud-hover);
+}
+
+.shop-palette__aisle.shop-palette__aisle {
+  height: 1.85rem;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+}
+
+.shop-palette__aisle.shop-palette__aisle[aria-pressed="true"] {
+  background: var(--hud-leaf);
+  color: var(--hud-paper);
+}
+
+.shop-palette__pieces.shop-palette__pieces {
+  gap: 0.3rem;
+}
+
+.shop-palette__piece.shop-palette__piece {
+  display: grid;
+  width: 4.6rem;
+  height: 4.4rem;
+  padding: 0.4rem 0.2rem 0.3rem;
+  border-radius: 1rem;
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.05;
+  place-items: center;
+  row-gap: 0.15rem;
+  text-align: center;
+  white-space: normal;
+}
+
+.shop-palette__piece .hud-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.shop-palette__piece.shop-palette__piece:hover {
+  background: var(--hud-hover);
+  color: var(--hud-leaf);
+}
+
+.shop-palette__piece.shop-palette__piece[aria-pressed="true"] {
+  background: var(--hud-leaf);
+  color: var(--hud-paper);
+}
+
+.shop-palette__hand {
+  display: flex;
+  gap: 0.4rem;
+  justify-self: end;
+}
+
+/*
+ * On the compact tray the shop centres over it, as the tray itself does, and
+ * sits higher so it clears the sample tag riding the tray's top edge.
+ */
+@media (max-width: 1120px) {
+  .shop-palette {
+    right: auto;
+    bottom: calc(100% + 1.6rem);
+    left: 50%;
+    max-width: calc(100vw - 2rem);
+    translate: -50% 0;
+  }
+
+  .shop-palette__pieces.shop-palette__pieces {
+    flex-wrap: wrap;
+  }
+}

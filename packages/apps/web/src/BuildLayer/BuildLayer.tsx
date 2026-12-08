@@ -1,9 +1,9 @@
 import type { Lot } from "../building/lot/lot";
 import type { PlanPointerEvent } from "../building/mode/buildModeState";
 import type { Anchor } from "../building/mode/snapping";
+import { GroundPicker } from "../GroundPicker/GroundPicker";
+import { LotPad } from "../LotPad/LotPad";
 import { sceneLevels } from "../sceneLevels";
-import { GroundPicker } from "./GroundPicker/GroundPicker";
-import { LotPad } from "./LotPad/LotPad";
 
 type BuildLayerProps = {
   lot: Lot;

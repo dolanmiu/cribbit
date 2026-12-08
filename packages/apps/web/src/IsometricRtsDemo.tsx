@@ -6,33 +6,66 @@ import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
 import type { OpenCrib } from "./crib/cribSnapshot";
+import { Furnishings } from "./Furnishings/Furnishings";
+import { useShopMode } from "./furniture/useShopMode";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowCritters } from "./MeadowCritters/MeadowCritters";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
+import { ShopLayer } from "./ShopLayer/ShopLayer";
 import { Structures } from "./Structures/Structures";
 import { useCameraPan } from "./useCameraPan";
 
 import "./isometric.css";
 
+/** What a key does to the piece in hand while the shop is open. */
+const shopKeys: Readonly<Record<string, "turn" | "putAway">> = {
+  r: "turn",
+  R: "turn",
+  Delete: "putAway",
+  Backspace: "putAway",
+};
+
 /**
  * The full-screen meadow and its one floating tray, showing an open crib. It
- * only wires state together: the camera, build mode and the HUD each own their
- * behaviour, and every change goes to the stored crib.
+ * only wires state together: the camera, build mode, the shop and the HUD each
+ * own their behaviour, and every change goes to the stored crib.
  */
-export function IsometricRtsDemo({ crib, setClock, editPlan, queueTask, withdrawTask }: OpenCrib) {
+export function IsometricRtsDemo({
+  crib,
+  setClock,
+  editPlan,
+  queueTask,
+  withdrawTask,
+  placeFurniture,
+  moveFurniture,
+  removeFurniture,
+}: OpenCrib) {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
   const build = useBuildMode(meadowLot, mode === "build", { plan: crib.plan, onEdit: editPlan });
+  const shop = useShopMode(meadowLot, mode === "shop", crib, {
+    placeFurniture,
+    moveFurniture,
+    removeFurniture,
+  });
 
   function handleModeChange(nextMode: HudMode) {
     build.cancel();
+    shop.cancel();
     setMode(nextMode);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    const shopKey = mode === "shop" ? shopKeys[event.key] : undefined;
+
     if (event.key === "Escape") {
       build.cancel();
+      shop.cancel();
+    } else if (shopKey !== undefined) {
+      event.preventDefault();
+      shop[shopKey]();
+      return;
     }
 
     pan.stageHandlers.onKeyDown(event);
@@ -59,14 +92,19 @@ export function IsometricRtsDemo({ crib, setClock, editPlan, queueTask, withdraw
         >
           <MeadowScenery />
           <Structures onPointer={build.onPointer} view={build.view} />
+          <Furnishings furniture={crib.furniture} lifted={shop.lifted} onPickUp={shop.onPickUp} />
           <MeadowCritters
             clock={crib.clock}
             critters={crib.critters}
+            furniture={crib.furniture}
             plan={crib.plan}
             tasks={crib.tasks}
           />
           {build.onPointer !== null && (
             <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
+          )}
+          {shop.onPointer !== null && (
+            <ShopLayer ghost={shop.ghost} lot={meadowLot} onPointer={shop.onPointer} />
           )}
           <CameraRig {...pan.rigRefs} />
         </Canvas>
@@ -74,6 +112,7 @@ export function IsometricRtsDemo({ crib, setClock, editPlan, queueTask, withdraw
 
       <LifeHud
         build={{ tool: build.tool, note: build.note, onToolChange: build.selectTool }}
+        shop={shop}
         meadow={{ crib, setClock, queueTask, withdrawTask }}
         mode={mode}
         onModeChange={handleModeChange}

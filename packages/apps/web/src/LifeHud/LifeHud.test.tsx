@@ -6,6 +6,7 @@ import { AccountProvider } from "../account/AccountContext";
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { BuildTool } from "../building/mode/buildTools";
 import { useSampleCrib } from "../crib/sampleCrib.test-utils";
+import type { HeldPiece } from "../furniture/shopMode";
 import { LifeHud } from "./LifeHud";
 import type { HudMode } from "./ModeSwitch/ModeSwitch";
 
@@ -18,6 +19,7 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
 function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
   const [mode, setMode] = useState<HudMode>("live");
   const [tool, setTool] = useState<BuildTool>("wall");
+  const [held, setHeld] = useState<HeldPiece | null>(null);
   const meadow = useSampleCrib();
 
   return (
@@ -25,6 +27,13 @@ function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
       <LifeHud
         meadow={meadow}
         build={{ tool, note: buildNote ?? `Using the ${tool} tool`, onToolChange: setTool }}
+        shop={{
+          held,
+          note: held === null ? "Pick something" : `Holding the ${held.kind}`,
+          choose: (kind) => setHeld({ kind, rotation: 0, id: null }),
+          turn: vi.fn(),
+          putAway: () => setHeld(null),
+        }}
         mode={mode}
         onModeChange={setMode}
         onRecentre={onRecentre}
@@ -72,16 +81,25 @@ describe("LifeHud", () => {
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
   });
 
-  it("explains a mode that is not ready instead of silently switching", () => {
+  it("raises the shop in Shop mode, an aisle at a time, and reports what's in hand", () => {
     render(<Harness panStatus="idle" />);
 
-    const shop = screen.getByRole("button", { name: "Shop" });
-    fireEvent.click(shop);
-    fireEvent.click(shop);
-    expect(shop).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("The shop hasn't opened yet");
+    fireEvent.click(screen.getByRole("button", { name: "Shop" }));
+    expect(screen.getByRole("region", { name: "Shop" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Pick something");
+    expect(screen.getByRole("button", { name: "Bookshelf" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Bed" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bed" }));
+    expect(screen.getByRole("button", { name: "Bed" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("status")).toHaveTextContent("Holding the bed");
+
+    fireEvent.click(screen.getByRole("button", { name: "Put back" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Pick something");
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
+    expect(screen.queryByRole("region", { name: "Shop" })).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Move to an edge or press WASD to pan");
   });
 

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
  * Every HUD control draws its glyph through one stroke recipe, so the set reads
  * as a single hand-inked family instead of icons borrowed from different kits.
  */
-function HudIcon({ children }: { children: ReactNode }) {
+export function HudIcon({ children }: { children: ReactNode }) {
   return (
     <svg
       aria-hidden="true"

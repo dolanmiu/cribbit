@@ -60,6 +60,17 @@ function OpenMeadow({ account, crib, cribs }: OpenMeadowProps) {
       withdrawTask: (taskId) => {
         cribs.withdraw(cribId, taskId).catch(reportFailedWrite);
       },
+      placeFurniture: (piece) => {
+        cribs
+          .placeFurniture(cribId, uid, { id: crypto.randomUUID(), ...piece })
+          .catch(reportFailedWrite);
+      },
+      moveFurniture: (id, setting) => {
+        cribs.moveFurniture(cribId, id, setting).catch(reportFailedWrite);
+      },
+      removeFurniture: (id) => {
+        cribs.removeFurniture(cribId, id).catch(reportFailedWrite);
+      },
     }),
     [cribs, cribId, uid],
   );

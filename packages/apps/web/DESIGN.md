@@ -416,7 +416,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Mode Tiles
 
 - **Shape:** 3.6rem squares with 1rem corners, a 1.4rem glyph above a 0.85rem label (Live, Build, Shop); 2.5rem-tall pills with the glyph beside the label on the compact tray.
-- **States:** Hover pale cream with deep-leaf content; pressed deep leaf with warm-paper content. Modes that aren't ready (Shop) say so in the status line.
+- **States:** Hover pale cream with deep-leaf content; pressed deep leaf with warm-paper content.
 
 ### Build Palette
 
@@ -424,9 +424,22 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Shape:** A small paper tray 1rem above the main one, over its right end (centred and 1.6rem above on the compact tray, clearing the sample tag): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
 - **Tools:** Wall, Door, Window and Remove as 3.6rem mode tiles with the same hover and pressed states. The status line carries the active tool's hint, or what the pointer is on: a fitting that pressing would slide or take out, or a wall with no room for one.
 
+### Shop Palette
+
+- **Character:** The shop, raised out of the tray only while Shop is the mode, in the same small paper tray as the build palette.
+- **Aisles:** Work, Home and Garden as a pill switch on the speed toggle's field-cream track, one aisle of the catalogue showing at a time so the shop stays narrow.
+- **Pieces:** 4.6rem tiles with a 1.4rem glyph above the name, which may wrap to two lines, with the build tiles' hover and pressed states and a tooltip saying what the piece is for. Pressing the piece in hand again puts it back.
+- **In hand:** Outline Turn and Put away buttons (Put back for a new piece) at the palette's foot. The status line says what to do next (click to put it down, R to turn, Delete to put it away) or why the piece won't go: off the lot, across a wall, or on another piece.
+
+### Furniture in the Scene
+
+- **Look:** Cel-shaded, low-poly pieces in the meadow's own colours, front facing the way they're turned: a wooden bookshelf of butter, sage, lilac, teal and terracotta books; a sage filing cabinet; a workbench with a terracotta toolbox and a lamp; a teal letterbox with a terracotta flag; a low bed with a lilac blanket and butter pillow; a round snack table with berries; a pink armchair; a white tub of teal water with bubbles; a terracotta toy chest with a ball and a block; a low tea table with a pink teapot; a butter beanbag; a leafy potted plant; and a round lilac rug with a paper ring.
+- **Placing:** Pieces stand on the lot, square to it, a quarter turn at a time, lining up on a quarter-unit grid. They sit on any floor, so a rug indoors shows. The piece in hand is a ghost in build mode's tones: sage where it fits and terracotta where it doesn't. A piece picked up to move leaves its spot until it's put down.
+- **Walking round:** Critters walk round solid pieces, into a bed or armchair from the front, and straight over a rug or beanbag.
+
 ### Build Mode in the Scene
 
-- **Lot:** A pale warm-paper pad over the lot with a fine deep-leaf outline, shown only while building. There is no grid: walls go wherever they are drawn. The stage cursor becomes a crosshair and a deep-leaf ring marks where a wall would start or end, filled with a dot when it would join a wall or joint.
+- **Lot:** A pale warm-paper pad over the lot with a fine deep-leaf outline, shown only while building or shopping. There is no grid: walls go wherever they are drawn. The stage cursor becomes a crosshair and a deep-leaf ring marks where a wall would start or end, filled with a dot when it would join a wall or joint.
 - **Walls:** Drawn by hand and smoothed: roughly straight drags come out straight, curves stay smooth curves, and sharp turns become crisp corners. Cream (#f2e6cc) cel-shaded walls with round posts at joints, doors in the cottage's brown (#9d7663) and windows in its teal glass (#8dbcc0). Walls cast shadows but don't receive them.
 - **Rooms:** Any area closed in by walls gets a pale board floor (#e4cfa6), so indoors reads apart from the meadow in every mode.
 - **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot fit. A fitting with no room stands proud of the wall rather than cutting it.
@@ -438,7 +451,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
 - **Task board:** A cork board (#c99a6e on #a97c5a posts) at the yard's far end, behind the cottage, with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
 - **Out-tray:** A round wooden table in front of the desks with a sage tray (#86b57f) holding a stack of paper for the household's finished work.
-- **Stations:** Where a working critter goes for what its agent is doing, facing the viewer with the critter on the near side, so you see both. Along the yard's far side: a wooden bookshelf of butter, sage, lilac, teal and terracotta books, one pulled out while someone reads; a sage filing cabinet (#9fb59a, drawers #c3d4bc) whose top drawer slides out full of paper while someone searches; and a workbench with a terracotta toolbox and a lamp that glows warm (#ffcf6b) while someone runs a command. Behind the task board, a teal mailbox whose terracotta flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.
+- **Stations:** Where a working critter goes for what its agent is doing: the shop's own work pieces, facing the viewer with the critter on the near side, so you see both. Along the yard's far side: the bookshelf, one book pulled out while someone reads; the filing cabinet (#9fb59a, drawers #c3d4bc), whose top drawer slides out full of paper while someone searches; and the workbench, whose lamp glows warm (#ffcf6b) while someone runs a command. Behind the task board, the letterbox, whose flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.
 - **Break spots:** One place for each need around the edge of the garden, taken seat by seat: a wooden picnic table with a bowl of terracotta berries beside the cottage (hunger), lilac nap mats with warm-paper pillows below the hill (energy), three butterflies in butter, lilac and paper looping over the flower bed (fun), a wooden bench to gather in front of (social), the pond's near edge (hygiene), and plump butter and pink cushions beside the mats (comfort).
 - **Calls on the way:** A critter whose task ends walks to the out-tray and hands it in, hopping twice if it went well and hanging its head if it failed; one starting a task takes its card down from the board (a hop and a reach) before settling at its desk. Both together go in that order. They are moments seen as the queue moves, not stored, and a critter hurrying to you drops them.
 - **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the cottage, the desks, the board and the tray, turning the short way round. A critter starts out standing where it belongs when the meadow opens, rather than walking there. Critters passing within a unit of each other nod hello, at most every 5s.
