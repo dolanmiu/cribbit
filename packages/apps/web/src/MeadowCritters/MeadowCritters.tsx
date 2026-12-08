@@ -13,11 +13,13 @@ import type { Vec2 } from "../building/geometry/vec2";
 import { navBlockers } from "../building/navigation/navBlockers";
 import type { BuildPlan } from "../building/plan/buildPlan";
 import { critterPlaces } from "../critters/places/critterPlaces";
+import { furnishedHome } from "../critters/places/furnishedHome";
 import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
 import type { PlacedFurniture } from "../furniture/footprint";
 import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
+import { Furnishings } from "./Furnishings/Furnishings";
 import { OutTray } from "./OutTray/OutTray";
 import { Stations } from "./Stations/Stations";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
@@ -34,8 +36,12 @@ type MeadowCrittersProps = {
   readonly plan: BuildPlan;
   /** The shared clock, which says which needs the critters are away seeing to. */
   readonly clock: SharedClock;
-  /** The furniture standing in the crib, which they walk round. */
+  /** The furniture standing in the crib, which they use and walk round. */
   readonly furniture: readonly PlacedFurniture[];
+  /** A piece picked up in the shop, drawn in hand rather than where it stood. */
+  readonly lifted: string | null;
+  /** Picks a piece up, while the shop is open with nothing in hand. */
+  readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
 };
 
 /** How often the critters are looked at again, to see if a break has begun or it's time to wander. */
@@ -43,12 +49,14 @@ const lookAgainMs = 1000;
 
 /**
  * The household out in the meadow, each critter with a desk in the work yard,
- * beside the board of waiting tasks and the out-tray of finished ones. Where a
- * critter goes follows from its status, its needs and the clock (`critterPlaces`):
- * it works at its desk, or at the station for what its agent is doing (the
- * bookshelf, the filing cabinet, the workbench or the mailbox), comes to you
- * when it needs you, and wanders the garden once it's done. A critter off seeing to a need goes
- * to that need's spot instead, unless it needs you. When a task begins or
+ * beside the board of waiting tasks and the out-tray of finished ones, and the
+ * furniture it has to use. Where a critter goes follows from its status, its
+ * needs, the furniture and the clock (`critterPlaces`): it works at its desk,
+ * or at a piece for what its agent is doing (a bookshelf, a filing cabinet, a
+ * workbench or a letterbox, built or in the yard), comes to you when it needs
+ * you, and wanders the garden once it's done. A critter off seeing to a need
+ * goes to a piece for that need, or the need's own spot, unless it needs you.
+ * The furniture is drawn here, since it shows who is using it. When a task begins or
  * ends it calls at the board or the tray on the way (`useTrips`). So every
  * player sees the same meadow, and nothing is written as a critter walks.
  */
@@ -58,11 +66,22 @@ export const MeadowCritters = memo(function MeadowCritters({
   plan,
   clock,
   furniture,
+  lifted,
+  onPickUp,
 }: MeadowCrittersProps) {
   const household = critters.length;
   const blockers = useMemo(
     () => [...navBlockers(plan), ...groundBlockers(household, furniture)],
     [plan, household, furniture],
+  );
+  // A piece in hand in the shop isn't anywhere to sit until it's put down.
+  const home = useMemo(
+    () =>
+      furnishedHome(
+        furniture.filter(({ id }) => id !== lifted),
+        plan,
+      ),
+    [furniture, lifted, plan],
   );
   const still = usePrefersReducedMotion();
   const nowMs = useWallClock(lookAgainMs);
@@ -73,6 +92,14 @@ export const MeadowCritters = memo(function MeadowCritters({
       tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending,
     })),
     still ? 0 : nowMs,
+    home,
+  );
+  const inUse = places.flatMap(({ furnitureId }) => (furnitureId === null ? [] : [furnitureId]));
+  // Kept the same set while nobody changes piece, so the furniture isn't redrawn every second.
+  const inUseKey = [...inUse].sort().join(" ");
+  const busyFurniture = useMemo(
+    () => new Set(inUseKey === "" ? [] : inUseKey.split(" ")),
+    [inUseKey],
   );
   const busy = new Set(
     critters.flatMap(({ activity }, slot) => {
@@ -87,6 +114,7 @@ export const MeadowCritters = memo(function MeadowCritters({
 
   return (
     <group name="critters">
+      <Furnishings busy={busyFurniture} furniture={furniture} lifted={lifted} onPickUp={onPickUp} />
       <BreakSpots still={still} />
       <Stations busy={busy} />
       <TaskBoard cards={count(({ state }) => state === "queued")} />

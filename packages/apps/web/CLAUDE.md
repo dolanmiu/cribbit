@@ -105,11 +105,15 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 - Critters walk the meadow by their status, their needs and the clock, so
   every player sees the same and nothing is written as they walk.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while
-  working, or the station for what its agent is doing; the front of the garden
-  when it needs you; the spot for the need it's seeing to on a break;
-  wandering the lawn when done). `workYard` lays out the desks, the task board
-  and the out-tray, `stations` the bookshelf, filing cabinet, workbench and
-  mailbox its agent's `activity` sends it to, and `needSpots` the place for
+  working, or a piece for what its agent is doing; the front of the garden
+  when it needs you; a piece or the spot for the need it's seeing to on a
+  break; wandering the lawn when done). Built furniture comes first:
+  `furnishedHome` turns the crib's pieces into seats in the meadow (from the
+  catalogue's `seats`, leaving out any a critter can't reach) and the ground
+  they cover, which resting and waiting critters keep off. `workYard` lays out
+  the desks, the task board and the out-tray, `stations` the yard's
+  bookshelf, filing cabinet, workbench and letterbox its agent's `activity`
+  sends it to when no built piece has room, and `needSpots` the place for
   each need. The HUD names the activity in place of "Working". `MeadowCritters` replays each critter's needs to the clock's
   minute every second to see who is on a break.
   `src/critters/trips` turns the queue moving on into calls on the way
@@ -138,8 +142,9 @@ each is for) lives in `@cribbit/crib`, since agents will read it too.
   critters walk round, leaving a bed or armchair open at the front.
 - `src/FurnitureModel` draws each piece through `Paint`, so `PaintAs` can make
   any of them the shop's ghost. The work yard's stations are the same models.
-- `src/Furnishings` stands the pieces in the scene in every mode, and picks one
-  up when clicked in the shop. `src/ShopLayer` adds the lot pad, the ground
+- `src/MeadowCritters/Furnishings` stands the pieces in the scene in every
+  mode, showing which are in use, and picks one up when clicked in the shop.
+  It's drawn with the critters, since only they know who's using what. `src/ShopLayer` adds the lot pad, the ground
   picker and the ghost while the shop is open. `src/GroundPicker` and
   `src/LotPad` are shared with build mode.
 - `src/LifeHud/ShopPalette` is the shop in the tray, an aisle at a time.

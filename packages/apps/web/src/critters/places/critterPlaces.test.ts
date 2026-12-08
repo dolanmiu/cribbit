@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { meadowLot } from "../../building/lot/lot";
-import { critterPlaces, wanderEvery } from "./critterPlaces";
+import { emptyPlan } from "../../building/plan/buildPlan";
+import { p } from "../../building/planFixtures.test-utils";
+import type { PlacedFurniture } from "../../furniture/footprint";
+import { critterPlaces, type PlaceableCritter, wanderEvery } from "./critterPlaces";
+import { furnishedHome, isTaken } from "./furnishedHome";
 import { needSeat } from "./needSpots";
 import { stations } from "./stations";
 import { deskSpot, standAt } from "./workYard";
@@ -139,5 +143,74 @@ describe("critterPlaces", () => {
 
   it("is the same for everyone looking at the same crib", () => {
     expect(critterPlaces(household)).toEqual(critterPlaces([...household]));
+  });
+});
+
+/** The crib furnished with `pieces`, standing on open ground and facing +z. */
+function furnished(...pieces: readonly [PlacedFurniture["kind"], number, number][]) {
+  return furnishedHome(
+    pieces.map(([kind, x, z], index) => ({ id: `f${index + 1}`, kind, at: p(x, z), rotation: 0 })),
+    emptyPlan,
+  );
+}
+
+function working(id: string, activity: PlaceableCritter["activity"]): PlaceableCritter {
+  return { id, status: "working", activity, tending: null };
+}
+
+function onBreak(id: string, tending: PlaceableCritter["tending"]): PlaceableCritter {
+  return { id, status: "working", activity: "writing", tending };
+}
+
+describe("critterPlaces in a furnished crib", () => {
+  it("reads at a bookshelf the household built before going out to the yard's", () => {
+    const home = furnished(["bookshelf", 0, 5]);
+    const readers = critterPlaces(
+      ["a", "b", "c"].map((id) => working(id, "reading")),
+      0,
+      home,
+    );
+
+    expect(readers.map(({ place, furnitureId }) => [place, furnitureId])).toEqual([
+      ["furniture", "f1"],
+      ["furniture", "f1"],
+      ["station", null],
+    ]);
+    expect(readers[0]).toMatchObject({ pose: "read", spot: home.seats[0].at });
+    expect(readers[1].spot).toEqual(home.seats[1].at);
+    expect(readers[2].spot).toEqual(standAt(stations.reading, 0));
+  });
+
+  it("naps in a built bed, up off the ground, and sends anyone else to the nap mats", () => {
+    const [first, second] = critterPlaces(
+      [onBreak("a", "energy"), onBreak("b", "energy")],
+      0,
+      furnished(["bed", 0, 5]),
+    );
+
+    expect(first).toMatchObject({ place: "furniture", pose: "nap", furnitureId: "f1" });
+    expect(first.rise).toBeGreaterThan(0);
+    expect(second).toMatchObject({ place: "need", rise: 0, spot: needSeat("energy", 0).at });
+  });
+
+  it("ponders in an armchair, leaving the beanbag to someone getting cosy", () => {
+    const [thinker, cosy] = critterPlaces(
+      [working("a", "thinking"), onBreak("b", "comfort")],
+      0,
+      furnished(["armchair", 0, 5], ["beanbag", 2, 5]),
+    );
+
+    expect(thinker).toMatchObject({ place: "furniture", pose: "ponder", furnitureId: "f1" });
+    expect(cosy).toMatchObject({ place: "furniture", pose: "cosy", furnitureId: "f2" });
+  });
+
+  it("keeps resting and waiting critters off ground the furniture covers", () => {
+    const home = furnished(["tea-table", 0.4, 4.4], ["toy-chest", 3, 3.6], ["bathtub", -1.4, 3.6]);
+    const outdoors = critterPlaces(crowdOf(24), 0, home).filter(
+      ({ place }) => place === "rest" || place === "you",
+    );
+
+    expect(outdoors.length).toBeGreaterThan(10);
+    expect(outdoors.filter(({ spot }) => isTaken(home, spot))).toEqual([]);
   });
 });

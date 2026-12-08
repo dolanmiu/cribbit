@@ -36,6 +36,9 @@ const nodAgainAfter = 5;
 /** How quickly a critter leans into or out of a pose, per second. */
 const leanRate = 8;
 
+/** How long a critter takes to climb up into a bed or an armchair, in seconds. */
+const climbFor = 0.3;
+
 /** Where a critter is finally going, and what it does once there. */
 function destinationOf(placed: PlacedCritter): Target {
   return {
@@ -135,6 +138,9 @@ export function WalkingCritter({
     // does there without moving it, as when its agent stops writing to think.
     const pose = point.leg === legs.length - 1 ? destination.pose : legs[point.leg].target.pose;
     const arrived = point.since !== null;
+    // Only once it's where it belongs does it climb up into a seat.
+    const settled = arrived && point.leg === legs.length - 1;
+    const rise = settled ? placed.rise * Math.min(1, (point.since ?? 0) / climbFor) : 0;
     const posture = still || !arrived ? restingPosture : postureAt(pose, point.since ?? 0, phase);
     const looking = arrived && pointedAt.current;
     const facing = looking ? towardYou : point.facing + (arrived ? posture.turn : 0);
@@ -152,7 +158,11 @@ export function WalkingCritter({
     const pitch = posture.pitch + (still ? 0 : nodPitch(now - lastNod.current));
     const ease = Math.min(1, delta * leanRate);
 
-    group.position.set(point.at.x, ground + (still ? 0 : point.lift + posture.lift), point.at.z);
+    group.position.set(
+      point.at.x,
+      ground + (still ? placed.rise : point.lift + posture.lift + rise),
+      point.at.z,
+    );
     group.rotation.y = still ? facing : turnToward(group.rotation.y, facing, delta);
     group.rotation.x += (pitch - group.rotation.x) * (still ? 1 : ease);
     group.scale.set(1 - posture.stretch / 2, 1 + posture.stretch, 1 - posture.stretch / 2);

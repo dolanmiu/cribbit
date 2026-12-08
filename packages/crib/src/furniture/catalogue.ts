@@ -14,6 +14,19 @@ export type FurnitureUse = { readonly activity: AgentActivity } | { readonly nee
  */
 export type FurnitureBlocks = "all sides" | "back and sides" | "nothing";
 
+/**
+ * Where a critter using a piece stands, sits or lies, in the piece's own
+ * frame: across along x and forward along z, with its front facing +z.
+ */
+export type FurnitureSeat = {
+  readonly x: number;
+  readonly z: number;
+  /** Which way the critter faces, in radians from +z: a half turn faces back into the piece. */
+  readonly facing: number;
+  /** How high off the ground it sits, on a seat or in a bed. */
+  readonly rise: number;
+};
+
 /** Where in the shop a piece is found. */
 export type ShopAisle = "work" | "home" | "garden";
 
@@ -29,7 +42,23 @@ export type FurnitureSpec = {
   readonly depth: number;
   readonly blocks: FurnitureBlocks;
   readonly uses: readonly FurnitureUse[];
+  /** Where critters using it go, one each, the first free one first. */
+  readonly seats: readonly FurnitureSeat[];
 };
+
+/**
+ * Standing in a row in front of a piece, `reach` from its middle, facing it.
+ * A solid piece's reach clears its front edge by more than a critter's
+ * walking room, so a critter can get there.
+ */
+function inFront(reach: number, across: readonly number[] = [0]): FurnitureSeat[] {
+  return across.map((x) => ({ x, z: reach, facing: Math.PI, rise: 0 }));
+}
+
+/** Sitting or lying in the middle of a piece, `rise` off the ground, facing out of its front. */
+function inside(rise: number): FurnitureSeat[] {
+  return [{ x: 0, z: 0.05, facing: 0, rise }];
+}
 
 /**
  * Everything the shop sells. Every runner and player reads the same
@@ -45,6 +74,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.35,
     blocks: "all sides",
     uses: [{ activity: "reading" }],
+    seats: inFront(0.55, [-0.25, 0.25]),
   },
   "filing-cabinet": {
     name: "Filing cabinet",
@@ -54,6 +84,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.4,
     blocks: "all sides",
     uses: [{ activity: "searching" }],
+    seats: inFront(0.55),
   },
   workbench: {
     name: "Workbench",
@@ -63,6 +94,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.5,
     blocks: "all sides",
     uses: [{ activity: "running" }],
+    seats: inFront(0.6, [-0.22, 0.22]),
   },
   letterbox: {
     name: "Letterbox",
@@ -72,6 +104,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.35,
     blocks: "all sides",
     uses: [{ activity: "fetching" }],
+    seats: inFront(0.55),
   },
   bed: {
     name: "Bed",
@@ -81,6 +114,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 1.2,
     blocks: "back and sides",
     uses: [{ need: "energy" }],
+    seats: inside(0.2),
   },
   "snack-table": {
     name: "Snack table",
@@ -90,6 +124,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.6,
     blocks: "all sides",
     uses: [{ need: "hunger" }],
+    seats: [...inFront(0.65), { x: 0.65, z: 0, facing: -Math.PI / 2, rise: 0 }],
   },
   armchair: {
     name: "Armchair",
@@ -99,6 +134,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.7,
     blocks: "back and sides",
     uses: [{ need: "comfort" }, { activity: "thinking" }],
+    seats: inside(0.22),
   },
   bathtub: {
     name: "Bathtub",
@@ -108,6 +144,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.6,
     blocks: "all sides",
     uses: [{ need: "hygiene" }],
+    seats: inFront(0.65, [-0.25, 0.25]),
   },
   "toy-chest": {
     name: "Toy chest",
@@ -117,6 +154,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.45,
     blocks: "all sides",
     uses: [{ need: "fun" }],
+    seats: inFront(0.6, [-0.22, 0.22]),
   },
   "tea-table": {
     name: "Tea table",
@@ -126,6 +164,11 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.8,
     blocks: "all sides",
     uses: [{ need: "social" }],
+    seats: [
+      ...inFront(0.75),
+      { x: 0.75, z: 0, facing: -Math.PI / 2, rise: 0 },
+      { x: -0.75, z: 0, facing: Math.PI / 2, rise: 0 },
+    ],
   },
   beanbag: {
     name: "Beanbag",
@@ -135,6 +178,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.6,
     blocks: "nothing",
     uses: [{ need: "comfort" }],
+    seats: inside(0.14),
   },
   "potted-plant": {
     name: "Potted plant",
@@ -144,6 +188,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.4,
     blocks: "all sides",
     uses: [],
+    seats: [],
   },
   rug: {
     name: "Rug",
@@ -153,5 +198,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 1,
     blocks: "nothing",
     uses: [],
+    seats: [],
   },
 };
