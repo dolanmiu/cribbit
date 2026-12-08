@@ -55,11 +55,27 @@ export function cribOf(stored: StoredCrib): Pick<RunningCrib, "ownerUid" | "host
 type Homeless<Document extends { readonly home: string | null }> = Omit<Document, "home"> &
   Partial<Pick<Document, "home">>;
 
+/**
+ * A critter as it may be stored: without a home, as above, or without an
+ * activity, as critters stored before activities existed are. Those read as
+ * doing nothing in particular. Drop this once no such critter is left.
+ */
+type OlderCritter = Omit<Homeless<CritterDocument>, "activity"> &
+  Partial<Pick<CritterDocument, "activity">>;
+
 /** A critter without its runner, which comes from its lease. */
 export function critterOf(snapshot: DocumentSnapshot): Omit<StoredCritter, "runner"> {
-  const { name, species, home, status, needs } = snapshot.data() as Homeless<CritterDocument>;
+  const { name, species, home, status, activity, needs } = snapshot.data() as OlderCritter;
 
-  return { id: snapshot.id, name, species, home: home ?? null, status, needs };
+  return {
+    id: snapshot.id,
+    name,
+    species,
+    home: home ?? null,
+    status,
+    activity: activity ?? null,
+    needs,
+  };
 }
 
 export function taskOf(snapshot: DocumentSnapshot): QueuedTask {

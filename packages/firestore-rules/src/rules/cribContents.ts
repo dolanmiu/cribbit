@@ -96,7 +96,12 @@ export function createPlansRules(root: RootFunctions): IFirestoreRulesModelConst
 }
 
 /** What a critter is doing, which only the runner running it changes. */
-const livedFields: readonly (keyof CritterDocument & string)[] = ["status", "needs", "position"];
+const livedFields: readonly (keyof CritterDocument & string)[] = [
+  "status",
+  "activity",
+  "needs",
+  "position",
+];
 
 /**
  * Critters. Anyone in the crib may rename one, but while a live runner holds its

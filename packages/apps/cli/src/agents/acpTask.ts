@@ -9,9 +9,30 @@ import {
   type RequestPermissionOutcome,
   type StopReason,
   type Stream,
+  type ToolKind,
 } from "@agentclientprotocol/sdk";
 
+import type { AgentActivity } from "@cribbit/models";
+
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
+
+/**
+ * What each kind of step an agent takes looks like in the meadow. Deleting
+ * and moving files are writing as much as editing is; switching modes and
+ * steps of no kind say nothing about what the agent is up to.
+ */
+const activityOf: Readonly<Record<ToolKind, AgentActivity | null>> = {
+  read: "reading",
+  edit: "writing",
+  delete: "writing",
+  move: "writing",
+  search: "searching",
+  execute: "running",
+  think: "thinking",
+  fetch: "fetching",
+  switch_mode: null,
+  other: null,
+};
 
 /** The options an agent may offer for each answer, the closest first. */
 const optionsFor: Readonly<Record<PermissionAnswer, readonly PermissionOptionKind[]>> = {
@@ -75,10 +96,18 @@ export async function runAcpTask(agent: Stream | AgentApp, task: AgentTask): Pro
     .onNotification(methods.client.session.update, ({ params: { update } }) => {
       if (update.sessionUpdate === "agent_message_chunk" && update.content.type === "text") {
         said += update.content.text;
+      } else if (update.sessionUpdate === "agent_thought_chunk") {
+        task.act("thinking");
       } else if (update.sessionUpdate === "tool_call") {
+        const activity = activityOf[update.kind ?? "other"];
+
         // What it says after its last step is its account of the task.
         said = "";
         task.report(update.title);
+
+        if (activity !== null) {
+          task.act(activity);
+        }
       }
     });
 

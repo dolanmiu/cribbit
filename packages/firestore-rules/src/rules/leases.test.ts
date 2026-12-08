@@ -128,8 +128,11 @@ describe("leases", () => {
 
     await assertFails(updateDoc(player, { status: "blocked" }));
     await assertFails(updateDoc(player, { "needs.minute": 600 }));
+    await assertFails(updateDoc(player, { activity: "running" }));
     await assertSucceeds(updateDoc(player, { name: "Little Pip" }));
     await assertSucceeds(updateDoc(owner, { status: "blocked", "needs.minute": 600 }));
+    await assertSucceeds(updateDoc(owner, { activity: "running" }));
+    await assertFails(updateDoc(owner, { activity: "dancing" }));
   });
 
   it("lets anyone tend a critter whose runner has gone quiet", async () => {

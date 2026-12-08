@@ -105,10 +105,12 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 - Critters walk the meadow by their status, their needs and the clock, so
   every player sees the same and nothing is written as they walk.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while
-  working, the front of the garden when it needs you, the spot for the need
-  it's seeing to on a break, wandering the lawn when done). `workYard` lays
-  out the desks, the task board and the out-tray, and `needSpots` the place
-  for each need. `MeadowCritters` replays each critter's needs to the clock's
+  working, or the station for what its agent is doing; the front of the garden
+  when it needs you; the spot for the need it's seeing to on a break;
+  wandering the lawn when done). `workYard` lays out the desks, the task board
+  and the out-tray, `stations` the bookshelf, filing cabinet, workbench and
+  mailbox its agent's `activity` sends it to, and `needSpots` the place for
+  each need. The HUD names the activity in place of "Working". `MeadowCritters` replays each critter's needs to the clock's
   minute every second to see who is on a break.
   `src/critters/trips` turns the queue moving on into calls on the way
   (`stopsAfter`: the tray for a task that ended, the board for one that

@@ -93,6 +93,14 @@ export type RunnerSettings = {
    * ones wait.
    */
   readonly terminalCapacity: number;
+  /**
+   * The least time between two writes of what a critter's agent is doing. A
+   * busy agent changes what it's doing every few seconds; writing each change
+   * would cost a write apiece and send its critter dashing about the yard. So
+   * the runner writes the latest at most this often, which leaves the critter
+   * time to walk somewhere and get on with it.
+   */
+  readonly activityEverySeconds: number;
 };
 
 export const runnerSettings: RunnerSettings = {
@@ -106,6 +114,7 @@ export const runnerSettings: RunnerSettings = {
   dutyTickSeconds: 5,
   browserCapacity: 8,
   terminalCapacity: 1,
+  activityEverySeconds: 8,
 };
 
 /**

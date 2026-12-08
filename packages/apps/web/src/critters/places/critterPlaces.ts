@@ -1,15 +1,16 @@
 import type { NeedKind } from "@cribbit/crib";
-import type { AgentStatus } from "@cribbit/models";
+import type { AgentActivity, AgentStatus } from "@cribbit/models";
 
 import type { Vec2 } from "../../building/geometry/vec2";
 import { clampToLot, meadowLot } from "../../building/lot/lot";
 import { phaseOf } from "../phaseOf";
 import type { Pose } from "../walking/poses";
 import { needSeat, needSpots } from "./needSpots";
-import { deskSpot } from "./workYard";
+import { type Station, stationFor } from "./stations";
+import { deskSpot, standAt } from "./workYard";
 
 /** Where in the meadow a critter goes for what it is doing. */
-export type CritterPlace = "desk" | "you" | "rest" | "need";
+export type CritterPlace = "desk" | "station" | "you" | "rest" | "need";
 
 /** A critter, and the spot in the meadow its status sends it to. */
 export type PlacedCritter = {
@@ -22,18 +23,23 @@ export type PlacedCritter = {
   readonly facing: number;
 };
 
-/** A critter as placing it needs it: its agent's status, and the need it is away seeing to. */
+/**
+ * A critter as placing it needs it: its agent's status and what the agent is
+ * doing, and the need it is away seeing to.
+ */
 export type PlaceableCritter = {
   readonly id: string;
   readonly status: AgentStatus;
+  readonly activity: AgentActivity | null;
   readonly tending: NeedKind | null;
 };
 
 /**
  * Coming to you while it waits on you comes first; then off seeing to a need
- * if it is; then working at its desk, or resting once it's done.
+ * if it is; then working, or resting once it's done. Where at work it goes
+ * depends on who else is there (`critterPlaces`).
  */
-function placeOf({ status, tending }: PlaceableCritter): CritterPlace {
+function placeOf({ status, tending }: PlaceableCritter): "desk" | "you" | "rest" | "need" {
   if (status === "blocked") {
     return "you";
   }
@@ -87,6 +93,9 @@ const restingSpots: readonly Vec2[] = [
   { x: -4, z: 5.6 },
 ];
 
+/** How many critters use a station at once, side by side, as `standAt` places them. */
+const standsAtStation = 3;
+
 /** How long a resting critter sits in one spot before it ambles to another, in seconds. */
 export const wanderEvery = 30;
 
@@ -128,13 +137,36 @@ function restingSpot(slot: number, household: number, round: number): Vec2 {
 export function critterPlaces(critters: readonly PlaceableCritter[], nowMs = 0): PlacedCritter[] {
   let waiting = 0;
   const onBreak = new Map<NeedKind, number>();
+  const atStation = new Map<Station, number>();
 
   return critters.map((critter, slot) => {
-    const { id, tending } = critter;
+    const { id, tending, activity } = critter;
     const place = placeOf(critter);
 
     if (place === "desk") {
-      return { id, place, pose: "desk", spot: deskSpot(slot), facing: 0 };
+      const station = stationFor(activity);
+      const turn = station === null ? 0 : (atStation.get(station) ?? 0);
+
+      // A station has room for a few; anyone else gets on with it at their desk.
+      if (station !== null && turn < standsAtStation) {
+        atStation.set(station, turn + 1);
+
+        return {
+          id,
+          place: "station",
+          pose: station.pose,
+          spot: standAt(station, turn),
+          facing: station.standFacing,
+        };
+      }
+
+      return {
+        id,
+        place,
+        pose: activity === "thinking" ? "ponder" : "desk",
+        spot: deskSpot(slot),
+        facing: 0,
+      };
     }
 
     if (place === "you") {

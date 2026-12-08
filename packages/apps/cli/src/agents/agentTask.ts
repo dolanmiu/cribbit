@@ -1,3 +1,5 @@
+import type { AgentActivity } from "@cribbit/models";
+
 /** What an agent asks the person before it acts, and the answers it offers. */
 export type PermissionQuestion = {
   /** What the agent wants to do, as the agent puts it. */
@@ -21,6 +23,8 @@ export type AgentTask = {
   readonly ask: (question: PermissionQuestion) => Promise<PermissionAnswer>;
   /** Tells the person what the agent is doing, one line at a time. */
   readonly report: (line: string) => void;
+  /** Tells the meadow what kind of step the agent is taking, so its critter can show it. */
+  readonly act: (activity: AgentActivity) => void;
 };
 
 /** How a task ended, said the way the terminal shows it. */

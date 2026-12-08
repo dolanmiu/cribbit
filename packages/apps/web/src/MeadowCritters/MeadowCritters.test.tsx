@@ -3,13 +3,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
-import type { AgentStatus } from "@cribbit/models";
+import type { AgentActivity, AgentStatus } from "@cribbit/models";
 
 import { distance, type Vec2 } from "../building/geometry/vec2";
 import { meadowLot } from "../building/lot/lot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { critterPlaces, towardYou } from "../critters/places/critterPlaces";
 import { needSeat } from "../critters/places/needSpots";
+import { stations } from "../critters/places/stations";
 import { deskSpot, outTray, standAt, taskBoard } from "../critters/places/workYard";
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { MeadowCritters } from "./MeadowCritters";
@@ -17,9 +18,9 @@ import { MeadowCritters } from "./MeadowCritters";
 const household = sampleCrib().critters;
 const pip = household.find((critter) => critter.name === "Pip");
 
-/** The household with Pip's status changed, as its agent moves it along. */
-function withPip(status: AgentStatus) {
-  return household.map((critter) => (critter === pip ? { ...critter, status } : critter));
+/** The household with Pip's status and activity changed, as its agent moves it along. */
+function withPip(status: AgentStatus, activity: AgentActivity | null = null) {
+  return household.map((critter) => (critter === pip ? { ...critter, status, activity } : critter));
 }
 
 const pipSlot = household.findIndex((critter) => critter === pip);
@@ -34,23 +35,31 @@ function pipTask(id: string, state: QueuedTask["state"], order = 0): QueuedTask 
   return { id, critterId: "pip", title: `Task ${id}`, state, order };
 }
 
-function meadowOf(status: AgentStatus, tasks: readonly QueuedTask[] = []) {
+function meadowOf(
+  status: AgentStatus,
+  tasks: readonly QueuedTask[] = [],
+  activity: AgentActivity | null = null,
+) {
   return (
     <MeadowCritters
       clock={sampleCrib().clock}
-      critters={withPip(status)}
+      critters={withPip(status, activity)}
       plan={emptyPlan}
       tasks={tasks}
     />
   );
 }
 
-async function createMeadow(status: AgentStatus, tasks: readonly QueuedTask[] = []) {
-  const renderer = await ReactThreeTestRenderer.create(meadowOf(status, tasks));
+async function createMeadow(
+  status: AgentStatus,
+  tasks: readonly QueuedTask[] = [],
+  activity: AgentActivity | null = null,
+) {
+  const renderer = await ReactThreeTestRenderer.create(meadowOf(status, tasks, activity));
   const pipFigure = () =>
     renderer.scene.find(named(`critter ${pip?.id}`)).instance as unknown as {
       position: { x: number; z: number };
-      rotation: { y: number };
+      rotation: { x: number; y: number };
     };
   const whereIsPip = () => {
     const { position } = pipFigure();
@@ -186,6 +195,49 @@ describe("MeadowCritters", () => {
     expect(bramble?.needs.tending).toBe("hunger");
     expect({ x: position.x, z: position.z }).toEqual(needSeat("hunger", 0).at);
     expect(renderer.scene.findAll(named("picnic table"))).toHaveLength(1);
+  });
+
+  it("walks a critter to the bookshelf while its agent reads, and shows the shelf in use", async () => {
+    const { renderer, whereIsPip } = await createMeadow("working");
+
+    expect(renderer.scene.findAll(named("book out"))).toHaveLength(0);
+
+    await renderer.update(meadowOf("working", [], "reading"));
+    await renderer.advanceFrames(120, 0.1);
+
+    expect(distance(whereIsPip(), standAt(stations.reading, 0))).toBeLessThan(0.01);
+    expect(renderer.scene.findAll(named("book out"))).toHaveLength(1);
+  });
+
+  it("shows each station in use while someone's there", async () => {
+    const { renderer } = await createMeadow("working");
+    const inUse = ["open drawer", "lamp lit", "flag up"];
+
+    expect(inUse.flatMap((name) => renderer.scene.findAll(named(name)))).toHaveLength(0);
+
+    for (const [activity, sign] of [
+      ["searching", "open drawer"],
+      ["running", "lamp lit"],
+      ["fetching", "flag up"],
+    ] as const) {
+      await renderer.update(meadowOf("working", [], activity));
+
+      expect(renderer.scene.findAll(named(sign))).toHaveLength(1);
+    }
+  });
+
+  it("stops at its desk to ponder while its agent thinks", async () => {
+    const { renderer, whereIsPip, pipFigure } = await createMeadow("working", [], "writing");
+
+    await renderer.advanceFrames(10, 0.1);
+
+    expect(pipFigure().rotation.x).toBeCloseTo(0);
+
+    await renderer.update(meadowOf("working", [], "thinking"));
+    await renderer.advanceFrames(10, 0.1);
+
+    expect(whereIsPip()).toEqual(deskSpot(pipSlot));
+    expect(pipFigure().rotation.x).toBeLessThan(-0.1);
   });
 
   it("turns to look at you when you point at it", async () => {

@@ -37,6 +37,7 @@ export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
     perform: vi.fn<CribStore["perform"]>(async () => {}),
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
     setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),
+    setActivity: vi.fn<CribStore["setActivity"]>(async () => {}),
     queue: vi.fn<CribStore["queue"]>(async (_cribId, { id, critterId, title, order }) =>
       changeTasks((tasks) => [...tasks, { id, critterId, title, order, state: "queued" }]),
     ),

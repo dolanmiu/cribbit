@@ -38,6 +38,7 @@ export function householdAt(crib: InhabitedCrib, minute: number): Household {
     task: currentTask(crib.tasks, critter.id),
     needs: needsAt(critter.needs, critter.status, minute, breaksOf(critter)),
     breaks: breaksOf(critter),
+    activity: critter.activity,
   }));
 
   return [first, ...rest];

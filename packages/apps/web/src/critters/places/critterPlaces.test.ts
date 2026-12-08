@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import { meadowLot } from "../../building/lot/lot";
 import { critterPlaces, wanderEvery } from "./critterPlaces";
 import { needSeat } from "./needSpots";
-import { deskSpot } from "./workYard";
+import { stations } from "./stations";
+import { deskSpot, standAt } from "./workYard";
 
 const household = [
-  { id: "pip", status: "working", tending: null },
-  { id: "clover", status: "blocked", tending: null },
-  { id: "bramble", status: "complete", tending: null },
-  { id: "acorn", status: "blocked", tending: null },
+  { id: "pip", status: "working", activity: null, tending: null },
+  { id: "clover", status: "blocked", activity: null, tending: null },
+  { id: "bramble", status: "complete", activity: null, tending: null },
+  { id: "acorn", status: "blocked", activity: null, tending: null },
 ] as const;
 
 const statuses = ["working", "blocked", "complete"] as const;
@@ -18,6 +19,7 @@ function crowdOf(size: number, status?: (typeof statuses)[number]) {
   return Array.from({ length: size }, (_, index) => ({
     id: `c${index}`,
     status: status ?? statuses[index % 3],
+    activity: null,
     tending: null,
   }));
 }
@@ -73,9 +75,9 @@ describe("critterPlaces", () => {
 
   it("sends a critter on a break to where it sees to its need, unless it needs you", () => {
     const [snacking, napping, waiting] = critterPlaces([
-      { id: "pip", status: "complete", tending: "hunger" },
-      { id: "clover", status: "working", tending: "energy" },
-      { id: "bramble", status: "blocked", tending: "fun" },
+      { id: "pip", status: "complete", activity: null, tending: "hunger" },
+      { id: "clover", status: "working", activity: "reading", tending: "energy" },
+      { id: "bramble", status: "blocked", activity: null, tending: "fun" },
     ]);
 
     expect(snacking).toMatchObject({
@@ -92,11 +94,47 @@ describe("critterPlaces", () => {
       ["a", "b", "c", "d"].map((id) => ({
         id,
         status: "complete" as const,
+        activity: null,
         tending: "hunger" as const,
       })),
     ).map(({ spot }) => `${spot.x},${spot.z}`);
 
     expect(new Set(snacking).size).toBe(4);
+  });
+
+  it("sends a working critter where its agent's step calls for, and keeps it at its desk to write or think", () => {
+    const [reading, searching, running, fetching, writing, thinking] = critterPlaces(
+      (["reading", "searching", "running", "fetching", "writing", "thinking"] as const).map(
+        (activity) => ({ id: activity, status: "working" as const, activity, tending: null }),
+      ),
+    );
+
+    expect(reading).toMatchObject({ place: "station", pose: "read" });
+    expect(reading.spot).toEqual(standAt(stations.reading, 0));
+    expect(searching).toMatchObject({ place: "station", pose: "rummage" });
+    expect(running).toMatchObject({ place: "station", pose: "hammer" });
+    expect(fetching).toMatchObject({ place: "station", pose: "post" });
+    expect(writing).toMatchObject({ place: "desk", pose: "desk", spot: deskSpot(4) });
+    expect(thinking).toMatchObject({ place: "desk", pose: "ponder", spot: deskSpot(5) });
+  });
+
+  it("lets a few critters share a station, and sends the rest to work at their desks", () => {
+    const readers = critterPlaces(
+      ["a", "b", "c", "d"].map((id) => ({
+        id,
+        status: "working" as const,
+        activity: "reading" as const,
+        tending: null,
+      })),
+    );
+
+    expect(readers.map(({ spot }) => spot)).toEqual([
+      standAt(stations.reading, 0),
+      standAt(stations.reading, 1),
+      standAt(stations.reading, 2),
+      deskSpot(3),
+    ]);
+    expect(readers[3]).toMatchObject({ place: "desk", pose: "desk" });
   });
 
   it("is the same for everyone looking at the same crib", () => {

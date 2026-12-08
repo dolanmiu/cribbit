@@ -174,6 +174,21 @@ checkout for each task, gives it the task's title as its prompt, and shows each 
 asks the person before every step the agent wants permission for. See the [CLI](./cli.md#agents)
 for which agents it can run.
 
+### What the agent is doing
+
+Each step an agent takes has a kind in ACP (reading, editing, searching, running a command,
+fetching, thinking), and the terminal passes it on as the critter's `activity`, so the meadow can
+show the work as it happens. Only the kind is stored, never the step itself, which can name files
+and commands. A busy agent changes what it's doing every few seconds, so the terminal writes the
+latest at most every `activityEverySeconds` (8) and only when it changes, which keeps it to a few
+writes a minute while the agent works and gives the critter time to get somewhere. A new status
+clears it.
+
+In the meadow, a working critter goes where its agent's step calls for: the bookshelf to read, the
+filing cabinet to search, the workbench to run a command, or the mailbox to fetch from the web. It
+writes at its desk and stops there to ponder while its agent thinks. A station has room for three;
+anyone else gets on with it at their own desk.
+
 ## Tuning
 
 Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented

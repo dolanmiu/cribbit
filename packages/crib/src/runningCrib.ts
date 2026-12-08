@@ -1,4 +1,5 @@
 import type {
+  AgentActivity,
   AgentStatus,
   ClockSpeed,
   CribHosting,
@@ -29,6 +30,8 @@ export type StoredCritter = {
   /** Where its agent works, which only a runner with the same home can run; `null` for anywhere. */
   readonly home: string | null;
   readonly status: AgentStatus;
+  /** What its agent is doing right now, while it works; `null` otherwise. */
+  readonly activity: AgentActivity | null;
   readonly needs: StoredNeeds;
   /** The runner holding its lease, which may since have stopped beating; `null` if none. */
   readonly runner: string | null;

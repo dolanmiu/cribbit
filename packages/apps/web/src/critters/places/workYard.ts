@@ -44,8 +44,8 @@ export type YardFitting = {
   /** Where a critter using it stands, and which way the critter faces. */
   readonly stand: Vec2;
   readonly standFacing: number;
-  /** How far apart critters using it at once stand, along z. */
-  readonly spread: number;
+  /** How far apart critters using it at once stand, and which way: along z for most. */
+  readonly spread: Vec2;
 };
 
 /**
@@ -59,7 +59,7 @@ export const taskBoard: YardFitting = {
   size: { width: 0.1, depth: 0.9 },
   stand: { x: -0.45, z: -1.5 },
   standFacing: -Math.PI / 2,
-  spread: 0.4,
+  spread: { x: 0, z: 0.4 },
 };
 
 /**
@@ -73,7 +73,7 @@ export const outTray: YardFitting = {
   size: { width: 0.5, depth: 0.5 },
   stand: { x: 3.9, z: 0.8 },
   standFacing: Math.PI / 2,
-  spread: 0.45,
+  spread: { x: 0, z: 0.45 },
 };
 
 /**
@@ -81,8 +81,10 @@ export const outTray: YardFitting = {
  * so critters using it at once stand together rather than on top of each other.
  */
 export function standAt(fitting: YardFitting, slot: number): Vec2 {
+  const step = (slot % 3) - 1;
+
   return {
-    x: fitting.stand.x,
-    z: fitting.stand.z + ((slot % 3) - 1) * fitting.spread,
+    x: fitting.stand.x + step * fitting.spread.x,
+    z: fitting.stand.z + step * fitting.spread.z,
   };
 }
