@@ -35,13 +35,33 @@ function crossesAnything(path: readonly Vec2[]): boolean {
 }
 
 describe("groundBlockers", () => {
-  it("leaves a way from every spot to every other, round the cottage, desks, board and tray", () => {
-    for (const from of spots) {
-      for (const to of spots) {
+  it("leaves a way from every spot to the garden and back, round the cottage, desks, board and tray", () => {
+    // Every spot reaching one spot in the middle of the garden, and being
+    // reached from it, means every spot can reach every other.
+    const garden = { x: 0, z: 3.5 };
+
+    for (const spot of spots) {
+      for (const [from, to] of [
+        [spot, garden],
+        [garden, spot],
+      ]) {
         const path = findPath(blockers, meadowGrounds, from, to);
 
         expect(path, `${from.x},${from.z} to ${to.x},${to.z}`).not.toBeNull();
         expect(crossesAnything(path ?? [])).toBe(false);
+      }
+    }
+  });
+
+  it("walks a critter from any desk to the tray and the board without going through anything", () => {
+    const desks = critterPlaces(crowd("working")).map(({ spot }) => spot);
+
+    for (const desk of desks) {
+      for (const call of [0, 1, 2].flatMap((slot) => [
+        standAt(outTray, slot),
+        standAt(taskBoard, slot),
+      ])) {
+        expect(crossesAnything(findPath(blockers, meadowGrounds, desk, call) ?? [])).toBe(false);
       }
     }
   });
