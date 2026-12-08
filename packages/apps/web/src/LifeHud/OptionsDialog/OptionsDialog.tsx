@@ -11,6 +11,7 @@ import {
 } from "@cribbit/core/ui/components/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
+import type { CribHosting } from "@cribbit/models";
 
 import type { CribSnapshot } from "../../crib/cribSnapshot";
 import {
@@ -65,7 +66,12 @@ const upcomingTabs: readonly UpcomingTab[] = [
  * unmounts its pages whenever they are hidden. The Crib page shows the open
  * crib as it stands.
  */
-export const OptionsDialog = ({ crib }: { crib: CribSnapshot }) => {
+type OptionsDialogProps = {
+  readonly crib: CribSnapshot;
+  readonly setHosting: (hosting: CribHosting) => Promise<void>;
+};
+
+export const OptionsDialog = ({ crib, setHosting }: OptionsDialogProps) => {
   const [servers, setServers] = useState<readonly McpServer[]>([]);
 
   const addServer = (server: McpServer) => {
@@ -141,7 +147,7 @@ export const OptionsDialog = ({ crib }: { crib: CribSnapshot }) => {
             <PluginsPanel onAdd={addServer} onRemove={removeServer} servers={servers} />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="crib">
-            <CribPanel crib={crib} />
+            <CribPanel crib={crib} setHosting={setHosting} />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="account">
             <AccountPanel />

@@ -13,7 +13,9 @@ The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tra
 over it. Its critters are sample data stored in the crib and are labelled as
 such. Its options button opens `src/LifeHud/OptionsDialog`; the
 Plugins page lists hand-entered MCP server addresses in memory only and does not
-connect to them yet, and the Crib page shows where the crib runs.
+connect to them yet, and the Crib page shows where the crib runs and lets its
+owner choose. Hosting is open to them only while `Accounts.mayHost` finds the
+`hosted` claim on a freshly refreshed token, and the rules check it again.
 
 ## Signing in
 
@@ -27,8 +29,8 @@ signed-out play.
   popup); tests hand the app `createFakeAccounts()` instead of mocking Auth.
 - `useAccount` turns it into page states. While Auth is still restoring a
   session only the meadow shows, so returning visitors never see the card flash.
-- Inside the meadow, `useSignedIn()` gives the account and `signOut`; the
-  Options dialog's Account page uses it.
+- Inside the meadow, `useSignedIn()` gives the account, `signOut` and
+  `mayHost`; the Options dialog's Account and Crib pages use it.
 - `src/ConnectPage` (at `/connect`) signs the terminal app in. The CLI opens
   it with the port it listens on and a one-off code; the person presses
   Connect, `Accounts.googleIdToken` signs in with Google again, and the page

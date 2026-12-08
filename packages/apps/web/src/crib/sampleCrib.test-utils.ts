@@ -79,13 +79,14 @@ const keptRunning = <Crib extends CribSnapshot>(crib: Crib): Crib => {
  */
 export const useSampleCrib = (
   kept = true,
-): Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask"> => {
+): Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask" | "setHosting"> => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
 
   return {
     crib,
     setClock: (clock) => setCrib((current) => keep(applyClock(current, clock))),
+    setHosting: async (hosting) => setCrib((current) => ({ ...current, hosting })),
     queueTask: async (critterId, title) => {
       setCrib((current) => ({
         ...current,

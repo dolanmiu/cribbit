@@ -1,5 +1,6 @@
 import type { RunningCrib, SharedClock, StoredChat, StoredCritter } from "@cribbit/crib";
 import type { RunnerWrites, StoredHook, StoredKeepsake, TaskWrites } from "@cribbit/crib/firestore";
+import type { CribHosting } from "@cribbit/models";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
@@ -55,6 +56,8 @@ export type OpenCrib = {
   readonly moveFurniture: (id: string, setting: FurnitureSetting) => void;
   /** Takes a piece away. */
   readonly removeFurniture: (id: string) => void;
+  /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
+  readonly setHosting: (hosting: CribHosting) => Promise<void>;
 };
 
 /**
@@ -77,6 +80,8 @@ export type CribStore = RunnerWrites &
     ): () => void;
     /** Sets the shared clock, counting on from `clock.minute` as of now. */
     setClock(cribId: string, clock: ClockSetting): Promise<void>;
+    /** Chooses where the crib runs: on its players' computers, or Cribbit's servers. */
+    setHosting(cribId: string, hosting: CribHosting): Promise<void>;
     /** Applies one building gesture to the stored plan, as a transaction. */
     editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
     /** Stores a new piece of furniture under `piece.id`, placed by `uid`. */

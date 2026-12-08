@@ -42,7 +42,7 @@ vi.mock("../IsometricRtsDemo", () => ({
 
 const renderGate = (cribs: CribStore) => {
   const view = render(
-    <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
+    <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <CribGate cribs={cribs} />
     </AccountProvider>,
   );

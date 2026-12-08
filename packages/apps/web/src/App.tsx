@@ -54,7 +54,11 @@ const SignedInOnly = ({ backend }: { backend: Backend }) => {
 const SignedInMeadow = ({ account, backend }: { account: Account; backend: Backend }) => {
   const { accounts, cribs } = backend;
   const signedIn = useMemo(
-    () => ({ account, signOut: () => void accounts.signOut() }),
+    () => ({
+      account,
+      signOut: () => void accounts.signOut(),
+      mayHost: () => accounts.mayHost(),
+    }),
     [account, accounts],
   );
 

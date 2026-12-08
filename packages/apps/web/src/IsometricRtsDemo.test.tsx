@@ -24,7 +24,7 @@ const idleMessage = "Move to an edge or press WASD to pan";
 
 const renderStage = () => {
   return render(
-    <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
+    <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <IsometricRtsDemo
         crib={sampleCrib()}
         editPlan={vi.fn(async () => {})}
@@ -33,6 +33,7 @@ const renderStage = () => {
         placeFurniture={vi.fn()}
         removeFurniture={vi.fn()}
         setClock={vi.fn()}
+        setHosting={vi.fn(async () => {})}
         withdrawTask={vi.fn()}
       />
     </AccountProvider>,
