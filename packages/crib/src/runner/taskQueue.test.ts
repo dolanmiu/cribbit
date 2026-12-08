@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import type { AgentStatus } from "@cribbit/models";
+
 import { minuteAt } from "../clock";
+import type { NeedKind, NeedLevels } from "../needs/needs";
 import { needsAt } from "../needs/needsAt";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import { sampleCrib, sampleMinute } from "../sampleCrib.test-utils";
-import { nextOrder, nextTask, statusChange, strandedTasks } from "./taskQueue";
+import { nextOrder, nextTask, onBreak, statusChange, strandedTasks } from "./taskQueue";
 
 const task = (
   id: string,
@@ -20,6 +23,33 @@ const task = (
 });
 
 const withTasks = (...tasks: QueuedTask[]): RunningCrib => ({ ...sampleCrib(), tasks });
+
+/**
+ * The sample crib with Pip run by an agent in a checkout, its needs as given
+ * and topped up otherwise, so it takes its breaks between tasks.
+ */
+function withAgent(
+  levels: Partial<NeedLevels>,
+  tending: NeedKind | null = null,
+  status: AgentStatus = "working",
+): RunningCrib {
+  const crib = sampleCrib();
+  const full = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 80, comfort: 80 };
+  const [pip, ...rest] = crib.critters;
+
+  return {
+    ...crib,
+    critters: [
+      {
+        ...pip,
+        home: "checkout",
+        status,
+        needs: { levels: { ...full, ...levels }, tending, minute: sampleMinute },
+      },
+      ...rest,
+    ],
+  };
+}
 
 describe("the task queue", () => {
   it("takes up a critter's first waiting task, by its place in the queue", () => {
@@ -61,8 +91,44 @@ describe("statusChange", () => {
     expect(change?.needs.minute).toBe(minuteAt(crib.clock, later));
     expect(change?.needs.minute).toBeGreaterThan(sampleMinute);
     expect(change?.needs.levels).toEqual(
-      needsAt(bramble.needs, "complete", change!.needs.minute).levels,
+      needsAt(bramble.needs, "complete", change!.needs.minute, "anytime").levels,
     );
     expect(statusChange(crib, "nobody", "working", later)).toBeNull();
+  });
+
+  it("starts a working critter's break the moment its task ends, if a need is low", () => {
+    const crib = withAgent({ hunger: 12 });
+    const change = statusChange(crib, "pip", "complete", crib.clock.setAtMs);
+
+    expect(change?.needs.tending).toBe("hunger");
+  });
+
+  it("cuts a break short when the critter's agent takes up work again", () => {
+    const crib = withAgent({ hunger: 50 }, "hunger");
+
+    expect(statusChange(crib, "pip", "working", crib.clock.setAtMs)?.needs.tending).toBeNull();
+  });
+});
+
+describe("onBreak", () => {
+  it("says what a critter is away seeing to, which holds up its next task", () => {
+    const crib = withAgent({ hunger: 50 }, "hunger", "complete");
+
+    expect(onBreak(crib, "pip", crib.clock.setAtMs)).toBe("hunger");
+    expect(onBreak(withAgent({}, null, "complete"), "pip", crib.clock.setAtMs)).toBeNull();
+  });
+
+  it("holds nothing up while the clock is paused", () => {
+    const crib = withAgent({ hunger: 50 }, "hunger", "complete");
+    const paused = { ...crib, clock: { ...crib.clock, speed: "pause" as const } };
+
+    expect(onBreak(paused, "pip", crib.clock.setAtMs)).toBeNull();
+  });
+
+  it("lets a break end once the need is topped up", () => {
+    const crib = withAgent({ hunger: 90 }, "hunger", "complete");
+    const anHourOn = crib.clock.setAtMs + 60 * 60 * 1000;
+
+    expect(onBreak(crib, "pip", anHourOn)).toBeNull();
   });
 });

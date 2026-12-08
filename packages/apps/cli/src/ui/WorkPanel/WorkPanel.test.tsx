@@ -10,6 +10,7 @@ const working: WorkState = {
   task: { id: "t", title: "Fix the flaky test" },
   activity: ["Started: Fix the flaky test", "Run npm test"],
   question: null,
+  onBreak: null,
 };
 
 const panel = (work: WorkState, onAnswer = vi.fn(), waiting = 0) =>
@@ -31,6 +32,12 @@ describe("WorkPanel", () => {
     expect(panel({ ...working, task: null, activity: [] }).lastFrame()).toContain(
       "Give Bun one in the meadow",
     );
+  });
+
+  it("says the critter is on a break, and that its next task waits for it", () => {
+    const frame = panel({ ...working, task: null, onBreak: "hunger" }, vi.fn(), 1).lastFrame();
+
+    expect(frame).toContain("On a break: having a snack. The next task waits until it's back.");
   });
 
   it("says how to set an agent up when there is none", () => {

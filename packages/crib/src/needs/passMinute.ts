@@ -24,19 +24,39 @@ function hourlyChange(kind: NeedKind, status: AgentStatus, tending: NeedKind | n
 }
 
 /** The need a critter left to itself would go and see to now, if any is low enough. */
-function findNeglectedNeed(levels: NeedLevels): NeedKind | null {
+export function findNeglectedNeed(levels: NeedLevels): NeedKind | null {
   const lowest = findLowestNeed(levels);
 
   return levels[lowest] < tendBelow ? lowest : null;
 }
 
 /**
+ * When a critter may go off to see to a need. One whose agent does real work
+ * takes its breaks between tasks, never in the middle of one, so a critter
+ * away from its desk is never mistaken for an agent sitting idle, and its
+ * runner holds the next task until the break is over. A critter with no agent
+ * (one with no home, which no terminal runs) has nothing to hold up, so it
+ * takes a break whenever it likes, as a life-sim resident does.
+ */
+export type Breaks = "anytime" | "between tasks";
+
+/** When `critter` takes its breaks, by whether an agent works for it. */
+export function breaksOf(critter: { readonly home: string | null }): Breaks {
+  return critter.home === null ? "anytime" : "between tasks";
+}
+
+/** Whether a critter whose agent is `status` may start a break now. */
+export function mayStartBreak(status: AgentStatus, breaks: Breaks): boolean {
+  return breaks === "anytime" || status === "complete";
+}
+
+/**
  * Moves a critter's needs on by one meadow minute. Every need drains at a pace
  * set by the agent's status, except the one being tended, which refills until
  * topped up. Then, like a life-sim resident, a critter with nothing in hand goes
- * to see to its lowest need once that is nearly empty.
+ * to see to its lowest need once that is nearly empty, if `breaks` lets it.
  */
-export function passMinute(needs: CritterNeeds, status: AgentStatus): CritterNeeds {
+export function passMinute(needs: CritterNeeds, status: AgentStatus, breaks: Breaks): CritterNeeds {
   const levels = Object.fromEntries(
     needOrder.map((kind) => {
       const next = needs.levels[kind] + hourlyChange(kind, status, needs.tending) / minutesPerHour;
@@ -48,5 +68,8 @@ export function passMinute(needs: CritterNeeds, status: AgentStatus): CritterNee
   const stillTending =
     needs.tending !== null && levels[needs.tending] < tendUntil ? needs.tending : null;
 
-  return { levels, tending: stillTending ?? findNeglectedNeed(levels) };
+  return {
+    levels,
+    tending: stillTending ?? (mayStartBreak(status, breaks) ? findNeglectedNeed(levels) : null),
+  };
 }

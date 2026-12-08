@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { meadowLot } from "../../building/lot/lot";
 import { critterPlaces, wanderEvery } from "./critterPlaces";
+import { needSeat } from "./needSpots";
 import { deskSpot } from "./workYard";
 
 const household = [
-  { id: "pip", status: "working" },
-  { id: "clover", status: "blocked" },
-  { id: "bramble", status: "complete" },
-  { id: "acorn", status: "blocked" },
+  { id: "pip", status: "working", tending: null },
+  { id: "clover", status: "blocked", tending: null },
+  { id: "bramble", status: "complete", tending: null },
+  { id: "acorn", status: "blocked", tending: null },
 ] as const;
 
 const statuses = ["working", "blocked", "complete"] as const;
@@ -17,6 +18,7 @@ function crowdOf(size: number, status?: (typeof statuses)[number]) {
   return Array.from({ length: size }, (_, index) => ({
     id: `c${index}`,
     status: status ?? statuses[index % 3],
+    tending: null,
   }));
 }
 
@@ -67,6 +69,34 @@ describe("critterPlaces", () => {
     expect(new Set(rounds.map((spots) => spots[0])).size).toBeGreaterThan(1);
     expect(rounds.every((spots) => new Set(spots).size === spots.length)).toBe(true);
     expect(critterPlaces(resting)).toEqual(critterPlaces(resting, 0));
+  });
+
+  it("sends a critter on a break to where it sees to its need, unless it needs you", () => {
+    const [snacking, napping, waiting] = critterPlaces([
+      { id: "pip", status: "complete", tending: "hunger" },
+      { id: "clover", status: "working", tending: "energy" },
+      { id: "bramble", status: "blocked", tending: "fun" },
+    ]);
+
+    expect(snacking).toMatchObject({
+      place: "need",
+      pose: "snack",
+      spot: needSeat("hunger", 0).at,
+    });
+    expect(napping).toMatchObject({ place: "need", pose: "nap" });
+    expect(waiting.place).toBe("you");
+  });
+
+  it("seats critters seeing to the same need side by side", () => {
+    const snacking = critterPlaces(
+      ["a", "b", "c", "d"].map((id) => ({
+        id,
+        status: "complete" as const,
+        tending: "hunger" as const,
+      })),
+    ).map(({ spot }) => `${spot.x},${spot.z}`);
+
+    expect(new Set(snacking).size).toBe(4);
   });
 
   it("is the same for everyone looking at the same crib", () => {

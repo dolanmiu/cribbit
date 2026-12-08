@@ -23,6 +23,7 @@ const idle: WorkState = {
   task: null,
   activity: [],
   question: null,
+  onBreak: null,
 };
 
 /** The sample crib with the checkout's critter in it, held by `holder`. */

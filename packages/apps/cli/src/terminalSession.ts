@@ -9,7 +9,7 @@ import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccoun
 import type { AgentChoice } from "./agents/agentChoice";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agents/agentTask";
 import { moveIn } from "./crib/moveIn";
-import { createTaskRunner, type WorkState } from "./crib/taskRunner";
+import { createTaskRunner, idleWork, type WorkState } from "./crib/taskRunner";
 import { runInTerminal, terminalRunner } from "./crib/terminalRunner";
 import type { Checkout } from "./home/checkout";
 
@@ -106,7 +106,7 @@ export function startTerminal(
     let latest: RunningCrib | null = null;
     let movingIn = false;
     let toQueue = services.queue;
-    let latestWork: WorkState = { agent: services.agent, task: null, activity: [], question: null };
+    let latestWork: WorkState = idleWork(services.agent);
     const show = (work: WorkState): void => {
       if (latest !== null && !stopped) {
         onStep({ kind: "running", account, checkout, crib: latest, runnerId: runner.id, work });

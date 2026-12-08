@@ -99,7 +99,7 @@ describe("runnerDuties", () => {
     expect(runnerDuties(crib([awake], all, { clock: kept }), "me", later)).toContainEqual({
       type: "checkpoint",
       critterId: pip.id,
-      needs: { ...needsAt(pip.needs, pip.status, minute), minute },
+      needs: { ...needsAt(pip.needs, pip.status, minute, "anytime"), minute },
     });
   });
 

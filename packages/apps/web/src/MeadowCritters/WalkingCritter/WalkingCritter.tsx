@@ -42,7 +42,7 @@ function destinationOf(placed: PlacedCritter): Target {
     spot: placed.spot,
     facing: placed.facing,
     linger: 0,
-    pose: placed.place,
+    pose: placed.pose,
   };
 }
 

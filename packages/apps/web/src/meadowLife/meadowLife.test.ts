@@ -18,7 +18,7 @@ describe("meadow life", () => {
 
     expect(life.minute).toBe(9 * 60 + 41);
     expect(life.critters.map((critter) => critter.needs)).toEqual(
-      sampleCritters.map((critter) => passMinute(critter.needs, critter.status)),
+      sampleCritters.map((critter) => passMinute(critter.needs, critter.status, critter.breaks)),
     );
     expect(life.critters.map((critter) => critter.task)).toEqual(
       sampleCritters.map((critter) => critter.task),

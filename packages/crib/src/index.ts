@@ -12,12 +12,19 @@ export {
   tendUntil,
 } from "./needs/needs";
 export { needsAt } from "./needs/needsAt";
-export { passMinute } from "./needs/passMinute";
+export {
+  type Breaks,
+  breaksOf,
+  findNeglectedNeed,
+  mayStartBreak,
+  passMinute,
+} from "./needs/passMinute";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export {
   nextOrder,
   nextTask,
+  onBreak,
   type StatusChange,
   statusChange,
   strandedTasks,

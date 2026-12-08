@@ -4,6 +4,7 @@ import type { Vec2 } from "../../building/geometry/vec2";
 import { findPath } from "../../building/navigation/findPath";
 import { isStepBlocked } from "../../building/navigation/navNeighbours";
 import { critterPlaces, wanderEvery } from "../places/critterPlaces";
+import { needSeat } from "../places/needSpots";
 import { outTray, standAt, taskBoard } from "../places/workYard";
 import { groundBlockers, meadowGrounds } from "./meadowGrounds";
 
@@ -14,11 +15,13 @@ const crowd = (status: "working" | "blocked" | "complete") =>
   Array.from({ length: household }, (_, index) => ({
     id: `c${index}`,
     status,
+    tending: null,
   }));
 
 /**
  * Every spot a household of five can be sent to: each desk, the waiting line,
- * everywhere on the lawn they wander, and the task board and out-tray.
+ * everywhere on the lawn they wander, the task board and out-tray, and every
+ * seat for a break.
  */
 const spots = [
   ...(["working", "blocked"] as const).flatMap((status) =>
@@ -28,6 +31,9 @@ const spots = [
     critterPlaces(crowd("complete"), round * wanderEvery * 1000 + 1).map(({ spot }) => spot),
   ),
   ...[0, 1, 2].flatMap((slot) => [standAt(taskBoard, slot), standAt(outTray, slot)]),
+  ...(["hunger", "energy", "fun", "social", "hygiene", "comfort"] as const).flatMap((need) =>
+    [0, 1, 2].map((turn) => needSeat(need, turn).at),
+  ),
 ];
 
 function crossesAnything(path: readonly Vec2[]): boolean {
@@ -67,7 +73,7 @@ describe("groundBlockers", () => {
   });
 
   it("sends a critter on the lawn behind the cottage round it to reach its desk", () => {
-    const [desk] = critterPlaces([{ id: "pip", status: "working" }]);
+    const [desk] = critterPlaces([{ id: "pip", status: "working", tending: null }]);
     const path = findPath(blockers, meadowGrounds, { x: -2.8, z: 2.4 }, desk.spot) ?? [];
 
     expect(path.length).toBeGreaterThan(2);

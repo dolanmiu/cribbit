@@ -2,6 +2,7 @@ import { type RunnerKind, runnerSettings, type StoredNeeds } from "@cribbit/mode
 
 import { minuteAt } from "../clock";
 import { needsAt } from "../needs/needsAt";
+import { breaksOf } from "../needs/passMinute";
 import type { RunningCrib, SharedClock, StoredRunner } from "../runningCrib";
 import { assignCritters, byArrival } from "./assignCritters";
 
@@ -84,7 +85,7 @@ function critterDuties(
       return [];
     }
 
-    const needs = needsAt(critter.needs, critter.status, minute);
+    const needs = needsAt(critter.needs, critter.status, minute, breaksOf(critter));
 
     return [{ type: "checkpoint", critterId: critter.id, needs: { ...needs, minute } }];
   });

@@ -1,5 +1,5 @@
 import type { AgentStatus, AgentSummary } from "@cribbit/core/domain";
-import type { CritterNeeds } from "@cribbit/crib";
+import type { Breaks, CritterNeeds } from "@cribbit/crib";
 import type { CritterSpecies } from "@cribbit/models";
 
 export type { CritterSpecies } from "@cribbit/models";
@@ -13,6 +13,8 @@ export type Critter = AgentSummary & {
   species: CritterSpecies;
   task: string;
   needs: CritterNeeds;
+  /** When it goes off to see to a need: whenever it likes, or only between its agent's tasks. */
+  breaks: Breaks;
 };
 
 /** A household always has someone in it, so the HUD always has a critter in view. */

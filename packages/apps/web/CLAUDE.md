@@ -102,11 +102,14 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   who is in view. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
   with a thought bubble, so the household reads at a glance.
-- Critters walk the meadow by their status and the real clock, so every
-  player sees the same and nothing is written as they walk.
+- Critters walk the meadow by their status, their needs and the clock, so
+  every player sees the same and nothing is written as they walk.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while
-  working, the front of the garden when it needs you, wandering the lawn when
-  done), and `workYard` lays out the desks, the task board and the out-tray.
+  working, the front of the garden when it needs you, the spot for the need
+  it's seeing to on a break, wandering the lawn when done). `workYard` lays
+  out the desks, the task board and the out-tray, and `needSpots` the place
+  for each need. `MeadowCritters` replays each critter's needs to the clock's
+  minute every second to see who is on a break.
   `src/critters/trips` turns the queue moving on into calls on the way
   (`stopsAfter`: the tray for a task that ended, the board for one that
   began), which the meadow sees as they happen rather than stores.

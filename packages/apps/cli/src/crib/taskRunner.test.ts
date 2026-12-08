@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { QueuedTask, RunnerIdentity, RunningCrib } from "@cribbit/crib";
+import type { QueuedTask, RunnerIdentity, RunningCrib, StoredCritter } from "@cribbit/crib";
 import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
-import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
+import { sampleCrib, sampleMinute } from "@cribbit/crib/testing/sampleCrib";
 
 import type { AgentChoice } from "../agents/agentChoice";
 import type { AgentOutcome, AgentTask } from "../agents/agentTask";
@@ -20,19 +20,32 @@ const runner: RunnerIdentity = {
 const claude: AgentChoice = { kind: "chosen", label: "Claude", launch: ["claude-acp"] };
 const started: TaskRunner[] = [];
 
-/** The sample crib with the checkout's critter, held by `holder`, and `tasks` for it. */
+const toppedUp = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 80, comfort: 80 };
+
+/**
+ * The sample crib with the checkout's critter, held by `holder`, and `tasks`
+ * for it. The critter is done with any earlier task and its needs are topped
+ * up, unless `critter` says otherwise.
+ */
 function cribWith(
   tasks: Omit<QueuedTask, "critterId">[],
   holder: string | null = runner.id,
+  critter: Partial<StoredCritter> = {},
 ): RunningCrib {
   const crib = sampleCrib();
+  const burrow: StoredCritter = {
+    ...crib.critters[2],
+    id: "burrow",
+    home: "burrow",
+    runner: holder,
+    status: "complete",
+    needs: { levels: toppedUp, tending: null, minute: crib.critters[2].needs.minute },
+    ...critter,
+  };
 
   return {
     ...crib,
-    critters: [
-      ...crib.critters,
-      { ...crib.critters[2], id: "burrow", home: "burrow", runner: holder },
-    ],
+    critters: [...crib.critters, burrow],
     tasks: tasks.map((task) => ({ ...task, critterId: "burrow" })),
   };
 }
@@ -104,6 +117,55 @@ describe("createTaskRunner", () => {
       "Done: Fixed the race.",
       "Started: Tidy the README",
     ]);
+  });
+
+  it("waits for the crib to show the last task over before taking up the next", async () => {
+    const { taskRunner, runs } = startRunner();
+    const tasks = [
+      { id: "first", title: "Fix the flaky test", state: "queued" as const, order: 1 },
+      { id: "second", title: "Tidy the README", state: "queued" as const, order: 2 },
+    ];
+
+    taskRunner.look(cribWith(tasks));
+    taskRunner.look(cribWith(tasks, runner.id, { status: "working" }));
+    runs[0].finish({ ok: true, summary: "Fixed the race." });
+    await vi.waitFor(() => expect(runs[0].task.signal.aborted).toBe(false));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(runs).toHaveLength(1);
+
+    taskRunner.look(cribWith(tasks.slice(1)));
+
+    expect(runs).toHaveLength(2);
+  });
+
+  it("holds the next task while the critter is on a break, and takes it up once it's back", () => {
+    const { taskRunner, runs, latest } = startRunner();
+    const tasks = [{ id: "next", title: "Tidy the README", state: "queued" as const, order: 1 }];
+    const crib = cribWith(tasks);
+    const snacking = { levels: { ...toppedUp, hunger: 40 }, tending: "hunger" as const };
+
+    taskRunner.look(cribWith(tasks, runner.id, { needs: { ...snacking, minute: sampleMinute } }));
+
+    expect(runs).toHaveLength(0);
+    expect(latest()?.onBreak).toBe("hunger");
+
+    taskRunner.look(crib);
+
+    expect(runs).toHaveLength(1);
+    expect(latest()?.onBreak).toBeNull();
+  });
+
+  it("doesn't hold work up for a break while the meadow clock is paused", () => {
+    const { taskRunner, runs } = startRunner();
+    const tasks = [{ id: "next", title: "Tidy the README", state: "queued" as const, order: 1 }];
+    const crib = cribWith(tasks, runner.id, {
+      needs: { levels: { ...toppedUp, hunger: 40 }, tending: "hunger", minute: sampleMinute },
+    });
+
+    taskRunner.look({ ...crib, clock: { ...crib.clock, speed: "pause" } });
+
+    expect(runs).toHaveLength(1);
   });
 
   it("asks the person when the agent wants to act, showing the critter waiting on them", async () => {

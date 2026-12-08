@@ -21,11 +21,15 @@ JavaScript SDK, which runs in Node as well as the browser.
 - `needs/` is the life-sim. `needs.ts` describes the six needs as data,
   `passMinute` steps them by one meadow minute, and `needsAt` replays stored
   needs to any minute. It is deterministic, so every player replaying the same
-  snapshot sees the same needs.
+  snapshot sees the same needs. `Breaks` says when a critter may go off to see
+  to a need: a critter with an agent (`breaksOf`, by its home) only between
+  tasks, and one without whenever it likes; every replay passes it.
 - `runner/` shares the work out. `assignCritters` says which live runner runs
   each critter, and `runnerDuties` turns the crib into data duties for one
   runner. `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
-  `nextOrder`) and works out a `statusChange`. All are pure.
+  `nextOrder`) and works out a `statusChange`, which starts a break the moment
+  a task ends if a need is low; `onBreak` says whether that break still holds
+  up the next task. All are pure.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
