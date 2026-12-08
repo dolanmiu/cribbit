@@ -47,7 +47,10 @@ JavaScript SDK, which runs in Node as well as the browser.
   a web address or a file's full path) and why one can't be left
   (`keepsakeProblem`).
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
-  `watchRunningCrib` listens to the crib, and `createRunnerWrites` is the table
+  `watchRunningCrib` listens to the crib, and `runCrib` makes a Node runner
+  (the terminal, the server) do its duties on every change and on a steady
+  tick, until stopped; a browser tab does the same through React.
+  `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
   whenever it acts for a critter (as `setStatus` and `setActivity` do too). `createTaskWrites`
   queues tasks and moves them along, which any member may do.

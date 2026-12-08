@@ -50,7 +50,7 @@ export type {
   TimestampSpec,
 } from "./schema";
 export type { LeaseDocument, RunnerDocument, RunnerKind, RunnerSettings } from "./runner";
-export { leaseSchema, runnerKinds, runnerSchema, runnerSettings } from "./runner";
+export { leaseSchema, runnerKinds, runnerSchema, runnerSettings, serverClaim } from "./runner";
 export type { TaskDocument, TaskState } from "./task";
 export { taskSchema, taskStates } from "./task";
 export type { UserDocument } from "./user";

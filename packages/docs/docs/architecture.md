@@ -14,7 +14,8 @@ packages/
 │   ├── web/          Firebase Hosting site, also embedded by the desktop app
 │   ├── desktop/      Thin Tauri shell around the web build
 │   ├── extension/    Manifest V3 Chrome extension popup
-│   └── cli/          Ink terminal app, published to npm as `cribbit`
+│   ├── cli/          Ink terminal app, published to npm as `cribbit`
+│   └── server/       Node process that runs the hosted cribs
 ├── core/             Shared React components, the R3F scene and domain types
 ├── crib/             How a crib runs, shared by every computer that runs one
 ├── models/           The shape of every Firestore document

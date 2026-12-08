@@ -29,17 +29,18 @@ import { isLiveRunner, runnerPath } from "./runners";
  * runner's home: a critter whose agent works in a checkout runs only in that
  * checkout's terminal, and one with no home only in a browser. Nobody takes a lease
  * from a runner that is still beating: it is handed back first, or its runner
- * stops beating and loses it. That is what keeps two computers from running one
+ * stops beating and loses it. Cribbit's server takes leases in a hosted crib
+ * on the same terms. That is what keeps two computers from running one
  * critter, whatever each thinks the crib looks like.
  */
 export const createLeasesRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
-  const isMember = call(root.isCribMember, "cribId");
+  const isRunner = call(root.isCribRunner, "cribId");
   const claimant = field<LeaseDocument>(incoming, "runner");
   const holder = field<LeaseDocument>(stored, "runner");
   const critter = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.critters}/$(critterId)`;
   const claimantData = `get(${runnerPath(claimant)}).data`;
   const isClaim = allOf(
-    isMember,
+    isRunner,
     call(root.isLease, incoming),
     `${field<LeaseDocument>(incoming, "uid")} == ${signedInUid}`,
     `${field<RunnerDocument>(claimantData, "uid")} == ${signedInUid}`,
@@ -55,11 +56,11 @@ export const createLeasesRules = (root: RootFunctions): IFirestoreRulesModelCons
     }
 
     override get(): Condition {
-      return rule(isMember);
+      return rule(isRunner);
     }
 
     override list(): Condition {
-      return rule(isMember);
+      return rule(isRunner);
     }
 
     override create(): Condition {
@@ -75,7 +76,7 @@ export const createLeasesRules = (root: RootFunctions): IFirestoreRulesModelCons
     override delete(): Condition {
       return rule(
         allOf(
-          isMember,
+          isRunner,
           anyOf(
             `${field<LeaseDocument>(stored, "uid")} == ${signedInUid}`,
             `!${isLiveRunner(holder)}`,

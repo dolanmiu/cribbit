@@ -83,14 +83,22 @@ export const firestore = (() => {
         };
       },
       onSnapshot: (
-        ref: { path: string; collection?: boolean },
+        ref: {
+          path: string;
+          collection?: boolean;
+          conditions?: readonly { field: string; value: unknown }[];
+        },
         onNext: (snapshot: unknown) => void,
       ) => {
+        const matching = () =>
+          childrenOf(ref.path).filter((snapshot) =>
+            (ref.conditions ?? []).every(({ field, value }) => snapshot.data()?.[field] === value),
+          );
         const listener = {
           path: ref.path,
           collection: ref.collection === true,
           notify: () =>
-            onNext(ref.collection === true ? { docs: childrenOf(ref.path) } : snapshotOf(ref.path)),
+            onNext(ref.collection === true ? { docs: matching() } : snapshotOf(ref.path)),
         };
         listeners.add(listener);
         listener.notify();

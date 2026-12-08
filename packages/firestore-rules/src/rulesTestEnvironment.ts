@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll } from "vitest";
 
+import { serverClaim } from "@cribbit/models";
+
 /**
  * The compiled rules, which `npm test` rebuilds before the emulator starts, so
  * every run exercises the current source rather than a stale build.
@@ -47,6 +49,13 @@ export const ownerUid = "owner-1";
 export const playerUid = "player-1";
 export const strangerUid = "stranger-1";
 
+export const serverUid = "cribbit-server";
+
 export const signedInAs = (environment: RulesTestEnvironment, uid: string): RulesTestContext => {
   return environment.authenticatedContext(uid);
+};
+
+/** Cribbit's own server account, signed in with the claim only it carries. */
+export const signedInAsServer = (environment: RulesTestEnvironment): RulesTestContext => {
+  return environment.authenticatedContext(serverUid, { [serverClaim]: true });
 };

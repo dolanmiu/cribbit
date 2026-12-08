@@ -11,6 +11,14 @@ export const runnerKinds = ["browser", "desktop", "cli", "server"] as const;
 export type RunnerKind = (typeof runnerKinds)[number];
 
 /**
+ * The Auth custom claim on Cribbit's own server account, the one that runs
+ * hosted cribs. Nobody signing in with Google can carry it: only a custom
+ * token minted with the project's own credentials can. So the rules take it
+ * to mean the server, and let it run any crib whose owner chose hosting.
+ */
+export const serverClaim = "server";
+
+/**
  * Every value that sets the pace of running a crib, in one place so each can
  * be tuned without hunting through the code. They trade cost against how
  * quickly the crib notices change: shorter intervals mean more Firestore
@@ -94,6 +102,11 @@ export type RunnerSettings = {
    */
   readonly terminalCapacity: number;
   /**
+   * How many critters Cribbit's server offers to run in each hosted crib: as
+   * many as a crib can hold, since nobody else runs a hosted crib's critters.
+   */
+  readonly serverCapacity: number;
+  /**
    * The least time between two writes of what a critter's agent is doing. A
    * busy agent changes what it's doing every few seconds; writing each change
    * would cost a write apiece and send its critter dashing about the yard. So
@@ -114,6 +127,7 @@ export const runnerSettings: RunnerSettings = {
   dutyTickSeconds: 5,
   browserCapacity: 8,
   terminalCapacity: 1,
+  serverCapacity: 100,
   activityEverySeconds: 8,
 };
 

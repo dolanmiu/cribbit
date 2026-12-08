@@ -9,6 +9,7 @@ import {
   createRunnerWrites,
   createTaskWrites,
   findCrib,
+  runCrib,
 } from "@cribbit/crib/firestore";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
@@ -19,7 +20,7 @@ import { startChatter } from "./crib/chatter";
 import { startHookRefresher } from "./crib/hookRefresher";
 import { moveIn } from "./crib/moveIn";
 import { createTaskRunner, idleWork, type WorkState } from "./crib/taskRunner";
-import { runInTerminal, terminalRunner } from "./crib/terminalRunner";
+import { terminalRunner } from "./crib/terminalRunner";
 import type { Checkout } from "./home/checkout";
 
 /** How far the terminal has got, which is all its screen shows. */
@@ -193,12 +194,8 @@ export const startTerminal = (
     stopChatting = chatter.stop;
     stopWorking = taskRunner.stop;
     stopRefreshing = refresher?.stop ?? null;
-    stopRunning = runInTerminal(
-      db,
-      writes,
-      cribId,
-      runner,
-      (crib) => {
+    stopRunning = runCrib(db, writes, cribId, runner, {
+      onCrib: (crib) => {
         const movedIn = crib.critters.some(({ id }) => id === checkout.home);
 
         latest = crib;
@@ -228,8 +225,8 @@ export const startTerminal = (
         refresher?.look(crib);
         chatter.look(crib);
       },
-      fail,
-    );
+      onError: fail,
+    });
   };
 
   run().catch(fail);

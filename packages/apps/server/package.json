@@ -1,0 +1,25 @@
+{
+  "name": "@cribbit/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cribbit's server, which runs the cribs their owners chose to host.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
+    "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
+    "lint": "eslint .",
+    "serve": "node --env-file-if-exists=../web/.env.local --import tsx src/main.ts",
+    "start": "node dist/server.js",
+    "grant-hosting": "node --env-file-if-exists=../web/.env.local --import tsx src/grantHosting.ts",
+    "test": "vitest run --config ../../vitest.config.ts packages/apps/server/src",
+    "build": "tsc -p tsconfig.json && vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

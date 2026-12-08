@@ -42,10 +42,15 @@ export const isLiveRunner = (runnerId: string): string => {
 /**
  * The computers running a crib. Each member writes only their own, stamping it
  * with the server's time on every heartbeat, and anyone may clear away one that
- * has stopped beating, since its owner is no longer there to.
+ * has stopped beating, since its owner is no longer there to. Cribbit's server
+ * runs a hosted crib through a `server` runner, which nobody else may claim to
+ * be. It may always take its own away, so it can leave a crib its owner has
+ * just stopped hosting.
  */
 export const createRunnersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
-  const isMember = call(root.isCribMember, "cribId");
+  const isRunner = call(root.isCribRunner, "cribId");
+  const isOwn = `${field<RunnerDocument>(stored, "uid")} == ${signedInUid}`;
+  const kind = field<RunnerDocument>(incoming, "kind");
 
   return class extends FirestoreRulesModel {
     override get path(): string {
@@ -53,17 +58,20 @@ export const createRunnersRules = (root: RootFunctions): IFirestoreRulesModelCon
     }
 
     override get(): Condition {
-      return rule(isMember);
+      return rule(isRunner);
     }
 
     override list(): Condition {
-      return rule(isMember);
+      return rule(isRunner);
     }
 
     override create(): Condition {
       return rule(
         allOf(
-          isMember,
+          anyOf(
+            allOf(call(root.isCribMember, "cribId"), `${kind} != 'server'`),
+            allOf(call(root.isHostingServer, "cribId"), `${kind} == 'server'`),
+          ),
           call(root.isRunner, incoming),
           `${field<RunnerDocument>(incoming, "uid")} == ${signedInUid}`,
           stampedNow<RunnerDocument>("startedAt"),
@@ -76,8 +84,8 @@ export const createRunnersRules = (root: RootFunctions): IFirestoreRulesModelCon
     override update(): Condition {
       return rule(
         allOf(
-          isMember,
-          `${field<RunnerDocument>(stored, "uid")} == ${signedInUid}`,
+          isRunner,
+          isOwn,
           changesOnly<RunnerDocument>("heartbeatAt"),
           stampedNow<RunnerDocument>("heartbeatAt"),
         ),
@@ -86,12 +94,9 @@ export const createRunnersRules = (root: RootFunctions): IFirestoreRulesModelCon
 
     override delete(): Condition {
       return rule(
-        allOf(
-          isMember,
-          anyOf(
-            `${field<RunnerDocument>(stored, "uid")} == ${signedInUid}`,
-            heartbeatIsStale(stored),
-          ),
+        anyOf(
+          allOf(isRunner, anyOf(isOwn, heartbeatIsStale(stored))),
+          allOf(call(root.isServer), isOwn),
         ),
       );
     }
