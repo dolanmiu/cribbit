@@ -1,0 +1,117 @@
+/**
+ * What a critter does once it gets somewhere: work at its desk, catch your
+ * eye, rest, take a card off the task board, or hand in its work at the tray,
+ * cheered or crestfallen by how it went.
+ */
+export type Pose = "desk" | "you" | "rest" | "board" | "cheer" | "slump";
+
+/**
+ * How a critter holds itself at a moment: how high it is off the ground, how
+ * far it leans forward, how far it has turned from the way it faces, and how
+ * much it stretches up (squashing a little at the waist to keep its volume).
+ */
+export type Posture = {
+  readonly lift: number;
+  readonly pitch: number;
+  readonly turn: number;
+  readonly stretch: number;
+};
+
+export const restingPosture: Posture = {
+  lift: 0,
+  pitch: 0,
+  turn: 0,
+  stretch: 0,
+};
+
+/** One smooth rise and fall over `duration` seconds, and nothing either side of it. */
+function bump(seconds: number, duration: number): number {
+  return seconds >= 0 && seconds <= duration ? Math.sin((seconds / duration) * Math.PI) : 0;
+}
+
+/** How long a critter takes between hops to catch your eye. */
+const beckonEvery = 1.8;
+
+/** How often a working critter looks up from its laptop, and how long a resting one sits before looking about. */
+const deskMomentEvery = 10;
+const lookAboutEvery = 9;
+
+/**
+ * A working critter's small moments: every so often it glances at its
+ * neighbour one way, stretches, then glances the other way, so a yard of
+ * busy critters never looks like a row of statues.
+ */
+function deskPosture(seconds: number): Posture {
+  const moment = Math.floor(seconds / deskMomentEvery) % 3;
+  const into = seconds % deskMomentEvery;
+  const patter = Math.abs(Math.sin(seconds * 9)) * 0.025;
+
+  if (moment === 1) {
+    return {
+      ...restingPosture,
+      stretch: 0.1 * bump(into, 1.2),
+      lift: into < 1.2 ? 0 : patter,
+    };
+  }
+
+  return {
+    ...restingPosture,
+    lift: patter,
+    turn: (moment === 0 ? 0.6 : -0.6) * bump(into, 1.6),
+  };
+}
+
+const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
+  desk: deskPosture,
+  you: (seconds) => {
+    const phase = (seconds % beckonEvery) / 0.4;
+
+    return {
+      ...restingPosture,
+      lift: phase < 1 ? Math.sin(phase * Math.PI) * 0.22 : 0,
+    };
+  },
+  rest: (seconds) => {
+    const into = seconds % lookAboutEvery;
+
+    return {
+      ...restingPosture,
+      turn: into < 2.4 ? 0.45 * Math.sin((into / 2.4) * 2 * Math.PI) : 0,
+    };
+  },
+  board: (seconds) => ({
+    ...restingPosture,
+    lift: 0.1 * bump(seconds, 0.35),
+    pitch: 0.22 * bump(seconds - 0.35, 0.6),
+    stretch: 0.08 * bump(seconds - 0.35, 0.6),
+  }),
+  cheer: (seconds) => ({
+    ...restingPosture,
+    lift: seconds < 0.8 ? 0.2 * Math.abs(Math.sin((seconds / 0.4) * Math.PI)) : 0,
+  }),
+  slump: (seconds) => ({
+    ...restingPosture,
+    lift: -0.03 * Math.min(1, seconds / 0.4),
+    pitch: 0.3 * Math.min(1, seconds / 0.4),
+  }),
+};
+
+/**
+ * How a critter holds itself `seconds` into a pose. `phase` shifts its small
+ * moments, so critters side by side don't stretch in step.
+ */
+export function postureAt(pose: Pose, seconds: number, phase = 0): Posture {
+  return postures[pose](Math.max(0, seconds) + phase);
+}
+
+/** How long a critter lingers at a stop on its way somewhere, in seconds. */
+export const lingerFor: Readonly<Record<Exclude<Pose, "desk" | "you" | "rest">, number>> = {
+  board: 1.1,
+  cheer: 1,
+  slump: 1.6,
+};
+
+/** How far a critter dips its head `seconds` into nodding hello to someone it passes. */
+export function nodPitch(seconds: number): number {
+  return 0.35 * bump(seconds, 0.6);
+}

@@ -1,15 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { idleLift, strideAt, turnToward, walkSpeed } from "./walking";
+import { strideAt, turnToward, walkSpeed } from "./walking";
 
 const p = (x: number, z: number) => ({ x, z });
-
-/** Samples a stretch of time finely, to see the most it lifts in that time. */
-function highestLift(place: Parameters<typeof idleLift>[0], seconds: number): number {
-  return Math.max(
-    ...Array.from({ length: 200 }, (_, step) => idleLift(place, (step * seconds) / 200)),
-  );
-}
 
 describe("strideAt", () => {
   it("walks along the path at an even pace, facing the way it goes", () => {
@@ -35,7 +28,11 @@ describe("strideAt", () => {
   });
 
   it("is already there when there is nowhere to walk", () => {
-    expect(strideAt([p(2, 3)], 0)).toMatchObject({ at: p(2, 3), lift: 0, arrived: true });
+    expect(strideAt([p(2, 3)], 0)).toMatchObject({
+      at: p(2, 3),
+      lift: 0,
+      arrived: true,
+    });
   });
 });
 
@@ -45,13 +42,5 @@ describe("turnToward", () => {
 
     expect(step).toBeGreaterThan(3);
     expect(turnToward(0, 1, 10)).toBeCloseTo(1);
-  });
-});
-
-describe("idleLift", () => {
-  it("patters at a desk, hops to catch your eye, and sits still at rest", () => {
-    expect(highestLift("desk", 2)).toBeGreaterThan(0);
-    expect(highestLift("desk", 2)).toBeLessThan(highestLift("you", 2));
-    expect(highestLift("rest", 2)).toBe(0);
   });
 });

@@ -433,12 +433,15 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Critters in the Scene
 
 - **Character:** The household as the same characters as their portraits: low-poly, toon-shaded figures in each portrait's colours, with flat dark eyes and pink cheeks. They are drawn in every mode.
-- **Where they go:** Status decides it, the same for every player. A working critter stands at its own desk in the work yard beside the cottage, off the lot, so nothing is built through it. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many. A done critter sits on the lawn between the cottage and the hills.
-- **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it and a pink mug.
-- **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the cottage and the desks, turning the short way round. A critter starts out standing where it belongs when the meadow opens, rather than walking there.
-- **At rest:** A working critter patters at its desk, one that needs you hops every 1.8s to catch your eye, and a done one sits still.
+- **Where they go:** Status and the real clock decide it, the same for every player. A working critter stands at its own desk in the work yard beside the cottage, off the lot, so nothing is built through it. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many. A done critter wanders the lawn between the cottage and the hills, sitting a while (30s) in each of its own spots, so two never share one.
+- **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
+- **Task board:** A cork board (#c99a6e on #a97c5a posts) at the yard's far end, behind the cottage, with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
+- **Out-tray:** A round wooden table in front of the desks with a sage tray (#86b57f) holding a stack of paper for the household's finished work.
+- **Calls on the way:** A critter whose task ends walks to the out-tray and hands it in, hopping twice if it went well and hanging its head if it failed; one starting a task takes its card down from the board (a hop and a reach) before settling at its desk. Both together go in that order. They are moments seen as the queue moves, not stored, and a critter hurrying to you drops them.
+- **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the cottage, the desks, the board and the tray, turning the short way round. A critter starts out standing where it belongs when the meadow opens, rather than walking there. Critters passing within a unit of each other nod hello, at most every 5s.
+- **Small moments:** A working critter patters at its desk, and every 10s glances one way, stretches, then glances the other way, each critter on its own beat. One that needs you hops every 1.8s to catch your eye. A done one sits still and looks about every 9s. Point at any critter that has arrived and it turns to look at you.
 - **Needs-you dot:** The tray's blocked dot floats over the head of a critter waiting on you: terracotta in a warm-paper ring, breathing its 22% halo on the tray's 2.4s loop, drawn flat and over everything so nothing hides it.
-- **Reduced motion:** Critters move straight to their spot and keep still, and the dot doesn't breathe.
+- **Reduced motion:** Critters move straight to their spot, skip their calls on the way, keep still and stop wandering, and the dot doesn't breathe.
 
 ### Sample Tag
 

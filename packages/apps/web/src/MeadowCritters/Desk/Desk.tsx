@@ -1,4 +1,5 @@
-import { deskReach, deskSize, deskSpot } from "../../critters/places/critterPlaces";
+import { deskReach, deskSize, deskSpot } from "../../critters/places/workYard";
+import { PaperStack } from "../PaperStack/PaperStack";
 
 const legs = [
   [-0.38, -0.17],
@@ -7,12 +8,19 @@ const legs = [
   [0.38, 0.17],
 ] as const;
 
+type DeskProps = {
+  readonly slot: number;
+  /** How many of its critter's tasks are waiting their turn, stacked as paper beside the laptop. */
+  readonly waiting: number;
+};
+
 /**
  * The desk of the critter in `slot`, where it goes to work. It stands just in
- * front of the critter's spot, with its laptop turned towards the critter and
- * a mug beside it.
+ * front of the critter's spot, with its laptop turned towards the critter, a
+ * mug beside it, and a sheet of paper for each task still waiting, so a
+ * critter with a lot on reads as one at a glance.
  */
-export function Desk({ slot }: { readonly slot: number }) {
+export function Desk({ slot, waiting }: DeskProps) {
   const spot = deskSpot(slot);
 
   return (
@@ -35,7 +43,8 @@ export function Desk({ slot }: { readonly slot: number }) {
         <boxGeometry args={[0.36, 0.22, 0.02]} />
         <meshToonMaterial color="#53675b" />
       </mesh>
-      <mesh castShadow position={[0.3, 0.56, 0.02]}>
+      <PaperStack position={[0.3, 0.51, -0.1]} sheets={waiting} />
+      <mesh castShadow position={[0.32, 0.56, 0.13]}>
         <cylinderGeometry args={[0.05, 0.045, 0.1, 10]} />
         <meshToonMaterial color="#e98f9a" />
       </mesh>

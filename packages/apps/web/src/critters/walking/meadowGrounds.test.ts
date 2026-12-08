@@ -3,31 +3,65 @@ import { describe, expect, it } from "vitest";
 import type { Vec2 } from "../../building/geometry/vec2";
 import { findPath } from "../../building/navigation/findPath";
 import { isStepBlocked } from "../../building/navigation/navNeighbours";
-import { critterPlaces } from "../places/critterPlaces";
+import { critterPlaces, wanderEvery } from "../places/critterPlaces";
+import { outTray, standAt, taskBoard } from "../places/workYard";
 import { groundBlockers, meadowGrounds } from "./meadowGrounds";
 
 const household = 5;
 const blockers = groundBlockers(household);
 
-/** Every spot a household of five can be sent to: each desk, the waiting line and the lawn. */
-const spots = (["working", "blocked", "complete"] as const).flatMap((status) =>
-  critterPlaces(Array.from({ length: household }, (_, index) => ({ id: `c${index}`, status }))).map(
-    ({ spot }) => spot,
+const crowd = (status: "working" | "blocked" | "complete") =>
+  Array.from({ length: household }, (_, index) => ({
+    id: `c${index}`,
+    status,
+  }));
+
+/**
+ * Every spot a household of five can be sent to: each desk, the waiting line,
+ * everywhere on the lawn they wander, and the task board and out-tray.
+ */
+const spots = [
+  ...(["working", "blocked"] as const).flatMap((status) =>
+    critterPlaces(crowd(status)).map(({ spot }) => spot),
   ),
-);
+  ...[0, 1, 2, 3].flatMap((round) =>
+    critterPlaces(crowd("complete"), round * wanderEvery * 1000 + 1).map(({ spot }) => spot),
+  ),
+  ...[0, 1, 2].flatMap((slot) => [standAt(taskBoard, slot), standAt(outTray, slot)]),
+];
 
 function crossesAnything(path: readonly Vec2[]): boolean {
   return path.slice(1).some((to, index) => isStepBlocked(blockers, path[index], to));
 }
 
 describe("groundBlockers", () => {
-  it("leaves a way from every spot to every other, round the cottage and the desks", () => {
-    for (const from of spots) {
-      for (const to of spots) {
+  it("leaves a way from every spot to the garden and back, round the cottage, desks, board and tray", () => {
+    // Every spot reaching one spot in the middle of the garden, and being
+    // reached from it, means every spot can reach every other.
+    const garden = { x: 0, z: 3.5 };
+
+    for (const spot of spots) {
+      for (const [from, to] of [
+        [spot, garden],
+        [garden, spot],
+      ]) {
         const path = findPath(blockers, meadowGrounds, from, to);
 
         expect(path, `${from.x},${from.z} to ${to.x},${to.z}`).not.toBeNull();
         expect(crossesAnything(path ?? [])).toBe(false);
+      }
+    }
+  });
+
+  it("walks a critter from any desk to the tray and the board without going through anything", () => {
+    const desks = critterPlaces(crowd("working")).map(({ spot }) => spot);
+
+    for (const desk of desks) {
+      for (const call of [0, 1, 2].flatMap((slot) => [
+        standAt(outTray, slot),
+        standAt(taskBoard, slot),
+      ])) {
+        expect(crossesAnything(findPath(blockers, meadowGrounds, desk, call) ?? [])).toBe(false);
       }
     }
   });

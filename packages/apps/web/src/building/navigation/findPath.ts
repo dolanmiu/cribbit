@@ -91,7 +91,9 @@ export function findPath(
     if (key === goal) {
       const centres = cellsTo(visits, key).map((cell) => navCellCentre(area, cell));
 
-      return pullTaut(blockers, [from, ...centres.slice(1, -1), to]);
+      // The start and goal cells' centres stay in, for pulling taut to drop:
+      // a spot near a wall can't always be reached straight from the next cell.
+      return pullTaut(blockers, [from, ...centres, to]);
     }
 
     for (const next of getNavNeighbours(blockers, area, visit.cell)) {

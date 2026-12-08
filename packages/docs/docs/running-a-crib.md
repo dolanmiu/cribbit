@@ -146,8 +146,13 @@ another, so the last one made is the one that stands. A task some earlier run le
 
 The meadow shows each status where you can see it. A working critter walks to its desk, one whose
 agent is asking to act comes to the front of the garden with a terracotta dot over its head, and a
-finished one goes and sits on the lawn. Where a critter goes follows from its status alone, so
+finished one wanders the lawn. Where a critter goes follows from its status and the real clock, so
 every player's meadow agrees and nothing is written as it walks.
+
+The queue shows in the work yard too. Each waiting task is a card on the board behind the cottage
+and a sheet of paper on its critter's desk, and finished work piles up in the out-tray. When a
+critter's task ends it walks over and hands it in, and when it starts the next it takes the card
+down from the board on its way back to its desk.
 
 The agent is any program that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com). The terminal starts a fresh one in the

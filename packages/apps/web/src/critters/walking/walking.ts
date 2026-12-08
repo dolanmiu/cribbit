@@ -1,6 +1,5 @@
 import { directionAlong, pathLength, pointAlong } from "../../building/geometry/polyline";
 import type { Vec2 } from "../../building/geometry/vec2";
-import type { CritterPlace } from "../places/critterPlaces";
 
 /** How fast a critter walks, in meadow units a second: an unhurried amble. */
 export const walkSpeed = 1.6;
@@ -60,26 +59,4 @@ export function turnToward(current: number, target: number, seconds: number): nu
   const most = turnSpeed * Math.max(0, seconds);
 
   return current + Math.max(-most, Math.min(most, gap));
-}
-
-/** How long a waiting critter takes between hops to catch your eye. */
-const beckonEvery = 1.8;
-
-/**
- * How high a critter that has arrived bobs at `seconds`, which says what it
- * is doing at a glance: a quick patter at its desk, a hop now and then while
- * it waits on you, and stillness while it rests.
- */
-export function idleLift(place: CritterPlace, seconds: number): number {
-  if (place === "desk") {
-    return Math.abs(Math.sin(seconds * 9)) * 0.025;
-  }
-
-  if (place === "you") {
-    const phase = (seconds % beckonEvery) / 0.4;
-
-    return phase < 1 ? Math.sin(phase * Math.PI) * 0.22 : 0;
-  }
-
-  return 0;
 }
