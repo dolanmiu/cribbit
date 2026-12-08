@@ -50,7 +50,8 @@ function meadowOf(
       furniture={furniture}
       hooks={[]}
       lifted={null}
-      onPickUp={null}
+      chosen={null}
+      onPiece={null}
       plan={emptyPlan}
       tasks={tasks}
     />

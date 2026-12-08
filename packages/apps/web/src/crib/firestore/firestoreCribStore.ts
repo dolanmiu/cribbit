@@ -1,10 +1,8 @@
 import {
-  collection,
   doc,
   type DocumentSnapshot,
   type Firestore,
   onSnapshot,
-  type QuerySnapshot,
   runTransaction,
   serverTimestamp,
   setDoc,
@@ -18,8 +16,6 @@ import {
   createRunnerWrites,
   createTaskWrites,
   findCrib,
-  furnitureOf,
-  hooksOf,
   type StoredHook,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
@@ -99,13 +95,8 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
       let furniture: readonly PlacedFurniture[] | undefined;
       let hooks: readonly StoredHook[] | undefined;
       const report = () => {
-        if (
-          running !== undefined &&
-          plan !== undefined &&
-          furniture !== undefined &&
-          hooks !== undefined
-        ) {
-          onChange({ ...running, plan, furniture, hooks });
+        if (running !== undefined && plan !== undefined && furniture !== undefined) {
+          onChange({ ...running, plan, furniture, hooks: hooks ?? [] });
         }
       };
       const listeners = [
@@ -126,18 +117,11 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
           },
           onError,
         ),
-        onSnapshot(
-          collection(db, cribChildPath(cribId, "furniture")),
-          (snapshot: QuerySnapshot) => {
-            furniture = furnitureOf(snapshot.docs);
-            report();
-          },
-          onError,
-        ),
-        onSnapshot(
-          collection(db, cribChildPath(cribId, "hooks")),
-          (snapshot: QuerySnapshot) => {
-            hooks = hooksOf(snapshot.docs);
+        furnishings.watch(
+          cribId,
+          (furnished) => {
+            furniture = furnished.furniture;
+            hooks = furnished.hooks;
             report();
           },
           onError,

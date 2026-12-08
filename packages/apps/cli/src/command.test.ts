@@ -5,16 +5,32 @@ import { readCommand } from "./command";
 
 describe("readCommand", () => {
   it("runs the critter, with a task from the words given, quoted or not", () => {
-    expect(readCommand([])).toEqual({ kind: "run", agent: undefined, task: undefined });
+    expect(readCommand([])).toEqual({
+      kind: "run",
+      agent: undefined,
+      task: undefined,
+      refresh: true,
+    });
     expect(readCommand(["fix", "the", "flaky", "test"])).toEqual({
       kind: "run",
       agent: undefined,
       task: "fix the flaky test",
+      refresh: true,
     });
     expect(readCommand(["--agent", "codex", "tidy the README"])).toEqual({
       kind: "run",
       agent: "codex",
       task: "tidy the README",
+      refresh: true,
+    });
+  });
+
+  it("leaves wired-up furniture alone when asked not to refresh it", () => {
+    expect(readCommand(["--no-refresh", "tidy", "up"])).toEqual({
+      kind: "run",
+      agent: undefined,
+      task: "tidy up",
+      refresh: false,
     });
   });
 

@@ -162,6 +162,11 @@ components:
     textColor: "{colors.text}"
     rounded: "1.4rem"
     padding: "0.7rem 1rem 0.85rem"
+  hook-slip:
+    backgroundColor: "#fffdf4"
+    textColor: "{colors.text}"
+    rounded: "0.9rem"
+    padding: "0.55rem 0.7rem 0.4rem"
   view-switch-item-pressed:
     backgroundColor: "{colors.deep-leaf}"
     textColor: "{colors.warm-surface}"
@@ -378,6 +383,14 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Semantics:** Each bar is a meter named by its label, reading its percentage plus "running low" and "refilling" when they apply, so no one has to judge a shade.
 - **Tasks:** A short timeline: the last task the critter finished, the one in hand, then up to three waiting, with "And N more waiting" under a longer queue. Each row is a 0.7rem dot in the portraits' status colours (sage working, terracotta waiting on someone, pond teal done; an open ring for waiting or unfinished), the title in task type with an ellipsis, and the state in label type: darkened sage for "Working", darkened terracotta for "Needs you", muted otherwise. Finished titles recede to muted text. A waiting task ends in a small round × to take it back; once an agent starts on it, it can't be.
 - **Task field:** A 2.25rem rim-white pill pressed into the paper with the Pressed Groove, "Give Name a task…" in muted text, beside a deep-leaf "Queue" pill that is disabled until something is typed. A line under them holds its space: "Added to Name's queue." in muted text, or "That task didn't save. Try again." in darkened terracotta, with the words put back. Focus takes the controls' terracotta outline.
+
+### Piece Card
+
+- **Character:** A piece of furniture clicked in Live mode, raised in the critter card's place with the same paper shell: what each of its hooks shows, written out in full, since the meadow is too small to read a calendar page.
+- **Header:** The piece's name in bold body type and deep leaf, with a small ghost × on the right to close it. Escape, changing mode or choosing a critter closes it too.
+- **Hooks:** Each hook is a slip with a sage hairline border and 0.9rem corners: a plug glyph and the hook's label in bold deep leaf, then what it shows in 1.05rem ink, then how the agent wired it and who keeps it ("Wired by Pip, looked up again every hour") in muted 0.85rem. A hook not wired yet is a dashed slip on the bare paper, saying what it's for in place of a value.
+- **Asking:** Outline "Ask Name" pills, one for each critter with an agent, queue that critter the task to wire the hook up. Once a critter has it in hand, the slip says "Name is on it." in darkened sage instead. A muted line under the slips says that wiring and looking up are tasks for the critter's agent, or that only a critter with an agent can do it.
+- **In the meadow:** The piece wears a thin deep-leaf ring on the ground round it, like the build marker's, while its card is open.
 
 ### Clock and Speed Toggle
 

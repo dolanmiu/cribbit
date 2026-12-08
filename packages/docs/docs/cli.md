@@ -120,6 +120,17 @@ so any tool you've given your agent can show up in the meadow. To wire one up, g
 task such as `cribbit "show today's meetings on the calendar"`. Like any tool, the agent asks you
 before it calls them.
 
+To wire one up from the meadow, click the piece in Live mode: its card shows what each hook shows,
+written out in full, and asks a critter with an agent to wire it up, as a task on its queue.
+
+### Keeping hooks current
+
+While the terminal runs, it looks up each hook its critter wired up again when it's due: it
+queues the agent a task to do so, as often as the agent said when it wired the hook up, and at
+most once an hour. **Each one is an agent's turn, which costs tokens** on whichever provider the
+agent uses. Run `cribbit --no-refresh` to keep the terminal from asking, and the hooks keep
+whatever they last showed until someone asks again.
+
 ## Commands
 
 | Command                    | What it does                                             |
@@ -127,6 +138,7 @@ before it calls them.
 | `cribbit`                  | Connects this checkout to your crib and runs its critter |
 | `cribbit <task>`           | Gives the critter a task, then runs it                   |
 | `cribbit --agent <name> …` | Works with that agent rather than the first with a key   |
+| `cribbit --no-refresh …`   | Never looks wired-up furniture up again                  |
 | `cribbit sign-out`         | Signs this computer's terminal out of Cribbit            |
 | `cribbit mcp …`            | Serves the crib's tools to an agent (agents start it)    |
 | `cribbit --help`           | Shows how to use it                                      |

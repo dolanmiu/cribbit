@@ -10,6 +10,7 @@ import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
 import { taskList } from "./TasksPanel/taskList";
 import { TasksPanel } from "./TasksPanel/TasksPanel";
 
+import "../hudCard.css";
 import "./critterCard.css";
 
 type CritterView = "needs" | "tasks";
@@ -43,7 +44,7 @@ export function CritterCard({ critter, crib, onQueue, onWithdraw }: CritterCardP
   const tasks = taskList(crib.tasks, critter.id);
 
   return (
-    <section aria-labelledby={titleId} className="critter-card">
+    <section aria-labelledby={titleId} className="hud-card critter-card">
       <Tabs
         className="critter-card__tabs"
         onValueChange={(value: CritterView) => setView(value)}

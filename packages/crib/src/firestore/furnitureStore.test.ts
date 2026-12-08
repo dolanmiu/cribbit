@@ -44,6 +44,24 @@ describe("createFurnishingsStore", () => {
     expect(firestore.docs.get("cribs/crib-1/hooks/cal_today")).toMatchObject({ setBy: "uid-1" });
   });
 
+  it("follows the furniture and its hooks as they change", async () => {
+    const store = createFurnishingsStore(db);
+    const seen: { pieces: number; hooks: number }[] = [];
+    const stop = store.watch(
+      "crib-1",
+      ({ furniture, hooks }) => seen.push({ pieces: furniture.length, hooks: hooks.length }),
+      () => {},
+    );
+
+    place("cal", "calendar");
+    await store.setHook("crib-1", "uid-1", today);
+    stop();
+    place("box", "letterbox");
+
+    expect(seen.at(0)).toEqual({ pieces: 0, hooks: 0 });
+    expect(seen.at(-1)).toEqual({ pieces: 1, hooks: 1 });
+  });
+
   it("writes a hook again over what it showed", async () => {
     const store = createFurnishingsStore(db);
 

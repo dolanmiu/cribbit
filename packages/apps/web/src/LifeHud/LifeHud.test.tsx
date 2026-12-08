@@ -6,6 +6,7 @@ import { AccountProvider } from "../account/AccountContext";
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { BuildTool } from "../building/mode/buildTools";
 import { useSampleCrib } from "../crib/sampleCrib.test-utils";
+import type { PlacedFurniture } from "../furniture/footprint";
 import type { HeldPiece } from "../furniture/shopMode";
 import { LifeHud } from "./LifeHud";
 import type { HudMode } from "./ModeSwitch/ModeSwitch";
@@ -13,10 +14,13 @@ import type { HudMode } from "./ModeSwitch/ModeSwitch";
 type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   onRecentre?: () => void;
   buildNote?: string;
+  /** A piece clicked in the meadow before the tray is looked at. */
+  piece?: PlacedFurniture;
 };
 
 /** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
-function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
+function Harness({ panStatus, onRecentre = vi.fn(), buildNote, piece }: HarnessProps) {
+  const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
   const [mode, setMode] = useState<HudMode>("live");
   const [tool, setTool] = useState<BuildTool>("wall");
   const [held, setHeld] = useState<HeldPiece | null>(null);
@@ -38,6 +42,7 @@ function Harness({ panStatus, onRecentre = vi.fn(), buildNote }: HarnessProps) {
         onModeChange={setMode}
         onRecentre={onRecentre}
         panStatus={panStatus}
+        piece={{ chosen, close: () => setChosen(null) }}
       />
     </AccountProvider>
   );
@@ -115,6 +120,23 @@ describe("LifeHud", () => {
     expect(screen.queryByRole("region", { name: "Clover's needs" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
+    expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
+  });
+
+  it("raises a clicked piece's card in place of the critter's, until a critter is chosen", () => {
+    render(
+      <Harness
+        panStatus="idle"
+        piece={{ id: "cal-1", kind: "calendar", at: { x: 1, z: 4 }, rotation: 0 }}
+      />,
+    );
+
+    expect(screen.getByRole("region", { name: "Calendar" })).toHaveTextContent("What's on today");
+    expect(screen.queryByRole("region", { name: "Pip's needs" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clover, needs you" }));
+
+    expect(screen.queryByRole("region", { name: "Calendar" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
   });
 

@@ -1,6 +1,7 @@
 export { findCrib } from "./findCrib";
 export {
   createFurnishingsStore,
+  type Furnishings,
   type FurnishingsStore,
   furnitureOf,
   hooksOf,

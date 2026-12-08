@@ -78,6 +78,7 @@ async function run(args: readonly string[]): Promise<number> {
         ),
       ],
       queue: command.task,
+      refresh: command.refresh,
     },
     (step) => {
       latest.step = step;

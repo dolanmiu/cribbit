@@ -11,6 +11,7 @@ import {
 import type { BuildTool } from "../building/mode/buildTools";
 import type { OpenCrib } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";
+import type { PlacedFurniture } from "../furniture/footprint";
 import type { ShopMode } from "../furniture/useShopMode";
 import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";
@@ -20,6 +21,7 @@ import { RecentreIcon } from "./HudIcon";
 import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
+import { PieceCard } from "./PieceCard/PieceCard";
 import { ShopPalette } from "./ShopPalette/ShopPalette";
 
 import "./lifeHud.css";
@@ -47,6 +49,12 @@ export type HudShopControls = Pick<ShopMode, "held" | "note" | "choose" | "turn"
 /** The stored crib the tray brings to life, and the writes a player makes from it. */
 export type HudMeadow = Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask">;
 
+/** The piece clicked in the meadow, whose card shows in Live in place of the critter's. */
+export type HudPiece = {
+  readonly chosen: PlacedFurniture | null;
+  readonly close: () => void;
+};
+
 type LifeHudProps = {
   meadow: HudMeadow;
   panStatus: PanStatus;
@@ -55,6 +63,7 @@ type LifeHudProps = {
   onModeChange: (mode: HudMode) => void;
   build: HudBuildControls;
   shop: HudShopControls;
+  piece: HudPiece;
 };
 
 /** Build and Shop each say what to do next, or why the change in hand won't go. */
@@ -81,6 +90,7 @@ export function LifeHud({
   onModeChange,
   build,
   shop,
+  piece,
 }: LifeHudProps) {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
   const [selectedId, setSelectedId] = useState(life.critters[0].id);
@@ -94,7 +104,14 @@ export function LifeHud({
       <section aria-label="Meadow controls" className="life-hud">
         <span className="life-hud__sample">POC · sample data</span>
 
-        <CritterRoster critters={life.critters} onSelect={setSelectedId} selected={selected} />
+        <CritterRoster
+          critters={life.critters}
+          onSelect={(critterId) => {
+            setSelectedId(critterId);
+            piece.close();
+          }}
+          selected={selected}
+        />
 
         <div className="life-hud__place">
           <h1 className="life-hud__title">Mossbell Meadow</h1>
@@ -127,7 +144,15 @@ export function LifeHud({
           <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>
 
-        {mode === "live" && (
+        {mode === "live" && piece.chosen !== null && (
+          <PieceCard
+            crib={meadow.crib}
+            onClose={piece.close}
+            onQueue={meadow.queueTask}
+            piece={piece.chosen}
+          />
+        )}
+        {mode === "live" && piece.chosen === null && (
           <CritterCard
             crib={meadow.crib}
             critter={selected}
