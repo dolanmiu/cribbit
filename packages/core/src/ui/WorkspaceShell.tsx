@@ -12,7 +12,7 @@ export type WorkspaceShellProps = PropsWithChildren & {
  * Shares the core workspace framing so each app can focus on its own platform
  * while retaining a familiar, accessible identity.
  */
-export function WorkspaceShell({ children, status = "ready" }: WorkspaceShellProps) {
+export const WorkspaceShell = ({ children, status = "ready" }: WorkspaceShellProps) => {
   const statusLabel = status === "ready" ? "Ready to work" : "Connecting";
 
   return (
@@ -32,4 +32,4 @@ export function WorkspaceShell({ children, status = "ready" }: WorkspaceShellPro
       </main>
     </div>
   );
-}
+};

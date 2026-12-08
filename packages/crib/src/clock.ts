@@ -14,15 +14,15 @@ export const millisecondsPerMinute: Readonly<Record<ClockSpeed, number | null>> 
 };
 
 /** The real moment the clock stops unless someone keeps it running before then. */
-export function clockStopsAt(clock: SharedClock): number {
+export const clockStopsAt = (clock: SharedClock): number => {
   return clock.keptAtMs + runnerSettings.clockLapseSeconds * 1000;
-}
+};
 
 /**
  * The meadow minute the shared clock reads at `nowMs`. Time stops where the
  * clock lapsed, so a crib nobody is running waits where it was left.
  */
-export function minuteAt(clock: SharedClock, nowMs: number): number {
+export const minuteAt = (clock: SharedClock, nowMs: number): number => {
   const perMinute = millisecondsPerMinute[clock.speed];
 
   if (perMinute === null) {
@@ -32,4 +32,4 @@ export function minuteAt(clock: SharedClock, nowMs: number): number {
   const ranUntil = Math.min(nowMs, clockStopsAt(clock));
 
   return clock.minute + Math.max(0, Math.floor((ranUntil - clock.setAtMs) / perMinute));
-}
+};

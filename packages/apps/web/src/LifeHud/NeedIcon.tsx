@@ -17,6 +17,6 @@ const needIcons: Readonly<Record<NeedKind, ReactNode>> = {
  * A need's glyph, shared by the needs card and the roster, so a need looks the
  * same in a portrait's bubble as it does beside its bar.
  */
-export function NeedIcon({ kind }: { kind: NeedKind }) {
+export const NeedIcon = ({ kind }: { kind: NeedKind }) => {
   return needIcons[kind];
-}
+};

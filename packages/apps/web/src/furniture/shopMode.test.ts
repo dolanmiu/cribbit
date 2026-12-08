@@ -11,7 +11,7 @@ const armchair: PlacedFurniture = { id: "f1", kind: "armchair", at: p(1, 5), rot
 const world: FurnitureWorld = { lot: meadowLot, plan: emptyPlan, furniture: [armchair] };
 
 /** Runs `events` from an idle shop, keeping every write they make. */
-function run(...events: ShopEvent[]) {
+const run = (...events: ShopEvent[]) => {
   return events.reduce<{ state: ShopState; commits: unknown[] }>(
     ({ state, commits }, event) => {
       const step = shopStep(state, event, world);
@@ -23,7 +23,7 @@ function run(...events: ShopEvent[]) {
     },
     { state: idleShop, commits: [] },
   );
-}
+};
 
 describe("shopStep", () => {
   it("puts a new piece down where it's pointed, on the quarter-unit grid", () => {

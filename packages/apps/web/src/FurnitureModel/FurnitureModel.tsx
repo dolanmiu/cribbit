@@ -57,8 +57,12 @@ const nothingShown: Readonly<Record<string, string>> = {};
  * place it from outside. Pieces with hooks show whatever an agent wired them
  * up to.
  */
-export function FurnitureModel({ kind, busy = false, shows = nothingShown }: FurnitureModelProps) {
+export const FurnitureModel = ({
+  kind,
+  busy = false,
+  shows = nothingShown,
+}: FurnitureModelProps) => {
   const Model = models[kind];
 
   return <Model busy={busy} shows={shows} />;
-}
+};

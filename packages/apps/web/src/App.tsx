@@ -29,7 +29,7 @@ export const connectPath = "/connect";
  * everyone else sees the sign-in page. Signing a terminal in has a page of its
  * own, which doesn't need the meadow at all.
  */
-export function App({ backend, location = window.location }: AppProps) {
+export const App = ({ backend, location = window.location }: AppProps) => {
   if (location.pathname === connectPath) {
     return <ConnectPage accounts={backend?.accounts ?? null} search={location.search} />;
   }
@@ -39,9 +39,9 @@ export function App({ backend, location = window.location }: AppProps) {
   }
 
   return <SignedInOnly backend={backend} />;
-}
+};
 
-function SignedInOnly({ backend }: { backend: Backend }) {
+const SignedInOnly = ({ backend }: { backend: Backend }) => {
   const { state, signIn } = useAccount(backend.accounts);
 
   if (state.kind === "signedIn") {
@@ -49,9 +49,9 @@ function SignedInOnly({ backend }: { backend: Backend }) {
   }
 
   return <SignInPage onSignIn={signIn} status={signInStatus(state)} />;
-}
+};
 
-function SignedInMeadow({ account, backend }: { account: Account; backend: Backend }) {
+const SignedInMeadow = ({ account, backend }: { account: Account; backend: Backend }) => {
   const { accounts, cribs } = backend;
   const signedIn = useMemo(
     () => ({ account, signOut: () => void accounts.signOut() }),
@@ -63,9 +63,9 @@ function SignedInMeadow({ account, backend }: { account: Account; backend: Backe
       <CribGate cribs={cribs} />
     </AccountProvider>
   );
-}
+};
 
-function signInStatus(state: Exclude<AccountState, { kind: "signedIn" }>): SignInStatus {
+const signInStatus = (state: Exclude<AccountState, { kind: "signedIn" }>): SignInStatus => {
   if (state.kind === "checking") {
     return "checking";
   }
@@ -75,4 +75,4 @@ function signInStatus(state: Exclude<AccountState, { kind: "signedIn" }>): SignI
   }
 
   return state.failed ? "failed" : "ready";
-}
+};

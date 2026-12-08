@@ -40,9 +40,9 @@ export type WorkState = {
 };
 
 /** A runner with nothing yet to show. */
-export function idleWork(agent: AgentChoice): WorkState {
+export const idleWork = (agent: AgentChoice): WorkState => {
   return { agent, task: null, activity: [], question: null, onBreak: null };
-}
+};
 
 /** Everything the task runner reaches outside itself, so tests can stand in for each. */
 export type TaskRunnerOptions = {
@@ -81,11 +81,11 @@ const shownActivity = 6;
 const breakCheckMs = 2000;
 
 /** A write the rules refused was overtaken, as when the critter passed to another runner. */
-function overtaken(): void {}
+const overtaken = (): void => {};
 
-function messageOf(error: unknown): string {
+const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
-}
+};
 
 /**
  * Works through the checkout critter's tasks with its agent, one at a time,
@@ -102,7 +102,7 @@ function messageOf(error: unknown): string {
  * task waits until it's back. So the runner waits for the crib to show the
  * finished task's status before it reaches for the next.
  */
-export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
+export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   const { cribId, critterId, runner, cwd, agent } = options;
   let latest: RunningCrib | null = null;
   let work: WorkState = idleWork(agent);
@@ -146,11 +146,11 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
     setStatus(status);
   };
 
-  async function ask(
+  const ask = async (
     taskId: string,
     signal: AbortSignal,
     question: PermissionQuestion,
-  ): Promise<PermissionAnswer> {
+  ): Promise<PermissionAnswer> => {
     move(taskId, "blocked", "blocked");
     show({ question });
 
@@ -168,13 +168,13 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
     }
 
     return answer;
-  }
+  };
 
-  async function take(
+  const take = async (
     task: QueuedTask,
     launch: readonly string[],
     signal: AbortSignal,
-  ): Promise<void> {
+  ): Promise<void> => {
     handled.add(task.id);
     show({ task: { id: task.id, title: task.title }, question: null });
     say(`Started: ${task.title}`);
@@ -196,10 +196,10 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
     move(task.id, outcome.ok ? "done" : "failed", "complete");
     say(`${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`);
     show({ task: null, question: null });
-  }
+  };
 
   /** Whether the critter is away on a break, looking again shortly if it is. */
-  function isAway(crib: RunningCrib): boolean {
+  const isAway = (crib: RunningCrib): boolean => {
     const need = onBreak(crib, critterId, Date.now());
 
     if (need !== work.onBreak) {
@@ -217,9 +217,9 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
     }
 
     return need !== null;
-  }
+  };
 
-  function look(crib: RunningCrib): void {
+  const look = (crib: RunningCrib): void => {
     latest = crib;
 
     const critter = crib.critters.find(({ id }) => id === critterId);
@@ -261,7 +261,7 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
 
       running = { controller, done };
     }
-  }
+  };
 
   return {
     look,
@@ -280,4 +280,4 @@ export function createTaskRunner(options: TaskRunnerOptions): TaskRunner {
       await writing;
     },
   };
-}
+};

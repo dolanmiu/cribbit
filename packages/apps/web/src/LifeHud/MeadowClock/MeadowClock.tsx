@@ -35,15 +35,15 @@ type MeadowClockProps = {
  * than keeping its own, so its speed controls also set the pace of every
  * critter's needs.
  */
-export function MeadowClock({ minute, speed, onSpeedChange }: MeadowClockProps) {
-  function handleSpeedChange(value: string[]) {
+export const MeadowClock = ({ minute, speed, onSpeedChange }: MeadowClockProps) => {
+  const handleSpeedChange = (value: string[]) => {
     const nextSpeed = speedOptions.find((option) => option.value === value[0]);
 
     // Pressing the active speed again would leave the clock with no speed at all.
     if (nextSpeed) {
       onSpeedChange(nextSpeed.value);
     }
-  }
+  };
 
   const day = Math.floor(minute / minutesPerDay) + 1;
   const minuteOfDay = minute % minutesPerDay;
@@ -85,4 +85,4 @@ export function MeadowClock({ minute, speed, onSpeedChange }: MeadowClockProps) 
       </ToggleGroup>
     </div>
   );
-}
+};

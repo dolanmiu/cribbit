@@ -22,15 +22,15 @@ type ModeSwitchProps = {
 };
 
 /** Big, labelled mode buttons, so the switch reads at a glance. */
-export function ModeSwitch({ mode, onModeChange }: ModeSwitchProps) {
-  function handleValueChange(value: string[]) {
+export const ModeSwitch = ({ mode, onModeChange }: ModeSwitchProps) => {
+  const handleValueChange = (value: string[]) => {
     const nextMode = modeOptions.find((option) => option.value === value[0]);
 
     // Pressing the active mode again would leave the HUD in no mode at all.
     if (nextMode) {
       onModeChange(nextMode.value);
     }
-  }
+  };
 
   return (
     <ToggleGroup
@@ -47,4 +47,4 @@ export function ModeSwitch({ mode, onModeChange }: ModeSwitchProps) {
       ))}
     </ToggleGroup>
   );
-}
+};

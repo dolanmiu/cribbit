@@ -16,13 +16,13 @@ const leaves: readonly (readonly [number, number, number])[] = [
 /** How a plant wired up to something is growing, from how well that is going. */
 type Growth = "wilting" | "growing" | "flowering";
 
-function growthOf(level: number | null): Growth {
+const growthOf = (level: number | null): Growth => {
   if (level === null) {
     return "growing";
   }
 
   return level < 40 ? "wilting" : level >= 80 ? "flowering" : "growing";
-}
+};
 
 /** Where the flowers sit on a plant that's flowering. */
 const flowers: readonly (readonly [number, number, number])[] = [
@@ -36,7 +36,7 @@ const flowers: readonly (readonly [number, number, number])[] = [
  * wilts, its leaves drooping and yellowing, while that goes badly, and
  * flowers while it goes well.
  */
-export function PottedPlant({ shows }: { readonly shows: Readonly<Record<string, string>> }) {
+export const PottedPlant = ({ shows }: { readonly shows: Readonly<Record<string, string>> }) => {
   const { width } = furnitureSpecs["potted-plant"];
   const growth = growthOf(hookNumber(shows.health ?? ""));
   const droop = growth === "wilting" ? 0.6 : 0;
@@ -82,10 +82,10 @@ export function PottedPlant({ shows }: { readonly shows: Readonly<Record<string,
         ))}
     </group>
   );
-}
+};
 
 /** A round lilac rug with a paper ring, laid flat, that critters walk over. */
-export function Rug() {
+export const Rug = () => {
   const { width, depth } = furnitureSpecs.rug;
 
   return (
@@ -105,4 +105,4 @@ export function Rug() {
       </mesh>
     </group>
   );
-}
+};

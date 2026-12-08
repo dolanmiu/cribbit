@@ -21,12 +21,12 @@ export type TerminalAccounts = {
 /** What a runner is called when Google gave no name, as the web app calls them. */
 const unnamed = "Someone";
 
-function accountOf(user: User): TerminalAccount {
+const accountOf = (user: User): TerminalAccount => {
   return { uid: user.uid, displayName: user.displayName?.trim() || unnamed };
-}
+};
 
 /** The terminal's accounts over Firebase Auth, with the session kept in a file. */
-export function createTerminalAccounts(auth: Auth): TerminalAccounts {
+export const createTerminalAccounts = (auth: Auth): TerminalAccounts => {
   return {
     async restore() {
       await auth.authStateReady();
@@ -39,4 +39,4 @@ export function createTerminalAccounts(auth: Auth): TerminalAccounts {
       return accountOf(user);
     },
   };
-}
+};

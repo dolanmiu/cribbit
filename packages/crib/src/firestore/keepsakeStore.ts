@@ -33,7 +33,7 @@ export type TaskInHand = { readonly id: string; readonly title: string };
  * Every keepsake left in the crib, oldest first, so every reader lists them
  * alike and the newest are at the end.
  */
-export function keepsakesOf(docs: readonly QueryDocumentSnapshot[]): StoredKeepsake[] {
+export const keepsakesOf = (docs: readonly QueryDocumentSnapshot[]): StoredKeepsake[] => {
   return docs
     .map((snapshot) => {
       const data = snapshot.data(estimate) as KeepsakeDocument;
@@ -49,7 +49,7 @@ export function keepsakesOf(docs: readonly QueryDocumentSnapshot[]): StoredKeeps
       };
     })
     .sort((a, b) => a.leftAtMs - b.leftAtMs || (a.id < b.id ? -1 : 1));
-}
+};
 
 /** Reading and leaving what finished work made in the world outside the crib. */
 export type KeepsakeStore = {
@@ -71,7 +71,7 @@ export type KeepsakeStore = {
  * Keepsakes over Firestore, for the web app, which shows them in the garden,
  * and the terminal's MCP server, through which an agent leaves them.
  */
-export function createKeepsakeStore(db: Firestore): KeepsakeStore {
+export const createKeepsakeStore = (db: Firestore): KeepsakeStore => {
   const keepsakes = (cribId: string) => collection(db, cribChildPath(cribId, "keepsakes"));
 
   return {
@@ -107,4 +107,4 @@ export function createKeepsakeStore(db: Firestore): KeepsakeStore {
         : { id: task.id, title: (task.data() as TaskDocument).title };
     },
   };
-}
+};

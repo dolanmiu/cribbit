@@ -13,7 +13,7 @@ vi.mock(
 
 afterEach(resetFirestore);
 
-function watch(cribId: string) {
+const watch = (cribId: string) => {
   const seen: RunningCrib[] = [];
   const errors: unknown[] = [];
   const stop = watchRunningCrib(
@@ -24,7 +24,7 @@ function watch(cribId: string) {
   );
 
   return { seen, errors, stop };
-}
+};
 
 describe("watchRunningCrib", () => {
   it("reports the whole crib once every part has arrived, then on every change", async () => {

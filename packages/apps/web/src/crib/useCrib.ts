@@ -15,7 +15,7 @@ export type CribState =
  * Opens the signed-in person's crib, founding one on their first visit, and
  * keeps it as Firestore last reported it for as long as the meadow is open.
  */
-export function useCrib(cribs: CribStore, account: Account): CribState {
+export const useCrib = (cribs: CribStore, account: Account): CribState => {
   const [state, setState] = useState<CribState>({ kind: "opening" });
 
   useEffect(() => {
@@ -46,4 +46,4 @@ export function useCrib(cribs: CribStore, account: Account): CribState {
   }, [cribs, account]);
 
   return state;
-}
+};

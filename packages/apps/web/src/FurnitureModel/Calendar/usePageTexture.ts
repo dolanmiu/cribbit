@@ -10,7 +10,7 @@ const margin = 22;
 const font = "Kalam, cursive";
 
 /** Draws `page` onto a canvas, or gives `null` where there's no canvas to draw on. */
-function drawPage({ month, day, today }: CalendarPage): CanvasTexture | null {
+const drawPage = ({ month, day, today }: CalendarPage): CanvasTexture | null => {
   const canvas = document.createElement("canvas");
 
   canvas.width = size.width;
@@ -49,18 +49,18 @@ function drawPage({ month, day, today }: CalendarPage): CanvasTexture | null {
   texture.colorSpace = SRGBColorSpace;
 
   return texture;
-}
+};
 
 /**
  * A calendar page drawn as a texture, redrawn only when what it shows
  * changes, and let go of when it's no longer shown. Where there is no canvas
  * to draw on, it gives `null` and the page stays blank paper.
  */
-export function usePageTexture(page: CalendarPage): CanvasTexture | null {
+export const usePageTexture = (page: CalendarPage): CanvasTexture | null => {
   const { month, day, today } = page;
   const texture = useMemo(() => drawPage({ month, day, today }), [month, day, today]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
 
   return texture;
-}
+};

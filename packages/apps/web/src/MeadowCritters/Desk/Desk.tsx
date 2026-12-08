@@ -20,7 +20,7 @@ type DeskProps = {
  * mug beside it, and a sheet of paper for each task still waiting, so a
  * critter with a lot on reads as one at a glance.
  */
-export function Desk({ slot, waiting }: DeskProps) {
+export const Desk = ({ slot, waiting }: DeskProps) => {
   const spot = deskSpot(slot);
 
   return (
@@ -50,4 +50,4 @@ export function Desk({ slot, waiting }: DeskProps) {
       </mesh>
     </group>
   );
-}
+};

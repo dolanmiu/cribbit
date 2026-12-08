@@ -19,7 +19,7 @@ import type { AgentTask, PermissionAnswer } from "./agentTask";
 type Script = (client: AgentContext, sessionId: string, signal: AbortSignal) => Promise<StopReason>;
 
 /** An ACP agent in the same process, so the client is tested over the real protocol. */
-function fakeAgent(script: Script, onCancel = vi.fn()) {
+const fakeAgent = (script: Script, onCancel = vi.fn()) => {
   return agent({ name: "fake" })
     .onRequest(methods.agent.initialize, () => ({
       protocolVersion: PROTOCOL_VERSION,
@@ -30,7 +30,7 @@ function fakeAgent(script: Script, onCancel = vi.fn()) {
       script(client, params.sessionId, signal).then((stopReason) => ({ stopReason })),
     )
     .onNotification(methods.agent.session.cancel, onCancel);
-}
+};
 
 /** The crib's tools, as the terminal hands them to its critter's agent. */
 const cribTools = {
@@ -40,7 +40,7 @@ const cribTools = {
   env: [],
 };
 
-function task(answer: PermissionAnswer = "once", controller = new AbortController()) {
+const task = (answer: PermissionAnswer = "once", controller = new AbortController()) => {
   const reported: string[] = [];
   const acted: string[] = [];
   const ask = vi.fn<AgentTask["ask"]>(async () => answer);
@@ -55,7 +55,7 @@ function task(answer: PermissionAnswer = "once", controller = new AbortControlle
   };
 
   return { given, ask, reported, acted, controller };
-}
+};
 
 /** The agent taking a step of `kind`, as it tells the client before it does. */
 const step = (client: AgentContext, sessionId: string, title: string, kind?: ToolKind) =>

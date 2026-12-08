@@ -15,7 +15,7 @@ const keys: Readonly<Record<string, PermissionAnswer>> = { y: "once", a: "always
  * Asks the person whether the agent may go ahead, and takes their answer from
  * a single key. Meanwhile the critter shows as waiting on them in the meadow.
  */
-export function PermissionPrompt({ critterName, question, onAnswer }: PermissionPromptProps) {
+export const PermissionPrompt = ({ critterName, question, onAnswer }: PermissionPromptProps) => {
   const { isRawModeSupported } = useStdin();
 
   useInput(
@@ -45,4 +45,4 @@ export function PermissionPrompt({ critterName, question, onAnswer }: Permission
       </Text>
     </Box>
   );
-}
+};

@@ -15,7 +15,7 @@ const cardSpots = Array.from({ length: shownCards }, (_, index) => ({
  * starting a task comes and takes its card down, so the board empties as the
  * household gets through its work.
  */
-export function TaskBoard({ cards }: { readonly cards: number }) {
+export const TaskBoard = ({ cards }: { readonly cards: number }) => {
   return (
     <group
       name="task board"
@@ -46,4 +46,4 @@ export function TaskBoard({ cards }: { readonly cards: number }) {
       ))}
     </group>
   );
-}
+};

@@ -21,21 +21,21 @@ export type FurnitureSpot = Omit<PlacedFurniture, "id"> & {
   readonly id: string | null;
 };
 
-function grow(footprint: Footprint, by: number): Footprint {
+const grow = (footprint: Footprint, by: number): Footprint => {
   return {
     minX: footprint.minX - by,
     maxX: footprint.maxX + by,
     minZ: footprint.minZ - by,
     maxZ: footprint.maxZ + by,
   };
-}
+};
 
-function inside({ x, z }: Vec2, footprint: Footprint): boolean {
+const inside = ({ x, z }: Vec2, footprint: Footprint): boolean => {
   return x > footprint.minX && x < footprint.maxX && z > footprint.minZ && z < footprint.maxZ;
-}
+};
 
 /** Whether the straight piece of wall from `a` to `b` runs through `footprint`. */
-function crosses(a: Vec2, b: Vec2, footprint: Footprint): boolean {
+const crosses = (a: Vec2, b: Vec2, footprint: Footprint): boolean => {
   const { minX, maxX, minZ, maxZ } = footprint;
   const corners = [
     { x: minX, z: minZ },
@@ -51,14 +51,14 @@ function crosses(a: Vec2, b: Vec2, footprint: Footprint): boolean {
       (corner, index) => segmentCrossing(a, b, corner, corners[(index + 1) % 4]) !== null,
     )
   );
-}
+};
 
 /**
  * Why `spot` can't take its piece, or `null` where it fits: wholly on the
  * lot, clear of every wall (doors and windows included, so nothing blocks a
  * doorway), and clear of every other piece.
  */
-export function misfitOf(spot: FurnitureSpot, world: FurnitureWorld): Misfit | null {
+export const misfitOf = (spot: FurnitureSpot, world: FurnitureWorld): Misfit | null => {
   const footprint = footprintOf(spot);
   const { lot } = world;
 
@@ -85,4 +85,4 @@ export function misfitOf(spot: FurnitureSpot, world: FurnitureWorld): Misfit | n
   );
 
   return onAnother ? "on another piece" : null;
-}
+};

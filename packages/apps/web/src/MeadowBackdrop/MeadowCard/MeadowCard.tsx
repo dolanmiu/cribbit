@@ -27,7 +27,7 @@ type MeadowCardProps = {
  * pages around the meadow (signing in, connecting a terminal) all speak
  * through one, so they read as the same place.
  */
-export function MeadowCard({ title, lede, action, note, noteTone }: MeadowCardProps) {
+export const MeadowCard = ({ title, lede, action, note, noteTone }: MeadowCardProps) => {
   const titleId = useId();
 
   return (
@@ -51,4 +51,4 @@ export function MeadowCard({ title, lede, action, note, noteTone }: MeadowCardPr
       </p>
     </section>
   );
-}
+};

@@ -9,7 +9,7 @@ import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
  * bring them; runner duties are only recorded, since what they write is
  * Firestore's business and `firestoreCribStore`'s tests.
  */
-export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
+export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
   let current = crib;
   let watcher: ((crib: CribSnapshot) => void) | null = null;
   let failWatch: ((error: unknown) => void) | null = null;
@@ -81,4 +81,4 @@ export function createFakeCribs(crib: CribSnapshot = sampleCrib()) {
       failWatch?.(new Error("permission-denied"));
     },
   };
-}
+};

@@ -34,6 +34,9 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
   lines; ESLint's `max-lines` rejects any source file over 400, so split before then.
 - Prefer declarative code: describe behaviour as data and pure functions (lookup
   tables, reducers, derived views) and keep imperative handlers thin.
+- Write every function as an arrow assigned to a const (`export const myFunc = () => …`),
+  never with the `function` keyword; ESLint rejects it. Methods keep their shorthand, and
+  only a generator may still use `function*`.
 - Write tests with React Testing Library for UI behaviour. Do not expose private
   functions solely to make them testable; test observable behaviour instead.
 - When two or more workspaces use a dependency, declare it once at the repository root so they share one version and upgrades happen in one place.

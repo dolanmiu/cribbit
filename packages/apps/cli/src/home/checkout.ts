@@ -24,7 +24,7 @@ export type Checkout = {
  * shared or changed, and the same folder path exists on many computers, so
  * the id is what keeps two people's checkouts of one project apart.
  */
-export async function machineId(configDir: string): Promise<string> {
+export const machineId = async (configDir: string): Promise<string> => {
   const path = join(configDir, "machine-id");
 
   try {
@@ -37,10 +37,10 @@ export async function machineId(configDir: string): Promise<string> {
 
     return (await readFile(path, "utf8")).trim();
   }
-}
+};
 
 /** The top of the git checkout holding `folder`, or `folder` itself outside one. */
-function checkoutRoot(folder: string): string {
+const checkoutRoot = (folder: string): string => {
   for (let at = folder; ; at = dirname(at)) {
     if (existsSync(join(at, ".git"))) {
       return at;
@@ -50,14 +50,14 @@ function checkoutRoot(folder: string): string {
       return folder;
     }
   }
-}
+};
 
 /**
  * The checkout holding `cwd` on the computer `machine`. Running anywhere inside
  * a checkout finds the same critter, which is named after the checkout's folder
  * and given a species by its home, so it keeps the same one.
  */
-export async function findCheckout(cwd: string, machine: string): Promise<Checkout> {
+export const findCheckout = async (cwd: string, machine: string): Promise<Checkout> => {
   const path = checkoutRoot(await realpath(cwd));
   const digest = createHash("sha256").update(`${machine}\0${path}`).digest();
   const name = basename(path).slice(0, limits.name) || "Critter";
@@ -68,4 +68,4 @@ export async function findCheckout(cwd: string, machine: string): Promise<Checko
     name,
     species: critterSpecies[digest[0] % critterSpecies.length],
   };
-}
+};

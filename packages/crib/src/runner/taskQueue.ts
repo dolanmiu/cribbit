@@ -9,14 +9,14 @@ import type { QueuedTask, RunningCrib } from "../runningCrib";
 const byOrder = (a: QueuedTask, b: QueuedTask): number => a.order - b.order;
 
 /** A critter's tasks, first in the queue first. */
-function tasksOf(crib: RunningCrib, critterId: string): QueuedTask[] {
+const tasksOf = (crib: RunningCrib, critterId: string): QueuedTask[] => {
   return crib.tasks.filter((task) => task.critterId === critterId).sort(byOrder);
-}
+};
 
 /** The task a critter should take up next: its first one still waiting, if any. */
-export function nextTask(crib: RunningCrib, critterId: string): QueuedTask | null {
+export const nextTask = (crib: RunningCrib, critterId: string): QueuedTask | null => {
   return tasksOf(crib, critterId).find(({ state }) => state === "queued") ?? null;
-}
+};
 
 /**
  * A critter's tasks that say they are under way although its runner isn't
@@ -25,20 +25,20 @@ export function nextTask(crib: RunningCrib, critterId: string): QueuedTask | nul
  * holding the critter marks them failed rather than running them again over
  * whatever half-done changes were left.
  */
-export function strandedTasks(
+export const strandedTasks = (
   crib: RunningCrib,
   critterId: string,
   workingOn: string | null,
-): QueuedTask[] {
+): QueuedTask[] => {
   return tasksOf(crib, critterId).filter(
     ({ id, state }) => (state === "active" || state === "blocked") && id !== workingOn,
   );
-}
+};
 
 /** Where a task added now goes: after every task the critter already has. */
-export function nextOrder(crib: RunningCrib, critterId: string): number {
+export const nextOrder = (crib: RunningCrib, critterId: string): number => {
   return Math.max(-1, ...tasksOf(crib, critterId).map(({ order }) => order)) + 1;
-}
+};
 
 /** A critter's new status, with its needs taken as they stand at the change. */
 export type StatusChange = {
@@ -58,12 +58,12 @@ export type StatusChange = {
  * break before it reaches for the next task. Its agent taking up work again
  * cuts any break short, as happens when the clock is paused mid-break.
  */
-export function statusChange(
+export const statusChange = (
   crib: RunningCrib,
   critterId: string,
   status: AgentStatus,
   nowMs: number,
-): StatusChange | null {
+): StatusChange | null => {
   const critter = crib.critters.find(({ id }) => id === critterId);
 
   if (critter === undefined) {
@@ -76,7 +76,7 @@ export function statusChange(
   const nowTending = mayStartBreak(status, breaks) ? (tending ?? findNeglectedNeed(levels)) : null;
 
   return { critterId, status, needs: { levels, tending: nowTending, minute } };
-}
+};
 
 /**
  * The need a critter is away seeing to at `nowMs`, which holds up its next
@@ -84,7 +84,7 @@ export function statusChange(
  * don't move while it's paused, so the break would never end, and the
  * household's work shouldn't wait on the life-sim.
  */
-export function onBreak(crib: RunningCrib, critterId: string, nowMs: number): NeedKind | null {
+export const onBreak = (crib: RunningCrib, critterId: string, nowMs: number): NeedKind | null => {
   const critter = crib.critters.find(({ id }) => id === critterId);
 
   if (critter === undefined || crib.clock.speed === "pause") {
@@ -94,4 +94,4 @@ export function onBreak(crib: RunningCrib, critterId: string, nowMs: number): Ne
   const minute = minuteAt(crib.clock, nowMs);
 
   return needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending;
-}
+};

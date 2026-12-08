@@ -17,12 +17,12 @@ type Note = { readonly tone: "queued" | "failed"; readonly text: string };
  * since the task shows in the list straight away, and gets the words back if
  * the crib turns the write down, so nothing typed is lost.
  */
-export function TaskForm({ critterName, onQueue }: TaskFormProps) {
+export const TaskForm = ({ critterName, onQueue }: TaskFormProps) => {
   const [title, setTitle] = useState("");
   const [note, setNote] = useState<Note | null>(null);
   const task = title.trim();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (task === "") {
@@ -38,7 +38,7 @@ export function TaskForm({ critterName, onQueue }: TaskFormProps) {
         setNote({ tone: "failed", text: "That task didn't save. Try again." });
       },
     );
-  }
+  };
 
   return (
     <form aria-label={`Give ${critterName} a task`} className="task-form" onSubmit={handleSubmit}>
@@ -64,4 +64,4 @@ export function TaskForm({ critterName, onQueue }: TaskFormProps) {
       </p>
     </form>
   );
-}
+};

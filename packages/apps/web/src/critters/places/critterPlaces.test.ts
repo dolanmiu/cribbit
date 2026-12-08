@@ -19,23 +19,23 @@ const household = [
 
 const statuses = ["working", "blocked", "complete"] as const;
 
-function crowdOf(size: number, status?: (typeof statuses)[number]) {
+const crowdOf = (size: number, status?: (typeof statuses)[number]) => {
   return Array.from({ length: size }, (_, index) => ({
     id: `c${index}`,
     status: status ?? statuses[index % 3],
     activity: null,
     tending: null,
   }));
-}
+};
 
-function onLot(spot: { x: number; z: number }): boolean {
+const onLot = (spot: { x: number; z: number }): boolean => {
   return (
     spot.x >= meadowLot.minX &&
     spot.x <= meadowLot.maxX &&
     spot.z >= meadowLot.minZ &&
     spot.z <= meadowLot.maxZ
   );
-}
+};
 
 describe("critterPlaces", () => {
   it("sends each critter where its status says: its desk, to you, or to rest", () => {
@@ -159,20 +159,20 @@ describe("critterPlaces", () => {
 });
 
 /** The crib furnished with `pieces`, standing on open ground and facing +z. */
-function furnished(...pieces: readonly [PlacedFurniture["kind"], number, number][]) {
+const furnished = (...pieces: readonly [PlacedFurniture["kind"], number, number][]) => {
   return furnishedHome(
     pieces.map(([kind, x, z], index) => ({ id: `f${index + 1}`, kind, at: p(x, z), rotation: 0 })),
     emptyPlan,
   );
-}
+};
 
-function working(id: string, activity: PlaceableCritter["activity"]): PlaceableCritter {
+const working = (id: string, activity: PlaceableCritter["activity"]): PlaceableCritter => {
   return { id, status: "working", activity, tending: null };
-}
+};
 
-function onBreak(id: string, tending: PlaceableCritter["tending"]): PlaceableCritter {
+const onBreak = (id: string, tending: PlaceableCritter["tending"]): PlaceableCritter => {
   return { id, status: "working", activity: "writing", tending };
-}
+};
 
 describe("critterPlaces in a furnished crib", () => {
   it("reads at a bookshelf the household built before going out to the yard's", () => {

@@ -10,7 +10,7 @@ import "./needsPanel.css";
  * The selected critter's needs, life-sim style: how it feels, then a bar for
  * each need, so how the household is doing reads at a glance.
  */
-export function NeedsPanel({ critter }: { critter: Critter }) {
+export const NeedsPanel = ({ critter }: { critter: Critter }) => {
   const { levels, tending } = critter.needs;
 
   return (
@@ -23,4 +23,4 @@ export function NeedsPanel({ critter }: { critter: Critter }) {
       </ul>
     </>
   );
-}
+};

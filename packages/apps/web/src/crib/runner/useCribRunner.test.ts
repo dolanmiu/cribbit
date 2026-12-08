@@ -19,7 +19,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function renderRunner(crib: CribSnapshot = sampleCrib()) {
+const renderRunner = (crib: CribSnapshot = sampleCrib()) => {
   const { cribs } = createFakeCribs(crib);
   const view = renderHook(({ current }) => useCribRunner(cribs, current, pip), {
     initialProps: { current: crib },
@@ -27,7 +27,7 @@ function renderRunner(crib: CribSnapshot = sampleCrib()) {
   const runnerId = () => cribs.perform.mock.calls[0]?.[1].id;
 
   return { ...view, cribs, runnerId };
-}
+};
 
 describe("useCribRunner", () => {
   it("joins a local crib as soon as it opens, as the signed-in person's browser", () => {

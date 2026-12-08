@@ -27,7 +27,7 @@ type SpeechAnchorsProps = {
  * React render. Bubbles over heads close together lean apart (`bubbleLean`),
  * as the two critters chatting on the bench would otherwise cover each other's.
  */
-export function SpeechAnchors({ bubbles, whereabouts, critters }: SpeechAnchorsProps) {
+export const SpeechAnchors = ({ bubbles, whereabouts, critters }: SpeechAnchorsProps) => {
   const head = useMemo(() => new Vector3(), []);
   const onScreen = useMemo(() => new Map<string, ScreenPoint>(), []);
   const heights = useMemo(
@@ -68,4 +68,4 @@ export function SpeechAnchors({ bubbles, whereabouts, critters }: SpeechAnchorsP
   });
 
   return null;
-}
+};

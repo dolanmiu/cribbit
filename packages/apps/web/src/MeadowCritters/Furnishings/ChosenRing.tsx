@@ -8,7 +8,7 @@ const clearance = 0.18;
  * A deep-leaf ring on the ground round the piece whose card is open, as the
  * build marker rings a joint, so it's clear which piece the card is about.
  */
-export function ChosenRing({ kind }: { readonly kind: FurnitureKind }) {
+export const ChosenRing = ({ kind }: { readonly kind: FurnitureKind }) => {
   const { width, depth } = furnitureSpecs[kind];
   const radius = Math.hypot(width, depth) / 2 + clearance;
 
@@ -18,4 +18,4 @@ export function ChosenRing({ kind }: { readonly kind: FurnitureKind }) {
       <meshBasicMaterial color="#46604e" />
     </mesh>
   );
-}
+};

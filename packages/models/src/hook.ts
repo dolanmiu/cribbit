@@ -48,6 +48,6 @@ export const hookSchema: DocumentSchema<HookDocument> = {
  * per hook, so writing it again replaces what it showed, and the rules can
  * check the id matches what the document says it is.
  */
-export function hookDocumentId(furnitureId: string, hook: string): string {
+export const hookDocumentId = (furnitureId: string, hook: string): string => {
   return `${furnitureId}_${hook}`;
-}
+};

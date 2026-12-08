@@ -13,7 +13,7 @@ type PaperStackProps = {
  * it reads as a pile at a glance. Used for the work waiting on a desk and the
  * finished work in the out-tray.
  */
-export function PaperStack({ sheets, position }: PaperStackProps) {
+export const PaperStack = ({ sheets, position }: PaperStackProps) => {
   const shown = Math.min(sheets, tallestStack);
 
   return (
@@ -31,4 +31,4 @@ export function PaperStack({ sheets, position }: PaperStackProps) {
       ))}
     </group>
   );
-}
+};

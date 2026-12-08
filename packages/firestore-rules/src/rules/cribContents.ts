@@ -48,10 +48,10 @@ type ContentRules = {
  * its schema on every write. Players build, queue work and tend critters
  * together, so these differ only in what each records about who and when.
  */
-function createContentRules(
+const createContentRules = (
   root: RootFunctions,
   content: ContentRules,
-): IFirestoreRulesModelConstructor {
+): IFirestoreRulesModelConstructor => {
   const isMember = (): string => call(root.isCribMember, "cribId");
   const isMemberAfter = (): string => call(root.isCribMemberAfter, "cribId");
   const isValid = call(content.isValid, incoming);
@@ -81,10 +81,10 @@ function createContentRules(
       return rule(isMember());
     }
   };
-}
+};
 
 /** The crib's walls and fittings: one document, written whole by every building gesture. */
-export function createPlansRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createPlansRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const stamped = [
     `planId == '${mainPlanId}'`,
     `${field<PlanDocument>(incoming, "updatedBy")} == ${signedInUid}`,
@@ -97,7 +97,7 @@ export function createPlansRules(root: RootFunctions): IFirestoreRulesModelConst
     onCreate: stamped,
     onUpdate: stamped,
   });
-}
+};
 
 /** What a critter is doing, which only the runner running it changes. */
 const livedFields: readonly (keyof CritterDocument & string)[] = [
@@ -115,7 +115,7 @@ const livedFields: readonly (keyof CritterDocument & string)[] = [
  * its agent's work is in that checkout; one stored before homes existed has
  * none, and keeps none.
  */
-export function createCrittersRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(critterId)`;
   const holder = `get(${lease}).data`;
 
@@ -134,9 +134,9 @@ export function createCrittersRules(root: RootFunctions): IFirestoreRulesModelCo
       ),
     ],
   });
-}
+};
 
-export function createTasksRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return createContentRules(root, {
     path: `/${collections.tasks}/{taskId}`,
     isValid: root.isTask,
@@ -151,9 +151,9 @@ export function createTasksRules(root: RootFunctions): IFirestoreRulesModelConst
       stampedNow<TaskDocument>("updatedAt"),
     ],
   });
-}
+};
 
-export function createFurnitureRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createFurnitureRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return createContentRules(root, {
     path: `/${collections.furniture}/{itemId}`,
     isValid: root.isFurniture,
@@ -163,14 +163,14 @@ export function createFurnitureRules(root: RootFunctions): IFirestoreRulesModelC
     ],
     onUpdate: [unchanged<FurnitureDocument>("placedBy"), unchanged<FurnitureDocument>("placedAt")],
   });
-}
+};
 
 /**
  * What furniture shows from outside the crib, written by an agent through
  * its runner's account. Each hook has one document, whose id says which
  * piece and hook it is, so two documents never claim the same hook.
  */
-export function createHooksRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createHooksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const stamped = [
     `hookId == ${field<HookDocument>(incoming, "furnitureId")} + '_' + ${field<HookDocument>(incoming, "hook")}`,
     `${field<HookDocument>(incoming, "setBy")} == ${signedInUid}`,
@@ -183,7 +183,7 @@ export function createHooksRules(root: RootFunctions): IFirestoreRulesModelConst
     onCreate: stamped,
     onUpdate: stamped,
   });
-}
+};
 
 /**
  * Two critters' agents chatting, each line written by the terminal running
@@ -191,7 +191,7 @@ export function createHooksRules(root: RootFunctions): IFirestoreRulesModelConst
  * two critters make in either order, and every write is stamped with the
  * server's time, so a chat left hanging can be seen to be.
  */
-export function createChatsRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createChatsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const critter = (index: number): string =>
     `${field<ChatDocument>(incoming, "critters")}[${index}]`;
   const lines = field<ChatDocument>(incoming, "lines");
@@ -225,7 +225,7 @@ export function createChatsRules(root: RootFunctions): IFirestoreRulesModelConst
       ),
     ],
   });
-}
+};
 
 /**
  * What finished work left in the world, written once by an agent through its
@@ -233,7 +233,7 @@ export function createChatsRules(root: RootFunctions): IFirestoreRulesModelConst
  * away. A keepsake on the web is a link players open, so it must be `http` or
  * `https`: never a `javascript:` or `data:` address.
  */
-export function createKeepsakesRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createKeepsakesRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return createContentRules(root, {
     path: `/${collections.keepsakes}/{keepsakeId}`,
     isValid: root.isKeepsake,
@@ -244,4 +244,4 @@ export function createKeepsakesRules(root: RootFunctions): IFirestoreRulesModelC
     ],
     onUpdate: ["false"],
   });
-}
+};

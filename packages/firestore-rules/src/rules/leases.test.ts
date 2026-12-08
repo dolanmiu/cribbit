@@ -28,7 +28,7 @@ const runner = (id: string): string => cribChildPath(cribId, "runners", id);
 const gone = runnerSettings.staleAfterSeconds + 30;
 
 /** A crib with Pip in it, the owner's runner and the player's, both beating. */
-async function seedRunners(environment: Parameters<typeof seedCrib>[0]): Promise<void> {
+const seedRunners = async (environment: Parameters<typeof seedCrib>[0]): Promise<void> => {
   await seedCrib(environment);
   await seed(environment, {
     [critter]: { ...newCritter(), createdAt: yesterday },
@@ -36,7 +36,7 @@ async function seedRunners(environment: Parameters<typeof seedCrib>[0]): Promise
     [runner("player-tab")]: runningRunner(playerUid, 10),
     [runner("player-old")]: runningRunner(playerUid, gone),
   });
-}
+};
 
 describe("leases", () => {
   const environment = useRulesTestEnvironment();

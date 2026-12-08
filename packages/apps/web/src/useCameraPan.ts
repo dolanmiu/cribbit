@@ -8,19 +8,19 @@ import {
 } from "./edgePan";
 import type { PanStatus } from "./LifeHud/LifeHud";
 
-function getPanStatus(isPanning: boolean, hasReset: boolean): PanStatus {
+const getPanStatus = (isPanning: boolean, hasReset: boolean): PanStatus => {
   if (isPanning) {
     return "panning";
   }
 
   return hasReset ? "centred" : "idle";
-}
+};
 
 /**
  * Edge and keyboard panning for the stage. The camera reads refs every frame while
  * React state only tracks what the HUD reports, so panning stays smooth.
  */
-export function useCameraPan() {
+export const useCameraPan = () => {
   const pointerRef = useRef<PointerPosition | null>(null);
   const keyboardDirectionRef = useRef<PanDirection | null>(null);
   const resetRequestRef = useRef(0);
@@ -28,7 +28,7 @@ export function useCameraPan() {
   const [isPanning, setIsPanning] = useState(false);
   const [hasReset, setHasReset] = useState(false);
 
-  function onPointerMove(event: PointerEvent<HTMLElement>) {
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     const pointer = {
       x: event.clientX - bounds.left,
@@ -42,14 +42,14 @@ export function useCameraPan() {
       keyboardDirectionRef.current !== null ||
         getEdgePanDirection(pointer, bounds.width, bounds.height) !== null,
     );
-  }
+  };
 
-  function onPointerLeave() {
+  const onPointerLeave = () => {
     pointerRef.current = null;
     setIsPanning(keyboardDirectionRef.current !== null);
-  }
+  };
 
-  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const direction = getKeyboardPanDirection(event.key);
 
     if (direction === null) {
@@ -60,9 +60,9 @@ export function useCameraPan() {
     keyboardDirectionRef.current = direction;
     setHasReset(false);
     setIsPanning(true);
-  }
+  };
 
-  function onKeyUp(event: KeyboardEvent<HTMLElement>) {
+  const onKeyUp = (event: KeyboardEvent<HTMLElement>) => {
     if (getKeyboardPanDirection(event.key) === null) {
       return;
     }
@@ -75,21 +75,21 @@ export function useCameraPan() {
         viewportSizeRef.current.height,
       ) !== null,
     );
-  }
+  };
 
-  function onBlur() {
+  const onBlur = () => {
     keyboardDirectionRef.current = null;
     pointerRef.current = null;
     setIsPanning(false);
-  }
+  };
 
-  function recentre() {
+  const recentre = () => {
     resetRequestRef.current += 1;
     pointerRef.current = null;
     keyboardDirectionRef.current = null;
     setIsPanning(false);
     setHasReset(true);
-  }
+  };
 
   return {
     rigRefs: { pointerRef, keyboardDirectionRef, resetRequestRef },
@@ -97,4 +97,4 @@ export function useCameraPan() {
     panStatus: getPanStatus(isPanning, hasReset),
     recentre,
   };
-}
+};

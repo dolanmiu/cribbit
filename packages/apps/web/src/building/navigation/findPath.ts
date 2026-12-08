@@ -14,7 +14,7 @@ type Visit = {
 };
 
 /** The cheapest visit still waiting, taken out of `open`. */
-function takeCheapest(open: Map<string, Visit>): [string, Visit] {
+const takeCheapest = (open: Map<string, Visit>): [string, Visit] => {
   let best: [string, Visit] | null = null;
 
   for (const entry of open) {
@@ -26,10 +26,10 @@ function takeCheapest(open: Map<string, Visit>): [string, Visit] {
   open.delete((best as [string, Visit])[0]);
 
   return best as [string, Visit];
-}
+};
 
 /** The cells from the start to `key`, by following each visit back to where it came from. */
-function cellsTo(visits: ReadonlyMap<string, Visit>, key: string): NavCell[] {
+const cellsTo = (visits: ReadonlyMap<string, Visit>, key: string): NavCell[] => {
   const cells: NavCell[] = [];
 
   for (let visit = visits.get(key); visit !== undefined;) {
@@ -38,10 +38,10 @@ function cellsTo(visits: ReadonlyMap<string, Visit>, key: string): NavCell[] {
   }
 
   return cells;
-}
+};
 
 /** Drops every corner the path can cut straight past, so a walk is a few straight legs. */
-function pullTaut(blockers: readonly NavBlocker[], points: readonly Vec2[]): Vec2[] {
+const pullTaut = (blockers: readonly NavBlocker[], points: readonly Vec2[]): Vec2[] => {
   const taut = [points[0]];
   let anchor = 0;
 
@@ -57,7 +57,7 @@ function pullTaut(blockers: readonly NavBlocker[], points: readonly Vec2[]): Vec
   }
 
   return taut;
-}
+};
 
 /**
  * The way to walk from `from` to `to` across the lot, around every wall, as a
@@ -65,12 +65,12 @@ function pullTaut(blockers: readonly NavBlocker[], points: readonly Vec2[]): Vec
  * finds the shortest way over the nav grid, and the path is pulled taut. It is
  * `null` when walls shut `to` away, as a room with no door does.
  */
-export function findPath(
+export const findPath = (
   blockers: readonly NavBlocker[],
   area: Lot,
   from: Vec2,
   to: Vec2,
-): Vec2[] | null {
+): Vec2[] | null => {
   if (!isStepBlocked(blockers, from, to)) {
     return [from, to];
   }
@@ -112,4 +112,4 @@ export function findPath(
   }
 
   return null;
-}
+};

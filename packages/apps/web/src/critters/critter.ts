@@ -43,16 +43,19 @@ export const activityLabels: Readonly<Record<AgentActivity, string>> = {
  * What the HUD says a critter is up to: what its agent is doing while it
  * works, when the agent says, and otherwise its status.
  */
-export function statusLabelOf({ status, activity }: Pick<Critter, "status" | "activity">): string {
+export const statusLabelOf = ({
+  status,
+  activity,
+}: Pick<Critter, "status" | "activity">): string => {
   return status === "working" && activity !== null
     ? activityLabels[activity]
     : critterStatusLabels[status];
-}
+};
 
 /**
  * Looks a critter up by id, falling back to the first resident so a selection
  * that has left the household still leaves someone in view rather than no one.
  */
-export function findCritter(household: Household, id: string): Critter {
+export const findCritter = (household: Household, id: string): Critter => {
   return household.find((critter) => critter.id === id) ?? household[0];
-}
+};

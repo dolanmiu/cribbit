@@ -35,7 +35,7 @@ export type TaskWrites = {
   withdraw(cribId: string, taskId: string): Promise<void>;
 };
 
-export function createTaskWrites(db: Firestore): TaskWrites {
+export const createTaskWrites = (db: Firestore): TaskWrites => {
   const taskRef = (cribId: string, taskId: string) =>
     doc(db, cribChildPath(cribId, "tasks", taskId));
 
@@ -63,4 +63,4 @@ export function createTaskWrites(db: Firestore): TaskWrites {
         }
       }),
   };
-}
+};

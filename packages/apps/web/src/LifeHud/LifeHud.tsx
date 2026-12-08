@@ -73,7 +73,11 @@ type LifeHudProps = {
 };
 
 /** Build and Shop each say what to do next, or why the change in hand won't go. */
-function getModeNote(mode: HudMode, build: HudBuildControls, shop: HudShopControls): string | null {
+const getModeNote = (
+  mode: HudMode,
+  build: HudBuildControls,
+  shop: HudShopControls,
+): string | null => {
   const notes: Record<HudMode, string | null> = {
     live: null,
     build: build.note,
@@ -81,14 +85,14 @@ function getModeNote(mode: HudMode, build: HudBuildControls, shop: HudShopContro
   };
 
   return notes[mode];
-}
+};
 
 /**
  * The single floating tray over the full-screen meadow. It gathers everything a
  * life-sim keeps at hand, so the scene itself never needs other chrome. It runs
  * the meadow's life too, because the clock, roster and needs card all read it.
  */
-export function LifeHud({
+export const LifeHud = ({
   meadow,
   panStatus,
   onRecentre,
@@ -97,7 +101,7 @@ export function LifeHud({
   build,
   shop,
   chosen,
-}: LifeHudProps) {
+}: LifeHudProps) => {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
   const [selectedId, setSelectedId] = useState(life.critters[0].id);
   const selected = findCritter(life.critters, selectedId);
@@ -181,4 +185,4 @@ export function LifeHud({
       </section>
     </TooltipProvider>
   );
-}
+};

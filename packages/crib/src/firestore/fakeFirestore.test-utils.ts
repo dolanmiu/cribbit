@@ -139,7 +139,7 @@ export const firestore = (() => {
 export const db = {} as Firestore;
 
 /** Empties the database and lets every write through again, between tests. */
-export function resetFirestore(): void {
+export const resetFirestore = (): void => {
   firestore.docs.clear();
   firestore.commits.before = () => {};
-}
+};

@@ -72,6 +72,6 @@ export type PlanPointerEvent = Extract<
 
 export const idleCursor: BuildCursor = { kind: "idle" };
 
-export function createBuildModeState(lot: Lot, plan: BuildPlan = emptyPlan): BuildModeState {
+export const createBuildModeState = (lot: Lot, plan: BuildPlan = emptyPlan): BuildModeState => {
   return { lot, tool: "wall", cursor: idleCursor, plan, edit: null };
-}
+};

@@ -20,7 +20,7 @@ const strokeStep = 0.05;
  * The change shows at once, and is recorded as the latest edit for the stored
  * plan to replay.
  */
-function commit(state: BuildModeState, cursor: BuildCursor): BuildModeState {
+const commit = (state: BuildModeState, cursor: BuildCursor): BuildModeState => {
   const action = pendingAction(state);
   const plan = action === null ? state.plan : buildPlanReducer(state.plan, action);
 
@@ -29,13 +29,13 @@ function commit(state: BuildModeState, cursor: BuildCursor): BuildModeState {
   }
 
   return { ...state, plan, cursor, edit: { serial: (state.edit?.serial ?? 0) + 1, action } };
-}
+};
 
-function withCursor(state: BuildModeState, cursor: BuildCursor): BuildModeState {
+const withCursor = (state: BuildModeState, cursor: BuildCursor): BuildModeState => {
   return { ...state, cursor };
-}
+};
 
-function pointerMove(state: BuildModeState, pointer: PlanPointer): BuildModeState {
+const pointerMove = (state: BuildModeState, pointer: PlanPointer): BuildModeState => {
   const { cursor } = state;
 
   switch (cursor.kind) {
@@ -68,13 +68,13 @@ function pointerMove(state: BuildModeState, pointer: PlanPointer): BuildModeStat
       return cursor.kind === "idle" ? state : withCursor(state, idleCursor);
     }
   }
-}
+};
 
 /** Pressing on a fitting picks it up; pressing elsewhere on a wall fits a new one, already in hand. */
-function pressToFit(
+const pressToFit = (
   state: BuildModeState,
   pointer: PlanPointer & { readonly wall: WallId },
-): BuildModeState {
+): BuildModeState => {
   const held = openingNear(state.plan, pointer.wall, pointer.at);
 
   if (held !== null) {
@@ -87,9 +87,9 @@ function pressToFit(
   return action?.type === "fitOpening" && isActionAllowed(state.plan, action)
     ? commit(hovering, { kind: "slide", opening: action.id, at: pointer.at })
     : hovering;
-}
+};
 
-function pointerDown(state: BuildModeState, pointer: PlanPointer): BuildModeState {
+const pointerDown = (state: BuildModeState, pointer: PlanPointer): BuildModeState => {
   const { gesture } = buildTools[state.tool];
   const { wall } = pointer;
 
@@ -115,10 +115,10 @@ function pointerDown(state: BuildModeState, pointer: PlanPointer): BuildModeStat
     walls: opening === null ? [wall] : [],
     openings: opening === null ? [] : [opening.id],
   });
-}
+};
 
 /** Letting go builds what was dragged out; a drawn wall leaves the marker where it ended. */
-function pointerUp(state: BuildModeState): BuildModeState {
+const pointerUp = (state: BuildModeState): BuildModeState => {
   const { cursor } = state;
 
   switch (cursor.kind) {
@@ -134,13 +134,13 @@ function pointerUp(state: BuildModeState): BuildModeState {
     case "hover":
       return state;
   }
-}
+};
 
 /**
  * The whole of build mode's interaction as one pure transition, so every gesture
  * can be tested without a canvas and replayed in order.
  */
-export function buildModeReducer(state: BuildModeState, event: BuildModeEvent): BuildModeState {
+export const buildModeReducer = (state: BuildModeState, event: BuildModeEvent): BuildModeState => {
   switch (event.type) {
     case "selectTool":
       return { ...state, tool: event.tool, cursor: idleCursor };
@@ -158,14 +158,14 @@ export function buildModeReducer(state: BuildModeState, event: BuildModeEvent): 
     case "planChanged":
       return adoptPlan(state, event.plan);
   }
-}
+};
 
 /**
  * Takes the stored plan as it now stands. A gesture still in hand carries on,
  * unless what it holds was taken away meanwhile, by another player or by the
  * stored plan refusing the change.
  */
-function adoptPlan(state: BuildModeState, plan: BuildPlan): BuildModeState {
+const adoptPlan = (state: BuildModeState, plan: BuildPlan): BuildModeState => {
   const { cursor } = state;
   const stillThere =
     (cursor.kind !== "slide" || Object.hasOwn(plan.openings, cursor.opening)) &&
@@ -175,4 +175,4 @@ function adoptPlan(state: BuildModeState, plan: BuildPlan): BuildModeState {
       Object.hasOwn(plan.walls, cursor.pointer.wall));
 
   return { ...state, plan, cursor: stillThere ? cursor : idleCursor };
-}
+};

@@ -83,10 +83,10 @@ export const needSpots: Readonly<Record<NeedKind, NeedSpot>> = {
  * The seat the `turn`th critter seeing to `need` at once takes. A crowd
  * bigger than the seats squeezes in a little further along.
  */
-export function needSeat(need: NeedKind, turn: number): NeedSeat {
+export const needSeat = (need: NeedKind, turn: number): NeedSeat => {
   const { seats } = needSpots[need];
   const seat = seats[turn % seats.length];
   const lap = Math.floor(turn / seats.length) * 0.35;
 
   return { at: { x: seat.at.x + lap, z: seat.at.z + lap }, facing: seat.facing };
-}
+};

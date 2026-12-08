@@ -45,7 +45,7 @@ export type StoredPlan = {
  * (with other players' changes too) replaces it. The scene and the HUD both
  * read what this derives, so they can never disagree about what a click would do.
  */
-export function useBuildMode(lot: Lot, active: boolean, stored: StoredPlan): BuildMode {
+export const useBuildMode = (lot: Lot, active: boolean, stored: StoredPlan): BuildMode => {
   const [state, dispatch] = useReducer(buildModeReducer, null, () =>
     createBuildModeState(lot, stored.plan),
   );
@@ -88,4 +88,4 @@ export function useBuildMode(lot: Lot, active: boolean, stored: StoredPlan): Bui
     note: describeBuildNote(state, action),
     onPointer: active ? dispatch : null,
   };
-}
+};

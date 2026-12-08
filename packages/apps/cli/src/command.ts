@@ -38,7 +38,7 @@ well, which cost tokens.`;
 const switches = ["--no-refresh", "--no-chats"];
 
 /** Reads `cribbit mcp`'s arguments: which crib, and which critter's agent it serves. */
-function mcpCommand(args: readonly string[]): Command {
+const mcpCommand = (args: readonly string[]): Command => {
   const valueOf = (option: string): string | undefined => {
     const at = args.indexOf(option);
     const value = at === -1 ? undefined : args[at + 1];
@@ -54,13 +54,13 @@ function mcpCommand(args: readonly string[]): Command {
         message: "Say which crib and critter: cribbit mcp --crib <id> --critter <id>",
       }
     : { kind: "mcp", cribId, critterId };
-}
+};
 
 /**
  * Reads the terminal app's arguments. Anything that isn't an option is the
  * task, so `cribbit fix the flaky test` works without quotes.
  */
-export function readCommand(args: readonly string[]): Command {
+export const readCommand = (args: readonly string[]): Command => {
   if (args[0] === "sign-out") {
     return args.length === 1 ? { kind: "signOut" } : { kind: "wrong", message: usage };
   }
@@ -102,4 +102,4 @@ export function readCommand(args: readonly string[]): Command {
     refresh: !args.includes("--no-refresh"),
     chats: !args.includes("--no-chats"),
   };
-}
+};

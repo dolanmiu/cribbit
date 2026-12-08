@@ -15,20 +15,20 @@ import {
 const minutesPerHour = 60;
 
 /** Change per meadow hour: up while the critter tends the need, down otherwise. */
-function hourlyChange(kind: NeedKind, status: AgentStatus, tending: NeedKind | null): number {
+const hourlyChange = (kind: NeedKind, status: AgentStatus, tending: NeedKind | null): number => {
   const spec = needSpecs[kind];
 
   return kind === tending
     ? spec.refillPerHour
     : -spec.drainPerHour * (statusDrain[status][kind] ?? 1);
-}
+};
 
 /** The need a critter left to itself would go and see to now, if any is low enough. */
-export function findNeglectedNeed(levels: NeedLevels): NeedKind | null {
+export const findNeglectedNeed = (levels: NeedLevels): NeedKind | null => {
   const lowest = findLowestNeed(levels);
 
   return levels[lowest] < tendBelow ? lowest : null;
-}
+};
 
 /**
  * When a critter may go off to see to a need. One whose agent does real work
@@ -41,14 +41,14 @@ export function findNeglectedNeed(levels: NeedLevels): NeedKind | null {
 export type Breaks = "anytime" | "between tasks";
 
 /** When `critter` takes its breaks, by whether an agent works for it. */
-export function breaksOf(critter: { readonly home: string | null }): Breaks {
+export const breaksOf = (critter: { readonly home: string | null }): Breaks => {
   return critter.home === null ? "anytime" : "between tasks";
-}
+};
 
 /** Whether a critter whose agent is `status` may start a break now. */
-export function mayStartBreak(status: AgentStatus, breaks: Breaks): boolean {
+export const mayStartBreak = (status: AgentStatus, breaks: Breaks): boolean => {
   return breaks === "anytime" || status === "complete";
-}
+};
 
 /**
  * Moves a critter's needs on by one meadow minute. Every need drains at a pace
@@ -56,7 +56,11 @@ export function mayStartBreak(status: AgentStatus, breaks: Breaks): boolean {
  * topped up. Then, like a life-sim resident, a critter with nothing in hand goes
  * to see to its lowest need once that is nearly empty, if `breaks` lets it.
  */
-export function passMinute(needs: CritterNeeds, status: AgentStatus, breaks: Breaks): CritterNeeds {
+export const passMinute = (
+  needs: CritterNeeds,
+  status: AgentStatus,
+  breaks: Breaks,
+): CritterNeeds => {
   const levels = Object.fromEntries(
     needOrder.map((kind) => {
       const next = needs.levels[kind] + hourlyChange(kind, status, needs.tending) / minutesPerHour;
@@ -72,4 +76,4 @@ export function passMinute(needs: CritterNeeds, status: AgentStatus, breaks: Bre
     levels,
     tending: stillTending ?? (mayStartBreak(status, breaks) ? findNeglectedNeed(levels) : null),
   };
-}
+};

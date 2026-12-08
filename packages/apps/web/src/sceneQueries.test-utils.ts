@@ -9,15 +9,15 @@ type SceneNode = {
  * `findByProps` helpers are synchronous but share Testing Library's async names,
  * which its lint rules would then flag as never awaited.
  */
-export function named(name: string) {
+export const named = (name: string) => {
   return (node: SceneNode) => node.props.name === name;
-}
+};
 
-export function namedLike(prefix: string) {
+export const namedLike = (prefix: string) => {
   return (node: SceneNode) =>
     typeof node.props.name === "string" && node.props.name.startsWith(prefix);
-}
+};
 
-export function ofType(type: string) {
+export const ofType = (type: string) => {
   return (node: SceneNode) => node.type === type;
-}
+};

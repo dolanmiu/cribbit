@@ -17,7 +17,7 @@ const hitWidth = 0.45;
  * An invisible, generous target over a standing wall that reports which wall the
  * pointer is on, so fittings and removal know their wall and drawing can join it.
  */
-export function WallHitArea({ view, onPointer }: WallHitAreaProps) {
+export const WallHitArea = ({ view, onPointer }: WallHitAreaProps) => {
   const geometry = useRibbonGeometry(
     view.path,
     [0, pathLength(view.path)],
@@ -33,4 +33,4 @@ export function WallHitArea({ view, onPointer }: WallHitAreaProps) {
       {...planPointerHandlers(onPointer, view.id)}
     />
   );
-}
+};

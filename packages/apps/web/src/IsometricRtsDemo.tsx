@@ -38,7 +38,7 @@ type Chosen =
  * only wires state together: the camera, build mode, the shop and the HUD each
  * own their behaviour, and every change goes to the stored crib.
  */
-export function IsometricRtsDemo({
+export const IsometricRtsDemo = ({
   crib,
   setClock,
   editPlan,
@@ -47,7 +47,7 @@ export function IsometricRtsDemo({
   placeFurniture,
   moveFurniture,
   removeFurniture,
-}: OpenCrib) {
+}: OpenCrib) => {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
   const build = useBuildMode(meadowLot, mode === "build", { plan: crib.plan, onEdit: editPlan });
@@ -77,14 +77,14 @@ export function IsometricRtsDemo({
       ? chosen.taskId
       : null;
 
-  function handleModeChange(nextMode: HudMode) {
+  const handleModeChange = (nextMode: HudMode) => {
     build.cancel();
     shop.cancel();
     setChosen(null);
     setMode(nextMode);
-  }
+  };
 
-  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const shopKey = mode === "shop" ? shopKeys[event.key] : undefined;
 
     if (event.key === "Escape") {
@@ -98,7 +98,7 @@ export function IsometricRtsDemo({
     }
 
     pan.stageHandlers.onKeyDown(event);
-  }
+  };
 
   return (
     <main className="valley-demo">
@@ -163,4 +163,4 @@ export function IsometricRtsDemo({
       />
     </main>
   );
-}
+};

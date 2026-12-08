@@ -14,11 +14,11 @@ export type Lot = {
 /** The open garden in front of the cottage, clear of the hills, trees and pond. */
 export const meadowLot: Lot = { minX: -4, minZ: 1, maxX: 4, maxZ: 9 };
 
-function clamp(value: number, min: number, max: number): number {
+const clamp = (value: number, min: number, max: number): number => {
   return Math.min(max, Math.max(min, value));
-}
+};
 
 /** The nearest point on the lot, so a drag that strays off it keeps building along its edge. */
-export function clampToLot(lot: Lot, point: Vec2): Vec2 {
+export const clampToLot = (lot: Lot, point: Vec2): Vec2 => {
   return { x: clamp(point.x, lot.minX, lot.maxX), z: clamp(point.z, lot.minZ, lot.maxZ) };
-}
+};

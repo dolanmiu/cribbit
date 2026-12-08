@@ -16,7 +16,7 @@ import type { StoredChat } from "../chats/chats";
 import { estimate } from "./readCrib";
 
 /** Every chat the crib's pairs of critters have had, each as it last stood. */
-export function chatsOf(docs: readonly QueryDocumentSnapshot[]): StoredChat[] {
+export const chatsOf = (docs: readonly QueryDocumentSnapshot[]): StoredChat[] => {
   return docs.map((snapshot) => {
     const data = snapshot.data(estimate) as ChatDocument;
 
@@ -28,7 +28,7 @@ export function chatsOf(docs: readonly QueryDocumentSnapshot[]): StoredChat[] {
       updatedAtMs: data.updatedAt.toMillis(),
     };
   });
-}
+};
 
 /** Following and adding to the chats critters' agents have on the bench. */
 export type ChatStore = {
@@ -50,7 +50,7 @@ export type ChatStore = {
  * Chats over Firestore, for the terminals whose agents take turns in them and
  * the web app, which shows what's said over the critters' heads.
  */
-export function createChatStore(db: Firestore): ChatStore {
+export const createChatStore = (db: Firestore): ChatStore => {
   const chat = (cribId: string, chatId: string) => doc(db, cribChildPath(cribId, "chats", chatId));
 
   return {
@@ -84,4 +84,4 @@ export function createChatStore(db: Firestore): ChatStore {
       await updateDoc(chat(cribId, chatId), { over: true, updatedAt: serverTimestamp() });
     },
   };
-}
+};

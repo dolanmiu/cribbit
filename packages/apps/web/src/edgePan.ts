@@ -26,12 +26,12 @@ const keyboardDirections: Record<string, PanDirection> = {
   w: { x: -diagonalComponent, z: -diagonalComponent },
 };
 
-export function getEdgePanDirection(
+export const getEdgePanDirection = (
   pointer: PointerPosition | null,
   width: number,
   height: number,
   edgeSize = 64,
-): PanDirection | null {
+): PanDirection | null => {
   if (pointer === null || width <= 0 || height <= 0 || edgeSize <= 0) {
     return null;
   }
@@ -61,19 +61,19 @@ export function getEdgePanDirection(
   const scale = Math.max(1, Math.hypot(x, z));
 
   return { x: x / scale, z: z / scale };
-}
+};
 
-export function getKeyboardPanDirection(key: string): PanDirection | null {
+export const getKeyboardPanDirection = (key: string): PanDirection | null => {
   return keyboardDirections[key.toLowerCase()] ?? null;
-}
+};
 
-export function panCamera(
+export const panCamera = (
   position: CameraPosition,
   direction: PanDirection | null,
   delta: number,
   speed = 8,
   boundary = 22,
-): void {
+): void => {
   if (direction === null || delta <= 0) {
     return;
   }
@@ -81,4 +81,4 @@ export function panCamera(
   const distance = Math.min(delta, 0.05) * speed;
   position.x = Math.max(-boundary, Math.min(boundary, position.x + direction.x * distance));
   position.z = Math.max(-boundary, Math.min(boundary, position.z + direction.z * distance));
-}
+};

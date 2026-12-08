@@ -1,5 +1,5 @@
 /** A bear critter, round-eared and sturdy, in the browns of its portrait in the tray. */
-export function Bear() {
+export const Bear = () => {
   return (
     <group name="bear">
       <mesh castShadow position={[0, 0.34, 0]}>
@@ -38,4 +38,4 @@ export function Bear() {
       ))}
     </group>
   );
-}
+};

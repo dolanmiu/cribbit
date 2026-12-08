@@ -15,7 +15,7 @@ vi.mock("@react-three/fiber", async () => {
 });
 
 vi.mock("./IsometricRtsDemo", () => ({
-  IsometricRtsDemo: function MeadowStandIn({ crib }: OpenCrib) {
+  IsometricRtsDemo: ({ crib }: OpenCrib) => {
     const { account, signOut } = useSignedIn();
 
     return (
@@ -31,14 +31,14 @@ vi.mock("./IsometricRtsDemo", () => ({
   },
 }));
 
-function renderApp() {
+const renderApp = () => {
   const fake = createFakeAccounts();
   const { cribs } = createFakeCribs();
 
   render(<App backend={{ accounts: fake.accounts, cribs }} />);
 
   return { ...fake, user: userEvent.setup() };
-}
+};
 
 describe("App", () => {
   it("shows only the meadow while it checks for a session, then lets a returning visitor in", async () => {

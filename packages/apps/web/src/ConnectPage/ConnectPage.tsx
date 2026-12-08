@@ -61,13 +61,13 @@ const text: Readonly<Record<Progress | "unavailable" | "broken", CardText>> = {
  * person presses the button themselves, so a link from anywhere else can't
  * sign a terminal in behind their back.
  */
-export function ConnectPage({ accounts, search }: ConnectPageProps) {
+export const ConnectPage = ({ accounts, search }: ConnectPageProps) => {
   const [progress, setProgress] = useState<Progress>("ready");
   const request = readTerminalRequest(search);
   const shown = accounts === null ? "unavailable" : request === null ? "broken" : progress;
   const { lede, note, action } = text[shown];
 
-  async function connect(): Promise<void> {
+  const connect = async (): Promise<void> => {
     if (accounts === null || request === null) {
       return;
     }
@@ -80,7 +80,7 @@ export function ConnectPage({ accounts, search }: ConnectPageProps) {
     } catch {
       setProgress("failed");
     }
-  }
+  };
 
   const button: MeadowCardAction | null =
     action === null
@@ -102,4 +102,4 @@ export function ConnectPage({ accounts, search }: ConnectPageProps) {
       />
     </MeadowPage>
   );
-}
+};

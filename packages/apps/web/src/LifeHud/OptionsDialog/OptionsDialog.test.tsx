@@ -8,7 +8,7 @@ import type { CribSnapshot } from "../../crib/cribSnapshot";
 import { sampleCrib, sampleRunner } from "../../crib/sampleCrib.test-utils";
 import { OptionsDialog } from "./OptionsDialog";
 
-async function openOptions(account = pip, signOut = vi.fn(), crib: CribSnapshot = sampleCrib()) {
+const openOptions = async (account = pip, signOut = vi.fn(), crib: CribSnapshot = sampleCrib()) => {
   const user = userEvent.setup();
   render(
     <AccountProvider value={{ account, signOut }}>
@@ -17,7 +17,7 @@ async function openOptions(account = pip, signOut = vi.fn(), crib: CribSnapshot 
   );
   await user.click(screen.getByRole("button", { name: "Options" }));
   return { dialog: await screen.findByRole("dialog", { name: "Options" }), user };
-}
+};
 
 describe("OptionsDialog", () => {
   it("opens on the Plugins page with every other page in the rail", async () => {

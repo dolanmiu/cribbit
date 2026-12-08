@@ -4,7 +4,7 @@ import { useSignedIn } from "../../../account/AccountContext";
 import { AccountIcon } from "../../HudIcon";
 
 /** Who is signed in, and the way out. */
-export function AccountPanel() {
+export const AccountPanel = () => {
   const { account, signOut } = useSignedIn();
 
   return (
@@ -29,4 +29,4 @@ export function AccountPanel() {
       </div>
     </div>
   );
-}
+};

@@ -9,7 +9,7 @@ import { openingMinute } from "../meadowLife/meadowLife";
 import type { ClockSetting, CribSnapshot, InhabitedCrib, OpenCrib } from "./cribSnapshot";
 
 /** A runner in the sample crib, beating just now unless told otherwise. */
-export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunner {
+export const sampleRunner = (overrides: Partial<StoredRunner> = {}): StoredRunner => {
   return {
     id: "runner-1",
     uid: pip.uid,
@@ -21,10 +21,10 @@ export function sampleRunner(overrides: Partial<StoredRunner> = {}): StoredRunne
     heartbeatAtMs: Date.now(),
     ...overrides,
   };
-}
+};
 
 /** The sample household as a stored local crib owned by Pip, its clock set just now. */
-export function sampleCrib(): InhabitedCrib {
+export const sampleCrib = (): InhabitedCrib => {
   const [first, ...rest] = sampleCritters.map((critter) => ({
     id: critter.id,
     name: critter.name,
@@ -57,29 +57,29 @@ export function sampleCrib(): InhabitedCrib {
     keepsakes: [],
     chats: [],
   };
-}
+};
 
 /** Applies a clock write straight back to the crib, as Firestore's listener would. */
-export function applyClock<Crib extends CribSnapshot>(crib: Crib, clock: ClockSetting): Crib {
+export const applyClock = <Crib extends CribSnapshot>(crib: Crib, clock: ClockSetting): Crib => {
   return { ...crib, clock: { ...clock, setAtMs: Date.now(), keptAtMs: Date.now() } };
-}
+};
 
 /**
  * The crib as a runner that never leaves would keep it: its clock is always
  * just kept, so it never stops, however long a test runs it.
  */
-function keptRunning<Crib extends CribSnapshot>(crib: Crib): Crib {
+const keptRunning = <Crib extends CribSnapshot>(crib: Crib): Crib => {
   return { ...crib, clock: { ...crib.clock, keptAtMs: Number.POSITIVE_INFINITY } };
-}
+};
 
 /**
  * A sample crib held in state, whose clock and task writes land at once. It
  * stands for a crib this tab is running, so its clock is kept running unless
  * `kept` is false, when it stops as a crib nobody runs does.
  */
-export function useSampleCrib(
+export const useSampleCrib = (
   kept = true,
-): Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask"> {
+): Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask"> => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
 
@@ -108,4 +108,4 @@ export function useSampleCrib(
         tasks: current.tasks.filter(({ id, state }) => id !== taskId || state !== "queued"),
       })),
   };
-}
+};

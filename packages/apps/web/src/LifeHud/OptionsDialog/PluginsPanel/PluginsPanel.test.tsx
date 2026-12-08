@@ -6,12 +6,12 @@ import { type McpServer, PluginsPanel } from "./PluginsPanel";
 
 const linear: McpServer = { name: "Linear", url: "https://mcp.linear.app/mcp" };
 
-function renderPanel(servers: readonly McpServer[] = []) {
+const renderPanel = (servers: readonly McpServer[] = []) => {
   const onAdd = vi.fn();
   const onRemove = vi.fn();
   render(<PluginsPanel onAdd={onAdd} onRemove={onRemove} servers={servers} />);
   return { onAdd, onRemove, user: userEvent.setup() };
-}
+};
 
 describe("PluginsPanel", () => {
   it("adds a server under the name the player gives it and clears the form", async () => {

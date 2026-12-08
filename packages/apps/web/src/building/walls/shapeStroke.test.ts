@@ -5,14 +5,14 @@ import { p } from "../planFixtures.test-utils";
 import { shapeStroke } from "./shapeStroke";
 
 /** Points every 0.1 along a straight line, as a pointer drag would report them. */
-function drag(from: { x: number; z: number }, to: { x: number; z: number }) {
+const drag = (from: { x: number; z: number }, to: { x: number; z: number }) => {
   const steps = Math.round(Math.hypot(to.x - from.x, to.z - from.z) / 0.1);
 
   return Array.from({ length: steps + 1 }, (_, step) => ({
     x: from.x + ((to.x - from.x) * step) / steps,
     z: from.z + ((to.z - from.z) * step) / steps,
   }));
-}
+};
 
 describe("shapeStroke", () => {
   it("takes a short stroke as a click, not a wall", () => {

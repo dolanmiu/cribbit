@@ -23,13 +23,13 @@ type CritterCardProps = {
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */
-function agentPlace(crib: InhabitedCrib, critterId: string, uid: string): string | null {
+const agentPlace = (crib: InhabitedCrib, critterId: string, uid: string): string | null => {
   const home = crib.critters.find(({ id }) => id === critterId)?.home ?? null;
 
   return home === null
     ? null
     : (whereCrittersRun(crib, uid, Date.now()).find(({ id }) => id === critterId)?.place ?? null);
-}
+};
 
 /**
  * The selected critter, raised out of the tray while Live is the mode, as the
@@ -37,7 +37,7 @@ function agentPlace(crib: InhabitedCrib, critterId: string, uid: string): string
  * The view stays put as the selection moves, so a player can go down the
  * household handing out work.
  */
-export function CritterCard({ critter, crib, onQueue, onWithdraw }: CritterCardProps) {
+export const CritterCard = ({ critter, crib, onQueue, onWithdraw }: CritterCardProps) => {
   const titleId = useId();
   const { account } = useSignedIn();
   const [view, setView] = useState<CritterView>("needs");
@@ -88,4 +88,4 @@ export function CritterCard({ critter, crib, onQueue, onWithdraw }: CritterCardP
       </Tabs>
     </section>
   );
-}
+};

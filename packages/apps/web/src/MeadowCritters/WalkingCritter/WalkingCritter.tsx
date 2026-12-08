@@ -40,14 +40,14 @@ const leanRate = 8;
 const climbFor = 0.3;
 
 /** Where a critter is finally going, and what it does once there. */
-function destinationOf(placed: PlacedCritter): Target {
+const destinationOf = (placed: PlacedCritter): Target => {
   return {
     spot: placed.spot,
     facing: placed.facing,
     linger: 0,
     pose: placed.pose,
   };
-}
+};
 
 type WalkingCritterProps = {
   readonly species: CritterSpecies;
@@ -77,7 +77,7 @@ type WalkingCritterProps = {
  * wherever it has got to, even halfway along another, keeping any calls it
  * hasn't made yet unless it's hurrying to you.
  */
-export function WalkingCritter({
+export const WalkingCritter = ({
   species,
   placed,
   slot,
@@ -85,7 +85,7 @@ export function WalkingCritter({
   blockers,
   whereabouts,
   still,
-}: WalkingCritterProps) {
+}: WalkingCritterProps) => {
   const body = useRef<Group>(null);
   const clock = useRef(0);
   const journey = useRef<Journey>(standingAt(destinationOf(placed)));
@@ -187,4 +187,4 @@ export function WalkingCritter({
       )}
     </group>
   );
-}
+};

@@ -18,9 +18,9 @@ import {
 import type { RootFunctions } from "./rootFunctions";
 
 /** Rules source for a runner document in the crib being matched, by its id as source. */
-export function runnerPath(runnerId: string): string {
+export const runnerPath = (runnerId: string): string => {
   return `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.runners}/$(${runnerId})`;
-}
+};
 
 /**
  * Whether the runner document `data` stopped beating more than
@@ -28,23 +28,23 @@ export function runnerPath(runnerId: string): string {
  * the same way, but only this judgement counts, so a computer whose own clock
  * runs fast cannot decide a live runner is gone.
  */
-export function heartbeatIsStale(data: string): string {
+export const heartbeatIsStale = (data: string): string => {
   return `${field<RunnerDocument>(data, "heartbeatAt")} < request.time - duration.value(${runnerSettings.staleAfterSeconds}, 's')`;
-}
+};
 
 /** Whether `runnerId` (rules source) names a runner in this crib that is still beating. */
-export function isLiveRunner(runnerId: string): string {
+export const isLiveRunner = (runnerId: string): string => {
   const path = runnerPath(runnerId);
 
   return allOf(`exists(${path})`, `!(${heartbeatIsStale(`get(${path}).data`)})`);
-}
+};
 
 /**
  * The computers running a crib. Each member writes only their own, stamping it
  * with the server's time on every heartbeat, and anyone may clear away one that
  * has stopped beating, since its owner is no longer there to.
  */
-export function createRunnersRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createRunnersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const isMember = call(root.isCribMember, "cribId");
 
   return class extends FirestoreRulesModel {
@@ -96,4 +96,4 @@ export function createRunnersRules(root: RootFunctions): IFirestoreRulesModelCon
       );
     }
   };
-}
+};

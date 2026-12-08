@@ -20,7 +20,7 @@ const passedOn = /^(CRIBBIT_|VITE_FIREBASE_)/;
  * loaded with `--import` are found from here, and an env file is left out,
  * since the settings it gave are passed on as they are.
  */
-function portableOptions(execArgv: readonly string[], resolve: (specifier: string) => string) {
+const portableOptions = (execArgv: readonly string[], resolve: (specifier: string) => string) => {
   return execArgv.flatMap((option, index): string[] => {
     const imported = execArgv[index - 1] === "--import";
 
@@ -34,7 +34,7 @@ function portableOptions(execArgv: readonly string[], resolve: (specifier: strin
 
     return [imported && !option.startsWith(".") ? resolve(option) : option];
   });
-}
+};
 
 /**
  * The crib's tools as an MCP server an agent starts for itself: this same
@@ -43,11 +43,11 @@ function portableOptions(execArgv: readonly string[], resolve: (specifier: strin
  * It runs as whoever the terminal is signed in as, from the session in
  * `configDir`.
  */
-export function cribToolsServer(
+export const cribToolsServer = (
   { cribId, critterId, configDir }: { cribId: string; critterId: string; configDir: string },
   self: SelfLaunch,
   env: NodeJS.ProcessEnv,
-): McpServerStdio {
+): McpServerStdio => {
   const settings = Object.entries(env).flatMap(([name, value]) =>
     passedOn.test(name) && value !== undefined && name !== "CRIBBIT_CONFIG_DIR"
       ? [{ name, value }]
@@ -68,4 +68,4 @@ export function cribToolsServer(
     ],
     env: [{ name: "CRIBBIT_CONFIG_DIR", value: configDir }, ...settings],
   };
-}
+};

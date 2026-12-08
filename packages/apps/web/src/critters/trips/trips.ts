@@ -34,10 +34,10 @@ const over = new Set<QueuedTask["state"]>(["done", "failed"]);
  * watching as the task moves along; anyone who opens the meadow later just
  * sees the critter where its status puts it.
  */
-export function stopsAfter(
+export const stopsAfter = (
   before: readonly QueuedTask[],
   after: readonly QueuedTask[],
-): ReadonlyMap<string, readonly Stop[]> {
+): ReadonlyMap<string, readonly Stop[]> => {
   const was = new Map(before.map((task) => [task.id, task.state]));
   const stops = new Map<string, Stop[]>();
   const add = (critterId: string, stop: Stop): void => {
@@ -66,14 +66,14 @@ export function stopsAfter(
   }
 
   return stops;
-}
+};
 
 /**
  * Where the critter in `slot` goes for a stop, and what it does there: takes
  * its card down at the board, or hands its work in at the tray, with a cheer
  * if it went well and a slump if it didn't.
  */
-export function stopTarget(stop: Stop, slot: number): Target {
+export const stopTarget = (stop: Stop, slot: number): Target => {
   if (stop.kind === "board") {
     return {
       spot: standAt(taskBoard, slot),
@@ -91,4 +91,4 @@ export function stopTarget(stop: Stop, slot: number): Target {
     linger: lingerFor[pose],
     pose,
   };
-}
+};

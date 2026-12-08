@@ -13,7 +13,7 @@ const butterflies = [
 type ButterflyProps = (typeof butterflies)[number] & { readonly still: boolean };
 
 /** One butterfly, looping over the flower bed and flapping as it goes. */
-function Butterfly({ radius, height, speed, offset, color, still }: ButterflyProps) {
+const Butterfly = ({ radius, height, speed, offset, color, still }: ButterflyProps) => {
   const body = useRef<Group>(null);
   const left = useRef<Group>(null);
   const right = useRef<Group>(null);
@@ -51,13 +51,13 @@ function Butterfly({ radius, height, speed, offset, color, still }: ButterflyPro
       ))}
     </group>
   );
-}
+};
 
 /**
  * Butterflies over the flower bed, for a critter short of fun to chase. They
  * keep still for people who ask for less motion.
  */
-export function Butterflies({ still }: { readonly still: boolean }) {
+export const Butterflies = ({ still }: { readonly still: boolean }) => {
   return (
     <group name="butterflies" position={[flowerBed.x, 0, flowerBed.z]}>
       {butterflies.map((butterfly) => (
@@ -65,4 +65,4 @@ export function Butterflies({ still }: { readonly still: boolean }) {
       ))}
     </group>
   );
-}
+};

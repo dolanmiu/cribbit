@@ -8,12 +8,12 @@ import { type Breaks, passMinute } from "./passMinute";
  * were stored. The simulation is deterministic, so every player who replays the
  * same snapshot to the same minute sees the same needs.
  */
-export function needsAt(
+export const needsAt = (
   stored: StoredNeeds,
   status: AgentStatus,
   minute: number,
   breaks: Breaks,
-): CritterNeeds {
+): CritterNeeds => {
   let needs: CritterNeeds = { levels: stored.levels, tending: stored.tending };
 
   for (let at = stored.minute; at < minute; at += 1) {
@@ -21,4 +21,4 @@ export function needsAt(
   }
 
   return needs;
-}
+};

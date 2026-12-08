@@ -20,7 +20,7 @@ type UpcomingPanelProps = {
  * Stands in for an options page that isn't built yet. It says what will live
  * there and that it isn't ready, the same way the tray's unready modes do.
  */
-export function UpcomingPanel({ icon, title, description }: UpcomingPanelProps) {
+export const UpcomingPanel = ({ icon, title, description }: UpcomingPanelProps) => {
   return (
     <Empty className="options-panel__empty">
       <EmptyHeader>
@@ -35,4 +35,4 @@ export function UpcomingPanel({ icon, title, description }: UpcomingPanelProps) 
       </EmptyContent>
     </Empty>
   );
-}
+};

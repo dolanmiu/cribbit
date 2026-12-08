@@ -30,33 +30,33 @@ export type PlanDraft = {
  */
 export const joinTolerance = 0.08;
 
-export function draftOf(plan: BuildPlan): PlanDraft {
+export const draftOf = (plan: BuildPlan): PlanDraft => {
   return {
     nodes: { ...plan.nodes },
     walls: { ...plan.walls },
     openings: { ...plan.openings },
     nextId: plan.nextId,
   };
-}
+};
 
-function allocate(draft: PlanDraft, prefix: string): string {
+const allocate = (draft: PlanDraft, prefix: string): string => {
   const id = `${prefix}${draft.nextId}`;
 
   draft.nextId += 1;
 
   return id;
-}
+};
 
-export function addNode(draft: PlanDraft, at: Vec2): NodeId {
+export const addNode = (draft: PlanDraft, at: Vec2): NodeId => {
   const id = allocate(draft, "n");
 
   draft.nodes[id] = { id, at };
 
   return id;
-}
+};
 
 /** Adds a wall, pinning its path's ends to its nodes so joints never drift apart. */
-export function addWall(draft: PlanDraft, from: NodeId, to: NodeId, path: Path): WallId {
+export const addWall = (draft: PlanDraft, from: NodeId, to: NodeId, path: Path): WallId => {
   const id = allocate(draft, "w");
 
   draft.walls[id] = {
@@ -67,23 +67,23 @@ export function addWall(draft: PlanDraft, from: NodeId, to: NodeId, path: Path):
   };
 
   return id;
-}
+};
 
 /** Takes a wall down along with every fitting still set into it. */
-export function deleteWall(draft: PlanDraft, wall: WallId): void {
+export const deleteWall = (draft: PlanDraft, wall: WallId): void => {
   for (const opening of openingsOn(draft, wall)) {
     delete draft.openings[opening.id];
   }
 
   delete draft.walls[wall];
-}
+};
 
 /**
  * Splits a wall at an offset so something can join it there, and returns the
  * joint. Near an end it reuses that end instead of leaving a sliver. Fittings
  * move to whichever half holds them; one the split would cut through is lost.
  */
-export function splitWall(draft: PlanDraft, wallId: WallId, offset: number): NodeId {
+export const splitWall = (draft: PlanDraft, wallId: WallId, offset: number): NodeId => {
   const wall = draft.walls[wallId];
   const length = pathLength(wall.path);
 
@@ -113,13 +113,13 @@ export function splitWall(draft: PlanDraft, wallId: WallId, offset: number): Nod
   deleteWall(draft, wallId);
 
   return node;
-}
+};
 
 /**
  * The joint for a point: an existing joint close by, else a new joint splitting
  * the wall close by, else a new free-standing joint.
  */
-export function resolveNode(draft: PlanDraft, at: Vec2): NodeId {
+export const resolveNode = (draft: PlanDraft, at: Vec2): NodeId => {
   const node = Object.values(draft.nodes).find(
     (candidate) => distance(candidate.at, at) <= joinTolerance,
   );
@@ -133,4 +133,4 @@ export function resolveNode(draft: PlanDraft, at: Vec2): NodeId {
     .find((candidate) => candidate.distance <= joinTolerance);
 
   return hit === undefined ? addNode(draft, at) : splitWall(draft, hit.wall, hit.offset);
-}
+};

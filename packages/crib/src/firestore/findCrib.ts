@@ -7,7 +7,7 @@ import { collections, type MemberDocument } from "@cribbit/models";
  * now, so every surface that signs someone in opens it the same way. It needs
  * the collection-group index on `members.uid` in production.
  */
-export async function findCrib(db: Firestore, uid: string): Promise<string | null> {
+export const findCrib = async (db: Firestore, uid: string): Promise<string | null> => {
   const uidField: keyof MemberDocument = "uid";
   const memberships = await getDocs(
     query(collectionGroup(db, collections.members), where(uidField, "==", uid), limit(1)),
@@ -16,4 +16,4 @@ export async function findCrib(db: Firestore, uid: string): Promise<string | nul
 
   // A membership lives at cribs/{cribId}/members/{uid}.
   return membership === undefined ? null : membership.ref.path.split("/")[1];
-}
+};

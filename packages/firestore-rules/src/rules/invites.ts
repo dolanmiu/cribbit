@@ -24,7 +24,7 @@ export const longestInvite = "duration.value(7, 'd')";
  * one can list them, so a code is only ever learned from its link. Only the
  * crib's owner opens or withdraws one.
  */
-export function createInvitesRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createInvitesRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return class extends FirestoreRulesModel {
     override get path(): string {
       return `/${collections.invites}/{code}`;
@@ -53,4 +53,4 @@ export function createInvitesRules(root: RootFunctions): IFirestoreRulesModelCon
       return rule(call(root.isCribOwner, field<InviteDocument>(stored, "cribId")));
     }
   };
-}
+};

@@ -27,11 +27,11 @@ const toppedUp = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 80, com
  * for it. The critter is done with any earlier task and its needs are topped
  * up, unless `critter` says otherwise.
  */
-function cribWith(
+const cribWith = (
   tasks: Omit<QueuedTask, "critterId" | "updatedAtMs">[],
   holder: string | null = runner.id,
   critter: Partial<StoredCritter> = {},
-): RunningCrib {
+): RunningCrib => {
   const crib = sampleCrib();
   const burrow: StoredCritter = {
     ...crib.critters[2],
@@ -48,13 +48,13 @@ function cribWith(
     critters: [...crib.critters, burrow],
     tasks: tasks.map((task) => ({ ...task, critterId: "burrow", updatedAtMs: 0 })),
   };
-}
+};
 
 /** A task runner whose agent the test drives by hand. */
-function startRunner(
+const startRunner = (
   agent: AgentChoice = claude,
   writeStatus: RunnerWrites["setStatus"] = async () => {},
-) {
+) => {
   const runs: { task: AgentTask; finish: (outcome: AgentOutcome) => void }[] = [];
   const work: WorkState[] = [];
   const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
@@ -88,7 +88,7 @@ function startRunner(
   const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
 
   return { taskRunner, runs, latest: () => work.at(-1), states, statuses, activities };
-}
+};
 
 afterEach(async () => {
   await Promise.all(started.splice(0).map((each) => each.stop()));

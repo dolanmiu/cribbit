@@ -5,15 +5,15 @@ import { built, p } from "../../building/planFixtures.test-utils";
 import { type PlacedFurniture, quarterTurn } from "../../furniture/footprint";
 import { furnishedHome, isTaken } from "./furnishedHome";
 
-function piece(
+const piece = (
   id: string,
   kind: PlacedFurniture["kind"],
   x: number,
   z: number,
   rotation = 0,
-): PlacedFurniture {
+): PlacedFurniture => {
   return { id, kind, at: p(x, z), rotation };
-}
+};
 
 describe("furnishedHome", () => {
   it("puts a piece's seats where it stands, turned with it and facing into it", () => {

@@ -10,28 +10,28 @@ import { useBuildMode } from "./useBuildMode";
 
 const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
 
-function renderBuildMode(
+const renderBuildMode = (
   active = true,
   onEdit = vi.fn<(action: BuildAction) => Promise<void>>(async () => {}),
   plan: BuildPlan = emptyPlan,
-) {
+) => {
   const view = renderHook(
     ({ isActive, stored }) => useBuildMode(lot, isActive, { plan: stored, onEdit }),
     { initialProps: { isActive: active, stored: plan } },
   );
 
   return { ...view, onEdit };
-}
+};
 
-function drawWall(result: { current: ReturnType<typeof useBuildMode> }) {
+const drawWall = (result: { current: ReturnType<typeof useBuildMode> }) => {
   act(() => result.current.onPointer?.(pointerAt(1, 1, "pointerDown")));
   act(() => result.current.onPointer?.(pointerAt(3, 1, "pointerMove")));
   act(() => result.current.onPointer?.({ type: "pointerUp" }));
-}
+};
 
-function pointerAt(x: number, z: number, type: "pointerMove" | "pointerDown"): PlanPointerEvent {
+const pointerAt = (x: number, z: number, type: "pointerMove" | "pointerDown"): PlanPointerEvent => {
   return { type, pointer: { at: p(x, z), wall: null, shiftKey: false } };
-}
+};
 
 describe("useBuildMode", () => {
   it("listens to nothing outside build mode", () => {

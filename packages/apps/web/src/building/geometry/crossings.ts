@@ -8,12 +8,12 @@ const touchSlack = 1e-9;
  * Where two straight segments meet, as fractions along each, or null when they
  * miss or run parallel. Touching ends count, so nothing slips through a joint.
  */
-export function segmentCrossing(
+export const segmentCrossing = (
   a0: Vec2,
   a1: Vec2,
   b0: Vec2,
   b1: Vec2,
-): { readonly t: number; readonly u: number } | null {
+): { readonly t: number; readonly u: number } | null => {
   const r = sub(a1, a0);
   const s = sub(b1, b0);
   const denominator = cross(r, s);
@@ -28,7 +28,7 @@ export function segmentCrossing(
   const within = (value: number) => value >= -touchSlack && value <= 1 + touchSlack;
 
   return within(t) && within(u) ? { t, u } : null;
-}
+};
 
 /** A point where two paths cross, with how far along each path it lies. */
 export type Crossing = {
@@ -38,7 +38,7 @@ export type Crossing = {
 };
 
 /** Each straight piece of a path with how far along the path it starts. */
-function piecesOf(path: Path) {
+const piecesOf = (path: Path) => {
   let start = 0;
 
   return path.slice(1).map((end, index) => {
@@ -48,13 +48,13 @@ function piecesOf(path: Path) {
 
     return piece;
   });
-}
+};
 
 /**
  * Every point where two paths cross. A crossing on a shared corner is found by
  * both pieces that meet there, so near-duplicates are kept once.
  */
-export function pathCrossings(a: Path, b: Path): Crossing[] {
+export const pathCrossings = (a: Path, b: Path): Crossing[] => {
   const piecesB = piecesOf(b);
 
   return piecesOf(a)
@@ -76,4 +76,4 @@ export function pathCrossings(a: Path, b: Path): Crossing[] {
       (crossing, index, all) =>
         !all.slice(0, index).some((earlier) => distance(earlier.at, crossing.at) < 1e-7),
     );
-}
+};

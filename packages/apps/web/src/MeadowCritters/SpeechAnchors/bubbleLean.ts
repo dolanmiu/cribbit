@@ -14,7 +14,7 @@ const crowded = { across: 160, up: 60 } as const;
  * other right, each tail still pointing at its own critter. A bubble with
  * nobody near stays centred.
  */
-export function bubbleLean(id: string, heads: ReadonlyMap<string, ScreenPoint>): Lean {
+export const bubbleLean = (id: string, heads: ReadonlyMap<string, ScreenPoint>): Lean => {
   const at = heads.get(id);
 
   if (at === undefined) {
@@ -35,4 +35,4 @@ export function bubbleLean(id: string, heads: ReadonlyMap<string, ScreenPoint>):
   const [other, there] = near;
 
   return at.x < there.x || (at.x === there.x && id < other) ? "left" : "right";
-}
+};

@@ -32,7 +32,7 @@ const maxMitre = 2;
  * Which way is sideways at each point of a path, scaled so both faces of a bent
  * wall stay parallel (a mitre). Ends take their only piece's sideways.
  */
-function sideways(points: readonly Vec2[]): Vec2[] {
+const sideways = (points: readonly Vec2[]): Vec2[] => {
   const pieces = points
     .slice(1)
     .map((point, index) => perpendicular(normalise(sub(point, points[index]))));
@@ -44,22 +44,22 @@ function sideways(points: readonly Vec2[]): Vec2[] {
 
     return scale(side, 1 / Math.max(dot(side, before), 1 / maxMitre));
   });
-}
+};
 
-function at(point: Vec2, y: number): Vec3 {
+const at = (point: Vec2, y: number): Vec3 => {
   return [point.x, y, point.z];
-}
+};
 
-function flat(direction: Vec2): Vec3 {
+const flat = (direction: Vec2): Vec3 => {
   return [direction.x, 0, direction.z];
-}
+};
 
-function repeat(normal: Vec3): Quad["normals"] {
+const repeat = (normal: Vec3): Quad["normals"] => {
   return [normal, normal, normal, normal];
-}
+};
 
 /** Two triangles for a quad, wound so the face points along its normals. */
-function trianglesFor(quad: Quad, first: number): number[] {
+const trianglesFor = (quad: Quad, first: number): number[] => {
   const [a, b, c] = quad.corners;
   const edge1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const edge2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -73,7 +73,7 @@ function trianglesFor(quad: Quad, first: number): number[] {
   const order = agrees ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
 
   return order.map((corner) => first + corner);
-}
+};
 
 /**
  * A solid band following a path: the stretch `along` it, `up` from the ground,
@@ -81,7 +81,7 @@ function trianglesFor(quad: Quad, first: number): number[] {
  * a curved wall look curved rather than faceted. The underside is never seen
  * from the camera, so it is left open.
  */
-export function ribbonArrays(path: Path, along: Range, up: Range, width: number): RibbonArrays {
+export const ribbonArrays = (path: Path, along: Range, up: Range, width: number): RibbonArrays => {
   const points = slicePath(path, along[0], along[1]);
   const sides = sideways(points).map((side) => scale(side, width / 2));
   const left = points.map((point, index) => add(point, sides[index]));
@@ -132,4 +132,4 @@ export function ribbonArrays(path: Path, along: Range, up: Range, width: number)
     normals: new Float32Array(quads.flatMap((quad) => quad.normals.flat())),
     indices: quads.flatMap((quad, index) => trianglesFor(quad, index * 4)),
   };
-}
+};

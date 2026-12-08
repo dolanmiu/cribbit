@@ -14,10 +14,10 @@ import { createCribTools } from "./cribTools";
  * credentials of its own to show things in the meadow. Its stdout belongs to
  * the protocol, so anything it says to a person goes to stderr.
  */
-export async function serveCribTools(
+export const serveCribTools = async (
   firebase: FirebaseServices,
   { cribId, critterId }: { readonly cribId: string; readonly critterId: string },
-): Promise<number> {
+): Promise<number> => {
   const account = await createTerminalAccounts(firebase.auth).restore();
 
   if (account === null) {
@@ -44,4 +44,4 @@ export async function serveCribTools(
   await server.close();
 
   return 0;
-}
+};

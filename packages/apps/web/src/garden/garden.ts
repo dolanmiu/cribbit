@@ -36,7 +36,7 @@ export type Flower = {
 };
 
 /** A small, stable number for an id, so a flower's patch and colour never change between players. */
-function idHash(id: string): number {
+const idHash = (id: string): number => {
   let hash = 2166136261;
 
   for (const letter of id) {
@@ -44,7 +44,7 @@ function idHash(id: string): number {
   }
 
   return hash >>> 0;
-}
+};
 
 /** The middle of every patch in the bed, row by row. */
 const patches: readonly Vec2[] = Array.from({ length: columns * rows }, (_, patch) => ({
@@ -57,9 +57,9 @@ const patches: readonly Vec2[] = Array.from({ length: columns * rows }, (_, patc
 /** The most flowers the bed holds at once: one to a patch. */
 export const mostFlowers = patches.length;
 
-function byFinish(a: QueuedTask, b: QueuedTask): number {
+const byFinish = (a: QueuedTask, b: QueuedTask): number => {
   return a.updatedAtMs - b.updatedAtMs || (a.id < b.id ? -1 : 1);
-}
+};
 
 /**
  * The flowers in bloom at `nowMs`: one for each task done in the last
@@ -68,11 +68,11 @@ function byFinish(a: QueuedTask, b: QueuedTask): number {
  * to, or the next free one, older flowers choosing first, so a flower stays
  * put as new ones come up around it, and every player sees the same bed.
  */
-export function gardenFlowers(
+export const gardenFlowers = (
   tasks: readonly QueuedTask[],
   keepsakes: readonly StoredKeepsake[],
   nowMs: number,
-): Flower[] {
+): Flower[] => {
   const blooming = tasks
     .filter(
       (task) =>
@@ -107,4 +107,4 @@ export function gardenFlowers(
       keepsakes: keepsakes.filter(({ taskId }) => taskId === task.id),
     };
   });
-}
+};

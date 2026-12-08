@@ -22,7 +22,7 @@ export const strokeShaping = {
  * corners so a room drawn in one go keeps its corners. A stroke that ends where
  * it began is a closed loop, and its seam is smoothed like the rest.
  */
-export function shapeStroke(points: Path, straight: boolean): Path[] {
+export const shapeStroke = (points: Path, straight: boolean): Path[] => {
   const first = points[0];
   const last = points[points.length - 1];
 
@@ -44,4 +44,4 @@ export function shapeStroke(points: Path, straight: boolean): Path[] {
   return pieces.map((piece) =>
     smoothPath(piece, strokeShaping.spacing, closed && pieces.length === 1),
   );
-}
+};

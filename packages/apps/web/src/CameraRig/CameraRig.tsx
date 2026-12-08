@@ -18,7 +18,11 @@ type CameraRigProps = {
  * Moves the camera every frame from refs rather than state, so panning never
  * re-renders the React tree that describes the scene.
  */
-export function CameraRig({ pointerRef, keyboardDirectionRef, resetRequestRef }: CameraRigProps) {
+export const CameraRig = ({
+  pointerRef,
+  keyboardDirectionRef,
+  resetRequestRef,
+}: CameraRigProps) => {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const lastResetRequestRef = useRef(resetRequestRef.current);
@@ -43,4 +47,4 @@ export function CameraRig({ pointerRef, keyboardDirectionRef, resetRequestRef }:
   });
 
   return null;
-}
+};

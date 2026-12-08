@@ -21,10 +21,10 @@ const graceMs = 3000;
  * agent that ignores being told to stop is ended after a moment, so leaving
  * the terminal never hangs on it.
  */
-export async function runLaunchedAgent(
+export const runLaunchedAgent = async (
   launch: readonly string[],
   task: AgentTask,
-): Promise<AgentOutcome> {
+): Promise<AgentOutcome> => {
   const [command, ...args] = launch;
   // Windows starts `npx` and the like through `cmd`, as `npx.cmd`.
   const child = spawn(command, args, {
@@ -68,4 +68,4 @@ export async function runLaunchedAgent(
     task.signal.removeEventListener("abort", endAfterGrace);
     child.kill();
   }
-}
+};

@@ -7,7 +7,7 @@ import { chattingAt, lingerMs, speechOf } from "./speech";
 
 const nowMs = 1_000_000_000;
 
-function chat(overrides: Partial<StoredChat> = {}): StoredChat {
+const chat = (overrides: Partial<StoredChat> = {}): StoredChat => {
   return {
     id: "clover_pip",
     critters: ["pip", "clover"],
@@ -16,7 +16,7 @@ function chat(overrides: Partial<StoredChat> = {}): StoredChat {
     updatedAtMs: nowMs,
     ...overrides,
   };
-}
+};
 
 describe("speechOf", () => {
   it("shows the last line over its speaker, and a thought over whoever speaks next", () => {

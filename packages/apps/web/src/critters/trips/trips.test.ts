@@ -5,9 +5,9 @@ import type { QueuedTask } from "@cribbit/crib";
 import { outTray, standAt, taskBoard } from "../places/workYard";
 import { stopsAfter, stopTarget } from "./trips";
 
-function task(id: string, state: QueuedTask["state"], critterId: string | null = "pip") {
+const task = (id: string, state: QueuedTask["state"], critterId: string | null = "pip") => {
   return { id, critterId, title: id, state, order: 0, updatedAtMs: 0 };
-}
+};
 
 describe("stopsAfter", () => {
   it("sends a critter to the tray when its task ends, saying how it went", () => {

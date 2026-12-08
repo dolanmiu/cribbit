@@ -8,11 +8,11 @@ import { gardenBed, gardenFlowers, mostFlowers } from "./garden";
 const day = 24 * 60 * 60_000;
 const now = 30 * day;
 
-function done(
+const done = (
   id: string,
   finishedDaysAgo: number,
   state: QueuedTask["state"] = "done",
-): QueuedTask {
+): QueuedTask => {
   return {
     id,
     critterId: "pip",
@@ -21,7 +21,7 @@ function done(
     order: 1,
     updatedAtMs: now - finishedDaysAgo * day,
   };
-}
+};
 
 const roadmap: StoredKeepsake = {
   id: "k1",

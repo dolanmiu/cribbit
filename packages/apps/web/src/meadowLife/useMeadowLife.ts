@@ -13,14 +13,14 @@ export type MeadowLifeControls = MeadowLife & {
 };
 
 /** The meadow as the stored crib says it stands at `nowMs`. */
-function lifeAt(crib: InhabitedCrib, nowMs: number): MeadowLife {
+const lifeAt = (crib: InhabitedCrib, nowMs: number): MeadowLife => {
   const minute = minuteAt(crib.clock, nowMs);
 
   return { minute, critters: householdAt(crib, minute) };
-}
+};
 
 /** Lives through every minute up to `target`, which may be several after a slow tick. */
-function catchUp(life: MeadowLife, target: number): MeadowLife {
+const catchUp = (life: MeadowLife, target: number): MeadowLife => {
   let caughtUp = life;
 
   while (caughtUp.minute < target) {
@@ -28,7 +28,7 @@ function catchUp(life: MeadowLife, target: number): MeadowLife {
   }
 
   return caughtUp;
-}
+};
 
 /**
  * Runs the crib's shared clock and lets each critter live through every minute
@@ -40,7 +40,7 @@ function catchUp(life: MeadowLife, target: number): MeadowLife {
  * and takes effect when the crib comes back with it, for everyone at once.
  * When nobody is running the crib, its clock stops, and so does this one.
  */
-export function useMeadowLife(crib: InhabitedCrib, setClock: SetClock): MeadowLifeControls {
+export const useMeadowLife = (crib: InhabitedCrib, setClock: SetClock): MeadowLifeControls => {
   const [tracked, setTracked] = useState(() => ({ crib, life: lifeAt(crib, Date.now()) }));
   let { life } = tracked;
 
@@ -73,4 +73,4 @@ export function useMeadowLife(crib: InhabitedCrib, setClock: SetClock): MeadowLi
     speed: clock.speed,
     setSpeed: (speed) => setClock({ minute: life.minute, speed }),
   };
-}
+};

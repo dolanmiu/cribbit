@@ -30,7 +30,7 @@ const notes: Readonly<Record<SignInStatus, string>> = {
  * meadow shows, so a returning visitor goes straight in without the card
  * flashing up first.
  */
-export function SignInPage({ status, onSignIn }: SignInPageProps) {
+export const SignInPage = ({ status, onSignIn }: SignInPageProps) => {
   const note = notes[status];
 
   if (status === "checking") {
@@ -52,4 +52,4 @@ export function SignInPage({ status, onSignIn }: SignInPageProps) {
       />
     </MeadowPage>
   );
-}
+};

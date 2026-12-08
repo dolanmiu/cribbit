@@ -5,7 +5,8 @@ import { createFirebaseAccounts, unnamed } from "./firebaseAccounts";
 
 const authMocks = vi.hoisted(() => ({
   GoogleAuthProvider: Object.assign(
-    vi.fn(function GoogleAuthProvider() {}),
+    // Made with `new`, which an arrow function can't be.
+    vi.fn(class GoogleAuthProvider {}),
     {
       credentialFromResult: vi.fn(
         (result: { idToken?: string }): { idToken?: string } | null => result,

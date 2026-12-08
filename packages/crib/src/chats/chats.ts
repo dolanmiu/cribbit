@@ -26,32 +26,32 @@ const recentWork = 3;
  * added to lately. One whose other terminal has closed is soon over, without
  * anyone having to say so.
  */
-export function chatIsLive(chat: StoredChat, nowMs: number): boolean {
+export const chatIsLive = (chat: StoredChat, nowMs: number): boolean => {
   return (
     !chat.over &&
     chat.lines.length < chatSettings.mostLines &&
     nowMs - chat.updatedAtMs < staleAfterMs
   );
-}
+};
 
 /** Who says line `index` of `chat`: the two take turns, the one who started first. */
-export function speakerOf(chat: StoredChat, index: number): string {
+export const speakerOf = (chat: StoredChat, index: number): string => {
   return chat.critters[index % chat.critters.length];
-}
+};
 
 /** Who says the next line of `chat` at `nowMs`, or `null` once it's over. */
-export function whoseTurn(chat: StoredChat, nowMs: number): string | null {
+export const whoseTurn = (chat: StoredChat, nowMs: number): string | null => {
   return chatIsLive(chat, nowMs) ? speakerOf(chat, chat.lines.length) : null;
-}
+};
 
 /** The chat `critterId` is in at `nowMs`, if any. */
-export function chatWith(
+export const chatWith = (
   chats: readonly StoredChat[],
   critterId: string,
   nowMs: number,
-): StoredChat | null {
+): StoredChat | null => {
   return chats.find((chat) => chat.critters.includes(critterId) && chatIsLive(chat, nowMs)) ?? null;
-}
+};
 
 /**
  * Who `critterId` could chat with at `nowMs`, or `null`: another critter with
@@ -61,12 +61,12 @@ export function chatWith(
  * answer. The one it chatted with longest ago comes first, so chats go round
  * the household.
  */
-export function chatPartner(
+export const chatPartner = (
   crib: RunningCrib,
   chats: readonly StoredChat[],
   critterId: string,
   nowMs: number,
-): string | null {
+): string | null => {
   const running = new Set(
     crib.runners.filter((runner) => isLive(runner, nowMs)).map(({ id }) => id),
   );
@@ -85,24 +85,24 @@ export function chatPartner(
     .sort((a, b) => lastChatted(a.id) - lastChatted(b.id) || (a.id < b.id ? -1 : 1));
 
   return partner?.id ?? null;
-}
+};
 
 /** A line wrapped whole in quotes, which the chat doesn't need. */
 const quoted = /^(["“'‘])(.*)(["”'’])$/su;
 
 /** `text` without quotes wrapped round the whole of it. */
-function unquoted(text: string): string {
+const unquoted = (text: string): string => {
   const trimmed = text.trim();
 
   return (quoted.exec(trimmed)?.[2] ?? trimmed).trim();
-}
+};
 
 /**
  * Tidies what an agent said into a line of the chat: on one line, without
  * the speaker's name or quotes around it (either way round), and cut to a
  * sentence or two at a word. `null` if it said nothing.
  */
-export function chatLine(said: string, name: string): string | null {
+export const chatLine = (said: string, name: string): string | null => {
   const flat = unquoted(said.replace(/\s+/gu, " "));
   const line = unquoted(flat.startsWith(`${name}:`) ? flat.slice(name.length + 1) : flat);
   const most = chatSettings.lineLength;
@@ -115,10 +115,10 @@ export function chatLine(said: string, name: string): string | null {
   const atWord = cut.lastIndexOf(" ");
 
   return `${(atWord > most / 2 ? cut.slice(0, atWord) : cut).trimEnd()}…`;
-}
+};
 
 /** What a critter finished most recently, newest first, as its agent might mention it. */
-function finishedBy(crib: RunningCrib, critterId: string): string {
+const finishedBy = (crib: RunningCrib, critterId: string): string => {
   const titles = crib.tasks
     .filter(({ critterId: owner, state }) => owner === critterId && state === "done")
     .sort((a, b) => b.updatedAtMs - a.updatedAtMs)
@@ -126,11 +126,11 @@ function finishedBy(crib: RunningCrib, critterId: string): string {
     .map(({ title }) => `"${title}"`);
 
   return titles.length === 0 ? "nothing yet" : titles.join(", ");
-}
+};
 
-function nameOf(crib: RunningCrib, critterId: string): StoredCritter | undefined {
+const nameOf = (crib: RunningCrib, critterId: string): StoredCritter | undefined => {
   return crib.critters.find(({ id }) => id === critterId);
-}
+};
 
 /**
  * What `critterId`'s agent is asked for its next line of `chat`. It plays its
@@ -138,7 +138,7 @@ function nameOf(crib: RunningCrib, critterId: string): StoredCritter | undefined
  * household's real work, and is told to answer in a line without using any
  * tools: a chat is only talk, and the terminal refuses anything else it asks.
  */
-export function chatPrompt(crib: RunningCrib, chat: StoredChat, critterId: string): string {
+export const chatPrompt = (crib: RunningCrib, chat: StoredChat, critterId: string): string => {
   const speaker = nameOf(crib, critterId);
   const partnerId = chat.critters.find((id) => id !== critterId) ?? critterId;
   const partner = nameOf(crib, partnerId);
@@ -162,4 +162,4 @@ export function chatPrompt(crib: RunningCrib, chat: StoredChat, critterId: strin
     `Say ${name}'s next line to ${other}${last ? ", the last of the chat, so say goodbye" : ""}: a sentence or two, warm and in character, no more than ${chatSettings.lineLength} characters.`,
     "Reply with the line alone, without a name or quotes around it. Don't use any tools or look at any files: this is only a chat.",
   ].join("\n\n");
-}
+};

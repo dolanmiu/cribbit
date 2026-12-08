@@ -51,6 +51,6 @@ export const chatSchema: DocumentSchema<ChatDocument> = {
 };
 
 /** The one chat document a pair of critters keeps, whichever of them starts a chat. */
-export function chatDocumentId(critterId: string, otherId: string): string {
+export const chatDocumentId = (critterId: string, otherId: string): string => {
   return [critterId, otherId].sort().join("_");
-}
+};

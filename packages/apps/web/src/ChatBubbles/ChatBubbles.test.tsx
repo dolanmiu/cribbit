@@ -10,7 +10,7 @@ const critters = [
   { id: "clover", name: "Clover" },
 ];
 
-function chat(lines: readonly string[]): StoredChat {
+const chat = (lines: readonly string[]): StoredChat => {
   return {
     id: "clover_pip",
     critters: ["pip", "clover"],
@@ -18,7 +18,7 @@ function chat(lines: readonly string[]): StoredChat {
     over: false,
     updatedAtMs: Date.now(),
   };
-}
+};
 
 describe("ChatBubbles", () => {
   it("shows the last line over whoever said it, and a thought over whoever speaks next", () => {

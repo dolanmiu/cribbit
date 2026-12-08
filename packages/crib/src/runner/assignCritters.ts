@@ -11,16 +11,16 @@ export type HeldCritter = {
  * Runners in the order they arrived, the oldest first. Everyone sorts the same
  * way, so everyone agrees whose turn comes first when shares are even.
  */
-export function byArrival(a: StoredRunner, b: StoredRunner): number {
+export const byArrival = (a: StoredRunner, b: StoredRunner): number => {
   return a.startedAtMs - b.startedAtMs || a.id.localeCompare(b.id);
-}
+};
 
 /**
  * How many critters each runner should run, by runner id: one at a time to
  * whichever would be least loaded for its capacity afterwards, never past what
  * it offered.
  */
-function shareOut(count: number, runners: readonly StoredRunner[]): Record<string, number> {
+const shareOut = (count: number, runners: readonly StoredRunner[]): Record<string, number> => {
   const shares: Record<string, number> = Object.fromEntries(runners.map(({ id }) => [id, 0]));
   const loadAfter = (runner: StoredRunner): number => (shares[runner.id] + 1) / runner.capacity;
 
@@ -40,13 +40,13 @@ function shareOut(count: number, runners: readonly StoredRunner[]): Record<strin
   }
 
   return shares;
-}
+};
 
 /** Shares critters that can all run on any of `liveRunners` out between them. */
-function assignWithin(
+const assignWithin = (
   critters: readonly HeldCritter[],
   liveRunners: readonly StoredRunner[],
-): ReadonlyMap<string, string> {
+): ReadonlyMap<string, string> => {
   const runners = [...liveRunners].sort(byArrival);
   // What each runner has left of its share. A runner that is not live has no
   // share, so its critters find no room with it.
@@ -78,7 +78,7 @@ function assignWithin(
   }
 
   return assignment;
-}
+};
 
 /**
  * Which live runner should run each critter.
@@ -91,10 +91,10 @@ function assignWithin(
  * A critter missing from the result waits until a runner with its home has
  * room for it.
  */
-export function assignCritters(
+export const assignCritters = (
   critters: readonly HeldCritter[],
   liveRunners: readonly StoredRunner[],
-): ReadonlyMap<string, string> {
+): ReadonlyMap<string, string> => {
   const homes = new Set(critters.map(({ home }) => home));
 
   return new Map(
@@ -105,4 +105,4 @@ export function assignCritters(
       ),
     ]),
   );
-}
+};

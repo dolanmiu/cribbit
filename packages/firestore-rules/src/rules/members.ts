@@ -33,7 +33,7 @@ const crib = `/databases/$(database)/documents/${collections.cribs}/$(cribId)`;
  * the crib as it will stand afterwards proves. A player writes theirs with an
  * invite code, which has to belong to this crib and still be open.
  */
-export function createMembersRules(root: RootFunctions): IFirestoreRulesModelConstructor {
+export const createMembersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const isSelf = `uid == ${signedInUid}`;
 
   return class extends FirestoreRulesModel {
@@ -99,4 +99,4 @@ export function createMembersRules(root: RootFunctions): IFirestoreRulesModelCon
       );
     }
   };
-}
+};

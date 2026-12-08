@@ -8,14 +8,14 @@ import { BuildLayer } from "./BuildLayer";
 
 const lot: Lot = { minX: 0, minZ: 0, maxX: 3, maxZ: 2 };
 
-async function renderLayer(marker: Anchor | null = null) {
+const renderLayer = async (marker: Anchor | null = null) => {
   const onPointer = vi.fn();
   const renderer = await ReactThreeTestRenderer.create(
     <BuildLayer lot={lot} marker={marker} onPointer={onPointer} />,
   );
 
   return { renderer, onPointer, ground: renderer.scene.find(named("ground picker")) };
-}
+};
 
 describe("BuildLayer", () => {
   it("outlines the lot on a pale pad, with no grid", async () => {

@@ -24,7 +24,7 @@ const listedAtMost = 50;
  * saved file, a page, a record) is what its flower opens. Listing them lets
  * an agent find what earlier tasks made, wherever it was kept.
  */
-export function registerKeepsakeTools(server: McpServer, context: KeepsakeToolsContext): void {
+export const registerKeepsakeTools = (server: McpServer, context: KeepsakeToolsContext): void => {
   const { cribId, critterId, uid, keepsakes } = context;
 
   server.registerTool(
@@ -101,4 +101,4 @@ export function registerKeepsakeTools(server: McpServer, context: KeepsakeToolsC
       );
     },
   );
-}
+};

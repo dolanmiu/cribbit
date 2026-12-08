@@ -71,7 +71,7 @@ class LeaseLost extends Error {
  * reads its lease in the same transaction first, so a runner that lost the
  * lease while its tab slept never writes over the runner that took it on.
  */
-export function createRunnerWrites(db: Firestore): RunnerWrites {
+export const createRunnerWrites = (db: Firestore): RunnerWrites => {
   const runnerRef = (cribId: string, runnerId: string) =>
     doc(db, cribChildPath(cribId, "runners", runnerId));
   const leaseRef = (cribId: string, critterId: string) =>
@@ -202,4 +202,4 @@ export function createRunnerWrites(db: Firestore): RunnerWrites {
     setActivity: (cribId, runner, critterId, activity) =>
       updateHeld(cribId, runner, critterId, { activity }),
   };
-}
+};

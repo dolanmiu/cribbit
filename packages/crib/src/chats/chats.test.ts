@@ -16,7 +16,7 @@ import {
 
 const nowMs = 1_000_000_000;
 
-function chat(overrides: Partial<StoredChat> = {}): StoredChat {
+const chat = (overrides: Partial<StoredChat> = {}): StoredChat => {
   return {
     id: "clover_pip",
     critters: ["pip", "clover"],
@@ -25,13 +25,13 @@ function chat(overrides: Partial<StoredChat> = {}): StoredChat {
     updatedAtMs: nowMs,
     ...overrides,
   };
-}
+};
 
 /**
  * The sample crib with every critter run by its own terminal's agent and done
  * with its work, unless told otherwise.
  */
-function withAgents(change: (critter: StoredCritter) => Partial<StoredCritter> = () => ({})) {
+const withAgents = (change: (critter: StoredCritter) => Partial<StoredCritter> = () => ({})) => {
   const crib = sampleCrib();
 
   return {
@@ -47,7 +47,7 @@ function withAgents(change: (critter: StoredCritter) => Partial<StoredCritter> =
       ...change(critter),
     })),
   } satisfies RunningCrib;
-}
+};
 
 describe("a chat", () => {
   it("takes turns, the one who started first, until it's said out", () => {

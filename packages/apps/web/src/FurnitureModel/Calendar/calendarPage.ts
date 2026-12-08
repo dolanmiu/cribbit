@@ -12,7 +12,7 @@ const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
  * The page for `now`, on the player's own calendar: everyone sees their own
  * today, as a calendar on their desk would show it.
  */
-export function calendarPage(now: Date, today: string | null): CalendarPage {
+export const calendarPage = (now: Date, today: string | null): CalendarPage => {
   const shown = today?.trim() ?? "";
 
   return {
@@ -20,19 +20,19 @@ export function calendarPage(now: Date, today: string | null): CalendarPage {
     day: now.getDate(),
     today: shown.length > 0 ? shown : null,
   };
-}
+};
 
 /**
  * `text` broken into lines no wider than `width` by `measure`, at most
  * `most` of them, the last cut short with an ellipsis if it all won't fit.
  * A word too long for a line is cut to fit it.
  */
-export function wrapLines(
+export const wrapLines = (
   text: string,
   width: number,
   most: number,
   measure: (line: string) => number,
-): string[] {
+): string[] => {
   const fit = (line: string): string => {
     let cut = line;
 
@@ -64,4 +64,4 @@ export function wrapLines(
     ...kept.slice(0, -1).map((line) => (measure(line) <= width ? line : fit(line))),
     fit(`${kept.at(-1)}…`),
   ];
-}
+};

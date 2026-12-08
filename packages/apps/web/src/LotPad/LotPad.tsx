@@ -8,7 +8,7 @@ type LotPadProps = {
 };
 
 /** The lot's corners in order, for its outline. */
-function outlinePositions(lot: Lot, y: number): Float32Array {
+const outlinePositions = (lot: Lot, y: number): Float32Array => {
   return new Float32Array(
     [
       [lot.minX, y, lot.minZ],
@@ -17,14 +17,14 @@ function outlinePositions(lot: Lot, y: number): Float32Array {
       [lot.minX, y, lot.maxZ],
     ].flat(),
   );
-}
+};
 
 /**
  * The buildable lot as a pale pad with a fine outline, shown while building or furnishing.
  * There is no grid: walls go wherever they are drawn, and the pad only says
  * where building may happen.
  */
-export function LotPad({ lot }: LotPadProps) {
+export const LotPad = ({ lot }: LotPadProps) => {
   const outline = useMemo(() => outlinePositions(lot, sceneLevels.pad + 0.002), [lot]);
   const width = lot.maxX - lot.minX;
   const depth = lot.maxZ - lot.minZ;
@@ -46,4 +46,4 @@ export function LotPad({ lot }: LotPadProps) {
       </lineLoop>
     </group>
   );
-}
+};

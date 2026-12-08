@@ -33,22 +33,22 @@ export type CritterLines = {
   readonly needs: readonly NeedLine[];
 };
 
-function bar(level: number): string {
+const bar = (level: number): string => {
   const filled = Math.round((level / 100) * barWidth);
 
   return "█".repeat(filled) + "░".repeat(barWidth - filled);
-}
+};
 
 /**
  * Where the checkout's critter runs, said from this terminal: here, in another
  * terminal open in the same checkout, or nowhere yet.
  */
-function placeOf(
+const placeOf = (
   crib: RunningCrib,
   runnerId: string,
   holder: string | null,
   nowMs: number,
-): string {
+): string => {
   if (holder === runnerId) {
     return "Running here";
   }
@@ -56,18 +56,18 @@ function placeOf(
   const other = crib.runners.find((runner) => runner.id === holder && isLive(runner, nowMs));
 
   return other === undefined ? "Waiting to start" : "Running in another terminal in this checkout";
-}
+};
 
 /**
  * The checkout's critter as the terminal shows it at `nowMs`: its needs
  * replayed to the shared clock's minute, as every player sees them.
  */
-export function critterLines(
+export const critterLines = (
   crib: RunningCrib,
   checkout: Checkout,
   runnerId: string,
   nowMs: number,
-): CritterLines | null {
+): CritterLines | null => {
   const critter = crib.critters.find(({ id }) => id === checkout.home);
 
   if (critter === undefined) {
@@ -92,4 +92,4 @@ export function critterLines(
       return { label: needSpecs[need].label, bar: bar(level), level };
     }),
   };
-}
+};

@@ -18,7 +18,7 @@ type ShopLayerProps = {
  * the ground picker, and the piece in hand as a ghost where it would go,
  * sage where it fits and terracotta where it doesn't.
  */
-export function ShopLayer({ lot, ghost, onPointer }: ShopLayerProps) {
+export const ShopLayer = ({ lot, ghost, onPointer }: ShopLayerProps) => {
   return (
     <group name="shop layer">
       <LotPad lot={lot} />
@@ -36,4 +36,4 @@ export function ShopLayer({ lot, ghost, onPointer }: ShopLayerProps) {
       )}
     </group>
   );
-}
+};

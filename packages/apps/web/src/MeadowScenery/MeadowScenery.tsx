@@ -15,7 +15,7 @@ import {
  * memoised, so drawing walls, which updates on every pointer move, never
  * redraws the landscape.
  */
-export const MeadowScenery = memo(function MeadowScenery() {
+export const MeadowScenery = memo(() => {
   return (
     <group name="meadow">
       <color args={["#d7e9e9"]} attach="background" />

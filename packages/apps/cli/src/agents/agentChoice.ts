@@ -54,7 +54,7 @@ const ids = knownAgents.map(({ id }) => id).join(", ");
  * names a known one; otherwise the first known agent whose API key is set.
  * Without any, tasks wait, and the terminal says how to set one up.
  */
-export function chooseAgent(env: NodeJS.ProcessEnv, requested?: string): AgentChoice {
+export const chooseAgent = (env: NodeJS.ProcessEnv, requested?: string): AgentChoice => {
   const command = env.CRIBBIT_AGENT_COMMAND?.trim().split(/\s+/).filter(Boolean) ?? [];
 
   if (command.length > 0) {
@@ -81,4 +81,4 @@ export function chooseAgent(env: NodeJS.ProcessEnv, requested?: string): AgentCh
           `choose one with --agent (${ids}), or run any ACP agent with CRIBBIT_AGENT_COMMAND.`,
       }
     : { kind: "chosen", label: keyed.label, launch: keyed.launch };
-}
+};

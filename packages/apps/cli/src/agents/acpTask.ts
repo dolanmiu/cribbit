@@ -55,10 +55,10 @@ const authRequired = -32000;
 /** The longest summary kept from what the agent last said. */
 const summaryLength = 300;
 
-function chosenOption(
+const chosenOption = (
   options: readonly PermissionOption[],
   answer: PermissionAnswer,
-): RequestPermissionOutcome {
+): RequestPermissionOutcome => {
   const option = optionsFor[answer]
     .map((kind) => options.find((each) => each.kind === kind))
     .find((each) => each !== undefined);
@@ -66,13 +66,13 @@ function chosenOption(
   return option === undefined
     ? { outcome: "cancelled" }
     : { outcome: "selected", optionId: option.optionId };
-}
+};
 
-function summaryOf(said: string): string {
+const summaryOf = (said: string): string => {
   const trimmed = said.trim();
 
   return trimmed.length === 0 ? "Done." : trimmed.slice(-summaryLength);
-}
+};
 
 /**
  * Runs `task` with an agent that speaks the Agent Client Protocol (ACP), the
@@ -82,7 +82,10 @@ function summaryOf(said: string): string {
  * shell access of its own, so the agent works on the checkout directly and
  * asks before it acts, and the person answers in the terminal.
  */
-export async function runAcpTask(agent: Stream | AgentApp, task: AgentTask): Promise<AgentOutcome> {
+export const runAcpTask = async (
+  agent: Stream | AgentApp,
+  task: AgentTask,
+): Promise<AgentOutcome> => {
   let said = "";
   const app = client({ name: "cribbit" })
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
@@ -150,4 +153,4 @@ export async function runAcpTask(agent: Stream | AgentApp, task: AgentTask): Pro
 
     throw error;
   }
-}
+};

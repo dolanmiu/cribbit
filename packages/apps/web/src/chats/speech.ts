@@ -12,7 +12,7 @@ export const lingerMs = 10_000;
  * agent is thinking of the next. Once a chat is over, its last line stays up
  * a moment longer; one left hanging just stops.
  */
-export function speechOf(chats: readonly StoredChat[], nowMs: number): Speech[] {
+export const speechOf = (chats: readonly StoredChat[], nowMs: number): Speech[] => {
   return chats.flatMap((chat) => {
     const last = chat.lines.length - 1;
     const live = chatIsLive(chat, nowMs);
@@ -23,11 +23,11 @@ export function speechOf(chats: readonly StoredChat[], nowMs: number): Speech[] 
 
     return next === null ? saying : [...saying, { critterId: next, words: null }];
   });
-}
+};
 
 /** The critters in a chat going on at `nowMs`, who meet at the bench for it. */
-export function chattingAt(chats: readonly StoredChat[], nowMs: number): ReadonlySet<string> {
+export const chattingAt = (chats: readonly StoredChat[], nowMs: number): ReadonlySet<string> => {
   return new Set(
     chats.filter((chat) => chatIsLive(chat, nowMs)).flatMap(({ critters }) => critters),
   );
-}
+};

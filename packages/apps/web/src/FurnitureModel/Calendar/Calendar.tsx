@@ -13,7 +13,7 @@ const lean = -0.2;
  * day at the top of its page and, once an agent wires up its `today` hook,
  * what's on today beneath.
  */
-export function Calendar({ shows }: { readonly shows: Readonly<Record<string, string>> }) {
+export const Calendar = ({ shows }: { readonly shows: Readonly<Record<string, string>> }) => {
   const { width, depth } = furnitureSpecs.calendar;
   const page = calendarPage(new Date(), shows.today ?? null);
   const picture = usePageTexture(page);
@@ -45,4 +45,4 @@ export function Calendar({ shows }: { readonly shows: Readonly<Record<string, st
       </group>
     </group>
   );
-}
+};

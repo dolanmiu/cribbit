@@ -23,15 +23,15 @@ type BuildPaletteProps = {
  * The build tools, raised out of the tray only while Build is the mode, so the
  * tray keeps one shape and the tools sit right above the switch that opened them.
  */
-export function BuildPalette({ tool, onToolChange }: BuildPaletteProps) {
-  function handleValueChange(value: string[]) {
+export const BuildPalette = ({ tool, onToolChange }: BuildPaletteProps) => {
+  const handleValueChange = (value: string[]) => {
     const nextTool = buildToolOrder.find((option) => option === value[0]);
 
     // Pressing the active tool again would leave build mode with no tool at all.
     if (nextTool) {
       onToolChange(nextTool);
     }
-  }
+  };
 
   return (
     <ToggleGroup
@@ -48,4 +48,4 @@ export function BuildPalette({ tool, onToolChange }: BuildPaletteProps) {
       ))}
     </ToggleGroup>
   );
-}
+};

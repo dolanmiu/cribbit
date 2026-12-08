@@ -11,7 +11,7 @@ const crib = sampleCrib();
 const finished = crib.tasks.find(({ state }) => state === "done");
 const finisher = crib.critters.find(({ id }) => id === finished?.critterId);
 
-function keepsake(changes: Partial<StoredKeepsake>): StoredKeepsake {
+const keepsake = (changes: Partial<StoredKeepsake>): StoredKeepsake => {
   return {
     id: "k1",
     taskId: finished?.id ?? "",
@@ -22,15 +22,15 @@ function keepsake(changes: Partial<StoredKeepsake>): StoredKeepsake {
     leftAtMs: Date.now(),
     ...changes,
   };
-}
+};
 
-function show(keepsakes: readonly StoredKeepsake[], onClose = vi.fn()) {
+const show = (keepsakes: readonly StoredKeepsake[], onClose = vi.fn()) => {
   const withKeepsakes: InhabitedCrib = { ...crib, keepsakes };
 
   render(<FlowerCard crib={withKeepsakes} onClose={onClose} taskId={finished?.id ?? ""} />);
 
   return screen.getByRole("region", { name: finished?.title });
-}
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();

@@ -14,29 +14,29 @@ export type NavCell = {
   readonly row: number;
 };
 
-export function navCellKey(cell: NavCell): string {
+export const navCellKey = (cell: NavCell): string => {
   return `${cell.col},${cell.row}`;
-}
+};
 
-export function navCellCentre(area: Lot, cell: NavCell): Vec2 {
+export const navCellCentre = (area: Lot, cell: NavCell): Vec2 => {
   return {
     x: area.minX + (cell.col + 0.5) * navCellSize,
     z: area.minZ + (cell.row + 0.5) * navCellSize,
   };
-}
+};
 
 /** The cell a point stands in, which may lie outside the lot. */
-export function navCellAt(area: Lot, point: Vec2): NavCell {
+export const navCellAt = (area: Lot, point: Vec2): NavCell => {
   return {
     col: Math.floor((point.x - area.minX) / navCellSize),
     row: Math.floor((point.z - area.minZ) / navCellSize),
   };
-}
+};
 
 /** Whether a cell is part of the lot's floor. */
-export function containsCell(area: Lot, cell: NavCell): boolean {
+export const containsCell = (area: Lot, cell: NavCell): boolean => {
   const cols = Math.round((area.maxX - area.minX) / navCellSize);
   const rows = Math.round((area.maxZ - area.minZ) / navCellSize);
 
   return cell.col >= 0 && cell.col < cols && cell.row >= 0 && cell.row < rows;
-}
+};

@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { nodPitch, type Pose, type Posture, postureAt } from "./poses";
 
 /** The most a posture's `part` reaches over a stretch of time, sampled finely. */
-function most(pose: Pose, part: keyof Posture, seconds: number): number {
+const most = (pose: Pose, part: keyof Posture, seconds: number): number => {
   return Math.max(
     ...Array.from({ length: 400 }, (_, step) =>
       Math.abs(postureAt(pose, (step * seconds) / 400)[part]),
     ),
   );
-}
+};
 
 describe("postureAt", () => {
   it("patters at a desk, hops to catch your eye, and sits still at rest", () => {

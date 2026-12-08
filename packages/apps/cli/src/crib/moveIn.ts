@@ -23,12 +23,12 @@ const settledIn = 80;
  * since renamed keeps its name. Its needs start at the crib's current minute,
  * so they don't drain for all the time before it arrived.
  */
-export async function moveIn(
+export const moveIn = async (
   db: Firestore,
   cribId: string,
   checkout: Checkout,
   clock: SharedClock,
-): Promise<void> {
+): Promise<void> => {
   const ref = doc(db, cribChildPath(cribId, "critters", checkout.home));
 
   await runTransaction(db, async (transaction) => {
@@ -53,4 +53,4 @@ export async function moveIn(
 
     transaction.set(ref, critter);
   });
-}
+};

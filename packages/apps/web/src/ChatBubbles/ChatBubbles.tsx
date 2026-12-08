@@ -26,7 +26,7 @@ type BubbleProps = {
 };
 
 /** One critter's bubble, which tells the meadow it's up so it can be kept over its head. */
-function Bubble({ critterId, name, words, bubbles }: BubbleProps) {
+const Bubble = ({ critterId, name, words, bubbles }: BubbleProps) => {
   const ref = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ function Bubble({ critterId, name, words, bubbles }: BubbleProps) {
       )}
     </li>
   );
-}
+};
 
 /**
  * What critters' agents are saying to each other in their chats on the
@@ -70,7 +70,7 @@ function Bubble({ critterId, name, words, bubbles }: BubbleProps) {
  * sit on the page over the meadow, which keeps each over its critter
  * (`SpeechAnchors`), and never take a click from it.
  */
-export function ChatBubbles({ chats, critters, bubbles }: ChatBubblesProps) {
+export const ChatBubbles = ({ chats, critters, bubbles }: ChatBubblesProps) => {
   const nowMs = useWallClock(lookAgainMs);
   const names = new Map(critters.map(({ id, name }) => [id, name]));
   const speech = speechOf(chats, nowMs).flatMap(({ critterId, words }) => {
@@ -90,4 +90,4 @@ export function ChatBubbles({ chats, critters, bubbles }: ChatBubblesProps) {
       ))}
     </ul>
   );
-}
+};

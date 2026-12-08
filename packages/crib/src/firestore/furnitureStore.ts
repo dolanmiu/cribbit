@@ -40,25 +40,25 @@ export type StoredHook = Omit<HookDocument, "setBy" | "setAt"> & {
 /** A hook as an agent writes it, with what it shows and how it was wired up. */
 export type NewHook = Omit<StoredHook, "setAtMs">;
 
-function byId<Item extends { readonly id: string }>(a: Item, b: Item): number {
+const byId = <Item extends { readonly id: string }>(a: Item, b: Item): number => {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-}
+};
 
 /**
  * The pieces standing in the crib, in id order so every reader lists them
  * alike. A piece of a kind this build doesn't sell yet, placed from a newer
  * one, is left out rather than drawn or described as something it isn't.
  */
-export function furnitureOf(docs: readonly QueryDocumentSnapshot[]): StandingPiece[] {
+export const furnitureOf = (docs: readonly QueryDocumentSnapshot[]): StandingPiece[] => {
   return docs
     .map((snapshot) => ({ id: snapshot.id, ...(snapshot.data() as FurnitureDocument) }))
     .filter(({ kind }) => (furnitureKinds as readonly string[]).includes(kind))
     .map(({ id, kind, at, rotation }) => ({ id, kind, at: { x: at.x, z: at.z }, rotation }))
     .sort(byId);
-}
+};
 
 /** Every hook wired up in the crib, in id order. */
-export function hooksOf(docs: readonly QueryDocumentSnapshot[]): StoredHook[] {
+export const hooksOf = (docs: readonly QueryDocumentSnapshot[]): StoredHook[] => {
   return docs
     .map((snapshot) => ({ id: snapshot.id, data: snapshot.data() as HookDocument }))
     .sort(byId)
@@ -71,7 +71,7 @@ export function hooksOf(docs: readonly QueryDocumentSnapshot[]): StoredHook[] {
       critterId: data.critterId,
       setAtMs: data.setAt?.toMillis() ?? null,
     }));
-}
+};
 
 /** Every hook key in the catalogue, so taking a piece away can clear whichever it had. */
 const everyHookKey = [
@@ -103,7 +103,7 @@ export type FurnishingsStore = {
   removePiece(cribId: string, furnitureId: string): Promise<void>;
 };
 
-export function createFurnishingsStore(db: Firestore): FurnishingsStore {
+export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
   return {
     async read(cribId) {
       const [furniture, hooks] = await Promise.all([
@@ -164,4 +164,4 @@ export function createFurnishingsStore(db: Firestore): FurnishingsStore {
       await batch.commit();
     },
   };
-}
+};

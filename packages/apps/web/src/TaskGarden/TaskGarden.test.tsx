@@ -7,7 +7,7 @@ import type { StoredKeepsake } from "@cribbit/crib/firestore";
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { TaskGarden } from "./TaskGarden";
 
-function task(id: string, state: QueuedTask["state"], finishedAgoMs = 60_000): QueuedTask {
+const task = (id: string, state: QueuedTask["state"], finishedAgoMs = 60_000): QueuedTask => {
   return {
     id,
     critterId: "pip",
@@ -16,7 +16,7 @@ function task(id: string, state: QueuedTask["state"], finishedAgoMs = 60_000): Q
     order: 1,
     updatedAtMs: Date.now() - finishedAgoMs,
   };
-}
+};
 
 const notes: StoredKeepsake = {
   id: "k1",

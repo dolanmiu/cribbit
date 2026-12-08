@@ -19,11 +19,11 @@ export const yesterday = Timestamp.fromMillis(Date.now() - 86_400_000);
 export const tomorrow = Timestamp.fromMillis(Date.now() + 86_400_000);
 
 /** A moment `seconds` ago, for a runner that beat that long ago. */
-export function secondsAgo(seconds: number): Timestamp {
+export const secondsAgo = (seconds: number): Timestamp => {
   return Timestamp.fromMillis(Date.now() - seconds * 1000);
-}
+};
 
-export function newCrib(founder: string): DocumentData {
+export const newCrib = (founder: string): DocumentData => {
   return {
     name: "Mossbell",
     ownerUid: founder,
@@ -31,17 +31,17 @@ export function newCrib(founder: string): DocumentData {
     hosting: "local",
     clock: { minute: 580, speed: "play", setAt: serverTimestamp(), keptAt: serverTimestamp() },
   };
-}
+};
 
-export function newMembership(
+export const newMembership = (
   uid: string,
   role: MemberRole,
   invite: string | null = null,
-): DocumentData {
+): DocumentData => {
   return { uid, role, displayName: "Pip", photoUrl: null, joinedAt: serverTimestamp(), invite };
-}
+};
 
-export function newInvite(expiresAt: Timestamp = tomorrow): DocumentData {
+export const newInvite = (expiresAt: Timestamp = tomorrow): DocumentData => {
   return {
     cribId,
     cribName: "Mossbell",
@@ -50,7 +50,7 @@ export function newInvite(expiresAt: Timestamp = tomorrow): DocumentData {
     createdAt: serverTimestamp(),
     expiresAt,
   };
-}
+};
 
 const levels: NeedLevels = {
   hunger: 64,
@@ -61,7 +61,7 @@ const levels: NeedLevels = {
   comfort: 66,
 };
 
-export function newCritter(): DocumentData {
+export const newCritter = (): DocumentData => {
   return {
     name: "Pip",
     species: "frog",
@@ -72,9 +72,9 @@ export function newCritter(): DocumentData {
     needs: { levels, tending: null, minute: 580 },
     createdAt: serverTimestamp(),
   };
-}
+};
 
-export function newRunner(uid: string): DocumentData {
+export const newRunner = (uid: string): DocumentData => {
   return {
     uid,
     displayName: "Pip",
@@ -84,27 +84,27 @@ export function newRunner(uid: string): DocumentData {
     startedAt: serverTimestamp(),
     heartbeatAt: serverTimestamp(),
   };
-}
+};
 
 /** A runner as it stands, last beating `beatSecondsAgo` seconds ago. */
-export function runningRunner(uid: string, beatSecondsAgo = 0): DocumentData {
+export const runningRunner = (uid: string, beatSecondsAgo = 0): DocumentData => {
   return { ...newRunner(uid), startedAt: yesterday, heartbeatAt: secondsAgo(beatSecondsAgo) };
-}
+};
 
 /** A document as it was stored before critters and runners had homes. */
-export function withoutHome(data: DocumentData): DocumentData {
+export const withoutHome = (data: DocumentData): DocumentData => {
   return Object.fromEntries(Object.entries(data).filter(([key]) => key !== "home"));
-}
+};
 
-export function newLease(runner: string, uid: string): DocumentData {
+export const newLease = (runner: string, uid: string): DocumentData => {
   return { runner, uid, since: serverTimestamp() };
-}
+};
 
 /** Writes documents as they would stand, with the rules out of the way. */
-export async function seed(
+export const seed = async (
   environment: RulesTestEnvironment,
   documents: Readonly<Record<string, DocumentData>>,
-): Promise<void> {
+): Promise<void> => {
   await environment.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
 
@@ -112,10 +112,10 @@ export async function seed(
       await setDoc(doc(db, path), data);
     }
   });
-}
+};
 
 /** A crib that already has its owner and one invited player. */
-export async function seedCrib(environment: RulesTestEnvironment): Promise<void> {
+export const seedCrib = async (environment: RulesTestEnvironment): Promise<void> => {
   const stamped = (data: DocumentData): DocumentData => ({ ...data, joinedAt: yesterday });
 
   await seed(environment, {
@@ -130,4 +130,4 @@ export async function seedCrib(environment: RulesTestEnvironment): Promise<void>
     ),
     [invitePath(inviteCode)]: { ...newInvite(), createdAt: yesterday },
   });
-}
+};

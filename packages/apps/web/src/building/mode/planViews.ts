@@ -42,7 +42,7 @@ export type PlanView = {
 };
 
 /** The plan as built, with nothing pending. */
-export function viewPlan(plan: BuildPlan): PlanView {
+export const viewPlan = (plan: BuildPlan): PlanView => {
   return {
     walls: Object.values(plan.walls).map((wall) => ({
       id: wall.id,
@@ -59,4 +59,4 @@ export function viewPlan(plan: BuildPlan): PlanView {
     posts: Object.values(plan.nodes).map((node) => ({ id: node.id, at: node.at, tone: "solid" })),
     rooms: findRooms(plan).sort((a, b) => b.area - a.area),
   };
-}
+};

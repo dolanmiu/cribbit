@@ -11,9 +11,9 @@ const authMocks = vi.hoisted(() => ({
 
 vi.mock("firebase/auth", () => authMocks);
 
-function authWith(currentUser: unknown): Auth {
+const authWith = (currentUser: unknown): Auth => {
   return { currentUser, authStateReady: vi.fn(async () => {}) } as unknown as Auth;
-}
+};
 
 afterEach(() => {
   vi.clearAllMocks();

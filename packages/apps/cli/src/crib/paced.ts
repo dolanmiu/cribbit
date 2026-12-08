@@ -15,7 +15,7 @@ export type Paced<Value> = {
  * the time is up, and is replaced by any offered after it, so a flurry of
  * changes costs one send at the end of it rather than one each.
  */
-export function paced<Value>(everyMs: number, send: (value: Value) => void): Paced<Value> {
+export const paced = <Value>(everyMs: number, send: (value: Value) => void): Paced<Value> => {
   let sent: { readonly value: Value } | null = null;
   let sentAtMs = -Infinity;
   let waiting: { readonly value: Value } | null = null;
@@ -68,4 +68,4 @@ export function paced<Value>(everyMs: number, send: (value: Value) => void): Pac
       sent = null;
     },
   };
-}
+};

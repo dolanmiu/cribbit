@@ -17,13 +17,13 @@ const placeOf: Readonly<Record<Exclude<RunnerKind, "server">, (whose: string) =>
   cli: (whose) => `In ${whose} terminal`,
 };
 
-function describeRunner(runner: StoredRunner, uid: string): string {
+const describeRunner = (runner: StoredRunner, uid: string): string => {
   if (runner.kind === "server") {
     return "On Cribbit's servers";
   }
 
   return placeOf[runner.kind](runner.uid === uid ? "your" : `${runner.displayName}'s`);
-}
+};
 
 /**
  * Where each of the crib's critters runs at `nowMs`, as seen by `uid`. Every
@@ -31,11 +31,15 @@ function describeRunner(runner: StoredRunner, uid: string): string {
  * either. A critter whose runner has gone quiet is waiting for another, and
  * one that lives in a checkout can only wait for that checkout's terminal.
  */
-export function whereCrittersRun(crib: CribSnapshot, uid: string, nowMs: number): RunningPlace[] {
+export const whereCrittersRun = (
+  crib: CribSnapshot,
+  uid: string,
+  nowMs: number,
+): RunningPlace[] => {
   return crib.critters.map(({ id, name, home, runner: runnerId }) => {
     const runner = crib.runners.find((each) => each.id === runnerId && isLive(each, nowMs));
     const waiting = home === null ? "Waiting for a computer" : "Waiting for its terminal";
 
     return { id, name, place: runner === undefined ? waiting : describeRunner(runner, uid) };
   });
-}
+};

@@ -30,10 +30,10 @@ const checkout: Checkout = {
 const signInUrl = "https://cribbit.example/connect?port=5123&state=abc";
 const running: TerminalSession[] = [];
 
-function fakeServices(
+const fakeServices = (
   restored: typeof account | null = account,
   extra: Partial<TerminalServices> = {},
-) {
+) => {
   const accounts: TerminalAccounts = {
     restore: vi.fn(async () => restored),
     signInWithGoogle: vi.fn(async () => account),
@@ -60,30 +60,30 @@ function fakeServices(
   };
 
   return { services, accounts, signIn };
-}
+};
 
 /** Starts the terminal, remembering every step it reports. */
-function start(services: TerminalServices) {
+const start = (services: TerminalServices) => {
   const steps: TerminalStep[] = [];
   const session = startTerminal(services, (step) => steps.push(step));
 
   running.push(session);
 
   return { steps, stop: session.stop, last: () => steps.at(-1) };
-}
+};
 
 /** Lets every write and the reads they set off run. */
-async function settle(): Promise<void> {
+const settle = async (): Promise<void> => {
   for (let round = 0; round < 20; round += 1) {
     await new Promise((resolve) => setTimeout(resolve));
   }
-}
+};
 
 /** Puts `account` in the sample crib, as an invite would. */
-function joinSampleCrib(): void {
+const joinSampleCrib = (): void => {
   seedCrib("crib-1");
   firestore.docs.set(`cribs/crib-1/members/${account.uid}`, { uid: account.uid, role: "member" });
-}
+};
 
 // The fake server stamps every write at one moment, so the runner counts as
 // beating only just after it.

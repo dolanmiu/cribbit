@@ -35,7 +35,7 @@ export const sessionFile = (configDir: string): string => join(configDir, "sessi
  * `VITE_FIREBASE_EMULATORS=true` it talks to the local emulators, as the web
  * app does.
  */
-export function connectFirebase(configDir: string): FirebaseServices | null {
+export const connectFirebase = (configDir: string): FirebaseServices | null => {
   const values = Object.values(firebaseConfig);
 
   if (values.some((value) => value === undefined || value.trim().length === 0)) {
@@ -52,4 +52,4 @@ export function connectFirebase(configDir: string): FirebaseServices | null {
   }
 
   return { app, auth, db };
-}
+};

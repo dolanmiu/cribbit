@@ -25,12 +25,7 @@ const lookAgainMs = 60 * 60_000;
  * each task done this week (`gardenFlowers`), so a busy week shows as a fuller
  * bed, each linking back to whatever its agent left in the world.
  */
-export const TaskGarden = memo(function TaskGarden({
-  tasks,
-  keepsakes,
-  chosen,
-  onFlower,
-}: TaskGardenProps) {
+export const TaskGarden = memo(({ tasks, keepsakes, chosen, onFlower }: TaskGardenProps) => {
   const nowMs = useWallClock(lookAgainMs);
   const flowers = useMemo(() => gardenFlowers(tasks, keepsakes, nowMs), [tasks, keepsakes, nowMs]);
 

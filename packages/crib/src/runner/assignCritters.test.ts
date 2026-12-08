@@ -8,7 +8,7 @@ const free = (...ids: string[]): HeldCritter[] =>
 const older = sampleRunner({ id: "older", startedAtMs: 1 });
 const newer = sampleRunner({ id: "newer", startedAtMs: 2 });
 
-function sharesOf(assignment: ReadonlyMap<string, string>): Record<string, string[]> {
+const sharesOf = (assignment: ReadonlyMap<string, string>): Record<string, string[]> => {
   const shares: Record<string, string[]> = {};
 
   for (const [critter, runner] of assignment) {
@@ -16,7 +16,7 @@ function sharesOf(assignment: ReadonlyMap<string, string>): Record<string, strin
   }
 
   return shares;
-}
+};
 
 describe("assignCritters", () => {
   it("shares critters out evenly, the runner that arrived first taking any odd one", () => {

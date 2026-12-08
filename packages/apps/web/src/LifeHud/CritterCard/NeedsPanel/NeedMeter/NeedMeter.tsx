@@ -20,7 +20,7 @@ type NeedMeterProps = {
  * one has to judge a pastel shade to know a critter is running low. The fill is
  * drawn by CSS rather than a child element, so the meter stays a single leaf.
  */
-export function NeedMeter({ kind, level, refilling }: NeedMeterProps) {
+export const NeedMeter = ({ kind, level, refilling }: NeedMeterProps) => {
   const labelId = useId();
   const band = bandOf(level);
   const reading = [
@@ -48,4 +48,4 @@ export function NeedMeter({ kind, level, refilling }: NeedMeterProps) {
       <span className="need-meter__cue">{refilling && <RefillIcon />}</span>
     </li>
   );
-}
+};

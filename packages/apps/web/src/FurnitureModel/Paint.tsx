@@ -13,15 +13,15 @@ const ToneContext = createContext<PaintTone>("solid");
  * flat, see-through ghost, sage where it fits and terracotta where it
  * doesn't, as walls are in build mode, so it never reads as already there.
  */
-export function PaintAs({
+export const PaintAs = ({
   tone,
   children,
 }: {
   readonly tone: PaintTone;
   readonly children: ReactNode;
-}) {
+}) => {
   return <ToneContext value={tone}>{children}</ToneContext>;
-}
+};
 
 /**
  * A furniture part's material: cel-shaded in its own colour, like the rest
@@ -29,7 +29,7 @@ export function PaintAs({
  * part through this, so any of them can be a ghost without knowing it. A part
  * can carry a picture, such as a calendar's page, which a ghost leaves off.
  */
-export function Paint({
+export const Paint = ({
   color,
   glow = null,
   picture = null,
@@ -37,7 +37,7 @@ export function Paint({
   readonly color: string;
   readonly glow?: string | null;
   readonly picture?: Texture | null;
-}) {
+}) => {
   const tone = useContext(ToneContext);
 
   if (tone === "solid") {
@@ -58,4 +58,4 @@ export function Paint({
   return (
     <meshBasicMaterial color={look.colour} depthWrite={false} opacity={look.opacity} transparent />
   );
-}
+};

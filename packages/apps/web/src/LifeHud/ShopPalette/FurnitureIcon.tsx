@@ -58,7 +58,7 @@ const glyphs: Readonly<Record<FurnitureKind, readonly string[]>> = {
 };
 
 /** The glyph for a piece in the shop. */
-export function FurnitureIcon({ kind }: { readonly kind: FurnitureKind }) {
+export const FurnitureIcon = ({ kind }: { readonly kind: FurnitureKind }) => {
   return (
     <HudIcon>
       {glyphs[kind].map((path) => (
@@ -66,4 +66,4 @@ export function FurnitureIcon({ kind }: { readonly kind: FurnitureKind }) {
       ))}
     </HudIcon>
   );
-}
+};

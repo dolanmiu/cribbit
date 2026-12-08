@@ -19,7 +19,7 @@ export const meadowGrounds: Lot = { minX: -5, minZ: -4, maxX: 8, maxZ: 9 };
 const clearance = 0.3;
 
 /** The four sides of a rectangle, pushed out by `clearance`, as walls nobody can cross. */
-function outline(centre: Vec2, width: number, depth: number): NavBlocker[] {
+const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
   const left = centre.x - width / 2 - clearance;
   const right = centre.x + width / 2 + clearance;
   const back = centre.z - depth / 2 - clearance;
@@ -35,7 +35,7 @@ function outline(centre: Vec2, width: number, depth: number): NavBlocker[] {
     from,
     to: corners[(index + 1) % corners.length],
   }));
-}
+};
 
 /**
  * What stands in the meadow besides the walls the household builds: the
@@ -43,10 +43,10 @@ function outline(centre: Vec2, width: number, depth: number): NavBlocker[] {
  * desk for each of `household` critters, and the furniture they've placed.
  * Critters walk round these as they do round walls.
  */
-export function groundBlockers(
+export const groundBlockers = (
   household: number,
   furniture: readonly PlacedFurniture[] = [],
-): NavBlocker[] {
+): NavBlocker[] => {
   const desks = Array.from({ length: household }, (_, slot) => {
     const spot = deskSpot(slot);
 
@@ -64,4 +64,4 @@ export function groundBlockers(
     ...desks.flat(),
     ...furnitureBlockers(furniture, clearance),
   ];
-}
+};

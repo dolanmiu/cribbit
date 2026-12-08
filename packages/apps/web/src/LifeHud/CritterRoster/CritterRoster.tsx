@@ -19,11 +19,11 @@ type CritterRosterProps = {
  * What a portrait says after its critter's name: its status, or what its agent
  * is doing, then any need running low.
  */
-function describePortrait(critter: Critter, unmet: NeedKind | null): readonly string[] {
+const describePortrait = (critter: Critter, unmet: NeedKind | null): readonly string[] => {
   const status = statusLabelOf(critter);
 
   return unmet === null ? [status] : [status, needSpecs[unmet].lowMood];
-}
+};
 
 /**
  * The household strip: who is home, with the selected critter's current task
@@ -32,17 +32,17 @@ function describePortrait(critter: Critter, unmet: NeedKind | null): readonly st
  * household can be read without selecting each critter in turn. The tray owns
  * the selection, because the needs card follows it too.
  */
-export function CritterRoster({ critters, selected, onSelect }: CritterRosterProps) {
+export const CritterRoster = ({ critters, selected, onSelect }: CritterRosterProps) => {
   const selectedStatus = statusLabelOf(selected);
 
-  function handleValueChange(value: string[]) {
+  const handleValueChange = (value: string[]) => {
     const [id] = value;
 
     // Pressing the selected portrait again would empty the group; keep someone in view.
     if (id !== undefined) {
       onSelect(id);
     }
-  }
+  };
 
   return (
     <div className="life-hud__household">
@@ -96,4 +96,4 @@ export function CritterRoster({ critters, selected, onSelect }: CritterRosterPro
       </div>
     </div>
   );
-}
+};

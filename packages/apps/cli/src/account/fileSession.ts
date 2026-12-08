@@ -19,25 +19,25 @@ type PersistenceContract = {
   _removeListener(key: string, listener: () => void): void;
 };
 
-async function readStored(path: string): Promise<Stored> {
+const readStored = async (path: string): Promise<Stored> => {
   try {
     return JSON.parse(await readFile(path, "utf8")) as Stored;
   } catch {
     return {};
   }
-}
+};
 
-async function writeStored(path: string, stored: Stored): Promise<void> {
+const writeStored = async (path: string, stored: Stored): Promise<void> => {
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
   await writeFile(path, JSON.stringify(stored), { mode: 0o600 });
-}
+};
 
 /**
  * Keeps the signed-in session in the file at `path`, readable only by its
  * owner, so the terminal stays signed in between runs as a browser does. It
  * holds a refresh token, so it is as private as a browser's own storage.
  */
-export function fileSession(path: string): Persistence {
+export const fileSession = (path: string): Persistence => {
   class FileSession implements PersistenceContract {
     static readonly type = "LOCAL";
     readonly type = "LOCAL";
@@ -67,9 +67,9 @@ export function fileSession(path: string): Persistence {
   }
 
   return FileSession as unknown as Persistence;
-}
+};
 
 /** Forgets the session, signing the terminal out. */
-export async function forgetSession(path: string): Promise<void> {
+export const forgetSession = async (path: string): Promise<void> => {
   await rm(path, { force: true });
-}
+};

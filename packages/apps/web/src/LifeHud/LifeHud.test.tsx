@@ -21,7 +21,13 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
 };
 
 /** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
-function Harness({ panStatus, onRecentre = vi.fn(), buildNote, piece, flowerTask }: HarnessProps) {
+const Harness = ({
+  panStatus,
+  onRecentre = vi.fn(),
+  buildNote,
+  piece,
+  flowerTask,
+}: HarnessProps) => {
   const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
   const [flower, setFlower] = useState<string | null>(flowerTask ?? null);
   const [mode, setMode] = useState<HudMode>("live");
@@ -56,7 +62,7 @@ function Harness({ panStatus, onRecentre = vi.fn(), buildNote, piece, flowerTask
       />
     </AccountProvider>
   );
-}
+};
 
 afterEach(() => {
   vi.useRealTimers();

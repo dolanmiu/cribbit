@@ -5,7 +5,7 @@ import type { AgentStatus } from "@cribbit/models";
 import type { CritterNeeds, NeedLevels } from "./needs";
 import { breaksOf, passMinute } from "./passMinute";
 
-function levelsAt(level: number, overrides: Partial<NeedLevels> = {}): NeedLevels {
+const levelsAt = (level: number, overrides: Partial<NeedLevels> = {}): NeedLevels => {
   return {
     hunger: level,
     energy: level,
@@ -15,14 +15,14 @@ function levelsAt(level: number, overrides: Partial<NeedLevels> = {}): NeedLevel
     comfort: level,
     ...overrides,
   };
-}
+};
 
-function passMinutes(needs: CritterNeeds, status: AgentStatus, minutes: number): CritterNeeds {
+const passMinutes = (needs: CritterNeeds, status: AgentStatus, minutes: number): CritterNeeds => {
   return Array.from({ length: minutes }).reduce<CritterNeeds>(
     (current) => passMinute(current, status, "anytime"),
     needs,
   );
-}
+};
 
 describe("passMinute", () => {
   it("drains every need by its own pace, quicker where the agent's work wears on it", () => {

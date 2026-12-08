@@ -16,14 +16,14 @@ export type Station = YardFitting & { readonly kind: FurnitureKind; readonly pos
  * `reach` in front of it and turned to face it, critters side by side along
  * `spread`. Its ground comes from the catalogue, turned as it stands.
  */
-function station(
+const station = (
   kind: FurnitureKind,
   pose: Pose,
   at: Vec2,
   facing: number,
   reach: number,
   spread: Vec2,
-): Station {
+): Station => {
   return {
     kind,
     pose,
@@ -34,7 +34,7 @@ function station(
     standFacing: facing + Math.PI,
     spread,
   };
-}
+};
 
 /** The steps that send a critter from its desk: writing and thinking keep it there. */
 export type StationKind = Exclude<AgentActivity, "writing" | "thinking">;
@@ -63,13 +63,13 @@ export const stations: Readonly<Record<StationKind, Station>> = {
 export const stationKinds: readonly StationKind[] = ["reading", "searching", "running", "fetching"];
 
 /** Which station `activity` sends a working critter to, or `null` for its own desk. */
-export function stationKindOf(activity: AgentActivity | null): StationKind | null {
+export const stationKindOf = (activity: AgentActivity | null): StationKind | null => {
   return activity === null || activity === "writing" || activity === "thinking" ? null : activity;
-}
+};
 
 /** The station `activity` sends a working critter to, or `null` for its own desk. */
-export function stationFor(activity: AgentActivity | null): Station | null {
+export const stationFor = (activity: AgentActivity | null): Station | null => {
   const kind = stationKindOf(activity);
 
   return kind === null ? null : stations[kind];
-}
+};

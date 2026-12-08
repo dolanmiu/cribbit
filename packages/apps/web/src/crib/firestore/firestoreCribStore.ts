@@ -39,7 +39,7 @@ import { foundCrib } from "./founding";
 import { planOf } from "./readPlan";
 
 /** Writes a new crib and everything in it as one batch, so it is never half-founded. */
-async function foundCribAt(db: Firestore, cribId: string, account: Account): Promise<void> {
+const foundCribAt = async (db: Firestore, cribId: string, account: Account): Promise<void> => {
   const founding = foundCrib(account);
   const batch = writeBatch(db);
 
@@ -53,14 +53,14 @@ async function foundCribAt(db: Firestore, cribId: string, account: Account): Pro
     batch.set(doc(db, cribChildPath(cribId, "tasks", id)), task);
   }
   await batch.commit();
-}
+};
 
 /**
  * Cribs in Firestore. The documents' shapes come from `@cribbit/models`, and
  * the rules refuse any write that strays from them, so what is read back is
  * trusted to have that shape.
  */
-export function createFirestoreCribStore(db: Firestore): CribStore {
+export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const furnishings = createFurnishingsStore(db);
   const keepsakeStore = createKeepsakeStore(db);
   const chatStore = createChatStore(db);
@@ -206,4 +206,4 @@ export function createFirestoreCribStore(db: Firestore): CribStore {
     ...createRunnerWrites(db),
     ...createTaskWrites(db),
   };
-}
+};

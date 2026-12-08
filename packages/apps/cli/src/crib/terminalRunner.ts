@@ -11,7 +11,7 @@ import type { TerminalAccount } from "../account/terminalAccounts";
  * Who this terminal runs as: a runner offering only the checkout's home, so it
  * takes on the checkout's critter and nothing else.
  */
-export function terminalRunner(account: TerminalAccount, home: string): RunnerIdentity {
+export const terminalRunner = (account: TerminalAccount, home: string): RunnerIdentity => {
   return {
     id: randomUUID(),
     uid: account.uid,
@@ -20,7 +20,7 @@ export function terminalRunner(account: TerminalAccount, home: string): RunnerId
     home,
     capacity: runnerSettings.terminalCapacity,
   };
-}
+};
 
 /**
  * Makes this terminal one of the computers running `cribId` as `runner`, until
@@ -31,14 +31,14 @@ export function terminalRunner(account: TerminalAccount, home: string): RunnerId
  * Stopping removes the runner, so its critter waits for the terminal's return
  * rather than for the others to notice it has gone quiet.
  */
-export function runInTerminal(
+export const runInTerminal = (
   db: Firestore,
   writes: RunnerWrites,
   cribId: string,
   runner: RunnerIdentity,
   onCrib: (crib: RunningCrib) => void,
   onError: (error: unknown) => void,
-): () => Promise<void> {
+): (() => Promise<void>) => {
   const performDuties = createDutyPerformer(writes, cribId, runner);
   let latest: RunningCrib | null = null;
   const lookOver = (): void => {
@@ -63,4 +63,4 @@ export function runInTerminal(
     unwatch();
     await writes.stopRunner(cribId, runner.id).catch(() => {});
   };
-}
+};

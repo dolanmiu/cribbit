@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { HomepageFeatures } from "../components/HomepageFeatures/HomepageFeatures";
 import styles from "./index.module.css";
 
-export default function Home(): ReactNode {
+const Home = (): ReactNode => {
   const { siteConfig } = useDocusaurusContext();
   const logoUrl = useBaseUrl("/img/logo.svg");
 
@@ -46,4 +46,6 @@ export default function Home(): ReactNode {
       </main>
     </Layout>
   );
-}
+};
+
+export default Home;

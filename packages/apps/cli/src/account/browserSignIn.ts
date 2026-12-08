@@ -20,7 +20,7 @@ const page = (message: string): string =>
   `<body style="font-family:system-ui;background:#eef3e6;color:#2f4a3a;display:grid;place-items:center;min-height:90vh">` +
   `<p style="font-size:1.25rem">${message}</p>`;
 
-function readBody(request: IncomingMessage): Promise<string> {
+const readBody = (request: IncomingMessage): Promise<string> => {
   return new Promise((resolve, reject) => {
     let body = "";
 
@@ -36,19 +36,19 @@ function readBody(request: IncomingMessage): Promise<string> {
     request.on("end", () => resolve(body));
     request.on("error", reject);
   });
-}
+};
 
-function sameCode(given: string, expected: string): boolean {
+const sameCode = (given: string, expected: string): boolean => {
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
 
   return a.length === b.length && timingSafeEqual(a, b);
-}
+};
 
-function answer(response: ServerResponse, status: number, message: string): void {
+const answer = (response: ServerResponse, status: number, message: string): void => {
   response.writeHead(status, { "Content-Type": "text/html; charset=utf-8", Connection: "close" });
   response.end(page(message));
-}
+};
 
 /**
  * Starts signing the terminal in through the web app. A terminal can't show
@@ -60,7 +60,7 @@ function answer(response: ServerResponse, status: number, message: string): void
  * or program can't sign the terminal in as someone else. The first good one
  * ends the listening.
  */
-export async function startBrowserSignIn(webUrl: string): Promise<BrowserSignIn> {
+export const startBrowserSignIn = async (webUrl: string): Promise<BrowserSignIn> => {
   const state = randomBytes(24).toString("base64url");
   const webOrigin = new URL(webUrl).origin;
   let settle: { resolve: (token: string) => void; reject: (error: Error) => void } | undefined;
@@ -107,4 +107,4 @@ export async function startBrowserSignIn(webUrl: string): Promise<BrowserSignIn>
       settle?.reject(new Error("Signing in was stopped."));
     },
   };
-}
+};

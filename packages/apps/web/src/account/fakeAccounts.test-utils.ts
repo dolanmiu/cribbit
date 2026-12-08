@@ -9,7 +9,7 @@ export const pip: Account = { uid: "u1", displayName: "Pip Meadows", photoUrl: n
  * and `signIn` waits until the test settles it, so every in-between state can
  * be looked at.
  */
-export function createFakeAccounts() {
+export const createFakeAccounts = () => {
   let listener: ((account: Account | null) => void) | null = null;
   let settle: { resolve: () => void; reject: (error: unknown) => void } | null = null;
 
@@ -45,4 +45,4 @@ export function createFakeAccounts() {
       settle?.reject(Object.assign(new Error(code), { code }));
     },
   };
-}
+};
