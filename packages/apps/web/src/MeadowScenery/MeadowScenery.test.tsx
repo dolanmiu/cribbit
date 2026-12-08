@@ -6,12 +6,11 @@ import { MeadowScenery } from "./MeadowScenery";
 import { treePositions } from "./sceneryLayout";
 
 describe("MeadowScenery", () => {
-  it("plants the cottage, the bunny and every tree from the layout", async () => {
+  it("plants the cottage and every tree from the layout", async () => {
     const renderer = await ReactThreeTestRenderer.create(<MeadowScenery />);
     const meadow = renderer.scene.find(named("meadow"));
 
     expect(meadow.findAll(named("cottage"))).toHaveLength(1);
-    expect(meadow.findAll(named("bunny"))).toHaveLength(1);
     const cones = meadow.findAll(
       (node) =>
         (node.instance as { geometry?: { type: string } }).geometry?.type === "ConeGeometry",

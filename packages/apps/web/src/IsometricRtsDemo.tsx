@@ -8,6 +8,7 @@ import { CameraRig } from "./CameraRig/CameraRig";
 import type { OpenCrib } from "./crib/cribSnapshot";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
+import { MeadowCritters } from "./MeadowCritters/MeadowCritters";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
 import { Structures } from "./Structures/Structures";
 import { useCameraPan } from "./useCameraPan";
@@ -58,6 +59,7 @@ export function IsometricRtsDemo({ crib, setClock, editPlan, queueTask, withdraw
         >
           <MeadowScenery />
           <Structures onPointer={build.onPointer} view={build.view} />
+          <MeadowCritters critters={crib.critters} plan={crib.plan} />
           {build.onPointer !== null && (
             <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
           )}

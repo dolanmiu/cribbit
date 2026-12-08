@@ -221,7 +221,7 @@ components:
 
 The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, clock and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.
 
-Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed "sample data" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the isometric scene is the principal visual event.
+Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed "sample data" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the isometric scene is the principal visual event, where the household walks to its desks, comes forward when it needs you, and rests when it's done.
 
 **Key Characteristics:**
 
@@ -257,7 +257,7 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 
 ### Tertiary
 
-- **Terracotta Cue** (terracotta): Focus outlines, the "blocked" status dot and its breathing halo, the faint tint behind the "Needs you" chip (16%), whose text is a darkened terracotta (#84483f), the fill of a need bar running low (under 30), and the see-through build ghost for walls about to come down or that cannot go up.
+- **Terracotta Cue** (terracotta): Focus outlines, the "blocked" status dot and its breathing halo (in the tray, and floating over a critter in the scene), the faint tint behind the "Needs you" chip (16%), whose text is a darkened terracotta (#84483f), the fill of a need bar running low (under 30), and the see-through build ghost for walls about to come down or that cannot go up.
 
 ### Neutral
 
@@ -334,7 +334,7 @@ Depth is soft and ambient. The scene earns its depth from orthographic projectio
 
 The form language is rounded and organic. The tray has 2rem corners (1.6rem compact) and carries a 1px dashed contour 6px inside its rim at 1.55rem (1.2rem compact), so the inner curve follows the outer one. Portraits and status dots are circles; chips, the speed track, its toggles, the recentre button and the sample tag are pills; mode tiles are 3.6rem squares with 1rem corners that turn into pills on the compact tray.
 
-Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle. In the scene, the cottage is the only prominent right angle besides whatever the household builds.
+Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle, and each walks the scene as a low-poly figure in its portrait's colours. In the scene, the cottage is the only prominent right angle besides whatever the household builds.
 
 ### Named Rules
 
@@ -430,6 +430,16 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Rooms:** Any area closed in by walls gets a pale board floor (#e4cfa6), so indoors reads apart from the meadow in every mode.
 - **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot fit. A fitting with no room stands proud of the wall rather than cutting it.
 
+### Critters in the Scene
+
+- **Character:** The household as the same characters as their portraits: low-poly, toon-shaded figures in each portrait's colours, with flat dark eyes and pink cheeks. They are drawn in every mode.
+- **Where they go:** Status decides it, the same for every player. A working critter stands at its own desk in the work yard beside the cottage, off the lot, so nothing is built through it. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many. A done critter sits on the lawn between the cottage and the hills.
+- **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it and a pink mug.
+- **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the cottage and the desks, turning the short way round. A critter starts out standing where it belongs when the meadow opens, rather than walking there.
+- **At rest:** A working critter patters at its desk, one that needs you hops every 1.8s to catch your eye, and a done one sits still.
+- **Needs-you dot:** The tray's blocked dot floats over the head of a critter waiting on you: terracotta in a warm-paper ring, breathing its 22% halo on the tray's 2.4s loop, drawn flat and over everything so nothing hides it.
+- **Reduced motion:** Critters move straight to their spot and keep still, and the dot doesn't breathe.
+
 ### Sample Tag
 
 - **Style:** A badge-cream pill with a dashed faint-line border, riding the tray's top edge (pulled 55% above it, 2rem from the right; 1.5rem compact), reading "POC · sample data".
@@ -453,7 +463,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Do** fill pressed toggles with deep leaf and warm-paper content, and hover with pale cream.
 - **Do** draw new glyphs on the shared 24px, 1.8-stroke, round-cap recipe.
 - **Do** label sample or synthetic data plainly, as the dashed sample tag does.
-- **Do** keep motion small and eased: 320ms `cubic-bezier(0.16, 1, 0.3, 1)` for lifts, 200ms ease-out for colour changes, and cut everything to about 0.01ms under `prefers-reduced-motion`.
+- **Do** keep motion small and eased: 320ms `cubic-bezier(0.16, 1, 0.3, 1)` for lifts, 200ms ease-out for colour changes, and cut everything to about 0.01ms under `prefers-reduced-motion`, when critters in the scene move straight to their spot rather than walk.
 
 ### Don't:
 

@@ -1,10 +1,10 @@
-/** A resident bunny, so the meadow has someone in it before any agent arrives. */
-export function Bunny() {
+/** A rabbit critter, in the cream and pink of its portrait in the tray. */
+export function Rabbit() {
   return (
-    <group name="bunny" position={[4.2, -0.03, 0.4]} scale={1.18}>
+    <group name="rabbit">
       <mesh castShadow position={[0, 0.3, 0]}>
         <sphereGeometry args={[0.42, 12, 8]} />
-        <meshToonMaterial color="#f0e8d6" />
+        <meshToonMaterial color="#ebdfc8" />
       </mesh>
       <mesh castShadow position={[0, 0.65, 0.08]}>
         <sphereGeometry args={[0.29, 12, 8]} />

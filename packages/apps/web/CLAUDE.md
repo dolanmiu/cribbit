@@ -5,7 +5,8 @@ Keep Firebase initialization isolated in `src/services`; credentials are supplie
 through Vite environment variables and must never be committed.
 
 The web app presents an isometric life-sim POC. `src/IsometricRtsDemo.tsx` only
-composes the stage: `src/MeadowScenery` draws the landscape, `src/CameraRig` with
+composes the stage: `src/MeadowScenery` draws the landscape, `src/MeadowCritters`
+draws the household walking about it, `src/CameraRig` with
 `src/useCameraPan.ts` and `src/edgePan.ts` pans the camera, and build mode is
 described below. Keep this out of shared core UI until another surface needs it.
 The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tray
@@ -101,6 +102,14 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   who is in view. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
   with a thought bubble, so the household reads at a glance.
+- Critters walk the meadow by their status alone, so every player sees the
+  same and nothing is written as they walk. `src/critters/places` says where
+  each goes (`critterPlaces`: its desk in the work yard while working, the
+  front of the garden when it needs you, the lawn when done), and
+  `src/critters/walking` how it gets there: `strideAt` along a `findPath`
+  route over `meadowGrounds`, around walls and `groundBlockers` (the cottage
+  and desks). `src/MeadowCritters` draws them, moving each in `useFrame` from
+  refs so walking never re-renders React, and honours reduced motion.
 
 ## Build mode
 
@@ -123,10 +132,11 @@ thin event source:
   (`previewAction`) and commits both derive from it. Each commit is recorded as
   the latest `edit` for the stored plan, and `planChanged` takes the stored plan
   back. `useBuildMode` wires it to React and to the crib.
-- `src/building/navigation` is for future path-finding. Walls run at any angle,
-  so the lot is sampled as a fine grid of nav cells and a step is blocked when it
-  crosses a wall. `getNavNeighbours` plus a distance is all a path-finder (A*,
-  say) needs. Doors are passable and windows are not, as `openingSpecs` declares.
+- `src/building/navigation` is path-finding. Walls run at any angle, so the
+  ground is sampled as a fine grid of nav cells and a step is blocked when it
+  crosses a wall. `findPath` walks straight where it can, and otherwise runs A*
+  over `getNavNeighbours` and pulls the path taut into a few straight legs.
+  Doors are passable and windows are not, as `openingSpecs` declares.
 - `src/Structures` draws the plan in every mode: walls as ribbon meshes along
   their paths, round posts at joints and floors for rooms. `src/BuildLayer` adds
   the lot pad, cursor marker and invisible ground picker only while building.
