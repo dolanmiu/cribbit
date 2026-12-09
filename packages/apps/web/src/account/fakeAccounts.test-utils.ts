@@ -30,6 +30,7 @@ export const createFakeAccounts = () => {
       listener?.(null);
     }),
     googleIdToken: vi.fn(async () => "google-id-token"),
+    mayHost: vi.fn(async () => false),
   };
 
   return {

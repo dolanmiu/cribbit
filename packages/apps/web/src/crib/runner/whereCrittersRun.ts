@@ -28,8 +28,9 @@ const describeRunner = (runner: StoredRunner, uid: string): string => {
 /**
  * Where each of the crib's critters runs at `nowMs`, as seen by `uid`. Every
  * tab of theirs counts as their computer, since they cannot tell tabs apart
- * either. A critter whose runner has gone quiet is waiting for another, and
- * one that lives in a checkout can only wait for that checkout's terminal.
+ * either. A critter whose runner has gone quiet is waiting for another: one
+ * that lives in a checkout can only wait for that checkout's terminal, and one
+ * in a hosted crib for Cribbit's servers, since tabs only watch a hosted crib.
  */
 export const whereCrittersRun = (
   crib: CribSnapshot,
@@ -38,7 +39,12 @@ export const whereCrittersRun = (
 ): RunningPlace[] => {
   return crib.critters.map(({ id, name, home, runner: runnerId }) => {
     const runner = crib.runners.find((each) => each.id === runnerId && isLive(each, nowMs));
-    const waiting = home === null ? "Waiting for a computer" : "Waiting for its terminal";
+    const waiting =
+      home !== null
+        ? "Waiting for its terminal"
+        : crib.hosting === "hosted"
+          ? "Waiting for Cribbit's servers"
+          : "Waiting for a computer";
 
     return { id, name, place: runner === undefined ? waiting : describeRunner(runner, uid) };
   });

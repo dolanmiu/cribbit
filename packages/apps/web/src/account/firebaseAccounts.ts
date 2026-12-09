@@ -1,5 +1,6 @@
 import {
   type Auth,
+  getIdTokenResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithPopup,
@@ -7,6 +8,8 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
+
+import { hostedClaim } from "@cribbit/models";
 
 import type { Account, Accounts } from "./account";
 
@@ -47,6 +50,17 @@ export const createFirebaseAccounts = (auth: Auth): Accounts => {
       }
 
       return idToken;
+    },
+    async mayHost() {
+      const { currentUser } = auth;
+
+      if (currentUser === null) {
+        return false;
+      }
+
+      const { claims } = await getIdTokenResult(currentUser, true);
+
+      return claims[hostedClaim] === true;
     },
   };
 };

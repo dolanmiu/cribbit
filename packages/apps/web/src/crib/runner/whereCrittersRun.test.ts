@@ -51,4 +51,21 @@ describe("whereCrittersRun", () => {
       { id: "fern", name: "Fern", place: "Waiting for its terminal" },
     ]);
   });
+
+  it("says a hosted crib's critters wait for Cribbit's servers, which run them", () => {
+    const crib = sampleCrib();
+    const [pipCritter, cloverCritter] = crib.critters;
+    const runners = [sampleRunner({ id: "server-1", uid: "cribbit-server", kind: "server" })];
+    const critters = [
+      { ...pipCritter, runner: "server-1" },
+      { ...cloverCritter, runner: null },
+    ];
+
+    expect(
+      whereCrittersRun({ ...crib, hosting: "hosted", runners, critters }, pip.uid, Date.now()),
+    ).toEqual([
+      { id: "pip", name: "Pip", place: "On Cribbit's servers" },
+      { id: "clover", name: "Clover", place: "Waiting for Cribbit's servers" },
+    ]);
+  });
 });

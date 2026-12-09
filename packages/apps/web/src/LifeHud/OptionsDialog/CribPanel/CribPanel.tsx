@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { Badge } from "@cribbit/core/ui/components/badge";
 import type { CribHosting } from "@cribbit/models";
@@ -13,8 +13,6 @@ type HostingChoice = {
   readonly value: CribHosting;
   readonly name: string;
   readonly note: string;
-  /** Why it can't be chosen yet, if it can't. */
-  readonly unavailable?: string;
 };
 
 const hostingChoices: readonly HostingChoice[] = [
@@ -27,20 +25,66 @@ const hostingChoices: readonly HostingChoice[] = [
     value: "hosted",
     name: "On Cribbit's servers",
     note: "Life goes on while you're away. Needs a subscription.",
-    unavailable: "Not ready yet",
   },
 ];
 
+type CribPanelProps = {
+  readonly crib: CribSnapshot;
+  readonly setHosting: (hosting: CribHosting) => Promise<void>;
+};
+
+/**
+ * Whether the owner may host, once their account has said. Anyone else can't
+ * choose at all, so their account is never asked.
+ */
+const useMayHost = (isOwner: boolean): boolean | null => {
+  const { mayHost } = useSignedIn();
+  const [may, setMay] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!isOwner) {
+      return;
+    }
+
+    let current = true;
+
+    mayHost().then(
+      (answer) => current && setMay(answer),
+      () => current && setMay(false),
+    );
+
+    return () => {
+      current = false;
+    };
+  }, [isOwner, mayHost]);
+
+  return may;
+};
+
 /**
  * Where the crib runs, and whose computer runs each critter right now. Only
- * the owner may choose, and hosting waits on subscriptions, so for now the
- * choice shows where things stand rather than changing it.
+ * the owner may choose, and hosting only while their subscription is active,
+ * which the rules check again. The choice shows the crib as stored, so it
+ * moves when the write comes back, for every player at once.
  */
-export const CribPanel = ({ crib }: { crib: CribSnapshot }) => {
+export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
   const { account } = useSignedIn();
   const runningId = useId();
   const isOwner = crib.ownerUid === account.uid;
+  const mayHost = useMayHost(isOwner);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const places = whereCrittersRun(crib, account.uid, Date.now());
+  const isOpen = (choice: HostingChoice): boolean =>
+    isOwner && !saving && (choice.value === "local" || mayHost === true);
+
+  const choose = (hosting: CribHosting): void => {
+    setSaving(true);
+    setFailed(false);
+    setHosting(hosting)
+      .catch(() => setFailed(true))
+      .finally(() => setSaving(false));
+  };
 
   return (
     <div className="options-panel">
@@ -58,22 +102,27 @@ export const CribPanel = ({ crib }: { crib: CribSnapshot }) => {
             <input
               checked={crib.hosting === choice.value}
               className="crib-panel__radio"
-              disabled={!isOwner || choice.unavailable !== undefined}
+              disabled={!isOpen(choice)}
               name="hosting"
-              readOnly
+              onChange={() => choose(choice.value)}
               type="radio"
               value={choice.value}
             />
             <span className="crib-panel__choice-name">{choice.name}</span>
             <span className="crib-panel__choice-note">{choice.note}</span>
-            {choice.unavailable !== undefined && (
+            {isOwner && choice.value === "hosted" && mayHost === false && (
               <Badge className="crib-panel__badge" variant="outline">
-                {choice.unavailable}
+                Needs a subscription
               </Badge>
             )}
           </label>
         ))}
         {!isOwner && <p className="options-panel__note">Only the crib's owner can change this.</p>}
+        {failed && (
+          <p className="options-panel__note" role="alert">
+            Couldn't change where the crib runs. Try again.
+          </p>
+        )}
       </fieldset>
 
       <section aria-labelledby={runningId} className="crib-panel__running">

@@ -2,9 +2,11 @@ import { createContext, type ReactNode, useContext } from "react";
 
 import type { Account } from "./account";
 
-type SignedIn = {
+export type SignedIn = {
   readonly account: Account;
   readonly signOut: () => void;
+  /** Whether they may have Cribbit's servers run their cribs, read afresh each time. */
+  readonly mayHost: () => Promise<boolean>;
 };
 
 const AccountContext = createContext<SignedIn | null>(null);

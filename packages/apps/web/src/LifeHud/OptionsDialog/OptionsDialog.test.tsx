@@ -1,18 +1,45 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+
+import type { CribHosting } from "@cribbit/models";
 
 import { AccountProvider } from "../../account/AccountContext";
 import { pip } from "../../account/fakeAccounts.test-utils";
 import type { CribSnapshot } from "../../crib/cribSnapshot";
-import { sampleCrib, sampleRunner } from "../../crib/sampleCrib.test-utils";
+import { sampleCrib, sampleRunner, useSampleCrib } from "../../crib/sampleCrib.test-utils";
 import { OptionsDialog } from "./OptionsDialog";
 
-const openOptions = async (account = pip, signOut = vi.fn(), crib: CribSnapshot = sampleCrib()) => {
+type HostingSeams = {
+  readonly mayHost?: () => Promise<boolean>;
+  readonly setHosting?: (hosting: CribHosting) => Promise<void>;
+};
+
+/** The dialog over a sample crib held in state, so choosing where it runs comes back as the crib. */
+const StoredCrib = ({ setHosting }: { setHosting: (hosting: CribHosting) => void }) => {
+  const meadow = useSampleCrib();
+
+  return (
+    <OptionsDialog
+      crib={meadow.crib}
+      setHosting={async (hosting) => {
+        setHosting(hosting);
+        await meadow.setHosting(hosting);
+      }}
+    />
+  );
+};
+
+const openOptions = async (
+  account = pip,
+  signOut = vi.fn(),
+  crib: CribSnapshot = sampleCrib(),
+  { mayHost = vi.fn(async () => false), setHosting = vi.fn(async () => {}) }: HostingSeams = {},
+) => {
   const user = userEvent.setup();
   render(
-    <AccountProvider value={{ account, signOut }}>
-      <OptionsDialog crib={crib} />
+    <AccountProvider value={{ account, signOut, mayHost }}>
+      <OptionsDialog crib={crib} setHosting={setHosting} />
     </AccountProvider>,
   );
   await user.click(screen.getByRole("button", { name: "Options" }));
@@ -39,7 +66,7 @@ describe("OptionsDialog", () => {
     expect(within(dialog).getByRole("heading", { name: "Plugins" })).toBeInTheDocument();
   });
 
-  it("shows where the crib runs, with hosting not ready yet, and who runs each critter", async () => {
+  it("shows where the crib runs, hosting held back without a subscription, and who runs each critter", async () => {
     const crib = sampleCrib();
     const runner = sampleRunner({ id: "sam-tab", uid: "u2", displayName: "Sam" });
     const { dialog, user } = await openOptions(pip, vi.fn(), {
@@ -57,7 +84,7 @@ describe("OptionsDialog", () => {
 
     expect(within(hosting).getByRole("radio", { name: /On your computers/ })).toBeChecked();
     expect(within(hosting).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
-    expect(within(hosting).getByText("Not ready yet")).toBeInTheDocument();
+    expect(await within(hosting).findByText("Needs a subscription")).toBeInTheDocument();
     expect(within(hosting).queryByText(/Only the crib's owner/)).not.toBeInTheDocument();
     expect(
       within(running)
@@ -71,12 +98,81 @@ describe("OptionsDialog", () => {
   });
 
   it("tells a player that only the owner chooses where the crib runs", async () => {
-    const { dialog, user } = await openOptions(pip, vi.fn(), { ...sampleCrib(), ownerUid: "u2" });
+    const mayHost = vi.fn(async () => true);
+    const { dialog, user } = await openOptions(
+      pip,
+      vi.fn(),
+      { ...sampleCrib(), ownerUid: "u2" },
+      { mayHost },
+    );
 
     await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
 
     expect(within(dialog).getByRole("radio", { name: /On your computers/ })).toBeDisabled();
+    expect(within(dialog).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
     expect(within(dialog).getByText("Only the crib's owner can change this.")).toBeInTheDocument();
+    expect(within(dialog).queryByText("Needs a subscription")).not.toBeInTheDocument();
+    expect(mayHost).not.toHaveBeenCalled();
+  });
+
+  it("lets an owner with a subscription host the crib, and bring it back to their computers", async () => {
+    const chosen = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => true }}>
+        <StoredCrib setHosting={chosen} />
+      </AccountProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Options" }));
+    const dialog = await screen.findByRole("dialog", { name: "Options" });
+    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    const hosted = within(dialog).getByRole("radio", { name: /On Cribbit's servers/ });
+    const local = within(dialog).getByRole("radio", { name: /On your computers/ });
+
+    await waitFor(() => expect(hosted).toBeEnabled());
+    await user.click(hosted);
+    await waitFor(() => expect(hosted).toBeChecked());
+    expect(within(dialog).getByRole("region", { name: "Running now" })).toHaveTextContent(
+      "Waiting for Cribbit's servers",
+    );
+
+    await user.click(local);
+    await waitFor(() => expect(local).toBeChecked());
+    expect(chosen.mock.calls).toEqual([["hosted"], ["local"]]);
+  });
+
+  it("says when where the crib runs couldn't be changed", async () => {
+    const setHosting = vi.fn(async () => {
+      throw new Error("Missing or insufficient permissions.");
+    });
+    const { dialog, user } = await openOptions(pip, vi.fn(), sampleCrib(), {
+      mayHost: async () => true,
+      setHosting,
+    });
+
+    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    const hosted = within(dialog).getByRole("radio", { name: /On Cribbit's servers/ });
+    await waitFor(() => expect(hosted).toBeEnabled());
+    await user.click(hosted);
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Couldn't change where the crib runs.",
+    );
+    expect(hosted).not.toBeChecked();
+    expect(hosted).toBeEnabled();
+  });
+
+  it("holds hosting back if the account can't say whether it may host", async () => {
+    const { dialog, user } = await openOptions(pip, vi.fn(), sampleCrib(), {
+      mayHost: async () => {
+        throw new Error("offline");
+      },
+    });
+
+    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+
+    expect(await within(dialog).findByText("Needs a subscription")).toBeInTheDocument();
+    expect(within(dialog).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
   });
 
   it("says plainly that the other pages are not ready", async () => {

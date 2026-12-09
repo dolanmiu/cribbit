@@ -36,7 +36,7 @@ const Harness = ({
   const meadow = useSampleCrib();
 
   return (
-    <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
+    <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <LifeHud
         meadow={meadow}
         build={{ tool, note: buildNote ?? `Using the ${tool} tool`, onToolChange: setTool }}

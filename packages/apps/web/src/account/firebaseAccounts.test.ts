@@ -13,6 +13,7 @@ const authMocks = vi.hoisted(() => ({
       ),
     },
   ),
+  getIdTokenResult: vi.fn(async () => ({ claims: {} as Record<string, unknown> })),
   onAuthStateChanged: vi.fn(),
   reauthenticateWithPopup: vi.fn(async () => ({ idToken: "again" })),
   signInWithPopup: vi.fn(async (): Promise<{ idToken?: string }> => ({})),
@@ -76,6 +77,18 @@ describe("createFirebaseAccounts", () => {
       { uid: "u1" },
       expect.any(authMocks.GoogleAuthProvider),
     );
+  });
+
+  it("lets someone host only while a fresh token carries the hosted claim", async () => {
+    const signedOut = { ...auth, currentUser: null } as unknown as Auth;
+    const signedIn = { ...auth, currentUser: { uid: "u1" } } as unknown as Auth;
+
+    expect(await createFirebaseAccounts(signedOut).mayHost()).toBe(false);
+    expect(await createFirebaseAccounts(signedIn).mayHost()).toBe(false);
+    expect(authMocks.getIdTokenResult).toHaveBeenCalledWith({ uid: "u1" }, true);
+
+    authMocks.getIdTokenResult.mockResolvedValueOnce({ claims: { hosted: true } });
+    expect(await createFirebaseAccounts(signedIn).mayHost()).toBe(true);
   });
 
   it("fails if Google signs in without an ID token", async () => {

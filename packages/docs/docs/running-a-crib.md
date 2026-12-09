@@ -14,9 +14,10 @@ means running the agents behind them. Cribbit gives each crib one of two homes f
 | **Local**  | On the computers of everyone in the crib, shared out | Only while someone is there |
 | **Hosted** | On Cribbit's servers                                 | Always, even with nobody in |
 
-Every crib starts local. Hosting costs money to run, so it will need a subscription; until billing
-exists, the Options dialog's Crib page shows it as not ready, and the database rules only let a
-crib's owner choose it while their account carries the `hosted` claim that billing will set.
+Every crib starts local. Hosting costs money to run, so it needs a subscription. The crib's owner
+chooses on the Options dialog's Crib page, which offers hosting only while their account carries
+the `hosted` claim that billing will set, and the database rules check the claim again. Until
+billing exists, the claim is handed out by hand (see [Trying it out](#trying-it-out)).
 
 ## Runners
 
@@ -299,7 +300,6 @@ The server runs locally against the emulators with
 
 ### Still to come for hosted cribs
 
-- **Choosing it in the app.** The Crib page shows hosting but can't switch to it yet.
 - **Running it somewhere.** The server is one long-running process, not yet deployed.
 - **Billing.** A subscription sets the `hosted` claim on its owner, and lapsing clears it and turns
   the owner's cribs back to local. The server runs every crib marked hosted, so billing is what

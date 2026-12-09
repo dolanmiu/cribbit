@@ -20,7 +20,7 @@ const Harness = ({ critterId = "pip", crib, queueTask }: HarnessProps) => {
   const meadow = useSampleCrib();
 
   return (
-    <AccountProvider value={{ account: pip, signOut: vi.fn() }}>
+    <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <CritterCard
         crib={crib ?? meadow.crib}
         critter={findCritter(sampleCritters, critterId)}

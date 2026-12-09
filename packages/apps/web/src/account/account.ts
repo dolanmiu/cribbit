@@ -23,4 +23,11 @@ export type Accounts = {
    * Google account again.
    */
   googleIdToken(): Promise<string>;
+  /**
+   * Whether the signed-in person may have Cribbit's servers run their cribs:
+   * whether their account carries the `hosted` claim. It is read from a fresh
+   * token, so a subscription that has just started shows at once rather than
+   * when the session next refreshes.
+   */
+  mayHost(): Promise<boolean>;
 };

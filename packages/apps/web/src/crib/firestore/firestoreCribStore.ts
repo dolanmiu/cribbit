@@ -163,6 +163,10 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       });
     },
 
+    async setHosting(cribId, hosting) {
+      await updateDoc(doc(db, cribPath(cribId)), { hosting });
+    },
+
     async editPlan(cribId, uid, action) {
       const ref = doc(db, cribChildPath(cribId, "plans", mainPlanId));
 

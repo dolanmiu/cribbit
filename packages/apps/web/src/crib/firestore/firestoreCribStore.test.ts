@@ -75,6 +75,10 @@ describe("createFirestoreCribStore", () => {
       setAtMs: firestore.stampedAt,
       keptAtMs: firestore.stampedAt,
     });
+
+    await store.setHosting(pip.uid, "hosted");
+
+    expect(latest()?.hosting).toBe("hosted");
     stop();
   });
 

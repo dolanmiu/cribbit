@@ -1,5 +1,7 @@
 import { vi } from "vitest";
 
+import type { CribHosting } from "@cribbit/models";
+
 import type { CribSnapshot, CribStore } from "./cribSnapshot";
 import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
 
@@ -37,6 +39,10 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     }),
     setClock: vi.fn(async (_cribId: string, clock) => {
       current = applyClock(current, clock);
+      watcher?.(current);
+    }),
+    setHosting: vi.fn(async (_cribId: string, hosting: CribHosting) => {
+      current = { ...current, hosting };
       watcher?.(current);
     }),
     editPlan: vi.fn(async () => {}),
