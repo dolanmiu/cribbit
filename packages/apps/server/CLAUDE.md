@@ -35,7 +35,13 @@ and keeps them running. See `packages/docs/docs/running-a-crib.md`
 somewhere other than `firebase.json`'s ports. Against the real project it
 needs Application Default Credentials, to mint its token. `npm run build`
 writes `dist/server.js` and `dist/grantHosting.js`, with Cribbit's packages
-bundled in and Firebase left as dependencies. It isn't deployed yet.
+bundled in and Firebase left as dependencies.
+
+`Dockerfile.server` at the repository's root builds it into an image, and
+`.github/workflows/deploy-server.yml` runs that as a Cloud Run worker pool.
+Deploying is off until the `DEPLOY_SERVER` repository variable is `true`; the
+docs' "Running it on Google Cloud" lists what turning it on takes. If the
+built server imports a new package, the Dockerfile has to install it too.
 
 The tests never touch Firebase: `cribHost` takes the running of a crib as a
 function, and the rest run on `@cribbit/crib/testing/fakeFirestore`.

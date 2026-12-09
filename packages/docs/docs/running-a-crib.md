@@ -320,9 +320,42 @@ The server runs locally against the emulators with
 `VITE_FIREBASE_EMULATORS=true npm run serve --workspace @cribbit/server`. It reads the same
 `VITE_FIREBASE_*` settings as the web app.
 
+### Running it on Google Cloud
+
+The server is built into an image by `Dockerfile.server`, from the repository's root:
+
+```sh
+docker build --file Dockerfile.server --tag cribbit-server .
+```
+
+The image bundles Cribbit's own packages and installs only the two Firebase SDKs. It reads the
+same `VITE_FIREBASE_*` settings as the web app, and `docker stop` sends the SIGTERM that makes it
+leave its cribs.
+
+The `Deploy server` workflow pushes the image to Artifact Registry and runs it as a Cloud Run
+worker pool, `cribbit-server`, in `us-central1`, near the Firestore database. A worker pool suits
+it because the server answers no requests: it keeps one instance running, and a new deploy
+stops the old one with SIGTERM.
+
+Deploying is off. Until the `DEPLOY_SERVER` repository variable is `true`, a pull request that
+touches the server only builds its image, and nothing deploys. Turning it on takes these steps,
+done once by hand in the `cribbit-app` project:
+
+1. Enable the Cloud Run and Artifact Registry APIs (`run.googleapis.com`,
+   `artifactregistry.googleapis.com`).
+2. Make a Docker repository named `cribbit` in Artifact Registry, in `us-central1`.
+3. Make the `cribbit-server` service account the server runs as, and give it
+   `roles/iam.serviceAccountTokenCreator` on itself. The Admin SDK signs the server's custom token
+   with it. It needs no Firestore role, because it reaches Firestore as the `cribbit-server` user,
+   under the rules.
+4. Give the deploy account, `github-deploy`, `roles/run.admin`, `roles/artifactregistry.writer`,
+   and `roles/iam.serviceAccountUser` on `cribbit-server`.
+5. Make a `cribbit-server` environment in the repository's settings, and set the `DEPLOY_SERVER`
+   repository variable to `true`. The next push to `master` that touches the server deploys it,
+   or run the workflow by hand.
+
 ### Still to come for hosted cribs
 
-- **Running it somewhere.** The server is one long-running process, not yet deployed.
 - **Billing.** A subscription sets the `hosted` claim on its owner, and lapsing clears it and turns
   the owner's cribs back to local. The server runs every crib marked hosted, so billing is what
   ends hosting, not the server.

@@ -1,0 +1,30 @@
+# Cribbit's server, which runs the cribs their owners chose to host. Build it
+# from the repository's root: docker build -f Dockerfile.server .
+
+FROM node:24-slim AS build
+WORKDIR /repo
+COPY . .
+RUN npm ci --ignore-scripts --no-audit --no-fund
+RUN npx turbo run build --filter=@cribbit/server
+# The build bundles Cribbit's own packages and leaves Firebase as imports, so
+# the image installs just the two Firebase SDKs, at the versions it was built with.
+RUN mkdir /server \
+  && cp -r packages/apps/server/dist/. /server/ \
+  && node -e ' \
+    const version = (name) => require(`/repo/node_modules/${name}/package.json`).version; \
+    console.log(JSON.stringify({ \
+      name: "cribbit-server", private: true, type: "module", \
+      dependencies: { "firebase": version("firebase"), "firebase-admin": version("firebase-admin") }, \
+    }, null, 2)); \
+  ' > /server/package.json
+
+FROM node:24-slim
+ENV NODE_ENV=production
+WORKDIR /server
+COPY --from=build /server/package.json ./
+RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY --from=build /server/ ./
+USER node
+# Node itself, not npm, takes the SIGTERM a stop sends, so the server leaves
+# its cribs and frees their critters at once.
+CMD ["node", "server.js"]
