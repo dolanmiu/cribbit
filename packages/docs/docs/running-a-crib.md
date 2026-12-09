@@ -136,7 +136,7 @@ stays, to say how it went.
 | ----------------------------- | --------- | ---------- |
 | The agent starts on it        | `active`  | `working`  |
 | The agent asks to act         | `blocked` | `blocked`  |
-| The person answers            | `active`  | `working`  |
+| Someone answers               | `active`  | `working`  |
 | The agent finishes            | `done`    | `complete` |
 | The agent fails or is stopped | `failed`  | `complete` |
 
@@ -194,6 +194,22 @@ The agent is any program that speaks the
 checkout for each task, gives it the task's title as its prompt, and shows each step it takes. It
 asks the person before every step the agent wants permission for. See the [CLI](./cli.md#agents)
 for which agents it can run.
+
+### Answering from the meadow
+
+The terminal asks in the crib as well as on its own screen, so anyone in the crib can unblock an
+agent from the meadow. With the critter's `blocked` status, its runner writes the critter's
+`question`: what the agent wants to do (cut to 300 characters), whether it offers "always", and an
+id of its own. The selected critter's card shows it with the answers on offer, but only while the
+runner that asked is still beating, since nobody else could pass the answer on.
+
+A player answers by setting the question's `answer`, in a transaction that does so only if the
+question is still the one they saw and nobody has answered it yet. The rules hold that write to
+the answer alone: the question must already be there and unanswered, everything else about it
+stays as asked, and "always" only where the agent offered it. So the first answer to land wins.
+The runner takes an answer only to the question it is waiting on, matched by id, and the next
+status change clears the question. Whichever comes first, the terminal's answer or the meadow's,
+is the one the agent gets.
 
 ### What the agent is doing
 

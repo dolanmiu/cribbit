@@ -1,5 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import type { AgentQuestion } from "@cribbit/models";
+import { runnerSettings } from "@cribbit/models";
 
 import { AccountProvider } from "../../account/AccountContext";
 import { pip } from "../../account/fakeAccounts.test-utils";
@@ -13,10 +16,11 @@ type HarnessProps = {
   critterId?: string;
   crib?: InhabitedCrib;
   queueTask?: OpenCrib["queueTask"];
+  answerQuestion?: OpenCrib["answerQuestion"];
 };
 
 /** The card over a sample crib whose task writes land at once, as Firestore's listener brings them. */
-const Harness = ({ critterId = "pip", crib, queueTask }: HarnessProps) => {
+const Harness = ({ critterId = "pip", crib, queueTask, answerQuestion }: HarnessProps) => {
   const meadow = useSampleCrib();
 
   return (
@@ -24,11 +28,45 @@ const Harness = ({ critterId = "pip", crib, queueTask }: HarnessProps) => {
       <CritterCard
         crib={crib ?? meadow.crib}
         critter={findCritter(sampleCritters, critterId)}
+        onAnswer={answerQuestion ?? meadow.answerQuestion}
         onQueue={queueTask ?? meadow.queueTask}
         onWithdraw={meadow.withdrawTask}
       />
     </AccountProvider>
   );
+};
+
+const asked: AgentQuestion = {
+  id: "q1",
+  action: "Run npm test",
+  canAlways: false,
+  answer: null,
+};
+
+/** The sample crib with Pip's agent waiting on `question`, asked by a terminal beating `beatMs` ago. */
+const askingCrib = (question: AgentQuestion = asked, beatMs = 0): InhabitedCrib => {
+  const crib = sampleCrib();
+  const terminal = sampleRunner({
+    id: "terminal",
+    kind: "cli",
+    home: "checkout",
+    heartbeatAtMs: Date.now() - beatMs,
+  });
+
+  return {
+    ...crib,
+    runners: [terminal],
+    critters: [
+      {
+        ...crib.critters[0],
+        home: "checkout",
+        runner: "terminal",
+        status: "blocked",
+        question,
+      },
+      ...crib.critters.slice(1),
+    ],
+  };
 };
 
 const openTasks = () => {
@@ -117,6 +155,62 @@ describe("CritterCard", () => {
     );
 
     expect(openTasks()).toHaveTextContent("In your terminal");
+  });
+
+  it("asks for an answer to what the critter's agent is waiting on, whichever view is up", async () => {
+    const answerQuestion = vi.fn<OpenCrib["answerQuestion"]>(async () => {});
+    const { rerender } = render(<Harness answerQuestion={answerQuestion} crib={askingCrib()} />);
+    const prompt = screen.getByRole("region", { name: "Pip needs you" });
+
+    expect(prompt).toHaveTextContent("Its agent wants to: Run npm test");
+    expect(within(prompt).queryByRole("button", { name: "Always allow" })).toBeNull();
+    openTasks();
+    expect(screen.getByRole("region", { name: "Pip needs you" })).toBeInTheDocument();
+
+    fireEvent.click(within(prompt).getByRole("button", { name: "Allow once" }));
+
+    expect(answerQuestion).toHaveBeenCalledWith("pip", "q1", "once");
+    await waitFor(() =>
+      expect(within(prompt).getByRole("button", { name: "Allow once" })).toBeEnabled(),
+    );
+
+    rerender(
+      <Harness answerQuestion={answerQuestion} crib={askingCrib({ ...asked, answer: "once" })} />,
+    );
+
+    expect(screen.queryByRole("region", { name: "Pip needs you" })).toBeNull();
+  });
+
+  it("offers to always allow it only where the agent does", () => {
+    render(<Harness crib={askingCrib({ ...asked, canAlways: true })} />);
+    const prompt = screen.getByRole("region", { name: "Pip needs you" });
+
+    expect(
+      within(prompt)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["Allow once", "Always allow", "Don't allow"]);
+  });
+
+  it("says when an answer doesn't reach the critter", async () => {
+    render(
+      <Harness
+        answerQuestion={vi.fn(async () => Promise.reject(new Error("offline")))}
+        crib={askingCrib()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Don't allow" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "That answer didn't reach Pip. Try again.",
+    );
+  });
+
+  it("asks nothing once the terminal that asked has gone quiet", () => {
+    render(<Harness crib={askingCrib(asked, (runnerSettings.staleAfterSeconds + 5) * 1000)} />);
+
+    expect(screen.queryByRole("region", { name: "Pip needs you" })).toBeNull();
   });
 
   it("says when a critter has nothing to do", () => {

@@ -49,6 +49,7 @@ const critterDocument = (
     home: null,
     status: critter.status,
     activity: null,
+    question: null,
     position: startingSpot(index),
     needs: { ...critter.needs, minute: openingMinute },
     createdAt: stamp,

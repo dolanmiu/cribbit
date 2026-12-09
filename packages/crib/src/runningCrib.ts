@@ -1,5 +1,6 @@
 import type {
   AgentActivity,
+  AgentQuestion,
   AgentStatus,
   ClockSpeed,
   CribHosting,
@@ -32,6 +33,8 @@ export type StoredCritter = {
   readonly status: AgentStatus;
   /** What its agent is doing right now, while it works; `null` otherwise. */
   readonly activity: AgentActivity | null;
+  /** What its agent is waiting on someone to allow, while it is blocked; `null` otherwise. */
+  readonly question: AgentQuestion | null;
   readonly needs: StoredNeeds;
   /** The runner holding its lease, which may since have stopped beating; `null` if none. */
   readonly runner: string | null;

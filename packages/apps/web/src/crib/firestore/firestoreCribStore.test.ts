@@ -82,6 +82,21 @@ describe("createFirestoreCribStore", () => {
     stop();
   });
 
+  it("answers a critter's question once, and only the question asked", async () => {
+    const store = createFirestoreCribStore(db);
+    const cribId = await store.openCrib(pip);
+    const pipPath = `cribs/${cribId}/critters/pip`;
+    const question = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
+    firestore.docs.set(pipPath, { ...firestore.docs.get(pipPath), question });
+
+    await store.answerQuestion(cribId, "pip", "an-earlier-one", "no");
+    expect(firestore.docs.get(pipPath)?.question).toEqual(question);
+
+    await store.answerQuestion(cribId, "pip", "q1", "once");
+    await store.answerQuestion(cribId, "pip", "q1", "no");
+    expect(firestore.docs.get(pipPath)?.question).toEqual({ ...question, answer: "once" });
+  });
+
   it("says when the crib it is watching is gone", () => {
     const { errors } = watchCrib("missing");
 

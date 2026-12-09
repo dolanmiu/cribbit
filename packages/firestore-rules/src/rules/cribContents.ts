@@ -118,9 +118,31 @@ export const createPlansRules = (root: RootFunctions): IFirestoreRulesModelConst
 const livedFields: readonly (keyof CritterDocument & string)[] = [
   "status",
   "activity",
+  "question",
   "needs",
   "position",
 ];
+
+/**
+ * The write answers the question the critter's agent is waiting on, and does
+ * nothing else: the question stays as its runner asked it, it had no answer
+ * yet, and "always" only where the agent offered it. A question is answered
+ * once, so two players answering together can't both have their way.
+ */
+const answersQuestion = (): string => {
+  const asked = fieldOr<CritterDocument>(stored, "question", "null");
+  const answered = field<CritterDocument>(incoming, "question");
+
+  return allOf(
+    changesOnly<CritterDocument>("question"),
+    `${asked} is map`,
+    `${asked}.answer == null`,
+    `${answered} is map`,
+    `${answered}.diff(${asked}).affectedKeys().hasOnly(['answer'])`,
+    `${answered}.answer != null`,
+    anyOf(`${answered}.answer != 'always'`, `${asked}.canAlways == true`),
+  );
+};
 
 /**
  * Critters. Anyone in the crib may rename one, but while a live runner holds its
@@ -128,7 +150,8 @@ const livedFields: readonly (keyof CritterDocument & string)[] = [
  * computer that lost the lease while it was asleep and wakes to write what it
  * last knew over the new runner's work. A critter's home never changes, since
  * its agent's work is in that checkout; one stored before homes existed has
- * none, and keeps none. In a hosted crib, Cribbit's server changes what a
+ * none, and keeps none. Anyone in the crib may answer what its agent asks,
+ * which is the one change to what it is doing that isn't the runner's. In a hosted crib, Cribbit's server changes what a
  * critter it holds is doing, and nothing else about it.
  */
 export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
@@ -148,6 +171,7 @@ export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelCo
         `!exists(${lease})`,
         `${field<LeaseDocument>(holder, "uid")} == ${signedInUid}`,
         `!${isLiveRunner(field<LeaseDocument>(holder, "runner"))}`,
+        answersQuestion(),
       ),
     ],
     server: {

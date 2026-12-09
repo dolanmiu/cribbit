@@ -24,6 +24,31 @@ export const agentActivities = [
 
 export type AgentActivity = (typeof agentActivities)[number];
 
+/**
+ * How a person can answer an agent that asks before it acts: allow this once,
+ * allow it for the rest of the task, or not allow it.
+ */
+export const permissionAnswers = ["once", "always", "no"] as const;
+
+export type PermissionAnswer = (typeof permissionAnswers)[number];
+
+/**
+ * What a critter's agent is waiting on someone to allow, so anyone in the
+ * meadow can answer it, not just the person at the terminal running it. Its
+ * runner asks and clears it; any member may answer it once, which the runner
+ * reads back and passes to the agent. Each question has its own id, so an
+ * answer to one never reaches the next.
+ */
+export type AgentQuestion = {
+  readonly id: string;
+  /** What the agent wants to do, as the agent put it. */
+  readonly action: string;
+  /** Whether the agent offers to stop asking about this for the rest of the task. */
+  readonly canAlways: boolean;
+  /** How someone answered it, or `null` while it waits. */
+  readonly answer: PermissionAnswer | null;
+};
+
 /** The hand-drawn creatures a critter can be, each with its own portrait. */
 export const critterSpecies = ["frog", "rabbit", "bear"] as const;
 
@@ -74,6 +99,11 @@ export type CritterDocument = {
    * status.
    */
   readonly activity: AgentActivity | null;
+  /**
+   * What its agent is waiting on someone to allow, while it is blocked, or
+   * `null`. Its runner writes it, and every change of status clears it.
+   */
+  readonly question: AgentQuestion | null;
   readonly position: GroundPoint;
   readonly needs: StoredNeeds;
   readonly createdAt: Timestamp;
@@ -87,6 +117,16 @@ export const critterSchema: DocumentSchema<CritterDocument> = {
   home: { kind: "string", maxLength: limits.id, nullable: true },
   status: { kind: "oneOf", values: agentStatuses },
   activity: { kind: "oneOf", values: agentActivities, nullable: true },
+  question: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      id: { kind: "string", maxLength: limits.id },
+      action: { kind: "string", maxLength: limits.action },
+      canAlways: { kind: "bool" },
+      answer: { kind: "oneOf", values: permissionAnswers, nullable: true },
+    },
+  },
   position: groundPointSpec,
   needs: {
     kind: "shape",

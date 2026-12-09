@@ -1,4 +1,5 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
+import { randomUUID } from "node:crypto";
 
 import {
   type NeedKind,
@@ -14,6 +15,7 @@ import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
 import {
   type AgentActivity,
   type AgentStatus,
+  limits,
   runnerSettings,
   type TaskState,
 } from "@cribbit/models";
@@ -54,7 +56,7 @@ export type TaskRunnerOptions = {
   /** Tools the agent gets for every task, such as the crib's own. */
   readonly mcpServers: readonly McpServer[];
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity">;
+  readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion">;
   readonly tasks: Pick<TaskWrites, "setState">;
   readonly onWork: (work: WorkState) => void;
 };
@@ -62,7 +64,7 @@ export type TaskRunnerOptions = {
 export type TaskRunner = {
   /** Looks at the crib as it now stands, taking up the critter's next task if it can. */
   readonly look: (crib: RunningCrib) => void;
-  /** Answers the question the agent is waiting on. */
+  /** Answers the question the agent is waiting on, here in the terminal. */
   readonly answer: (answer: PermissionAnswer) => void;
   /** Adds a line to what the person sees of the agent, for work done beside its tasks. */
   readonly note: (line: string) => void;
@@ -107,7 +109,11 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   let latest: RunningCrib | null = null;
   let work: WorkState = idleWork(agent);
   let running: { readonly controller: AbortController; readonly done: Promise<void> } | null = null;
-  let answering: ((answer: PermissionAnswer) => void) | null = null;
+  // The question the agent waits on, and how to hand it the first answer, from wherever.
+  let answering: {
+    readonly id: string;
+    readonly resolve: (answer: PermissionAnswer, inMeadow?: boolean) => void;
+  } | null = null;
   let stopped = false;
   // A task has just ended, and the crib doesn't show the critter done with it yet.
   let settling = false;
@@ -146,22 +152,44 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     setStatus(status);
   };
 
+  // Asked in the crib too, so anyone in the meadow can answer as well as the
+  // person here; the status goes first, since every status clears the question.
   const ask = async (
     taskId: string,
     signal: AbortSignal,
     question: PermissionQuestion,
   ): Promise<PermissionAnswer> => {
+    const id = randomUUID();
+    const action = question.action.slice(0, limits.action);
+
     move(taskId, "blocked", "blocked");
+    write(() =>
+      options.writes.setQuestion(cribId, runner, critterId, {
+        id,
+        action,
+        canAlways: question.canAlways,
+        answer: null,
+      }),
+    );
     show({ question });
 
+    let inMeadow = false;
     const answer = await new Promise<PermissionAnswer>((resolve) => {
-      answering = resolve;
+      answering = {
+        id,
+        resolve: (given, fromMeadow = false) => {
+          inMeadow ||= fromMeadow;
+          resolve(given);
+        },
+      };
       signal.addEventListener("abort", () => resolve("no"), { once: true });
     });
 
     answering = null;
     show({ question: null });
-    say(`${answer === "no" ? "Not allowed" : "Allowed"}: ${question.action}`);
+    say(
+      `${answer === "no" ? "Not allowed" : "Allowed"}${inMeadow ? " in the meadow" : ""}: ${question.action}`,
+    );
 
     if (!signal.aborted) {
       move(taskId, "active", "working");
@@ -229,6 +257,11 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       return;
     }
 
+    // Someone answered in the meadow: only this question's answer counts.
+    if (critter.question?.answer != null && critter.question.id === answering?.id) {
+      answering.resolve(critter.question.answer, true);
+    }
+
     if (stopped || running !== null || agent.kind !== "chosen") {
       return;
     }
@@ -265,7 +298,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
   return {
     look,
-    answer: (answer) => answering?.(answer),
+    answer: (answer) => answering?.resolve(answer),
     note: say,
     stop: async () => {
       stopped = true;

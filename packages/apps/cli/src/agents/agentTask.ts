@@ -1,6 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import type { AgentActivity } from "@cribbit/models";
+import type { AgentActivity, PermissionAnswer } from "@cribbit/models";
 
 /** What an agent asks the person before it acts, and the answers it offers. */
 export type PermissionQuestion = {
@@ -10,7 +10,7 @@ export type PermissionQuestion = {
   readonly canAlways: boolean;
 };
 
-export type PermissionAnswer = "once" | "always" | "no";
+export type { PermissionAnswer } from "@cribbit/models";
 
 /**
  * One task for an agent to work through in a checkout. Any kind of agent runs

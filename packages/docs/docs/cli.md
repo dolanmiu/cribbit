@@ -71,7 +71,9 @@ burrow wants to: Edit src/clock.ts
 ```
 
 Press `y` to allow it once, `a` to allow that kind of thing for the rest of the task (when the
-agent offers it), or `n` to refuse. Leaving with Ctrl+C stops the task under way. Its changes stay
+agent offers it), or `n` to refuse. Anyone in your crib can answer it from the meadow too: the
+critter's card shows what the agent wants to do, with the same three answers. Whichever answer lands
+first is the one the agent gets, and the terminal says when it came from the meadow. Leaving with Ctrl+C stops the task under way. Its changes stay
 in the checkout, and the task is marked failed rather than run again over them.
 
 ## Agents

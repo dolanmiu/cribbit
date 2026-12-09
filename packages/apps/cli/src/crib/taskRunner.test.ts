@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { QueuedTask, RunnerIdentity, RunningCrib, StoredCritter } from "@cribbit/crib";
 import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
 import { sampleCrib, sampleMinute } from "@cribbit/crib/testing/sampleCrib";
+import { limits } from "@cribbit/models";
 
 import type { AgentChoice } from "../agents/agentChoice";
 import type { AgentOutcome, AgentTask } from "../agents/agentTask";
@@ -59,6 +60,7 @@ const startRunner = (
   const work: WorkState[] = [];
   const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
   const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
+  const setQuestion = vi.fn<RunnerWrites["setQuestion"]>(async () => {});
   const setState = vi.fn<TaskWrites["setState"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
@@ -75,7 +77,7 @@ const startRunner = (
           finish({ ok: false, summary: "Stopped before it finished." }),
         );
       }),
-    writes: { setStatus, setActivity },
+    writes: { setStatus, setActivity, setQuestion },
     tasks: { setState },
     onWork: (state) => work.push(state),
   });
@@ -86,8 +88,9 @@ const startRunner = (
   const statuses = () => setStatus.mock.calls.map(([, , change]) => change.status);
 
   const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
+  const questions = () => setQuestion.mock.calls.map(([, , , question]) => question);
 
-  return { taskRunner, runs, latest: () => work.at(-1), states, statuses, activities };
+  return { taskRunner, runs, latest: () => work.at(-1), states, statuses, activities, questions };
 };
 
 afterEach(async () => {
@@ -206,6 +209,46 @@ describe("createTaskRunner", () => {
     expect(latest()?.question).toBeNull();
     await vi.waitFor(() => expect(statuses().at(-1)).toBe("working"));
     expect(states().at(-1)).toBe("t:active");
+  });
+
+  it("asks the whole crib too, and takes the meadow's answer to that question only", async () => {
+    const { taskRunner, runs, latest, statuses, questions } = startRunner();
+    const tasks = [{ id: "t", title: "Fix it", state: "queued" as const, order: 0 }];
+
+    taskRunner.look(cribWith(tasks));
+    const asked = runs[0].task.ask({ action: "Run npm test", canAlways: false });
+    await vi.waitFor(() => expect(questions()).toHaveLength(1));
+    const { id } = questions()[0];
+
+    expect(questions()[0]).toEqual({ id, action: "Run npm test", canAlways: false, answer: null });
+    expect(statuses().at(-1)).toBe("blocked");
+
+    const answered = (questionId: string) =>
+      cribWith(tasks, runner.id, {
+        status: "blocked",
+        question: { id: questionId, action: "Run npm test", canAlways: false, answer: "no" },
+      });
+
+    taskRunner.look(answered("an-earlier-one"));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(latest()?.question).not.toBeNull();
+
+    taskRunner.look(answered(id));
+
+    expect(await asked).toBe("no");
+    expect(latest()?.question).toBeNull();
+    expect(latest()?.activity.at(-1)).toBe("Not allowed in the meadow: Run npm test");
+    await vi.waitFor(() => expect(statuses().at(-1)).toBe("working"));
+  });
+
+  it("keeps what the crib is asked to a line, however long the agent's step", async () => {
+    const { taskRunner, runs, questions } = startRunner();
+
+    taskRunner.look(cribWith([{ id: "t", title: "Fix it", state: "queued", order: 0 }]));
+    void runs[0].task.ask({ action: "x".repeat(1000), canAlways: false });
+    await vi.waitFor(() => expect(questions()).toHaveLength(1));
+
+    expect(questions()[0].action).toHaveLength(limits.action);
   });
 
   it("makes the critter's writes one after another, so its last status stands", async () => {

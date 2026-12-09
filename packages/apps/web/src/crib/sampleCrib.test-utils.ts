@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { nextOrder, type StoredRunner } from "@cribbit/crib";
+import { nextOrder, type StoredCritter, type StoredRunner } from "@cribbit/crib";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
@@ -32,6 +32,7 @@ export const sampleCrib = (): InhabitedCrib => {
     home: null,
     status: critter.status,
     activity: null,
+    question: null,
     needs: { ...critter.needs, minute: openingMinute },
     runner: null,
   }));
@@ -79,7 +80,10 @@ const keptRunning = <Crib extends CribSnapshot>(crib: Crib): Crib => {
  */
 export const useSampleCrib = (
   kept = true,
-): Pick<OpenCrib, "crib" | "setClock" | "queueTask" | "withdrawTask" | "setHosting"> => {
+): Pick<
+  OpenCrib,
+  "crib" | "setClock" | "queueTask" | "withdrawTask" | "setHosting" | "answerQuestion"
+> => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
 
@@ -108,5 +112,15 @@ export const useSampleCrib = (
         ...current,
         tasks: current.tasks.filter(({ id, state }) => id !== taskId || state !== "queued"),
       })),
+    answerQuestion: async (critterId, questionId, answer) =>
+      setCrib((current) => {
+        const answered = (critter: StoredCritter): StoredCritter =>
+          critter.id === critterId && critter.question?.id === questionId
+            ? { ...critter, question: { ...critter.question, answer } }
+            : critter;
+        const [first, ...rest] = current.critters;
+
+        return { ...current, critters: [answered(first), ...rest.map(answered)] };
+      }),
   };
 };

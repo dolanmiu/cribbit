@@ -57,15 +57,17 @@ type Homeless<Document extends { readonly home: string | null }> = Omit<Document
 
 /**
  * A critter as it may be stored: without a home, as above, or without an
- * activity, as critters stored before activities existed are. Those read as
- * doing nothing in particular. Drop this once no such critter is left.
+ * activity or a question, as critters stored before those existed are. Those
+ * read as doing nothing in particular and asking nothing. Drop this once no
+ * such critter is left.
  */
-type OlderCritter = Omit<Homeless<CritterDocument>, "activity"> &
-  Partial<Pick<CritterDocument, "activity">>;
+type OlderCritter = Omit<Homeless<CritterDocument>, "activity" | "question"> &
+  Partial<Pick<CritterDocument, "activity" | "question">>;
 
 /** A critter without its runner, which comes from its lease. */
 export const critterOf = (snapshot: DocumentSnapshot): Omit<StoredCritter, "runner"> => {
-  const { name, species, home, status, activity, needs } = snapshot.data() as OlderCritter;
+  const { name, species, home, status, activity, question, needs } =
+    snapshot.data() as OlderCritter;
 
   return {
     id: snapshot.id,
@@ -74,6 +76,7 @@ export const critterOf = (snapshot: DocumentSnapshot): Omit<StoredCritter, "runn
     home: home ?? null,
     status,
     activity: activity ?? null,
+    question: question ?? null,
     needs,
   };
 };
