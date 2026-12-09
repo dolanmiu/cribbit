@@ -1,5 +1,12 @@
 import type { RunningCrib, SharedClock, StoredChat, StoredCritter } from "@cribbit/crib";
-import type { RunnerWrites, StoredHook, StoredKeepsake, TaskWrites } from "@cribbit/crib/firestore";
+import type {
+  NewPlugin,
+  RunnerWrites,
+  StoredHook,
+  StoredKeepsake,
+  StoredPlugin,
+  TaskWrites,
+} from "@cribbit/crib/firestore";
 import type { CribHosting, PermissionAnswer } from "@cribbit/models";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
@@ -9,14 +16,15 @@ import type { FurnitureSetting, PlacedFurniture } from "../furniture/footprint";
 /**
  * Everything the meadow shows of a crib, as its listeners last reported it:
  * the crib as every runner sees it, plus the walls and furniture it draws,
- * what the furniture's hooks show, the keepsakes finished work left, and
- * the chats critters' agents have on the bench.
+ * what the furniture's hooks show, the keepsakes finished work left, the
+ * chats critters' agents have on the bench, and the plugins they're given.
  */
 export type CribSnapshot = RunningCrib & {
   readonly plan: BuildPlan;
   readonly furniture: readonly PlacedFurniture[];
   readonly hooks: readonly StoredHook[];
   readonly keepsakes: readonly StoredKeepsake[];
+  readonly plugins: readonly StoredPlugin[];
   readonly chats: readonly StoredChat[];
 };
 
@@ -67,6 +75,9 @@ export type OpenCrib = {
     questionId: string,
     answer: PermissionAnswer,
   ) => Promise<void>;
+  /** Gives every critter's agent a remote MCP server's tools, as the signed-in player. */
+  readonly addPlugin: (plugin: Omit<NewPlugin, "id">) => Promise<void>;
+  readonly removePlugin: (pluginId: string) => void;
 };
 
 /**
@@ -102,6 +113,9 @@ export type CribStore = RunnerWrites &
       questionId: string,
       answer: PermissionAnswer,
     ): Promise<void>;
+    /** Stores a new plugin under `plugin.id`, added by `uid`. */
+    addPlugin(cribId: string, uid: string, plugin: NewPlugin): Promise<void>;
+    removePlugin(cribId: string, pluginId: string): Promise<void>;
     /** Applies one building gesture to the stored plan, as a transaction. */
     editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
     /** Stores a new piece of furniture under `piece.id`, placed by `uid`. */

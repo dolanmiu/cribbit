@@ -21,7 +21,9 @@ const StoredCrib = ({ setHosting }: { setHosting: (hosting: CribHosting) => void
 
   return (
     <OptionsDialog
+      addPlugin={meadow.addPlugin}
       crib={meadow.crib}
+      removePlugin={meadow.removePlugin}
       setHosting={async (hosting) => {
         setHosting(hosting);
         await meadow.setHosting(hosting);
@@ -39,7 +41,12 @@ const openOptions = async (
   const user = userEvent.setup();
   render(
     <AccountProvider value={{ account, signOut, mayHost }}>
-      <OptionsDialog crib={crib} setHosting={setHosting} />
+      <OptionsDialog
+        addPlugin={vi.fn(async () => {})}
+        crib={crib}
+        removePlugin={vi.fn()}
+        setHosting={setHosting}
+      />
     </AccountProvider>,
   );
   await user.click(screen.getByRole("button", { name: "Options" }));
@@ -113,6 +120,34 @@ describe("OptionsDialog", () => {
     expect(within(dialog).getByText("Only the crib's owner can change this.")).toBeInTheDocument();
     expect(within(dialog).queryByText("Needs a subscription")).not.toBeInTheDocument();
     expect(mayHost).not.toHaveBeenCalled();
+  });
+
+  it("adds plugins to the crib for everyone in it, keeping them after closing", async () => {
+    const user = userEvent.setup();
+    render(
+      <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
+        <StoredCrib setHosting={vi.fn()} />
+      </AccountProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Options" }));
+    const dialog = await screen.findByRole("dialog", { name: "Options" });
+
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Server address" }),
+      "https://mcp.linear.app/mcp",
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Add server" }));
+
+    expect(await within(dialog).findByRole("list", { name: "Your servers" })).toHaveTextContent(
+      "mcp.linear.app",
+    );
+
+    await user.click(within(dialog).getByRole("button", { name: "Close options" }));
+    await user.click(screen.getByRole("button", { name: "Options" }));
+    const reopened = await screen.findByRole("dialog", { name: "Options" });
+    await user.click(within(reopened).getByRole("button", { name: "Remove mcp.linear.app" }));
+
+    expect(within(reopened).getByText("No servers yet")).toBeInTheDocument();
   });
 
   it("lets an owner with a subscription host the crib, and bring it back to their computers", async () => {
@@ -209,30 +244,5 @@ describe("OptionsDialog", () => {
     expect(
       within(within(dialog).getByRole("tabpanel")).getByRole("presentation", { hidden: true }),
     ).toHaveAttribute("src", "https://example.com/pip.png");
-  });
-
-  it("keeps added servers across pages and after closing", async () => {
-    const { dialog, user } = await openOptions();
-
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "Server address" }),
-      "https://mcp.linear.app/mcp",
-    );
-    await user.click(within(dialog).getByRole("button", { name: "Add server" }));
-    await user.click(within(dialog).getByRole("tab", { name: "Privacy" }));
-    await user.click(within(dialog).getByRole("tab", { name: "Plugins" }));
-
-    expect(within(dialog).getByRole("list", { name: "Your servers" })).toHaveTextContent(
-      "mcp.linear.app",
-    );
-
-    await user.click(within(dialog).getByRole("button", { name: "Close options" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Options" }));
-    const reopened = await screen.findByRole("dialog", { name: "Options" });
-    await user.click(within(reopened).getByRole("button", { name: "Remove mcp.linear.app" }));
-
-    expect(within(reopened).getByText("No servers yet")).toBeInTheDocument();
   });
 });

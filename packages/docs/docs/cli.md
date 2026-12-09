@@ -130,6 +130,22 @@ before it calls them.
 To wire one up from the meadow, click the piece in Live mode: its card shows what each hook shows,
 written out in full, and asks a critter with an agent to wire it up, as a task on its queue.
 
+### Plugins
+
+Anyone in your crib can give every critter's agent more tools, from the web app's **Options**,
+on the **Plugins** page: paste a remote MCP server's address, such as
+`https://mcp.linear.app/mcp`, and name it if you like. It must be `https`, or plain `http` only
+for a server on your own computer (`localhost`, `127.0.0.1` or `[::1]`).
+
+The crib keeps the list in its `plugins` collection, so every terminal reads the same one. Each
+task's agent gets the plugins as they stand when the task starts, as remote (HTTP) MCP servers
+beside `cribbit`, so one added while an agent works is there for its next task. Only the address
+is kept or sent: the agent connects to the server itself. Two limits for now:
+
+- An agent that doesn't say it can use remote servers works without them, and the terminal says
+  which it left out.
+- A server that needs you to sign in doesn't work yet, since nothing signs the agent in to it.
+
 ### Keeping hooks current
 
 While the terminal runs, it looks up each hook its critter wired up again when it's due: it

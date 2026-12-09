@@ -56,6 +56,7 @@ export const sampleCrib = (): InhabitedCrib => {
     furniture: [],
     hooks: [],
     keepsakes: [],
+    plugins: [],
     chats: [],
   };
 };
@@ -82,7 +83,14 @@ export const useSampleCrib = (
   kept = true,
 ): Pick<
   OpenCrib,
-  "crib" | "setClock" | "queueTask" | "withdrawTask" | "setHosting" | "answerQuestion"
+  | "crib"
+  | "setClock"
+  | "queueTask"
+  | "withdrawTask"
+  | "setHosting"
+  | "answerQuestion"
+  | "addPlugin"
+  | "removePlugin"
 > => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
@@ -111,6 +119,19 @@ export const useSampleCrib = (
       setCrib((current) => ({
         ...current,
         tasks: current.tasks.filter(({ id, state }) => id !== taskId || state !== "queued"),
+      })),
+    addPlugin: async (plugin) =>
+      setCrib((current) => ({
+        ...current,
+        plugins: [
+          ...current.plugins,
+          { ...plugin, id: `plugin-${current.plugins.length}`, addedAtMs: Date.now() },
+        ],
+      })),
+    removePlugin: (pluginId) =>
+      setCrib((current) => ({
+        ...current,
+        plugins: current.plugins.filter(({ id }) => id !== pluginId),
       })),
     answerQuestion: async (critterId, questionId, answer) =>
       setCrib((current) => {

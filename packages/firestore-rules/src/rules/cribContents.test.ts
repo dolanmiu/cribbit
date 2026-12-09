@@ -230,4 +230,40 @@ describe("what a crib holds", () => {
     await assertFails(elsewhere({ leftBy: strangerUid }));
     await assertSucceeds(deleteDoc(ref));
   });
+  it("keeps the crib's plugins, at secure addresses or on the player's own computer", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const stranger = signedInAs(environment(), strangerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "plugins", "p1"));
+    const linear = {
+      name: "Linear",
+      url: "https://mcp.linear.app/mcp",
+      addedBy: playerUid,
+      addedAt: serverTimestamp(),
+    };
+    let added = 1;
+    // Each its own plugin, since writing one again would change it.
+    const another = (changes: object) => {
+      added += 1;
+
+      return setDoc(doc(db, cribChildPath(cribId, "plugins", `p${added}`)), {
+        ...linear,
+        ...changes,
+      });
+    };
+
+    await assertSucceeds(setDoc(ref, linear));
+    await assertSucceeds(getDocs(collection(db, cribChildPath(cribId, "plugins"))));
+    await assertFails(getDocs(collection(stranger, cribChildPath(cribId, "plugins"))));
+    await assertFails(updateDoc(ref, { name: "Not Linear" }));
+    await assertSucceeds(another({ url: "http://localhost:3000/mcp" }));
+    await assertSucceeds(another({ url: "http://127.0.0.1/mcp" }));
+    await assertSucceeds(another({ url: "http://[::1]:8000/mcp" }));
+    await assertFails(another({ url: "http://mcp.example.com/mcp" }));
+    await assertFails(another({ url: "http://localhost.example.com/mcp" }));
+    await assertFails(another({ url: "https://me:secret@mcp.example.com/mcp" }));
+    await assertFails(another({ url: "javascript:alert(1)" }));
+    await assertFails(another({ addedBy: strangerUid }));
+    await assertSucceeds(deleteDoc(ref));
+  });
 });

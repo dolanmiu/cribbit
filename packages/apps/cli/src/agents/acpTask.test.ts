@@ -214,6 +214,44 @@ describe("runAcpTask", () => {
     expect(opened).toHaveBeenCalledWith({ cwd: "/work/burrow", mcpServers: [cribTools] });
   });
 
+  it("gives the crib's plugins only to an agent that can reach remote servers", async () => {
+    const linear = {
+      type: "http" as const,
+      name: "Linear",
+      url: "https://mcp.linear.app/mcp",
+      headers: [],
+    };
+    const opened = vi.fn();
+    const agentWith = (http: boolean) =>
+      agent({ name: "remote" })
+        .onRequest(methods.agent.initialize, () => ({
+          protocolVersion: PROTOCOL_VERSION,
+          agentCapabilities: { mcpCapabilities: { http } },
+        }))
+        .onRequest(methods.agent.session.new, ({ params }) => {
+          opened(params.mcpServers);
+
+          return { sessionId: "session-1" };
+        })
+        .onRequest(methods.agent.session.prompt, () => ({ stopReason: "end_turn" as const }));
+    const withPlugins = () => {
+      const made = task();
+
+      return { ...made, given: { ...made.given, mcpServers: [cribTools, linear] } };
+    };
+    const reaches = withPlugins();
+    const cannot = withPlugins();
+
+    await runAcpTask(agentWith(true), reaches.given);
+    await runAcpTask(agentWith(false), cannot.given);
+
+    expect(opened.mock.calls).toEqual([[[cribTools, linear]], [[cribTools]]]);
+    expect(reaches.reported).toEqual([]);
+    expect(cannot.reported).toEqual([
+      "This agent can't use remote servers, so it works without Linear.",
+    ]);
+  });
+
   it("says when an agent needs signing in first", async () => {
     const { given } = task();
     const needsSignIn = agent({ name: "locked" })

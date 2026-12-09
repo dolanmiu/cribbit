@@ -25,30 +25,32 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@cribbit/core/ui/components/item";
+import type { StoredPlugin } from "@cribbit/crib/firestore";
 
 import { PluginIcon } from "../../HudIcon";
 
-/**
- * A remote MCP server the player added by hand. The URL doubles as its identity
- * because the same server listed twice would only give the critters duplicate tools.
- */
-export type McpServer = {
-  name: string;
-  url: string;
-};
+/** A remote MCP server as a player adds it, by its address and what to call it. */
+export type NewServer = Pick<StoredPlugin, "name" | "url">;
 
 type PluginsPanelProps = {
-  servers: readonly McpServer[];
-  onAdd: (server: McpServer) => void;
-  onRemove: (url: string) => void;
+  /** The crib's servers, shared by everyone in it. */
+  servers: readonly StoredPlugin[];
+  onAdd: (server: NewServer) => Promise<void>;
+  onRemove: (pluginId: string) => void;
 };
 
 /** Loopback hosts may skip HTTPS so a server running on the player's own machine works. */
 const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-type ReadResult = { server: McpServer } | { error: string };
+type ReadResult = { server: NewServer } | { error: string };
 
-const readServer = (rawUrl: string, rawName: string, servers: readonly McpServer[]): ReadResult => {
+// The same server listed twice would only give the agents duplicate tools, so
+// its address is what makes it the same.
+const readServer = (
+  rawUrl: string,
+  rawName: string,
+  servers: readonly StoredPlugin[],
+): ReadResult => {
   const address = rawUrl.trim();
 
   if (address === "") {
@@ -84,11 +86,14 @@ const readServer = (rawUrl: string, rawName: string, servers: readonly McpServer
 };
 
 /**
- * The manual way to give critters new tools: the player pastes a remote MCP
- * server's address. It only lists servers for now; connecting comes next.
+ * The manual way to give critters new tools: a player pastes a remote MCP
+ * server's address, and it joins the crib's list, which every terminal hands
+ * to its critter's agent with each task. The agent connects to the server
+ * itself, so nothing here talks to it.
  */
 export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) => {
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const urlId = useId();
   const nameId = useId();
   const hintId = useId();
@@ -106,8 +111,11 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
     }
 
     setError(null);
-    onAdd(result.server);
-    form.reset();
+    setSaving(true);
+    onAdd(result.server)
+      .then(() => form.reset())
+      .catch(() => setError("That server didn't save. Try again."))
+      .finally(() => setSaving(false));
   };
 
   return (
@@ -115,7 +123,7 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
       <header className="options-panel__header">
         <h3 className="options-panel__title">Plugins</h3>
         <p className="options-panel__lede">
-          Add an MCP server by its address to give your critters its tools.
+          Add an MCP server by its address to give every critter's agent its tools.
         </p>
       </header>
 
@@ -145,7 +153,7 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
             <FieldLabel htmlFor={nameId}>Name (optional)</FieldLabel>
             <Input autoComplete="off" id={nameId} name="name" placeholder="Linear" />
           </Field>
-          <Button className="options-panel__submit" type="submit">
+          <Button className="options-panel__submit" disabled={saving} type="submit">
             Add server
           </Button>
         </FieldGroup>
@@ -159,23 +167,23 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
             </EmptyMedia>
             <EmptyTitle>No servers yet</EmptyTitle>
             <EmptyDescription>
-              Servers you add show up here, ready to connect once connecting is built.
+              Servers you add show up here, for everyone in your crib.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
         <ItemGroup aria-label="Your servers" className="options-panel__list">
           {servers.map((server) => (
-            <Item key={server.url} role="listitem" size="sm" variant="outline">
+            <Item key={server.id} role="listitem" size="sm" variant="outline">
               <ItemContent className="min-w-0">
                 <ItemTitle>{server.name}</ItemTitle>
                 <ItemDescription className="truncate">{server.url}</ItemDescription>
               </ItemContent>
               <ItemActions>
-                <Badge variant="outline">Not connected</Badge>
+                <Badge variant="outline">Given to agents</Badge>
                 <Button
                   aria-label={`Remove ${server.name}`}
-                  onClick={() => onRemove(server.url)}
+                  onClick={() => onRemove(server.id)}
                   size="sm"
                   variant="ghost"
                 >
@@ -188,7 +196,8 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
       )}
 
       <p className="options-panel__note">
-        Connecting isn't ready yet, and this list is kept only until you reload.
+        Each critter's agent connects to these with its next task, if it can use remote servers. A
+        server that needs you to sign in doesn't work yet.
       </p>
     </div>
   );
