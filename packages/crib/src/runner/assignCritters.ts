@@ -5,6 +5,12 @@ export type HeldCritter = {
   readonly id: string;
   readonly home: string | null;
   readonly runner: string | null;
+  /**
+   * Whether its agent is in the middle of a task where its runner is. The
+   * agent can't follow it to another computer, so moving it would cut the
+   * task short.
+   */
+  readonly busy: boolean;
 };
 
 /**
@@ -59,8 +65,18 @@ const assignWithin = (
     room[runnerId] -= 1;
   };
   const inOrder = [...critters].sort((a, b) => a.id.localeCompare(b.id));
+  const isRunning = (runnerId: string | null): runnerId is string =>
+    runners.some(({ id }) => id === runnerId);
 
+  // A busy critter stays with a runner still running it, even past that
+  // runner's share, and counts against it; the rest settle around it.
   for (const critter of inOrder) {
+    if (critter.busy && isRunning(critter.runner)) {
+      give(critter.id, critter.runner);
+    }
+  }
+
+  for (const critter of inOrder.filter(({ id }) => !assignment.has(id))) {
     if (hasRoom(critter.runner)) {
       give(critter.id, critter.runner);
     }
@@ -87,7 +103,8 @@ const assignWithin = (
  * acts only on its own part, with nobody coordinating. A critter only goes to
  * a runner with its home, so each home's critters are shared out between that
  * home's runners alone. Critters stay where they are while their runner is
- * within its share, so a runner arriving or leaving moves as few as it must.
+ * within its share, so a runner arriving or leaving moves as few as it must,
+ * and a busy critter stays put until its task ends, whatever the shares say.
  * A critter missing from the result waits until a runner with its home has
  * room for it.
  */

@@ -3,7 +3,7 @@ import { type RunnerKind, runnerSettings, type StoredNeeds } from "@cribbit/mode
 import { minuteAt } from "../clock";
 import { needsAt } from "../needs/needsAt";
 import { breaksOf } from "../needs/passMinute";
-import type { RunningCrib, SharedClock, StoredRunner } from "../runningCrib";
+import type { RunningCrib, SharedClock, StoredCritter, StoredRunner } from "../runningCrib";
 import { assignCritters, byArrival } from "./assignCritters";
 
 /** Who a runner is, as it writes itself into the crib. */
@@ -58,13 +58,32 @@ const clockDuties = (clock: SharedClock, rank: number, nowMs: number): RunnerDut
   return isDue ? [{ type: "keepClock" }] : [];
 };
 
+/**
+ * Whether a critter's agent is in the middle of a task: it is working or
+ * waiting on someone, or one of its tasks is under way whatever its status
+ * last said. Only a critter with a home has an agent at all.
+ */
+const isBusy = (crib: RunningCrib, critter: StoredCritter): boolean => {
+  return (
+    critter.home !== null &&
+    (critter.status !== "complete" ||
+      crib.tasks.some(
+        ({ critterId, state }) =>
+          critterId === critter.id && (state === "active" || state === "blocked"),
+      ))
+  );
+};
+
 const critterDuties = (
   crib: RunningCrib,
   runnerId: string,
   live: readonly StoredRunner[],
   nowMs: number,
 ): RunnerDuty[] => {
-  const assignment = assignCritters(crib.critters, live);
+  const assignment = assignCritters(
+    crib.critters.map((critter) => ({ ...critter, busy: isBusy(crib, critter) })),
+    live,
+  );
   const minute = minuteAt(crib.clock, nowMs);
   const isLiveRunner = (id: string | null): boolean => live.some((runner) => runner.id === id);
 

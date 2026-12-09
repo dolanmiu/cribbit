@@ -38,8 +38,14 @@ shared out on its own, between the runners offering that home:
 
 1. Share the critters out between the live runners in proportion to the capacity each offered,
    the earliest arrival taking any odd one.
-2. Leave every critter with the runner already running it, while that runner is within its share.
-3. Give the rest to whichever runner has the most room left.
+2. Leave a busy critter with the live runner already running it, even past that runner's share.
+   A critter is busy while its agent is mid-task: it has a home, and it is `working` or `blocked`
+   or has a task `active` or `blocked`. The agent works in that computer's checkout and can't
+   follow the critter, so moving it would cut the task short. It counts against the runner's
+   share, and the sharing-out balances again once the task ends.
+3. Leave every other critter with the runner already running it, while that runner is within its
+   share.
+4. Give the rest to whichever runner has the most room left.
 
 Every runner works this out from the same crib and acts only on its own part: it claims critters
 the sharing-out gives it and hands back the ones it gives to someone else. Nobody coordinates, and
@@ -328,8 +334,6 @@ The server runs locally against the emulators with
 
 ## Still to come for local cribs
 
-- **Not moving busy critters.** Once a critter's agent is mid-task on one computer, the sharing-out
-  should leave it there until the task ends, rather than move it to balance the load.
 - **Clock drift.** Liveness is judged by each computer's own clock, so one running far ahead keeps
   trying claims the rules refuse until the others' beats catch up. Measuring the offset from the
   runner's own heartbeat would remove that.
