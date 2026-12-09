@@ -15,6 +15,6 @@
   },
   "devDependencies": {
     "@cribbit/tooling": "0.1.0",
-    "@types/chrome": "^0.3.9"
+    "@types/chrome": "^0.3.10"
   }
 }
