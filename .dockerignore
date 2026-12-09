@@ -1,0 +1,12 @@
+# Only the source goes into an image's build: never installed packages, build
+# output or local settings, which may hold credentials.
+.git
+**/node_modules
+**/dist
+**/build
+**/.turbo
+**/.env
+**/.env.*
+**/*.log
+packages/apps/desktop/src-tauri/target
+packages/docs/.docusaurus

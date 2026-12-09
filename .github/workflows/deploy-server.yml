@@ -1,0 +1,110 @@
+name: Deploy server
+
+# Off until the DEPLOY_SERVER repository variable is "true". Before that, a
+# pull request touching the server only builds its image, so the Dockerfile
+# keeps working. See "Running it on Google Cloud" in running-a-crib.md for
+# what turning it on takes.
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - packages/apps/server/**
+      - packages/crib/**
+      - packages/models/**
+      - package-lock.json
+      - Dockerfile.server
+      - .dockerignore
+      - .github/workflows/deploy-server.yml
+  pull_request:
+    paths:
+      - packages/apps/server/**
+      - packages/crib/**
+      - packages/models/**
+      - package-lock.json
+      - Dockerfile.server
+      - .dockerignore
+      - .github/workflows/deploy-server.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  REGION: us-central1
+  IMAGE: us-central1-docker.pkg.dev/cribbit-app/cribbit/server
+
+jobs:
+  image:
+    name: Build the server image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build --file Dockerfile.server --tag cribbit-server .
+
+  deploy:
+    name: Deploy to Cloud Run
+    if: github.event_name != 'pull_request' && vars.DEPLOY_SERVER == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Lets the job swap GitHub's OIDC token for short-lived Google credentials,
+      # so no service account key is stored in the repository's secrets.
+      id-token: write
+    concurrency:
+      group: deploy-server
+      cancel-in-progress: false
+    environment:
+      name: cribbit-server
+    # The same public Firebase web config the site is built with.
+    env:
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+    steps:
+      # Without these the server refuses to start, so stop before deploying it.
+      - name: Check the Firebase config
+        run: |
+          missing=0
+          for name in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID \
+            VITE_FIREBASE_STORAGE_BUCKET VITE_FIREBASE_MESSAGING_SENDER_ID VITE_FIREBASE_APP_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Set the $name repository variable."
+              missing=1
+            fi
+          done
+          exit "$missing"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: cribbit-app
+          workload_identity_provider: projects/873322647019/locations/global/workloadIdentityPools/github/providers/cribbit
+          service_account: github-deploy@cribbit-app.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build --file Dockerfile.server --tag "${IMAGE}:${GITHUB_SHA}" .
+          docker push "${IMAGE}:${GITHUB_SHA}"
+      # A worker pool, since the server answers no requests: it keeps one
+      # instance running. Cloud Run stops the old one with SIGTERM, so it
+      # leaves its cribs before the new one takes them.
+      - name: Deploy the worker pool
+        run: |
+          gcloud run worker-pools deploy cribbit-server \
+            --region "$REGION" \
+            --image "${IMAGE}:${GITHUB_SHA}" \
+            --service-account cribbit-server@cribbit-app.iam.gserviceaccount.com \
+            --instances 1 \
+            --cpu 1 \
+            --memory 512Mi \
+            --set-env-vars "VITE_FIREBASE_API_KEY=${VITE_FIREBASE_API_KEY},VITE_FIREBASE_AUTH_DOMAIN=${VITE_FIREBASE_AUTH_DOMAIN},VITE_FIREBASE_PROJECT_ID=${VITE_FIREBASE_PROJECT_ID},VITE_FIREBASE_STORAGE_BUCKET=${VITE_FIREBASE_STORAGE_BUCKET},VITE_FIREBASE_MESSAGING_SENDER_ID=${VITE_FIREBASE_MESSAGING_SENDER_ID},VITE_FIREBASE_APP_ID=${VITE_FIREBASE_APP_ID}"

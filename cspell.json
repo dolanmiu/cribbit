@@ -4,6 +4,7 @@
     "cribbit",
     "agentclientprotocol",
     "modelcontextprotocol",
+    "artifactregistry",
     "minmax",
     "qwen",
     "rundll",
