@@ -4,7 +4,7 @@ import { sampleRunner } from "../sampleCrib.test-utils";
 import { assignCritters, type HeldCritter } from "./assignCritters";
 
 const free = (...ids: string[]): HeldCritter[] =>
-  ids.map((id) => ({ id, home: null, runner: null }));
+  ids.map((id) => ({ id, home: null, runner: null, busy: false }));
 const older = sampleRunner({ id: "older", startedAtMs: 1 });
 const newer = sampleRunner({ id: "newer", startedAtMs: 2 });
 
@@ -52,16 +52,45 @@ describe("assignCritters", () => {
       id,
       home: null,
       runner: "newer",
+      busy: false,
     }));
     const assignment = assignCritters(held, [older, newer]);
 
     expect(sharesOf(assignment)).toEqual({ newer: ["a", "b"], older: ["c", "d"] });
   });
 
+  it("leaves a busy critter where its agent works, even past its runner's share", () => {
+    const held: HeldCritter[] = ["a", "b", "c", "d"].map((id) => ({
+      id,
+      home: null,
+      runner: "newer",
+      busy: id === "c" || id === "d",
+    }));
+
+    expect(sharesOf(assignCritters(held, [older, newer]))).toEqual({
+      newer: ["c", "d"],
+      older: ["a", "b"],
+    });
+    expect(
+      sharesOf(
+        assignCritters(
+          held.map((critter) => ({ ...critter, busy: true })),
+          [older, newer],
+        ),
+      ),
+    ).toEqual({ newer: ["a", "b", "c", "d"] });
+  });
+
+  it("hands on a busy critter whose runner has gone, since its agent stopped with it", () => {
+    const held: HeldCritter[] = [{ id: "a", home: null, runner: "gone", busy: true }];
+
+    expect(sharesOf(assignCritters(held, [older]))).toEqual({ older: ["a"] });
+  });
+
   it("hands on the critters of a runner that has gone", () => {
     const held: HeldCritter[] = [
-      { id: "a", home: null, runner: "older" },
-      { id: "b", home: null, runner: "gone" },
+      { id: "a", home: null, runner: "older", busy: false },
+      { id: "b", home: null, runner: "gone", busy: false },
     ];
 
     expect(sharesOf(assignCritters(held, [older]))).toEqual({ older: ["a", "b"] });
@@ -77,8 +106,8 @@ describe("assignCritters", () => {
     const spare = sampleRunner({ id: "spare", home: "checkout", capacity: 1, startedAtMs: 9 });
     const critters: HeldCritter[] = [
       ...free("a", "b"),
-      { id: "fern", home: "checkout", runner: null },
-      { id: "moss", home: "elsewhere", runner: null },
+      { id: "fern", home: "checkout", runner: null, busy: false },
+      { id: "moss", home: "elsewhere", runner: null, busy: false },
     ];
 
     expect(sharesOf(assignCritters(critters, [older, terminal, spare]))).toEqual({

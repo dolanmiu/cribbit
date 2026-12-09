@@ -80,6 +80,35 @@ describe("runnerDuties", () => {
     ).toEqual([{ type: "claim", critterId: "pip" }]);
   });
 
+  it("keeps a checkout critter whose agent is mid-task, handing it on once the task ends", () => {
+    const newcomer = sampleRunner({ id: "newcomer", startedAtMs: now, heartbeatAtMs: now });
+    const pip = (status: "working" | "complete", state: "active" | "done") =>
+      crib([me, newcomer], all, {
+        critters: crib([], all).critters.map((critter) =>
+          critter.id === "pip" ? { ...critter, status } : critter,
+        ),
+        tasks: [{ id: "t", critterId: "pip", title: "Fix it", state, order: 0, updatedAtMs: now }],
+      });
+    const withHome = (shared: RunningCrib): RunningCrib => ({
+      ...shared,
+      runners: shared.runners.map((runner) => ({ ...runner, home: "checkout" })),
+      critters: shared.critters.map((critter) => ({ ...critter, home: "checkout" })),
+    });
+
+    expect(runnerDuties(withHome(pip("working", "active")), "me", now)).not.toContainEqual({
+      type: "release",
+      critterId: "pip",
+    });
+    expect(runnerDuties(withHome({ ...pip("complete", "active") }), "me", now)).not.toContainEqual({
+      type: "release",
+      critterId: "pip",
+    });
+    expect(runnerDuties(withHome(pip("complete", "done")), "me", now)).toContainEqual({
+      type: "release",
+      critterId: "pip",
+    });
+  });
+
   it("takes over the critters of a runner that stopped beating", () => {
     const gone = sampleRunner({ id: "gone", startedAtMs: 0, heartbeatAtMs: 0 });
 
