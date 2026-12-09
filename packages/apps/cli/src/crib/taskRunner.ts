@@ -53,8 +53,12 @@ export type TaskRunnerOptions = {
   readonly runner: RunnerIdentity;
   readonly cwd: string;
   readonly agent: AgentChoice;
-  /** Tools the agent gets for every task, such as the crib's own. */
-  readonly mcpServers: readonly McpServer[];
+  /**
+   * Tools the agent gets for a task: the crib's own, and its plugins as they
+   * stand when the task starts, so one added while the agent works is there
+   * for its next.
+   */
+  readonly mcpServers: () => readonly McpServer[];
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion">;
   readonly tasks: Pick<TaskWrites, "setState">;
@@ -212,7 +216,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       .runAgent(launch, {
         prompt: task.title,
         cwd,
-        mcpServers: options.mcpServers,
+        mcpServers: options.mcpServers(),
         signal,
         ask: (question) => ask(task.id, signal, question),
         report: say,

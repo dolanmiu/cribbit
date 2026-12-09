@@ -12,6 +12,7 @@ import {
   leaseSchema,
   memberSchema,
   planSchema,
+  pluginSchema,
   runnerSchema,
   serverClaim,
   taskSchema,
@@ -163,6 +164,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isKeepsake(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), keepsakeSchema)));
+  }
+
+  get isPlugin(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), pluginSchema)));
   }
 
   get isChat(): BooleanFunction {

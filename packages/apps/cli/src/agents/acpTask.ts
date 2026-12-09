@@ -15,6 +15,7 @@ import {
 import type { AgentActivity } from "@cribbit/models";
 
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
+import { usableServers } from "./pluginServers";
 
 /**
  * What each kind of step an agent takes looks like in the meadow. Deleting
@@ -116,13 +117,24 @@ export const runAcpTask = async (
 
   try {
     return await app.connectWith(agent, async (connection) => {
-      await connection.request(methods.agent.initialize, {
+      const { agentCapabilities } = await connection.request(methods.agent.initialize, {
         protocolVersion: PROTOCOL_VERSION,
         clientCapabilities: {},
       });
+      const { usable, skipped } = usableServers(
+        task.mcpServers,
+        agentCapabilities?.mcpCapabilities,
+      );
+
+      if (skipped.length > 0) {
+        task.report(
+          `This agent can't use remote servers, so it works without ${skipped.map(({ name }) => name).join(", ")}.`,
+        );
+      }
+
       const { sessionId } = await connection.request(methods.agent.session.new, {
         cwd: task.cwd,
-        mcpServers: [...task.mcpServers],
+        mcpServers: usable,
       });
       const cancel = (): void => {
         void connection.notify(methods.agent.session.cancel, { sessionId });

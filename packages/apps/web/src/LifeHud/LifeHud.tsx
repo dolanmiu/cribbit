@@ -48,7 +48,14 @@ export type HudShopControls = Pick<ShopMode, "held" | "note" | "choose" | "turn"
 /** The stored crib the tray brings to life, and the writes a player makes from it. */
 export type HudMeadow = Pick<
   OpenCrib,
-  "crib" | "setClock" | "queueTask" | "withdrawTask" | "setHosting" | "answerQuestion"
+  | "crib"
+  | "setClock"
+  | "queueTask"
+  | "withdrawTask"
+  | "setHosting"
+  | "answerQuestion"
+  | "addPlugin"
+  | "removePlugin"
 >;
 
 /**
@@ -151,7 +158,12 @@ export const LifeHud = ({
               </TooltipTrigger>
               <TooltipContent>Recentre camera</TooltipContent>
             </Tooltip>
-            <OptionsDialog crib={meadow.crib} setHosting={meadow.setHosting} />
+            <OptionsDialog
+              addPlugin={meadow.addPlugin}
+              crib={meadow.crib}
+              removePlugin={meadow.removePlugin}
+              setHosting={meadow.setHosting}
+            />
           </div>
           <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>

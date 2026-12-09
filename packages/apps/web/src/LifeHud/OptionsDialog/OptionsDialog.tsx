@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
 import {
@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/compo
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import type { CribHosting } from "@cribbit/models";
 
-import type { CribSnapshot } from "../../crib/cribSnapshot";
+import type { CribSnapshot, OpenCrib } from "../../crib/cribSnapshot";
 import {
   AccountIcon,
   AppearanceIcon,
@@ -26,7 +26,7 @@ import {
 } from "../HudIcon";
 import { AccountPanel } from "./AccountPanel/AccountPanel";
 import { CribPanel } from "./CribPanel/CribPanel";
-import { type McpServer, PluginsPanel } from "./PluginsPanel/PluginsPanel";
+import { PluginsPanel } from "./PluginsPanel/PluginsPanel";
 import { UpcomingPanel } from "./UpcomingPanel/UpcomingPanel";
 
 import "./optionsDialog.css";
@@ -61,27 +61,23 @@ const upcomingTabs: readonly UpcomingTab[] = [
 ];
 
 /**
- * The tray's options button and the dialog it opens. It owns the server list
- * so plugins survive switching tabs and closing the dialog, since the dialog
- * unmounts its pages whenever they are hidden. The Crib page shows the open
- * crib as it stands.
+ * The tray's options button and the dialog it opens. Its pages show the open
+ * crib as it stands, so the Plugins page lists the servers everyone in the
+ * crib shares, and the Crib page where it runs.
  */
 type OptionsDialogProps = {
   readonly crib: CribSnapshot;
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
+  readonly addPlugin: OpenCrib["addPlugin"];
+  readonly removePlugin: OpenCrib["removePlugin"];
 };
 
-export const OptionsDialog = ({ crib, setHosting }: OptionsDialogProps) => {
-  const [servers, setServers] = useState<readonly McpServer[]>([]);
-
-  const addServer = (server: McpServer) => {
-    setServers((current) => [...current, server]);
-  };
-
-  const removeServer = (url: string) => {
-    setServers((current) => current.filter((server) => server.url !== url));
-  };
-
+export const OptionsDialog = ({
+  crib,
+  setHosting,
+  addPlugin,
+  removePlugin,
+}: OptionsDialogProps) => {
   return (
     <Dialog>
       <Tooltip>
@@ -144,7 +140,7 @@ export const OptionsDialog = ({ crib, setHosting }: OptionsDialogProps) => {
           </TabsList>
 
           <TabsContent className="options-dialog__page" value="plugins">
-            <PluginsPanel onAdd={addServer} onRemove={removeServer} servers={servers} />
+            <PluginsPanel onAdd={addPlugin} onRemove={removePlugin} servers={crib.plugins} />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="crib">
             <CribPanel crib={crib} setHosting={setHosting} />

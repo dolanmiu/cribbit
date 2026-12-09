@@ -28,6 +28,13 @@ export {
   type StoredKeepsake,
   type TaskInHand,
 } from "./keepsakeStore";
+export {
+  createPluginStore,
+  type NewPlugin,
+  type PluginStore,
+  pluginsOf,
+  type StoredPlugin,
+} from "./pluginStore";
 export { type CribListener, runCrib } from "./runCrib";
 export { createRunnerWrites, type RunnerWrites } from "./runnerWrites";
 export { createTaskWrites, type NewTask, type TaskWrites } from "./taskWrites";

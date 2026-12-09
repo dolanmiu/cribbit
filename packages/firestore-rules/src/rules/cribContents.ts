@@ -11,6 +11,7 @@ import {
   type LeaseDocument,
   mainPlanId,
   type PlanDocument,
+  type PluginDocument,
   type TaskDocument,
 } from "@cribbit/models";
 
@@ -292,6 +293,31 @@ export const createKeepsakesRules = (root: RootFunctions): IFirestoreRulesModelC
       `${field<KeepsakeDocument>(incoming, "leftBy")} == ${signedInUid}`,
       stampedNow<KeepsakeDocument>("leftAt"),
       `(${field<KeepsakeDocument>(incoming, "place")} != 'web' || ${field<KeepsakeDocument>(incoming, "where")}.matches('https?://.+'))`,
+    ],
+    onUpdate: ["false"],
+  });
+};
+
+/**
+ * The remote MCP servers every critter's agent is given. Anyone in the crib
+ * may add one or take one away, but not change one, and its address must be
+ * `https`, or plain `http` only on the computer it runs on, as the Options
+ * page asks: a server is handed to agents, so it must never be a `file:` or
+ * `javascript:` address, or a plain-text connection across the network.
+ */
+export const createPluginsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
+  const url = field<PluginDocument>(incoming, "url");
+
+  return createContentRules(root, {
+    path: `/${collections.plugins}/{pluginId}`,
+    isValid: root.isPlugin,
+    onCreate: [
+      `${field<PluginDocument>(incoming, "addedBy")} == ${signedInUid}`,
+      stampedNow<PluginDocument>("addedAt"),
+      anyOf(
+        `${url}.matches('https://[^/@]+(/.*)?')`,
+        `${url}.matches('http://(localhost|127[.]0[.]0[.]1|\\\\[::1\\\\])(:[0-9]+)?(/.*)?')`,
+      ),
     ],
     onUpdate: ["false"],
   });

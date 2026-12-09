@@ -6,16 +6,19 @@ import { nextOrder, type RunningCrib } from "@cribbit/crib";
 import {
   createChatStore,
   createFurnishingsStore,
+  createPluginStore,
   createRunnerWrites,
   createTaskWrites,
   findCrib,
   runCrib,
+  type StoredPlugin,
 } from "@cribbit/crib/firestore";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
 import type { AgentChoice } from "./agents/agentChoice";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agents/agentTask";
+import { pluginServers } from "./agents/pluginServers";
 import { startChatter } from "./crib/chatter";
 import { startHookRefresher } from "./crib/hookRefresher";
 import { moveIn } from "./crib/moveIn";
@@ -105,6 +108,7 @@ export const startTerminal = (
   let stopWorking: (() => Promise<void>) | null = null;
   let stopRefreshing: (() => void) | null = null;
   let stopChatting: (() => Promise<void>) | null = null;
+  let stopPlugins: (() => void) | null = null;
   let answer: (answer: PermissionAnswer) => void = () => {};
   const fail = (error: unknown): void => {
     if (!stopped) {
@@ -144,13 +148,23 @@ export const startTerminal = (
         onStep({ kind: "running", account, checkout, crib: latest, runnerId: runner.id, work });
       }
     };
+    const cribTools = services.cribTools(cribId, checkout.home);
+    let plugins: readonly StoredPlugin[] = [];
+
+    // A plugin that can't be read leaves the agent with the crib's own tools.
+    stopPlugins = createPluginStore(db).watch(
+      cribId,
+      (added) => (plugins = added),
+      () => (plugins = []),
+    );
+
     const taskRunner = createTaskRunner({
       cribId,
       critterId: checkout.home,
       runner,
       cwd: checkout.path,
       agent: services.agent,
-      mcpServers: services.cribTools(cribId, checkout.home),
+      mcpServers: () => [...cribTools, ...pluginServers(plugins, cribTools)],
       runAgent: services.runAgent,
       writes,
       tasks,
@@ -237,6 +251,7 @@ export const startTerminal = (
       stopped = true;
       signIn?.close();
       stopRefreshing?.();
+      stopPlugins?.();
       await stopChatting?.();
       await stopWorking?.();
       await stopRunning?.();

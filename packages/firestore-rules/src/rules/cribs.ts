@@ -23,6 +23,7 @@ import {
   createHooksRules,
   createKeepsakesRules,
   createPlansRules,
+  createPluginsRules,
   createTasksRules,
 } from "./cribContents";
 import { createLeasesRules } from "./leases";
@@ -151,6 +152,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get keepsakes(): void {
       return this.defineModel(createKeepsakesRules(root));
+    }
+
+    get plugins(): void {
+      return this.defineModel(createPluginsRules(root));
     }
 
     get chats(): void {

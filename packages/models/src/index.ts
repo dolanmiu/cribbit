@@ -28,6 +28,8 @@ export type { ChatDocument } from "./chat";
 export { chatDocumentId, chatSchema, chatSettings } from "./chat";
 export type { KeepsakeDocument, KeepsakePlace } from "./keepsake";
 export { keepsakePlaces, keepsakeSchema } from "./keepsake";
+export type { PluginDocument } from "./plugin";
+export { pluginSchema } from "./plugin";
 export type { InviteDocument } from "./invite";
 export { inviteSchema } from "./invite";
 export { limits } from "./limits";

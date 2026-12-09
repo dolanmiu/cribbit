@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createPluginStore } from "@cribbit/crib/firestore";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
 import { seedCrib } from "@cribbit/crib/testing/seedCrib";
 
@@ -192,8 +193,14 @@ describe("startTerminal", () => {
     expect((last() as Extract<TerminalStep, { kind: "running" }>).work.agent.kind).toBe("none");
   });
 
-  it("runs the critter's tasks with its agent, in the checkout", async () => {
+  it("runs the critter's tasks with its agent, in the checkout, with the crib's plugins", async () => {
     joinSampleCrib();
+    await createPluginStore(db).add("crib-1", account.uid, {
+      id: "p1",
+      name: "Linear",
+      url: "https://mcp.linear.app/mcp",
+    });
+    const cribTools = { name: "cribbit", command: "node", args: [], env: [] };
     const runAgent = vi.fn(
       async (_launch: readonly string[], task: AgentTask): Promise<AgentOutcome> => {
         task.report("Run npm test");
@@ -205,6 +212,7 @@ describe("startTerminal", () => {
         queue: "Fix the flaky test",
         agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
         runAgent,
+        cribTools: () => [cribTools],
       }).services,
     );
 
@@ -217,7 +225,14 @@ describe("startTerminal", () => {
 
     expect(runAgent).toHaveBeenCalledWith(
       ["claude-acp"],
-      expect.objectContaining({ prompt: "Fix the flaky test", cwd: "/work/burrow" }),
+      expect.objectContaining({
+        prompt: "Fix the flaky test",
+        cwd: "/work/burrow",
+        mcpServers: [
+          cribTools,
+          { type: "http", name: "Linear", url: "https://mcp.linear.app/mcp", headers: [] },
+        ],
+      }),
     );
     expect(firestore.docs.get(taskPath)).toMatchObject({ state: "done" });
     expect(firestore.docs.get("cribs/crib-1/critters/burrow-home")).toMatchObject({

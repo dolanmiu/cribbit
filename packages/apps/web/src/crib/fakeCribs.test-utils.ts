@@ -62,6 +62,17 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),
     setActivity: vi.fn<CribStore["setActivity"]>(async () => {}),
     setQuestion: vi.fn<CribStore["setQuestion"]>(async () => {}),
+    addPlugin: vi.fn<CribStore["addPlugin"]>(async (_cribId, _uid, plugin) => {
+      current = {
+        ...current,
+        plugins: [...current.plugins, { ...plugin, addedAtMs: Date.now() }],
+      };
+      watcher?.(current);
+    }),
+    removePlugin: vi.fn<CribStore["removePlugin"]>(async (_cribId, pluginId) => {
+      current = { ...current, plugins: current.plugins.filter(({ id }) => id !== pluginId) };
+      watcher?.(current);
+    }),
     answerQuestion: vi.fn<CribStore["answerQuestion"]>(
       async (_cribId, critterId, questionId, answer) => {
         current = {

@@ -49,6 +49,8 @@ export const IsometricRtsDemo = ({
   removeFurniture,
   setHosting,
   answerQuestion,
+  addPlugin,
+  removePlugin,
 }: OpenCrib) => {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
@@ -163,7 +165,16 @@ export const IsometricRtsDemo = ({
       <LifeHud
         build={{ tool: build.tool, note: build.note, onToolChange: build.selectTool }}
         shop={shop}
-        meadow={{ crib, setClock, queueTask, withdrawTask, setHosting, answerQuestion }}
+        meadow={{
+          crib,
+          setClock,
+          queueTask,
+          withdrawTask,
+          setHosting,
+          answerQuestion,
+          addPlugin,
+          removePlugin,
+        }}
         mode={mode}
         onModeChange={handleModeChange}
         onRecentre={pan.recentre}

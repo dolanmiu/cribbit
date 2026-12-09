@@ -15,11 +15,13 @@ import {
   createChatStore,
   createFurnishingsStore,
   createKeepsakeStore,
+  createPluginStore,
   createRunnerWrites,
   createTaskWrites,
   findCrib,
   type StoredHook,
   type StoredKeepsake,
+  type StoredPlugin,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
 import {
@@ -65,6 +67,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const furnishings = createFurnishingsStore(db);
   const keepsakeStore = createKeepsakeStore(db);
   const chatStore = createChatStore(db);
+  const pluginStore = createPluginStore(db);
 
   return {
     async openCrib(account) {
@@ -94,7 +97,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     // The crib as runners see it, its plan and its furniture are held back
     // until all have reported once, so the meadow never opens half-loaded;
-    // hooks, keepsakes and chats only add to what's drawn, so they follow when heard.
+    // hooks, keepsakes, chats and plugins only add to it, so they follow when heard.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
@@ -102,9 +105,10 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let hooks: readonly StoredHook[] = [];
       let keepsakes: readonly StoredKeepsake[] = [];
       let chats: readonly StoredChat[] = [];
+      let plugins: readonly StoredPlugin[] = [];
       const report = () => {
         if (running !== undefined && plan !== undefined && furniture !== undefined) {
-          onChange({ ...running, plan, furniture, hooks, keepsakes, chats });
+          onChange({ ...running, plan, furniture, hooks, keepsakes, chats, plugins });
         }
       };
       const listeners = [
@@ -150,6 +154,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           },
           onError,
         ),
+        pluginStore.watch(
+          cribId,
+          (added) => {
+            plugins = added;
+            report();
+          },
+          onError,
+        ),
       ];
 
       return () => listeners.forEach((stop) => stop());
@@ -167,6 +179,10 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
     async setHosting(cribId, hosting) {
       await updateDoc(doc(db, cribPath(cribId)), { hosting });
     },
+
+    addPlugin: (cribId, uid, plugin) => pluginStore.add(cribId, uid, plugin),
+
+    removePlugin: (cribId, pluginId) => pluginStore.remove(cribId, pluginId),
 
     async answerQuestion(cribId, critterId, questionId, answer) {
       const ref = doc(db, cribChildPath(cribId, "critters", critterId));
