@@ -48,6 +48,8 @@ type MeadowCrittersProps = {
   readonly lifted: string | null;
   /** What clicking a piece does in this mode, if anything: see `Furnishings`. */
   readonly onPiece: ((piece: PlacedFurniture) => void) | null;
+  /** What clicking a critter does in this mode, if anything: in Live, it opens its card. */
+  readonly onCritter: ((critterId: string) => void) | null;
   /** The piece whose card is open. */
   readonly chosen: string | null;
   /** The chats critters' agents are having, which bring them to the bench. */
@@ -84,6 +86,7 @@ export const MeadowCritters = memo(
     hooks,
     lifted,
     onPiece,
+    onCritter,
     chosen,
     chats,
     bubbles,
@@ -160,6 +163,7 @@ export const MeadowCritters = memo(
           <WalkingCritter
             blockers={blockers}
             key={critter.id}
+            onChoose={onCritter}
             placed={places[slot]}
             slot={slot}
             species={critter.species}

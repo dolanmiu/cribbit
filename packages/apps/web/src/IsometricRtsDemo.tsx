@@ -66,6 +66,12 @@ export const IsometricRtsDemo = ({
     [],
   );
   const chooseFlower = useCallback((taskId: string) => setChosen({ kind: "flower", taskId }), []);
+  // The critter whose card shows when no piece's or flower's does.
+  const [critter, setCritter] = useState<string | null>(null);
+  const chooseCritter = useCallback((critterId: string) => {
+    setChosen(null);
+    setCritter(critterId);
+  }, []);
   const closeCard = useCallback(() => setChosen(null), []);
   // The speech bubbles up over the meadow, which keeps each over its critter's head.
   const bubbles = useMemo(() => new Map<string, HTMLElement>(), []);
@@ -133,6 +139,7 @@ export const IsometricRtsDemo = ({
             lifted={shop.lifted}
             chosen={piece?.id ?? null}
             onPiece={live ? choosePiece : shop.onPickUp}
+            onCritter={live ? chooseCritter : null}
             plan={crib.plan}
             tasks={crib.tasks}
           />
@@ -160,7 +167,7 @@ export const IsometricRtsDemo = ({
         mode={mode}
         onModeChange={handleModeChange}
         onRecentre={pan.recentre}
-        chosen={{ piece, flower, close: closeCard }}
+        chosen={{ piece, flower, critter, chooseCritter, close: closeCard }}
         panStatus={pan.panStatus}
       />
     </main>

@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { type ThreeEvent, useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
 
@@ -62,6 +62,8 @@ type WalkingCritterProps = {
   readonly whereabouts: Map<string, Vec2>;
   /** Skip walking, bobbing and small moments, for people who ask for less motion. */
   readonly still: boolean;
+  /** What clicking it does in this mode, if anything: in Live, it opens its card. */
+  readonly onChoose: ((critterId: string) => void) | null;
 };
 
 /**
@@ -69,7 +71,8 @@ type WalkingCritterProps = {
  * task board or out-tray on the way when a task begins or ends, and then
  * shows what it's doing there, with the tray's "needs you" dot over its head
  * while it waits on someone. Along the way it nods to critters it passes, and
- * it turns to look at you when you point at it.
+ * it turns to look at you when you point at it. Clicking it in Live opens its
+ * card, so a critter that needs you is one click from its question.
  *
  * It moves in `useFrame` from refs, so walking never re-renders React. It
  * keeps its own clock from frame times, so it starts out standing wherever it
@@ -85,6 +88,7 @@ export const WalkingCritter = ({
   blockers,
   whereabouts,
   still,
+  onChoose,
 }: WalkingCritterProps) => {
   const body = useRef<Group>(null);
   const clock = useRef(0);
@@ -176,6 +180,17 @@ export const WalkingCritter = ({
         event.stopPropagation();
         pointedAt.current = true;
       }}
+      {...(onChoose === null
+        ? {}
+        : {
+            onPointerDown: (event: ThreeEvent<PointerEvent>) => {
+              event.stopPropagation();
+
+              if (event.button === 0) {
+                onChoose(placed.id);
+              }
+            },
+          })}
       position={[start.spot.x, ground, start.spot.z]}
       ref={body}
       rotation-order="YXZ"

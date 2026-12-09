@@ -42,6 +42,7 @@ const meadowOf = (
   tasks: readonly QueuedTask[] = [],
   activity: AgentActivity | null = null,
   furniture: readonly PlacedFurniture[] = [],
+  onCritter: ((critterId: string) => void) | null = null,
 ) => {
   return (
     <MeadowCritters
@@ -54,6 +55,7 @@ const meadowOf = (
       lifted={null}
       chosen={null}
       onPiece={null}
+      onCritter={onCritter}
       plan={emptyPlan}
       tasks={tasks}
     />
@@ -319,5 +321,24 @@ describe("MeadowCritters", () => {
     await renderer.advanceFrames(1, 0.016);
 
     expect(whereIsPip()).toEqual(spotOf("complete"));
+  });
+  it("opens a critter's card when it is clicked, where clicking it does anything", async () => {
+    const onCritter = vi.fn();
+    const renderer = await ReactThreeTestRenderer.create(
+      meadowOf("blocked", [], null, [], onCritter),
+    );
+    const click = { button: 0, stopPropagation: () => {} };
+
+    await renderer.fireEvent(renderer.scene.find(named("critter pip")), "onPointerDown", click);
+    await renderer.fireEvent(renderer.scene.find(named("critter pip")), "onPointerDown", {
+      ...click,
+      button: 2,
+    });
+
+    expect(onCritter.mock.calls).toEqual([["pip"]]);
+
+    await renderer.update(meadowOf("blocked"));
+
+    expect(renderer.scene.find(named("critter pip")).props.onPointerDown).toBeUndefined();
   });
 });

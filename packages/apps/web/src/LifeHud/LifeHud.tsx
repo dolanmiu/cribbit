@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { Button } from "@cribbit/core/ui/components/button";
 import {
   Tooltip,
@@ -54,13 +52,18 @@ export type HudMeadow = Pick<
 >;
 
 /**
- * What was clicked in the meadow, whose card shows in Live in place of the
- * critter's: a piece of furniture, or the flower a finished task left.
+ * What was clicked in the meadow, whose card shows in Live: a piece of
+ * furniture, or the flower a finished task left, in place of the critter's;
+ * otherwise the critter picked in the meadow or the roster.
  */
 export type HudChosen = {
   readonly piece: PlacedFurniture | null;
   /** The finished task whose flower was clicked. */
   readonly flower: string | null;
+  /** The critter picked last, or `null` before anyone is, for the first in the household. */
+  readonly critter: string | null;
+  /** Picks a critter, closing any piece's or flower's card for its own. */
+  readonly chooseCritter: (critterId: string) => void;
   readonly close: () => void;
 };
 
@@ -106,8 +109,7 @@ export const LifeHud = ({
   chosen,
 }: LifeHudProps) => {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
-  const [selectedId, setSelectedId] = useState(life.critters[0].id);
-  const selected = findCritter(life.critters, selectedId);
+  const selected = findCritter(life.critters, chosen.critter ?? life.critters[0].id);
   const modeNote = getModeNote(mode, build, shop);
   const statusMessage =
     panStatus === "idle" && modeNote !== null ? modeNote : panMessages[panStatus];
@@ -119,10 +121,7 @@ export const LifeHud = ({
 
         <CritterRoster
           critters={life.critters}
-          onSelect={(critterId) => {
-            setSelectedId(critterId);
-            chosen.close();
-          }}
+          onSelect={chosen.chooseCritter}
           selected={selected}
         />
 

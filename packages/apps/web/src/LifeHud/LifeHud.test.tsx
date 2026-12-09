@@ -18,6 +18,8 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   piece?: PlacedFurniture;
   /** A finished task whose flower was clicked before the tray is looked at. */
   flowerTask?: string;
+  /** A critter clicked in the meadow before the tray is looked at. */
+  critterId?: string;
 };
 
 /** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
@@ -27,9 +29,11 @@ const Harness = ({
   buildNote,
   piece,
   flowerTask,
+  critterId,
 }: HarnessProps) => {
   const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
   const [flower, setFlower] = useState<string | null>(flowerTask ?? null);
+  const [critter, setCritter] = useState<string | null>(critterId ?? null);
   const [mode, setMode] = useState<HudMode>("live");
   const [tool, setTool] = useState<BuildTool>("wall");
   const [held, setHeld] = useState<HeldPiece | null>(null);
@@ -54,6 +58,12 @@ const Harness = ({
         chosen={{
           piece: chosen,
           flower,
+          critter,
+          chooseCritter: (critterId) => {
+            setChosen(null);
+            setFlower(null);
+            setCritter(critterId);
+          },
           close: () => {
             setChosen(null);
             setFlower(null);
@@ -154,6 +164,16 @@ describe("LifeHud", () => {
 
     expect(screen.queryByRole("region", { name: "Calendar" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
+  });
+
+  it("raises the card of a critter picked in the meadow, and marks it in the roster", () => {
+    render(<Harness critterId="clover" panStatus="idle" />);
+
+    expect(screen.getByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clover, needs you" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("raises a finished task's flower card in place of the critter's", () => {
