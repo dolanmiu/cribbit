@@ -135,6 +135,51 @@ describe("leases", () => {
     await assertFails(updateDoc(owner, { activity: "dancing" }));
   });
 
+  it("lets anyone answer what a held critter's agent asks, once, as it was asked", async () => {
+    const asked = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
+    await seedRunners(environment());
+    await seed(environment(), {
+      [lease]: { ...newLease("owner-tab", ownerUid), since: yesterday },
+      [critter]: { ...newCritter(), status: "blocked", question: asked, createdAt: yesterday },
+    });
+    const owner = doc(signedInAs(environment(), ownerUid).firestore(), critter);
+    const player = doc(signedInAs(environment(), playerUid).firestore(), critter);
+    const stranger = doc(signedInAs(environment(), strangerUid).firestore(), critter);
+
+    await assertFails(updateDoc(player, { question: { ...asked, answer: "always" } }));
+    await assertFails(updateDoc(player, { question: { ...asked, answer: "maybe" } }));
+    await assertFails(updateDoc(player, { question: { ...asked, action: "Run anything" } }));
+    await assertFails(updateDoc(player, { question: null }));
+    await assertFails(updateDoc(player, { "question.answer": "once", status: "working" }));
+    await assertFails(updateDoc(stranger, { "question.answer": "once" }));
+    await assertSucceeds(updateDoc(player, { "question.answer": "once" }));
+    await assertFails(updateDoc(player, { "question.answer": "no" }));
+    await assertSucceeds(updateDoc(owner, { question: null, status: "working" }));
+    await assertFails(updateDoc(player, { question: { ...asked, id: "q2" } }));
+  });
+
+  it("offers always only where the agent did, and nothing once no question waits", async () => {
+    const asked = { id: "q1", action: "Edit the README", canAlways: true, answer: null };
+    await seedRunners(environment());
+    await seed(environment(), {
+      [lease]: { ...newLease("owner-tab", ownerUid), since: yesterday },
+      [critter]: { ...newCritter(), status: "blocked", question: asked, createdAt: yesterday },
+      [cribChildPath(cribId, "critters", "fern")]: { ...newCritter(), createdAt: yesterday },
+      [cribChildPath(cribId, "leases", "fern")]: {
+        ...newLease("owner-tab", ownerUid),
+        since: yesterday,
+      },
+    });
+    const player = signedInAs(environment(), playerUid).firestore();
+
+    await assertSucceeds(updateDoc(doc(player, critter), { "question.answer": "always" }));
+    await assertFails(
+      updateDoc(doc(player, cribChildPath(cribId, "critters", "fern")), {
+        question: { ...asked, answer: "once" },
+      }),
+    );
+  });
+
   it("lets anyone tend a critter whose runner has gone quiet", async () => {
     await seedRunners(environment());
     await seed(environment(), {

@@ -61,6 +61,20 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
     setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),
     setActivity: vi.fn<CribStore["setActivity"]>(async () => {}),
+    setQuestion: vi.fn<CribStore["setQuestion"]>(async () => {}),
+    answerQuestion: vi.fn<CribStore["answerQuestion"]>(
+      async (_cribId, critterId, questionId, answer) => {
+        current = {
+          ...current,
+          critters: current.critters.map((critter) =>
+            critter.id === critterId && critter.question?.id === questionId
+              ? { ...critter, question: { ...critter.question, answer } }
+              : critter,
+          ),
+        };
+        watcher?.(current);
+      },
+    ),
     queue: vi.fn<CribStore["queue"]>(async (_cribId, { id, critterId, title, order }) =>
       changeTasks((tasks) => [
         ...tasks,

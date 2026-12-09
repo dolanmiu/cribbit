@@ -25,13 +25,15 @@ export const seedCrib = (cribId = "crib-1"): void => {
     clock: { minute: sampleMinute, speed: "play", setAt: stamp, keptAt: stamp },
   });
 
-  for (const { id, name, species, home, status, activity, needs } of sampleCrib().critters) {
+  for (const { id, name, species, home, status, activity, question, needs } of sampleCrib()
+    .critters) {
     firestore.docs.set(`cribs/${cribId}/critters/${id}`, {
       name,
       species,
       home,
       status,
       activity,
+      question,
       needs,
       position: { x: 0, z: 0 },
       createdAt: stamp,

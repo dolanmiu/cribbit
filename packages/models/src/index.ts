@@ -2,11 +2,13 @@ export type { ClockSpeed, CribDocument, CribHosting, MeadowClock } from "./crib"
 export { clockSpeeds, hostingKinds, cribSchema, hostedClaim } from "./crib";
 export type {
   AgentActivity,
+  AgentQuestion,
   AgentStatus,
   CritterDocument,
   CritterSpecies,
   NeedKind,
   NeedLevels,
+  PermissionAnswer,
   StoredNeeds,
 } from "./critter";
 export {
@@ -15,6 +17,7 @@ export {
   critterSchema,
   critterSpecies,
   needKinds,
+  permissionAnswers,
 } from "./critter";
 export type { FurnitureDocument, FurnitureKind } from "./furniture";
 export { furnitureKinds, furnitureSchema } from "./furniture";

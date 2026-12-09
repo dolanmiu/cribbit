@@ -42,6 +42,7 @@ export const moveIn = async (
       home: checkout.home,
       status: "complete",
       activity: null,
+      question: null,
       position: doorstep,
       needs: {
         levels: Object.fromEntries(needKinds.map((need) => [need, settledIn])) as NeedLevels,

@@ -1,6 +1,6 @@
 import type { RunningCrib, SharedClock, StoredChat, StoredCritter } from "@cribbit/crib";
 import type { RunnerWrites, StoredHook, StoredKeepsake, TaskWrites } from "@cribbit/crib/firestore";
-import type { CribHosting } from "@cribbit/models";
+import type { CribHosting, PermissionAnswer } from "@cribbit/models";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
@@ -58,6 +58,15 @@ export type OpenCrib = {
   readonly removeFurniture: (id: string) => void;
   /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
+  /**
+   * Answers what a critter's agent is waiting on someone to allow, so it can
+   * be unblocked from the meadow and not only from the terminal running it.
+   */
+  readonly answerQuestion: (
+    critterId: string,
+    questionId: string,
+    answer: PermissionAnswer,
+  ) => Promise<void>;
 };
 
 /**
@@ -82,6 +91,17 @@ export type CribStore = RunnerWrites &
     setClock(cribId: string, clock: ClockSetting): Promise<void>;
     /** Chooses where the crib runs: on its players' computers, or Cribbit's servers. */
     setHosting(cribId: string, hosting: CribHosting): Promise<void>;
+    /**
+     * Answers a critter's question, if it still waits on question
+     * `questionId`: once answered, or once its agent moves on, it isn't
+     * anybody's to answer.
+     */
+    answerQuestion(
+      cribId: string,
+      critterId: string,
+      questionId: string,
+      answer: PermissionAnswer,
+    ): Promise<void>;
     /** Applies one building gesture to the stored plan, as a transaction. */
     editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
     /** Stores a new piece of furniture under `piece.id`, placed by `uid`. */

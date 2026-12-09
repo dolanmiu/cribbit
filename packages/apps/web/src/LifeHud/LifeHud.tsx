@@ -50,7 +50,7 @@ export type HudShopControls = Pick<ShopMode, "held" | "note" | "choose" | "turn"
 /** The stored crib the tray brings to life, and the writes a player makes from it. */
 export type HudMeadow = Pick<
   OpenCrib,
-  "crib" | "setClock" | "queueTask" | "withdrawTask" | "setHosting"
+  "crib" | "setClock" | "queueTask" | "withdrawTask" | "setHosting" | "answerQuestion"
 >;
 
 /**
@@ -172,6 +172,7 @@ export const LifeHud = ({
           <CritterCard
             crib={meadow.crib}
             critter={selected}
+            onAnswer={meadow.answerQuestion}
             onQueue={meadow.queueTask}
             onWithdraw={meadow.withdrawTask}
           />

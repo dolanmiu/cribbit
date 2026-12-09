@@ -164,16 +164,38 @@ describe("running a crib", () => {
     );
   });
 
+  it("asks what a held critter's agent is waiting on, and forgets it when its status changes", async () => {
+    const { latest, perform, store, cribId } = await openAndRun();
+    const needs = { ...latest()!.critters[2].needs, minute: 2100 };
+    const question = { id: "q1", action: "Run npm test", canAlways: true, answer: null };
+
+    await perform({ type: "claim", critterId: "pip" });
+    await store.setStatus(cribId, runner, { critterId: "pip", status: "blocked", needs });
+    await store.setQuestion(cribId, runner, "pip", question);
+
+    expect(latest()?.critters.find(({ id }) => id === "pip")?.question).toEqual(question);
+
+    await store.setStatus(cribId, runner, { critterId: "pip", status: "working", needs });
+
+    expect(latest()?.critters.find(({ id }) => id === "pip")?.question).toBeNull();
+    await expect(store.setQuestion(cribId, runner, "clover", question)).rejects.toThrow(
+      "Another runner now runs clover.",
+    );
+  });
+
   it("reads a critter stored before activities as doing nothing, and gives it one with its next change", async () => {
     const { latest, perform, cribId } = await openAndRun();
     const stored = firestore.docs.get(`cribs/${cribId}/critters/pip`)!;
     firestore.docs.set(
       `cribs/${cribId}/critters/pip`,
-      Object.fromEntries(Object.entries(stored).filter(([key]) => key !== "activity")),
+      Object.fromEntries(
+        Object.entries(stored).filter(([key]) => key !== "activity" && key !== "question"),
+      ),
     );
     await perform({ type: "claim", critterId: "pip" });
 
     expect(latest()?.critters.find(({ id }) => id === "pip")?.activity).toBeNull();
+    expect(latest()?.critters.find(({ id }) => id === "pip")?.question).toBeNull();
 
     await perform({
       type: "checkpoint",
@@ -181,7 +203,10 @@ describe("running a crib", () => {
       needs: { ...latest()!.critters[2].needs, minute: 2000 },
     });
 
-    expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({ activity: null });
+    expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({
+      activity: null,
+      question: null,
+    });
   });
 
   it("clears away a runner long gone", async () => {

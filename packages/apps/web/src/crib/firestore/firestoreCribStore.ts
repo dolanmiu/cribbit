@@ -25,6 +25,7 @@ import {
 import {
   cribChildPath,
   cribPath,
+  type CritterDocument,
   type FurnitureDocument,
   mainPlanId,
   type PlanDocument,
@@ -165,6 +166,19 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     async setHosting(cribId, hosting) {
       await updateDoc(doc(db, cribPath(cribId)), { hosting });
+    },
+
+    async answerQuestion(cribId, critterId, questionId, answer) {
+      const ref = doc(db, cribChildPath(cribId, "critters", critterId));
+
+      await runTransaction(db, async (transaction) => {
+        const { question } = ((await transaction.get(ref)).data() ??
+          {}) as Partial<CritterDocument>;
+
+        if (question?.id === questionId && question.answer === null) {
+          transaction.update(ref, { question: { ...question, answer } });
+        }
+      });
     },
 
     async editPlan(cribId, uid, action) {

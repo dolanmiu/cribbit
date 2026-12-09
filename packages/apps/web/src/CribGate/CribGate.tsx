@@ -58,6 +58,8 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       },
       editPlan: (action) => cribs.editPlan(cribId, uid, action),
       setHosting: (hosting) => cribs.setHosting(cribId, hosting),
+      answerQuestion: (critterId, questionId, answer) =>
+        cribs.answerQuestion(cribId, critterId, questionId, answer),
       withdrawTask: (taskId) => {
         cribs.withdraw(cribId, taskId).catch(reportFailedWrite);
       },

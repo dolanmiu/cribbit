@@ -12,6 +12,7 @@ import {
 
 import {
   type AgentActivity,
+  type AgentQuestion,
   cribChildPath,
   cribPath,
   type CritterDocument,
@@ -57,6 +58,17 @@ export type RunnerWrites = {
     critterId: string,
     activity: AgentActivity | null,
   ): Promise<void>;
+  /**
+   * Puts what a held critter's agent is waiting on someone to allow where the
+   * whole crib can answer it, checking the lease first. Write it after the
+   * status, which clears it.
+   */
+  setQuestion(
+    cribId: string,
+    runner: RunnerIdentity,
+    critterId: string,
+    question: AgentQuestion,
+  ): Promise<void>;
 };
 
 /** Raised when a runner finds a critter it meant to act for has passed to another runner. */
@@ -97,9 +109,9 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     });
 
   /**
-   * Updates a held critter. One stored before homes or activities existed has
-   * neither, and gets `null` written with the change so it matches its schema
-   * again.
+   * Updates a held critter. One stored before homes, activities or questions
+   * existed lacks them, and gets `null` written with the change so it matches
+   * its schema again.
    */
   const updateHeld = (
     cribId: string,
@@ -114,6 +126,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
 
       transaction.update(ref, {
         activity: stored?.activity ?? null,
+        question: stored?.question ?? null,
         ...change,
         home: stored?.home ?? null,
       });
@@ -195,11 +208,15 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     // whose runner is gone is anybody's to take over.
     stopRunner: (cribId, runnerId) => deleteDoc(runnerRef(cribId, runnerId)),
 
-    // A new status starts a new step, so what the agent was last doing no longer stands.
+    // A new status starts a new step, so what the agent was last doing, or
+    // last asked, no longer stands.
     setStatus: (cribId, runner, { critterId, status, needs }) =>
-      updateHeld(cribId, runner, critterId, { status, needs, activity: null }),
+      updateHeld(cribId, runner, critterId, { status, needs, activity: null, question: null }),
 
     setActivity: (cribId, runner, critterId, activity) =>
       updateHeld(cribId, runner, critterId, { activity }),
+
+    setQuestion: (cribId, runner, critterId, question) =>
+      updateHeld(cribId, runner, critterId, { question }),
   };
 };

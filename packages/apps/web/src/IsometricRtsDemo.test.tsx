@@ -33,6 +33,7 @@ const renderStage = () => {
         placeFurniture={vi.fn()}
         removeFurniture={vi.fn()}
         setClock={vi.fn()}
+        answerQuestion={vi.fn(async () => {})}
         setHosting={vi.fn(async () => {})}
         withdrawTask={vi.fn()}
       />
