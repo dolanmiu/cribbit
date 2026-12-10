@@ -56,7 +56,7 @@ export {
   type FurnitureSpec,
   type FurnitureUse,
   furnitureSpecs,
-  type ShopAisle,
+  type CatalogueAisle,
 } from "./furniture/catalogue";
 export {
   fullLevel,

@@ -49,21 +49,6 @@
           "#fffdf2"
         ]
       },
-      "badge-paper": {
-        "role": "secondary",
-        "displayName": "Badge Cream",
-        "canonical": "#fffae9",
-        "tonalRamp": [
-          "#77705a",
-          "#918967",
-          "#aaa178",
-          "#c1ba9a",
-          "#d7d1b5",
-          "#ebe4ca",
-          "#f6f1d9",
-          "#fffae9"
-        ]
-      },
       "pale-cream": {
         "role": "secondary",
         "displayName": "Pale Meadow Cream",
@@ -199,21 +184,6 @@
           "#d7ded9"
         ]
       },
-      "badge-text": {
-        "role": "neutral",
-        "displayName": "Badge Text",
-        "canonical": "#596c59",
-        "tonalRamp": [
-          "#2b332b",
-          "#3c483c",
-          "#4e5e4e",
-          "#617362",
-          "#7a8b79",
-          "#96a493",
-          "#b3beb0",
-          "#d1d6cf"
-        ]
-      },
       "faint-line": {
         "role": "neutral",
         "displayName": "Faint Line Green",
@@ -295,7 +265,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Status chips, mode labels, the sample tag and tooltips; the text-size floor."
+        "purpose": "Status chips, mode labels and tooltips; the text-size floor."
       }
     },
     "shadows": [
@@ -358,8 +328,8 @@
       "kind": "card",
       "refersTo": "hud-tray",
       "description": "The one floating warm-paper tray over the full-bleed meadow, in three zones.",
-      "html": "<section class=\"ds-tray\"><span class=\"ds-sample\">POC · sample data</span><div class=\"ds-zone\">Household</div><div class=\"ds-zone ds-zone--place\"><strong class=\"ds-title\">Mossbell Meadow</strong><span class=\"ds-status\">Move to an edge or press WASD to pan</span></div><div class=\"ds-zone\">Controls</div></section>",
-      "css": ".ds-tray{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:1.25rem;max-width:62rem;margin-top:1rem;padding:.9rem 1.15rem .85rem;border:2px solid #fffdf2;border-radius:2rem;background:#fff9e8;box-shadow:0 14px 30px rgb(83 105 93 / 13%),0 2px 6px rgb(83 105 93 / 10%);color:#475f54;font-family:'Kalam','Trebuchet MS',sans-serif}.ds-tray::after{position:absolute;inset:6px;border:1px dashed rgb(91 122 103 / 32%);border-radius:1.55rem;content:'';pointer-events:none}.ds-zone--place{display:grid;justify-items:center;gap:.2rem;padding-inline:1.35rem;border-inline:1px dashed rgb(119 147 123 / 45%);text-align:center}.ds-title{color:#46604e;font-size:1.45rem;font-weight:700;letter-spacing:-.02em;line-height:1.05}.ds-status{color:#647669;font-size:.9rem;line-height:1.3}.ds-sample{position:absolute;z-index:1;top:0;right:2rem;padding:.1rem .7rem;border:1px dashed #9cad8c;border-radius:999px;background:#fffae9;color:#596c59;font-size:.85rem;line-height:1.3;transform:translateY(-55%)}"
+      "html": "<section class=\"ds-tray\"><div class=\"ds-zone\">Household</div><div class=\"ds-zone ds-zone--place\"><strong class=\"ds-title\">Mossbell Meadow</strong><span class=\"ds-status\">Move to an edge or press WASD to pan</span></div><div class=\"ds-zone\">Controls</div></section>",
+      "css": ".ds-tray{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:1.25rem;max-width:62rem;margin-top:1rem;padding:.9rem 1.15rem .85rem;border:2px solid #fffdf2;border-radius:2rem;background:#fff9e8;box-shadow:0 14px 30px rgb(83 105 93 / 13%),0 2px 6px rgb(83 105 93 / 10%);color:#475f54;font-family:'Kalam','Trebuchet MS',sans-serif}.ds-tray::after{position:absolute;inset:6px;border:1px dashed rgb(91 122 103 / 32%);border-radius:1.55rem;content:'';pointer-events:none}.ds-zone--place{display:grid;justify-items:center;gap:.2rem;padding-inline:1.35rem;border-inline:1px dashed rgb(119 147 123 / 45%);text-align:center}.ds-title{color:#46604e;font-size:1.45rem;font-weight:700;letter-spacing:-.02em;line-height:1.05}.ds-status{color:#647669;font-size:.9rem;line-height:1.3}"
     },
     {
       "name": "Agent Portrait",
@@ -397,17 +367,9 @@
       "name": "Mode Tiles",
       "kind": "nav",
       "refersTo": "mode-tile",
-      "description": "Live, Build and Shop as big labelled tiles.",
-      "html": "<div class=\"ds-modes\" role=\"group\" aria-label=\"Mode\"><button class=\"ds-mode\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.8 12.2S6.3 6 12 6s9.2 6.2 9.2 6.2-3.5 6-9.2 6-9.2-6-9.2-6Z\"/><circle cx=\"12\" cy=\"12\" r=\"2.7\"/></svg><span>Live</span></button><button class=\"ds-mode\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3.8 11.2 8.2-6.6 8.2 6.6\"/><path d=\"M6.2 9.6v9.6h11.6V9.6\"/><path d=\"M10.2 19.2v-4.6h3.6v4.6\"/></svg><span>Build</span></button><button class=\"ds-mode\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5.4 8.6h13.2l-1.2 10.6H6.6L5.4 8.6Z\"/><path d=\"M9 8.6V7a3 3 0 0 1 6 0v1.6\"/></svg><span>Shop</span></button></div>",
+      "description": "Live, Build and Buy as big labelled tiles.",
+      "html": "<div class=\"ds-modes\" role=\"group\" aria-label=\"Mode\"><button class=\"ds-mode\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.8 12.2S6.3 6 12 6s9.2 6.2 9.2 6.2-3.5 6-9.2 6-9.2-6-9.2-6Z\"/><circle cx=\"12\" cy=\"12\" r=\"2.7\"/></svg><span>Live</span></button><button class=\"ds-mode\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m3.8 11.2 8.2-6.6 8.2 6.6\"/><path d=\"M6.2 9.6v9.6h11.6V9.6\"/><path d=\"M10.2 19.2v-4.6h3.6v4.6\"/></svg><span>Build</span></button><button class=\"ds-mode\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5.4 8.6h13.2l-1.2 10.6H6.6L5.4 8.6Z\"/><path d=\"M9 8.6V7a3 3 0 0 1 6 0v1.6\"/></svg><span>Buy</span></button></div>",
       "css": ".ds-modes{display:inline-flex;gap:.3rem}.ds-mode{display:grid;width:3.6rem;height:3.6rem;place-items:center;row-gap:.15rem;padding:.35rem 0 .3rem;border:0;border-radius:1rem;background:transparent;color:#475f54;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:.85rem;line-height:1;cursor:pointer}.ds-mode svg{width:1.4rem;height:1.4rem;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}.ds-mode:hover{background:#f0efd4;color:#46604e}.ds-mode[aria-pressed=true]{background:#46604e;color:#fff9e8}.ds-mode:focus-visible{outline:3px solid #b4756b;outline-offset:3px}"
-    },
-    {
-      "name": "Sample Tag",
-      "kind": "chip",
-      "refersTo": "sample-tag",
-      "description": "Dashed provenance tag riding the tray's top edge.",
-      "html": "<span class=\"ds-sample-tag\">POC · sample data</span>",
-      "css": ".ds-sample-tag{display:inline-block;padding:.1rem .7rem;border:1px dashed #9cad8c;border-radius:999px;background:#fffae9;color:#596c59;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:.85rem;line-height:1.3}"
     },
     {
       "name": "Tooltip",
@@ -420,7 +382,7 @@
   ],
   "narrative": {
     "northStar": "The Pocket Meadow",
-    "overview": "The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, time controls and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.\n\nDensity stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed \"sample data\" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked agent's dot breathing), while the isometric scene is the principal visual event.",
+    "overview": "The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, time controls and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.\n\nDensity stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked agent's dot breathing), while the isometric scene is the principal visual event.",
     "keyCharacteristics": [
       "Full-bleed pastel cel-shaded terrain on a pale blue-green surround",
       "One floating warm-paper tray with a rim, a dashed inset contour and soft lift",
@@ -471,7 +433,7 @@
       "Do use Kalam for every piece of interface text, bold for names and titles, never below 0.85rem.",
       "Do fill pressed toggles with deep leaf and warm-paper content, and hover with pale cream.",
       "Do draw new glyphs on the shared 24px, 1.8-stroke, round-cap recipe.",
-      "Do label sample or synthetic data plainly, as the dashed sample tag does.",
+      "Do label sample or synthetic data plainly, as the sample critters' task list does.",
       "Do keep motion small and eased: 320ms cubic-bezier(0.16, 1, 0.3, 1) for lifts, 200ms ease-out for colour changes, and cut everything to about 0.01ms under prefers-reduced-motion."
     ],
     "donts": [

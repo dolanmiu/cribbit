@@ -4,24 +4,24 @@ import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 import { meadowLot } from "./building/lot/lot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
+import { BuyLayer } from "./BuyLayer/BuyLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
 import { ChatBubbles } from "./ChatBubbles/ChatBubbles";
 import type { OpenCrib } from "./crib/cribSnapshot";
 import type { PlacedFurniture } from "./furniture/footprint";
-import { useShopMode } from "./furniture/useShopMode";
+import { useBuyMode } from "./furniture/useBuyMode";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowCritters } from "./MeadowCritters/MeadowCritters";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
-import { ShopLayer } from "./ShopLayer/ShopLayer";
 import { Structures } from "./Structures/Structures";
 import { TaskGarden } from "./TaskGarden/TaskGarden";
 import { useCameraPan } from "./useCameraPan";
 
 import "./isometric.css";
 
-/** What a key does to the piece in hand while the shop is open. */
-const shopKeys: Readonly<Record<string, "turn" | "putAway">> = {
+/** What a key does to the piece in hand in Buy mode. */
+const buyKeys: Readonly<Record<string, "turn" | "putAway">> = {
   r: "turn",
   R: "turn",
   Delete: "putAway",
@@ -49,7 +49,7 @@ type Chosen =
 
 /**
  * The full-screen meadow and its one floating tray, showing an open crib. It
- * only wires state together: the camera, build mode, the shop and the HUD each
+ * only wires state together: the camera, build mode, buy mode and the HUD each
  * own their behaviour, and every change goes to the stored crib.
  */
 export const IsometricRtsDemo = ({
@@ -74,7 +74,7 @@ export const IsometricRtsDemo = ({
     onEdit: editPlan,
     onRestore: restorePlan,
   });
-  const shop = useShopMode(meadowLot, mode === "shop", crib, {
+  const buy = useBuyMode(meadowLot, mode === "buy", crib, {
     placeFurniture,
     moveFurniture,
     removeFurniture,
@@ -108,22 +108,22 @@ export const IsometricRtsDemo = ({
 
   const handleModeChange = (nextMode: HudMode) => {
     build.cancel();
-    shop.cancel();
+    buy.cancel();
     setChosen(null);
     setMode(nextMode);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const shopKey = mode === "shop" ? shopKeys[event.key] : undefined;
+    const buyKey = mode === "buy" ? buyKeys[event.key] : undefined;
     const stepKey = mode === "build" ? buildKey(event) : null;
 
     if (event.key === "Escape") {
       build.cancel();
-      shop.cancel();
+      buy.cancel();
       setChosen(null);
-    } else if (shopKey !== undefined) {
+    } else if (buyKey !== undefined) {
       event.preventDefault();
-      shop[shopKey]();
+      buy[buyKey]();
       return;
     } else if (stepKey !== null) {
       event.preventDefault();
@@ -164,9 +164,9 @@ export const IsometricRtsDemo = ({
             sheets={crib.sheets}
             chats={crib.chats}
             bubbles={bubbles}
-            lifted={shop.lifted}
+            lifted={buy.lifted}
             chosen={piece?.id ?? null}
-            onPiece={live ? choosePiece : shop.onPickUp}
+            onPiece={live ? choosePiece : buy.onPickUp}
             onCritter={live ? chooseCritter : null}
             plan={crib.plan}
             tasks={crib.tasks}
@@ -180,8 +180,8 @@ export const IsometricRtsDemo = ({
           {build.onPointer !== null && (
             <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
           )}
-          {shop.onPointer !== null && (
-            <ShopLayer ghost={shop.ghost} lot={meadowLot} onPointer={shop.onPointer} />
+          {buy.onPointer !== null && (
+            <BuyLayer ghost={buy.ghost} lot={meadowLot} onPointer={buy.onPointer} />
           )}
           <CameraRig {...pan.rigRefs} />
         </Canvas>
@@ -198,7 +198,7 @@ export const IsometricRtsDemo = ({
           onUndo: build.undo,
           onRedo: build.redo,
         }}
-        shop={shop}
+        buy={buy}
         meadow={{
           crib,
           setClock,

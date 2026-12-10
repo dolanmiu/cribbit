@@ -36,15 +36,15 @@ export type FurnitureSeat = {
  */
 export type FurnitureKeeps = "board" | "notes" | "diagrams";
 
-/** Where in the shop a piece is found. */
-export type ShopAisle = "work" | "home" | "garden";
+/** Where in the catalogue a piece is found. */
+export type CatalogueAisle = "work" | "home" | "garden";
 
-/** One piece in the shop: what it is, the ground it takes, and what critters do there. */
+/** One piece in the catalogue: what it is, the ground it takes, and what critters do there. */
 export type FurnitureSpec = {
   readonly name: string;
-  /** One line for the shop, saying what it's for. */
+  /** One line for the catalogue, saying what it's for. */
   readonly blurb: string;
-  readonly aisle: ShopAisle;
+  readonly aisle: CatalogueAisle;
   /** The ground it covers while facing +z: across, along x. */
   readonly width: number;
   /** The ground it covers while facing +z: front to back, along z. */
@@ -74,7 +74,7 @@ const inside = (rise: number): FurnitureSeat[] => {
 };
 
 /**
- * Everything the shop sells. Every runner and player reads the same
+ * Everything there is to buy. Every runner and player reads the same
  * catalogue, so a piece means the same to all of them: the meadow draws it
  * and sends critters to it, and an agent can find it by what it's for.
  */

@@ -3,22 +3,22 @@ import { useState } from "react";
 import { Button } from "@cribbit/core/ui/components/button";
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
-import { furnitureSpecs, type ShopAisle } from "@cribbit/crib";
+import { type CatalogueAisle, furnitureSpecs } from "@cribbit/crib";
 import { type FurnitureKind, furnitureKinds } from "@cribbit/models";
 
-import type { HeldPiece } from "../../furniture/shopMode";
+import type { HeldPiece } from "../../furniture/buyMode";
 import { FurnitureIcon } from "./FurnitureIcon";
 
-import "./shopPalette.css";
+import "./buyPalette.css";
 
-/** The shop's aisles, in the order a household fills its crib: work first, then home, then garden. */
-const aisles: readonly { readonly value: ShopAisle; readonly label: string }[] = [
+/** The catalogue's aisles, in the order a household fills its crib: work first, then home, then garden. */
+const aisles: readonly { readonly value: CatalogueAisle; readonly label: string }[] = [
   { value: "work", label: "Work" },
   { value: "home", label: "Home" },
   { value: "garden", label: "Garden" },
 ];
 
-type ShopPaletteProps = {
+type BuyPaletteProps = {
   readonly held: HeldPiece | null;
   readonly onChoose: (kind: FurnitureKind) => void;
   readonly onTurn: () => void;
@@ -26,12 +26,12 @@ type ShopPaletteProps = {
 };
 
 /**
- * The shop, raised out of the tray while Shop is the mode, as the build tools
+ * The catalogue, raised out of the tray while Buy is the mode, as the build tools
  * are in Build: one aisle of the catalogue at a time, and what to do with the
  * piece in hand. Pressing a piece again puts it back on the shelf.
  */
-export const ShopPalette = ({ held, onChoose, onTurn, onPutAway }: ShopPaletteProps) => {
-  const [aisle, setAisle] = useState<ShopAisle>("work");
+export const BuyPalette = ({ held, onChoose, onTurn, onPutAway }: BuyPaletteProps) => {
+  const [aisle, setAisle] = useState<CatalogueAisle>("work");
   const chosen = held !== null && held.id === null ? held.kind : null;
   const stocked = furnitureKinds.filter((kind) => furnitureSpecs[kind].aisle === aisle);
 
@@ -54,15 +54,15 @@ export const ShopPalette = ({ held, onChoose, onTurn, onPutAway }: ShopPalettePr
   };
 
   return (
-    <section aria-label="Shop" className="shop-palette">
+    <section aria-label="Furniture to buy" className="buy-palette">
       <ToggleGroup
         aria-label="Aisles"
-        className="shop-palette__aisles"
+        className="buy-palette__aisles"
         onValueChange={handleAisleChange}
         value={[aisle]}
       >
         {aisles.map(({ value, label }) => (
-          <ToggleGroupItem className="shop-palette__aisle" key={value} value={value}>
+          <ToggleGroupItem className="buy-palette__aisle" key={value} value={value}>
             {label}
           </ToggleGroupItem>
         ))}
@@ -70,14 +70,14 @@ export const ShopPalette = ({ held, onChoose, onTurn, onPutAway }: ShopPalettePr
 
       <ToggleGroup
         aria-label={`${aisles.find(({ value }) => value === aisle)?.label} furniture`}
-        className="shop-palette__pieces"
+        className="buy-palette__pieces"
         onValueChange={handlePieceChange}
         value={chosen === null ? [] : [chosen]}
       >
         {stocked.map((kind) => (
           <Tooltip key={kind}>
             <TooltipTrigger
-              render={<ToggleGroupItem className="shop-palette__piece" value={kind} />}
+              render={<ToggleGroupItem className="buy-palette__piece" value={kind} />}
             >
               <FurnitureIcon kind={kind} />
               <span>{furnitureSpecs[kind].name}</span>
@@ -88,7 +88,7 @@ export const ShopPalette = ({ held, onChoose, onTurn, onPutAway }: ShopPalettePr
       </ToggleGroup>
 
       {held !== null && (
-        <div className="shop-palette__hand">
+        <div className="buy-palette__hand">
           <Button onClick={onTurn} size="sm" variant="outline">
             Turn
           </Button>

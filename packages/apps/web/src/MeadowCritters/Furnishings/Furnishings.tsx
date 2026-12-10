@@ -14,7 +14,7 @@ type FurnishingsProps = {
   /** A piece picked up to move, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
   /**
-   * What clicking a piece does: picks it up while the shop is open with
+   * What clicking a piece does: picks it up in Buy mode with
    * nothing in hand, or opens its card in Live. `null` where it does nothing.
    */
   readonly onPiece: ((piece: PlacedFurniture) => void) | null;
@@ -43,7 +43,7 @@ const showsOn = (piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<s
  * Every piece of furniture standing in the crib, drawn in every mode on top
  * of any floor beneath it, each showing when a critter is using it and
  * whatever agents have wired its hooks up to or keep on it. Clicking a piece picks it up
- * in the shop, or opens its card in Live.
+ * in Buy mode, or opens its card in Live.
  */
 export const Furnishings = memo(
   ({ furniture, lifted, onPiece, chosen, busy, hooks, boards, sheets }: FurnishingsProps) => {

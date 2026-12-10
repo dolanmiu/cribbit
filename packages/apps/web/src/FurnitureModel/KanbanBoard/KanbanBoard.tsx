@@ -7,7 +7,7 @@ import { useBoardTexture } from "./useBoardTexture";
 /** The board's face, which the picture is drawn in the proportions of. */
 const face = { width: 1, height: 0.625, middle: 0.72 } as const;
 
-/** A board nobody has laid out or written on, as the shop shows it. */
+/** A board nobody has laid out or written on, as Buy mode shows it. */
 const blank = boardOf("", { layouts: [], cards: [] });
 
 /**

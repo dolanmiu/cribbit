@@ -109,7 +109,7 @@ describe("the note tools", () => {
     const none = await connect([]);
 
     expect(await none.text("write_note", { title: "Hi", text: "" })).toBe(
-      "No filing cabinet stands in the crib: the household buys one in the meadow's shop.",
+      "No filing cabinet stands in the crib: the household buys one in the meadow, in Buy mode.",
     );
 
     const { text, sheets } = await connect([

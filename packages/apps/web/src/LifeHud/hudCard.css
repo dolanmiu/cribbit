@@ -73,12 +73,10 @@
 }
 
 /*
- * On the compact tray the card centres over it, as the tray itself does, and sits
- * higher so it clears the sample tag riding the tray's top edge.
+ * On the compact tray the card centres over it, as the tray itself does.
  */
 @media (max-width: 1120px) {
   .hud-card {
-    bottom: calc(100% + 1.6rem);
     left: 50%;
     width: max-content;
     max-width: calc(100vw - 1.5rem);

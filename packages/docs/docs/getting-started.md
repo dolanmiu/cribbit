@@ -56,7 +56,7 @@ When the task is done, the critter hands it into the out-tray, and a flower come
 ## 4. Make it yours
 
 - **Build** walls, doors and windows, and close in rooms.
-- **Shop** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).
+- **Buy** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).
 - Put up a **kanban board**, **filing cabinet** or **whiteboard** for agents to keep work, notes and
   diagrams on. See [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
 - Add **plugins** under **Options**, so agents can reach your other tools, such as Notion or

@@ -5,7 +5,6 @@ colors:
   paper: "#f4f0dc"
   warm-surface: "#fff9e8"
   rim: "#fffdf2"
-  badge-paper: "#fffae9"
   pale-cream: "#f0efd4"
   sky: "#d7e9e9"
   surround: "#b4d4d8"
@@ -15,7 +14,6 @@ colors:
   deep-leaf: "#46604e"
   text: "#475f54"
   muted-text: "#647669"
-  badge-text: "#596c59"
   faint-line: "#9cad8c"
   hairline: "rgb(119 147 123 / 45%)"
   contour: "rgb(91 122 103 / 32%)"
@@ -204,12 +202,6 @@ components:
     rounded: "{rounded.pill}"
     height: "2.5rem"
     padding: "0 0.8rem"
-  sample-tag:
-    backgroundColor: "{colors.badge-paper}"
-    textColor: "{colors.badge-text}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "0.1rem 0.7rem"
   tooltip:
     backgroundColor: "{colors.text}"
     textColor: "{colors.paper}"
@@ -226,7 +218,7 @@ components:
 
 The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, time controls and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.
 
-Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed "sample data" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the isometric scene is the principal visual event, where the household walks to its desks, comes forward when it needs you, and rests when it's done.
+Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the isometric scene is the principal visual event, where the household walks to its desks, comes forward when it needs you, and rests when it's done.
 
 **Key Characteristics:**
 
@@ -255,7 +247,6 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 - **Rim White** (rim): The tray's 2px rim, each portrait's 2px rim, and the groove each need bar sits in.
 - **Field Cream** (paper): The speed-toggle track, tooltip text, and the root background behind the stage.
 - **Pale Meadow Cream** (pale-cream): Hover fill for the recentre button, speed toggles and mode tiles.
-- **Badge Cream** (badge-paper): The sample tag only.
 - **Pond Teal** (done-teal): The "done" status dot and the tint behind the done chip.
 - **Need Green** (need-green): The fill of a need bar at 60 or more. It is a step darker than sage so the fill holds 3:1 against its rim-white groove.
 - **Honey** (honey): The fill of a need bar from 30 to 59, a straw tone between the meadow and the terracotta cue, deep enough to hold 3.7:1 against the groove.
@@ -267,9 +258,8 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 ### Neutral
 
 - **Reading Green** (text): Default tray text, mode labels, and the tooltip fill.
-- **Muted Field Text** (muted-text): The critter's task, the critter card's lede line, waiting and finished tasks, the pan status line, and idle pause and play toggles.
-- **Badge Text** (badge-text): Sample-tag text.
-- **Faint Line Green** (faint-line): The sample tag's dashed border.
+- **Muted Field Text** (muted-text): The critter's task, the critter card's lede line, waiting and finished tasks, the status line, and idle pause and play toggles.
+- **Faint Line Green** (faint-line): A failed task's dot and line in the critter card's task list.
 - **Sage Hairline** (hairline): Dashed zone dividers inside the tray, the speed track border, the recentre button border, the portrait halo, and the inset edge of each need bar's groove.
 - **Contour Line** (contour): The tray's dashed inset contour.
 
@@ -297,8 +287,8 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 - **Name** (700, 1.15rem, line-height 1.1): The selected critter's name.
 - **Body** (400, 1rem, line-height 1.3): Tray text. At 700 and line-height 1.2 it titles the critter card.
 - **Task** (400, 0.95rem, line-height 1.25): The selected critter's current task, one line with an ellipsis.
-- **Status** (400, 0.9rem, line-height 1.3): The live pan status line and the critter card's lede line; the pan line is 0.85rem and allowed to wrap on the compact tray.
-- **Label** (400, 0.85rem, line-height 1.3): Status chips, mode labels, need labels, the sample tag and tooltips. It is the floor for any text.
+- **Status** (400, 0.9rem, line-height 1.3): The live status line and the critter card's lede line; the status line is 0.85rem and allowed to wrap on the compact tray.
+- **Label** (400, 0.85rem, line-height 1.3): Status chips, mode labels, need labels and tooltips. It is the floor for any text.
 
 ### Named Rules
 
@@ -311,10 +301,10 @@ The stage is fixed and full-bleed: the canvas fills the viewport edge to edge, w
 One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 66rem wide with 1rem of air either side, which leaves the centre zone room for the title and its pause and play toggle inside its dividers. It holds three zones:
 
 - **Household** (left): the three portraits, then the selected critter's name, status chip and task.
-- **Place** (centre): the crib's name, the pause and play toggle under it, and the polite live status line, separated from its neighbours by dashed sage hairlines. There's no clock or day count: the time is the owner's own, and shows only in the scene's light.
-- **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Shop mode tiles.
+- **Place** (centre): the crib's name, the pause and play toggle under it, and the polite live status line, which says what's happening (the camera moving, or Build and Buy's next step) and stays empty otherwise: how to get around is on the Options dialog's Controls page, not the tray, separated from its neighbours by dashed sage hairlines. There's no clock or day count: the time is the owner's own, and shows only in the scene's light.
+- **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Buy mode tiles.
 
-In Live mode the selected critter's card floats 1rem above the tray over its left end, lined up with the portraits (1.6rem on the compact tray, to clear the sample tag); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
+In Live mode the selected critter's card floats 1rem above the tray over its left end, lined up with the portraits (centred over the tray on the compact tray); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
 
 Above 1120px the zones sit in one row (`minmax(0, auto) | minmax(max-content, 1fr) | auto`, 1.25rem column gap). The centre never gives up its width: when the household runs out of room, its task line ends in an ellipsis instead, as it does past 16rem. At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with pause and play on the right; mode tiles become horizontal pills, and the critter card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the critter card spans the screen and its needs run three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
 
@@ -428,19 +418,19 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 ### Mode Tiles
 
-- **Shape:** 3.6rem squares with 1rem corners, a 1.4rem glyph above a 0.85rem label (Live, Build, Shop); 2.5rem-tall pills with the glyph beside the label on the compact tray.
+- **Shape:** 3.6rem squares with 1rem corners, a 1.4rem glyph above a 0.85rem label (Live, Build, Buy); 2.5rem-tall pills with the glyph beside the label on the compact tray.
 - **States:** Hover pale cream with deep-leaf content; pressed deep leaf with warm-paper content.
 
 ### Build Palette
 
 - **Character:** The build tools, raised out of the tray only while Build is the mode.
-- **Shape:** A small paper tray 1rem above the main one, over its right end (centred and 1.6rem above on the compact tray, clearing the sample tag): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
+- **Shape:** A small paper tray 1rem above the main one, over its right end (centred on the compact tray): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
 - **Tools:** Wall, Door, Window and Remove as 3.6rem mode tiles with the same hover and pressed states. The status line carries the active tool's hint, or what the pointer is on: a fitting that pressing would slide or take out, or a wall with no room for one.
 
-### Shop Palette
+### Buy Palette
 
-- **Character:** The shop, raised out of the tray only while Shop is the mode, in the same small paper tray as the build palette.
-- **Aisles:** Work, Home and Garden as a pill switch on the speed toggle's field-cream track, one aisle of the catalogue showing at a time so the shop stays narrow.
+- **Character:** The catalogue, raised out of the tray only while Buy is the mode, in the same small paper tray as the build palette.
+- **Aisles:** Work, Home and Garden as a pill switch on the pause and play toggle's field-cream track, one aisle of the catalogue showing at a time so the palette stays narrow.
 - **Pieces:** 4.6rem tiles with a 1.4rem glyph above the name, which may wrap to two lines, with the build tiles' hover and pressed states and a tooltip saying what the piece is for. Pressing the piece in hand again puts it back.
 - **In hand:** Outline Turn and Put away buttons (Put back for a new piece) at the palette's foot. The status line says what to do next (click to put it down, R to turn, Delete to put it away) or why the piece won't go: off the lot, across a wall, or on another piece.
 
@@ -479,7 +469,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 ### Build Mode in the Scene
 
-- **Lot:** A pale warm-paper pad over the lot with a fine deep-leaf outline, shown only while building or shopping. There is no grid: walls go wherever they are drawn. The stage cursor becomes a crosshair and a deep-leaf ring marks where a wall would start or end, filled with a dot when it would join a wall or joint.
+- **Lot:** A pale warm-paper pad over the lot with a fine deep-leaf outline, shown only while building or buying. There is no grid: walls go wherever they are drawn. The stage cursor becomes a crosshair and a deep-leaf ring marks where a wall would start or end, filled with a dot when it would join a wall or joint.
 - **Walls:** Drawn by hand and smoothed: roughly straight drags come out straight, curves stay smooth curves, and sharp turns become crisp corners. Cream (#f2e6cc) cel-shaded walls with round posts at joints, doors in warm brown (#9d7663) and windows in teal glass (#8dbcc0). Walls cast shadows but don't receive them.
 - **Rooms:** Any area closed in by walls gets a pale board floor (#e4cfa6), so indoors reads apart from the meadow in every mode.
 - **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot fit. A fitting with no room stands proud of the wall rather than cutting it.
@@ -491,7 +481,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
 - **Task board:** A cork board (#c99a6e on #a97c5a posts) at the yard's far end, behind the garden, with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
 - **Out-tray:** A round wooden table in front of the desks with a sage tray (#86b57f) holding a stack of paper for the household's finished work.
-- **Stations:** Where a working critter goes for what its agent is doing: the shop's own work pieces, facing the viewer with the critter on the near side, so you see both. Along the yard's far side: the bookshelf, one book pulled out while someone reads; the filing cabinet (#9fb59a, drawers #c3d4bc), whose top drawer slides out full of paper while someone searches; and the workbench, whose lamp glows warm (#ffcf6b) while someone runs a command. Behind the task board, the letterbox, whose flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.
+- **Stations:** Where a working critter goes for what its agent is doing: the catalogue's own work pieces, facing the viewer with the critter on the near side, so you see both. Along the yard's far side: the bookshelf, one book pulled out while someone reads; the filing cabinet (#9fb59a, drawers #c3d4bc), whose top drawer slides out full of paper while someone searches; and the workbench, whose lamp glows warm (#ffcf6b) while someone runs a command. Behind the task board, the letterbox, whose flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.
 - **Break spots:** One place for each need around the edge of the garden, taken seat by seat: a wooden picnic table with a bowl of terracotta berries in the back corner (hunger), lilac nap mats with warm-paper pillows below the hill (energy), three butterflies in butter, lilac and paper looping over the flower bed (fun), a wooden bench to gather in front of (social), the pond's near edge (hygiene), and plump butter and pink cushions beside the mats (comfort).
 - **Calls on the way:** A critter whose task ends walks to the out-tray and hands it in, hopping twice if it went well and hanging its head if it failed; one starting a task takes its card down from the board (a hop and a reach) before settling at its desk. Both together go in that order. They are moments seen as the queue moves, not stored, and a critter hurrying to you drops them.
 - **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the desks, the board and the tray, turning the short way round. A critter starts out standing where it belongs when the meadow opens, rather than walking there. Critters passing within a unit of each other nod hello, at most every 5s.
@@ -500,10 +490,6 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Small moments:** A working critter patters at its desk, and every 10s glances one way, stretches, then glances the other way, each critter on its own beat. One that needs you hops every 1.8s to catch your eye. A done one sits still and looks about every 9s. Point at any critter that has arrived and it turns to look at you.
 - **Needs-you dot:** The tray's blocked dot floats over the head of a critter waiting on you: terracotta in a warm-paper ring, breathing its 22% halo on the tray's 2.4s loop, drawn flat and over everything so nothing hides it.
 - **Reduced motion:** Critters move straight to their spot, skip their calls on the way, keep still and stop wandering, the butterflies hold still, and the dot doesn't breathe.
-
-### Sample Tag
-
-- **Style:** A badge-cream pill with a dashed faint-line border, riding the tray's top edge (pulled 55% above it, 2rem from the right; 1.5rem compact), reading "POC · sample data".
 
 ### Tooltips
 
@@ -523,7 +509,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Do** use Kalam for every piece of interface text, bold for names and titles, never below 0.85rem.
 - **Do** fill pressed toggles with deep leaf and warm-paper content, and hover with pale cream.
 - **Do** draw new glyphs on the shared 24px, 1.8-stroke, round-cap recipe.
-- **Do** label sample or synthetic data plainly, as the dashed sample tag does.
+- **Do** label sample or synthetic data plainly where it shows, as the sample critters' task list does.
 - **Do** keep motion small and eased: 320ms `cubic-bezier(0.16, 1, 0.3, 1)` for lifts, 200ms ease-out for colour changes, and cut everything to about 0.01ms under `prefers-reduced-motion`, when critters in the scene move straight to their spot rather than walk.
 
 ### Don't:

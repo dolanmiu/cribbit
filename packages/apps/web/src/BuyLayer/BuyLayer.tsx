@@ -1,26 +1,26 @@
 import type { Lot } from "../building/lot/lot";
 import type { PlanPointerEvent } from "../building/mode/buildModeState";
-import type { ShopGhost } from "../furniture/shopMode";
+import type { BuyGhost } from "../furniture/buyMode";
 import { FurnitureModel } from "../FurnitureModel/FurnitureModel";
 import { PaintAs } from "../FurnitureModel/Paint";
 import { GroundPicker } from "../GroundPicker/GroundPicker";
 import { LotPad } from "../LotPad/LotPad";
 import { sceneLevels } from "../sceneLevels";
 
-type ShopLayerProps = {
+type BuyLayerProps = {
   readonly lot: Lot;
-  readonly ghost: ShopGhost | null;
+  readonly ghost: BuyGhost | null;
   readonly onPointer: (event: PlanPointerEvent) => void;
 };
 
 /**
- * The scene overlays that exist only while the shop is open: the lot pad,
+ * The scene overlays that exist only in Buy mode: the lot pad,
  * the ground picker, and the piece in hand as a ghost where it would go,
  * sage where it fits and terracotta where it doesn't.
  */
-export const ShopLayer = ({ lot, ghost, onPointer }: ShopLayerProps) => {
+export const BuyLayer = ({ lot, ghost, onPointer }: BuyLayerProps) => {
   return (
-    <group name="shop layer">
+    <group name="buy layer">
       <LotPad lot={lot} />
       <GroundPicker onPointer={onPointer} />
       {ghost !== null && (

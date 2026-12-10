@@ -1,9 +1,9 @@
 /*
- * The shop rises out of the tray while Shop is the mode, as the build palette
+ * The catalogue rises out of the tray while Buy is the mode, as the build palette
  * does in Build, and shares its paper, rim and contour. Unlayered for the same
  * reason: it restyles shadcn toggles and must beat their utilities.
  */
-.shop-palette {
+.buy-palette {
   position: absolute;
   z-index: 1;
   right: 1.15rem;
@@ -22,7 +22,7 @@
 }
 
 /* The Nested-Contour Rule, at the palette's smaller radius. */
-.shop-palette::after {
+.buy-palette::after {
   position: absolute;
   border: 1px dashed rgb(91 122 103 / 32%);
   border-radius: 1.05rem;
@@ -31,14 +31,14 @@
   pointer-events: none;
 }
 
-.shop-palette__aisles.shop-palette__aisles {
+.buy-palette__aisles.buy-palette__aisles {
   gap: 0.2rem;
   padding: 0.2rem;
   border-radius: 999px;
   background: var(--hud-hover);
 }
 
-.shop-palette__aisle.shop-palette__aisle {
+.buy-palette__aisle.buy-palette__aisle {
   height: 1.85rem;
   padding: 0 0.8rem;
   border-radius: 999px;
@@ -46,16 +46,16 @@
   font-size: 0.85rem;
 }
 
-.shop-palette__aisle.shop-palette__aisle[aria-pressed="true"] {
+.buy-palette__aisle.buy-palette__aisle[aria-pressed="true"] {
   background: var(--hud-leaf);
   color: var(--hud-paper);
 }
 
-.shop-palette__pieces.shop-palette__pieces {
+.buy-palette__pieces.buy-palette__pieces {
   gap: 0.3rem;
 }
 
-.shop-palette__piece.shop-palette__piece {
+.buy-palette__piece.buy-palette__piece {
   display: grid;
   width: 4.6rem;
   height: 4.4rem;
@@ -71,41 +71,39 @@
   white-space: normal;
 }
 
-.shop-palette__piece .hud-icon {
+.buy-palette__piece .hud-icon {
   width: 1.4rem;
   height: 1.4rem;
 }
 
-.shop-palette__piece.shop-palette__piece:hover {
+.buy-palette__piece.buy-palette__piece:hover {
   background: var(--hud-hover);
   color: var(--hud-leaf);
 }
 
-.shop-palette__piece.shop-palette__piece[aria-pressed="true"] {
+.buy-palette__piece.buy-palette__piece[aria-pressed="true"] {
   background: var(--hud-leaf);
   color: var(--hud-paper);
 }
 
-.shop-palette__hand {
+.buy-palette__hand {
   display: flex;
   gap: 0.4rem;
   justify-self: end;
 }
 
 /*
- * On the compact tray the shop centres over it, as the tray itself does, and
- * sits higher so it clears the sample tag riding the tray's top edge.
+ * On the compact tray the catalogue centres over it, as the tray itself does.
  */
 @media (max-width: 1120px) {
-  .shop-palette {
+  .buy-palette {
     right: auto;
-    bottom: calc(100% + 1.6rem);
     left: 50%;
     max-width: calc(100vw - 2rem);
     translate: -50% 0;
   }
 
-  .shop-palette__pieces.shop-palette__pieces {
+  .buy-palette__pieces.buy-palette__pieces {
     flex-wrap: wrap;
   }
 }

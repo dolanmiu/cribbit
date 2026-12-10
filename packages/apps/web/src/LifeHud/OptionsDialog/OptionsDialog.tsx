@@ -18,6 +18,7 @@ import {
   AccountIcon,
   AppearanceIcon,
   CloseIcon,
+  ControlsIcon,
   CribIcon,
   ModelIcon,
   OptionsIcon,
@@ -25,6 +26,7 @@ import {
   PrivacyIcon,
 } from "../HudIcon";
 import { AccountPanel } from "./AccountPanel/AccountPanel";
+import { ControlsPanel } from "./ControlsPanel/ControlsPanel";
 import { CribPanel } from "./CribPanel/CribPanel";
 import { PluginsPanel } from "./PluginsPanel/PluginsPanel";
 import { UpcomingPanel } from "./UpcomingPanel/UpcomingPanel";
@@ -131,6 +133,10 @@ export const OptionsDialog = ({
               <AccountIcon />
               <span className="options-dialog__tab-label">Account</span>
             </TabsTrigger>
+            <TabsTrigger className="options-dialog__tab" value="controls">
+              <ControlsIcon />
+              <span className="options-dialog__tab-label">Controls</span>
+            </TabsTrigger>
             {upcomingTabs.map((tab) => (
               <TabsTrigger className="options-dialog__tab" key={tab.value} value={tab.value}>
                 {tab.icon}
@@ -144,6 +150,9 @@ export const OptionsDialog = ({
           </TabsContent>
           <TabsContent className="options-dialog__page" value="crib">
             <CribPanel crib={crib} setHosting={setHosting} />
+          </TabsContent>
+          <TabsContent className="options-dialog__page" value="controls">
+            <ControlsPanel />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="account">
             <AccountPanel />

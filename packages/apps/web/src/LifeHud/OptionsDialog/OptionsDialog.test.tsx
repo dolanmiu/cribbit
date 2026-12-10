@@ -62,6 +62,7 @@ describe("OptionsDialog", () => {
       "Plugins",
       "Crib",
       "Account",
+      "Controls",
       "LLM Models",
       "Appearance",
       "Privacy",
@@ -219,6 +220,23 @@ describe("OptionsDialog", () => {
     expect(within(page).getByRole("heading", { name: "LLM Models" })).toBeInTheDocument();
     expect(page).toHaveTextContent("Choose which models your critters think with");
     expect(page).toHaveTextContent("Not ready yet");
+  });
+
+  it("explains how to get around the meadow, and the keys in each mode", async () => {
+    const { dialog, user } = await openOptions();
+
+    await user.click(within(dialog).getByRole("tab", { name: "Controls" }));
+
+    const page = within(dialog).getByRole("tabpanel");
+    const around = within(page).getByRole("region", { name: "Getting around" });
+    expect(around).toHaveTextContent("Move the pointer to an edgePans the camera");
+    expect(within(around).getByText("WASD")).toBeInTheDocument();
+    expect(within(page).getByRole("region", { name: "Build" })).toHaveTextContent(
+      "Ctrl+Z or ⌘ZUndoes your latest building",
+    );
+    expect(within(page).getByRole("region", { name: "Buy" })).toHaveTextContent(
+      "RTurns the piece in hand",
+    );
   });
 
   it("shows who is signed in on the Account page, with a way to sign out", async () => {

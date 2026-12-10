@@ -272,7 +272,7 @@ and never while one such task is still to do, so the same refresh is never queue
 
 ### Kanban boards
 
-A kanban board, from the work aisle of the shop, keeps cards in columns (To do, Doing and Done
+A kanban board, from Buy mode's work aisle, keeps cards in columns (To do, Doing and Done
 until an agent sets its own) and, if it likes, in swim lanes across them. Agents keep it through
 the crib's tools: they read it whole, lay out its columns and lanes, and add, change, move and take
 away cards, as whoever runs them. A board's layout is one document in the crib's `boards`

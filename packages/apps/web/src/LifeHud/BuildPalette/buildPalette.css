@@ -83,13 +83,11 @@
 }
 
 /*
- * On the compact tray the palette centres over it, as the tray itself does, and
- * sits higher so it clears the sample tag riding the tray's top edge.
+ * On the compact tray the palette centres over it, as the tray itself does.
  */
 @media (max-width: 1120px) {
   .build-palette.build-palette {
     right: auto;
-    bottom: calc(100% + 1.6rem);
     left: 50%;
     translate: -50% 0;
   }

@@ -79,7 +79,7 @@ export const createBoardAccess = ({ cribId, store, boards }: BoardToolsContext) 
 
     if (piece === undefined) {
       return standing.length === 0
-        ? "No kanban board stands in the crib: the household buys one in the meadow's shop."
+        ? "No kanban board stands in the crib: the household buys one in the meadow, in Buy mode."
         : `Name which board with furniture_id: ${standing.map(({ id }) => id).join(", ")}.`;
     }
 
