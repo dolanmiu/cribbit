@@ -64,7 +64,12 @@ const SignedInOnly = ({ backend, inviteCode }: SignedInProps) => {
   }
 
   return (
-    <SignInPage invited={inviteCode !== null} onSignIn={signIn} status={signInStatus(state)} />
+    <SignInPage
+      invited={inviteCode !== null}
+      onSignIn={signIn}
+      status={signInStatus(state)}
+      through={backend.accounts.signsInThrough}
+    />
   );
 };
 

@@ -21,6 +21,11 @@ vi.mock("./crib/firestore/firestoreCribStore", () => ({
   createFirestoreCribStore: vi.fn(() => ({ name: "cribs" })),
 }));
 
+vi.mock("./desktop/desktopApp", () => ({
+  inDesktopApp: vi.fn(() => false),
+  createBrowserSignIn: vi.fn(() => "sign in through the browser"),
+}));
+
 afterEach(() => {
   document.body.replaceChildren();
   vi.resetModules();
@@ -54,8 +59,25 @@ describe("web app entry point", () => {
 
     await import("./Main");
 
-    expect(createFirebaseAccounts).toHaveBeenCalledWith(auth);
+    expect(createFirebaseAccounts).toHaveBeenCalledWith(auth, undefined);
     expect(createFirestoreCribStore).toHaveBeenCalledWith(db);
+  });
+
+  it("signs in through the browser from the desktop app's window", async () => {
+    const rootElement = document.createElement("div");
+    rootElement.id = "root";
+    document.body.append(rootElement);
+    const { initializeFirebase } = await import("./services/firebase");
+    const { createFirebaseAccounts } = await import("./account/firebaseAccounts");
+    const { createBrowserSignIn, inDesktopApp } = await import("./desktop/desktopApp");
+    const auth = { name: "auth" };
+    vi.mocked(initializeFirebase).mockReturnValueOnce({ app: {}, auth, db: {} } as never);
+    vi.mocked(inDesktopApp).mockReturnValueOnce(true);
+
+    await import("./Main");
+
+    expect(createBrowserSignIn).toHaveBeenCalledWith(window.location.origin);
+    expect(createFirebaseAccounts).toHaveBeenCalledWith(auth, "sign in through the browser");
   });
 
   it("reports a missing web app root", async () => {

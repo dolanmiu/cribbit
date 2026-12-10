@@ -35,8 +35,8 @@ vi.mock("./IsometricRtsDemo", () => ({
 // Joining remembers the crib joined on this browser, which no other test should inherit.
 afterEach(() => window.localStorage.clear());
 
-const renderApp = (pathname = "/") => {
-  const fake = createFakeAccounts();
+const renderApp = (pathname = "/", signsInThrough: "popup" | "browser" = "popup") => {
+  const fake = createFakeAccounts(signsInThrough);
   const { cribs } = createFakeCribs();
   const { people } = createFakePeople();
 
@@ -76,6 +76,25 @@ describe("App", () => {
     expect(accounts.signIn).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Finish signing in with Google");
+
+    await act(async () => finishSignIn(pip));
+
+    expect(await screen.findByText("Pip Meadows's meadow, home to 3")).toBeInTheDocument();
+  });
+
+  it("sends the desktop app's sign-in to the browser, and can bring a closed tab back", async () => {
+    const { restore, finishSignIn, user, accounts } = renderApp("/", "browser");
+
+    act(() => restore(null));
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Finish signing in with Google in your browser.",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open your browser again" }));
+
+    expect(accounts.signIn).toHaveBeenCalledTimes(2);
 
     await act(async () => finishSignIn(pip));
 

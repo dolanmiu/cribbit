@@ -109,6 +109,12 @@ link from elsewhere can't sign a terminal in quietly. It still trusts the progra
 port, the same as any command-line sign-in that goes through the browser, so the page asks the
 person to go on only if they just ran `cribbit`.
 
+The desktop app signs in the same way, since Google turns sign-in away inside an app's own web
+view. Its Rust side does the listening, and adds `app=desktop` to the page's address so the page
+names the app rather than the terminal. It hands the token to the window, which signs in to
+Firebase with it and keeps the session as the web app does. Asking again while it waits opens the
+same page, rather than a second sign-in, and a sign-in nobody finishes ends after ten minutes.
+
 ## The clock stops when everyone leaves
 
 The crib's clock counts how long it has lived, a minute for every real second while it plays, and

@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import type { Account, Accounts } from "./account";
+import type { Account, Accounts, SignInWindow } from "./account";
 
 export const pip: Account = { uid: "u1", displayName: "Pip Meadows", photoUrl: null };
 
@@ -9,11 +9,12 @@ export const pip: Account = { uid: "u1", displayName: "Pip Meadows", photoUrl: n
  * and `signIn` waits until the test settles it, so every in-between state can
  * be looked at.
  */
-export const createFakeAccounts = () => {
+export const createFakeAccounts = (signsInThrough: SignInWindow = "popup") => {
   let listener: ((account: Account | null) => void) | null = null;
   let settle: { resolve: () => void; reject: (error: unknown) => void } | null = null;
 
   const accounts: Accounts = {
+    signsInThrough,
     watch: vi.fn((onChange: (account: Account | null) => void) => {
       listener = onChange;
       return () => {

@@ -1,3 +1,6 @@
+/** Where Google's sign-in shows, which changes what the sign-in page says. */
+export type SignInWindow = "popup" | "browser";
+
 /** Who is signed in, as the meadow needs to show and record them. */
 export type Account = {
   readonly uid: string;
@@ -11,6 +14,11 @@ export type Account = {
  * it, so tests hand it a stand-in and Auth stays in `firebaseAccounts`.
  */
 export type Accounts = {
+  /**
+   * Where Google's sign-in shows: a popup over the page, or the person's own
+   * browser, for the desktop app's window, where Google won't show it.
+   */
+  readonly signsInThrough: SignInWindow;
   /** Calls back with the account now and on every change; returns how to stop. */
   watch(onChange: (account: Account | null) => void): () => void;
   signIn(): Promise<void>;

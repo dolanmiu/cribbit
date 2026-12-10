@@ -31,8 +31,9 @@ signed-out play.
   session only the meadow shows, so returning visitors never see the card flash.
 - Inside the meadow, `useSignedIn()` gives the account, `signOut` and
   `mayHost`; the Options dialog's Account and Crib pages use it.
-- `src/ConnectPage` (at `/connect`) signs the terminal app in. The CLI opens
-  it with the port it listens on and a one-off code; the person presses
+- `src/ConnectPage` (at `/connect`) signs the terminal and the desktop app in.
+  Each opens it with the port it listens on and a one-off code, and the desktop
+  adds `app=desktop` so the page names it (`appRequest.ts`); the person presses
   Connect, `Accounts.googleIdToken` signs in with Google again, and the page
   posts the ID token to `127.0.0.1` as a form. It validates the port and code
   and never posts anywhere else. Both it and the sign-in page speak through
@@ -41,8 +42,15 @@ signed-out play.
   in unavailable. Set `VITE_FIREBASE_EMULATORS=true` to use the local Auth
   emulator instead of the real project.
 - The desktop app wraps this build, but Google refuses sign-in inside embedded
-  webviews, so desktop stops at the sign-in page until it signs in through the
-  system browser.
+  webviews. `src/desktop/desktopApp.ts` is the one place that knows about
+  Tauri: in the desktop window `Main.tsx` hands `createFirebaseAccounts` a
+  `createBrowserSignIn`, which borrows an ID token through the browser (see
+  `packages/apps/desktop`), and `Accounts.signsInThrough` becomes `"browser"`,
+  so the sign-in page says to finish there and offers to reopen it.
+- `src/services/webAddress.ts` gives the web app's public address: the
+  desktop build's `VITE_CRIBBIT_WEB_URL`, otherwise the page's own origin. Use
+  it, not `window.location.origin`, for any link meant to open elsewhere, such
+  as invite links.
 
 ## People and their cribs
 

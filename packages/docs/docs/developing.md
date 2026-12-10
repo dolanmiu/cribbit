@@ -15,7 +15,8 @@ Cribbit is a TypeScript ESM monorepo, managed by npm workspaces and Turborepo. S
   emulator, so it needs Java too. The Firebase CLI comes with the repository's dependencies, so
   there's nothing else to install for it.
 - **Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/)**, only for the
-  desktop app. The root `npm run typecheck` also checks the desktop app's Rust, so it needs them.
+  desktop app. The root `npm run typecheck` and `npm test` also check the desktop app's Rust, so
+  they need them.
 
 ## Install
 
@@ -77,7 +78,12 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
    `cribbit mcp`, with the same settings, so the crib's tools work too. To run a critter for another
    checkout, use a build (below).
 
-3. **The server.** `VITE_FIREBASE_EMULATORS=true npm run serve --workspace @cribbit/server` runs
+3. **The desktop app.** `npm run dev --workspace @cribbit/desktop` reads the same `.env.local`.
+   **Continue with Google** opens your browser at the desktop's own dev server, on port 1420, and
+   the emulator's sign-in comes up there. A build of the desktop app sends people to the public web
+   app instead, or to `VITE_CRIBBIT_WEB_URL` if that's set when it's built.
+
+4. **The server.** `VITE_FIREBASE_EMULATORS=true npm run serve --workspace @cribbit/server` runs
    the hosted cribs against the emulators. To let your made-up account host a crib, give it the
    `hosted` claim:
 

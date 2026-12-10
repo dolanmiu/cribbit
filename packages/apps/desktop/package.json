@@ -12,6 +12,7 @@
     "build": "tauri build",
     "build:frontend": "vite build",
     "typecheck": "tsc -p tsconfig.json && cargo check --manifest-path src-tauri/Cargo.toml",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
     "clean": "rm -rf dist src-tauri/target"
   },
   "dependencies": {

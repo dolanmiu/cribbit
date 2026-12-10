@@ -8,6 +8,7 @@ const authMocks = vi.hoisted(() => ({
     // Made with `new`, which an arrow function can't be.
     vi.fn(class GoogleAuthProvider {}),
     {
+      credential: vi.fn((idToken: string) => ({ providerId: "google.com", idToken })),
       credentialFromResult: vi.fn(
         (result: { idToken?: string }): { idToken?: string } | null => result,
       ),
@@ -16,6 +17,7 @@ const authMocks = vi.hoisted(() => ({
   getIdTokenResult: vi.fn(async () => ({ claims: {} as Record<string, unknown> })),
   onAuthStateChanged: vi.fn(),
   reauthenticateWithPopup: vi.fn(async () => ({ idToken: "again" })),
+  signInWithCredential: vi.fn(async () => ({})),
   signInWithPopup: vi.fn(async (): Promise<{ idToken?: string }> => ({})),
   signOut: vi.fn(async () => {}),
 }));
@@ -64,6 +66,22 @@ describe("createFirebaseAccounts", () => {
       expect.any(authMocks.GoogleAuthProvider),
     );
     expect(authMocks.signOut).toHaveBeenCalledWith(auth);
+  });
+
+  it("signs in with a token borrowed from the browser where a popup can't show", async () => {
+    const borrow = vi.fn(async () => "browser-id-token");
+    const accounts = createFirebaseAccounts(auth, borrow);
+
+    expect(accounts.signsInThrough).toBe("browser");
+    expect(createFirebaseAccounts(auth).signsInThrough).toBe("popup");
+
+    await accounts.signIn();
+
+    expect(authMocks.signInWithPopup).not.toHaveBeenCalled();
+    expect(authMocks.signInWithCredential).toHaveBeenCalledWith(auth, {
+      providerId: "google.com",
+      idToken: "browser-id-token",
+    });
   });
 
   it("hands over Google's ID token, signing in afresh as whoever is signed in", async () => {
