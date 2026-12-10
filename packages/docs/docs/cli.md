@@ -119,6 +119,10 @@ terminal is signed in as, so the agent needs no Cribbit credentials of its own.
   in the garden links to it.
 - **`list_keepsakes`** lists what earlier tasks left, newest first, so an agent can find work done
   before wherever it was kept.
+- **`read_board`** reads a kanban board whole: its columns, its swim lanes and every card, with
+  who's on it. **`set_board`** lays out its columns and lanes, **`add_card`** adds a card to the
+  bottom of a column, **`update_card`** changes or moves one and says who's on it, and
+  **`remove_card`** takes one away.
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.

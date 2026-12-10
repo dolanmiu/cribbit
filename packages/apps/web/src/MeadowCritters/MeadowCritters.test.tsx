@@ -49,6 +49,7 @@ const meadowOf = (
       clock={sampleCrib().clock}
       critters={withPip(status, activity)}
       furniture={furniture}
+      boards={{ layouts: [], cards: [] }}
       hooks={[]}
       chats={[]}
       bubbles={new Map()}

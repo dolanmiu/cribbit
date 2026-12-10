@@ -29,6 +29,12 @@ export type FurnitureSeat = {
   readonly rise: number;
 };
 
+/**
+ * What a piece keeps inside the crib for agents to read and write, beyond
+ * what its hooks show: a kanban board keeps cards.
+ */
+export type FurnitureKeeps = "board";
+
 /** Where in the shop a piece is found. */
 export type ShopAisle = "work" | "home" | "garden";
 
@@ -48,6 +54,8 @@ export type FurnitureSpec = {
   readonly seats: readonly FurnitureSeat[];
   /** What it can show from outside the crib, once an agent wires it up. */
   readonly hooks: readonly HookSpec[];
+  /** What it keeps for agents, through the crib's tools, if anything. */
+  readonly keeps?: FurnitureKeeps;
 };
 
 /**
@@ -138,6 +146,18 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
         hint: "Today's events in a short line, from a calendar such as Google Calendar, Outlook or Notion",
       },
     ],
+  },
+  "kanban-board": {
+    name: "Kanban board",
+    blurb: "A board of cards in columns, for agents to keep track of work",
+    aisle: "work",
+    width: 1.1,
+    depth: 0.3,
+    blocks: "all sides",
+    uses: [],
+    seats: [],
+    hooks: [],
+    keeps: "board",
   },
   bed: {
     name: "Bed",

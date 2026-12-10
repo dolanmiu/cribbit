@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 
 import {
+  type Boards,
   breaksOf,
   minuteAt,
   needsAt,
@@ -44,6 +45,8 @@ type MeadowCrittersProps = {
   readonly furniture: readonly PlacedFurniture[];
   /** What agents have wired the furniture's hooks up to show. */
   readonly hooks: readonly StoredHook[];
+  /** The kanban boards agents keep, which their pieces show. */
+  readonly boards: Boards;
   /** A piece picked up in the shop, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
   /** What clicking a piece does in this mode, if anything: see `Furnishings`. */
@@ -84,6 +87,7 @@ export const MeadowCritters = memo(
     clock,
     furniture,
     hooks,
+    boards,
     lifted,
     onPiece,
     onCritter,
@@ -142,6 +146,7 @@ export const MeadowCritters = memo(
           busy={busyFurniture}
           furniture={furniture}
           hooks={hooks}
+          boards={boards}
           lifted={lifted}
           onPiece={onPiece}
           chosen={chosen}

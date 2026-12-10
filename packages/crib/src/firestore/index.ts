@@ -1,3 +1,4 @@
+export { type BoardStore, cardsOf, createBoardStore, layoutsOf } from "./boardStore";
 export { findCrib } from "./findCrib";
 export {
   createFurnishingsStore,

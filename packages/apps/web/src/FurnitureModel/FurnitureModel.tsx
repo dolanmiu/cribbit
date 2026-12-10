@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import type { Board } from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
 import { Calendar } from "./Calendar/Calendar";
@@ -13,12 +14,17 @@ import {
   TeaTable,
   ToyChest,
 } from "./HomePieces/HomePieces";
+import { KanbanBoard } from "./KanbanBoard/KanbanBoard";
 import { Bookshelf, FilingCabinet, Letterbox, Workbench } from "./WorkPieces/WorkPieces";
 
-/** What a piece is drawn from: whether it's in use, and what its hooks show, by hook. */
+/**
+ * What a piece is drawn from: whether it's in use, what its hooks show, by
+ * hook, and the board it keeps, if it's a kanban board.
+ */
 type PieceProps = {
   readonly busy: boolean;
   readonly shows: Readonly<Record<string, string>>;
+  readonly board: Board | null;
 };
 
 /** How each piece in the catalogue is drawn. */
@@ -37,6 +43,7 @@ const models: Readonly<Record<FurnitureKind, ComponentType<PieceProps>>> = {
   beanbag: Beanbag,
   "potted-plant": PottedPlant,
   rug: Rug,
+  "kanban-board": KanbanBoard,
 };
 
 type FurnitureModelProps = {
@@ -45,6 +52,8 @@ type FurnitureModelProps = {
   readonly busy?: boolean;
   /** What its hooks show, by hook, for the pieces an agent can wire up. */
   readonly shows?: Readonly<Record<string, string>>;
+  /** The board it keeps, for a kanban board: the shop shows one blank. */
+  readonly board?: Board | null;
 };
 
 /** Nothing wired up. */
@@ -55,14 +64,15 @@ const nothingShown: Readonly<Record<string, string>> = {};
  * facing +z, cel-shaded in the meadow's colours. The shop and the work yard
  * both draw with it, so a piece looks the same wherever it stands; turn and
  * place it from outside. Pieces with hooks show whatever an agent wired them
- * up to.
+ * up to, and a kanban board the cards agents keep on it.
  */
 export const FurnitureModel = ({
   kind,
   busy = false,
   shows = nothingShown,
+  board = null,
 }: FurnitureModelProps) => {
   const Model = models[kind];
 
-  return <Model busy={busy} shows={shows} />;
+  return <Model board={board} busy={busy} shows={shows} />;
 };

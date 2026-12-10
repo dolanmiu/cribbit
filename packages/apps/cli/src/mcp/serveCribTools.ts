@@ -1,7 +1,11 @@
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { randomUUID } from "node:crypto";
 
-import { createFurnishingsStore, createKeepsakeStore } from "@cribbit/crib/firestore";
+import {
+  createBoardStore,
+  createFurnishingsStore,
+  createKeepsakeStore,
+} from "@cribbit/crib/firestore";
 
 import { createTerminalAccounts } from "../account/terminalAccounts";
 import type { FirebaseServices } from "../services/firebase";
@@ -31,6 +35,7 @@ export const serveCribTools = async (
     uid: account.uid,
     store: createFurnishingsStore(firebase.db),
     keepsakes: createKeepsakeStore(firebase.db),
+    boards: createBoardStore(firebase.db),
     newId: randomUUID,
   });
   const transport = new StdioServerTransport();

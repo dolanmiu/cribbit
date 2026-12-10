@@ -1,11 +1,12 @@
 import { useId } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import { furnitureSpecs } from "@cribbit/crib";
+import { boardOf, furnitureSpecs } from "@cribbit/crib";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { CloseIcon } from "../HudIcon";
+import { BoardView } from "./BoardView/BoardView";
 import { HookItem } from "./HookItem/HookItem";
 import { askers, pieceHooks } from "./pieceHooks";
 
@@ -25,16 +26,17 @@ type PieceCardProps = {
  * critter card sits: what each of its hooks shows, written out in full (the
  * meadow is too small to read it), how an agent wired it, and a way to ask a
  * critter's agent to wire it up. Wiring a hook is work like any other, so it
- * goes on the critter's queue rather than happening here.
+ * goes on the critter's queue rather than happening here. A kanban board
+ * shows its cards instead, which agents keep.
  */
 export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => {
   const titleId = useId();
-  const { name } = furnitureSpecs[piece.kind];
+  const { name, keeps } = furnitureSpecs[piece.kind];
   const rows = pieceHooks(piece, crib);
   const canAsk = askers(crib.critters);
 
   return (
-    <section aria-labelledby={titleId} className="hud-card piece-card">
+    <section aria-labelledby={titleId} className="hud-card piece-card" data-keeps={keeps}>
       <header className="hud-card__header">
         <h2 className="hud-card__title" id={titleId}>
           {name}
@@ -50,7 +52,17 @@ export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => 
         </Button>
       </header>
 
-      {rows.length === 0 ? (
+      {keeps === "board" && (
+        <>
+          <BoardView board={boardOf(piece.id, crib.boards)} critters={crib.critters} />
+          <p className="hud-card__lede">
+            {canAsk.length === 0
+              ? "Only a critter with an agent can keep a board: run cribbit in a checkout to bring one."
+              : "Critters' agents keep this board with the crib's tools: ask one from its card to add or move a card."}
+          </p>
+        </>
+      )}
+      {keeps !== undefined ? null : rows.length === 0 ? (
         <p className="hud-card__lede">{`Nothing on the ${name} to wire up.`}</p>
       ) : (
         <>
