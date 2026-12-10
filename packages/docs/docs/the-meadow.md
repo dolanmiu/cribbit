@@ -1,0 +1,191 @@
+---
+sidebar_position: 3
+title: The meadow
+---
+
+# The meadow
+
+The meadow is Cribbit's web app, at [cribbit-app.web.app](https://cribbit-app.web.app): your crib
+seen from above, with its critters, the cottage, the work yard and the garden. This page is a tour of
+what you can see and do there.
+
+## Signing in
+
+Press **Continue with Google**. Google is the only way to sign in for now. The first time, Cribbit
+makes your crib, **Mossbell Meadow**, with nothing to fill in. You come back to the same crib every
+time, on any computer.
+
+Your crib starts with a sample household of three critters: **Pip** the frog, who's working;
+**Clover** the rabbit, who needs you; and **Bramble** the bear, who's done. They show how the meadow
+looks while agents work, but no agent drives them, so they never change. Real critters move in when
+you run [`cribbit`](./cli.md) in a checkout.
+
+## Getting around
+
+- **Pan** by moving the pointer to an edge of the meadow, or with **WASD** or the arrow keys once
+  you've clicked in it.
+- **Recentre** with the round button beside **Options**.
+
+The camera looks down at a fixed angle and zoom.
+
+## The tray
+
+The tray along the bottom holds everything else:
+
+- **The roster**: a portrait of each critter. Its dot says how it is: sage while it works, a
+  breathing terracotta while it needs you, and teal once it's done. A thought bubble shows a need
+  running low. Click a portrait to choose that critter.
+- **The chosen critter**: its name, its status and what it's working on.
+- **The clock**: the day and the meadow's time, with **Pause**, **Play** and **Fast forward**.
+  At play speed a meadow hour passes in a real minute; fast forward is four times that. Everyone in
+  the crib shares the clock, and it stops a couple of minutes after the last of you leaves (see
+  [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
+- **Options**, and the **mode switch**: **Live**, **Build** and **Shop**.
+
+## Live mode
+
+Live is for watching and looking closer. Click a critter, a piece of furniture or a flower to open
+its card. **Escape** closes a card.
+
+### A critter's card
+
+The chosen critter's card has two tabs.
+
+**Needs** shows its six needs as bars, with how it feels overall: _Feeling great_, _Content_, _A
+little frazzled_ or _Worn out_. When a need falls below about a fifth, the critter goes off to see
+to it, between tasks if it has an agent, and keeps at it until it's topped up.
+
+| Need    | Seeing to it              | Running low     |
+| ------- | ------------------------- | --------------- |
+| Hunger  | Having a snack            | Getting peckish |
+| Energy  | Taking a nap              | Getting sleepy  |
+| Fun     | Chasing butterflies       | Getting bored   |
+| Social  | Chatting with a neighbour | Getting lonely  |
+| Hygiene | Splashing in the pond     | Feeling grubby  |
+| Comfort | Resting somewhere cosy    | Getting fidgety |
+
+**Tasks** shows where the critter runs (on your computer, in someone's terminal, on Cribbit's
+servers, or waiting for one), the last task it finished, and what's queued. Type a task in **Give
+Pip a task…** and press **Queue**, and it goes to the back of the critter's queue. **Take back**
+removes a task that's still waiting. A task is up to 200 characters, and it's the agent's whole
+prompt, so say it the way you'd ask a colleague.
+
+When a critter's agent wants to do something that needs your say-so, such as editing a file or
+running a command, its card says **Pip needs you** and what the agent wants to do, above either
+tab: **Allow once**, **Always allow** (for the rest of the task, when the agent offers it) or
+**Don't allow**. Anyone in the crib can answer, and the first answer to arrive, here or in the
+terminal, is the one the agent gets.
+
+### A piece's card
+
+Clicking furniture shows what it does beyond being furniture:
+
+- **Hooks**, such as what's on the calendar today: what each shows, who wired it up and how often
+  it's looked up again, with **Ask** buttons to have a critter wire it up or look it up again. See
+  [Furniture](./furniture.md#hooks).
+- **What it keeps**: a kanban board's cards, a filing cabinet's notes or a whiteboard's diagrams.
+  See [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
+
+Only critters with an agent can be asked, which means those a terminal moved in for a checkout.
+
+### A flower's card
+
+Each task finished in the last week blooms as a flower in the raised bed beyond the work yard, up
+to 24 of them. A flower's card says what the work was, who finished it and when, and links to any
+**keepsake** its agent left: a page or pull request opens in a new tab, and a file's path can be
+copied. A flower with a paper tag has one.
+
+## What the critters are doing
+
+You can read the meadow without opening anything:
+
+- **Working**: a critter walks to its desk. As its agent works, it goes where the work calls for:
+  the bookshelf while reading, the filing cabinet while searching, the workbench while running a
+  command, the letterbox while fetching from the web. It writes at its desk and ponders there while
+  its agent thinks.
+- **Needs you**: it comes to the front of the garden with a terracotta dot over its head.
+- **Done**: it wanders the lawn.
+- **On a break**: it goes to the picnic table, the nap mats, the butterflies over the flower bed,
+  the bench, the edge of the pond or the cushions, or to furniture you've placed for that need.
+- **Chatting**: two critters on the bench, with each line over its speaker's head. Their agents
+  are really talking, about the household's recent work (see the [CLI](./cli.md#chats)).
+
+The work yard shows the queue too. Each waiting task is a card on the board behind the cottage and a
+sheet of paper on its critter's desk. A critter takes the card down as it starts the task, and hands
+the finished work into the out-tray: cheerfully when it went well, and slumped when it didn't.
+
+## Build mode
+
+Build is for walls, doors and windows. While you build, the lot shows as a pale square in front of
+the cottage, and everything you build stays on it.
+
+| Tool       | How it works                                                 |
+| ---------- | ------------------------------------------------------------ |
+| **Wall**   | Drag to draw a wall, or hold **Shift** for a straight one    |
+| **Door**   | Click a wall to fit a door, and drag to slide it             |
+| **Window** | Click a wall to fit a window, and drag to slide it           |
+| **Remove** | Click a wall or fitting to take it out, or drag across walls |
+
+Walls follow your drag, smoothed out, and sharp turns become corners. An end near another wall
+snaps to it, and a ring shows where it will join. Walls that cross split each other, and any space
+they close in becomes a room with a board floor. Critters walk through doors, but not through
+windows or walls. A sage preview shows what you're adding, and a terracotta one what you're taking
+out or what won't fit.
+
+There's no undo yet, so take care with **Remove**.
+
+## Shop mode
+
+Shop is for furniture, in three aisles: **Work**, **Home** and **Garden**. See
+[Furniture](./furniture.md) for every piece and what it does. Everything in the shop is free for
+now.
+
+1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
+   doesn't. It has to go on the lot, can't cross a wall, and can't sit on something else.
+2. Press **Turn** or **R** to turn it a quarter.
+3. Click to put it down. On a touch screen, tap where it should go.
+
+To move a piece, click it with nothing in hand, then put it down somewhere else. **Put away**, or
+**Delete**, takes it out of the crib straight away, with whatever it kept, such as a board's cards.
+**Escape** puts a moved piece back where it was, and **Put back** returns a new one to the shelf.
+
+## Options
+
+**Options** opens a dialog with a page for each kind of setting:
+
+- **Plugins**: remote MCP servers every critter's agent gets as tools, such as Notion or Linear.
+  See the [CLI](./cli.md#plugins).
+- **Crib**: where the crib runs. **On your computers**, everyone in the crib shares the work and
+  time passes only while someone's there. **On Cribbit's servers**, life goes on while you're
+  away; it needs a subscription, and only the crib's owner can choose it. Below that, **Running
+  now** lists where each critter runs. See [Running a crib](./running-a-crib.md).
+- **Account**: who you're signed in as, and **Sign out**.
+
+**LLM Models**, **Appearance** and **Privacy** are there too, marked _Not ready yet_.
+
+## Keys
+
+| Key                 | Where | What it does                                |
+| ------------------- | ----- | ------------------------------------------- |
+| WASD or arrows      | Any   | Pans, once you've clicked in the meadow     |
+| Escape              | Any   | Closes a card, or drops what you're holding |
+| Shift               | Build | Draws a straight wall                       |
+| R                   | Shop  | Turns the piece in hand                     |
+| Delete or Backspace | Shop  | Puts the piece in hand away                 |
+
+## Accessibility and small screens
+
+The needs are labelled meters, the roster and modes are labelled groups, and the line under the
+clock announces what's happening. With reduced motion turned on in your system's settings, critters
+stop walking about and the meadow keeps still. Choosing critters works from the keyboard through the
+roster; building, placing furniture and opening cards still need a pointer.
+
+On narrower screens the tray folds into three compact rows, and on a phone cards take the full
+width. The meadow works down to 320 pixels wide, though the camera has no touch gestures yet.
+
+## The desktop app and the extension
+
+- **The desktop app** is a window around the same web app. Google turns sign-in away inside an
+  app's own web view, so it stops at the sign-in page until it signs in through the browser, as the
+  terminal does. Use the web app in a browser for now.
+- **The Chrome extension** is a placeholder popup for now, and doesn't show your crib.

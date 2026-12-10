@@ -83,7 +83,8 @@ OpenAI-compatible providers. See the [CLI docs](https://dolanmiu.github.io/cribb
 
 ## Local setup
 
-Use Node.js 22.13 or newer and npm:
+Use Node.js 24.12 or newer and npm, and Java 21 for the Firebase emulators the
+rules' tests run in:
 
 ```bash
 npm install
@@ -110,7 +111,9 @@ Run the other surfaces with `npm run dev --workspace @cribbit/extension`,
 `npm run dev --workspace cribbit`, or
 `npm run dev --workspace @cribbit/desktop` (requires the Tauri Rust
 prerequisites). Preview the documentation site with
-`npm run dev --workspace @cribbit/docs`.
+`npm run dev --workspace @cribbit/docs`. See
+[Developing](https://dolanmiu.github.io/cribbit/docs/developing) for running
+everything against the Firebase emulators.
 
 See the root [CLAUDE.md](./CLAUDE.md) for workspace conventions and each
 package's nested `CLAUDE.md` for its local guidance.

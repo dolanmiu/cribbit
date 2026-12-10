@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 9
 title: Architecture
 ---
 
@@ -44,6 +44,64 @@ packages/
 | 3D       | Three.js with React Three Fiber |
 | Desktop  | Tauri 2                         |
 | Terminal | Ink                             |
-| Hosting  | Firebase Hosting                |
+| Data     | Cloud Firestore, Firebase Auth  |
+| Hosting  | Firebase Hosting, Cloud Run     |
+| Agents   | Agent Client Protocol (ACP)     |
+| Tools    | Model Context Protocol (MCP)    |
+| Diagrams | Mermaid                         |
 | Build    | Vite, Turborepo                 |
 | Testing  | Vitest, React Testing Library   |
+
+## How the pieces talk
+
+There is no API server between the surfaces and the data. Every surface reads and writes
+Firestore directly, as whoever is signed in, and the [Firestore rules](./developing.md#firestore-rules)
+are what keep each write honest: who may write it, what shape it has, and that only a critter's
+runner changes what the critter is doing. Even Cribbit's own server signs in as a user and goes
+through the same rules.
+
+```text
+web app  ──┐
+terminal ──┼── Firestore, guarded by the rules
+server   ──┘
+
+terminal ── agent, over ACP ──┬── cribbit mcp, the crib's tools ── Firestore
+                              └── plugins, remote MCP servers
+```
+
+The terminal starts each task's agent over the [Agent Client Protocol](https://agentclientprotocol.com),
+and the agent starts `cribbit mcp`, the [crib's tools](./crib-tools.md), for itself. Those tools act
+as whoever the terminal is signed in as, so the agent needs no credentials of its own.
+
+## Data
+
+Everything about a crib lives under `cribs/{cribId}` in Firestore, one collection per kind of
+thing, each a direct child of the crib. `@cribbit/models` holds every document's shape as a schema,
+and the rules are generated from those schemas.
+
+| Collection           | What each document is                                                   |
+| -------------------- | ----------------------------------------------------------------------- |
+| `users/{uid}`        | Someone who has signed in. Only they read or write it                   |
+| `invites/{code}`     | An open invitation into a crib, under an unguessable code               |
+| `cribs/{cribId}`     | A household: its name, owner, whether it's hosted, and its clock        |
+| `members/{uid}`      | One person's place in the crib, as its `owner` or a `player`            |
+| `plans/main`         | Everything built, in one document, so each gesture is one transaction   |
+| `critters/{id}`      | An agent as it lives in the meadow: needs, status, home and question    |
+| `tasks/{id}`         | One piece of work in a critter's queue                                  |
+| `furniture/{id}`     | One placed piece of furniture                                           |
+| `hooks/{id}`         | What one of a piece's hooks shows, as an agent wired it up              |
+| `keepsakes/{id}`     | Something lasting an agent made during a task. Written once             |
+| `boards/{pieceId}`   | How a kanban board is laid out, under the board's own id                |
+| `cards/{id}`         | One card on a kanban board                                              |
+| `sheets/{id}`        | A filing cabinet's note or a whiteboard's diagram                       |
+| `plugins/{id}`       | A remote MCP server added to the crib: only its address, never a secret |
+| `chats/{id}`         | Two critters' agents chatting on the bench, one document per pair       |
+| `runners/{id}`       | One copy of Cribbit running the crib, alive while it beats              |
+| `leases/{critterId}` | Which runner runs a critter                                             |
+
+The rows from `members` down are under `cribs/{cribId}/`. Two custom claims widen what the rules
+allow: `hosted`, which lets a crib's owner have it hosted (billing will set it), and `server`, which
+only Cribbit's own server account carries.
+
+Some things never go into Firestore: the terminal's session, and each computer's sign-ins to
+plugins, stay in files on that computer that only their owner can read.

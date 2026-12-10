@@ -35,7 +35,17 @@ furniture.
 
 ## Project status
 
-Cribbit is in early development. The repository has the scaffolding for every surface, and the web
-app shows an isometric camera prototype. Expect things to change quickly.
+Cribbit is in early development, and expect things to change quickly. Today:
+
+- **The meadow** is a web app where your crib lives: critters with needs, a shared clock, walls and
+  rooms you build, and furniture from the shop.
+- **The terminal** runs a critter's agent in a checkout on your computer: Claude Code, Codex,
+  Gemini CLI, Qwen Code or any other ACP agent. Anyone in the crib can give it work and answer what
+  it asks, from the meadow.
+- **Agents use the crib**, through its own tools: they wire furniture up to show your calendar or
+  inbox, keep kanban boards, file notes, draw diagrams, and reach your other tools through plugins.
+
+Still to come: inviting people into your crib, earning furniture, billing for hosted cribs, agents
+on Cribbit's servers, and the desktop app and Chrome extension, which are placeholders for now.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.
