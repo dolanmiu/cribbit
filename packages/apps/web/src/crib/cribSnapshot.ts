@@ -1,4 +1,11 @@
-import type { Boards, RunningCrib, SharedClock, StoredChat, StoredCritter } from "@cribbit/crib";
+import type {
+  Boards,
+  RunningCrib,
+  SharedClock,
+  Sheet,
+  StoredChat,
+  StoredCritter,
+} from "@cribbit/crib";
 import type {
   NewPlugin,
   RunnerWrites,
@@ -16,7 +23,7 @@ import type { FurnitureSetting, PlacedFurniture } from "../furniture/footprint";
 /**
  * Everything the meadow shows of a crib, as its listeners last reported it:
  * the crib as every runner sees it, plus the walls and furniture it draws,
- * what the furniture's hooks show, the kanban boards agents keep, the
+ * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
  * and the plugins they're given.
  */
@@ -25,6 +32,7 @@ export type CribSnapshot = RunningCrib & {
   readonly furniture: readonly PlacedFurniture[];
   readonly hooks: readonly StoredHook[];
   readonly boards: Boards;
+  readonly sheets: readonly Sheet[];
   readonly keepsakes: readonly StoredKeepsake[];
   readonly plugins: readonly StoredPlugin[];
   readonly chats: readonly StoredChat[];

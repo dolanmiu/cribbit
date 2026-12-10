@@ -1,8 +1,17 @@
-import { type Boards, boardsDue, hooksDue, nextOrder, type RunningCrib } from "@cribbit/crib";
+import {
+  type Boards,
+  boardsDue,
+  hooksDue,
+  nextOrder,
+  type RunningCrib,
+  type Sheet,
+  sheetsDue,
+} from "@cribbit/crib";
 import type {
   BoardStore,
   Furnishings,
   FurnishingsStore,
+  SheetStore,
   TaskWrites,
 } from "@cribbit/crib/firestore";
 
@@ -17,6 +26,7 @@ export type HookRefresherOptions = {
   readonly runnerId: string;
   readonly watch: FurnishingsStore["watch"];
   readonly watchBoards: BoardStore["watch"];
+  readonly watchSheets: SheetStore["watch"];
   readonly queue: TaskWrites["queue"];
   readonly newId: () => string;
   readonly now: () => number;
@@ -32,8 +42,8 @@ export type HookRefresher = {
 };
 
 /**
- * Keeps the hooks the checkout's critter wired up, and the boards it copies
- * from where they're kept, current for as long as the terminal runs: when
+ * Keeps the hooks the checkout's critter wired up, and the boards and notes
+ * it copies from where they're kept, current for as long as the terminal runs: when
  * one is due to be looked up or copied again, it queues its agent a task to
  * do so, which goes through the queue like any other and shows on
  * the board. Each refresh is an agent's turn, which costs tokens, so a hook
@@ -46,6 +56,7 @@ export const startHookRefresher = (options: HookRefresherOptions): HookRefresher
   let furnishings: Furnishings | null = null;
   // A crib's boards are heard from after its furniture; until then, nothing is copied.
   let boards: Boards = { layouts: [], cards: [] };
+  let sheets: readonly Sheet[] = [];
   let crib: RunningCrib | null = null;
 
   const check = (): void => {
@@ -71,6 +82,7 @@ export const startHookRefresher = (options: HookRefresherOptions): HookRefresher
     const due = [
       ...hooksDue({ ...seen, hooks: furnishings.hooks }),
       ...boardsDue({ ...seen, boards }),
+      ...sheetsDue({ ...seen, sheets }),
     ];
 
     due.forEach(({ key, title }, index) => {
@@ -99,6 +111,14 @@ export const startHookRefresher = (options: HookRefresherOptions): HookRefresher
       cribId,
       (next) => {
         boards = next;
+        check();
+      },
+      options.onError,
+    ),
+    options.watchSheets(
+      cribId,
+      (next) => {
+        sheets = next;
         check();
       },
       options.onError,

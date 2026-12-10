@@ -21,6 +21,8 @@ export {
 } from "./critter";
 export type { BoardDocument, CardDocument, KeptElsewhere } from "./board";
 export { boardSchema, boardSettings, cardSchema, defaultColumns } from "./board";
+export type { SheetDocument } from "./sheet";
+export { sheetSchema, sheetSettings } from "./sheet";
 export type { FurnitureDocument, FurnitureKind } from "./furniture";
 export { furnitureKinds, furnitureSchema } from "./furniture";
 export type { GroundPoint } from "./ground";

@@ -10,7 +10,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import type { Boards, RunningCrib, StoredChat } from "@cribbit/crib";
+import type { Boards, RunningCrib, Sheet, StoredChat } from "@cribbit/crib";
 import {
   createBoardStore,
   createChatStore,
@@ -18,6 +18,7 @@ import {
   createKeepsakeStore,
   createPluginStore,
   createRunnerWrites,
+  createSheetStore,
   createTaskWrites,
   findCrib,
   type StoredHook,
@@ -70,6 +71,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const chatStore = createChatStore(db);
   const pluginStore = createPluginStore(db);
   const boardStore = createBoardStore(db);
+  const sheetStore = createSheetStore(db);
 
   return {
     async openCrib(account) {
@@ -99,7 +101,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     // The crib as runners see it, its plan and its furniture are held back
     // until all have reported once, so the meadow never opens half-loaded;
-    // hooks, boards, keepsakes, chats and plugins only add to it, so they follow when heard.
+    // hooks, boards, sheets, keepsakes, chats and plugins only add to it, so they follow when heard.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
@@ -109,9 +111,20 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let chats: readonly StoredChat[] = [];
       let plugins: readonly StoredPlugin[] = [];
       let boards: Boards = { layouts: [], cards: [] };
+      let sheets: readonly Sheet[] = [];
       const report = () => {
         if (running !== undefined && plan !== undefined && furniture !== undefined) {
-          onChange({ ...running, plan, furniture, hooks, boards, keepsakes, chats, plugins });
+          onChange({
+            ...running,
+            plan,
+            furniture,
+            hooks,
+            boards,
+            sheets,
+            keepsakes,
+            chats,
+            plugins,
+          });
         }
       };
       const listeners = [
@@ -169,6 +182,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           cribId,
           (kept) => {
             boards = kept;
+            report();
+          },
+          onError,
+        ),
+        sheetStore.watch(
+          cribId,
+          (filed) => {
+            sheets = filed;
             report();
           },
           onError,

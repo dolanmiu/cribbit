@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { StandingPiece } from "@cribbit/crib/firestore";
 
-import { boardsInMemory, connectAgent } from "./agentClient.test-utils";
+import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
 const piece = (id: string, kind: StandingPiece["kind"]): StandingPiece => ({
@@ -25,6 +25,7 @@ const connect = async (furniture: readonly StandingPiece[]) => {
       store: { read: vi.fn(async () => ({ furniture, hooks: [] })), setHook: vi.fn() },
       keepsakes: { read: vi.fn(), leave: vi.fn(), taskInHand: vi.fn() },
       boards,
+      sheets: sheetsInMemory(),
       newId: () => `c${(made += 1)}`,
     }),
   );

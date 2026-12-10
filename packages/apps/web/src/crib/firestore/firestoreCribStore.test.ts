@@ -63,6 +63,7 @@ describe("createFirestoreCribStore", () => {
       hooks: [],
       keepsakes: [],
       boards: { layouts: [], cards: [] },
+      sheets: [],
       chats: [],
     });
     expect(latest()?.critters.map((critter) => critter.name)).toEqual(["Bramble", "Clover", "Pip"]);

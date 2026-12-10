@@ -10,7 +10,7 @@ import type {
   TaskInHand,
 } from "@cribbit/crib/firestore";
 
-import { boardsInMemory, connectAgent } from "./agentClient.test-utils";
+import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
 const calendar: StandingPiece = { id: "cal", kind: "calendar", at: { x: 0, z: 4 }, rotation: 0 };
@@ -45,6 +45,7 @@ const connect = async (
       store,
       keepsakes,
       boards: boardsInMemory(),
+      sheets: sheetsInMemory(),
       newId: () => `k${left.length + 1}`,
     }),
   );
@@ -69,6 +70,12 @@ describe("createCribTools", () => {
       "remove_card",
       "copy_board",
       "keep_board_here",
+      "list_notes",
+      "read_note",
+      "write_note",
+      "copy_note",
+      "keep_note_here",
+      "remove_note",
     ]);
   });
 

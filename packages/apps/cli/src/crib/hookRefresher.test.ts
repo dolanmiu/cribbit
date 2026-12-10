@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type Boards,
   copyAgainTitle,
+  copySheetAgainTitle,
   furnitureSpecs,
   lookAgainTitle,
   type RunningCrib,
+  type Sheet,
 } from "@cribbit/crib";
 import type { Furnishings, NewTask } from "@cribbit/crib/firestore";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
@@ -49,6 +51,7 @@ const start = (crib: RunningCrib = heldCrib()) => {
   const queued: NewTask[] = [];
   let report: (furnishings: Furnishings) => void = () => {};
   let reportBoards: (boards: Boards) => void = () => {};
+  let reportSheets: (sheets: Sheet[]) => void = () => {};
   const stopWatching = vi.fn();
   const refresher = startHookRefresher({
     cribId: "crib-1",
@@ -61,6 +64,10 @@ const start = (crib: RunningCrib = heldCrib()) => {
     },
     watchBoards: (_cribId, onChange) => {
       reportBoards = onChange;
+      return stopWatching;
+    },
+    watchSheets: (_cribId, onChange) => {
+      reportSheets = onChange;
       return stopWatching;
     },
     queue: async (_cribId, task) => {
@@ -81,6 +88,7 @@ const start = (crib: RunningCrib = heldCrib()) => {
     queued,
     report: (next: Furnishings) => report(next),
     reportBoards: (next: Boards) => reportBoards(next),
+    reportSheets: (next: Sheet[]) => reportSheets(next),
     stopWatching,
   };
 };
@@ -175,5 +183,32 @@ describe("startHookRefresher", () => {
     vi.advanceTimersByTime(0.5 * hour);
 
     expect(queued.map(({ title }) => title)).toEqual([copyAgainTitle("kanban"), lookAgain]);
+  });
+
+  it("queues a copy of a note Pip keeps from elsewhere once its time comes", () => {
+    const { queued, report, reportSheets } = start();
+
+    report({
+      furniture: [{ id: "cabinet", kind: "filing-cabinet", at: { x: 2, z: 4 }, rotation: 0 }],
+      hooks: [],
+    });
+    reportSheets([
+      {
+        id: "roadmap",
+        furnitureId: "cabinet",
+        title: "Roadmap",
+        text: "Ship the shop",
+        keptIn: {
+          where: "https://www.notion.so/Roadmap",
+          wiring: "Notion",
+          everyMinutes: 60,
+          critterId: pip,
+        },
+        critterId: pip,
+        writtenAtMs: 11 * hour,
+      },
+    ]);
+
+    expect(queued.map(({ title }) => title)).toEqual([copySheetAgainTitle("roadmap")]);
   });
 });

@@ -156,16 +156,18 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
     async removePiece(cribId, furnitureId) {
       // Clearing a hook that was never wired up is harmless, and saves reading which were.
       const batch = writeBatch(db);
-      const cards = await getDocs(
-        query(
-          collection(db, cribChildPath(cribId, "cards")),
-          where("furnitureId", "==", furnitureId),
-        ),
-      );
+      const inside = (kept: "cards" | "sheets") =>
+        getDocs(
+          query(
+            collection(db, cribChildPath(cribId, kept)),
+            where("furnitureId", "==", furnitureId),
+          ),
+        );
+      const [cards, sheets] = await Promise.all([inside("cards"), inside("sheets")]);
 
       batch.delete(doc(db, cribChildPath(cribId, "furniture", furnitureId)));
       batch.delete(doc(db, cribChildPath(cribId, "boards", furnitureId)));
-      cards.docs.forEach((card) => batch.delete(card.ref));
+      [...cards.docs, ...sheets.docs].forEach((kept) => batch.delete(kept.ref));
 
       for (const key of everyHookKey) {
         batch.delete(doc(db, cribChildPath(cribId, "hooks", hookDocumentId(furnitureId, key))));

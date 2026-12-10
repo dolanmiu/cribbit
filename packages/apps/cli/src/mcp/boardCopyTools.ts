@@ -2,9 +2,10 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import { type BoardCard, cardProblem, namesProblem } from "@cribbit/crib";
-import { boardSettings, hookMinutes, type KeptElsewhere, limits } from "@cribbit/models";
+import { boardSettings, hookMinutes } from "@cribbit/models";
 
 import { type BoardToolsContext, createBoardAccess, placeOn } from "./boardAccess";
+import { keptProblem } from "./keptProblem";
 import { said } from "./said";
 
 /** A card as an agent copies it from where the board is kept. */
@@ -14,21 +15,6 @@ type CopiedCard = {
   readonly column: string;
   readonly lane?: string;
   readonly yours?: boolean;
-};
-
-/** What's wrong with where a board is kept and how it's copied, or `null` if nothing is. */
-const keptProblem = ({ where, wiring, everyMinutes }: Omit<KeptElsewhere, "critterId">) => {
-  if (!/^https?:\/\/\S+$/.test(where) || where.length > limits.url) {
-    return "Say where the board is kept as its web address, starting http:// or https://.";
-  }
-
-  if (wiring.length === 0 || wiring.length > limits.wiring) {
-    return `Say how you copy it, in up to ${limits.wiring} characters.`;
-  }
-
-  return everyMinutes !== 0 && (everyMinutes < hookMinutes.least || everyMinutes > hookMinutes.most)
-    ? `every_minutes is 0, or from ${hookMinutes.least} to ${hookMinutes.most}.`
-    : null;
 };
 
 /**
@@ -133,7 +119,7 @@ export const registerBoardCopyTools = (server: McpServer, context: BoardToolsCon
       };
       const layout = { furnitureId: board.furnitureId, columns, lanes };
       const problem =
-        keptProblem(keptIn) ??
+        keptProblem(keptIn, "board") ??
         namesProblem(columns, "columns") ??
         namesProblem(lanes, "lanes") ??
         (cards.length > boardSettings.mostCards

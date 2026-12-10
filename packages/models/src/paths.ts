@@ -15,6 +15,7 @@ export const collections = {
   keepsakes: "keepsakes",
   boards: "boards",
   cards: "cards",
+  sheets: "sheets",
   plugins: "plugins",
   chats: "chats",
   runners: "runners",
@@ -32,6 +33,7 @@ export type CribCollection = (typeof collections)[
   | "keepsakes"
   | "boards"
   | "cards"
+  | "sheets"
   | "plugins"
   | "chats"
   | "runners"

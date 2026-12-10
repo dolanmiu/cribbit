@@ -1,6 +1,6 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 
-import type { BoardCard, BoardLayout, NewLayout } from "@cribbit/crib";
+import type { BoardCard, BoardLayout, NewLayout, NewSheet, Sheet } from "@cribbit/crib";
 
 /** A reply from the crib's tools, as an agent reads it. */
 export type Reply = {
@@ -74,6 +74,25 @@ export const boardsInMemory = () => {
         ...held.cards.filter(({ furnitureId }) => furnitureId !== layout.furnitureId),
         ...cards,
       ];
+    },
+  };
+};
+
+/** A crib's sheets kept in memory, as the note tools read and write them. */
+export const sheetsInMemory = () => {
+  const held: { sheets: Sheet[] } = { sheets: [] };
+
+  return {
+    held,
+    read: async () => [...held.sheets],
+    write: async (_cribId: string, _uid: string, sheet: NewSheet) => {
+      held.sheets = [
+        ...held.sheets.filter(({ id }) => id !== sheet.id),
+        { ...sheet, writtenAtMs: 1 },
+      ];
+    },
+    remove: async (_cribId: string, sheetId: string) => {
+      held.sheets = held.sheets.filter(({ id }) => id !== sheetId);
     },
   };
 };

@@ -2,7 +2,6 @@ import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@fire
 
 import { collections, type CribDocument, hostedClaim } from "@cribbit/models";
 
-import { createBoardsRules, createCardsRules } from "./boards";
 import {
   allOf,
   anyOf,
@@ -31,6 +30,7 @@ import { createLeasesRules } from "./leases";
 import { createMembersRules } from "./members";
 import type { RootFunctions } from "./rootFunctions";
 import { createRunnersRules } from "./runners";
+import { createBoardsRules, createCardsRules, createSheetsRules } from "./storage";
 
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
@@ -161,6 +161,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get cards(): void {
       return this.defineModel(createCardsRules(root));
+    }
+
+    get sheets(): void {
+      return this.defineModel(createSheetsRules(root));
     }
 
     get plugins(): void {
