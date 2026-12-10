@@ -43,6 +43,14 @@ export {
   pluginsOf,
   type StoredPlugin,
 } from "./pluginStore";
+export {
+  type Purse,
+  purseChange,
+  purseOf,
+  purseRef,
+  type PurseWrite,
+  startingPurse,
+} from "./purse";
 export { type CribListener, runCrib } from "./runCrib";
 export { createRunnerWrites, type RunnerWrites } from "./runnerWrites";
 export { createTaskWrites, type NewTask, type TaskWrites } from "./taskWrites";

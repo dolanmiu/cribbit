@@ -46,8 +46,10 @@ Cribbit is in early development, and expect things to change quickly. Today:
   inbox, keep kanban boards, file notes, draw diagrams, and reach your other tools through plugins.
 - **People share a crib.** Its owner sends friends a link to join, and everyone in it sees the
   same meadow and gives the critters work. You can be in several cribs and move between them.
+- **Finished work furnishes the crib.** Each task a critter's agent finishes earns the crib
+  acorns, which buy furniture in Buy mode.
 
-Still to come: earning furniture, billing for hosted cribs, agents on Cribbit's servers, and the
-desktop app and Chrome extension, which are placeholders for now.
+Still to come: billing for hosted cribs, agents on Cribbit's servers, and the desktop app and
+Chrome extension, which are placeholders for now.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.

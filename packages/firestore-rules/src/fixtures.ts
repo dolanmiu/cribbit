@@ -1,5 +1,12 @@
 import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { doc, type DocumentData, serverTimestamp, setDoc, Timestamp } from "firebase/firestore";
+import {
+  doc,
+  type DocumentData,
+  type FieldValue,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+} from "firebase/firestore";
 
 import {
   cribChildPath,
@@ -7,6 +14,7 @@ import {
   invitePath,
   type MemberRole,
   type NeedLevels,
+  type PurseChangeKind,
 } from "@cribbit/models";
 
 import { ownerUid, playerUid } from "./rulesTestEnvironment";
@@ -100,6 +108,21 @@ export const withoutHome = (data: DocumentData): DocumentData => {
 
 export const newLease = (runner: string, uid: string): DocumentData => {
   return { runner, uid, since: serverTimestamp() };
+};
+
+/** A piece of furniture as a player puts it down. */
+export const newPiece = (placedBy: string, kind = "armchair"): DocumentData => {
+  return { kind, at: { x: 1, z: 3 }, rotation: 0, placedBy, placedAt: serverTimestamp() };
+};
+
+/** The purse as a write leaves it, holding `acorns` after `kind` with `id`. */
+export const pursed = (
+  changedBy: string,
+  acorns: number | FieldValue,
+  kind: PurseChangeKind,
+  id: string,
+): DocumentData => {
+  return { acorns, change: { kind, id }, changedBy, changedAt: serverTimestamp() };
 };
 
 /** Writes documents as they would stand, with the rules out of the way. */

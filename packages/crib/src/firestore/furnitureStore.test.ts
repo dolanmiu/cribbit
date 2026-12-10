@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { acornSettings } from "@cribbit/models";
+
 import { createBoardStore } from "./boardStore";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { createFurnishingsStore, type NewHook } from "./furnitureStore";
@@ -80,12 +82,38 @@ describe("createFurnishingsStore", () => {
     place("box", "letterbox");
     await store.setHook("crib-1", "uid-1", today);
     await store.setHook("crib-1", "uid-1", { ...today, furnitureId: "box", hook: "unread" });
-    await store.removePiece("crib-1", "cal");
+    await store.removePiece("crib-1", "cal", "uid-1");
 
     const { furniture, hooks } = await store.read("crib-1");
 
     expect(furniture.map(({ id }) => id)).toEqual(["box"]);
     expect(hooks.map(({ furnitureId }) => furnitureId)).toEqual(["box"]);
+  });
+
+  it("gives a piece's price back as it's put away, starting a purse a crib has yet to keep", async () => {
+    const store = createFurnishingsStore(db);
+    const purse = "cribs/crib-1/purses/main";
+
+    place("chair", "armchair");
+    place("plant", "potted-plant");
+    place("ship", "spaceship");
+    await store.removePiece("crib-1", "chair", "uid-2");
+
+    expect(firestore.docs.get(purse)).toMatchObject({
+      acorns: acornSettings.starting + 30,
+      change: { kind: "sold", id: "chair" },
+      changedBy: "uid-2",
+    });
+
+    await store.removePiece("crib-1", "plant", "uid-2");
+    await store.removePiece("crib-1", "ship", "uid-2");
+    await store.removePiece("crib-1", "gone", "uid-2");
+
+    expect(firestore.docs.get(purse)).toMatchObject({
+      acorns: acornSettings.starting + 40,
+      change: { kind: "sold", id: "plant" },
+    });
+    expect((await store.read("crib-1")).furniture).toEqual([]);
   });
 
   it("takes a board away with its layout and its cards, leaving other boards'", async () => {
@@ -110,7 +138,7 @@ describe("createFurnishingsStore", () => {
     });
     await boards.write("crib-1", "uid-1", { ...card, id: "c1", furnitureId: "kanban" });
     await boards.write("crib-1", "uid-1", { ...card, id: "c2", furnitureId: "other" });
-    await store.removePiece("crib-1", "kanban");
+    await store.removePiece("crib-1", "kanban", "uid-1");
 
     const left = await boards.read("crib-1");
 
@@ -127,7 +155,7 @@ describe("createFurnishingsStore", () => {
     place("other", "filing-cabinet");
     await sheets.write("crib-1", "uid-1", { ...note, id: "s1", furnitureId: "cabinet" });
     await sheets.write("crib-1", "uid-1", { ...note, id: "s2", furnitureId: "other" });
-    await store.removePiece("crib-1", "cabinet");
+    await store.removePiece("crib-1", "cabinet", "uid-1");
 
     expect((await sheets.read("crib-1")).map(({ id }) => id)).toEqual(["s2"]);
   });

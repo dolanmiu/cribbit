@@ -28,6 +28,7 @@ import {
 } from "./cribContents";
 import { createLeasesRules } from "./leases";
 import { createMembersRules } from "./members";
+import { createPursesRules } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
 import { createRunnersRules } from "./runners";
 import { createBoardsRules, createCardsRules, createSheetsRules } from "./storage";
@@ -146,6 +147,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get furniture(): void {
       return this.defineModel(createFurnitureRules(root));
+    }
+
+    get purses(): void {
+      return this.defineModel(createPursesRules(root));
     }
 
     get hooks(): void {

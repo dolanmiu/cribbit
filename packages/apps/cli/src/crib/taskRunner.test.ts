@@ -61,7 +61,13 @@ const startRunner = (
   const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
   const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
   const setQuestion = vi.fn<RunnerWrites["setQuestion"]>(async () => {});
-  const setState = vi.fn<TaskWrites["setState"]>(async () => {});
+  const moves: string[] = [];
+  const setState = vi.fn<TaskWrites["setState"]>(async (_cribId, taskId, state) => {
+    moves.push(`${taskId}:${state}`);
+  });
+  const finish = vi.fn<TaskWrites["finish"]>(async (_cribId, taskId) => {
+    moves.push(`${taskId}:done`);
+  });
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
     critterId: "burrow",
@@ -78,19 +84,28 @@ const startRunner = (
         );
       }),
     writes: { setStatus, setActivity, setQuestion },
-    tasks: { setState },
+    tasks: { setState, finish },
     onWork: (state) => work.push(state),
   });
 
   started.push(taskRunner);
 
-  const states = () => setState.mock.calls.map(([, taskId, state]) => `${taskId}:${state}`);
+  const states = () => [...moves];
   const statuses = () => setStatus.mock.calls.map(([, , change]) => change.status);
 
   const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
   const questions = () => setQuestion.mock.calls.map(([, , , question]) => question);
 
-  return { taskRunner, runs, latest: () => work.at(-1), states, statuses, activities, questions };
+  return {
+    taskRunner,
+    runs,
+    latest: () => work.at(-1),
+    states,
+    statuses,
+    activities,
+    questions,
+    finish,
+  };
 };
 
 afterEach(async () => {
@@ -99,7 +114,7 @@ afterEach(async () => {
 
 describe("createTaskRunner", () => {
   it("works through the critter's tasks in order, moving each and the critter along", async () => {
-    const { taskRunner, runs, latest, states, statuses } = startRunner();
+    const { taskRunner, runs, latest, states, statuses, finish } = startRunner();
 
     taskRunner.look(
       cribWith([
@@ -117,6 +132,8 @@ describe("createTaskRunner", () => {
     await vi.waitFor(() => expect(runs).toHaveLength(2));
 
     expect(states()).toEqual(["first:active", "first:done", "second:active"]);
+    // Done is the write that earns the crib its acorns, as the person running the agent.
+    expect(finish).toHaveBeenCalledWith("crib-1", "first", "sam-uid");
     expect(statuses()).toEqual(["working", "complete", "working"]);
     expect(latest()?.activity).toEqual([
       "Started: Fix the flaky test",

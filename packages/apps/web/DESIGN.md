@@ -301,7 +301,7 @@ The stage is fixed and full-bleed: the canvas fills the viewport edge to edge, w
 One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 66rem wide with 1rem of air either side, which leaves the centre zone room for the title and its pause and play toggle inside its dividers. It holds three zones:
 
 - **Household** (left): the three portraits, then the selected critter's name, status chip and task.
-- **Place** (centre): the crib's name, the pause and play toggle under it, and the polite live status line, which says what's happening (the camera moving, or Build and Buy's next step) and stays empty otherwise: how to get around is on the Options dialog's Controls page, not the tray, separated from its neighbours by dashed sage hairlines. There's no clock or day count: the time is the owner's own, and shows only in the scene's light.
+- **Place** (centre): the crib's name, the pause and play toggle under it with the purse beside it, and the polite live status line, which says what's happening (the camera moving, or Build and Buy's next step) and stays empty otherwise: how to get around is on the Options dialog's Controls page, not the tray, separated from its neighbours by dashed sage hairlines. There's no clock or day count: the time is the owner's own, and shows only in the scene's light.
 - **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Buy mode tiles.
 
 In Live mode the selected critter's card floats 1rem above the tray over its left end, lined up with the portraits (centred over the tray on the compact tray); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
@@ -431,8 +431,15 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 - **Character:** The catalogue, raised out of the tray only while Buy is the mode, in the same small paper tray as the build palette.
 - **Aisles:** Work, Home and Garden as a pill switch on the pause and play toggle's field-cream track, one aisle of the catalogue showing at a time so the palette stays narrow.
-- **Pieces:** 4.6rem tiles with a 1.4rem glyph above the name, which may wrap to two lines, with the build tiles' hover and pressed states and a tooltip saying what the piece is for. Pressing the piece in hand again puts it back.
-- **In hand:** Outline Turn and Put away buttons (Put back for a new piece) at the palette's foot. The status line says what to do next (click to put it down, R to turn, Delete to put it away) or why the piece won't go: off the lot, across a wall, or on another piece.
+- **Header:** The aisle switch, with "Each task done earns 10 acorns" in the muted label size at the row's far end, said once where acorns are spent.
+- **Pieces:** 4.6rem by 5.4rem tiles with a 1.4rem glyph above the name, which may wrap to two lines, and the price under it: a 0.95rem acorn and the figure in bold tabular numerals. They take the build tiles' hover and pressed states and a tooltip saying what the piece is for. A piece the crib can't pay for yet is quietened to muted text at 60% opacity, never greyed out or marked in terracotta, and can still be picked up. Pressing the piece in hand again puts it back.
+- **In hand:** Outline Turn and Put away buttons (Put back for a new piece) at the palette's foot; Put away carries the refund, an acorn and "+30". The status line says what to do next (click to put it down, R to turn, Delete to put it away) or why the piece won't go: the acorns it still needs, off the lot, across a wall, or on another piece.
+
+### Purse
+
+- **Character:** The crib's acorns as a small paper tally beside pause and play, in the same 1px hairline and warm paper, so the two read as one row.
+- **Shape:** A 2.1rem-tall pill: the acorn glyph at 1.15rem, then the count in bold deep leaf, tabular numerals.
+- **Rise:** When the count goes up, "+10" in deep leaf at the label size floats up off the pill's right end and fades over 1.6s. Under reduced motion it only fades. A fall shows nothing extra.
 
 ### Flower Card
 

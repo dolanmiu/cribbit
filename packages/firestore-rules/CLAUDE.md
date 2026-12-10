@@ -52,7 +52,12 @@ Running a crib is guarded by liveness, judged by the server's clock against
 own runner, and anyone may clear one that stopped beating. A lease can only
 name the claimant's own live runner, for a critter that exists, and cannot be
 taken from a runner still beating. While a live runner holds a critter's lease,
-only its owner changes the critter's status, activity, needs or position. A hook is written as the person writing it,
+only its owner changes the critter's status, activity, needs or position. A crib's acorns (`purses/main`) move only by
+what the same write does elsewhere: a task moving to done earns
+`acornSettings.perTask`, a piece appearing costs its price, and one
+disappearing gives its price back. The count never goes below nothing, and
+nobody deletes the purse. A new piece must be paid for by the write that
+places it, and a task done stays done, so it earns once. A hook is written as the person writing it,
 stamped with the server's time, under the id its piece and hook make, so two
 documents never claim one hook. A keepsake is written once, as the person
 writing it with the server's time, and never changed; one on the web must be

@@ -161,9 +161,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   them, moving each in `useFrame` from refs so walking never re-renders React,
   and honours reduced motion.
 
-## Shop mode
+## Buy mode
 
-Shop mode furnishes the crib. Each piece is a document of its own in the
+Buy mode furnishes the crib. Each piece is a document of its own in the
 crib's `furniture` collection, and the catalogue of what can be placed
 (`furnitureSpecs`: names, sizes, which sides critters walk round, what each
 is for and its hooks) lives in `@cribbit/crib`, since agents read it too.
@@ -172,25 +172,39 @@ events for today. Agents write them through the terminal's MCP server, and
 the crib's `hooks` collection brings them to the snapshot (`hooks`), whose
 values each piece is drawn with (`FurnitureModel`'s `shows`).
 
+Furniture costs acorns, which a crib earns as its tasks are done. The purse
+(`cribs/{cribId}/purses/main`) comes with the snapshot as `purse`, holding the
+starting acorns until the crib's first change writes it; prices are
+`furniturePrices` in `@cribbit/models`, so the rules can charge them. Putting
+a piece down pays in the same batch (`placeFurniture`, with the purse the
+player last saw), putting one away refunds it (`removePiece` in
+`@cribbit/crib`), and the purse helpers in `@cribbit/crib` say how either
+moves the count. `answerQuestion` earns for a sample critter's task, since
+answering is the whole of that work.
+
 - `src/furniture` is browser-free: `footprint` works out the square-cornered
   ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
   says why a piece can't go somewhere (off the lot, across a wall, on another
-  piece), and `shopMode` is the shop as one pure step function over
-  `ShopEvent`s, giving the next state and any write. `useShopMode` wires it to
+  piece), and `buyMode` is Buy mode as one pure step function over
+  `BuyEvent`s, giving the next state and any write. A new piece the crib
+  can't pay for is one more hitch (`short of acorns`), so it won't go down,
+  and the note says how many acorns it needs. `useBuyMode` wires it to
   the stored crib; `furnitureBlockers` turns standing pieces into edges
   critters walk round, leaving a bed or armchair open at the front.
 - `src/FurnitureModel` draws each piece through `Paint`, so `PaintAs` can make
-  any of them the shop's ghost. The work yard's stations are the same models.
+  any of them Buy mode's ghost. The work yard's stations are the same models.
   `Calendar` draws its page on a canvas (`usePageTexture`); the test DOM has
   no canvas, so its tests stub `getContext` and read the page's name.
 - `src/MeadowCritters/Furnishings` stands the pieces in the scene in every
   mode, showing which are in use. Clicking a piece (`onPiece`) picks it up in
-  the shop or opens its card in Live, and the piece whose card is open stands
+  Buy mode or opens its card in Live, and the piece whose card is open stands
   in a `ChosenRing`.
-  It's drawn with the critters, since only they know who's using what. `src/ShopLayer` adds the lot pad, the ground
-  picker and the ghost while the shop is open. `src/GroundPicker` and
+  It's drawn with the critters, since only they know who's using what. `src/BuyLayer` adds the lot pad, the ground
+  picker and the ghost while Buy mode is open. `src/GroundPicker` and
   `src/LotPad` are shared with build mode.
-- `src/LifeHud/ShopPalette` is the shop in the tray, an aisle at a time.
+- `src/LifeHud/BuyPalette` is the catalogue in the tray, an aisle at a time,
+  with each piece's price. `src/LifeHud/Purse` keeps the crib's acorns
+  beside pause and play, floating each rise up beside the count.
 
 ## The garden
 

@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import type { CribHosting } from "@cribbit/models";
+import { acornSettings, type CribHosting, furniturePrices } from "@cribbit/models";
 
 import { restoredOver, samePlan } from "../building/plan/planHistory";
 import type { CribSnapshot, CribStore } from "./cribSnapshot";
@@ -19,9 +19,19 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
   let failWatch: ((error: unknown) => void) | null = null;
   const changeFurniture = (
     change: (furniture: CribSnapshot["furniture"]) => CribSnapshot["furniture"],
+    acorns = 0,
   ) => {
-    current = { ...current, furniture: change(current.furniture) };
+    current = {
+      ...current,
+      furniture: change(current.furniture),
+      purse: { acorns: current.purse.acorns + acorns, stored: true },
+    };
     watcher?.(current);
+  };
+  const priceOf = (id: string): number => {
+    const piece = current.furniture.find((each) => each.id === id);
+
+    return piece === undefined ? 0 : furniturePrices[piece.kind];
   };
   const changeTasks = (change: (tasks: CribSnapshot["tasks"]) => CribSnapshot["tasks"]) => {
     current = { ...current, tasks: change(current.tasks) };
@@ -76,7 +86,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       return true;
     }),
     placeFurniture: vi.fn<CribStore["placeFurniture"]>(async (_cribId, _uid, piece) =>
-      changeFurniture((furniture) => [...furniture, piece]),
+      changeFurniture((furniture) => [...furniture, piece], -furniturePrices[piece.kind]),
     ),
     moveFurniture: vi.fn<CribStore["moveFurniture"]>(async (_cribId, id, setting) =>
       changeFurniture((furniture) =>
@@ -84,7 +94,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       ),
     ),
     removeFurniture: vi.fn<CribStore["removeFurniture"]>(async (_cribId, id) =>
-      changeFurniture((furniture) => furniture.filter((piece) => piece.id !== id)),
+      changeFurniture((furniture) => furniture.filter((piece) => piece.id !== id), priceOf(id)),
     ),
     perform: vi.fn<CribStore["perform"]>(async () => {}),
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
@@ -124,6 +134,15 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     setState: vi.fn<CribStore["setState"]>(async (_cribId, taskId, state) =>
       changeTasks((tasks) => tasks.map((task) => (task.id === taskId ? { ...task, state } : task))),
     ),
+    finish: vi.fn<CribStore["finish"]>(async (_cribId, taskId) => {
+      current = {
+        ...current,
+        purse: { acorns: current.purse.acorns + acornSettings.perTask, stored: true },
+      };
+      changeTasks((tasks) =>
+        tasks.map((task) => (task.id === taskId ? { ...task, state: "done" } : task)),
+      );
+    }),
     withdraw: vi.fn<CribStore["withdraw"]>(async (_cribId, taskId) =>
       changeTasks((tasks) => tasks.filter((task) => task.id !== taskId || task.state !== "queued")),
     ),

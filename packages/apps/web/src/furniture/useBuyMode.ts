@@ -4,20 +4,19 @@ import type { FurnitureKind } from "@cribbit/models";
 
 import type { Lot } from "../building/lot/lot";
 import type { PlanPointerEvent } from "../building/mode/buildModeState";
-import type { BuildPlan } from "../building/plan/buildPlan";
-import type { OpenCrib } from "../crib/cribSnapshot";
+import type { CribSnapshot, OpenCrib } from "../crib/cribSnapshot";
 import {
   type BuyCommit,
   type BuyEvent,
   type BuyGhost,
   buyNote,
   buyStep,
+  type BuyWorld,
   ghostOf,
   type HeldPiece,
   idleBuy,
 } from "./buyMode";
 import type { PlacedFurniture } from "./footprint";
-import type { FurnitureWorld } from "./furnitureFit";
 
 /** Buy mode as the stage and the tray use it. */
 export type BuyMode = {
@@ -65,12 +64,13 @@ type FurnitureWrites = Pick<OpenCrib, "placeFurniture" | "moveFurniture" | "remo
 export const useBuyMode = (
   lot: Lot,
   active: boolean,
-  crib: { readonly plan: BuildPlan; readonly furniture: readonly PlacedFurniture[] },
+  crib: Pick<CribSnapshot, "plan" | "furniture" | "purse">,
   writes: FurnitureWrites,
 ): BuyMode => {
   const [state, setState] = useState(idleBuy);
   // Steps read the latest state and crib, so events arriving between renders build on each other.
-  const world: FurnitureWorld = { lot, ...crib };
+  const { plan, furniture, purse } = crib;
+  const world: BuyWorld = { lot, plan, furniture, acorns: purse.acorns };
   const latest = useRef({ state, world, writes });
 
   latest.current = { ...latest.current, world, writes };

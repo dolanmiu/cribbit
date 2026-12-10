@@ -53,10 +53,14 @@ JavaScript SDK, which runs in Node as well as the browser.
   `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
   whenever it acts for a critter (as `setStatus` and `setActivity` do too). `createTaskWrites`
-  queues tasks and moves them along, which any member may do.
+  queues tasks and moves them along, which any member may do; only its
+  `finish` marks one done, earning the crib its acorns in the same
+  transaction. `purse.ts` reads a crib's acorns (`purseOf`, the starting
+  acorns while it has no purse yet) and makes the write that moves them
+  (`purseChange`), which goes beside whatever earned or spent them.
   `createFurnishingsStore` reads or follows the furniture and what its hooks
-  show, writes a hook, and takes a piece away with its hooks, for the web app and
-  the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
+  show, writes a hook, and takes a piece away with its hooks, refunding its
+  price, for the web app and the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
   leaves keepsakes, and finds the task a critter's agent has in hand.
   `createChatStore` follows chats, starts one and adds each line.
 

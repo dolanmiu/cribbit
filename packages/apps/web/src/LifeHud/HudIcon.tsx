@@ -190,6 +190,18 @@ export const PeopleIcon = () => {
   );
 };
 
+/** An acorn, the crib's money: what finished tasks earn and furniture costs. */
+export const AcornIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M12 5.4V3.2" />
+      <path d="M4.8 10.4c0-2.9 3.2-5 7.2-5s7.2 2.1 7.2 5c0 .6-.5 1-1 1H5.8c-.5 0-1-.4-1-1Z" />
+      <path d="M6.7 11.4c.4 4.7 2.5 8 5.3 9.4 2.8-1.4 4.9-4.7 5.3-9.4" />
+      <path d="M9 8.3h.01M12 7.6h.01M15 8.3h.01" />
+    </HudIcon>
+  );
+};
+
 export const ControlsIcon = () => {
   return (
     <HudIcon>

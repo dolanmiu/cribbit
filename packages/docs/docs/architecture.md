@@ -88,7 +88,8 @@ and the rules are generated from those schemas.
 | `plans/main`         | Everything built, in one document, so each gesture is one transaction              |
 | `critters/{id}`      | An agent as it lives in the meadow: needs, status, home and question               |
 | `tasks/{id}`         | One piece of work in a critter's queue                                             |
-| `furniture/{id}`     | One placed piece of furniture                                                      |
+| `furniture/{id}`     | One placed piece of furniture, paid for in the same write                          |
+| `purses/main`        | The crib's acorns, and what last changed them, which the rules check them against  |
 | `hooks/{id}`         | What one of a piece's hooks shows, as an agent wired it up                         |
 | `keepsakes/{id}`     | Something lasting an agent made during a task. Written once                        |
 | `boards/{pieceId}`   | How a kanban board is laid out, under the board's own id                           |

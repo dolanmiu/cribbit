@@ -13,36 +13,40 @@ Every runner and player reads the same catalogue (`furnitureSpecs` in `@cribbit/
 means the same to everyone: the meadow draws it and sends critters to it, and an agent can find it
 by what it's for.
 
+Each piece costs acorns, which the crib earns by finishing tasks (see
+[Acorns](./the-meadow.md#acorns)). Putting a piece away gives its price back. Prices live in
+`furniturePrices` in `@cribbit/models`, beside the list of pieces, so the rules can charge them.
+
 ## Work aisle
 
-| Piece          | What critters do there                       | Shows or keeps                       |
-| -------------- | -------------------------------------------- | ------------------------------------ |
-| Bookshelf      | Read, while their agent reads files          |                                      |
-| Filing cabinet | Rummage, while their agent searches          | Keeps **notes**                      |
-| Workbench      | Tinker, while their agent runs a command     |                                      |
-| Letterbox      | Post, while their agent fetches from the web | **Letters waiting**: unread mail     |
-| Calendar       |                                              | **What's on today**: today's events  |
-| Kanban board   |                                              | Keeps **cards** in columns and lanes |
-| Whiteboard     |                                              | Keeps **diagrams**, drawn in Mermaid |
+| Piece          | Price | What critters do there                       | Shows or keeps                       |
+| -------------- | ----: | -------------------------------------------- | ------------------------------------ |
+| Bookshelf      |    30 | Read, while their agent reads files          |                                      |
+| Filing cabinet |    30 | Rummage, while their agent searches          | Keeps **notes**                      |
+| Workbench      |    35 | Tinker, while their agent runs a command     |                                      |
+| Letterbox      |    20 | Post, while their agent fetches from the web | **Letters waiting**: unread mail     |
+| Calendar       |    25 |                                              | **What's on today**: today's events  |
+| Kanban board   |    40 |                                              | Keeps **cards** in columns and lanes |
+| Whiteboard     |    40 |                                              | Keeps **diagrams**, drawn in Mermaid |
 
 ## Home aisle
 
-| Piece       | What critters do there                                     |
-| ----------- | ---------------------------------------------------------- |
-| Bed         | Nap, for **energy**                                        |
-| Snack table | Eat berries, for **hunger**                                |
-| Armchair    | Get cosy, for **comfort**, or think while their agent does |
-| Bathtub     | Splash, for **hygiene**                                    |
-| Toy chest   | Play, for **fun**                                          |
-| Tea table   | Gather round for a chat, for **social**                    |
-| Beanbag     | Sink in, for **comfort**                                   |
+| Piece       | Price | What critters do there                                     |
+| ----------- | ----: | ---------------------------------------------------------- |
+| Bed         |    40 | Nap, for **energy**                                        |
+| Snack table |    25 | Eat berries, for **hunger**                                |
+| Armchair    |    30 | Get cosy, for **comfort**, or think while their agent does |
+| Bathtub     |    45 | Splash, for **hygiene**                                    |
+| Toy chest   |    25 | Play, for **fun**                                          |
+| Tea table   |    30 | Gather round for a chat, for **social**                    |
+| Beanbag     |    20 | Sink in, for **comfort**                                   |
 
 ## Garden aisle
 
-| Piece        | What it does                                                                        |
-| ------------ | ----------------------------------------------------------------------------------- |
-| Potted plant | **How it's growing**: flowers while something goes well, and wilts while it doesn't |
-| Rug          | Softens a room. Critters walk straight over it                                      |
+| Piece        | Price | What it does                                                                        |
+| ------------ | ----: | ----------------------------------------------------------------------------------- |
+| Potted plant |    10 | **How it's growing**: flowers while something goes well, and wilts while it doesn't |
+| Rug          |    15 | Softens a room. Critters walk straight over it                                      |
 
 ## Where critters go
 

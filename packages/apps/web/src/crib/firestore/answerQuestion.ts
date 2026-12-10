@@ -9,7 +9,9 @@ import {
   where,
 } from "firebase/firestore";
 
+import { purseChange, purseOf, purseRef } from "@cribbit/crib/firestore";
 import {
+  acornSettings,
   cribChildPath,
   type CritterDocument,
   type PermissionAnswer,
@@ -28,7 +30,8 @@ const sampleOutcome = (answer: PermissionAnswer): TaskState =>
  * A critter with no home is one of the sample household, with no agent to
  * pass the answer to, so its runner asked on the household's behalf and the
  * answer is the whole of the work: its waiting task ends with it, in the same
- * transaction, the way a real agent's terminal would end it.
+ * transaction, the way a real agent's terminal would end it. Work allowed is
+ * work done, and earns the crib its acorns as the person `uid` who answered.
  */
 export const answerQuestion = async (
   db: Firestore,
@@ -36,6 +39,7 @@ export const answerQuestion = async (
   critterId: string,
   questionId: string,
   answer: PermissionAnswer,
+  uid: string,
 ): Promise<void> => {
   const ref = doc(db, cribChildPath(cribId, "critters", critterId));
   const waiting = await getDocs(
@@ -47,8 +51,11 @@ export const answerQuestion = async (
   );
 
   await runTransaction(db, async (transaction) => {
-    const { question, home } = ((await transaction.get(ref)).data() ??
-      {}) as Partial<CritterDocument>;
+    const [critter, purse] = await Promise.all([
+      transaction.get(ref),
+      transaction.get(purseRef(db, cribId)),
+    ]);
+    const { question, home } = (critter.data() ?? {}) as Partial<CritterDocument>;
 
     if (question?.id !== questionId || question.answer !== null) {
       return;
@@ -56,13 +63,25 @@ export const answerQuestion = async (
 
     transaction.update(ref, { question: { ...question, answer } });
 
-    if ((home ?? null) === null) {
-      for (const task of waiting.docs) {
-        transaction.update(task.ref, {
-          state: sampleOutcome(answer),
-          updatedAt: serverTimestamp(),
-        });
-      }
+    if ((home ?? null) !== null) {
+      return;
+    }
+
+    const outcome = sampleOutcome(answer);
+
+    for (const task of waiting.docs) {
+      transaction.update(task.ref, { state: outcome, updatedAt: serverTimestamp() });
+    }
+
+    // One write to the purse names one task, so a critter's first waiting task is what earns.
+    const [earner] = waiting.docs;
+
+    if (outcome === "done" && earner !== undefined) {
+      transaction.set(
+        purseRef(db, cribId),
+        purseChange(purseOf(purse), acornSettings.perTask, "earned", earner.id, uid),
+        { merge: true },
+      );
     }
   });
 };

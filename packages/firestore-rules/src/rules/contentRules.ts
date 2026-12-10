@@ -20,6 +20,8 @@ export type ContentRules = {
   readonly onCreate: readonly string[];
   /** What else a changed document must satisfy, usually that its history stays put. */
   readonly onUpdate: readonly string[];
+  /** What a deletion must satisfy beyond coming from a member; `["false"]` keeps it for good. */
+  readonly onDelete?: readonly string[];
   /**
    * What Cribbit's server may do here in a hosted crib, which is only what
    * running the crib takes: read, and, where it names the conditions, update.
@@ -71,7 +73,7 @@ export const createContentRules = (
     }
 
     override delete(): Condition {
-      return rule(isMember());
+      return rule(allOf(isMember(), ...(content.onDelete ?? [])));
     }
   };
 };

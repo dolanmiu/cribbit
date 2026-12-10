@@ -3,18 +3,28 @@ import { describe, expect, it } from "vitest";
 import { meadowLot } from "../building/lot/lot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { p } from "../building/planFixtures.test-utils";
-import { type BuyEvent, buyNote, type BuyState, buyStep, ghostOf, idleBuy } from "./buyMode";
+import {
+  type BuyEvent,
+  buyNote,
+  type BuyState,
+  buyStep,
+  type BuyWorld,
+  ghostOf,
+  idleBuy,
+} from "./buyMode";
 import { type PlacedFurniture, quarterTurn } from "./footprint";
-import type { FurnitureWorld } from "./furnitureFit";
 
 const armchair: PlacedFurniture = { id: "f1", kind: "armchair", at: p(1, 5), rotation: 0 };
-const world: FurnitureWorld = { lot: meadowLot, plan: emptyPlan, furniture: [armchair] };
+const world: BuyWorld = { lot: meadowLot, plan: emptyPlan, furniture: [armchair], acorns: 120 };
 
 /** Runs `events` from Buy mode with nothing in hand, keeping every write they make. */
-const run = (...events: BuyEvent[]) => {
+const run = (...events: BuyEvent[]) => runIn(world, ...events);
+
+/** Runs `events` in `within`, from Buy mode with nothing in hand. */
+const runIn = (within: BuyWorld, ...events: BuyEvent[]) => {
   return events.reduce<{ state: BuyState; commits: unknown[] }>(
     ({ state, commits }, event) => {
-      const step = buyStep(state, event, world);
+      const step = buyStep(state, event, within);
 
       return {
         state: step.state,
@@ -26,6 +36,32 @@ const run = (...events: BuyEvent[]) => {
 };
 
 describe("buyStep", () => {
+  it("won't put a new piece down the crib can't pay for, but moves one it already has", () => {
+    const poor: BuyWorld = { ...world, acorns: 25 };
+    const bought = runIn(
+      poor,
+      { type: "choose", kind: "bed" },
+      { type: "point", at: p(-1, 7) },
+      { type: "drop" },
+    );
+
+    expect(bought.commits).toEqual([]);
+    expect(ghostOf(bought.state, poor)?.misfit).toBe("short of acorns");
+    expect(buyNote(bought.state, poor)).toBe("It needs 15 more acorns");
+    expect(buyNote(bought.state, { ...poor, acorns: 39 })).toBe("It needs 1 more acorn");
+
+    const moved = runIn(
+      { ...poor, acorns: 0 },
+      { type: "pickUp", piece: armchair },
+      { type: "point", at: p(-1, 7) },
+      { type: "drop" },
+    );
+
+    expect(moved.commits).toEqual([
+      { type: "move", id: "f1", setting: { at: p(-1, 7), rotation: 0 } },
+    ]);
+  });
+
   it("puts a new piece down where it's pointed, on the quarter-unit grid", () => {
     const { state, commits } = run(
       { type: "choose", kind: "bed" },

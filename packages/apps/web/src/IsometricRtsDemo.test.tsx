@@ -176,13 +176,13 @@ describe("IsometricRtsDemo", () => {
       "Pick something to buy, or click a piece to move it",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Bookshelf" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bookshelf, 30 acorns" }));
     expect(screen.getByRole("button", { name: "Turn" })).toBeInTheDocument();
 
     fireEvent.keyDown(stage, { key: "r" });
     fireEvent.keyDown(stage, { key: "Escape" });
     expect(screen.queryByRole("button", { name: "Turn" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bookshelf" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Bookshelf, 30 acorns" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
