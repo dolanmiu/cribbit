@@ -6,7 +6,7 @@ title: The meadow
 # The meadow
 
 The meadow is Cribbit's web app, at [cribbit-app.web.app](https://cribbit-app.web.app): your crib
-seen from above, with its critters, the cottage, the work yard and the garden. This page is a tour of
+seen from above, with its critters, the work yard and the garden. This page is a tour of
 what you can see and do there.
 
 ## Signing in
@@ -37,11 +37,23 @@ The tray along the bottom holds everything else:
   breathing terracotta while it needs you, and teal once it's done. A thought bubble shows a need
   running low. Click a portrait to choose that critter.
 - **The chosen critter**: its name, its status and what it's working on.
-- **The clock**: the day and the meadow's time, with **Pause**, **Play** and **Fast forward**.
-  At play speed a meadow hour passes in a real minute; fast forward is four times that. Everyone in
-  the crib shares the clock, and it stops a couple of minutes after the last of you leaves (see
+- **Pause** and **Play**, under the crib's name. Pausing holds every critter's needs, and the
+  breaks they take for them, still for everyone in the crib; agents carry on with their tasks.
+  There's no faster speed, since nothing makes an agent work faster. Life also stops a couple of
+  minutes after the last of you leaves (see
   [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
 - **Options**, and the **mode switch**: **Live**, **Build** and **Shop**.
+
+## Day and night
+
+The meadow's light follows the real time of day where the crib's owner is: a peach dawn, a pastel
+day, a rosy dusk and a moonlit blue night, easing from one to the next. Everyone in the crib sees
+the owner's day, so a friend on the other side of the world visits your crib by moonlight while
+they have their lunch. The owner's meadow keeps the crib's time zone up to date whenever they open
+it, after travelling too. The sun comes up around six and goes down around eight all year, since
+the meadow knows the owner's time zone but not where in it they live.
+
+There's no clock or day count to read, and nothing to set: the time is the owner's own.
 
 ## Live mode
 
@@ -111,14 +123,15 @@ You can read the meadow without opening anything:
 - **Chatting**: two critters on the bench, with each line over its speaker's head. Their agents
   are really talking, about the household's recent work (see the [CLI](./cli.md#chats)).
 
-The work yard shows the queue too. Each waiting task is a card on the board behind the cottage and a
+The work yard shows the queue too. Each waiting task is a card on the board at the yard's far end and a
 sheet of paper on its critter's desk. A critter takes the card down as it starts the task, and hands
 the finished work into the out-tray: cheerfully when it went well, and slumped when it didn't.
 
 ## Build mode
 
-Build is for walls, doors and windows. While you build, the lot shows as a pale square in front of
-the cottage, and everything you build stays on it.
+Build is for walls, doors and windows. While you build, the lot shows as a pale square in the middle
+of the garden, and everything you build stays on it. Nothing stands there when a crib is new, so the
+household's first home is whatever you build.
 
 | Tool       | How it works                                                 |
 | ---------- | ------------------------------------------------------------ |
@@ -180,8 +193,8 @@ To move a piece, click it with nothing in hand, then put it down somewhere else.
 
 ## Accessibility and small screens
 
-The needs are labelled meters, the roster and modes are labelled groups, and the line under the
-clock announces what's happening. With reduced motion turned on in your system's settings, critters
+The needs are labelled meters, the roster and modes are labelled groups, and the line under
+**Pause** and **Play** announces what's happening. With reduced motion turned on in your system's settings, critters
 stop walking about and the meadow keeps still. Choosing critters works from the keyboard through the
 roster; building, placing furniture and opening cards still need a pointer.
 

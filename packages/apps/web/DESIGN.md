@@ -224,7 +224,7 @@ components:
 
 **Creative North Star: "The Pocket Meadow"**
 
-The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, clock and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.
+The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, time controls and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.
 
 Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed "sample data" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the isometric scene is the principal visual event, where the household walks to its desks, comes forward when it needs you, and rests when it's done.
 
@@ -245,12 +245,12 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 
 - **Moss Leaf** (meadow): The dominant isometric ground and the island the camera centres on.
 - **Meadow Sage** (sage): The root accent colour, the "working" status dot, and the tint behind the working chip.
-- **Deep Leaf** (deep-leaf): The tray title, the selected critter's name, the critter card title, a refilling need's label and chevrons, the selected portrait's ring, and the fill of every pressed toggle (clock speed, mode and the critter card's view) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
+- **Deep Leaf** (deep-leaf): The tray title, the selected critter's name, the critter card title, a refilling need's label and chevrons, the selected portrait's ring, and the fill of every pressed toggle (pause and play, mode and the critter card's view) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
 
 ### Secondary
 
-- **Meadow Sky** (sky): Body and page background, canvas clear colour and fog. It shows only before the scene paints.
-- **Meadow Surround** (surround): The full-screen field a visitor actually sees around the island. It is recorded from rendered pixels (about #b1d2d7 to #b7d6d9); the scene's surround plane is a toon material of #b9dce0, which lighting pulls slightly darker.
+- **Meadow Sky** (sky): Body and page background, and the daytime canvas clear colour and fog. It shows only before the scene paints; the scene's own sky follows the owner's hour (see Daylight in the Scene).
+- **Meadow Surround** (surround): The full-screen field a visitor actually sees around the island by day. The scene's surround plane is unlit, so it shows exactly this colour at midday and the hour's own colour the rest of the time (see Daylight in the Scene).
 - **Warm Paper** (warm-surface): The tray, the options dialog, the recentre and options buttons, and the ring around each status dot.
 - **Rim White** (rim): The tray's 2px rim, each portrait's 2px rim, and the groove each need bar sits in.
 - **Field Cream** (paper): The speed-toggle track, tooltip text, and the root background behind the stage.
@@ -266,8 +266,8 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 
 ### Neutral
 
-- **Reading Green** (text): Default tray text, the clock, mode labels, and the tooltip fill.
-- **Muted Field Text** (muted-text): The critter's task, the critter card's lede line, waiting and finished tasks, the pan status line, idle speed toggles, and the paused clock.
+- **Reading Green** (text): Default tray text, mode labels, and the tooltip fill.
+- **Muted Field Text** (muted-text): The critter's task, the critter card's lede line, waiting and finished tasks, the pan status line, and idle pause and play toggles.
 - **Badge Text** (badge-text): Sample-tag text.
 - **Faint Line Green** (faint-line): The sample tag's dashed border.
 - **Sage Hairline** (hairline): Dashed zone dividers inside the tray, the speed track border, the recentre button border, the portrait halo, and the inset edge of each need bar's groove.
@@ -295,7 +295,7 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 - **Title** (700, 1.45rem, line-height 1.05, -0.02em): The "Mossbell Meadow" heading in the tray's centre zone; 1.2rem on the compact tray.
 - **Name** (700, 1.15rem, line-height 1.1): The selected critter's name.
-- **Body** (400, 1rem, line-height 1.3): The day and clock readout; 0.95rem on the compact tray. At 700 and line-height 1.2 it titles the critter card.
+- **Body** (400, 1rem, line-height 1.3): Tray text. At 700 and line-height 1.2 it titles the critter card.
 - **Task** (400, 0.95rem, line-height 1.25): The selected critter's current task, one line with an ellipsis.
 - **Status** (400, 0.9rem, line-height 1.3): The live pan status line and the critter card's lede line; the pan line is 0.85rem and allowed to wrap on the compact tray.
 - **Label** (400, 0.85rem, line-height 1.3): Status chips, mode labels, need labels, the sample tag and tooltips. It is the floor for any text.
@@ -308,15 +308,15 @@ Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 The stage is fixed and full-bleed: the canvas fills the viewport edge to edge, with no page header, footer or frame. Keyboard focus on the stage draws an inset 3px terracotta outline at a -6px offset, because an outset ring around a full-screen stage would fall off-screen. The page keeps a 320px minimum width and never scrolls.
 
-One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 66rem wide with 1rem of air either side, which leaves the centre zone room for the clock and its speed toggle inside its dividers. It holds three zones:
+One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 66rem wide with 1rem of air either side, which leaves the centre zone room for the title and its pause and play toggle inside its dividers. It holds three zones:
 
 - **Household** (left): the three portraits, then the selected critter's name, status chip and task.
-- **Place and time** (centre): the title, the clock with its speed toggles, and the polite live status line, separated from its neighbours by dashed sage hairlines.
+- **Place** (centre): the crib's name, the pause and play toggle under it, and the polite live status line, separated from its neighbours by dashed sage hairlines. There's no clock or day count: the time is the owner's own, and shows only in the scene's light.
 - **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Shop mode tiles.
 
 In Live mode the selected critter's card floats 1rem above the tray over its left end, lined up with the portraits (1.6rem on the compact tray, to clear the sample tag); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
 
-Above 1120px the zones sit in one row (`minmax(0, auto) | minmax(max-content, 1fr) | auto`, 1.25rem column gap). The centre never gives up its width: when the household runs out of room, its task line ends in an ellipsis instead, as it does past 16rem. At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with the clock on the right; mode tiles become horizontal pills, and the critter card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the critter card spans the screen and its needs run three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
+Above 1120px the zones sit in one row (`minmax(0, auto) | minmax(max-content, 1fr) | auto`, 1.25rem column gap). The centre never gives up its width: when the household runs out of room, its task line ends in an ellipsis instead, as it does past 16rem. At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with pause and play on the right; mode tiles become horizontal pills, and the critter card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the critter card spans the screen and its needs run three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
 
 The spacing rhythm inside the tray runs 0.35rem, 0.6rem, 0.85rem and 1.25rem, with 1rem as the distance from the viewport edge.
 
@@ -339,7 +339,7 @@ Depth is soft and ambient. The scene earns its depth from orthographic projectio
 
 The form language is rounded and organic. The tray has 2rem corners (1.6rem compact) and carries a 1px dashed contour 6px inside its rim at 1.55rem (1.2rem compact), so the inner curve follows the outer one. Portraits and status dots are circles; chips, the speed track, its toggles, the recentre button and the sample tag are pills; mode tiles are 3.6rem squares with 1rem corners that turn into pills on the compact tray.
 
-Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle, and each walks the scene as a low-poly figure in its portrait's colours. In the scene, the cottage is the only prominent right angle besides whatever the household builds.
+Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle, and each walks the scene as a low-poly figure in its portrait's colours. In the scene, the land itself is all rounded hills, cones and stones: the right angles are what the household builds and the work yard's fittings.
 
 ### Named Rules
 
@@ -392,11 +392,11 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Asking:** Outline "Ask Name" pills, one for each critter with an agent, queue that critter the task to wire the hook up. Once a critter has it in hand, the slip says "Name is on it." in darkened sage instead. A muted line under the slips says that wiring and looking up are tasks for the critter's agent, or that only a critter with an agent can do it.
 - **In the meadow:** The piece wears a thin deep-leaf ring on the ground round it, like the build marker's, while its card is open.
 
-### Clock and Speed Toggle
+### Pause and Play
 
-- **Clock:** A sun or moon glyph, then "Day N · time" in body type. When paused, the readout fades to muted text over 200ms ease-out.
-- **Track:** A field-cream pill with a sage hairline border and 2px padding.
-- **Items:** 2rem round pause, play and fast-forward toggles in muted text, each with a tooltip; hover and pressed follow the Deep-Leaf Press Rule.
+- **Character:** The crib's only time control. Pausing holds every critter's needs still for everyone in the crib; there's no faster speed, since nothing makes an agent work faster, and no time to read, since the time is the owner's own.
+- **Track:** A field-cream pill with a sage hairline border and 2px padding, under the crib's name.
+- **Items:** 2rem round pause and play toggles in muted text, each with a tooltip; hover and pressed follow the Deep-Leaf Press Rule.
 
 ### Recentre Button
 
@@ -457,6 +457,13 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Thinking:** Whoever's agent is thinking of the next line has a small bubble of muted dots that breathe.
 - **Side by side:** Two bubbles over heads close together lean apart, the left one left, each tail near its inner corner, so neither covers the other.
 
+### Daylight in the Scene
+
+- **Character:** The real time of day where the crib's owner is, the same for every player: a friend abroad visits by the owner's moonlight. Nothing else tells the time.
+- **Hours:** A moonlit blue night until about 4:45, a lavender first light at 5:45, peach dawn at 6:45, the pastel day from 8 until 5, golden light at 6:30, a rosy dusk at 7:30, periwinkle twilight at 8:30, and night again from 9:30. Each eases into the next, looked at again every minute. The hours stay the same all year.
+- **Light:** The sun stands where it always does, so shadows never swing; only its colour and strength change. Light only leans warm or cool, never strongly tinted, since a strong tint muddies the greens: at night a pale periwinkle fill and a dim blue moon keep every critter readable.
+- **Surround:** The unlit field round the island carries most of the hour's colour: aqua by day, peach at dawn, rose at dusk and a deep periwinkle (#647fa3) at night. The fog fades into a lighter sky of the same hue.
+
 ### Garden in the Scene
 
 - **Bed:** A raised bed beyond the work yard, off the lot: warm soil (#a8835f) boxed in by four boards of the furniture's wood.
@@ -473,21 +480,21 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Build Mode in the Scene
 
 - **Lot:** A pale warm-paper pad over the lot with a fine deep-leaf outline, shown only while building or shopping. There is no grid: walls go wherever they are drawn. The stage cursor becomes a crosshair and a deep-leaf ring marks where a wall would start or end, filled with a dot when it would join a wall or joint.
-- **Walls:** Drawn by hand and smoothed: roughly straight drags come out straight, curves stay smooth curves, and sharp turns become crisp corners. Cream (#f2e6cc) cel-shaded walls with round posts at joints, doors in the cottage's brown (#9d7663) and windows in its teal glass (#8dbcc0). Walls cast shadows but don't receive them.
+- **Walls:** Drawn by hand and smoothed: roughly straight drags come out straight, curves stay smooth curves, and sharp turns become crisp corners. Cream (#f2e6cc) cel-shaded walls with round posts at joints, doors in warm brown (#9d7663) and windows in teal glass (#8dbcc0). Walls cast shadows but don't receive them.
 - **Rooms:** Any area closed in by walls gets a pale board floor (#e4cfa6), so indoors reads apart from the meadow in every mode.
 - **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot fit. A fitting with no room stands proud of the wall rather than cutting it.
 
 ### Critters in the Scene
 
 - **Character:** The household as the same characters as their portraits: low-poly, toon-shaded figures in each portrait's colours, with flat dark eyes and pink cheeks. They are drawn in every mode.
-- **Where they go:** Status, what its agent is doing and the real clock decide it, the same for every player. A working critter stands at its own desk in the work yard beside the cottage, off the lot, so nothing is built through it, or at a piece its agent's step calls for: one the household built if there's a seat free, or else the yard's station. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many. A done critter wanders the lawn between the cottage and the hills, sitting a while (30s) in each of its own spots, so two never share one. A critter on a break goes to a built piece for its need, or else the need's own place, unless it needs you.
+- **Where they go:** Status, what its agent is doing and the real clock decide it, the same for every player. A working critter stands at its own desk in the work yard behind the garden, off the lot, so nothing is built through it, or at a piece its agent's step calls for: one the household built if there's a seat free, or else the yard's station. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many. A done critter wanders the lawn between the garden and the hills, sitting a while (30s) in each of its own spots, so two never share one. A critter on a break goes to a built piece for its need, or else the need's own place, unless it needs you.
 - **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
-- **Task board:** A cork board (#c99a6e on #a97c5a posts) at the yard's far end, behind the cottage, with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
+- **Task board:** A cork board (#c99a6e on #a97c5a posts) at the yard's far end, behind the garden, with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
 - **Out-tray:** A round wooden table in front of the desks with a sage tray (#86b57f) holding a stack of paper for the household's finished work.
 - **Stations:** Where a working critter goes for what its agent is doing: the shop's own work pieces, facing the viewer with the critter on the near side, so you see both. Along the yard's far side: the bookshelf, one book pulled out while someone reads; the filing cabinet (#9fb59a, drawers #c3d4bc), whose top drawer slides out full of paper while someone searches; and the workbench, whose lamp glows warm (#ffcf6b) while someone runs a command. Behind the task board, the letterbox, whose flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.
-- **Break spots:** One place for each need around the edge of the garden, taken seat by seat: a wooden picnic table with a bowl of terracotta berries beside the cottage (hunger), lilac nap mats with warm-paper pillows below the hill (energy), three butterflies in butter, lilac and paper looping over the flower bed (fun), a wooden bench to gather in front of (social), the pond's near edge (hygiene), and plump butter and pink cushions beside the mats (comfort).
+- **Break spots:** One place for each need around the edge of the garden, taken seat by seat: a wooden picnic table with a bowl of terracotta berries in the back corner (hunger), lilac nap mats with warm-paper pillows below the hill (energy), three butterflies in butter, lilac and paper looping over the flower bed (fun), a wooden bench to gather in front of (social), the pond's near edge (hygiene), and plump butter and pink cushions beside the mats (comfort).
 - **Calls on the way:** A critter whose task ends walks to the out-tray and hands it in, hopping twice if it went well and hanging its head if it failed; one starting a task takes its card down from the board (a hop and a reach) before settling at its desk. Both together go in that order. They are moments seen as the queue moves, not stored, and a critter hurrying to you drops them.
-- **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the cottage, the desks, the board and the tray, turning the short way round. A critter starts out standing where it belongs when the meadow opens, rather than walking there. Critters passing within a unit of each other nod hello, at most every 5s.
+- **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the desks, the board and the tray, turning the short way round. A critter starts out standing where it belongs when the meadow opens, rather than walking there. Critters passing within a unit of each other nod hello, at most every 5s.
 - **At a station:** A critter reads with small turns of the page, rummages with its head down in the drawer, hammers at the bench, and bobs up on its toes to post. While its agent thinks it stays at its desk, looking up and slowly about, or ponders in a built armchair.
 - **On a break:** A critter munches at the table, curls up breathing slowly on a mat, hops and spins after the butterflies, turns and bobs as it chats, wiggles and hops at the pond, and settles squashed into a cushion.
 - **Small moments:** A working critter patters at its desk, and every 10s glances one way, stretches, then glances the other way, each critter on its own beat. One that needs you hops every 1.8s to catch your eye. A done one sits still and looks about every 9s. Point at any critter that has arrived and it turns to look at you.

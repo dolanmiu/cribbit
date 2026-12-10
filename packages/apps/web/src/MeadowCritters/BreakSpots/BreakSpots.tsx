@@ -4,7 +4,7 @@ import { Butterflies } from "./Butterflies/Butterflies";
 const wood = "#d4a47c";
 const darkWood = "#a97c5a";
 
-/** The picnic table by the cottage, with a bowl of berries, where a hungry critter snacks. */
+/** The picnic table in the garden's back corner, where a hungry critter snacks on berries. */
 const PicnicTable = () => {
   const table = needSpots.hunger.blocks;
 

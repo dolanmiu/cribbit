@@ -57,6 +57,7 @@ describe("createFirestoreCribStore", () => {
       ownerUid: pip.uid,
       hosting: "local",
       clock: { speed: "play", setAtMs: firestore.stampedAt, keptAtMs: firestore.stampedAt },
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       runners: [],
       plan: emptyPlan,
       furniture: [],
@@ -81,6 +82,10 @@ describe("createFirestoreCribStore", () => {
     await store.setHosting(pip.uid, "hosted");
 
     expect(latest()?.hosting).toBe("hosted");
+
+    await store.setTimeZone(pip.uid, "Pacific/Auckland");
+
+    expect(latest()?.timeZone).toBe("Pacific/Auckland");
     stop();
   });
 

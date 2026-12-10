@@ -92,7 +92,7 @@ const meetingSpot = (place: number): Vec2 => {
 };
 
 /**
- * Sunny spots on the lawn between the cottage and the hills, where a critter
+ * Sunny spots on the lawn between the garden and the hills, where a critter
  * with nothing to do sits, in view behind anyone waiting on you.
  */
 const restingSpots: readonly Vec2[] = [

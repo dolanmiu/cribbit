@@ -56,7 +56,7 @@ type WalkingCritterProps = {
   readonly slot: number;
   /** Where it calls on the way: the task board, the out-tray, or nowhere. */
   readonly trip: Trip | null;
-  /** Everything it walks around: walls, the cottage, the desks, the board and the tray. */
+  /** Everything it walks around: walls, the desks, the board and the tray. */
   readonly blockers: readonly NavBlocker[];
   /** Where every critter is, which each keeps up to date, so passers-by can nod to each other. */
   readonly whereabouts: Map<string, Vec2>;

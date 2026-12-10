@@ -38,7 +38,7 @@ type MeadowCrittersProps = {
   readonly critters: readonly StoredCritter[];
   /** The crib's task queue, which fills the board, the desks and the out-tray. */
   readonly tasks: readonly QueuedTask[];
-  /** The walls they walk around, as well as the cottage and the work yard. */
+  /** The walls they walk around, as well as the work yard. */
   readonly plan: BuildPlan;
   /** The shared clock, which says which needs the critters are away seeing to. */
   readonly clock: SharedClock;

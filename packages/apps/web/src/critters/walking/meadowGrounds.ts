@@ -3,7 +3,6 @@ import type { Lot } from "../../building/lot/lot";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { furnitureBlockers } from "../../furniture/furnitureBlockers";
-import { cottageFootprint } from "../../MeadowScenery/sceneryLayout";
 import { needSpots } from "../places/needSpots";
 import { stations } from "../places/stations";
 import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/workYard";
@@ -38,9 +37,9 @@ const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
 };
 
 /**
- * What stands in the meadow besides the walls the household builds: the
- * cottage, the task board, the out-tray, the stations, the picnic table, a
- * desk for each of `household` critters, and the furniture they've placed.
+ * What stands in the meadow besides the walls the household builds: the task
+ * board, the out-tray, the stations, the picnic table, a desk for each of
+ * `household` critters, and the furniture they've placed.
  * Critters walk round these as they do round walls.
  */
 export const groundBlockers = (
@@ -54,7 +53,6 @@ export const groundBlockers = (
   });
 
   return [
-    ...outline(cottageFootprint, cottageFootprint.width, cottageFootprint.depth),
     ...[taskBoard, outTray, ...Object.values(stations)].flatMap(({ at, size }) =>
       outline(at, size.width, size.depth),
     ),

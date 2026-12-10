@@ -212,6 +212,10 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { hosting });
     },
 
+    async setTimeZone(cribId, timeZone) {
+      await updateDoc(doc(db, cribPath(cribId)), { timeZone });
+    },
+
     addPlugin: (cribId, uid, plugin) => pluginStore.add(cribId, uid, plugin),
 
     removePlugin: (cribId, pluginId) => pluginStore.remove(cribId, pluginId),

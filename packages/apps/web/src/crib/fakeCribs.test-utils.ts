@@ -47,6 +47,10 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       current = { ...current, hosting };
       watcher?.(current);
     }),
+    setTimeZone: vi.fn(async (_cribId: string, timeZone: string) => {
+      current = { ...current, timeZone };
+      watcher?.(current);
+    }),
     editPlan: vi.fn<CribStore["editPlan"]>(async (_cribId, _uid, action) => {
       const before = current.plan;
       const after = rebaseEdit(before, action);

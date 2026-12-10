@@ -287,18 +287,44 @@ describe("running a crib", () => {
     const crib = `cribs/${cribId}`;
     const legacy = { ...firestore.docs.get(crib) };
     delete legacy.hosting;
+    delete legacy.timeZone;
     const setAt = storedAt(Date.now() - 10_000);
 
     firestore.docs.set(crib, { ...legacy, clock: { minute: 600, speed: "play", setAt } });
     await perform({ type: "join" });
 
-    expect(latest()).toMatchObject({ hosting: "local", clock: { keptAtMs: setAt.toMillis() } });
+    expect(latest()).toMatchObject({
+      hosting: "local",
+      timeZone: null,
+      clock: { keptAtMs: setAt.toMillis() },
+    });
 
     await perform({ type: "keepClock" });
 
     expect(firestore.docs.get(crib)).toMatchObject({
       hosting: "local",
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       clock: { keptAt: { toMillis: expect.any(Function) } },
+    });
+  });
+
+  it("plays a clock left on fast forward, starting it again from where it reads", async () => {
+    const { latest, perform, cribId } = await openAndRun();
+    const crib = `cribs/${cribId}`;
+    const setAt = storedAt(Date.now() - 10_000);
+
+    firestore.docs.set(crib, {
+      ...firestore.docs.get(crib),
+      clock: { minute: 600, speed: "fast", setAt, keptAt: storedAt(Date.now()) },
+    });
+    await perform({ type: "join" });
+
+    expect(latest()?.clock).toMatchObject({ speed: "play", minute: 600 });
+
+    await perform({ type: "keepClock" });
+
+    expect(firestore.docs.get(crib)).toMatchObject({
+      clock: { minute: 610, speed: "play", setAt: { toMillis: expect.any(Function) } },
     });
   });
 });

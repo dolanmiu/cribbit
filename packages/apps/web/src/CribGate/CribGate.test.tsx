@@ -111,6 +111,32 @@ describe("CribGate", () => {
     expect(cribs.stopRunner).toHaveBeenCalledWith("crib-1", runnerId);
   });
 
+  it("keeps the crib's daylight on its owner's own time zone", async () => {
+    const { cribs } = createFakeCribs({ ...sampleCrib(), timeZone: null });
+
+    renderGate(cribs);
+    await screen.findByText("Pip, Clover, Bramble");
+
+    expect(cribs.setTimeZone).toHaveBeenCalledOnce();
+    expect(cribs.setTimeZone).toHaveBeenCalledWith(
+      "crib-1",
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
+  });
+
+  it("leaves the time zone to the owner when another player opens the crib", async () => {
+    const { cribs } = createFakeCribs({
+      ...sampleCrib(),
+      ownerUid: "someone-else",
+      timeZone: null,
+    });
+
+    renderGate(cribs);
+    await screen.findByText("Pip, Clover, Bramble");
+
+    expect(cribs.setTimeZone).not.toHaveBeenCalled();
+  });
+
   it("shows other players' changes as they arrive", async () => {
     const { cribs, change } = createFakeCribs();
     const crib = sampleCrib();

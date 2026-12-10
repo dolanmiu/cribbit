@@ -5,7 +5,7 @@ import { type OpeningKind, openingSpecs } from "../building/openings/openingKind
 import { partDepths } from "./wallLook";
 
 /**
- * Wall proportions in world units. Walls stand a little taller than the cottage
+ * Wall proportions in world units. Walls stand a little taller than a critter
  * so rooms read clearly from the isometric camera.
  */
 export const wallSize = {

@@ -7,6 +7,7 @@ import { useSignedIn } from "../account/AccountContext";
 import type { CribStore, InhabitedCrib, OpenCrib } from "../crib/cribSnapshot";
 import { useCribRunner } from "../crib/runner/useCribRunner";
 import { type CribState, useCrib } from "../crib/useCrib";
+import { useOwnersTimeZone } from "../crib/useOwnersTimeZone";
 import { IsometricRtsDemo } from "../IsometricRtsDemo";
 import { MeadowNotice } from "../MeadowBackdrop/MeadowBackdrop";
 
@@ -51,6 +52,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
   const { uid } = account;
 
   useCribRunner(cribs, crib, account);
+  useOwnersTimeZone(cribs, crib, uid);
   const writes = useMemo(
     (): Omit<OpenCrib, "crib" | "queueTask"> => ({
       setClock: (clock) => {

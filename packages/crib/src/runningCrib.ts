@@ -11,10 +11,11 @@ import type {
 } from "@cribbit/models";
 
 /**
- * The meadow clock as the crib shares it: the minute it read when someone last
- * set it, and when that was by the real clock. Every player works out the time
- * from this, so nothing writes as the minutes pass. It runs until a little
- * after `keptAtMs`, the last time a running computer said it was still running.
+ * How long the crib has lived, as it shares it: the minute the clock read when
+ * someone last set it, and when that was by the real clock. Every player works
+ * out the minute from this, so nothing writes as the minutes pass. It runs
+ * until a little after `keptAtMs`, the last time a running computer said it was
+ * still running.
  */
 export type SharedClock = {
   readonly minute: number;
@@ -80,6 +81,8 @@ export type RunningCrib = {
   readonly ownerUid: string;
   readonly hosting: CribHosting;
   readonly clock: SharedClock;
+  /** The owner's time zone, which the meadow's daylight follows; `null` until they've opened it since. */
+  readonly timeZone: string | null;
   readonly runners: readonly StoredRunner[];
   readonly critters: readonly StoredCritter[];
   readonly tasks: readonly QueuedTask[];

@@ -97,9 +97,10 @@ describe("Cribbit's server", () => {
       updateDoc(crib, { clock: { minute: 640, speed: "play", setAt: now, keptAt: now } }),
     );
     await assertFails(
-      updateDoc(crib, { clock: { minute: 640, speed: "fast", setAt: now, keptAt: now } }),
+      updateDoc(crib, { clock: { minute: 640, speed: "pause", setAt: now, keptAt: now } }),
     );
     await assertFails(updateDoc(crib, { name: "Renamed by the server" }));
+    await assertFails(updateDoc(crib, { timeZone: "UTC" }));
     await assertFails(updateDoc(crib, { hosting: "local" }));
   });
 

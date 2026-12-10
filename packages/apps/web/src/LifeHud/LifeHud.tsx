@@ -17,10 +17,10 @@ import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
 import { FlowerCard } from "./FlowerCard/FlowerCard";
 import { RecentreIcon } from "./HudIcon";
-import { MeadowClock } from "./MeadowClock/MeadowClock";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 import { PieceCard } from "./PieceCard/PieceCard";
+import { PlayPause } from "./PlayPause/PlayPause";
 import { ShopPalette } from "./ShopPalette/ShopPalette";
 
 import "./lifeHud.css";
@@ -139,7 +139,7 @@ export const LifeHud = ({
 
         <div className="life-hud__place">
           <h1 className="life-hud__title">{meadow.crib.name}</h1>
-          <MeadowClock minute={life.minute} onSpeedChange={life.setSpeed} speed={life.speed} />
+          <PlayPause onSpeedChange={life.setSpeed} speed={life.speed} />
           <p aria-live="polite" className="life-hud__status" role="status">
             {statusMessage}
           </p>

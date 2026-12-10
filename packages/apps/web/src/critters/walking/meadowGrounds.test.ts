@@ -45,7 +45,7 @@ const crossesAnything = (path: readonly Vec2[]): boolean => {
 };
 
 describe("groundBlockers", () => {
-  it("leaves a way from every spot to the garden and back, round the cottage, desks and fittings", () => {
+  it("leaves a way from every spot to the garden and back, round the desks and fittings", () => {
     // Every spot reaching one spot in the middle of the garden, and being
     // reached from it, means every spot can reach every other.
     const garden = { x: 0, z: 3.5 };
@@ -75,11 +75,9 @@ describe("groundBlockers", () => {
     }
   });
 
-  it("sends a critter on the lawn behind the cottage round it to reach its desk", () => {
-    const [desk] = critterPlaces([{ id: "pip", status: "working", activity: null, tending: null }]);
-    const path = findPath(blockers, meadowGrounds, { x: -2.8, z: 2.4 }, desk.spot) ?? [];
+  it("walks a critter straight over the open lawn behind the garden, with nothing standing there", () => {
+    const path = findPath(blockers, meadowGrounds, { x: -2.6, z: -0.4 }, { x: -1, z: 0.8 });
 
-    expect(path.length).toBeGreaterThan(2);
-    expect(crossesAnything(path)).toBe(false);
+    expect(path).toHaveLength(2);
   });
 });

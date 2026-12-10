@@ -22,8 +22,7 @@ type WallBodyProps = {
 
 /**
  * One wall following its path, curved or straight, with its fittings cut in.
- * Walls cast shadows but, like the cottage, do not receive them, which would
- * stripe their faces. Memoised, so walls a gesture leaves alone are not redrawn.
+ * Walls cast shadows but do not receive them, which would stripe their faces. Memoised, so walls a gesture leaves alone are not redrawn.
  */
 export const WallBody = memo(({ view }: WallBodyProps) => {
   return (

@@ -52,8 +52,8 @@ export const isInhabited = (crib: CribSnapshot): crib is InhabitedCrib => {
 export type ClockSetting = Pick<SharedClock, "minute" | "speed">;
 
 /**
- * Sets the crib's shared clock. Needs count meadow minutes, not real time, so
- * a new speed changes nothing about them and nothing else needs writing.
+ * Pauses or plays the crib's shared clock. Needs count its minutes, not real
+ * time, so pausing changes nothing about them and nothing else needs writing.
  */
 export type SetClock = (clock: ClockSetting) => void;
 
@@ -119,6 +119,8 @@ export type CribStore = RunnerWrites &
     setClock(cribId: string, clock: ClockSetting): Promise<void>;
     /** Chooses where the crib runs: on its players' computers, or Cribbit's servers. */
     setHosting(cribId: string, hosting: CribHosting): Promise<void>;
+    /** Says which time zone the crib's daylight follows, which only its owner may. */
+    setTimeZone(cribId: string, timeZone: string): Promise<void>;
     /**
      * Answers a critter's question, if it still waits on question
      * `questionId`: once answered, or once its agent moves on, it isn't

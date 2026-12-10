@@ -101,3 +101,4 @@ export type {
   StoredCritter,
   StoredRunner,
 } from "./runningCrib";
+export { ownTimeZone } from "./timeZone";
