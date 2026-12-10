@@ -20,7 +20,19 @@ export {
   passMinute,
 } from "./needs/passMinute";
 export {
+  type Board,
+  type BoardCard,
+  type BoardLayout,
+  boardOf,
+  type Boards,
+  bottomOf,
+  cardProblem,
+  cardsIn,
+  namesProblem,
+} from "./furniture/board";
+export {
   type FurnitureBlocks,
+  type FurnitureKeeps,
   type FurnitureSeat,
   type FurnitureSpec,
   type FurnitureUse,

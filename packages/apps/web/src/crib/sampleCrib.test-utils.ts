@@ -57,6 +57,7 @@ export const sampleCrib = (): InhabitedCrib => {
     hooks: [],
     keepsakes: [],
     plugins: [],
+    boards: { layouts: [], cards: [] },
     chats: [],
   };
 };

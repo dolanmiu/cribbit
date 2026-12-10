@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { furnitureSpecs, wireUpTitle } from "@cribbit/crib";
+import { type Boards, furnitureSpecs, wireUpTitle } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
@@ -29,17 +29,20 @@ const withAgent = (crib: InhabitedCrib, hooks: readonly StoredHook[] = []): Inha
 const Harness = ({
   piece = calendar,
   hooks,
+  boards,
   agent = true,
   onQueue,
 }: {
   piece?: PlacedFurniture;
   hooks?: readonly StoredHook[];
+  boards?: Boards;
   agent?: boolean;
   onQueue?: (critterId: string, title: string) => Promise<void>;
 }) => {
   const meadow = useSampleCrib();
   const [closed, setClosed] = useState(false);
-  const crib = agent ? withAgent(meadow.crib, hooks) : meadow.crib;
+  const shown = boards === undefined ? meadow.crib : { ...meadow.crib, boards };
+  const crib = agent ? withAgent(shown, hooks) : shown;
 
   return closed ? null : (
     <PieceCard
@@ -118,6 +121,56 @@ describe("PieceCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close the Rug's card" }));
 
     expect(screen.queryByRole("region", { name: "Rug" })).not.toBeInTheDocument();
+  });
+
+  it("writes a kanban board out in full, lane by lane, with whose agent is on each card", () => {
+    const card = { furnitureId: "kanban", note: "", critterId: null, order: 0 };
+
+    render(
+      <Harness
+        boards={{
+          layouts: [{ furnitureId: "kanban", columns: ["To do", "Done"], lanes: ["Web", "CLI"] }],
+          cards: [
+            {
+              ...card,
+              id: "c1",
+              title: "Ship the shop",
+              column: "To do",
+              lane: "Web",
+              note: "Before Friday",
+            },
+            {
+              ...card,
+              id: "c2",
+              title: "Fix the login",
+              column: "Done",
+              lane: "CLI",
+              critterId: "pip",
+            },
+          ],
+        }}
+        piece={{ id: "kanban", kind: "kanban-board", at: { x: 0, z: 4 }, rotation: 0 }}
+      />,
+    );
+
+    const card1 = screen.getByRole("list", { name: "Web, To do" });
+
+    expect(card1).toHaveTextContent("Ship the shop");
+    expect(card1).toHaveTextContent("Before Friday");
+    expect(screen.getByRole("list", { name: "CLI, Done" })).toHaveTextContent(
+      "Fix the loginPip is on it",
+    );
+    expect(screen.getByRole("list", { name: "Web, Done" })).toBeEmptyDOMElement();
+    expect(screen.getByText(/Critters' agents keep this board/)).toBeInTheDocument();
+    expect(screen.queryByText(/to wire up/)).not.toBeInTheDocument();
+  });
+
+  it("says a board nobody has written on is waiting for cards", () => {
+    render(
+      <Harness piece={{ id: "kanban", kind: "kanban-board", at: { x: 0, z: 4 }, rotation: 0 }} />,
+    );
+
+    expect(screen.getByText("No cards yet, in To do, Doing, Done.")).toBeInTheDocument();
   });
 
   it("says when the crib turned the task down", async () => {

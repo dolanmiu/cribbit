@@ -1,4 +1,4 @@
-import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
+import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
 import {
   type ChatDocument,
@@ -18,86 +18,19 @@ import {
 import {
   allOf,
   anyOf,
-  type BooleanFunction,
-  call,
   changesOnly,
-  type Condition,
   field,
   fieldOr,
   incoming,
   listOf,
-  rule,
   signedInUid,
   stampedNow,
   stored,
   unchanged,
 } from "./conditions";
+import { createContentRules } from "./contentRules";
 import type { RootFunctions } from "./rootFunctions";
 import { isLiveRunner } from "./runners";
-
-type ContentRules = {
-  readonly path: string;
-  /** The schema check from the root that every write has to pass. */
-  readonly isValid: BooleanFunction;
-  /** What else a new document must satisfy, such as who and when it records. */
-  readonly onCreate: readonly string[];
-  /** What else a changed document must satisfy, usually that its history stays put. */
-  readonly onUpdate: readonly string[];
-  /**
-   * What Cribbit's server may do here in a hosted crib, which is only what
-   * running the crib takes: read, and, where it names the conditions, update.
-   * Anything left out is the members' alone.
-   */
-  readonly server?: { readonly onUpdate?: readonly string[] };
-};
-
-/**
- * Something inside a crib that every member may read and write alike, held to
- * its schema on every write. Players build, queue work and tend critters
- * together, so these differ only in what each records about who and when.
- */
-const createContentRules = (
-  root: RootFunctions,
-  content: ContentRules,
-): IFirestoreRulesModelConstructor => {
-  const isMember = (): string => call(root.isCribMember, "cribId");
-  const isMemberAfter = (): string => call(root.isCribMemberAfter, "cribId");
-  const isValid = call(content.isValid, incoming);
-  const isReader = (): string =>
-    content.server === undefined ? isMember() : call(root.isCribRunner, "cribId");
-  const byMember = allOf(isMemberAfter(), isValid, ...content.onUpdate);
-  const serverUpdate = content.server?.onUpdate;
-
-  return class extends FirestoreRulesModel {
-    override get path(): string {
-      return content.path;
-    }
-
-    override get(): Condition {
-      return rule(isReader());
-    }
-
-    override list(): Condition {
-      return rule(isReader());
-    }
-
-    override create(): Condition {
-      return rule(allOf(isMemberAfter(), isValid, ...content.onCreate));
-    }
-
-    override update(): Condition {
-      return rule(
-        serverUpdate === undefined
-          ? byMember
-          : anyOf(byMember, allOf(call(root.isHostingServer, "cribId"), ...serverUpdate, isValid)),
-      );
-    }
-
-    override delete(): Condition {
-      return rule(isMember());
-    }
-  };
-};
 
 /** The crib's walls and fittings: one document, written whole by every building gesture. */
 export const createPlansRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {

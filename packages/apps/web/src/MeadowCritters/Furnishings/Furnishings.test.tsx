@@ -1,6 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { Boards } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
 
 import { p } from "../../building/planFixtures.test-utils";
@@ -15,10 +16,13 @@ const furniture: readonly PlacedFurniture[] = [
 
 const none: ReadonlySet<string> = new Set();
 
+const noBoards: Boards = { layouts: [], cards: [] };
+
 describe("Furnishings", () => {
   it("stands every piece where it was placed, turned as it was left", async () => {
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings
+        boards={noBoards}
         busy={none}
         furniture={furniture}
         hooks={[]}
@@ -39,6 +43,7 @@ describe("Furnishings", () => {
     const onPiece = vi.fn();
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings
+        boards={noBoards}
         busy={none}
         furniture={furniture}
         hooks={[]}
@@ -57,6 +62,7 @@ describe("Furnishings", () => {
 
     await renderer.update(
       <Furnishings
+        boards={noBoards}
         busy={none}
         furniture={furniture}
         hooks={[]}
@@ -73,6 +79,7 @@ describe("Furnishings", () => {
   it("rings the piece whose card is open, and only that one", async () => {
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings
+        boards={noBoards}
         busy={none}
         chosen="f2"
         furniture={furniture}
@@ -91,6 +98,7 @@ describe("Furnishings", () => {
   it("shows the pieces critters are using", async () => {
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings
+        boards={noBoards}
         busy={new Set(["f2"])}
         furniture={furniture}
         hooks={[]}
@@ -124,6 +132,7 @@ describe("Furnishings", () => {
     });
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings
+        boards={noBoards}
         busy={none}
         furniture={pieces}
         hooks={[
@@ -145,11 +154,40 @@ describe("Furnishings", () => {
     expect(renderer.scene.findAll(named("potted plant wilting"))).toHaveLength(1);
   });
 
+  it("shows the cards agents keep on each kanban board, and a blank one with none", async () => {
+    const card = { note: "", column: "To do", lane: null, critterId: null, order: 0 };
+    const renderer = await ReactThreeTestRenderer.create(
+      <Furnishings
+        boards={{
+          layouts: [],
+          cards: [
+            { ...card, id: "c1", furnitureId: "k1", title: "Ship it" },
+            { ...card, id: "c2", furnitureId: "k1", title: "Test it" },
+            { ...card, id: "c3", furnitureId: "elsewhere", title: "Gone" },
+          ],
+        }}
+        busy={none}
+        furniture={[
+          { id: "k1", kind: "kanban-board", at: p(0, 4), rotation: 0 },
+          { id: "k2", kind: "kanban-board", at: p(2, 4), rotation: 0 },
+        ]}
+        hooks={[]}
+        lifted={null}
+        chosen={null}
+        onPiece={null}
+      />,
+    );
+
+    expect(renderer.scene.findAll(named("kanban board face: 2 cards"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("kanban board face: 0 cards"))).toHaveLength(1);
+  });
+
   it("shows a piece with nothing wired up as it always was", async () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings
+        boards={noBoards}
         busy={none}
         furniture={[
           { id: "c", kind: "calendar", at: p(0, 4), rotation: 0 },

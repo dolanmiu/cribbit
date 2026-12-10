@@ -5,17 +5,19 @@ import { furnitureSpecs, hookValueProblem } from "@cribbit/crib";
 import type { FurnishingsStore, NewHook, StandingPiece } from "@cribbit/crib/firestore";
 import { hookMinutes, limits } from "@cribbit/models";
 
+import { type BoardToolsContext, registerBoardTools } from "./boardTools";
 import { type KeepsakeToolsContext, registerKeepsakeTools } from "./keepsakeTools";
 import { said } from "./said";
 
 /** Who the tools act for, and where they read and write the crib. */
-export type CribToolsContext = KeepsakeToolsContext & {
-  /** The critter whose agent is using them, which looks its hooks up again. */
-  readonly critterId: string;
-  /** Whoever the terminal is signed in as, who the writes are made as. */
-  readonly uid: string;
-  readonly store: Pick<FurnishingsStore, "read" | "setHook">;
-};
+export type CribToolsContext = KeepsakeToolsContext &
+  BoardToolsContext & {
+    /** The critter whose agent is using them, which looks its hooks up again. */
+    readonly critterId: string;
+    /** Whoever the terminal is signed in as, who the writes are made as. */
+    readonly uid: string;
+    readonly store: Pick<FurnishingsStore, "read" | "setHook">;
+  };
 
 /** What an agent sends to show something on a hook. */
 type HookInput = {
@@ -96,7 +98,8 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
         "Lists the furniture in the household's Cribbit crib, with each piece's hooks: things it can " +
         "show from the world outside the crib, such as a calendar's events for today. Each hook " +
         "says what kind of value it takes and where it might come from, what it shows now, and " +
-        "how it was wired up. Call it before set_hook to find the piece's id.",
+        "how it was wired up. A piece that keeps something says what: a kanban board keeps cards " +
+        "you read with read_board. Call it before set_hook to find the piece's id.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },
     },
@@ -105,6 +108,7 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
       const listed = furniture.map((piece) => ({
         id: piece.id,
         name: furnitureSpecs[piece.kind].name,
+        keeps: furnitureSpecs[piece.kind].keeps ?? null,
         hooks: furnitureSpecs[piece.kind].hooks.map((spec) => {
           const wired = hooks.find(
             ({ furnitureId, hook }) => furnitureId === piece.id && hook === spec.key,
@@ -170,6 +174,7 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
   );
 
   registerKeepsakeTools(server, context);
+  registerBoardTools(server, context);
 
   return server;
 };

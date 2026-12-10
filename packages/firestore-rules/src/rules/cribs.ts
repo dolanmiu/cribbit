@@ -2,6 +2,7 @@ import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@fire
 
 import { collections, type CribDocument, hostedClaim } from "@cribbit/models";
 
+import { createBoardsRules, createCardsRules } from "./boards";
 import {
   allOf,
   anyOf,
@@ -152,6 +153,14 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get keepsakes(): void {
       return this.defineModel(createKeepsakesRules(root));
+    }
+
+    get boards(): void {
+      return this.defineModel(createBoardsRules(root));
+    }
+
+    get cards(): void {
+      return this.defineModel(createCardsRules(root));
     }
 
     get plugins(): void {

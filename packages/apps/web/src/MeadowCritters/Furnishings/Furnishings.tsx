@@ -1,6 +1,7 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { memo } from "react";
 
+import { boardOf, type Boards, furnitureSpecs } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
 
 import type { PlacedFurniture } from "../../furniture/footprint";
@@ -23,6 +24,8 @@ type FurnishingsProps = {
   readonly busy: ReadonlySet<string>;
   /** What agents have wired the pieces' hooks up to show. */
   readonly hooks: readonly StoredHook[];
+  /** The kanban boards agents keep, which their pieces show. */
+  readonly boards: Boards;
 };
 
 /** What `piece`'s hooks show, by hook. */
@@ -37,11 +40,11 @@ const showsOn = (piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<s
 /**
  * Every piece of furniture standing in the crib, drawn in every mode on top
  * of any floor beneath it, each showing when a critter is using it and
- * whatever agents have wired its hooks up to. Clicking a piece picks it up
+ * whatever agents have wired its hooks up to or keep on it. Clicking a piece picks it up
  * in the shop, or opens its card in Live.
  */
 export const Furnishings = memo(
-  ({ furniture, lifted, onPiece, chosen, busy, hooks }: FurnishingsProps) => {
+  ({ furniture, lifted, onPiece, chosen, busy, hooks, boards }: FurnishingsProps) => {
     return (
       <group name="furnishings" position-y={sceneLevels.furniture}>
         {furniture
@@ -66,6 +69,9 @@ export const Furnishings = memo(
             >
               {piece.id === chosen && <ChosenRing kind={piece.kind} />}
               <FurnitureModel
+                board={
+                  furnitureSpecs[piece.kind].keeps === "board" ? boardOf(piece.id, boards) : null
+                }
                 busy={busy.has(piece.id)}
                 kind={piece.kind}
                 shows={showsOn(piece, hooks)}

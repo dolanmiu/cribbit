@@ -1,6 +1,8 @@
 import { FirestoreRulesModel } from "@firestore-rules/model";
 
 import {
+  boardSchema,
+  cardSchema,
   chatSchema,
   collections,
   cribSchema,
@@ -164,6 +166,14 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isKeepsake(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), keepsakeSchema)));
+  }
+
+  get isBoard(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), boardSchema)));
+  }
+
+  get isCard(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), cardSchema)));
   }
 
   get isPlugin(): BooleanFunction {

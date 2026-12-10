@@ -1,0 +1,73 @@
+import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
+
+import {
+  type BoardDocument,
+  boardSettings,
+  type CardDocument,
+  collections,
+  limits,
+} from "@cribbit/models";
+
+import { field, incoming, signedInUid, stampedNow, unchanged } from "./conditions";
+import { createContentRules } from "./contentRules";
+import type { RootFunctions } from "./rootFunctions";
+
+/** A piece of furniture standing in this crib, by the rules expression for its id. */
+const pieceExists = (furnitureId: string): string => {
+  return `exists(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.furniture}/$(${furnitureId}))`;
+};
+
+/**
+ * Every name in `list` is a word or two. The schema can only count a list's
+ * items, and the rules have no loops, so each place is checked in turn.
+ */
+const eachName = (list: string, most: number): string[] => {
+  return Array.from(
+    { length: most },
+    (_, index) =>
+      `(${list}.size() <= ${index} || (${list}[${index}] is string && ${list}[${index}].size() > 0 && ${list}[${index}].size() <= ${limits.name}))`,
+  );
+};
+
+/**
+ * How a kanban board is laid out: its columns and swim lanes, under the id of
+ * the piece it belongs to, which must be standing in the crib. Anyone in it
+ * may set them, as the agents they run do.
+ */
+export const createBoardsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
+  const columns = field<BoardDocument>(incoming, "columns");
+  const stamped = [
+    `${field<BoardDocument>(incoming, "setBy")} == ${signedInUid}`,
+    stampedNow<BoardDocument>("setAt"),
+    `${columns}.size() > 0`,
+    ...eachName(columns, boardSettings.mostColumns),
+    ...eachName(field<BoardDocument>(incoming, "lanes"), boardSettings.mostLanes),
+    pieceExists("boardId"),
+  ];
+
+  return createContentRules(root, {
+    path: `/${collections.boards}/{boardId}`,
+    isValid: root.isBoard,
+    onCreate: stamped,
+    onUpdate: stamped,
+  });
+};
+
+/**
+ * A card on a kanban board. It's added onto a board standing in the crib and
+ * stays on it, stamped with who wrote it last and when.
+ */
+export const createCardsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
+  const stamped = [
+    `${field<CardDocument>(incoming, "writtenBy")} == ${signedInUid}`,
+    stampedNow<CardDocument>("writtenAt"),
+    `${field<CardDocument>(incoming, "title")}.size() > 0`,
+  ];
+
+  return createContentRules(root, {
+    path: `/${collections.cards}/{cardId}`,
+    isValid: root.isCard,
+    onCreate: [...stamped, pieceExists(field<CardDocument>(incoming, "furnitureId"))],
+    onUpdate: [...stamped, unchanged<CardDocument>("furnitureId")],
+  });
+};

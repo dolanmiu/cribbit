@@ -22,6 +22,7 @@ export const furnitureKinds = [
   "beanbag",
   "potted-plant",
   "rug",
+  "kanban-board",
 ] as const;
 
 export type FurnitureKind = (typeof furnitureKinds)[number];

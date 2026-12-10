@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { describe, expect, it, vi } from "vitest";
 
 import type {
@@ -11,19 +10,11 @@ import type {
   TaskInHand,
 } from "@cribbit/crib/firestore";
 
+import { boardsInMemory, connectAgent } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
 const calendar: StandingPiece = { id: "cal", kind: "calendar", at: { x: 0, z: 4 }, rotation: 0 };
 const rug: StandingPiece = { id: "rug", kind: "rug", at: { x: 2, z: 4 }, rotation: 0 };
-
-type Reply = {
-  readonly id: number;
-  readonly result: {
-    readonly content: readonly { readonly text: string }[];
-    readonly isError?: boolean;
-    readonly tools?: readonly { readonly name: string }[];
-  };
-};
 
 /** The crib's tools, as an agent reaches them over MCP, on a crib holding `furniture`. */
 const connect = async (
@@ -46,43 +37,17 @@ const connect = async (
       written.push(hook);
     }),
   };
-  const [agentEnd, serverEnd] = InMemoryTransport.createLinkedPair();
-  const replies = new Map<number, (reply: Reply) => void>();
-  let nextId = 1;
-
-  agentEnd.onmessage = (message) => {
-    const reply = message as unknown as Reply;
-
-    replies.get(reply.id)?.(reply);
-  };
-  await createCribTools({
-    cribId: "crib-1",
-    critterId: "pip",
-    uid: "uid-1",
-    store,
-    keepsakes,
-    newId: () => `k${left.length + 1}`,
-  }).connect(serverEnd);
-  await agentEnd.start();
-
-  const request = (method: string, params: Record<string, unknown>): Promise<Reply> => {
-    const id = nextId++;
-
-    return new Promise((resolve) => {
-      replies.set(id, resolve);
-      void agentEnd.send({ jsonrpc: "2.0", id, method, params });
-    });
-  };
-
-  await request("initialize", {
-    protocolVersion: "2025-06-18",
-    capabilities: {},
-    clientInfo: { name: "test agent", version: "1" },
-  });
-  await agentEnd.send({ jsonrpc: "2.0", method: "notifications/initialized" });
-
-  const call = async (name: string, args: Record<string, unknown> = {}) =>
-    (await request("tools/call", { name, arguments: args })).result;
+  const { request, call } = await connectAgent(
+    createCribTools({
+      cribId: "crib-1",
+      critterId: "pip",
+      uid: "uid-1",
+      store,
+      keepsakes,
+      boards: boardsInMemory(),
+      newId: () => `k${left.length + 1}`,
+    }),
+  );
 
   return { request, call, store, written, left };
 };
@@ -97,6 +62,11 @@ describe("createCribTools", () => {
       "set_hook",
       "leave_keepsake",
       "list_keepsakes",
+      "read_board",
+      "set_board",
+      "add_card",
+      "update_card",
+      "remove_card",
     ]);
   });
 
@@ -121,6 +91,7 @@ describe("createCribTools", () => {
       {
         id: "cal",
         name: "Calendar",
+        keeps: null,
         hooks: [
           expect.objectContaining({
             hook: "today",
@@ -131,7 +102,7 @@ describe("createCribTools", () => {
           }),
         ],
       },
-      { id: "rug", name: "Rug", hooks: [] },
+      { id: "rug", name: "Rug", keeps: null, hooks: [] },
     ]);
   });
 

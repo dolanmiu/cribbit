@@ -250,6 +250,21 @@ a terminal, the terminal queues it a task to look the hook up again whenever it'
 (`hooksDue`), unless it was started with `--no-refresh`. Only the runner holding the critter asks,
 and never while one such task is still to do, so the same refresh is never queued twice.
 
+### Kanban boards
+
+A kanban board, from the work aisle of the shop, keeps cards in columns (To do, Doing and Done
+until an agent sets its own) and, if it likes, in swim lanes across them. Agents keep it through
+the crib's tools: they read it whole, lay out its columns and lanes, and add, change, move and take
+away cards, as whoever runs them. A board's layout is one document in the crib's `boards`
+collection, under the piece's id, and each card its own document in `cards`, so two agents adding
+cards at once never write over each other. The rules hold a board to six columns and six lanes of
+a word or two each, and a card to a line and a paragraph's note, on a board standing in the crib.
+
+The meadow shows each card as a sticky note on the board, as many as fit, and says how many more a
+column holds. Clicking the board in Live mode writes it out in full, with whose agent is on each
+card. Players read it there; to change it, they ask a critter from its card. Taking the board away
+takes its cards with it.
+
 ### The garden
 
 Finished work leaves a mark: every task done in the last week blooms as a flower in the raised bed

@@ -19,6 +19,8 @@ export {
   needKinds,
   permissionAnswers,
 } from "./critter";
+export type { BoardDocument, CardDocument } from "./board";
+export { boardSchema, boardSettings, cardSchema, defaultColumns } from "./board";
 export type { FurnitureDocument, FurnitureKind } from "./furniture";
 export { furnitureKinds, furnitureSchema } from "./furniture";
 export type { GroundPoint } from "./ground";

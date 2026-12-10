@@ -4,10 +4,12 @@ import {
   type Firestore,
   getDocs,
   onSnapshot,
+  query,
   type QueryDocumentSnapshot,
   type QuerySnapshot,
   serverTimestamp,
   setDoc,
+  where,
   writeBatch,
 } from "firebase/firestore";
 
@@ -99,7 +101,7 @@ export type FurnishingsStore = {
   ): () => void;
   /** Shows `hook` on its piece, as the person `uid` runs the agent that wired it up. */
   setHook(cribId: string, uid: string, hook: NewHook): Promise<void>;
-  /** Takes a piece away, and with it whatever its hooks showed. */
+  /** Takes a piece away, and with it whatever its hooks showed and whatever it kept. */
   removePiece(cribId: string, furnitureId: string): Promise<void>;
 };
 
@@ -154,8 +156,16 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
     async removePiece(cribId, furnitureId) {
       // Clearing a hook that was never wired up is harmless, and saves reading which were.
       const batch = writeBatch(db);
+      const cards = await getDocs(
+        query(
+          collection(db, cribChildPath(cribId, "cards")),
+          where("furnitureId", "==", furnitureId),
+        ),
+      );
 
       batch.delete(doc(db, cribChildPath(cribId, "furniture", furnitureId)));
+      batch.delete(doc(db, cribChildPath(cribId, "boards", furnitureId)));
+      cards.docs.forEach((card) => batch.delete(card.ref));
 
       for (const key of everyHookKey) {
         batch.delete(doc(db, cribChildPath(cribId, "hooks", hookDocumentId(furnitureId, key))));

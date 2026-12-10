@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createBoardStore } from "./boardStore";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { createFurnishingsStore, type NewHook } from "./furnitureStore";
 
@@ -84,5 +85,30 @@ describe("createFurnishingsStore", () => {
 
     expect(furniture.map(({ id }) => id)).toEqual(["box"]);
     expect(hooks.map(({ furnitureId }) => furnitureId)).toEqual(["box"]);
+  });
+
+  it("takes a board away with its layout and its cards, leaving other boards'", async () => {
+    const store = createFurnishingsStore(db);
+    const boards = createBoardStore(db);
+    const card = {
+      title: "Ship it",
+      note: "",
+      column: "To do",
+      lane: null,
+      critterId: null,
+      order: 0,
+    };
+
+    place("kanban", "kanban-board");
+    place("other", "kanban-board");
+    await boards.lay("crib-1", "uid-1", { furnitureId: "kanban", columns: ["Now"], lanes: [] });
+    await boards.write("crib-1", "uid-1", { ...card, id: "c1", furnitureId: "kanban" });
+    await boards.write("crib-1", "uid-1", { ...card, id: "c2", furnitureId: "other" });
+    await store.removePiece("crib-1", "kanban");
+
+    const left = await boards.read("crib-1");
+
+    expect(left.layouts).toEqual([]);
+    expect(left.cards.map(({ id }) => id)).toEqual(["c2"]);
   });
 });
