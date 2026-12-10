@@ -4,9 +4,6 @@
  */
 type Vector3Tuple = readonly [number, number, number];
 
-/** Where the cottage stands and the ground its walls cover, which critters walk around. */
-export const cottageFootprint = { x: -1.8, z: 0.2, width: 1.8, depth: 1.45 } as const;
-
 export const treePositions = [
   { x: -9, z: -6, scale: 0.9, color: "#8fb899" },
   { x: -8, z: -2, scale: 1.1, color: "#9bc5a4" },

@@ -1,5 +1,6 @@
 import { type FieldValue, serverTimestamp, type WithFieldValue } from "firebase/firestore";
 
+import { ownTimeZone } from "@cribbit/crib";
 import {
   type CribDocument,
   type CritterDocument,
@@ -71,6 +72,7 @@ export const foundCrib = (account: Account): Founding => {
       createdAt: stamp,
       hosting: "local",
       clock: { minute: openingMinute, speed: "play", setAt: stamp, keptAt: stamp },
+      timeZone: ownTimeZone(),
     },
     membership: {
       uid: account.uid,

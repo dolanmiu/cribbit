@@ -23,6 +23,7 @@ import {
 import { clockStopsAt, minuteAt } from "../clock";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
 import type { StatusChange } from "../runner/taskQueue";
+import { ownTimeZone } from "../timeZone";
 import { clockOf, type StoredCrib } from "./readCrib";
 
 type DutyOf<Type extends RunnerDuty["type"]> = Extract<RunnerDuty, { type: Type }>;
@@ -162,7 +163,8 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
 
     // Kept on time, only the stamp moves, so the clock runs on without a jump.
     // Kept too late, it has already stopped, so it starts again from the minute
-    // it stopped at and the time nobody was running the crib never passes.
+    // it stopped at and the time nobody was running the crib never passes. One
+    // left at a speed there no longer is starts again too, at the speed it reads as.
     keepClock: (cribId) => {
       const ref = doc(db, cribPath(cribId));
 
@@ -171,11 +173,15 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
         const clock = clockOf(stored.clock);
         const now = serverTimestamp();
         const kept =
-          Date.now() < clockStopsAt(clock)
+          Date.now() < clockStopsAt(clock) && stored.clock.speed === clock.speed
             ? { ...stored.clock, keptAt: now }
             : { minute: minuteAt(clock, Date.now()), speed: clock.speed, setAt: now, keptAt: now };
 
-        transaction.update(ref, { clock: kept, hosting: stored.hosting ?? "local" });
+        transaction.update(ref, {
+          clock: kept,
+          hosting: stored.hosting ?? "local",
+          timeZone: stored.timeZone ?? ownTimeZone(),
+        });
       });
     },
 

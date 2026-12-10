@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { nextOrder, type StoredCritter, type StoredRunner } from "@cribbit/crib";
+import { nextOrder, ownTimeZone, type StoredCritter, type StoredRunner } from "@cribbit/crib";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
@@ -43,6 +43,7 @@ export const sampleCrib = (): InhabitedCrib => {
     ownerUid: pip.uid,
     hosting: "local",
     clock: { minute: openingMinute, speed: "play", setAtMs: Date.now(), keptAtMs: Date.now() },
+    timeZone: ownTimeZone(),
     runners: [],
     critters: [first, ...rest],
     tasks: sampleCritters.map((critter, order) => ({

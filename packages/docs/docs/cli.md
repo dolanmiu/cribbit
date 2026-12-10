@@ -202,8 +202,8 @@ telling it what both critters finished lately and what's been said. The lines sh
 critters' heads in the meadow, and in the terminal as the agent says them.
 
 **Every line is an agent's turn, which costs tokens**, so chats are kept small: six lines at most
-(three for each agent), and a terminal starts one at most every half an hour, whatever the clock's
-speed. A chat is only talk: the agent works in an empty folder, gets none of the crib's tools, and
+(three for each agent), and a terminal starts one at most every half an hour, whether the crib is
+paused or playing. A chat is only talk: the agent works in an empty folder, gets none of the crib's tools, and
 is refused anything it asks to do. Run `cribbit --no-chats` to keep the agent out of them; any chat
 another critter starts with it then ends straight away, without its agent being asked.
 

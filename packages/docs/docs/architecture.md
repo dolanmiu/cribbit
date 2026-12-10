@@ -79,25 +79,25 @@ Everything about a crib lives under `cribs/{cribId}` in Firestore, one collectio
 thing, each a direct child of the crib. `@cribbit/models` holds every document's shape as a schema,
 and the rules are generated from those schemas.
 
-| Collection           | What each document is                                                   |
-| -------------------- | ----------------------------------------------------------------------- |
-| `users/{uid}`        | Someone who has signed in. Only they read or write it                   |
-| `invites/{code}`     | An open invitation into a crib, under an unguessable code               |
-| `cribs/{cribId}`     | A household: its name, owner, whether it's hosted, and its clock        |
-| `members/{uid}`      | One person's place in the crib, as its `owner` or a `player`            |
-| `plans/main`         | Everything built, in one document, so each gesture is one transaction   |
-| `critters/{id}`      | An agent as it lives in the meadow: needs, status, home and question    |
-| `tasks/{id}`         | One piece of work in a critter's queue                                  |
-| `furniture/{id}`     | One placed piece of furniture                                           |
-| `hooks/{id}`         | What one of a piece's hooks shows, as an agent wired it up              |
-| `keepsakes/{id}`     | Something lasting an agent made during a task. Written once             |
-| `boards/{pieceId}`   | How a kanban board is laid out, under the board's own id                |
-| `cards/{id}`         | One card on a kanban board                                              |
-| `sheets/{id}`        | A filing cabinet's note or a whiteboard's diagram                       |
-| `plugins/{id}`       | A remote MCP server added to the crib: only its address, never a secret |
-| `chats/{id}`         | Two critters' agents chatting on the bench, one document per pair       |
-| `runners/{id}`       | One copy of Cribbit running the crib, alive while it beats              |
-| `leases/{critterId}` | Which runner runs a critter                                             |
+| Collection           | What each document is                                                              |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `users/{uid}`        | Someone who has signed in. Only they read or write it                              |
+| `invites/{code}`     | An open invitation into a crib, under an unguessable code                          |
+| `cribs/{cribId}`     | A household: its name, owner, whether it's hosted, its clock and owner's time zone |
+| `members/{uid}`      | One person's place in the crib, as its `owner` or a `player`                       |
+| `plans/main`         | Everything built, in one document, so each gesture is one transaction              |
+| `critters/{id}`      | An agent as it lives in the meadow: needs, status, home and question               |
+| `tasks/{id}`         | One piece of work in a critter's queue                                             |
+| `furniture/{id}`     | One placed piece of furniture                                                      |
+| `hooks/{id}`         | What one of a piece's hooks shows, as an agent wired it up                         |
+| `keepsakes/{id}`     | Something lasting an agent made during a task. Written once                        |
+| `boards/{pieceId}`   | How a kanban board is laid out, under the board's own id                           |
+| `cards/{id}`         | One card on a kanban board                                                         |
+| `sheets/{id}`        | A filing cabinet's note or a whiteboard's diagram                                  |
+| `plugins/{id}`       | A remote MCP server added to the crib: only its address, never a secret            |
+| `chats/{id}`         | Two critters' agents chatting on the bench, one document per pair                  |
+| `runners/{id}`       | One copy of Cribbit running the crib, alive while it beats                         |
+| `leases/{critterId}` | Which runner runs a critter                                                        |
 
 The rows from `members` down are under `cribs/{cribId}/`. Two custom claims widen what the rules
 allow: `hosted`, which lets a crib's owner have it hosted (billing will set it), and `server`, which

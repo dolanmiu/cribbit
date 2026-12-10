@@ -1,6 +1,7 @@
 import type { DocumentSnapshot } from "firebase/firestore";
 
 import type {
+  ClockSpeed,
   CribDocument,
   CritterDocument,
   LeaseDocument,
@@ -25,29 +26,37 @@ import type {
 export const estimate = { serverTimestamps: "estimate" } as const;
 
 /**
- * A crib as it may be stored. Cribs founded before `hosting` and the clock's
- * `keptAt` existed lack both: they read as local, with a clock last kept when
- * it was set, and the owner's runner adds the two the first time it keeps the
- * clock. Drop this once no such crib is left.
+ * A crib as it may be stored. Cribs founded before `hosting`, `timeZone` and
+ * the clock's `keptAt` existed lack them: they read as local, in no time zone
+ * yet, with a clock last kept when it was set, and the owner's runner adds
+ * them the first time it keeps the clock. A clock last set to the fast speed
+ * there once was reads as playing. Drop this once no such crib is left.
  */
-export type StoredCrib = Omit<CribDocument, "hosting" | "clock"> &
-  Partial<Pick<CribDocument, "hosting">> & {
-    readonly clock: Omit<MeadowClock, "keptAt"> & Partial<Pick<MeadowClock, "keptAt">>;
+export type StoredCrib = Omit<CribDocument, "hosting" | "timeZone" | "clock"> &
+  Partial<Pick<CribDocument, "hosting" | "timeZone">> & {
+    readonly clock: Omit<MeadowClock, "keptAt" | "speed"> &
+      Partial<Pick<MeadowClock, "keptAt">> & { readonly speed: ClockSpeed | "fast" };
   };
 
 export const clockOf = ({ minute, speed, setAt, keptAt }: StoredCrib["clock"]): SharedClock => {
-  return { minute, speed, setAtMs: setAt.toMillis(), keptAtMs: (keptAt ?? setAt).toMillis() };
+  return {
+    minute,
+    speed: speed === "fast" ? "play" : speed,
+    setAtMs: setAt.toMillis(),
+    keptAtMs: (keptAt ?? setAt).toMillis(),
+  };
 };
 
 /** What the crib document itself contributes to the running crib. */
 export const cribOf = (
   stored: StoredCrib,
-): Pick<RunningCrib, "name" | "ownerUid" | "hosting" | "clock"> => {
+): Pick<RunningCrib, "name" | "ownerUid" | "hosting" | "clock" | "timeZone"> => {
   return {
     name: stored.name,
     ownerUid: stored.ownerUid,
     hosting: stored.hosting ?? "local",
     clock: clockOf(stored.clock),
+    timeZone: stored.timeZone ?? null,
   };
 };
 

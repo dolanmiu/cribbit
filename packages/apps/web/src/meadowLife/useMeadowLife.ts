@@ -6,7 +6,7 @@ import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
 import { householdAt } from "../crib/householdAt";
 import { type ClockSpeed, type MeadowLife, passMeadowMinute } from "./meadowLife";
 
-/** The living meadow plus the speed control that drives it. */
+/** The living meadow, and pausing or playing it. */
 export type MeadowLifeControls = MeadowLife & {
   speed: ClockSpeed;
   setSpeed: (speed: ClockSpeed) => void;
@@ -33,11 +33,11 @@ const catchUp = (life: MeadowLife, target: number): MeadowLife => {
 /**
  * Runs the crib's shared clock and lets each critter live through every minute
  * of it. Whenever the stored crib changes, the meadow is worked out afresh from
- * it, so every player sees the same time and the same needs; between changes
+ * it, so every player sees the same minute and the same needs; between changes
  * it steps on locally, catching up to the shared clock on each tick.
  *
- * Changing speed writes the clock, counting on from the minute it reads now,
- * and takes effect when the crib comes back with it, for everyone at once.
+ * Pausing or playing writes the clock, counting on from the minute it reads
+ * now, and takes effect when the crib comes back with it, for everyone at once.
  * When nobody is running the crib, its clock stops, and so does this one.
  */
 export const useMeadowLife = (crib: InhabitedCrib, setClock: SetClock): MeadowLifeControls => {

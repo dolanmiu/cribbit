@@ -153,7 +153,7 @@ export const IsometricRtsDemo = ({
           orthographic
           shadows="percentage"
         >
-          <MeadowScenery />
+          <MeadowScenery timeZone={crib.timeZone} />
           <Structures onPointer={build.onPointer} view={build.view} />
           <MeadowCritters
             clock={crib.clock}

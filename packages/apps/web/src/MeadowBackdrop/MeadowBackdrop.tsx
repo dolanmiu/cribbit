@@ -20,7 +20,7 @@ export const MeadowBackdrop = () => {
         orthographic
         shadows="percentage"
       >
-        <MeadowScenery />
+        <MeadowScenery timeZone={null} />
       </Canvas>
     </div>
   );

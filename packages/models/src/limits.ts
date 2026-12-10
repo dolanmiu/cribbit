@@ -15,8 +15,10 @@ export const limits = {
   displayName: 80,
   /** A profile photo URL from a sign-in provider. */
   url: 2048,
-  /** Meadow minutes count up from the day a crib was made and never wrap. */
+  /** The crib's clock counts minutes up from the day it was made and never wraps. */
   minute: 1_000_000_000,
+  /** An IANA time zone name, the longest of which runs to about 30 characters. */
+  timeZone: 64,
   /** How far from the origin anything on the ground can be, in world units. */
   ground: 1000,
   /** What one of a piece's hooks shows, such as what's on today, in a line. */

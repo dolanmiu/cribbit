@@ -35,7 +35,7 @@ import { createBoardsRules, createCardsRules, createSheetsRules } from "./storag
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
  * sets and keeps the shared clock; only the owner renames it, chooses where it
- * runs or deletes it. Cribbit's server finds the cribs chosen to be hosted and
+ * runs, says whose daylight it follows or deletes it. Cribbit's server finds the cribs chosen to be hosted and
  * keeps their clocks running, and may do nothing else to them.
  */
 export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
@@ -96,8 +96,9 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
     }
 
     // A changed clock is stamped with the server's time, which is what every
-    // player counts meadow minutes on from. Cribs made before `hosting` existed
-    // lack it, so the owner may add it, as `local`.
+    // player counts the crib's minutes on from. Cribs made before `hosting` or
+    // `timeZone` existed lack them, so the owner may add them, `hosting` as `local`.
+    // The time zone is the owner's own, so only they set it.
     override update(): Condition {
       return rule(
         allOf(
@@ -112,7 +113,7 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
                 changesOnly<CribDocument>("clock"),
                 allOf(
                   call(root.isCribOwner, "cribId"),
-                  changesOnly<CribDocument>("name", "clock", "hosting"),
+                  changesOnly<CribDocument>("name", "clock", "hosting", "timeZone"),
                   anyOf(unchanged<CribDocument>("hosting"), mayHost),
                 ),
               ),

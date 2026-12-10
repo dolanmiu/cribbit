@@ -97,8 +97,11 @@ person to go on only if they just ran `cribbit`.
 
 ## The clock stops when everyone leaves
 
-Needs count meadow minutes, not real time, so the clock is the only thing that decides whether
-life goes on. The first runner to arrive stamps the clock's `keptAt` every 30 seconds, and the
+The crib's clock counts how long it has lived, a minute for every real second while it plays, and
+needs count its minutes rather than real time, so the clock is the only thing that decides whether
+life goes on. It isn't the time of day, which the meadow's light takes from the owner's own clock
+(see [The meadow](./the-meadow.md#day-and-night)), and it only pauses or plays: there's no faster
+speed, since nothing makes an agent work faster. The first runner to arrive stamps the clock's `keptAt` every 30 seconds, and the
 clock stops two minutes after the last stamp. Nobody has to be there to stop it: when the last
 player leaves, the stamps simply end. Every player works the time out the same way, capped at that
 moment, so the meadow waits where it was left.
@@ -106,6 +109,14 @@ moment, so the meadow waits where it was left.
 The next runner to arrive finds the clock stopped and starts it again from the minute it stopped
 at. Coming back after a week replays only the minutes that were lived, never the week. A hosted
 crib uses the same clock, kept by Cribbit's servers, so its time never stops.
+
+The crib also stores its owner's time zone, as `timeZone`, which only the owner may change. The
+owner's meadow writes it when they open the crib in a different one, so the daylight every player
+sees is the owner's. A crib from before time zones has none until its owner's meadow or terminal
+adds it, and until then each player sees their own day. Its other players' runners can't keep its
+clock in the meantime, since the rules check the whole crib against its schema on every change. A
+clock left on the fast forward there once was reads as playing, and the next runner to keep it
+starts it again at play.
 
 ## What each runner does
 
@@ -158,7 +169,7 @@ agent is asking to act comes to the front of the garden with a terracotta dot ov
 finished one wanders the lawn. Where a critter goes follows from its status and the real clock, so
 every player's meadow agrees and nothing is written as it walks.
 
-The queue shows in the work yard too. Each waiting task is a card on the board behind the cottage
+The queue shows in the work yard too. Each waiting task is a card on the board at the yard's far end
 and a sheet of paper on its critter's desk, and finished work piles up in the out-tray. When a
 critter's task ends it walks over and hands it in, and when it starts the next it takes the card
 down from the board on its way back to its desk.
@@ -168,8 +179,8 @@ down from the board on its way back to its desk.
 A critter goes off to see to a need that has run low, as a life-sim resident does, but a critter
 whose agent does real work only goes between tasks, never in the middle of one. When a task ends and
 a need is low, the status change starts the break at once (`statusChange`), and the terminal holds
-the critter's next task until the need is topped up (`onBreak`) and says so. Breaks are short: at
-play speed a meadow hour is a real minute, so even a nap is over in a couple of minutes. A paused
+the critter's next task until the need is topped up (`onBreak`) and says so. Breaks are short: an
+hour of the crib's clock passes in a real minute, so even a nap is over in a couple of minutes. A paused
 clock holds nothing up, since needs don't move while it's paused, and taking up work again cuts any
 break short. A critter with no agent, such as the sample household, takes a break whenever it likes.
 
@@ -362,8 +373,8 @@ critters and saves their needs.
 The rules let the server do only what running a crib takes. It may:
 
 - list and read the cribs chosen to be hosted, and no others;
-- keep a hosted crib's clock running, or start it again from where it stopped at the speed the
-  players chose, but never set it;
+- keep a hosted crib's clock running, or start it again from where it stopped, paused or playing as
+  the players left it, but never set it;
 - write only `server` runners, which nobody else may write, and always take its own away;
 - take leases, read critters and tasks, and change what a critter it holds is doing.
 

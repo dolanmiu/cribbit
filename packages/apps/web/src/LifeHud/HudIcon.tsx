@@ -38,14 +38,6 @@ export const PlayIcon = () => {
   );
 };
 
-export const FastIcon = () => {
-  return (
-    <HudIcon>
-      <path d="M4.5 7v10l7-5-7-5ZM12.5 7v10l7-5-7-5Z" />
-    </HudIcon>
-  );
-};
-
 export const RecentreIcon = () => {
   return (
     <HudIcon>
@@ -211,23 +203,6 @@ export const PrivacyIcon = () => {
     <HudIcon>
       <path d="M12 3.5 5.5 6v5.2c0 4.1 2.8 7.4 6.5 8.8 3.7-1.4 6.5-4.7 6.5-8.8V6L12 3.5Z" />
       <path d="m9.4 12 1.8 1.8 3.4-3.6" />
-    </HudIcon>
-  );
-};
-
-export const SunIcon = () => {
-  return (
-    <HudIcon>
-      <circle cx="12" cy="12" r="3.6" />
-      <path d="M12 3.4v1.8M12 18.8v1.8M3.4 12h1.8M18.8 12h1.8M5.9 5.9l1.3 1.3M16.8 16.8l1.3 1.3M5.9 18.1l1.3-1.3M16.8 7.2l1.3-1.3" />
-    </HudIcon>
-  );
-};
-
-export const MoonIcon = () => {
-  return (
-    <HudIcon>
-      <path d="M18.6 14.6A7 7 0 0 1 9.4 5.4a7 7 0 1 0 9.2 9.2Z" />
     </HudIcon>
   );
 };

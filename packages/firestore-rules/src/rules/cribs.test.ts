@@ -141,14 +141,15 @@ describe("cribs", () => {
     );
     await assertFails(
       updateDoc(crib, {
-        clock: { minute: 600, speed: "fast", setAt: Timestamp.fromMillis(0), keptAt: now },
+        clock: { minute: 600, speed: "play", setAt: Timestamp.fromMillis(0), keptAt: now },
       }),
     );
     await assertFails(
-      updateDoc(crib, { clock: { minute: 600, speed: "fast", setAt: now, keptAt: yesterday } }),
+      updateDoc(crib, { clock: { minute: 600, speed: "play", setAt: now, keptAt: yesterday } }),
     );
+    // Nothing makes an agent work faster, so neither does the clock.
     await assertFails(
-      updateDoc(crib, { clock: { minute: 600, speed: "rewind", setAt: now, keptAt: now } }),
+      updateDoc(crib, { clock: { minute: 600, speed: "fast", setAt: now, keptAt: now } }),
     );
   });
 
@@ -182,9 +183,21 @@ describe("cribs", () => {
     await assertSucceeds(updateDoc(owner, { hosting: "local" }));
   });
 
-  it("lets the owner bring a crib from before hosting up to date, as local", async () => {
+  it("lets only the owner say whose daylight the crib follows, as a time zone's name", async () => {
+    await seedCrib(environment());
+    const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
+
+    await assertFails(updateDoc(player, { timeZone: "Asia/Tokyo" }));
+    await assertSucceeds(updateDoc(owner, { timeZone: "Asia/Tokyo" }));
+    await assertFails(updateDoc(owner, { timeZone: "Far/Away".repeat(10) }));
+    await assertFails(updateDoc(owner, { timeZone: 9 }));
+  });
+
+  it("lets the owner bring a crib from before hosting and time zones up to date", async () => {
     const legacy = newCrib(ownerUid);
     delete legacy.hosting;
+    delete legacy.timeZone;
     await seedCrib(environment());
     await seed(environment(), {
       [cribPath(cribId)]: {
@@ -202,9 +215,12 @@ describe("cribs", () => {
     const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
     const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
 
-    await assertFails(updateDoc(player, { hosting: "local", clock }));
-    await assertFails(updateDoc(owner, { hosting: "hosted", clock }));
-    await assertSucceeds(updateDoc(owner, { hosting: "local", clock }));
+    const timeZone = "Europe/London";
+
+    await assertFails(updateDoc(player, { hosting: "local", timeZone, clock }));
+    await assertFails(updateDoc(owner, { hosting: "hosted", timeZone, clock }));
+    await assertFails(updateDoc(owner, { hosting: "local", clock }));
+    await assertSucceeds(updateDoc(owner, { hosting: "local", timeZone, clock }));
   });
 
   it("leaves renaming and deleting to the owner", async () => {

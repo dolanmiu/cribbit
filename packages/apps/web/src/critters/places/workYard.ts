@@ -1,7 +1,7 @@
 import type { Vec2 } from "../../building/geometry/vec2";
 
 /**
- * The work yard beside the cottage, between its garden path and the pond. It
+ * The work yard behind the garden, along its path to the pond. It
  * lies off the lot, so building never runs a wall through a desk. Desks stand
  * in rows across it, and a big household doubles up beside them.
  */
@@ -49,7 +49,7 @@ export type YardFitting = {
 };
 
 /**
- * The noticeboard at the yard's far end, behind the cottage, where the
+ * The noticeboard at the yard's far end, behind the garden, where the
  * household's queued tasks hang as cards. A critter starting a task walks
  * over and takes its card down before it settles at its desk.
  */

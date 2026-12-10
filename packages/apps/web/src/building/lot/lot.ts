@@ -11,7 +11,7 @@ export type Lot = {
   readonly maxZ: number;
 };
 
-/** The open garden in front of the cottage, clear of the hills, trees and pond. */
+/** The open garden at the meadow's heart, clear of the hills, trees and pond. */
 export const meadowLot: Lot = { minX: -4, minZ: 1, maxX: 4, maxZ: 9 };
 
 const clamp = (value: number, min: number, max: number): number => {

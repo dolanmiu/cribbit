@@ -1,15 +1,20 @@
 import { limits } from "./limits";
 import type { DocumentSchema, Timestamp } from "./schema";
 
-/** How fast meadow time runs: stopped, a minute a second, or four minutes a second. */
-export const clockSpeeds = ["pause", "play", "fast"] as const;
+/**
+ * Whether the crib's life runs: stopped, or a minute a second. There's no
+ * faster setting, since nothing makes an agent work faster.
+ */
+export const clockSpeeds = ["pause", "play"] as const;
 
 export type ClockSpeed = (typeof clockSpeeds)[number];
 
 /**
- * The meadow's clock as everyone in the crib shares it. It is stored as the
- * minute it read when someone last changed its speed, so every player works out
- * the same time from their own clock without anything writing each tick.
+ * How long the crib has lived, as everyone in it shares it: what critters'
+ * needs count, and not a time of day, which the meadow's light takes from its
+ * owner's own clock instead. It is stored as the minute it read when someone
+ * last paused or played it, so every player works out the same minute from
+ * their own clock without anything writing each tick.
  *
  * Time only passes while something is running the crib. A running computer
  * re-stamps `keptAt` every so often, and the clock stops
@@ -55,6 +60,12 @@ export type CribDocument = {
   /** Only the owner changes it, and only to `hosted` while their subscription is active. */
   readonly hosting: CribHosting;
   readonly clock: MeadowClock;
+  /**
+   * The owner's IANA time zone, which the meadow's daylight follows for every
+   * player, so it's the owner's morning or night whoever looks. Only the
+   * owner sets it, and their meadow keeps it up to date as they travel.
+   */
+  readonly timeZone: string;
 };
 
 export const cribSchema: DocumentSchema<CribDocument> = {
@@ -62,6 +73,7 @@ export const cribSchema: DocumentSchema<CribDocument> = {
   ownerUid: { kind: "string", maxLength: limits.id },
   createdAt: { kind: "timestamp" },
   hosting: { kind: "oneOf", values: hostingKinds },
+  timeZone: { kind: "string", maxLength: limits.timeZone },
   clock: {
     kind: "shape",
     fields: {

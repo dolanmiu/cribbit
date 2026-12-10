@@ -23,6 +23,7 @@ export const seedCrib = (cribId = "crib-1"): void => {
     hosting: "local",
     createdAt: stamp,
     clock: { minute: sampleMinute, speed: "play", setAt: stamp, keptAt: stamp },
+    timeZone: "Europe/London",
   });
 
   for (const { id, name, species, home, status, activity, question, needs } of sampleCrib()

@@ -283,7 +283,7 @@
       "name": { "displayName": "Name", "purpose": "The selected agent's name." },
       "body": {
         "displayName": "Body",
-        "purpose": "The day and clock readout; 0.95rem on the compact tray."
+        "purpose": "Tray text; at 700 it titles the critter card."
       },
       "task": {
         "displayName": "Task",
@@ -334,7 +334,7 @@
       {
         "name": "fade-mute",
         "value": "200ms ease-out",
-        "purpose": "The clock readout muting when paused."
+        "purpose": "Colour changes, such as a need bar moving into another band."
       },
       {
         "name": "tooltip-delay",
@@ -378,11 +378,11 @@
       "css": ".ds-chip{display:inline-block;padding:.05rem .55rem;border-radius:999px;background:rgb(125 157 124 / 18%);color:#3f5a47;font-family:'Kalam','Trebuchet MS',sans-serif;font-size:.85rem;line-height:1.3}.ds-chip--blocked{background:rgb(180 117 107 / 16%);color:#84483f}.ds-chip--done{background:rgb(141 188 192 / 26%);color:#3d5f63}"
     },
     {
-      "name": "Speed Toggle",
+      "name": "Pause and Play",
       "kind": "nav",
       "refersTo": "speed-toggle-track",
-      "description": "Pause, play and fast-forward for the meadow clock.",
-      "html": "<div class=\"ds-speed\" role=\"group\" aria-label=\"Clock speed\"><button class=\"ds-speed__item\" aria-pressed=\"false\" aria-label=\"Pause\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6.5v11M15 6.5v11\"/></svg></button><button class=\"ds-speed__item\" aria-pressed=\"true\" aria-label=\"Play\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8.5 6.2v11.6c0 .6.6.9 1.1.6l8.6-5.8c.4-.3.4-.9 0-1.2L9.6 5.6c-.5-.3-1.1 0-1.1.6Z\"/></svg></button><button class=\"ds-speed__item\" aria-pressed=\"false\" aria-label=\"Fast forward\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4.5 7v10l7-5-7-5ZM12.5 7v10l7-5-7-5Z\"/></svg></button></div>",
+      "description": "Pauses or plays the crib's life; the only time control, with no faster speed and no time to read.",
+      "html": "<div class=\"ds-speed\" role=\"group\" aria-label=\"Pause or play the meadow\"><button class=\"ds-speed__item\" aria-pressed=\"false\" aria-label=\"Pause\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6.5v11M15 6.5v11\"/></svg></button><button class=\"ds-speed__item\" aria-pressed=\"true\" aria-label=\"Play\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8.5 6.2v11.6c0 .6.6.9 1.1.6l8.6-5.8c.4-.3.4-.9 0-1.2L9.6 5.6c-.5-.3-1.1 0-1.1.6Z\"/></svg></button></div>",
       "css": ".ds-speed{display:inline-flex;padding:2px;border:1px solid rgb(119 147 123 / 45%);border-radius:999px;background:#f4f0dc}.ds-speed__item{display:grid;width:2rem;height:2rem;place-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:#647669;cursor:pointer}.ds-speed__item svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}.ds-speed__item:hover{background:#f0efd4;color:#46604e}.ds-speed__item[aria-pressed=true]{background:#46604e;color:#fff9e8}.ds-speed__item:focus-visible{outline:3px solid #b4756b;outline-offset:3px}"
     },
     {
@@ -420,7 +420,7 @@
   ],
   "narrative": {
     "northStar": "The Pocket Meadow",
-    "overview": "The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, clock and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.\n\nDensity stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed \"sample data\" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked agent's dot breathing), while the isometric scene is the principal visual event.",
+    "overview": "The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, time controls and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.\n\nDensity stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; it is honest about being a proof of concept, carrying a dashed \"sample data\" tag on its top edge. Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked agent's dot breathing), while the isometric scene is the principal visual event.",
     "keyCharacteristics": [
       "Full-bleed pastel cel-shaded terrain on a pale blue-green surround",
       "One floating warm-paper tray with a rim, a dashed inset contour and soft lift",

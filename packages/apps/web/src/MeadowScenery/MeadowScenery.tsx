@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import { Cottage } from "./Cottage/Cottage";
+import { Daylight } from "./Daylight/Daylight";
 import {
   contourRings,
   flowerPositions,
@@ -10,23 +10,20 @@ import {
   treePositions,
 } from "./sceneryLayout";
 
+type MeadowSceneryProps = {
+  /** The crib owner's time zone, whose day the light follows; `null` for this computer's own. */
+  timeZone: string | null;
+};
+
 /**
- * The meadow itself: lights, ground and decorations. It owns no state and is
- * memoised, so drawing walls, which updates on every pointer move, never
- * redraws the landscape.
+ * The meadow itself: its light, ground and decorations. It's memoised, so
+ * drawing walls, which updates on every pointer move, never redraws the
+ * landscape, and only the light moves on with the hours.
  */
-export const MeadowScenery = memo(() => {
+export const MeadowScenery = memo(({ timeZone }: MeadowSceneryProps) => {
   return (
     <group name="meadow">
-      <color args={["#d7e9e9"]} attach="background" />
-      <fog args={["#d7e9e9", 30, 65]} attach="fog" />
-      <ambientLight intensity={1.05} />
-      <directionalLight castShadow intensity={1.8} position={[-6, 14, 9]} />
-
-      <mesh position={[0, -1.05, 0]} receiveShadow rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[100, 100]} />
-        <meshToonMaterial color="#b9dce0" />
-      </mesh>
+      <Daylight timeZone={timeZone} />
 
       <mesh castShadow position={[0, -0.45, 0]} receiveShadow>
         <boxGeometry args={[28, 0.75, 20]} />
@@ -66,8 +63,6 @@ export const MeadowScenery = memo(() => {
           <meshBasicMaterial color={ring.color} opacity={ring.opacity} transparent />
         </mesh>
       ))}
-
-      <Cottage />
 
       {treePositions.map((tree) => (
         <group

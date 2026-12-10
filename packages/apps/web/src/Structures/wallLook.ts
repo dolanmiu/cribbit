@@ -1,7 +1,7 @@
 import type { Tone } from "../building/mode/planViews";
 import type { WallPart } from "./wallGeometry";
 
-/** Built walls borrow the cottage's palette so new rooms belong to the meadow. */
+/** Built walls wear the meadow's own cream, wood and teal so new rooms belong to it. */
 export const partColours: Readonly<Record<WallPart, string>> = {
   wall: "#f2e6cc",
   door: "#9d7663",
