@@ -48,6 +48,7 @@ export {
   sheetsDue,
   sheetsIn,
 } from "./furniture/sheets";
+export { diagramProblem, mermaidKinds } from "./furniture/diagrams";
 export {
   type FurnitureBlocks,
   type FurnitureKeeps,

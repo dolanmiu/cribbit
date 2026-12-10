@@ -7,6 +7,7 @@ import {
   needsAt,
   type QueuedTask,
   type SharedClock,
+  type Sheet,
   type StoredChat,
   type StoredCritter,
 } from "@cribbit/crib";
@@ -47,6 +48,8 @@ type MeadowCrittersProps = {
   readonly hooks: readonly StoredHook[];
   /** The kanban boards agents keep, which their pieces show. */
   readonly boards: Boards;
+  /** The sheets agents keep, whose diagrams whiteboards show. */
+  readonly sheets: readonly Sheet[];
   /** A piece picked up in the shop, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
   /** What clicking a piece does in this mode, if anything: see `Furnishings`. */
@@ -88,6 +91,7 @@ export const MeadowCritters = memo(
     furniture,
     hooks,
     boards,
+    sheets,
     lifted,
     onPiece,
     onCritter,
@@ -147,6 +151,7 @@ export const MeadowCritters = memo(
           furniture={furniture}
           hooks={hooks}
           boards={boards}
+          sheets={sheets}
           lifted={lifted}
           onPiece={onPiece}
           chosen={chosen}
