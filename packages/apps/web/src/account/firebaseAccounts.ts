@@ -4,6 +4,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithPopup,
+  signInWithCredential,
   signInWithPopup,
   signOut,
   type User,
@@ -24,14 +25,28 @@ const toAccount = (user: User): Account => {
   };
 };
 
-/** Accounts backed by Firebase Auth, signing in with Google in a popup. */
-export const createFirebaseAccounts = (auth: Auth): Accounts => {
+/**
+ * Accounts backed by Firebase Auth, signing in with Google in a popup, or,
+ * given `borrowIdToken`, with the ID token Google hands over elsewhere. That's
+ * for the desktop app's window, where Google won't show a popup: it borrows a
+ * sign-in from the person's browser instead.
+ */
+export const createFirebaseAccounts = (
+  auth: Auth,
+  borrowIdToken?: () => Promise<string>,
+): Accounts => {
   return {
+    signsInThrough: borrowIdToken === undefined ? "popup" : "browser",
     watch(onChange) {
       return onAuthStateChanged(auth, (user) => onChange(user === null ? null : toAccount(user)));
     },
     async signIn() {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      if (borrowIdToken === undefined) {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        return;
+      }
+
+      await signInWithCredential(auth, GoogleAuthProvider.credential(await borrowIdToken()));
     },
     async signOut() {
       await signOut(auth);

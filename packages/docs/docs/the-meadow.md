@@ -266,6 +266,10 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
 ## The desktop app and the extension
 
 - **The desktop app** is a window around the same web app. Google turns sign-in away inside an
-  app's own web view, so it stops at the sign-in page until it signs in through the browser, as the
-  terminal does. Use the web app in a browser for now.
+  app's own web view, so **Continue with Google** opens your browser instead, as the terminal does.
+  Press **Connect with Google** there, and the app signs in and comes back to the front. Closed the
+  tab too soon? **Open your browser again** brings back the same page. Links that leave Cribbit,
+  such as a keepsake's, open in your browser too, and invite links point at the web app, so the
+  people you send them to can open them. There's no download yet: run it from the repository (see
+  [Developing](./developing.md#run-a-surface)).
 - **The Chrome extension** is a placeholder popup for now, and doesn't show your crib.

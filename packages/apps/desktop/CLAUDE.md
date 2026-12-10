@@ -8,6 +8,27 @@ belongs in `packages/apps/web` or `packages/core`.
 and serves that frontend on port 1420 with its own cache and `dist`. Keep it
 apart from the web dev server on 5173 so both can run at once.
 
+The window shows the web app, so the Rust side does only what a web view can't:
+
+- `src-tauri/src/sign_in` signs in through the person's browser, as the CLI
+  does, because Google refuses sign-in inside an embedded web view. The
+  `sign_in_through_browser` command listens on `127.0.0.1` (`listener.rs`),
+  opens the web app's `/connect?…&app=desktop` page, and returns the ID token
+  that page posts back, once `callback.rs` has checked its origin and one-off
+  code. `reopen_browser_sign_in` reopens the waiting attempt's page. `SignIns`
+  holds at most one attempt; starting another stops the last.
+- `src-tauri/src/outside_links.rs` sends links that would open a new window
+  (`target="_blank"`, such as a keepsake's) to the system browser, and never
+  opens a second app window.
+- `main.rs` makes the window from `tauri.conf.json` itself (`"create": false`),
+  since a new-window handler can only be set on a window built in code.
+- A build defines `VITE_CRIBBIT_WEB_URL` (the public web app unless the
+  environment names another) because the window's own address,
+  `tauri://localhost`, opens nowhere else. Development leaves it out, so sign-in
+  and invite links use the dev server on 1420.
+
 Use `npm run dev --workspace @cribbit/desktop` for desktop development.
+Its `test` script runs the Rust tests with `cargo test`, so the root `npm test`
+needs Rust too.
 Building the desktop app requires the Rust toolchain and platform prerequisites
 documented by Tauri.

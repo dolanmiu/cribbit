@@ -54,7 +54,10 @@
     "subcollection",
     "subcollections",
     "unguessable",
-    "nums"
+    "nums",
+    "getrandom",
+    "hexdigit",
+    "unminimize"
   ],
   "ignorePaths": [
     "**/dist/**",

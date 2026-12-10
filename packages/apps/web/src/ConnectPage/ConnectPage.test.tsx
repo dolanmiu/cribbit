@@ -69,6 +69,25 @@ describe("ConnectPage", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("names the desktop app when it's the one asking, and posts the token to it", async () => {
+    const sent = catchSubmits();
+    const { user } = renderConnect(`?port=5123&state=${state}&app=desktop`);
+
+    expect(screen.getByRole("heading", { name: "Sign in the Cribbit app" })).toBeInTheDocument();
+    expect(screen.getByText(/pressed Continue with Google in it/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+
+    expect(sent).toEqual([
+      {
+        action: "http://127.0.0.1:5123/callback",
+        method: "post",
+        fields: { state, idToken: "google-id-token" },
+      },
+    ]);
+    expect(screen.getByText("You're signed in. Head back to the Cribbit app.")).toBeInTheDocument();
+  });
+
   it("waits for Google, and lets the visitor try again if it fails", async () => {
     const fake = createFakeAccounts();
     let fail: (error: unknown) => void = () => {};
@@ -93,10 +112,11 @@ describe("ConnectPage", () => {
     ["a port a program can't listen on", `?port=80&state=${state}`],
     ["a port that isn't a number", `?port=web&state=${state}`],
     ["a code too short to be the terminal's", "?port=5123&state=short"],
+    ["an app Cribbit doesn't have", `?port=5123&state=${state}&app=phone`],
   ])("offers nothing to press for %s", (_case, search) => {
     renderConnect(search);
 
-    expect(screen.getByText(/didn't come from your terminal/)).toBeInTheDocument();
+    expect(screen.getByText(/didn't come from Cribbit on this computer/)).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

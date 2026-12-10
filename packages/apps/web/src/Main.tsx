@@ -4,8 +4,10 @@ import { createRoot } from "react-dom/client";
 import { createFirebaseAccounts } from "./account/firebaseAccounts";
 import { App } from "./App";
 import { createFirestoreCribStore } from "./crib/firestore/firestoreCribStore";
+import { createBrowserSignIn, inDesktopApp } from "./desktop/desktopApp";
 import { createFirestorePeople } from "./people/firestorePeople";
 import { initializeFirebase } from "./services/firebase";
+import { webAddress } from "./services/webAddress";
 
 import "./theme.css";
 
@@ -14,7 +16,10 @@ const backend =
   firebase === null
     ? null
     : {
-        accounts: createFirebaseAccounts(firebase.auth),
+        accounts: createFirebaseAccounts(
+          firebase.auth,
+          inDesktopApp() ? createBrowserSignIn(webAddress()) : undefined,
+        ),
         cribs: createFirestoreCribStore(firebase.db),
         people: createFirestorePeople(firebase.db),
       };

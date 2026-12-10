@@ -49,7 +49,7 @@ Cribbit is in early development, and expect things to change quickly. Today:
 - **Finished work furnishes the crib.** Each task a critter's agent finishes earns the crib
   acorns, which buy furniture in Buy mode.
 
-Still to come: billing for hosted cribs, agents on Cribbit's servers, and the desktop app and
-Chrome extension, which are placeholders for now.
+Still to come: billing for hosted cribs, agents on Cribbit's servers, a download for the desktop
+app, and the Chrome extension, which is a placeholder for now.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.

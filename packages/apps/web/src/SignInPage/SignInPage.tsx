@@ -1,3 +1,4 @@
+import type { SignInWindow } from "../account/account";
 import { MeadowNotice, MeadowPage } from "../MeadowBackdrop/MeadowBackdrop";
 import { MeadowCard } from "../MeadowBackdrop/MeadowCard/MeadowCard";
 
@@ -13,6 +14,8 @@ type SignInPageProps = {
   onSignIn?: () => void;
   /** Whether they came by an invite link, which only says whose crib once they've signed in. */
   invited?: boolean;
+  /** Where Google's sign-in shows, so the page can say where to finish. */
+  through?: SignInWindow;
 };
 
 const notes: Readonly<Record<SignInStatus, string>> = {
@@ -21,6 +24,11 @@ const notes: Readonly<Record<SignInStatus, string>> = {
   pending: "Finish signing in with Google in the window that opened.",
   failed: "That didn't go through. Try again.",
   unavailable: "Signing in isn't set up on this build yet.",
+};
+
+/** What changes when Google's sign-in shows in the person's browser instead. */
+const inBrowser: Readonly<Partial<Record<SignInStatus, string>>> = {
+  pending: "Finish signing in with Google in your browser.",
 };
 
 /**
@@ -35,8 +43,16 @@ const notes: Readonly<Record<SignInStatus, string>> = {
  * meadow shows, so a returning visitor goes straight in without the card
  * flashing up first.
  */
-export const SignInPage = ({ status, onSignIn, invited = false }: SignInPageProps) => {
-  const note = notes[status];
+export const SignInPage = ({
+  status,
+  onSignIn,
+  invited = false,
+  through = "popup",
+}: SignInPageProps) => {
+  const note = (through === "browser" ? inBrowser[status] : undefined) ?? notes[status];
+  // A browser tab can be closed and forgotten, unlike a popup, so the button
+  // stays to bring it back while the app waits.
+  const reopens = through === "browser" && status === "pending";
 
   if (status === "checking") {
     return <MeadowNotice>{note}</MeadowNotice>;
@@ -46,9 +62,9 @@ export const SignInPage = ({ status, onSignIn, invited = false }: SignInPageProp
     <MeadowPage>
       <MeadowCard
         action={{
-          label: "Continue with Google",
+          label: reopens ? "Open your browser again" : "Continue with Google",
           onPress: onSignIn,
-          disabled: status === "pending" || status === "unavailable",
+          disabled: (status === "pending" && !reopens) || status === "unavailable",
         }}
         lede={
           invited

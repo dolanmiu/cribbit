@@ -15,6 +15,7 @@ import type { CribSnapshot } from "../../../../crib/cribSnapshot";
 import { useCribChoice } from "../../../../CribChooser/CribChoiceContext";
 import { inviteLink } from "../../../../people/inviteLinks";
 import type { Invite, People } from "../../../../people/people";
+import { webAddress } from "../../../../services/webAddress";
 
 const openUntil = new Intl.DateTimeFormat(undefined, {
   weekday: "short",
@@ -45,7 +46,7 @@ const useOpenInvites = (people: People, cribId: string): readonly Invite[] | nul
 
 /** One open link, to copy again or close early. */
 const InviteItem = ({ invite, people }: { invite: Invite; people: People }) => {
-  const link = inviteLink(invite.code, window.location.origin);
+  const link = inviteLink(invite.code, webAddress());
   const [copied, setCopied] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
