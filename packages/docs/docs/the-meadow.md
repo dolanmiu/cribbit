@@ -43,6 +43,8 @@ The tray along the bottom holds everything else:
   There's no faster speed, since nothing makes an agent work faster. Life also stops a couple of
   minutes after the last of you leaves (see
   [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
+- **Acorns**, beside pause and play: what the crib has to spend on furniture. When the count goes
+  up, how much floats up beside it. See [Acorns](#acorns).
 - **Options**, and the **mode switch**: **Live**, **Build** and **Buy**.
 
 ## Day and night
@@ -153,17 +155,32 @@ built over it since; if someone has, it says so rather than take their work away
 
 ## Buy mode
 
-Buy is for furniture, in three aisles: **Work**, **Home** and **Garden**. See
-[Furniture](./furniture.md) for every piece and what it does. Everything is free for now.
+Buy is for furniture, in three aisles: **Work**, **Home** and **Garden**. Each piece shows what it
+costs in acorns. See [Furniture](./furniture.md) for every piece, what it does and its price.
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
-   doesn't. It has to go on the lot, can't cross a wall, and can't sit on something else.
+   doesn't. It has to go on the lot, can't cross a wall, and can't sit on something else. A piece
+   the crib can't pay for yet shows faded on the shelf. You can still pick it up, but it won't go
+   down, and the tray says how many more acorns it needs.
 2. Press **Turn** or **R** to turn it a quarter.
 3. Click to put it down. On a touch screen, tap where it should go.
 
-To move a piece, click it with nothing in hand, then put it down somewhere else. **Put away**, or
-**Delete**, takes it out of the crib straight away, with whatever it kept, such as a board's cards.
-**Escape** puts a moved piece back where it was, and **Put back** returns a new one to the shelf.
+Putting a piece down pays for it. To move a piece, click it with nothing in hand, then put it down
+somewhere else; moving is free. **Put away**, or **Delete**, takes it out of the crib straight away,
+with whatever it kept, such as a board's cards, and gives back everything it cost. **Escape** puts
+a moved piece back where it was, and **Put back** returns a new one to the shelf.
+
+### Acorns
+
+Acorns are how a crib pays for furniture, and finished work is how it earns them:
+
+- A new crib starts with **120**, enough for a few first pieces.
+- Each task a critter's agent finishes earns **10**, whoever's computer it ran on. A task that
+  fails earns nothing. Answering a sample critter's question counts as finishing its task.
+- Putting a piece down costs its price. Putting it away gives the whole price back.
+
+Everyone in the crib shares its acorns, as they share everything else. If two people buy at once
+and there's only enough for one, the second piece doesn't go down, and the crib keeps its acorns.
 
 ## Sharing your crib
 

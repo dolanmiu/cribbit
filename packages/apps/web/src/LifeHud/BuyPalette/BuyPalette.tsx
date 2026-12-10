@@ -4,9 +4,15 @@ import { Button } from "@cribbit/core/ui/components/button";
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import { type CatalogueAisle, furnitureSpecs } from "@cribbit/crib";
-import { type FurnitureKind, furnitureKinds } from "@cribbit/models";
+import {
+  acornSettings,
+  type FurnitureKind,
+  furnitureKinds,
+  furniturePrices,
+} from "@cribbit/models";
 
 import type { HeldPiece } from "../../furniture/buyMode";
+import { AcornIcon } from "../HudIcon";
 import { FurnitureIcon } from "./FurnitureIcon";
 
 import "./buyPalette.css";
@@ -19,6 +25,8 @@ const aisles: readonly { readonly value: CatalogueAisle; readonly label: string 
 ];
 
 type BuyPaletteProps = {
+  /** What the crib holds to pay with. */
+  readonly acorns: number;
   readonly held: HeldPiece | null;
   readonly onChoose: (kind: FurnitureKind) => void;
   readonly onTurn: () => void;
@@ -27,10 +35,13 @@ type BuyPaletteProps = {
 
 /**
  * The catalogue, raised out of the tray while Buy is the mode, as the build tools
- * are in Build: one aisle of the catalogue at a time, and what to do with the
- * piece in hand. Pressing a piece again puts it back on the shelf.
+ * are in Build: one aisle of the catalogue at a time with what each piece costs,
+ * and what to do with the piece in hand. Pressing a piece again puts it back on
+ * the shelf. A piece the crib can't pay for yet still comes off the shelf, as
+ * one that won't fit somewhere still can, and the tray says how many acorns it
+ * needs, so nothing about the catalogue is hidden behind a greyed-out button.
  */
-export const BuyPalette = ({ held, onChoose, onTurn, onPutAway }: BuyPaletteProps) => {
+export const BuyPalette = ({ acorns, held, onChoose, onTurn, onPutAway }: BuyPaletteProps) => {
   const [aisle, setAisle] = useState<CatalogueAisle>("work");
   const chosen = held !== null && held.id === null ? held.kind : null;
   const stocked = furnitureKinds.filter((kind) => furnitureSpecs[kind].aisle === aisle);
@@ -55,18 +66,21 @@ export const BuyPalette = ({ held, onChoose, onTurn, onPutAway }: BuyPaletteProp
 
   return (
     <section aria-label="Furniture to buy" className="buy-palette">
-      <ToggleGroup
-        aria-label="Aisles"
-        className="buy-palette__aisles"
-        onValueChange={handleAisleChange}
-        value={[aisle]}
-      >
-        {aisles.map(({ value, label }) => (
-          <ToggleGroupItem className="buy-palette__aisle" key={value} value={value}>
-            {label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <div className="buy-palette__top">
+        <ToggleGroup
+          aria-label="Aisles"
+          className="buy-palette__aisles"
+          onValueChange={handleAisleChange}
+          value={[aisle]}
+        >
+          {aisles.map(({ value, label }) => (
+            <ToggleGroupItem className="buy-palette__aisle" key={value} value={value}>
+              {label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <p className="buy-palette__earning">Each task done earns {acornSettings.perTask} acorns</p>
+      </div>
 
       <ToggleGroup
         aria-label={`${aisles.find(({ value }) => value === aisle)?.label} furniture`}
@@ -74,17 +88,34 @@ export const BuyPalette = ({ held, onChoose, onTurn, onPutAway }: BuyPaletteProp
         onValueChange={handlePieceChange}
         value={chosen === null ? [] : [chosen]}
       >
-        {stocked.map((kind) => (
-          <Tooltip key={kind}>
-            <TooltipTrigger
-              render={<ToggleGroupItem className="buy-palette__piece" value={kind} />}
-            >
-              <FurnitureIcon kind={kind} />
-              <span>{furnitureSpecs[kind].name}</span>
-            </TooltipTrigger>
-            <TooltipContent>{furnitureSpecs[kind].blurb}</TooltipContent>
-          </Tooltip>
-        ))}
+        {stocked.map((kind) => {
+          const { name, blurb } = furnitureSpecs[kind];
+          const price = furniturePrices[kind];
+          const short = price - acorns;
+
+          return (
+            <Tooltip key={kind}>
+              <TooltipTrigger
+                render={
+                  <ToggleGroupItem
+                    aria-label={`${name}, ${price} acorns${short > 0 ? `, ${short} more than the crib has` : ""}`}
+                    className="buy-palette__piece"
+                    data-short={short > 0 ? "" : undefined}
+                    value={kind}
+                  />
+                }
+              >
+                <FurnitureIcon kind={kind} />
+                <span>{name}</span>
+                <span className="buy-palette__price">
+                  <AcornIcon />
+                  {price}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>{blurb}</TooltipContent>
+            </Tooltip>
+          );
+        })}
       </ToggleGroup>
 
       {held !== null && (
@@ -92,9 +123,23 @@ export const BuyPalette = ({ held, onChoose, onTurn, onPutAway }: BuyPaletteProp
           <Button onClick={onTurn} size="sm" variant="outline">
             Turn
           </Button>
-          <Button onClick={onPutAway} size="sm" variant="outline">
-            {held.id === null ? "Put back" : "Put away"}
-          </Button>
+          {held.id === null ? (
+            <Button onClick={onPutAway} size="sm" variant="outline">
+              Put back
+            </Button>
+          ) : (
+            <Button
+              aria-label={`Put away, getting ${furniturePrices[held.kind]} acorns back`}
+              onClick={onPutAway}
+              size="sm"
+              variant="outline"
+            >
+              Put away
+              <span className="buy-palette__price">
+                <AcornIcon />+{furniturePrices[held.kind]}
+              </span>
+            </Button>
+          )}
         </div>
       )}
     </section>

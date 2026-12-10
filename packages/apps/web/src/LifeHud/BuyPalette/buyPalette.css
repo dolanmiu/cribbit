@@ -31,6 +31,21 @@
   pointer-events: none;
 }
 
+.buy-palette__top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* How acorns come, said once where they're spent, in the status line's muted hand. */
+.buy-palette__earning {
+  margin: 0 0.4rem 0 0;
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+}
+
 .buy-palette__aisles.buy-palette__aisles {
   gap: 0.2rem;
   padding: 0.2rem;
@@ -58,7 +73,7 @@
 .buy-palette__piece.buy-palette__piece {
   display: grid;
   width: 4.6rem;
-  height: 4.4rem;
+  height: 5.4rem;
   padding: 0.4rem 0.2rem 0.3rem;
   border-radius: 1rem;
   color: var(--hud-ink);
@@ -74,6 +89,31 @@
 .buy-palette__piece .hud-icon {
   width: 1.4rem;
   height: 1.4rem;
+}
+
+/* The price under the name, in the purse's acorn and tabular figures. */
+.buy-palette__price {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  gap: 0.15rem;
+}
+
+.buy-palette__price .hud-icon,
+.buy-palette__piece .buy-palette__price .hud-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+/*
+ * A piece the crib can't pay for yet stays on the shelf, quietened rather than
+ * greyed out or marked in terracotta, which is kept for what needs attention.
+ */
+.buy-palette__piece.buy-palette__piece[data-short]:not([aria-pressed="true"]) {
+  color: var(--hud-muted);
+  opacity: 0.6;
 }
 
 .buy-palette__piece.buy-palette__piece:hover {

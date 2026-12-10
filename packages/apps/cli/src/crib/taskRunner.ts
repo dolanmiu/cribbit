@@ -61,7 +61,7 @@ export type TaskRunnerOptions = {
   readonly mcpServers: () => readonly McpServer[] | Promise<readonly McpServer[]>;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion">;
-  readonly tasks: Pick<TaskWrites, "setState">;
+  readonly tasks: Pick<TaskWrites, "setState" | "finish">;
   readonly onWork: (work: WorkState) => void;
 };
 
@@ -136,8 +136,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   const write = (make: () => Promise<void> | undefined): void => {
     writing = writing.then(make).catch(overtaken);
   };
+  // A task done earns the crib its acorns, as the person whose agent did it.
   const setState = (taskId: string, state: TaskState): void =>
-    write(() => options.tasks.setState(cribId, taskId, state));
+    write(() =>
+      state === "done"
+        ? options.tasks.finish(cribId, taskId, runner.uid)
+        : options.tasks.setState(cribId, taskId, state),
+    );
   // The needs are worked out as the write is made, from the crib as it then stands.
   const setStatus = (status: AgentStatus): void =>
     write(() => {

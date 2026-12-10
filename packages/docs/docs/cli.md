@@ -84,7 +84,8 @@ The task joins the critter's queue, and the terminal keeps running to work throu
 your crib can also give the critter work from the meadow: select it, open its **Tasks**, and type a
 task there. While the terminal is open, it picks the task up in turn. The task
 is the agent's whole prompt, so say it the way you'd ask a colleague. A task can be up to 200
-characters.
+characters. Each task the agent finishes earns the crib 10 acorns to spend on furniture (see
+[Acorns](./the-meadow.md#acorns)).
 
 When the agent wants to do something that needs your say-so, such as changing a file or running a
 command, the terminal asks you, and the critter waits on you in the meadow:

@@ -22,6 +22,7 @@ import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 import { PieceCard } from "./PieceCard/PieceCard";
 import { PlayPause } from "./PlayPause/PlayPause";
+import { Purse } from "./Purse/Purse";
 
 import "./lifeHud.css";
 
@@ -141,7 +142,10 @@ export const LifeHud = ({
 
         <div className="life-hud__place">
           <h1 className="life-hud__title">{meadow.crib.name}</h1>
-          <PlayPause onSpeedChange={life.setSpeed} speed={life.speed} />
+          <div className="life-hud__tally">
+            <PlayPause onSpeedChange={life.setSpeed} speed={life.speed} />
+            <Purse acorns={meadow.crib.purse.acorns} />
+          </div>
           <p aria-live="polite" className="life-hud__status" role="status">
             {statusMessage}
           </p>
@@ -207,6 +211,7 @@ export const LifeHud = ({
         )}
         {mode === "buy" && (
           <BuyPalette
+            acorns={meadow.crib.purse.acorns}
             held={buy.held}
             onChoose={buy.choose}
             onPutAway={buy.putAway}

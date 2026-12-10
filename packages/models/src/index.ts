@@ -24,7 +24,7 @@ export { boardSchema, boardSettings, cardSchema, defaultColumns } from "./board"
 export type { SheetDocument } from "./sheet";
 export { sheetSchema, sheetSettings } from "./sheet";
 export type { FurnitureDocument, FurnitureKind } from "./furniture";
-export { furnitureKinds, furnitureSchema } from "./furniture";
+export { furnitureKinds, furniturePrices, furnitureSchema } from "./furniture";
 export type { GroundPoint } from "./ground";
 export type { HookDocument } from "./hook";
 export { hookDocumentId, hookMinutes, hookSchema } from "./hook";
@@ -58,6 +58,8 @@ export type {
   Timestamp,
   TimestampSpec,
 } from "./schema";
+export type { PurseChangeKind, PurseDocument } from "./purse";
+export { acornSettings, mainPurseId, purseChangeKinds, purseSchema } from "./purse";
 export type { LeaseDocument, RunnerDocument, RunnerKind, RunnerSettings } from "./runner";
 export { leaseSchema, runnerKinds, runnerSchema, runnerSettings, serverClaim } from "./runner";
 export type { TaskDocument, TaskState } from "./task";

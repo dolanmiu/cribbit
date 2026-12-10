@@ -76,7 +76,7 @@ type OpenMeadowProps = {
  * to see. While it is open, this tab is one of the computers running the crib.
  */
 const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
-  const { cribId } = crib;
+  const { cribId, purse } = crib;
   const { uid } = account;
 
   useCribRunner(cribs, crib, account);
@@ -90,7 +90,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       restorePlan: (from, to) => cribs.restorePlan(cribId, uid, from, to),
       setHosting: (hosting) => cribs.setHosting(cribId, hosting),
       answerQuestion: (critterId, questionId, answer) =>
-        cribs.answerQuestion(cribId, critterId, questionId, answer),
+        cribs.answerQuestion(cribId, critterId, questionId, answer, uid),
       addPlugin: (plugin) => cribs.addPlugin(cribId, uid, { id: crypto.randomUUID(), ...plugin }),
       removePlugin: (pluginId) => {
         cribs.removePlugin(cribId, pluginId).catch(reportFailedWrite);
@@ -100,17 +100,17 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       },
       placeFurniture: (piece) => {
         cribs
-          .placeFurniture(cribId, uid, { id: crypto.randomUUID(), ...piece })
+          .placeFurniture(cribId, uid, { id: crypto.randomUUID(), ...piece }, purse)
           .catch(reportFailedWrite);
       },
       moveFurniture: (id, setting) => {
         cribs.moveFurniture(cribId, id, setting).catch(reportFailedWrite);
       },
       removeFurniture: (id) => {
-        cribs.removeFurniture(cribId, id).catch(reportFailedWrite);
+        cribs.removeFurniture(cribId, id, uid).catch(reportFailedWrite);
       },
     }),
-    [cribs, cribId, uid],
+    [cribs, cribId, uid, purse],
   );
   // A new task goes to the back of the critter's queue as this player last saw it.
   const queueTask = useCallback(

@@ -84,6 +84,12 @@
   white-space: nowrap;
 }
 
+.life-hud__tally {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .play-pause.play-pause {
   padding: 2px;
   border: 1px solid var(--hud-line);
@@ -220,7 +226,7 @@
     font-size: 1.2rem;
   }
 
-  .play-pause.play-pause {
+  .life-hud__tally {
     grid-area: clock;
     align-self: center;
   }

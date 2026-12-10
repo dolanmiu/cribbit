@@ -4,7 +4,6 @@ import {
   type Firestore,
   onSnapshot,
   serverTimestamp,
-  setDoc,
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
@@ -21,6 +20,10 @@ import {
   createTaskWrites,
   homeCrib,
   listMemberships,
+  type Purse,
+  purseChange,
+  purseOf,
+  purseRef,
   type StoredHook,
   type StoredKeepsake,
   type StoredPlugin,
@@ -30,6 +33,7 @@ import {
   cribChildPath,
   cribPath,
   type FurnitureDocument,
+  furniturePrices,
   mainPlanId,
   type PlanDocument,
 } from "@cribbit/models";
@@ -114,10 +118,11 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { name });
     },
 
-    // The crib as runners see it, its plan and its furniture are held back
-    // until all have reported once, so the meadow never opens half-loaded;
-    // hooks, boards, sheets, keepsakes, chats, plugins and members only add to
-    // it, so they follow when heard.
+    // The crib as runners see it, its plan, its furniture and its purse are
+    // held back until all have reported once, so the meadow never opens
+    // half-loaded, nor buys from a purse it hasn't heard; hooks, boards,
+    // sheets, keepsakes, chats, plugins and members only add to it, so they
+    // follow when heard.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
@@ -129,8 +134,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let boards: Boards = { layouts: [], cards: [] };
       let sheets: readonly Sheet[] = [];
       let members: readonly CribMember[] = [];
+      let purse: Purse | undefined;
       const report = () => {
-        if (running !== undefined && plan !== undefined && furniture !== undefined) {
+        if (
+          running !== undefined &&
+          plan !== undefined &&
+          furniture !== undefined &&
+          purse !== undefined
+        ) {
           onChange({
             ...running,
             plan,
@@ -142,6 +153,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
             chats,
             plugins,
             members,
+            purse,
           });
         }
       };
@@ -221,6 +233,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           },
           onError,
         ),
+        onSnapshot(
+          purseRef(db, cribId),
+          (snapshot: DocumentSnapshot) => {
+            purse = purseOf(snapshot);
+            report();
+          },
+          onError,
+        ),
       ];
 
       return () => listeners.forEach((stop) => stop());
@@ -247,14 +267,17 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     removePlugin: (cribId, pluginId) => pluginStore.remove(cribId, pluginId),
 
-    answerQuestion: (cribId, critterId, questionId, answer) =>
-      answerQuestion(db, cribId, critterId, questionId, answer),
+    answerQuestion: (cribId, critterId, questionId, answer, uid) =>
+      answerQuestion(db, cribId, critterId, questionId, answer, uid),
 
     editPlan: (cribId, uid, action) => planWrites.edit(cribId, uid, action),
 
     restorePlan: (cribId, uid, from, to) => planWrites.restore(cribId, uid, from, to),
 
-    async placeFurniture(cribId, uid, { id, kind, at, rotation }) {
+    // A batch, not a transaction, so the piece shows at once: the purse moves
+    // by the price on the server, and the rules refuse the whole write if the
+    // crib can't cover it by then.
+    async placeFurniture(cribId, uid, { id, kind, at, rotation }, purse) {
       const piece: Record<keyof FurnitureDocument, unknown> = {
         kind,
         at,
@@ -262,16 +285,23 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
         placedBy: uid,
         placedAt: serverTimestamp(),
       };
+      const batch = writeBatch(db);
 
-      await setDoc(doc(db, cribChildPath(cribId, "furniture", id)), piece);
+      batch.set(doc(db, cribChildPath(cribId, "furniture", id)), piece);
+      batch.set(
+        purseRef(db, cribId),
+        purseChange(purse, -furniturePrices[kind], "bought", id, uid),
+        { merge: true },
+      );
+      await batch.commit();
     },
 
     async moveFurniture(cribId, id, { at, rotation }) {
       await updateDoc(doc(db, cribChildPath(cribId, "furniture", id)), { at, rotation });
     },
 
-    async removeFurniture(cribId, id) {
-      await furnishings.removePiece(cribId, id);
+    async removeFurniture(cribId, id, uid) {
+      await furnishings.removePiece(cribId, id, uid);
     },
 
     ...createRunnerWrites(db),

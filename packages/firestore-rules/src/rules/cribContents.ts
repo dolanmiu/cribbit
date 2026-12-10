@@ -29,6 +29,7 @@ import {
   unchanged,
 } from "./conditions";
 import { createContentRules } from "./contentRules";
+import { paidFor } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
 import { isLiveRunner } from "./runners";
 
@@ -119,6 +120,11 @@ export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelCo
   });
 };
 
+/**
+ * The crib's work. Anyone in the crib may queue a task or move one along, but
+ * a task done stays done, so it earns the crib its acorns once (see
+ * `createPursesRules`).
+ */
 export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return createContentRules(root, {
     path: `/${collections.tasks}/{taskId}`,
@@ -132,12 +138,17 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       unchanged<TaskDocument>("createdBy"),
       unchanged<TaskDocument>("createdAt"),
       stampedNow<TaskDocument>("updatedAt"),
+      anyOf(`${field<TaskDocument>(stored, "state")} != 'done'`, unchanged<TaskDocument>("state")),
     ],
     // A hosted crib's runner reads the queue to see what each critter has to do.
     server: {},
   });
 };
 
+/**
+ * Furniture. Anyone in the crib may place a piece, move it or put it away, and
+ * a new piece is paid for in acorns by the same write (see `createPursesRules`).
+ */
 export const createFurnitureRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return createContentRules(root, {
     path: `/${collections.furniture}/{itemId}`,
@@ -145,6 +156,7 @@ export const createFurnitureRules = (root: RootFunctions): IFirestoreRulesModelC
     onCreate: [
       `${field<FurnitureDocument>(incoming, "placedBy")} == ${signedInUid}`,
       stampedNow<FurnitureDocument>("placedAt"),
+      paidFor("itemId"),
     ],
     onUpdate: [unchanged<FurnitureDocument>("placedBy"), unchanged<FurnitureDocument>("placedAt")],
   });

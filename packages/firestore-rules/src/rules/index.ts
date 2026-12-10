@@ -15,6 +15,7 @@ import {
   memberSchema,
   planSchema,
   pluginSchema,
+  purseSchema,
   runnerSchema,
   serverClaim,
   sheetSchema,
@@ -159,6 +160,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isFurniture(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), furnitureSchema)));
+  }
+
+  get isPurse(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), purseSchema)));
   }
 
   get isHook(): BooleanFunction {

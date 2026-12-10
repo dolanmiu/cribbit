@@ -8,6 +8,7 @@ import type {
 } from "@cribbit/crib";
 import type {
   NewPlugin,
+  Purse,
   RunnerWrites,
   StoredHook,
   StoredKeepsake,
@@ -37,7 +38,7 @@ export type CribMember = {
  * the crib as every runner sees it, plus the walls and furniture it draws,
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
- * the plugins they're given, and the people who share it.
+ * the plugins they're given, the people who share it and the acorns it holds.
  */
 export type CribSnapshot = RunningCrib & {
   /** The owner first, then everyone else in the order they joined. */
@@ -50,6 +51,8 @@ export type CribSnapshot = RunningCrib & {
   readonly keepsakes: readonly StoredKeepsake[];
   readonly plugins: readonly StoredPlugin[];
   readonly chats: readonly StoredChat[];
+  /** The acorns finished tasks have earned the crib, less what its furniture cost. */
+  readonly purse: Purse;
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */
@@ -88,11 +91,11 @@ export type OpenCrib = {
   readonly queueTask: (critterId: string, title: string) => Promise<void>;
   /** Takes a task back out of its queue, if no agent has started on it. */
   readonly withdrawTask: (taskId: string) => void;
-  /** Puts a new piece of furniture down, as the signed-in player. */
+  /** Buys a new piece of furniture and puts it down, as the signed-in player. */
   readonly placeFurniture: (piece: Omit<PlacedFurniture, "id">) => void;
   /** Moves or turns a piece that stands in the crib, whoever placed it. */
   readonly moveFurniture: (id: string, setting: FurnitureSetting) => void;
-  /** Takes a piece away. */
+  /** Takes a piece away, giving the crib back what it cost. */
   readonly removeFurniture: (id: string) => void;
   /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
@@ -152,6 +155,7 @@ export type CribStore = RunnerWrites &
       critterId: string,
       questionId: string,
       answer: PermissionAnswer,
+      uid: string,
     ): Promise<void>;
     /** Stores a new plugin under `plugin.id`, added by `uid`. */
     addPlugin(cribId: string, uid: string, plugin: NewPlugin): Promise<void>;
@@ -159,8 +163,18 @@ export type CribStore = RunnerWrites &
     /** Applies one building gesture to the stored plan, as a transaction. */
     editPlan(cribId: string, uid: string, action: BuildAction): Promise<PlanChange>;
     restorePlan(cribId: string, uid: string, from: BuildPlan, to: BuildPlan): Promise<boolean>;
-    /** Stores a new piece of furniture under `piece.id`, placed by `uid`. */
-    placeFurniture(cribId: string, uid: string, piece: PlacedFurniture): Promise<void>;
+    /**
+     * Stores a new piece of furniture under `piece.id`, placed by `uid`, and
+     * pays its price from `purse`, the crib's acorns as last heard, in the
+     * same write. The rules refuse a piece the purse can't cover.
+     */
+    placeFurniture(
+      cribId: string,
+      uid: string,
+      piece: PlacedFurniture,
+      purse: Purse,
+    ): Promise<void>;
     moveFurniture(cribId: string, id: string, setting: FurnitureSetting): Promise<void>;
-    removeFurniture(cribId: string, id: string): Promise<void>;
+    /** Takes a piece away, giving its price back to the crib, as `uid`. */
+    removeFurniture(cribId: string, id: string, uid: string): Promise<void>;
   };

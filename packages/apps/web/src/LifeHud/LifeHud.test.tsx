@@ -22,6 +22,8 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   critterId?: string;
   /** What the household has called its crib, if not the name it was founded with. */
   cribName?: string;
+  /** What the crib holds, if not its starting acorns. */
+  acorns?: number;
 };
 
 /** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
@@ -33,6 +35,7 @@ const Harness = ({
   flowerTask,
   critterId,
   cribName,
+  acorns,
 }: HarnessProps) => {
   const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
   const [flower, setFlower] = useState<string | null>(flowerTask ?? null);
@@ -41,8 +44,14 @@ const Harness = ({
   const [tool, setTool] = useState<BuildTool>("wall");
   const [held, setHeld] = useState<HeldPiece | null>(null);
   const sample = useSampleCrib();
-  const meadow =
-    cribName === undefined ? sample : { ...sample, crib: { ...sample.crib, name: cribName } };
+  const meadow = {
+    ...sample,
+    crib: {
+      ...sample.crib,
+      name: cribName ?? sample.crib.name,
+      purse: acorns === undefined ? sample.crib.purse : { acorns, stored: true },
+    },
+  };
 
   return (
     <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
@@ -138,12 +147,15 @@ describe("LifeHud", () => {
     fireEvent.click(screen.getByRole("button", { name: "Buy" }));
     expect(screen.getByRole("region", { name: "Furniture to buy" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Pick something");
-    expect(screen.getByRole("button", { name: "Bookshelf" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Bed" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Bookshelf, 30 acorns" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Bed/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Home" }));
-    fireEvent.click(screen.getByRole("button", { name: "Bed" }));
-    expect(screen.getByRole("button", { name: "Bed" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Bed, 40 acorns" }));
+    expect(screen.getByRole("button", { name: "Bed, 40 acorns" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     expect(screen.getByRole("status")).toHaveTextContent("Holding the bed");
 
     fireEvent.click(screen.getByRole("button", { name: "Put back" }));
@@ -152,6 +164,24 @@ describe("LifeHud", () => {
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.queryByRole("region", { name: "Furniture to buy" })).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("keeps the crib's acorns beside the clock, and prices every piece against them", () => {
+    render(<Harness acorns={35} panStatus="idle" />);
+
+    expect(screen.getByText((_text, element) => element?.className === "purse")).toHaveTextContent(
+      "35 acorns",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Buy" }));
+
+    expect(screen.getByRole("region", { name: "Furniture to buy" })).toHaveTextContent(
+      "Each task done earns 10 acorns",
+    );
+    expect(screen.getByRole("button", { name: "Bookshelf, 30 acorns" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Kanban board, 40 acorns, 5 more than the crib has" }),
+    ).toBeInTheDocument();
   });
 
   it("raises the selected critter's needs in Live mode only", () => {

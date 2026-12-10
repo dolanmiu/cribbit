@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { nextOrder, ownTimeZone, type StoredCritter, type StoredRunner } from "@cribbit/crib";
+import { startingPurse } from "@cribbit/crib/firestore";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
@@ -62,6 +63,7 @@ export const sampleCrib = (): InhabitedCrib => {
     boards: { layouts: [], cards: [] },
     sheets: [],
     chats: [],
+    purse: startingPurse,
     members: [
       {
         uid: pip.uid,

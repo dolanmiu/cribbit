@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { startingPurse } from "@cribbit/crib/firestore";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
 import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
+import { acornSettings } from "@cribbit/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../../building/plan/buildPlan";
@@ -172,20 +174,20 @@ describe("createFirestoreCribStore", () => {
     const question = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
     firestore.docs.set(pipPath, { ...firestore.docs.get(pipPath), question });
 
-    await store.answerQuestion(cribId, "pip", "an-earlier-one", "no");
+    await store.answerQuestion(cribId, "pip", "an-earlier-one", "no", pip.uid);
     expect(firestore.docs.get(pipPath)?.question).toEqual(question);
 
-    await store.answerQuestion(cribId, "pip", "q1", "once");
-    await store.answerQuestion(cribId, "pip", "q1", "no");
+    await store.answerQuestion(cribId, "pip", "q1", "once", pip.uid);
+    await store.answerQuestion(cribId, "pip", "q1", "no", pip.uid);
     expect(firestore.docs.get(pipPath)?.question).toEqual({ ...question, answer: "once" });
   });
 
   it.each([
-    ["once", "done"],
-    ["no", "failed"],
+    ["once", "done", acornSettings.starting + acornSettings.perTask],
+    ["no", "failed", acornSettings.starting],
   ] as const)(
     "ends a sample critter's waiting task with the answer %s, since it has no agent",
-    async (answer, state) => {
+    async (answer, state, acorns) => {
       const store = createFirestoreCribStore(db);
       const cribId = await store.openCrib(pip, null);
       const cloverPath = `cribs/${cribId}/critters/clover`;
@@ -197,13 +199,17 @@ describe("createFirestoreCribStore", () => {
       };
       firestore.docs.set(cloverPath, { ...firestore.docs.get(cloverPath), question });
 
-      await store.answerQuestion(cribId, "clover", "sample-clover", answer);
+      const { latest } = watchCrib(cribId);
+
+      await store.answerQuestion(cribId, "clover", "sample-clover", answer, pip.uid);
 
       expect(firestore.docs.get(cloverPath)?.question).toEqual({ ...question, answer });
       expect(firestore.docs.get(`cribs/${cribId}/tasks/clover-first-task`)).toMatchObject({
         state,
         updatedAt: { seconds: 5 },
       });
+      // Work allowed is work done, and earns its acorns as the task a real agent finished would.
+      expect(latest()?.purse.acorns).toBe(acorns);
     },
   );
 
@@ -218,7 +224,7 @@ describe("createFirestoreCribStore", () => {
       question,
     });
 
-    await store.answerQuestion(cribId, "clover", "q1", "once");
+    await store.answerQuestion(cribId, "clover", "q1", "once", pip.uid);
 
     expect(firestore.docs.get(`cribs/${cribId}/tasks/clover-first-task`)).toMatchObject({
       state: "blocked",
@@ -280,19 +286,27 @@ describe("createFirestoreCribStore", () => {
     expect(Object.keys(firestore.docs.get("cribs/bare/plans/main")?.walls ?? {})).toHaveLength(1);
   });
 
-  it("places, moves and takes away furniture, recording who placed each piece", async () => {
+  it("buys, moves and puts away furniture, paying for each piece and getting it back", async () => {
     const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
+    const { starting } = acornSettings;
 
-    await store.placeFurniture(pip.uid, pip.uid, {
-      id: "f1",
-      kind: "bed",
-      at: p(1, 5),
-      rotation: 0,
-    });
+    expect(latest()?.purse).toEqual({ acorns: starting, stored: false });
+
+    await store.placeFurniture(
+      pip.uid,
+      pip.uid,
+      { id: "f1", kind: "bed", at: p(1, 5), rotation: 0 },
+      latest()!.purse,
+    );
 
     expect(latest()?.furniture).toEqual([{ id: "f1", kind: "bed", at: p(1, 5), rotation: 0 }]);
     expect(firestore.docs.get(`cribs/${pip.uid}/furniture/f1`)).toMatchObject({
       placedBy: pip.uid,
+    });
+    expect(latest()?.purse).toEqual({ acorns: starting - 40, stored: true });
+    expect(firestore.docs.get(`cribs/${pip.uid}/purses/main`)).toMatchObject({
+      change: { kind: "bought", id: "f1" },
+      changedBy: pip.uid,
     });
 
     await store.moveFurniture(pip.uid, "f1", { at: p(-2, 3), rotation: Math.PI });
@@ -301,20 +315,30 @@ describe("createFirestoreCribStore", () => {
       { id: "f1", kind: "bed", at: p(-2, 3), rotation: Math.PI },
     ]);
 
-    await store.removeFurniture(pip.uid, "f1");
+    await store.placeFurniture(
+      pip.uid,
+      pip.uid,
+      { id: "f2", kind: "rug", at: p(3, 5), rotation: 0 },
+      latest()!.purse,
+    );
 
-    expect(latest()?.furniture).toEqual([]);
+    expect(latest()?.purse.acorns).toBe(starting - 55);
+
+    await store.removeFurniture(pip.uid, "f1", pip.uid);
+
+    expect(latest()?.furniture.map(({ id }) => id)).toEqual(["f2"]);
+    expect(latest()?.purse.acorns).toBe(starting - 15);
   });
 
   it("shows what agents wire up on the furniture, and clears it when the piece goes", async () => {
     const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
 
-    await store.placeFurniture(pip.uid, pip.uid, {
-      id: "c1",
-      kind: "calendar",
-      at: p(1, 5),
-      rotation: 0,
-    });
+    await store.placeFurniture(
+      pip.uid,
+      pip.uid,
+      { id: "c1", kind: "calendar", at: p(1, 5), rotation: 0 },
+      startingPurse,
+    );
     firestore.docs.set(`cribs/${pip.uid}/hooks/c1_today`, {
       furnitureId: "c1",
       hook: "today",
@@ -339,7 +363,7 @@ describe("createFirestoreCribStore", () => {
       },
     ]);
 
-    await store.removeFurniture(pip.uid, "c1");
+    await store.removeFurniture(pip.uid, "c1", pip.uid);
 
     expect(latest()?.hooks).toEqual([]);
   });

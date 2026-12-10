@@ -53,7 +53,8 @@
     "firestore",
     "subcollection",
     "subcollections",
-    "unguessable"
+    "unguessable",
+    "nums"
   ],
   "ignorePaths": [
     "**/dist/**",

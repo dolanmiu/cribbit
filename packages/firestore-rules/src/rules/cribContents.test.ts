@@ -121,7 +121,7 @@ describe("what a crib holds", () => {
     await assertFails(updateDoc(ref, { createdBy: strangerUid, updatedAt: serverTimestamp() }));
   });
 
-  it("records who placed furniture, even after someone else moves it, and sells only the catalogue", async () => {
+  it("keeps who placed furniture after someone else moves it", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const ref = doc(db, cribChildPath(cribId, "furniture", "f1"));
@@ -133,13 +133,10 @@ describe("what a crib holds", () => {
       placedAt: serverTimestamp(),
     };
 
-    await assertSucceeds(setDoc(ref, armchair));
+    await seed(environment(), { [ref.path]: { ...armchair, placedAt: yesterday } });
     await assertSucceeds(updateDoc(ref, { at: { x: 2, z: 3 }, rotation: Math.PI }));
     await assertFails(updateDoc(ref, { placedBy: strangerUid }));
     await assertFails(updateDoc(ref, { rotation: 7 }));
-    await assertFails(
-      setDoc(doc(db, cribChildPath(cribId, "furniture", "f2")), { ...armchair, kind: "spaceship" }),
-    );
     await assertSucceeds(deleteDoc(ref));
   });
 

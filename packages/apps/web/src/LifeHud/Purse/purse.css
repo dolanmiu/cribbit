@@ -1,0 +1,74 @@
+/*
+ * The crib's acorns sit beside pause and play as a small paper tally, in the
+ * same rim and line as the clock's toggle, so the two read as one row.
+ */
+.purse {
+  position: relative;
+  display: inline-flex;
+  height: 2.1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0 0.75rem 0 0.55rem;
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  background: var(--hud-paper);
+  color: var(--hud-leaf);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  gap: 0.3rem;
+}
+
+.purse .hud-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* A rise floats up off the tally and fades, as if dropped into it. */
+.purse__gain {
+  position: absolute;
+  right: 0.2rem;
+  bottom: 100%;
+  color: var(--hud-leaf);
+  font-size: 0.85rem;
+  animation: purse-gain 1600ms var(--hud-ease) forwards;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes purse-gain {
+  0% {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 -0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purse__gain {
+    animation-name: purse-gain-still;
+  }
+
+  @keyframes purse-gain-still {
+    0%,
+    70% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+}

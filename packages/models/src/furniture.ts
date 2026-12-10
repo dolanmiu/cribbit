@@ -29,6 +29,32 @@ export const furnitureKinds = [
 export type FurnitureKind = (typeof furnitureKinds)[number];
 
 /**
+ * What each piece costs in acorns, which a crib earns by finishing tasks (see
+ * `acornSettings`). Prices live beside the kinds, not in the catalogue, so the
+ * rules can charge for a piece and give the same back when it's put away.
+ * Small things for a corner cost little; pieces agents work at, and the
+ * biggest pieces to rest in, cost most.
+ */
+export const furniturePrices: Readonly<Record<FurnitureKind, number>> = {
+  bookshelf: 30,
+  "filing-cabinet": 30,
+  workbench: 35,
+  letterbox: 20,
+  calendar: 25,
+  bed: 40,
+  "snack-table": 25,
+  armchair: 30,
+  bathtub: 45,
+  "toy-chest": 25,
+  "tea-table": 30,
+  beanbag: 20,
+  "potted-plant": 10,
+  rug: 15,
+  "kanban-board": 40,
+  whiteboard: 40,
+};
+
+/**
  * Something placed in the crib, under `cribs/{cribId}/furniture/{itemId}`. Each
  * piece is a document of its own, unlike walls: pieces stand alone, so two
  * players moving different pieces never touch the same document.

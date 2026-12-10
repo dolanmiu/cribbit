@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   type Firestore,
+  getDoc,
   getDocs,
   onSnapshot,
   query,
@@ -18,12 +19,14 @@ import {
   type FurnitureDocument,
   type FurnitureKind,
   furnitureKinds,
+  furniturePrices,
   type GroundPoint,
   type HookDocument,
   hookDocumentId,
 } from "@cribbit/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
+import { purseChange, purseOf, purseRef } from "./purse";
 
 /** A piece of furniture standing in the crib, as every reader sees it. */
 export type StandingPiece = {
@@ -101,8 +104,11 @@ export type FurnishingsStore = {
   ): () => void;
   /** Shows `hook` on its piece, as the person `uid` runs the agent that wired it up. */
   setHook(cribId: string, uid: string, hook: NewHook): Promise<void>;
-  /** Takes a piece away, and with it whatever its hooks showed and whatever it kept. */
-  removePiece(cribId: string, furnitureId: string): Promise<void>;
+  /**
+   * Takes a piece away, and with it whatever its hooks showed and whatever it
+   * kept, giving its price back to the crib's acorns as the person `uid`.
+   */
+  removePiece(cribId: string, furnitureId: string, uid: string): Promise<void>;
 };
 
 export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
@@ -153,9 +159,10 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
         setAt: serverTimestamp(),
       });
     },
-    async removePiece(cribId, furnitureId) {
+    async removePiece(cribId, furnitureId, uid) {
       // Clearing a hook that was never wired up is harmless, and saves reading which were.
       const batch = writeBatch(db);
+      const pieceRef = doc(db, cribChildPath(cribId, "furniture", furnitureId));
       const inside = (kept: "cards" | "sheets") =>
         getDocs(
           query(
@@ -163,9 +170,26 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
             where("furnitureId", "==", furnitureId),
           ),
         );
-      const [cards, sheets] = await Promise.all([inside("cards"), inside("sheets")]);
+      const [piece, purse, cards, sheets] = await Promise.all([
+        getDoc(pieceRef),
+        getDoc(purseRef(db, cribId)),
+        inside("cards"),
+        inside("sheets"),
+      ]);
+      const kind = (piece.data() as FurnitureDocument | undefined)?.kind;
 
-      batch.delete(doc(db, cribChildPath(cribId, "furniture", furnitureId)));
+      // A piece of a kind this build doesn't sell yet is left for a newer one to refund.
+      if (kind !== undefined && kind in furniturePrices) {
+        const price = furniturePrices[kind];
+
+        batch.set(
+          purseRef(db, cribId),
+          purseChange(purseOf(purse), price, "sold", furnitureId, uid),
+          { merge: true },
+        );
+      }
+
+      batch.delete(pieceRef);
       batch.delete(doc(db, cribChildPath(cribId, "boards", furnitureId)));
       [...cards.docs, ...sheets.docs].forEach((kept) => batch.delete(kept.ref));
 
