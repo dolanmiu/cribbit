@@ -39,7 +39,15 @@ describe("boardPicture", () => {
     const crowded = Array.from({ length: 9 }, (_, index) => card(String(index), { lane: "Web" }));
     const picture = boardPicture(
       boardOf("kanban", {
-        layouts: [{ furnitureId: "kanban", columns: ["To do", "Done"], lanes: ["Web", "CLI"] }],
+        layouts: [
+          {
+            furnitureId: "kanban",
+            columns: ["To do", "Done"],
+            lanes: ["Web", "CLI"],
+            keptIn: null,
+            setAtMs: 1,
+          },
+        ],
         cards: [...crowded, card("20", { lane: "CLI", column: "Done" })],
       }),
     );

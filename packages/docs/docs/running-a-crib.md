@@ -265,6 +265,16 @@ column holds. Clicking the board in Live mode writes it out in full, with whose 
 card. Players read it there; to change it, they ask a critter from its card. Taking the board away
 takes its cards with it.
 
+A board can be kept somewhere else, such as a Notion database, and copied here. Cribbit never
+reaches Notion itself and keeps no sign-in for it: a critter's agent reads the board there with its
+own tools, such as a Notion plugin, and copies it onto the crib's board whole (`copy_board`),
+recording where it's kept (`keptIn`), how it copied it and how often to copy it again. The copy
+replaces the board's layout and cards in one write, so it's never seen half copied. From then on
+the board is changed where it's kept, and the board tools here turn changes back, saying so; its
+critter's terminal copies it again when it's due, as it looks hooks up again. The board's card
+links to where it's kept and asks a critter to copy it again; a board kept here offers to keep it
+somewhere else, from the address a player pastes. `keep_board_here` brings it back.
+
 ### The garden
 
 Finished work leaves a mark: every task done in the last week blooms as a flower in the raised bed

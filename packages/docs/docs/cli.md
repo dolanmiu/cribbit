@@ -123,6 +123,9 @@ terminal is signed in as, so the agent needs no Cribbit credentials of its own.
   who's on it. **`set_board`** lays out its columns and lanes, **`add_card`** adds a card to the
   bottom of a column, **`update_card`** changes or moves one and says who's on it, and
   **`remove_card`** takes one away.
+- **`copy_board`** copies a board kept outside the crib, such as a Notion database, onto one of
+  the crib's boards whole, recording where it's kept, how the agent copied it and how often to
+  copy it again. **`keep_board_here`** stops copying it, so it's kept in the crib again.
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.
@@ -152,11 +155,11 @@ is kept or sent: the agent connects to the server itself. Two limits for now:
 
 ### Keeping hooks current
 
-While the terminal runs, it looks up each hook its critter wired up again when it's due: it
-queues the agent a task to do so, as often as the agent said when it wired the hook up, and at
-most once an hour. **Each one is an agent's turn, which costs tokens** on whichever provider the
-agent uses. Run `cribbit --no-refresh` to keep the terminal from asking, and the hooks keep
-whatever they last showed until someone asks again.
+While the terminal runs, it looks up each hook its critter wired up again when it's due, and
+copies each board its critter copies from elsewhere: it queues the agent a task to do so, as often
+as the agent said when it wired the hook up or copied the board, and at most once an hour. **Each one is an agent's turn, which costs tokens** on whichever provider the
+agent uses. Run `cribbit --no-refresh` to keep the terminal from asking, and the hooks and boards
+keep whatever they last showed until someone asks again.
 
 ### Chats
 

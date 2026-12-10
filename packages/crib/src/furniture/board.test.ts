@@ -20,13 +20,23 @@ describe("boardOf", () => {
       furnitureId: "kanban",
       columns: ["To do", "Doing", "Done"],
       lanes: [],
+      keptIn: null,
+      setAtMs: null,
       cards: [],
     });
   });
 
   it("orders cards by lane, then column, then place, and keeps other boards' out", () => {
     const board = boardOf("kanban", {
-      layouts: [{ furnitureId: "kanban", columns: ["To do", "Done"], lanes: ["Web", "CLI"] }],
+      layouts: [
+        {
+          furnitureId: "kanban",
+          columns: ["To do", "Done"],
+          lanes: ["Web", "CLI"],
+          keptIn: null,
+          setAtMs: 1,
+        },
+      ],
       cards: [
         card("a", { lane: "CLI", order: 0 }),
         card("b", { lane: "Web", column: "Done" }),
@@ -44,7 +54,9 @@ describe("boardOf", () => {
 
   it("shows a card whose column or lane is gone in the board's first", () => {
     const board = boardOf("kanban", {
-      layouts: [{ furnitureId: "kanban", columns: ["Now"], lanes: ["Web"] }],
+      layouts: [
+        { furnitureId: "kanban", columns: ["Now"], lanes: ["Web"], keptIn: null, setAtMs: 1 },
+      ],
       cards: [card("a", { column: "Someday", lane: "Gone" }), card("b", { lane: null })],
     });
 

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { nextOrder, type RunningCrib } from "@cribbit/crib";
 import {
+  createBoardStore,
   createChatStore,
   createFurnishingsStore,
   createPluginStore,
@@ -181,6 +182,7 @@ export const startTerminal = (
           uid: account.uid,
           runnerId: runner.id,
           watch: createFurnishingsStore(db).watch,
+          watchBoards: createBoardStore(db).watch,
           queue: tasks.queue,
           newId: randomUUID,
           now: Date.now,

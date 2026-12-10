@@ -8,6 +8,7 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
@@ -24,6 +25,7 @@ import {
 const board = (setBy: string, columns: unknown[] = ["To do", "Doing", "Done"]) => ({
   columns,
   lanes: ["Web", "CLI"],
+  keptIn: null,
   setBy,
   setAt: serverTimestamp(),
 });
@@ -119,5 +121,32 @@ describe("kanban boards", () => {
       ),
     );
     await assertSucceeds(deleteDoc(ref));
+  });
+
+  it("copies a whole board kept elsewhere in one go, linking to where it's kept", async () => {
+    await seedBoard(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "boards", "kanban"));
+    const keptIn = {
+      where: "https://www.notion.so/team/Roadmap-1234",
+      wiring: "Notion: the Roadmap database, by Status",
+      everyMinutes: 60,
+      critterId: "pip",
+    };
+
+    await assertFails(
+      setDoc(ref, { ...board(playerUid), keptIn: { ...keptIn, where: "javascript:alert(1)" } }),
+    );
+    await assertFails(
+      setDoc(ref, { ...board(playerUid), keptIn: { ...keptIn, everyMinutes: 1.5 } }),
+    );
+
+    const copy = writeBatch(db);
+
+    copy.set(ref, { ...board(playerUid), keptIn });
+    Array.from({ length: 100 }, (_, index) =>
+      copy.set(doc(db, cribChildPath(cribId, "cards", `copied-${index}`)), card(playerUid)),
+    );
+    await assertSucceeds(copy.commit());
   });
 });

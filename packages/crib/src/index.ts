@@ -29,7 +29,15 @@ export {
   cardProblem,
   cardsIn,
   namesProblem,
+  type NewLayout,
 } from "./furniture/board";
+export {
+  asksToCopy,
+  boardKey,
+  boardsDue,
+  copyAgainTitle,
+  keepElsewhereTitle,
+} from "./furniture/boardTasks";
 export {
   type FurnitureBlocks,
   type FurnitureKeeps,

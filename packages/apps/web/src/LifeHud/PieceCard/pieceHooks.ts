@@ -40,7 +40,7 @@ const shownAs: Record<HookKind, (value: string) => string> = {
 };
 
 /** How often, in words: "hour", "3 hours", "day" or "90 minutes". */
-const everyLabel = (minutes: number): string => {
+export const everyLabel = (minutes: number): string => {
   const [count, unit] =
     minutes % (24 * 60) === 0
       ? [minutes / (24 * 60), "day"]
@@ -58,7 +58,7 @@ const keptBy = (stored: StoredHook, wiredBy: string): string => {
 };
 
 /** Tasks still to do: asking again while one waits would only queue the same work twice. */
-const stillToDo = new Set(["queued", "active", "blocked"]);
+export const stillToDo = new Set(["queued", "active", "blocked"]);
 
 /**
  * Every hook on `piece`, with what it shows and who keeps it, for its card.

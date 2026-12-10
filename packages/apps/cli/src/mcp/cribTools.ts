@@ -5,7 +5,9 @@ import { furnitureSpecs, hookValueProblem } from "@cribbit/crib";
 import type { FurnishingsStore, NewHook, StandingPiece } from "@cribbit/crib/firestore";
 import { hookMinutes, limits } from "@cribbit/models";
 
-import { type BoardToolsContext, registerBoardTools } from "./boardTools";
+import type { BoardToolsContext } from "./boardAccess";
+import { registerBoardCopyTools } from "./boardCopyTools";
+import { registerBoardTools } from "./boardTools";
 import { type KeepsakeToolsContext, registerKeepsakeTools } from "./keepsakeTools";
 import { said } from "./said";
 
@@ -175,6 +177,7 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
 
   registerKeepsakeTools(server, context);
   registerBoardTools(server, context);
+  registerBoardCopyTools(server, context);
 
   return server;
 };

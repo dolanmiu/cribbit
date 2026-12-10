@@ -2,7 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { type Boards, furnitureSpecs, wireUpTitle } from "@cribbit/crib";
+import {
+  type Boards,
+  copyAgainTitle,
+  furnitureSpecs,
+  keepElsewhereTitle,
+  wireUpTitle,
+} from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
@@ -129,7 +135,15 @@ describe("PieceCard", () => {
     render(
       <Harness
         boards={{
-          layouts: [{ furnitureId: "kanban", columns: ["To do", "Done"], lanes: ["Web", "CLI"] }],
+          layouts: [
+            {
+              furnitureId: "kanban",
+              columns: ["To do", "Done"],
+              lanes: ["Web", "CLI"],
+              keptIn: null,
+              setAtMs: 1,
+            },
+          ],
           cards: [
             {
               ...card,
@@ -171,6 +185,77 @@ describe("PieceCard", () => {
     );
 
     expect(screen.getByText("No cards yet, in To do, Doing, Done.")).toBeInTheDocument();
+  });
+
+  it("asks a critter to keep a board somewhere else, by its address", async () => {
+    const onQueue = vi.fn(async () => {});
+    const kanban: PlacedFurniture = {
+      id: "kanban",
+      kind: "kanban-board",
+      at: { x: 0, z: 4 },
+      rotation: 0,
+    };
+
+    render(<Harness onQueue={onQueue} piece={kanban} />);
+
+    expect(screen.getByText("Kept in the crib")).toBeInTheDocument();
+
+    const address = screen.getByRole("textbox", { name: "Keep it somewhere else, such as Notion" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Ask Pip to keep it there" }));
+
+    expect(
+      await screen.findByText("Paste the board's web address, such as a Notion database's link."),
+    ).toBeInTheDocument();
+    expect(onQueue).not.toHaveBeenCalled();
+
+    fireEvent.change(address, { target: { value: "https://www.notion.so/Roadmap" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask Pip to keep it there" }));
+
+    expect(onQueue).toHaveBeenCalledWith(
+      expect.any(String),
+      keepElsewhereTitle("kanban", "https://www.notion.so/Roadmap"),
+    );
+  });
+
+  it("links a copied board to where it's kept, says how, and asks for a copy again", async () => {
+    const onQueue = vi.fn(async () => {});
+
+    render(
+      <Harness
+        boards={{
+          layouts: [
+            {
+              furnitureId: "kanban",
+              columns: ["To do"],
+              lanes: [],
+              keptIn: {
+                where: "https://www.notion.so/team/Roadmap-1234",
+                wiring: "Notion: the Roadmap database, by Status",
+                everyMinutes: 120,
+                critterId: "pip",
+              },
+              setAtMs: 1,
+            },
+          ],
+          cards: [],
+        }}
+        onQueue={onQueue}
+        piece={{ id: "kanban", kind: "kanban-board", at: { x: 0, z: 4 }, rotation: 0 }}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "www.notion.so" })).toHaveAttribute(
+      "href",
+      "https://www.notion.so/team/Roadmap-1234",
+    );
+    expect(screen.getByText("Notion: the Roadmap database, by Status")).toBeInTheDocument();
+    expect(screen.getByText("Copied by Pip, again every 2 hours")).toBeInTheDocument();
+    expect(screen.getByText("It's changed where it's kept, then copied here.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ask Pip to copy it again" }));
+
+    expect(onQueue).toHaveBeenCalledWith(expect.any(String), copyAgainTitle("kanban"));
   });
 
   it("says when the crib turned the task down", async () => {
