@@ -14,6 +14,11 @@ import { runLaunchedAgent } from "./agents/launchAgent";
 import { readCommand, usage } from "./command";
 import { findCheckout, machineId } from "./home/checkout";
 import { serveCribTools } from "./mcp/serveCribTools";
+import { cribPlugins } from "./plugins/cribPlugins";
+import { pluginLogins, pluginLoginsFile } from "./plugins/pluginLogins";
+import { runPluginsCommand } from "./plugins/pluginsCommand";
+import { createPluginSignIns } from "./plugins/pluginSignIns";
+import { signInToPlugin } from "./plugins/signInToPlugin";
 import { connectFirebase, sessionFile } from "./services/firebase";
 import { readSettings } from "./settings";
 import { startTerminal, type TerminalSession, type TerminalStep } from "./terminalSession";
@@ -26,8 +31,12 @@ const run = async (args: readonly string[]): Promise<number> => {
   const settings = readSettings();
   const command = readCommand(args);
 
+  const logins = pluginLogins(pluginLoginsFile(settings.configDir));
+  const signIns = createPluginSignIns({ logins, now: Date.now });
+
   if (command.kind === "signOut") {
     await forgetSession(sessionFile(settings.configDir));
+    await logins.forgetAll();
     console.log("Signed out.");
     return 0;
   }
@@ -46,6 +55,18 @@ const run = async (args: readonly string[]): Promise<number> => {
 
   if (command.kind === "mcp") {
     return serveCribTools(firebase, command);
+  }
+
+  if (command.kind === "plugins") {
+    return runPluginsCommand(command, {
+      plugins: () =>
+        cribPlugins(createTerminalAccounts(firebase.auth), firebase.db, settings.webUrl),
+      logins,
+      needsSignIn: signIns.needsSignIn,
+      signIn: (url, open) => signInToPlugin(url, { logins, open, now: Date.now }),
+      openInBrowser,
+      print: (line) => console.log(line),
+    });
   }
 
   const checkout = await findCheckout(process.cwd(), await machineId(settings.configDir));
@@ -83,6 +104,7 @@ const run = async (args: readonly string[]): Promise<number> => {
           process.env,
         ),
       ],
+      signIntoPlugins: signIns.attach,
       queue: command.task,
       refresh: command.refresh,
       chats: command.chats,

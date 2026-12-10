@@ -1,6 +1,8 @@
-import { randomBytes, timingSafeEqual } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { randomBytes } from "node:crypto";
+import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
+
+import { answer, sameCode } from "./loopback";
 
 /** A sign-in under way in the browser: where to send the person, and what comes back. */
 export type BrowserSignIn = {
@@ -14,11 +16,6 @@ export type BrowserSignIn = {
 
 /** The most a form carrying a state code and an ID token could need. */
 const largestBody = 16 * 1024;
-
-const page = (message: string): string =>
-  `<!doctype html><meta charset="utf-8"><title>Cribbit</title>` +
-  `<body style="font-family:system-ui;background:#eef3e6;color:#2f4a3a;display:grid;place-items:center;min-height:90vh">` +
-  `<p style="font-size:1.25rem">${message}</p>`;
 
 const readBody = (request: IncomingMessage): Promise<string> => {
   return new Promise((resolve, reject) => {
@@ -36,18 +33,6 @@ const readBody = (request: IncomingMessage): Promise<string> => {
     request.on("end", () => resolve(body));
     request.on("error", reject);
   });
-};
-
-const sameCode = (given: string, expected: string): boolean => {
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-
-  return a.length === b.length && timingSafeEqual(a, b);
-};
-
-const answer = (response: ServerResponse, status: number, message: string): void => {
-  response.writeHead(status, { "Content-Type": "text/html; charset=utf-8", Connection: "close" });
-  response.end(page(message));
 };
 
 /**

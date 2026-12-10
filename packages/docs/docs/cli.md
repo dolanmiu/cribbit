@@ -157,7 +157,24 @@ is kept or sent: the agent connects to the server itself. Two limits for now:
 
 - An agent that doesn't say it can use remote servers works without them, and the terminal says
   which it left out.
-- A server that needs you to sign in doesn't work yet, since nothing signs the agent in to it.
+- A server that needs you to sign in, such as Notion's, is left out until someone signs in to it
+  on this computer (see below).
+
+#### Signing in to plugins
+
+`cribbit plugins` lists the crib's plugins and which need signing in on this computer. `cribbit
+plugins sign-in Notion` signs in to one: it opens your browser at the plugin's own sign-in page,
+as MCP's sign-in works (the terminal finds the plugin's sign-in server, registers itself there, and
+signs in with PKCE), and the browser comes back to a port on this computer only. The terminal keeps
+the tokens in `plugin-logins.json` in its settings folder, readable only by you, and never in the
+crib: everyone signs in for themselves, on each computer whose agents use the plugin.
+
+Before each task, the terminal hands the agent each plugin it's signed in to with its token, as an
+`Authorization` header, refreshing the token first when it's about to run out. Cribbit signs in
+rather than the agent, since an agent working through a task has no one to show a sign-in page to,
+and so every agent gets the same plugins. A plugin that needs signing in and isn't is left out, and
+the terminal says so once. `cribbit plugins sign-out Notion` forgets one sign-in, and `cribbit
+sign-out` forgets them all.
 
 ### Keeping hooks current
 
@@ -184,16 +201,19 @@ another critter starts with it then ends straight away, without its agent being 
 
 ## Commands
 
-| Command                    | What it does                                             |
-| -------------------------- | -------------------------------------------------------- |
-| `cribbit`                  | Connects this checkout to your crib and runs its critter |
-| `cribbit <task>`           | Gives the critter a task, then runs it                   |
-| `cribbit --agent <name> …` | Works with that agent rather than the first with a key   |
-| `cribbit --no-refresh …`   | Never looks wired-up furniture up again                  |
-| `cribbit --no-chats …`     | Keeps the critter's agent out of chats on its breaks     |
-| `cribbit sign-out`         | Signs this computer's terminal out of Cribbit            |
-| `cribbit mcp …`            | Serves the crib's tools to an agent (agents start it)    |
-| `cribbit --help`           | Shows how to use it                                      |
+| Command                           | What it does                                                    |
+| --------------------------------- | --------------------------------------------------------------- |
+| `cribbit`                         | Connects this checkout to your crib and runs its critter        |
+| `cribbit <task>`                  | Gives the critter a task, then runs it                          |
+| `cribbit --agent <name> …`        | Works with that agent rather than the first with a key          |
+| `cribbit --no-refresh …`          | Never looks wired-up furniture up again                         |
+| `cribbit --no-chats …`            | Keeps the critter's agent out of chats on its breaks            |
+| `cribbit sign-out`                | Signs this computer's terminal out of Cribbit, and every plugin |
+| `cribbit plugins`                 | Lists the crib's plugins, and which need signing in             |
+| `cribbit plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser             |
+| `cribbit plugins sign-out <name>` | Forgets this computer's sign-in to a plugin                     |
+| `cribbit mcp …`                   | Serves the crib's tools to an agent (agents start it)           |
+| `cribbit --help`                  | Shows how to use it                                             |
 
 ## Settings
 

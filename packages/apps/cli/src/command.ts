@@ -12,6 +12,13 @@ export type Command =
       readonly chats: boolean;
     }
   | { readonly kind: "signOut" }
+  | { readonly kind: "plugins"; readonly action: "list" }
+  | {
+      readonly kind: "plugins";
+      readonly action: "signIn" | "signOut";
+      /** The plugin's name in the crib, or its address. */
+      readonly plugin: string;
+    }
   | { readonly kind: "mcp"; readonly cribId: string; readonly critterId: string }
   | { readonly kind: "help" }
   | { readonly kind: "wrong"; readonly message: string };
@@ -24,7 +31,14 @@ export const usage = `Usage: cribbit [--agent <name>] ["a task for this checkout
   --agent <name>          The agent to work with: claude, codex, gemini or qwen
   --no-refresh            Don't queue tasks to look wired-up furniture up again
   --no-chats              Don't let the critter's agent chat on its breaks
-  cribbit sign-out        Sign this computer's terminal out of Cribbit
+  cribbit sign-out        Sign this computer's terminal out of Cribbit, and of
+                          every plugin
+  cribbit plugins         List the crib's plugins, and which need signing in
+  cribbit plugins sign-in <name>
+                          Sign this computer in to a plugin, such as Notion,
+                          in your browser, so its agents can use it
+  cribbit plugins sign-out <name>
+                          Forget this computer's sign-in to a plugin
   cribbit mcp --crib <id> --critter <id>
                           Serve the crib's tools to an agent over MCP (the
                           terminal starts this for its critter's agent)
@@ -56,6 +70,27 @@ const mcpCommand = (args: readonly string[]): Command => {
     : { kind: "mcp", cribId, critterId };
 };
 
+/** The plugin actions, by the word that asks for each. */
+const pluginActions: Readonly<Record<string, "signIn" | "signOut">> = {
+  "sign-in": "signIn",
+  "sign-out": "signOut",
+};
+
+/** Reads `cribbit plugins`' arguments: listing them, or signing in or out of one. */
+const pluginsCommand = (args: readonly string[]): Command => {
+  if (args.length === 0) {
+    return { kind: "plugins", action: "list" };
+  }
+
+  const action = pluginActions[args[0]];
+  // A name of more than one word works without quotes, as a task does.
+  const plugin = args.slice(1).join(" ").trim();
+
+  return action === undefined || plugin.length === 0
+    ? { kind: "wrong", message: "Say which plugin: cribbit plugins sign-in <name>" }
+    : { kind: "plugins", action, plugin };
+};
+
 /**
  * Reads the terminal app's arguments. Anything that isn't an option is the
  * task, so `cribbit fix the flaky test` works without quotes.
@@ -63,6 +98,10 @@ const mcpCommand = (args: readonly string[]): Command => {
 export const readCommand = (args: readonly string[]): Command => {
   if (args[0] === "sign-out") {
     return args.length === 1 ? { kind: "signOut" } : { kind: "wrong", message: usage };
+  }
+
+  if (args[0] === "plugins") {
+    return pluginsCommand(args.slice(1));
   }
 
   if (args[0] === "mcp") {

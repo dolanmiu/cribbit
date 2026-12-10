@@ -27,6 +27,7 @@ import { moveIn } from "./crib/moveIn";
 import { createTaskRunner, idleWork, type WorkState } from "./crib/taskRunner";
 import { terminalRunner } from "./crib/terminalRunner";
 import type { Checkout } from "./home/checkout";
+import type { SignedIn } from "./plugins/pluginSignIns";
 
 /** How far the terminal has got, which is all its screen shows. */
 export type TerminalStep =
@@ -56,6 +57,11 @@ export type TerminalServices = {
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** The crib's tools for the agent working for `critterId` in `cribId`. */
   readonly cribTools: (cribId: string, critterId: string) => readonly McpServer[];
+  /**
+   * The crib's plugins with this computer's sign-ins to them, and those
+   * left out until someone signs in. Leave it out to hand them on as they are.
+   */
+  readonly signIntoPlugins?: (servers: readonly McpServer[]) => Promise<SignedIn>;
   /** A task to add to the critter's queue once the terminal is in the crib. */
   readonly queue?: string;
   /**
@@ -152,6 +158,8 @@ export const startTerminal = (
     };
     const cribTools = services.cribTools(cribId, checkout.home);
     let plugins: readonly StoredPlugin[] = [];
+    // Each plugin needing a sign-in is said once, not before every task.
+    const toldToSignIn = new Set<string>();
 
     // A plugin that can't be read leaves the agent with the crib's own tools.
     stopPlugins = createPluginStore(db).watch(
@@ -166,7 +174,24 @@ export const startTerminal = (
       runner,
       cwd: checkout.path,
       agent: services.agent,
-      mcpServers: () => [...cribTools, ...pluginServers(plugins, cribTools)],
+      mcpServers: async () => {
+        const servers = pluginServers(plugins, cribTools);
+        const signedIn = (await services.signIntoPlugins?.(servers)) ?? {
+          servers,
+          needSignIn: [],
+        };
+
+        signedIn.needSignIn
+          .filter(({ name }) => !toldToSignIn.has(name))
+          .forEach(({ name }) => {
+            toldToSignIn.add(name);
+            taskRunner.note(
+              `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,
+            );
+          });
+
+        return [...cribTools, ...signedIn.servers];
+      },
       runAgent: services.runAgent,
       writes,
       tasks,
