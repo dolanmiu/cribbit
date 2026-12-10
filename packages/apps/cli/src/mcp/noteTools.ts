@@ -1,11 +1,12 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { furnitureSpecs, type Sheet, sheetProblem, sheetsIn } from "@cribbit/crib";
+import { type Sheet, sheetProblem, sheetsIn } from "@cribbit/crib";
 import type { FurnishingsStore, SheetStore } from "@cribbit/crib/firestore";
 import { hookMinutes, sheetSettings } from "@cribbit/models";
 
 import { keptProblem } from "./keptProblem";
+import { pieceKeeping, piecesKeeping } from "./pieceKeeping";
 import { said } from "./said";
 
 /** Who the note tools act for, and where they read and write the crib's notes. */
@@ -45,33 +46,9 @@ const furnitureId = z
 export const registerNoteTools = (server: McpServer, context: NoteToolsContext): void => {
   const { cribId, critterId, uid, store, sheets, newId } = context;
 
-  /** The cabinets standing in the crib. */
-  const cabinets = async (): Promise<string[]> => {
-    const { furniture } = await store.read(cribId);
-
-    return furniture
-      .filter(({ kind }) => furnitureSpecs[kind].keeps === "notes")
-      .map(({ id }) => id);
-  };
-
-  /** The cabinet a new note goes in, or why there's none to choose. */
-  const cabinetFor = async (
-    furnitureId: string | undefined,
-  ): Promise<string | { error: string }> => {
-    const standing = await cabinets();
-    const chosen = furnitureId ?? (standing.length === 1 ? standing[0] : undefined);
-
-    if (chosen !== undefined && standing.includes(chosen)) {
-      return chosen;
-    }
-
-    return {
-      error:
-        standing.length === 0
-          ? "No filing cabinet stands in the crib: the household buys one in the meadow's shop."
-          : `Name which filing cabinet with furniture_id: ${standing.join(", ")}.`,
-    };
-  };
+  const cabinets = () => piecesKeeping(store, cribId, "notes");
+  const cabinetFor = (furnitureId: string | undefined) =>
+    pieceKeeping(store, cribId, "notes", furnitureId, "filing cabinet");
 
   /** The note `id`, in a cabinet still standing, or why there's no such note. */
   const noteAt = async (id: string): Promise<Sheet | { error: string }> => {

@@ -9,6 +9,10 @@ import type { PlacedFurniture } from "../../furniture/footprint";
 import { named, namedLike } from "../../sceneQueries.test-utils";
 import { Furnishings } from "./Furnishings";
 
+vi.mock("../../mermaid/drawMermaid", () => ({
+  drawMermaid: async () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>',
+}));
+
 const furniture: readonly PlacedFurniture[] = [
   { id: "f1", kind: "bed", at: p(1, 5), rotation: 0 },
   { id: "f2", kind: "bookshelf", at: p(-2, 3), rotation: Math.PI / 2 },
@@ -26,6 +30,7 @@ describe("Furnishings", () => {
         busy={none}
         furniture={furniture}
         hooks={[]}
+        sheets={[]}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -47,6 +52,7 @@ describe("Furnishings", () => {
         busy={none}
         furniture={furniture}
         hooks={[]}
+        sheets={[]}
         lifted={null}
         chosen={null}
         onPiece={onPiece}
@@ -66,6 +72,7 @@ describe("Furnishings", () => {
         busy={none}
         furniture={furniture}
         hooks={[]}
+        sheets={[]}
         lifted="f1"
         chosen={null}
         onPiece={null}
@@ -84,6 +91,7 @@ describe("Furnishings", () => {
         chosen="f2"
         furniture={furniture}
         hooks={[]}
+        sheets={[]}
         lifted={null}
         onPiece={null}
       />,
@@ -102,6 +110,7 @@ describe("Furnishings", () => {
         busy={new Set(["f2"])}
         furniture={furniture}
         hooks={[]}
+        sheets={[]}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -141,6 +150,7 @@ describe("Furnishings", () => {
           hook("g", "health", "95"),
           hook("w", "health", "12"),
         ]}
+        sheets={[]}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -172,6 +182,7 @@ describe("Furnishings", () => {
           { id: "k2", kind: "kanban-board", at: p(2, 4), rotation: 0 },
         ]}
         hooks={[]}
+        sheets={[]}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -180,6 +191,37 @@ describe("Furnishings", () => {
 
     expect(renderer.scene.findAll(named("kanban board face: 2 cards"))).toHaveLength(1);
     expect(renderer.scene.findAll(named("kanban board face: 0 cards"))).toHaveLength(1);
+  });
+
+  it("shows how many diagrams each whiteboard holds", async () => {
+    const diagram = {
+      text: "flowchart LR\n A --> B",
+      keptIn: null,
+      critterId: "pip",
+      writtenAtMs: 1,
+    };
+    const renderer = await ReactThreeTestRenderer.create(
+      <Furnishings
+        boards={noBoards}
+        busy={none}
+        furniture={[
+          { id: "w1", kind: "whiteboard", at: p(0, 4), rotation: 0 },
+          { id: "w2", kind: "whiteboard", at: p(2, 4), rotation: 0 },
+        ]}
+        hooks={[]}
+        sheets={[
+          { ...diagram, id: "d1", furnitureId: "w1", title: "Flow" },
+          { ...diagram, id: "d2", furnitureId: "w1", title: "Deploys", writtenAtMs: 2 },
+          { ...diagram, id: "n1", furnitureId: "cabinet", title: "A note" },
+        ]}
+        lifted={null}
+        chosen={null}
+        onPiece={null}
+      />,
+    );
+
+    expect(renderer.scene.findAll(named("whiteboard face: 2 diagrams"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("whiteboard face: 0 diagrams"))).toHaveLength(1);
   });
 
   it("shows a piece with nothing wired up as it always was", async () => {
@@ -194,6 +236,7 @@ describe("Furnishings", () => {
           { id: "g", kind: "potted-plant", at: p(2, 4), rotation: 0 },
         ]}
         hooks={[]}
+        sheets={[]}
         lifted={null}
         chosen={null}
         onPiece={null}

@@ -1,0 +1,41 @@
+/*
+ * A whiteboard's diagrams, each on a paper slip (hudCard.css), scaled to the
+ * card's width and scrolling once there are more than it has room for.
+ */
+.whiteboard-view {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 28rem;
+  overflow-y: auto;
+}
+
+.whiteboard-view__diagram {
+  margin: 0;
+}
+
+.whiteboard-view__title {
+  margin-bottom: 0.35rem;
+  color: var(--hud-leaf);
+  font-weight: 700;
+}
+
+.whiteboard-view__drawing svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.whiteboard-view__note {
+  margin: 0;
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+}
+
+.whiteboard-view__source {
+  margin: 0.25rem 0 0;
+  overflow-x: auto;
+  color: var(--hud-ink);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+}

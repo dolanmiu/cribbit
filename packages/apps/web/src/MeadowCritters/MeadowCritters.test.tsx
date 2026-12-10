@@ -50,6 +50,7 @@ const meadowOf = (
       critters={withPip(status, activity)}
       furniture={furniture}
       boards={{ layouts: [], cards: [] }}
+      sheets={[]}
       hooks={[]}
       chats={[]}
       bubbles={new Map()}

@@ -130,6 +130,8 @@ terminal is signed in as, so the agent needs no Cribbit credentials of its own.
   **`write_note`** files a note or rewrites one, and **`remove_note`** takes one away.
   **`copy_note`** files a copy of a page kept elsewhere, such as in Notion, the way `copy_board`
   copies a board, and **`keep_note_here`** stops copying it.
+- **`read_whiteboard`** reads a whiteboard's diagrams and their Mermaid source,
+  **`draw_diagram`** draws one or redraws it, and **`erase_diagram`** takes one away.
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.

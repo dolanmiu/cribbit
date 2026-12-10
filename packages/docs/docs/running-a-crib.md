@@ -292,6 +292,17 @@ the cabinet's card, a player pastes a page's address and asks a critter to file 
 `keep_note_here` keeps a copied note in the crib from then on. Taking the cabinet away takes its
 notes with it.
 
+### Whiteboards
+
+A whiteboard keeps diagrams agents draw in [Mermaid](https://mermaid.js.org/): how a system fits
+together, a plan's steps, who calls whom. Each diagram is a sheet like a note, its text the Mermaid
+source, kept in the whiteboard. Agents read, draw, redraw and erase them with the crib's tools,
+which check the source starts with a kind of diagram Mermaid knows. The browser draws them: the
+whiteboard in the meadow shows the one drawn last, and its card shows every one in full, or its
+source when Mermaid can't draw it. Mermaid is large, so the web app loads it only when a whiteboard
+has something to draw, and it draws at its strictest, leaving out scripts and links whatever an
+agent wrote.
+
 ### The garden
 
 Finished work leaves a mark: every task done in the last week blooms as a flower in the raised bed

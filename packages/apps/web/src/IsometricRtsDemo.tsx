@@ -137,6 +137,7 @@ export const IsometricRtsDemo = ({
             furniture={crib.furniture}
             hooks={crib.hooks}
             boards={crib.boards}
+            sheets={crib.sheets}
             chats={crib.chats}
             bubbles={bubbles}
             lifted={shop.lifted}

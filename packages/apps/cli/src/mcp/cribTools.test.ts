@@ -76,6 +76,9 @@ describe("createCribTools", () => {
       "copy_note",
       "keep_note_here",
       "remove_note",
+      "read_whiteboard",
+      "draw_diagram",
+      "erase_diagram",
     ]);
   });
 
