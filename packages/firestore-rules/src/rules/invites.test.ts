@@ -1,10 +1,20 @@
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, Timestamp } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  setDoc,
+  Timestamp,
+  where,
+} from "firebase/firestore";
 import { describe, it } from "vitest";
 
 import { collections, invitePath } from "@cribbit/models";
 
-import { inviteCode, newInvite, seedCrib } from "../fixtures";
+import { cribId, inviteCode, newInvite, seedCrib } from "../fixtures";
 import {
   ownerUid,
   playerUid,
@@ -39,6 +49,22 @@ describe("invites", () => {
     await assertFails(deleteDoc(doc(db, invitePath(inviteCode))));
     await assertSucceeds(
       deleteDoc(doc(signedInAs(environment(), ownerUid).firestore(), invitePath(inviteCode))),
+    );
+  });
+
+  it("lists a crib's invites to its owner, and to nobody else", async () => {
+    await seedCrib(environment());
+    const ofCrib = (uid: string) =>
+      query(
+        collection(signedInAs(environment(), uid).firestore(), collections.invites),
+        where("cribId", "==", cribId),
+      );
+
+    await assertSucceeds(getDocs(ofCrib(ownerUid)));
+    await assertFails(getDocs(ofCrib(playerUid)));
+    await assertFails(getDocs(ofCrib(strangerUid)));
+    await assertFails(
+      getDocs(collection(signedInAs(environment(), ownerUid).firestore(), collections.invites)),
     );
   });
 

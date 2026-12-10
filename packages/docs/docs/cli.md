@@ -40,7 +40,8 @@ build it from the repository to use what this page describes: see
    **Connect with Google** there and the terminal is signed in as you. It stays signed in, so you
    do this once per computer.
 2. **Opens your crib.** It's the same crib as the web app. If you don't have one yet, open
-   [Cribbit](https://cribbit-app.web.app) once to make it.
+   [Cribbit](https://cribbit-app.web.app) once to make it. If you're in more than one, see
+   [Choosing a crib](#choosing-a-crib).
 3. **Moves a critter in for the checkout.** The first time you run it in a checkout, a critter named
    after the folder moves into the meadow. Running it anywhere inside that checkout finds the same
    critter.
@@ -53,6 +54,21 @@ build it from the repository to use what this page describes: see
 
 See [Running a crib](./running-a-crib.md) for how runners share a crib, how the terminal signs in,
 and how tasks run.
+
+## Choosing a crib
+
+Someone in more than one crib, their own and some they've joined, says which the checkout's critter
+belongs to with `--crib` and the crib's name:
+
+```bash
+cribbit --crib "Thistle Hollow" fix the flaky clock test
+```
+
+Once the critter has moved into a crib, the terminal finds it there, so `--crib` is only needed
+the first time in each checkout. Without it, a checkout whose critter lives nowhere yet stops
+and lists your cribs, with whose each is. Two cribs can share a name, since every crib starts as
+Mossbell Meadow: then the list shows each one's id, which `--crib` takes too. The crib's owner can
+rename it on the Crib page of the web app's Options.
 
 ## Give it a task
 
@@ -170,7 +186,8 @@ is kept or sent: the agent connects to the server itself. Two limits for now:
 
 #### Signing in to plugins
 
-`cribbit plugins` lists the crib's plugins and which need signing in on this computer. `cribbit
+`cribbit plugins` lists the plugins of every crib you're in and which need signing in on this
+computer. A sign-in belongs to the plugin's address, so one covers every crib that adds it. `cribbit
 plugins sign-in Notion` signs in to one: it opens your browser at the plugin's own sign-in page,
 as MCP's sign-in works (the terminal finds the plugin's sign-in server, registers itself there, and
 signs in with PKCE), and the browser comes back to a port on this computer only. The terminal keeps
@@ -214,10 +231,11 @@ another critter starts with it then ends straight away, without its agent being 
 | `cribbit`                         | Connects this checkout to your crib and runs its critter        |
 | `cribbit <task>`                  | Gives the critter a task, then runs it                          |
 | `cribbit --agent <name> …`        | Works with that agent rather than the first with a key          |
+| `cribbit --crib <name> …`         | Runs the critter in that crib, for someone in more than one     |
 | `cribbit --no-refresh …`          | Never looks wired-up furniture up again                         |
 | `cribbit --no-chats …`            | Keeps the critter's agent out of chats on its breaks            |
 | `cribbit sign-out`                | Signs this computer's terminal out of Cribbit, and every plugin |
-| `cribbit plugins`                 | Lists the crib's plugins, and which need signing in             |
+| `cribbit plugins`                 | Lists your cribs' plugins, and which need signing in            |
 | `cribbit plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser             |
 | `cribbit plugins sign-out <name>` | Forgets this computer's sign-in to a plugin                     |
 | `cribbit mcp …`                   | Serves the crib's tools to an agent (agents start it)           |

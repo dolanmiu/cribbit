@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
+import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../../building/plan/buildPlan";
@@ -15,10 +16,20 @@ vi.mock(
 
 afterEach(resetFirestore);
 
+/** Pip's membership of a crib, joined at `joinedMs`. */
+const member = (role: "owner" | "player", joinedMs: number) => ({
+  uid: pip.uid,
+  role,
+  displayName: pip.displayName,
+  photoUrl: null,
+  joinedAt: storedAt(joinedMs),
+  invite: role === "owner" ? null : "invite-1",
+});
+
 describe("createFirestoreCribStore", () => {
   it("founds a crib on someone's first visit, and opens the same one after", async () => {
     const store = createFirestoreCribStore(db);
-    const cribId = await store.openCrib(pip);
+    const cribId = await store.openCrib(pip, null);
 
     expect(cribId).toBe(pip.uid);
     expect(firestore.docs.get(`cribs/${pip.uid}`)).toMatchObject({
@@ -29,16 +40,79 @@ describe("createFirestoreCribStore", () => {
       role: "owner",
       invite: null,
     });
-    expect(await store.openCrib(pip)).toBe(pip.uid);
+    expect(await store.openCrib(pip, null)).toBe(pip.uid);
   });
 
   it("opens the crib another tab founded first, when its own founding is refused", async () => {
     firestore.commits.before = () => {
-      firestore.docs.set(`cribs/elsewhere/members/${pip.uid}`, { uid: pip.uid });
+      firestore.docs.set(`cribs/elsewhere/members/${pip.uid}`, member("player", 1_000));
       throw new Error("permission-denied");
     };
 
-    expect(await createFirestoreCribStore(db).openCrib(pip)).toBe("elsewhere");
+    expect(await createFirestoreCribStore(db).openCrib(pip, null)).toBe("elsewhere");
+  });
+
+  it("opens the crib asked for while they're still in it, and otherwise their own", async () => {
+    firestore.docs.set(`cribs/clovers/members/${pip.uid}`, member("player", 1_000));
+    firestore.docs.set(`cribs/${pip.uid}/members/${pip.uid}`, member("owner", 2_000));
+    const store = createFirestoreCribStore(db);
+
+    expect(await store.openCrib(pip, "clovers")).toBe("clovers");
+    expect(await store.openCrib(pip, "left-long-ago")).toBe(pip.uid);
+    expect(await store.openCrib(pip, null)).toBe(pip.uid);
+  });
+
+  it("opens the crib someone joined first when they have none of their own", async () => {
+    firestore.docs.set(`cribs/later/members/${pip.uid}`, member("player", 2_000));
+    firestore.docs.set(`cribs/first/members/${pip.uid}`, member("player", 1_000));
+
+    expect(await createFirestoreCribStore(db).openCrib(pip, null)).toBe("first");
+    expect(firestore.docs.has(`cribs/${pip.uid}`)).toBe(false);
+  });
+
+  it("founds a crib of their own for someone so far only invited into others", async () => {
+    firestore.docs.set(`cribs/clovers/members/${pip.uid}`, member("player", 1_000));
+    const store = createFirestoreCribStore(db);
+
+    expect(await store.foundCrib(pip)).toBe(pip.uid);
+    expect(firestore.docs.get(`cribs/${pip.uid}`)).toMatchObject({ ownerUid: pip.uid });
+    expect(await store.openCrib(pip, null)).toBe(pip.uid);
+  });
+
+  it("renames the crib", async () => {
+    seedCrib("crib-1");
+
+    await createFirestoreCribStore(db).renameCrib("crib-1", "Thistle Hollow");
+
+    expect(firestore.docs.get("cribs/crib-1")).toMatchObject({ name: "Thistle Hollow" });
+  });
+
+  it("reports who is in the crib, its owner first and the rest as they joined", async () => {
+    seedCrib("crib-1");
+    const joined = (uid: string, role: "owner" | "player", joinedMs: number) =>
+      firestore.docs.set(`cribs/crib-1/members/${uid}`, {
+        uid,
+        role,
+        displayName: uid,
+        photoUrl: null,
+        joinedAt: storedAt(joinedMs),
+        invite: null,
+      });
+
+    joined("clover", "player", 3_000);
+    joined("owner", "owner", 2_000);
+    joined("bramble", "player", 1_000);
+    const { latest, stop } = watchCrib("crib-1");
+
+    expect(latest()?.members.map(({ uid }) => uid)).toEqual(["owner", "bramble", "clover"]);
+    expect(latest()?.members[1]).toEqual({
+      uid: "bramble",
+      role: "player",
+      displayName: "bramble",
+      photoUrl: null,
+      joinedAtMs: 1_000,
+    });
+    stop();
   });
 
   it("gives up when the crib can neither be founded nor found", async () => {
@@ -46,11 +120,13 @@ describe("createFirestoreCribStore", () => {
       throw new Error("unavailable");
     };
 
-    await expect(createFirestoreCribStore(db).openCrib(pip)).rejects.toThrow("unavailable");
+    await expect(createFirestoreCribStore(db).openCrib(pip, null)).rejects.toThrow("unavailable");
   });
 
   it("reports the whole crib once every part has arrived, then on every change", async () => {
-    const { store, latest, stop } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+    const { store, latest, stop } = watchCrib(
+      await createFirestoreCribStore(db).openCrib(pip, null),
+    );
 
     expect(latest()).toMatchObject({
       cribId: pip.uid,
@@ -91,7 +167,7 @@ describe("createFirestoreCribStore", () => {
 
   it("answers a critter's question once, and only the question asked", async () => {
     const store = createFirestoreCribStore(db);
-    const cribId = await store.openCrib(pip);
+    const cribId = await store.openCrib(pip, null);
     const pipPath = `cribs/${cribId}/critters/pip`;
     const question = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
     firestore.docs.set(pipPath, { ...firestore.docs.get(pipPath), question });
@@ -111,7 +187,7 @@ describe("createFirestoreCribStore", () => {
     "ends a sample critter's waiting task with the answer %s, since it has no agent",
     async (answer, state) => {
       const store = createFirestoreCribStore(db);
-      const cribId = await store.openCrib(pip);
+      const cribId = await store.openCrib(pip, null);
       const cloverPath = `cribs/${cribId}/critters/clover`;
       const question = {
         id: "sample-clover",
@@ -133,7 +209,7 @@ describe("createFirestoreCribStore", () => {
 
   it("leaves a checkout critter's task to its own agent when answering it", async () => {
     const store = createFirestoreCribStore(db);
-    const cribId = await store.openCrib(pip);
+    const cribId = await store.openCrib(pip, null);
     const cloverPath = `cribs/${cribId}/critters/clover`;
     const question = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
     firestore.docs.set(cloverPath, {
@@ -156,7 +232,7 @@ describe("createFirestoreCribStore", () => {
   });
 
   it("replays each building gesture on the plan as it is stored", async () => {
-    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
     const walls = built([p(0, 0), p(4, 0)]);
     const wall = wallBetween(walls, p(0, 0), p(4, 0));
 
@@ -176,7 +252,7 @@ describe("createFirestoreCribStore", () => {
 
   it("says what each gesture changed, and puts it back only while nobody has built over it", async () => {
     const store = createFirestoreCribStore(db);
-    const cribId = await store.openCrib(pip);
+    const cribId = await store.openCrib(pip, null);
     const stored = () => firestore.docs.get(`cribs/${cribId}/plans/main`);
 
     const change = await store.editPlan(cribId, pip.uid, {
@@ -205,7 +281,7 @@ describe("createFirestoreCribStore", () => {
   });
 
   it("places, moves and takes away furniture, recording who placed each piece", async () => {
-    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
 
     await store.placeFurniture(pip.uid, pip.uid, {
       id: "f1",
@@ -231,7 +307,7 @@ describe("createFirestoreCribStore", () => {
   });
 
   it("shows what agents wire up on the furniture, and clears it when the piece goes", async () => {
-    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
 
     await store.placeFurniture(pip.uid, pip.uid, {
       id: "c1",
@@ -269,7 +345,7 @@ describe("createFirestoreCribStore", () => {
   });
 
   it("leaves out a piece of a kind this build doesn't sell, rather than drawing it wrong", async () => {
-    const { latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip));
+    const { latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
 
     firestore.docs.set(`cribs/${pip.uid}/furniture/b`, {
       kind: "hot-tub",

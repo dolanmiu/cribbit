@@ -14,21 +14,34 @@ import type {
   StoredPlugin,
   TaskWrites,
 } from "@cribbit/crib/firestore";
-import type { CribHosting, PermissionAnswer } from "@cribbit/models";
+import type { CribHosting, MemberRole, PermissionAnswer } from "@cribbit/models";
 
+import type { Account } from "../account/account";
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
 import type { PlanChange } from "../building/plan/planHistory";
 import type { FurnitureSetting, PlacedFurniture } from "../furniture/footprint";
+
+/** Someone in the crib, as everyone in it sees them. */
+export type CribMember = {
+  readonly uid: string;
+  readonly role: MemberRole;
+  readonly displayName: string;
+  readonly photoUrl: string | null;
+  /** When they joined, by the server's clock (estimated until the server has stamped it). */
+  readonly joinedAtMs: number;
+};
 
 /**
  * Everything the meadow shows of a crib, as its listeners last reported it:
  * the crib as every runner sees it, plus the walls and furniture it draws,
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
- * and the plugins they're given.
+ * the plugins they're given, and the people who share it.
  */
 export type CribSnapshot = RunningCrib & {
+  /** The owner first, then everyone else in the order they joined. */
+  readonly members: readonly CribMember[];
   readonly plan: BuildPlan;
   readonly furniture: readonly PlacedFurniture[];
   readonly hooks: readonly StoredHook[];
@@ -103,12 +116,20 @@ export type OpenCrib = {
  */
 export type CribStore = RunnerWrites &
   TaskWrites & {
-    /** The crib this person belongs to, founding one for them on their first visit. */
-    openCrib(account: {
-      uid: string;
-      displayName: string;
-      photoUrl: string | null;
-    }): Promise<string>;
+    /**
+     * The crib to open for this person: `preferred` if they're still in it,
+     * otherwise the one they own, or else the one they joined first. Someone
+     * in no crib at all has one founded for them, so a first visit opens
+     * straight onto a meadow.
+     */
+    openCrib(account: Account, preferred: string | null): Promise<string>;
+    /**
+     * Founds a crib of their own for someone who so far is only in cribs
+     * they were invited into, and says where it is.
+     */
+    foundCrib(account: Account): Promise<string>;
+    /** Renames the crib, which only its owner may. */
+    renameCrib(cribId: string, name: string): Promise<void>;
     /** Calls back with the whole crib whenever any part of it changes; returns how to stop. */
     watch(
       cribId: string,

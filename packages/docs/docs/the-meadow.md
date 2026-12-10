@@ -165,16 +165,60 @@ To move a piece, click it with nothing in hand, then put it down somewhere else.
 **Delete**, takes it out of the crib straight away, with whatever it kept, such as a board's cards.
 **Escape** puts a moved piece back where it was, and **Put back** returns a new one to the shelf.
 
+## Sharing your crib
+
+A crib is for a household: its owner and the people they ask in. Everyone in it sees the same
+critters, walls and furniture, and anyone can build, buy, give the critters work and answer what
+they ask. Only the owner renames the crib, chooses where it runs, invites people and takes them
+out.
+
+### Inviting someone
+
+1. Open **Options**, then **People**.
+2. Press **Make an invite link**. The link appears under it, with the day it runs out.
+3. Press **Copy link** and send it however you like.
+
+Anyone signed in who opens the link can join, for a week, so one link can go to a few friends.
+**Withdraw** closes a link early. Only the crib's owner sees its links.
+
+### Joining one
+
+Opening a link asks you to sign in with Google first, if you haven't. Then it says whose crib it
+is: press **Join** to move in, or **Not now** to go to your own crib and leave the link for later.
+If the link has run out or been withdrawn, it says so: ask for a new one. Once you're in, your
+browser tab helps run the crib, as the owner's does (see
+[Running a crib](./running-a-crib.md#sharing-out-the-critters)).
+
+### Leaving, or taking someone out
+
+On the **People** page, the owner can **Remove** anyone else, and anyone but the owner can
+**Leave**. Both ask once more, since coming back takes a new invite. Someone taken out sees
+**You're no longer in this crib** and goes on to their own. The owner can't leave their own crib.
+
+Critters that live in a leaver's checkouts stay in the crib, waiting for their terminal, which can
+no longer come back.
+
+### More than one crib
+
+You can be in several cribs: your own and any you've joined. The **Crib** page in **Options** lists
+them under **Your cribs**. **Open** moves to another, and this browser opens it again next time.
+Joining a crib before you've made one of your own means you don't have one yet: **Make a crib of
+your own** makes it. Since every crib starts as Mossbell Meadow, the owner can give theirs a name
+of its own on the **Crib** page.
+
 ## Options
 
 **Options** opens a dialog with a page for each kind of setting:
 
 - **Plugins**: remote MCP servers every critter's agent gets as tools, such as Notion or Linear.
   See the [CLI](./cli.md#plugins).
-- **Crib**: where the crib runs. **On your computers**, everyone in the crib shares the work and
-  time passes only while someone's there. **On Cribbit's servers**, life goes on while you're
-  away; it needs a subscription, and only the crib's owner can choose it. Below that, **Running
-  now** lists where each critter runs. See [Running a crib](./running-a-crib.md).
+- **Crib**: its name, which only the owner changes, and where the crib runs. **On your
+  computers**, everyone in the crib shares the work and time passes only while someone's there.
+  **On Cribbit's servers**, life goes on while you're away; it needs a subscription, and only the
+  crib's owner can choose it. Below that, **Running now** lists where each critter runs, and
+  **Your cribs** every crib you're in. See [Running a crib](./running-a-crib.md).
+- **People**: who's in the crib, and inviting, removing or leaving. See
+  [Sharing your crib](#sharing-your-crib).
 - **Account**: who you're signed in as, and **Sign out**.
 - **Controls**: how to get around the meadow, and the keys in each mode, as in [Keys](#keys) below.
 

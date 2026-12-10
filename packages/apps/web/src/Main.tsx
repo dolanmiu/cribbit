@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createFirebaseAccounts } from "./account/firebaseAccounts";
 import { App } from "./App";
 import { createFirestoreCribStore } from "./crib/firestore/firestoreCribStore";
+import { createFirestorePeople } from "./people/firestorePeople";
 import { initializeFirebase } from "./services/firebase";
 
 import "./theme.css";
@@ -15,6 +16,7 @@ const backend =
     : {
         accounts: createFirebaseAccounts(firebase.auth),
         cribs: createFirestoreCribStore(firebase.db),
+        people: createFirestorePeople(firebase.db),
       };
 
 const rootElement = document.getElementById("root");

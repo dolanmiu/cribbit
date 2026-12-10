@@ -14,8 +14,12 @@ Three.js into the CLI.
   the person leaves. Ctrl+C stops the task under way and the runner, so its
   critter is handed back at once.
 - `terminalSession.ts` runs the terminal from start to finish as a list of
-  `TerminalStep`s: sign in, find the crib, move in, queue the task it was
-  given, run. Everything it reaches outside itself comes in as
+  `TerminalStep`s: sign in, choose the crib, move in, queue the task it was
+  given, run. Someone can be in several cribs, so `crib/chooseCrib` picks the
+  one `--crib` names, their only one, or the one the checkout's critter
+  already lives in, and otherwise stops at `whichCrib`, listing them, rather
+  than guess. `cribbit plugins` reads the plugins of every crib they're in,
+  since a sign-in belongs to a plugin's address, not to a crib. Everything it reaches outside itself comes in as
   `TerminalServices`, so tests use fakes.
 - `agents/` is how Cribbit works with an AI agent: as a client of the Agent
   Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK, so any

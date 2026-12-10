@@ -12,9 +12,9 @@ described below. Keep this out of shared core UI until another surface needs it.
 The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tray
 over it. Its critters are sample data stored in the crib and are labelled as
 such. Its options button opens `src/LifeHud/OptionsDialog`; the
-Plugins page lists hand-entered MCP server addresses in memory only and does not
-connect to them yet, and the Crib page shows where the crib runs and lets its
-owner choose. Hosting is open to them only while `Accounts.mayHost` finds the
+Plugins page lists the crib's MCP server addresses, the Crib page shows its
+name, where it runs (which its owner chooses) and the person's other cribs,
+and the People page who is in it, with the owner's invite links. Hosting is open to them only while `Accounts.mayHost` finds the
 `hosted` claim on a freshly refreshed token, and the rules check it again.
 
 ## Signing in
@@ -44,12 +44,38 @@ signed-out play.
   webviews, so desktop stops at the sign-in page until it signs in through the
   system browser.
 
+## People and their cribs
+
+Someone can be in several cribs: their own, founded at their uid, and any they
+were invited into. `src/CribChooser` decides which is open, under the account:
+
+- `src/people/people.ts` is the seam for who is in which crib: listing
+  someone's cribs (`listCribs` from `@cribbit/crib`), reading and joining an
+  invite, opening, listing and withdrawing invites, and removing a member.
+  `firestorePeople` implements it; tests use `createFakePeople()`.
+- An invite link is `/join/<code>` (`src/people/inviteLinks.ts`); the code is
+  128 random bits and the invite's whole secret. `App` reads it from the path,
+  the sign-in page says they're invited, and `CribChooser/JoinPage` asks before
+  anything opens. Answering it takes the code out of the address.
+- `CribChooser` remembers the crib chosen last in `localStorage`
+  (`rememberedCrib`), and `CribStore.openCrib` opens it while they're still in
+  it, otherwise the one they own, or else the one they joined first. Each
+  opening remounts `CribGate`, so nothing of one crib lingers in the next.
+- `useCribChoice()` hands `openCrib`, `foundCrib`, `leaveCrib`, `renameCrib`
+  and the people seam to the Options pages without threading them through the
+  stage. Leaving unmounts the meadow first (`Leaving`), so the tab's runner is
+  removed while its person may still remove it, then deletes the membership.
+- When the crib's listeners fail, `useCrib` asks whether they're still in it,
+  to tell being taken out (`gone`) from a dropped connection.
+- The crib's `members` come with the snapshot; only the owner's People page
+  lists invites, since only the owner may.
+
 ## The crib in Firestore
 
-Once someone is signed in, `src/CribGate` opens their crib and only then shows
-the stage, so the meadow only ever draws a crib Firestore has reported. Every
-change goes back to Firestore and returns through its listeners, for every
-player in the crib at once.
+Once someone is signed in, `src/CribChooser/CribGate` opens the chosen crib and
+only then shows the stage, so the meadow only ever draws a crib Firestore has
+reported. Every change goes back to Firestore and returns through its
+listeners, for every player in the crib at once.
 
 - `src/crib/cribSnapshot.ts` is the seam: `CribStore` opens, watches and writes
   a crib, and `CribSnapshot` is the crib as the meadow sees it. `firestore/`

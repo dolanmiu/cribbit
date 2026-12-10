@@ -12,7 +12,7 @@ export type PluginsAction =
 
 /** What the plugins commands reach outside themselves, so tests can stand in for each. */
 export type PluginsCommandServices = {
-  /** The crib's plugins, or why they can't be read: not signed in to Cribbit, or in no crib. */
+  /** Their cribs' plugins, or why they can't be read: not signed in to Cribbit, or in no crib. */
   readonly plugins: () => Promise<readonly StoredPlugin[] | string>;
   readonly logins: PluginLogins;
   /** Whether a plugin this computer isn't signed in to turns agents away without it. */
@@ -36,7 +36,7 @@ const pluginCalled = <Server extends McpServer & { readonly url: string }>(
 };
 
 /**
- * `cribbit plugins`: the crib's plugins, which this computer is signed in to
+ * `cribbit plugins`: the plugins of every crib they're in, which this computer is signed in to
  * and which need it, and signing in to or out of one. A sign-in is this
  * computer's own, kept here: everyone in the crib signs in for themselves,
  * on each computer whose agents use the plugin.
@@ -60,7 +60,7 @@ export const runPluginsCommand = async (
   if (command.action === "list") {
     if (servers.length === 0) {
       print(
-        "The crib has no plugins yet: add one from the web app's Options, on the Plugins page.",
+        "Your cribs have no plugins yet: add one from the web app's Options, on the Plugins page.",
       );
       return 0;
     }
@@ -82,7 +82,7 @@ export const runPluginsCommand = async (
   const server = pluginCalled(servers, command.plugin);
 
   if (server === undefined) {
-    print(`The crib has no plugin called ${command.plugin}: cribbit plugins lists them.`);
+    print(`None of your cribs has a plugin called ${command.plugin}: cribbit plugins lists them.`);
     return 1;
   }
 

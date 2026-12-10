@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createPluginStore } from "@cribbit/crib/firestore";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { seedCrib } from "@cribbit/crib/testing/seedCrib";
+import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccounts } from "./account/terminalAccounts";
@@ -80,10 +80,15 @@ const settle = async (): Promise<void> => {
   }
 };
 
-/** Puts `account` in the sample crib, as an invite would. */
-const joinSampleCrib = (): void => {
-  seedCrib("crib-1");
-  firestore.docs.set(`cribs/crib-1/members/${account.uid}`, { uid: account.uid, role: "member" });
+/** Puts `account` in a sample crib, as an invite would, joining it at `joinedMs`. */
+const joinSampleCrib = (cribId = "crib-1", joinedMs = 1_000): void => {
+  seedCrib(cribId);
+  firestore.docs.set(`cribs/${cribId}/members/${account.uid}`, {
+    uid: account.uid,
+    role: "player",
+    displayName: account.displayName,
+    joinedAt: storedAt(joinedMs),
+  });
 };
 
 // The fake server stamps every write at one moment, so the runner counts as
@@ -146,6 +151,66 @@ describe("startTerminal", () => {
       runner: runnerId,
     });
     expect(firestore.docs.has("cribs/crib-1/leases/pip")).toBe(false);
+  });
+
+  it("asks which crib to run for someone in several, naming whose each is", async () => {
+    joinSampleCrib("crib-1", 1_000);
+    joinSampleCrib("crib-2", 2_000);
+    firestore.docs.set("cribs/crib-2", {
+      ...firestore.docs.get("cribs/crib-2"),
+      name: "Thistle Hollow",
+    });
+    const { last } = start(fakeServices().services);
+
+    await settle();
+
+    expect(last()).toMatchObject({
+      kind: "whichCrib",
+      choice: {
+        kind: "unsure",
+        named: null,
+        cribs: [
+          { cribId: "crib-1", name: "Mossbell Meadow" },
+          { cribId: "crib-2", name: "Thistle Hollow" },
+        ],
+      },
+    });
+    expect(firestore.docs.has("cribs/crib-1/critters/burrow-home")).toBe(false);
+    expect(firestore.docs.has("cribs/crib-2/critters/burrow-home")).toBe(false);
+  });
+
+  it("runs the crib --crib names, or the one the checkout's critter lives in", async () => {
+    joinSampleCrib("crib-1", 1_000);
+    joinSampleCrib("crib-2", 2_000);
+    firestore.docs.set("cribs/crib-2", {
+      ...firestore.docs.get("cribs/crib-2"),
+      name: "Thistle Hollow",
+    });
+    const named = start(fakeServices(account, { crib: "thistle hollow" }).services);
+
+    await settle();
+    await named.stop();
+
+    expect(named.last()).toMatchObject({ kind: "running", crib: { cribId: "crib-2" } });
+    expect(firestore.docs.has("cribs/crib-2/critters/burrow-home")).toBe(true);
+
+    const again = start(fakeServices().services);
+
+    await settle();
+
+    expect(again.last()).toMatchObject({ kind: "running", crib: { cribId: "crib-2" } });
+  });
+
+  it("says when --crib names none of their cribs", async () => {
+    joinSampleCrib();
+    const { last } = start(fakeServices(account, { crib: "Elsewhere" }).services);
+
+    await settle();
+
+    expect(last()).toMatchObject({
+      kind: "whichCrib",
+      choice: { kind: "unknown", named: "Elsewhere", cribs: [{ cribId: "crib-1" }] },
+    });
   });
 
   it("never moves a critter in twice, keeping a name someone gave it", async () => {

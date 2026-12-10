@@ -81,7 +81,7 @@ describe("runPluginsCommand", () => {
       ),
     ).toBe(1);
     expect(printed.slice(1)).toEqual([
-      "The crib has no plugin called Figma: cribbit plugins lists them.",
+      "None of your cribs has a plugin called Figma: cribbit plugins lists them.",
     ]);
   });
 });

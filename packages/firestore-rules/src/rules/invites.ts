@@ -20,9 +20,10 @@ export const longestInvite = "duration.value(7, 'd')";
 
 /**
  * Invitations into a crib. Anyone signed in may read one whose code they hold,
- * which is how the person invited sees whose crib it is before joining, but no
- * one can list them, so a code is only ever learned from its link. Only the
- * crib's owner opens or withdraws one.
+ * which is how the person invited sees whose crib it is before joining. Only
+ * the crib's owner lists them, and only their own crib's, so they can see which
+ * links are still open and withdraw one; everyone else learns a code only from
+ * its link. Only the owner opens or withdraws one.
  */
 export const createInvitesRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   return class extends FirestoreRulesModel {
@@ -32,6 +33,12 @@ export const createInvitesRules = (root: RootFunctions): IFirestoreRulesModelCon
 
     override get(): Condition {
       return rule(call(root.isSignedIn));
+    }
+
+    // A query is allowed only when its `cribId` filter names a crib the caller
+    // owns, so nobody can page through other cribs' codes.
+    override list(): Condition {
+      return rule(call(root.isCribOwner, field<InviteDocument>(stored, "cribId")));
     }
 
     override create(): Condition {

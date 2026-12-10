@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { CribHosting } from "@cribbit/models";
 
-import { AccountProvider } from "../../account/AccountContext";
 import { pip } from "../../account/fakeAccounts.test-utils";
 import type { CribSnapshot } from "../../crib/cribSnapshot";
 import { sampleCrib, sampleRunner, useSampleCrib } from "../../crib/sampleCrib.test-utils";
+import { InMeadow } from "../../CribChooser/CribChoice.test-utils";
 import { OptionsDialog } from "./OptionsDialog";
 
 type HostingSeams = {
@@ -40,14 +40,14 @@ const openOptions = async (
 ) => {
   const user = userEvent.setup();
   render(
-    <AccountProvider value={{ account, signOut, mayHost }}>
+    <InMeadow account={account} mayHost={mayHost} signOut={signOut}>
       <OptionsDialog
         addPlugin={vi.fn(async () => {})}
         crib={crib}
         removePlugin={vi.fn()}
         setHosting={setHosting}
       />
-    </AccountProvider>,
+    </InMeadow>,
   );
   await user.click(screen.getByRole("button", { name: "Options" }));
   return { dialog: await screen.findByRole("dialog", { name: "Options" }), user };
@@ -61,6 +61,7 @@ describe("OptionsDialog", () => {
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       "Plugins",
       "Crib",
+      "People",
       "Account",
       "Controls",
       "LLM Models",
@@ -126,9 +127,9 @@ describe("OptionsDialog", () => {
   it("adds plugins to the crib for everyone in it, keeping them after closing", async () => {
     const user = userEvent.setup();
     render(
-      <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
+      <InMeadow>
         <StoredCrib setHosting={vi.fn()} />
-      </AccountProvider>,
+      </InMeadow>,
     );
     await user.click(screen.getByRole("button", { name: "Options" }));
     const dialog = await screen.findByRole("dialog", { name: "Options" });
@@ -155,9 +156,9 @@ describe("OptionsDialog", () => {
     const chosen = vi.fn();
     const user = userEvent.setup();
     render(
-      <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => true }}>
+      <InMeadow mayHost={async () => true}>
         <StoredCrib setHosting={chosen} />
-      </AccountProvider>,
+      </InMeadow>,
     );
     await user.click(screen.getByRole("button", { name: "Options" }));
     const dialog = await screen.findByRole("dialog", { name: "Options" });

@@ -6,6 +6,7 @@ import { isLive } from "@cribbit/crib";
 import type { PermissionAnswer } from "../agents/agentTask";
 import type { TerminalStep } from "../terminalSession";
 import { CheckoutCritter } from "./CheckoutCritter/CheckoutCritter";
+import { WhichCrib } from "./WhichCrib/WhichCrib";
 import { WorkPanel } from "./WorkPanel/WorkPanel";
 
 type StepOf<Kind extends TerminalStep["kind"]> = Extract<TerminalStep, { kind: Kind }>;
@@ -51,6 +52,7 @@ const screens: {
       <Text color="cyan">{webUrl}</Text>
     </Box>
   ),
+  whichCrib: ({ choice }) => <WhichCrib choice={choice} />,
   running: (step, onAnswer) => (
     <Box flexDirection="column" gap={1}>
       <Text dimColor>Signed in as {step.account.displayName}</Text>

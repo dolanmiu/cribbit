@@ -60,6 +60,20 @@ critter's runner may change what it is doing (its status, needs and position), a
 check the lease in the same transaction, so a tab that lost its critters while asleep cannot wake
 up and write stale state over the runner that took them on.
 
+## People coming and going
+
+Someone joins a crib by writing their own membership with an invite's code, which the rules accept
+only while the invite is open and belongs to that crib (see
+[Sharing your crib](./the-meadow.md#sharing-your-crib)). Their tab then offers itself as a runner
+like anyone else's, and takes its share of the critters.
+
+Leaving closes the meadow first, so the tab stops its runner while it's still allowed to, and only
+then removes the membership: the client sends writes in the order they're made. Someone the owner
+takes out can't do that, so their runners stop beating once the rules turn them away, and their
+critters move to another computer within about a minute and a half, as when a laptop sleeps.
+Critters that live in their checkouts have nowhere to go, and wait for a terminal that can't come
+back.
+
 ## Homes
 
 An agent working in a checkout can only run on the computer that checkout is on. So a critter has
@@ -440,9 +454,6 @@ done once by hand in the `cribbit-app` project:
 
 ## Still to come for local cribs
 
-- **Inviting people.** A crib can already have players beside its owner, through invitations that
-  last a week, and the rules check both. Nothing in the app makes or accepts an invitation yet, so
-  today each crib is its owner's, shared between their own computers.
 - **Clock drift.** Liveness is judged by each computer's own clock, so one running far ahead keeps
   trying claims the rules refuse until the others' beats catch up. Measuring the offset from the
   runner's own heartbeat would remove that.

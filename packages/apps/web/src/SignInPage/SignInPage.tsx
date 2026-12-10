@@ -11,6 +11,8 @@ type SignInPageProps = {
   status: SignInStatus;
   /** Starts signing in; absent where nobody can sign in. */
   onSignIn?: () => void;
+  /** Whether they came by an invite link, which only says whose crib once they've signed in. */
+  invited?: boolean;
 };
 
 const notes: Readonly<Record<SignInStatus, string>> = {
@@ -26,11 +28,14 @@ const notes: Readonly<Record<SignInStatus, string>> = {
  * them to sign in. Nobody plays signed out, because a crib lives in Firestore
  * and is shared with the people its owner invites.
  *
+ * An invite link can't say whose crib it is until they've signed in, since
+ * only someone signed in may read it, so the card just says they're invited.
+ *
  * While Auth is still finding out whether a session was restored, only the
  * meadow shows, so a returning visitor goes straight in without the card
  * flashing up first.
  */
-export const SignInPage = ({ status, onSignIn }: SignInPageProps) => {
+export const SignInPage = ({ status, onSignIn, invited = false }: SignInPageProps) => {
   const note = notes[status];
 
   if (status === "checking") {
@@ -45,7 +50,11 @@ export const SignInPage = ({ status, onSignIn }: SignInPageProps) => {
           onPress: onSignIn,
           disabled: status === "pending" || status === "unavailable",
         }}
-        lede="Your agents, at home. Sign in to open your crib, and to build it with the friends you invite."
+        lede={
+          invited
+            ? "Someone has asked you into their crib. Sign in to see whose, and to join them."
+            : "Your agents, at home. Sign in to open your crib, and to build it with the friends you invite."
+        }
         note={note}
         noteTone={status === "failed" ? "error" : undefined}
         title="Cribbit"

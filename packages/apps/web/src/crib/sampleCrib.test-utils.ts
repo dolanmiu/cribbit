@@ -62,6 +62,15 @@ export const sampleCrib = (): InhabitedCrib => {
     boards: { layouts: [], cards: [] },
     sheets: [],
     chats: [],
+    members: [
+      {
+        uid: pip.uid,
+        role: "owner",
+        displayName: pip.displayName,
+        photoUrl: pip.photoUrl,
+        joinedAtMs: 1_000,
+      },
+    ],
   };
 };
 

@@ -25,7 +25,7 @@ import { startTerminal, type TerminalSession, type TerminalStep } from "./termin
 import { TerminalScreen } from "./ui/TerminalScreen";
 
 /** Steps after which the terminal has nothing more to do. */
-const finalSteps: ReadonlySet<TerminalStep["kind"]> = new Set(["noCrib", "failed"]);
+const finalSteps: ReadonlySet<TerminalStep["kind"]> = new Set(["noCrib", "whichCrib", "failed"]);
 
 const run = async (args: readonly string[]): Promise<number> => {
   const settings = readSettings();
@@ -88,6 +88,7 @@ const run = async (args: readonly string[]): Promise<number> => {
       db: firebase.db,
       webUrl: settings.webUrl,
       checkout,
+      crib: command.crib,
       startSignIn: startBrowserSignIn,
       openInBrowser,
       agent: chooseAgent(process.env, command.agent),
@@ -125,7 +126,7 @@ const run = async (args: readonly string[]): Promise<number> => {
   await app.waitUntilExit();
   await session.stop();
 
-  return latest.step.kind === "failed" ? 1 : 0;
+  return latest.step.kind === "failed" || latest.step.kind === "whichCrib" ? 1 : 0;
 };
 
 // Firebase keeps connections open, so the process is ended once the runner has left.

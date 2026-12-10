@@ -29,7 +29,12 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
   };
 
   const cribs = {
-    openCrib: vi.fn(async () => current.cribId),
+    openCrib: vi.fn<CribStore["openCrib"]>(async () => current.cribId),
+    foundCrib: vi.fn<CribStore["foundCrib"]>(async (account) => account.uid),
+    renameCrib: vi.fn<CribStore["renameCrib"]>(async (_cribId, name) => {
+      current = { ...current, name };
+      watcher?.(current);
+    }),
     watch: vi.fn((_cribId: string, onChange: (crib: CribSnapshot) => void, onError) => {
       watcher = onChange;
       failWatch = onError;

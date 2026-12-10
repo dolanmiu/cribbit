@@ -6,6 +6,8 @@ import type { CribHosting } from "@cribbit/models";
 import { useSignedIn } from "../../../account/AccountContext";
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import { whereCrittersRun } from "../../../crib/runner/whereCrittersRun";
+import { CribName } from "./CribName/CribName";
+import { YourCribs } from "./YourCribs/YourCribs";
 
 import "./cribPanel.css";
 
@@ -62,10 +64,12 @@ const useMayHost = (isOwner: boolean): boolean | null => {
 };
 
 /**
- * Where the crib runs, and whose computer runs each critter right now. Only
- * the owner may choose, and hosting only while their subscription is active,
- * which the rules check again. The choice shows the crib as stored, so it
- * moves when the write comes back, for every player at once.
+ * The crib itself: its name, where it runs, whose computer runs each critter
+ * right now, and the person's other cribs to move to. Only the owner may
+ * rename it or choose where it runs, and hosting only while their
+ * subscription is active, which the rules check again. The choice shows the
+ * crib as stored, so it moves when the write comes back, for every player at
+ * once.
  */
 export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
   const { account } = useSignedIn();
@@ -91,9 +95,12 @@ export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
       <header className="options-panel__header">
         <h3 className="options-panel__title">Crib</h3>
         <p className="options-panel__lede">
-          Where your critters run, and whose computer is running each of them.
+          {isOwner ? "Its name, where" : `${crib.name}: where`} your critters run, and whose
+          computer is running each of them.
         </p>
       </header>
+
+      {isOwner && <CribName crib={crib} />}
 
       <fieldset className="crib-panel__hosting">
         <legend className="crib-panel__heading">Where it runs</legend>
@@ -138,6 +145,8 @@ export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
           ))}
         </ul>
       </section>
+
+      <YourCribs openCribId={crib.cribId} />
     </div>
   );
 };

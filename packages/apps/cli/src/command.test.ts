@@ -8,6 +8,7 @@ describe("readCommand", () => {
     expect(readCommand([])).toEqual({
       kind: "run",
       agent: undefined,
+      crib: undefined,
       task: undefined,
       refresh: true,
       chats: true,
@@ -15,6 +16,7 @@ describe("readCommand", () => {
     expect(readCommand(["fix", "the", "flaky", "test"])).toEqual({
       kind: "run",
       agent: undefined,
+      crib: undefined,
       task: "fix the flaky test",
       refresh: true,
       chats: true,
@@ -22,16 +24,34 @@ describe("readCommand", () => {
     expect(readCommand(["--agent", "codex", "tidy the README"])).toEqual({
       kind: "run",
       agent: "codex",
+      crib: undefined,
       task: "tidy the README",
       refresh: true,
       chats: true,
     });
   });
 
+  it("runs the critter in the crib named, for someone in more than one", () => {
+    expect(readCommand(["--crib", "Thistle Hollow", "--agent", "claude", "sweep", "up"])).toEqual({
+      kind: "run",
+      agent: "claude",
+      crib: "Thistle Hollow",
+      task: "sweep up",
+      refresh: true,
+      chats: true,
+    });
+    expect(readCommand(["sweep", "--crib"])).toEqual({
+      kind: "wrong",
+      message: 'Say which crib after --crib, such as --crib "Mossbell Meadow".',
+    });
+    expect(readCommand(["--crib", "--no-chats"])).toMatchObject({ kind: "wrong" });
+  });
+
   it("leaves wired-up furniture alone when asked not to refresh it", () => {
     expect(readCommand(["--no-refresh", "tidy", "up"])).toEqual({
       kind: "run",
       agent: undefined,
+      crib: undefined,
       task: "tidy up",
       refresh: false,
       chats: true,
@@ -42,6 +62,7 @@ describe("readCommand", () => {
     expect(readCommand(["--no-chats", "tidy", "up", "--no-refresh"])).toEqual({
       kind: "run",
       agent: undefined,
+      crib: undefined,
       task: "tidy up",
       refresh: false,
       chats: false,
