@@ -11,7 +11,6 @@ import {
   createRunnerWrites,
   createSheetStore,
   createTaskWrites,
-  findCrib,
   runCrib,
   type StoredPlugin,
 } from "@cribbit/crib/firestore";
@@ -22,6 +21,7 @@ import type { AgentChoice } from "./agents/agentChoice";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agents/agentTask";
 import { pluginServers } from "./agents/pluginServers";
 import { startChatter } from "./crib/chatter";
+import { chooseCrib, type CribChoice } from "./crib/chooseCrib";
 import { startHookRefresher } from "./crib/hookRefresher";
 import { moveIn } from "./crib/moveIn";
 import { createTaskRunner, idleWork, type WorkState } from "./crib/taskRunner";
@@ -34,6 +34,11 @@ export type TerminalStep =
   | { readonly kind: "starting" }
   | { readonly kind: "signingIn"; readonly url: string }
   | { readonly kind: "noCrib"; readonly webUrl: string }
+  /** They're in more than one crib and nothing said which, or `--crib` named none of them. */
+  | {
+      readonly kind: "whichCrib";
+      readonly choice: Extract<CribChoice, { kind: "unsure" | "unknown" }>;
+    }
   | {
       readonly kind: "running";
       readonly account: TerminalAccount;
@@ -50,6 +55,8 @@ export type TerminalServices = {
   readonly db: Firestore;
   readonly webUrl: string;
   readonly checkout: Checkout;
+  /** Which of their cribs to run, by name or id, as `--crib` said it. */
+  readonly crib?: string;
   readonly startSignIn: (webUrl: string) => Promise<BrowserSignIn>;
   readonly openInBrowser: (url: string) => void;
   /** The agent that works through the critter's tasks, or why there is none. */
@@ -101,7 +108,8 @@ const messageOf = (error: unknown): string => {
  * agent working through its tasks, until stopped. Each step goes to `onStep`.
  *
  * A crib is founded by the web app, which also builds its meadow, so someone
- * with none yet is sent there first.
+ * with none yet is sent there first. Someone in more than one crib says which
+ * with `--crib`, unless the checkout's critter already lives in one.
  */
 export const startTerminal = (
   services: TerminalServices,
@@ -135,16 +143,25 @@ export const startTerminal = (
   const run = async (): Promise<void> => {
     onStep({ kind: "starting" });
     const account = (await accounts.restore()) ?? (await signInThroughBrowser());
-    const cribId = stopped ? null : await findCrib(db, account.uid);
+    const choice = stopped
+      ? null
+      : await chooseCrib(db, account.uid, { named: services.crib, home: checkout.home });
 
-    if (stopped) {
+    if (stopped || choice === null) {
       return;
     }
 
-    if (cribId === null) {
+    if (choice.kind === "none") {
       onStep({ kind: "noCrib", webUrl });
       return;
     }
+
+    if (choice.kind !== "chosen") {
+      onStep({ kind: "whichCrib", choice });
+      return;
+    }
+
+    const { cribId } = choice.crib;
 
     const runner = terminalRunner(account, checkout.home);
     let latest: RunningCrib | null = null;

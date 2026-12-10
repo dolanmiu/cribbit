@@ -35,7 +35,10 @@ const catchSubmits = (): { action: string; method: string; fields: object }[] =>
 
 const renderConnect = (search: string, accounts = createFakeAccounts().accounts) => {
   render(
-    <App backend={{ accounts, cribs: {} as never }} location={{ pathname: "/connect", search }} />,
+    <App
+      backend={{ accounts, cribs: {} as never, people: {} as never }}
+      location={{ pathname: "/connect", search }}
+    />,
   );
 
   return { accounts, user: userEvent.setup() };

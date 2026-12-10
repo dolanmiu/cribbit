@@ -44,8 +44,10 @@ Cribbit is in early development, and expect things to change quickly. Today:
   it asks, from the meadow.
 - **Agents use the crib**, through its own tools: they wire furniture up to show your calendar or
   inbox, keep kanban boards, file notes, draw diagrams, and reach your other tools through plugins.
+- **People share a crib.** Its owner sends friends a link to join, and everyone in it sees the
+  same meadow and gives the critters work. You can be in several cribs and move between them.
 
-Still to come: inviting people into your crib, earning furniture, billing for hosted cribs, agents
-on Cribbit's servers, and the desktop app and Chrome extension, which are placeholders for now.
+Still to come: earning furniture, billing for hosted cribs, agents on Cribbit's servers, and the
+desktop app and Chrome extension, which are placeholders for now.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.

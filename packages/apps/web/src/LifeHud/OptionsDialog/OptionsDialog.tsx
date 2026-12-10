@@ -22,12 +22,14 @@ import {
   CribIcon,
   ModelIcon,
   OptionsIcon,
+  PeopleIcon,
   PluginIcon,
   PrivacyIcon,
 } from "../HudIcon";
 import { AccountPanel } from "./AccountPanel/AccountPanel";
 import { ControlsPanel } from "./ControlsPanel/ControlsPanel";
 import { CribPanel } from "./CribPanel/CribPanel";
+import { PeoplePanel } from "./PeoplePanel/PeoplePanel";
 import { PluginsPanel } from "./PluginsPanel/PluginsPanel";
 import { UpcomingPanel } from "./UpcomingPanel/UpcomingPanel";
 
@@ -65,7 +67,7 @@ const upcomingTabs: readonly UpcomingTab[] = [
 /**
  * The tray's options button and the dialog it opens. Its pages show the open
  * crib as it stands, so the Plugins page lists the servers everyone in the
- * crib shares, and the Crib page where it runs.
+ * crib shares, the Crib page where it runs, and the People page who is in it.
  */
 type OptionsDialogProps = {
   readonly crib: CribSnapshot;
@@ -129,6 +131,10 @@ export const OptionsDialog = ({
               <CribIcon />
               <span className="options-dialog__tab-label">Crib</span>
             </TabsTrigger>
+            <TabsTrigger className="options-dialog__tab" value="people">
+              <PeopleIcon />
+              <span className="options-dialog__tab-label">People</span>
+            </TabsTrigger>
             <TabsTrigger className="options-dialog__tab" value="account">
               <AccountIcon />
               <span className="options-dialog__tab-label">Account</span>
@@ -150,6 +156,9 @@ export const OptionsDialog = ({
           </TabsContent>
           <TabsContent className="options-dialog__page" value="crib">
             <CribPanel crib={crib} setHosting={setHosting} />
+          </TabsContent>
+          <TabsContent className="options-dialog__page" value="people">
+            <PeoplePanel crib={crib} />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="controls">
             <ControlsPanel />

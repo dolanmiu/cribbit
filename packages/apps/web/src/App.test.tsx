@@ -1,12 +1,13 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useSignedIn } from "./account/AccountContext";
 import { createFakeAccounts, pip } from "./account/fakeAccounts.test-utils";
 import { App } from "./App";
 import type { OpenCrib } from "./crib/cribSnapshot";
 import { createFakeCribs } from "./crib/fakeCribs.test-utils";
+import { cloversInvite, createFakePeople } from "./people/fakePeople.test-utils";
 
 vi.mock("@react-three/fiber", async () => {
   const React = await import("react");
@@ -31,13 +32,22 @@ vi.mock("./IsometricRtsDemo", () => ({
   },
 }));
 
-const renderApp = () => {
+// Joining remembers the crib joined on this browser, which no other test should inherit.
+afterEach(() => window.localStorage.clear());
+
+const renderApp = (pathname = "/") => {
   const fake = createFakeAccounts();
   const { cribs } = createFakeCribs();
+  const { people } = createFakePeople();
 
-  render(<App backend={{ accounts: fake.accounts, cribs }} />);
+  render(
+    <App
+      backend={{ accounts: fake.accounts, cribs, people }}
+      location={{ pathname, search: "" }}
+    />,
+  );
 
-  return { ...fake, user: userEvent.setup() };
+  return { ...fake, cribs, people, user: userEvent.setup() };
 };
 
 describe("App", () => {
@@ -97,6 +107,41 @@ describe("App", () => {
 
     expect(accounts.signOut).toHaveBeenCalledOnce();
     expect(await screen.findByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
+  });
+
+  it("asks someone who opens an invite link to sign in, then whether to join", async () => {
+    const { restore, finishSignIn, user, cribs, people } = renderApp(`/join/${cloversInvite.code}`);
+
+    act(() => restore(null));
+
+    expect(screen.getByText(/Someone has asked you into their crib/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
+    await act(async () => finishSignIn(pip));
+
+    expect(
+      await screen.findByRole("heading", { name: "Join Thistle Hollow?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Clover has asked you into Thistle Hollow/)).toBeInTheDocument();
+    expect(cribs.openCrib).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Join Thistle Hollow" }));
+
+    expect(people.join).toHaveBeenCalledWith(cloversInvite, pip);
+    expect(await screen.findByText("Pip Meadows's meadow, home to 3")).toBeInTheDocument();
+    expect(cribs.openCrib).toHaveBeenCalledWith(pip, "clovers-crib");
+    expect(window.location.pathname).toBe("/");
+  });
+
+  it("opens their own crib when they turn an invite down for now", async () => {
+    const { restore, user, cribs, people } = renderApp(`/join/${cloversInvite.code}`);
+
+    act(() => restore(pip));
+    await user.click(await screen.findByRole("button", { name: "Not now" }));
+
+    expect(people.join).not.toHaveBeenCalled();
+    expect(await screen.findByText("Pip Meadows's meadow, home to 3")).toBeInTheDocument();
+    expect(cribs.openCrib).toHaveBeenCalledWith(pip, null);
   });
 
   it("cannot sign anyone in on a build with no Firebase configuration", () => {

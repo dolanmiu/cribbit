@@ -19,7 +19,8 @@ import {
   createRunnerWrites,
   createSheetStore,
   createTaskWrites,
-  findCrib,
+  homeCrib,
+  listMemberships,
   type StoredHook,
   type StoredKeepsake,
   type StoredPlugin,
@@ -36,9 +37,10 @@ import {
 import type { Account } from "../../account/account";
 import type { BuildPlan } from "../../building/plan/buildPlan";
 import type { PlacedFurniture } from "../../furniture/footprint";
-import type { CribStore } from "../cribSnapshot";
+import type { CribMember, CribStore } from "../cribSnapshot";
 import { answerQuestion } from "./answerQuestion";
 import { foundCrib } from "./founding";
+import { watchMembers } from "./members";
 import { createPlanWrites } from "./planWrites";
 import { planOf } from "./readPlan";
 
@@ -74,11 +76,13 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const planWrites = createPlanWrites(db);
 
   return {
-    async openCrib(account) {
-      const cribId = await findCrib(db, account.uid);
+    async openCrib(account, preferred) {
+      const memberships = await listMemberships(db, account.uid);
+      const chosen =
+        memberships.find(({ cribId }) => cribId === preferred)?.cribId ?? homeCrib(memberships);
 
-      if (cribId !== null) {
-        return cribId;
+      if (chosen !== null) {
+        return chosen;
       }
 
       // Everyone's first crib is founded at their own uid, so two tabs (or a
@@ -87,7 +91,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       try {
         await foundCribAt(db, account.uid, account);
       } catch (error) {
-        const founded = await findCrib(db, account.uid);
+        const founded = homeCrib(await listMemberships(db, account.uid));
 
         if (founded === null) {
           throw error;
@@ -99,9 +103,21 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       return account.uid;
     },
 
+    // Their own crib always lives at their uid, so founding it twice is refused.
+    async foundCrib(account) {
+      await foundCribAt(db, account.uid, account);
+
+      return account.uid;
+    },
+
+    async renameCrib(cribId, name) {
+      await updateDoc(doc(db, cribPath(cribId)), { name });
+    },
+
     // The crib as runners see it, its plan and its furniture are held back
     // until all have reported once, so the meadow never opens half-loaded;
-    // hooks, boards, sheets, keepsakes, chats and plugins only add to it, so they follow when heard.
+    // hooks, boards, sheets, keepsakes, chats, plugins and members only add to
+    // it, so they follow when heard.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
@@ -112,6 +128,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let plugins: readonly StoredPlugin[] = [];
       let boards: Boards = { layouts: [], cards: [] };
       let sheets: readonly Sheet[] = [];
+      let members: readonly CribMember[] = [];
       const report = () => {
         if (running !== undefined && plan !== undefined && furniture !== undefined) {
           onChange({
@@ -124,6 +141,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
             keepsakes,
             chats,
             plugins,
+            members,
           });
         }
       };
@@ -190,6 +208,15 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           cribId,
           (filed) => {
             sheets = filed;
+            report();
+          },
+          onError,
+        ),
+        watchMembers(
+          db,
+          cribId,
+          (people) => {
+            members = people;
             report();
           },
           onError,

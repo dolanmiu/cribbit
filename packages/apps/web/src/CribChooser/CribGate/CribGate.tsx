@@ -2,16 +2,18 @@ import { useCallback, useMemo } from "react";
 
 import { nextOrder } from "@cribbit/crib";
 
-import type { Account } from "../account/account";
-import { useSignedIn } from "../account/AccountContext";
-import type { CribStore, InhabitedCrib, OpenCrib } from "../crib/cribSnapshot";
-import { useCribRunner } from "../crib/runner/useCribRunner";
-import { type CribState, useCrib } from "../crib/useCrib";
-import { useOwnersTimeZone } from "../crib/useOwnersTimeZone";
-import { IsometricRtsDemo } from "../IsometricRtsDemo";
-import { MeadowNotice } from "../MeadowBackdrop/MeadowBackdrop";
+import type { Account } from "../../account/account";
+import { useSignedIn } from "../../account/AccountContext";
+import type { CribStore, InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
+import { useCribRunner } from "../../crib/runner/useCribRunner";
+import { type CribState, useCrib } from "../../crib/useCrib";
+import { useOwnersTimeZone } from "../../crib/useOwnersTimeZone";
+import { IsometricRtsDemo } from "../../IsometricRtsDemo";
+import { MeadowNotice, MeadowPage } from "../../MeadowBackdrop/MeadowBackdrop";
+import { MeadowCard } from "../../MeadowBackdrop/MeadowCard/MeadowCard";
+import { useCribChoice } from "../CribChoiceContext";
 
-const notices: Readonly<Record<Exclude<CribState["kind"], "open">, string>> = {
+const notices: Readonly<Record<Exclude<CribState["kind"], "open" | "gone">, string>> = {
   opening: "Opening your crib…",
   failed: "Your crib couldn't be opened. Check your connection, then refresh to try again.",
   empty: "Nobody lives in this crib yet.",
@@ -22,13 +24,39 @@ const reportFailedWrite = (error: unknown) => {
   console.error("A change to the crib didn't save.", error);
 };
 
+type CribGateProps = {
+  readonly cribs: CribStore;
+  /** The crib they chose last, opened while they're still in it. */
+  readonly preferred: string | null;
+};
+
 /**
- * Opens the signed-in person's crib before the meadow shows it, so the stage
- * only ever draws a crib Firestore has reported.
+ * Opens one of the signed-in person's cribs before the meadow shows it, so
+ * the stage only ever draws a crib Firestore has reported. Someone taken out
+ * of the crib while it's open is told so, and sent on to their own.
  */
-export const CribGate = ({ cribs }: { cribs: CribStore }) => {
+export const CribGate = ({ cribs, preferred }: CribGateProps) => {
   const { account } = useSignedIn();
-  const state = useCrib(cribs, account);
+  const { people, openCrib } = useCribChoice();
+  const { uid } = account;
+  const isMember = useCallback(
+    async (cribId: string) => (await people.listCribs(uid)).some((crib) => crib.cribId === cribId),
+    [people, uid],
+  );
+  const state = useCrib(cribs, account, preferred, isMember);
+
+  if (state.kind === "gone") {
+    return (
+      <MeadowPage>
+        <MeadowCard
+          action={{ label: "Go to your crib", onPress: () => openCrib(null) }}
+          lede="Its owner may have taken you out of it, or you left it in another window."
+          note=""
+          title="You're no longer in this crib"
+        />
+      </MeadowPage>
+    );
+  }
 
   if (state.kind !== "open") {
     return <MeadowNotice>{notices[state.kind]}</MeadowNotice>;

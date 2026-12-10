@@ -1,7 +1,18 @@
 /*
- * The Crib page: where the crib runs, as two choices, and where each critter
- * runs now. Both sit in dashed hairline cards, like the Account page's.
+ * The Crib page: its name, where the crib runs, as two choices, where each
+ * critter runs now, and the person's other cribs. The lists sit in dashed
+ * hairline cards, like the Account page's.
  */
+.crib-panel__name-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.crib-panel__cribs {
+  display: grid;
+  gap: 0.6rem;
+}
+
 .crib-panel__hosting {
   display: grid;
   gap: 0.6rem;
@@ -90,7 +101,7 @@
 .crib-panel__place {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1rem;
   padding: 0.7rem 1rem;

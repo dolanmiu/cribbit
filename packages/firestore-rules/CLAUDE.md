@@ -44,7 +44,7 @@ required wherever a document records when. Those writes check membership with
 membership that way that joining would not have given them. Founding a crib
 again over one that stands is refused, because its `createdAt` cannot change. Only the owner renames or deletes a
 crib, chooses whether it is hosted (and only with the `hosted` claim billing
-sets), opens invites or removes players. Every clock write stamps `keptAt` with
+sets), opens, lists or withdraws invites, or removes players. Every clock write stamps `keptAt` with
 the server's time; keeping the clock moves only that stamp.
 
 Running a crib is guarded by liveness, judged by the server's clock against

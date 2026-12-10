@@ -5,6 +5,8 @@ export type Command =
   | {
       readonly kind: "run";
       readonly agent?: string;
+      /** Which of their cribs to run, by name or id, for someone in more than one. */
+      readonly crib?: string;
       readonly task?: string;
       /** Whether to look the critter's wired-up hooks up again as they come due. */
       readonly refresh: boolean;
@@ -23,17 +25,19 @@ export type Command =
   | { readonly kind: "help" }
   | { readonly kind: "wrong"; readonly message: string };
 
-export const usage = `Usage: cribbit [--agent <name>] ["a task for this checkout's critter"]
+export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task for this checkout's critter"]
        cribbit sign-out
 
   cribbit                 Connect this checkout to your crib and run its critter
   cribbit "fix the test"  Give the critter a task, and run it
   --agent <name>          The agent to work with: claude, codex, gemini or qwen
+  --crib <name>           The crib to run the critter in, for someone in more
+                          than one: its name, or its id if two share a name
   --no-refresh            Don't queue tasks to look wired-up furniture up again
   --no-chats              Don't let the critter's agent chat on its breaks
   cribbit sign-out        Sign this computer's terminal out of Cribbit, and of
                           every plugin
-  cribbit plugins         List the crib's plugins, and which need signing in
+  cribbit plugins         List your cribs' plugins, and which need signing in
   cribbit plugins sign-in <name>
                           Sign this computer in to a plugin, such as Notion,
                           in your browser, so its agents can use it
@@ -50,6 +54,41 @@ well, which cost tokens.`;
 
 /** Options that turn something off, and take no value. */
 const switches = ["--no-refresh", "--no-chats"];
+
+/** Options that take a value, and what to say when it's missing. */
+const valued = {
+  "--agent": "Say which agent after --agent, such as --agent claude.",
+  "--crib": 'Say which crib after --crib, such as --crib "Mossbell Meadow".',
+} as const;
+
+type ValuedOption = keyof typeof valued;
+
+/** Where each valued option and its value sit among the arguments, or what's wrong. */
+const readValues = (
+  args: readonly string[],
+): { values: Partial<Record<ValuedOption, string>>; taken: Set<number> } | string => {
+  const values: Partial<Record<ValuedOption, string>> = {};
+  const taken = new Set<number>();
+
+  for (const option of Object.keys(valued) as ValuedOption[]) {
+    const at = args.indexOf(option);
+
+    if (at === -1) {
+      continue;
+    }
+
+    const value = args[at + 1];
+
+    if (value === undefined || value.startsWith("-") || value.trim().length === 0) {
+      return valued[option];
+    }
+
+    values[option] = value.trim();
+    taken.add(at).add(at + 1);
+  }
+
+  return { values, taken };
+};
 
 /** Reads `cribbit mcp`'s arguments: which crib, and which critter's agent it serves. */
 const mcpCommand = (args: readonly string[]): Command => {
@@ -112,16 +151,13 @@ export const readCommand = (args: readonly string[]): Command => {
     return { kind: "help" };
   }
 
-  const at = args.indexOf("--agent");
-  const agent = at === -1 ? undefined : args[at + 1];
+  const read = readValues(args);
 
-  if (at !== -1 && (agent === undefined || agent.startsWith("-"))) {
-    return { kind: "wrong", message: "Say which agent after --agent, such as --agent claude." };
+  if (typeof read === "string") {
+    return { kind: "wrong", message: read };
   }
 
-  const words = args.filter(
-    (word, index) => !switches.includes(word) && (at === -1 || (index !== at && index !== at + 1)),
-  );
+  const words = args.filter((word, index) => !switches.includes(word) && !read.taken.has(index));
   const unknown = words.find((word) => word.startsWith("--"));
 
   if (unknown !== undefined) {
@@ -136,7 +172,8 @@ export const readCommand = (args: readonly string[]): Command => {
 
   return {
     kind: "run",
-    agent,
+    agent: read.values["--agent"],
+    crib: read.values["--crib"],
     task: task.length > 0 ? task : undefined,
     refresh: !args.includes("--no-refresh"),
     chats: !args.includes("--no-chats"),

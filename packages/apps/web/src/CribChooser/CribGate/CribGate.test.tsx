@@ -2,11 +2,12 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { AccountProvider } from "../account/AccountContext";
-import { pip } from "../account/fakeAccounts.test-utils";
-import type { CribStore, OpenCrib } from "../crib/cribSnapshot";
-import { createFakeCribs } from "../crib/fakeCribs.test-utils";
-import { sampleCrib } from "../crib/sampleCrib.test-utils";
+import { pip } from "../../account/fakeAccounts.test-utils";
+import type { CribStore, OpenCrib } from "../../crib/cribSnapshot";
+import { createFakeCribs } from "../../crib/fakeCribs.test-utils";
+import { sampleCrib } from "../../crib/sampleCrib.test-utils";
+import { createFakePeople } from "../../people/fakePeople.test-utils";
+import { fakeCribChoice, InMeadow } from "../CribChoice.test-utils";
 import { CribGate } from "./CribGate";
 
 vi.mock("@react-three/fiber", async () => {
@@ -15,7 +16,7 @@ vi.mock("@react-three/fiber", async () => {
   return { Canvas: () => React.createElement("canvas") };
 });
 
-vi.mock("../IsometricRtsDemo", () => ({
+vi.mock("../../IsometricRtsDemo", () => ({
   IsometricRtsDemo: ({ crib, setClock, editPlan, queueTask, withdrawTask }: OpenCrib) => {
     return (
       <main aria-label="Meadow">
@@ -40,14 +41,20 @@ vi.mock("../IsometricRtsDemo", () => ({
   },
 }));
 
-const renderGate = (cribs: CribStore) => {
+const renderGate = (
+  cribs: CribStore,
+  {
+    preferred = null,
+    choice = fakeCribChoice(),
+  }: { preferred?: string | null; choice?: ReturnType<typeof fakeCribChoice> } = {},
+) => {
   const view = render(
-    <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
-      <CribGate cribs={cribs} />
-    </AccountProvider>,
+    <InMeadow choice={choice}>
+      <CribGate cribs={cribs} preferred={preferred} />
+    </InMeadow>,
   );
 
-  return { ...view, user: userEvent.setup() };
+  return { ...view, choice, user: userEvent.setup() };
 };
 
 describe("CribGate", () => {
@@ -75,7 +82,36 @@ describe("CribGate", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("Opening your crib…");
     expect(await screen.findByText("Pip, Clover, Bramble")).toBeInTheDocument();
-    expect(cribs.openCrib).toHaveBeenCalledWith(pip);
+    expect(cribs.openCrib).toHaveBeenCalledWith(pip, null);
+  });
+
+  it("opens the crib they chose last, while they're still in it", async () => {
+    const { cribs } = createFakeCribs();
+
+    renderGate(cribs, { preferred: "clovers-crib" });
+
+    await screen.findByText("Pip, Clover, Bramble");
+    expect(cribs.openCrib).toHaveBeenCalledWith(pip, "clovers-crib");
+  });
+
+  it("says when they've been taken out of the crib, and sends them on to their own", async () => {
+    const { cribs, breakWatch } = createFakeCribs();
+    const fake = createFakePeople();
+    const choice = fakeCribChoice({ people: fake.people });
+    const { user } = renderGate(cribs, { choice });
+
+    await screen.findByText("Pip, Clover, Bramble");
+    fake.setCribs([]);
+    act(() => breakWatch());
+
+    expect(
+      await screen.findByRole("heading", { name: "You're no longer in this crib" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("main", { name: "Meadow" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Go to your crib" }));
+
+    expect(choice.openCrib).toHaveBeenCalledWith(null);
   });
 
   it("writes the clock and the plan to the open crib, as the signed-in person", async () => {
@@ -155,7 +191,7 @@ describe("CribGate", () => {
     await screen.findByText("Pip, Clover, Bramble");
     act(() => breakWatch());
 
-    expect(screen.getByRole("status")).toHaveTextContent("Your crib couldn't be opened.");
+    expect(await screen.findByText(/Your crib couldn't be opened\./)).toBeInTheDocument();
   });
 
   it("says so when the crib could not be founded", async () => {

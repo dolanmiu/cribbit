@@ -1,13 +1,30 @@
 import type { Firestore } from "firebase/firestore";
 
-import { createPluginStore, findCrib, type StoredPlugin } from "@cribbit/crib/firestore";
+import { createPluginStore, listMemberships, type StoredPlugin } from "@cribbit/crib/firestore";
 
 import type { TerminalAccounts } from "../account/terminalAccounts";
 
+/** One crib's plugins, read once: the first report is all it needs. */
+const readPlugins = (db: Firestore, cribId: string): Promise<readonly StoredPlugin[]> => {
+  return new Promise((resolve, reject) => {
+    // Firestore reports after `watch` returns, so `stop` is there to call.
+    const stop = createPluginStore(db).watch(
+      cribId,
+      (plugins) => {
+        resolve(plugins);
+        setTimeout(() => stop());
+      },
+      reject,
+    );
+  });
+};
+
 /**
- * The plugins of the crib this computer's terminal is signed in to, read
- * once, or why they can't be: `cribbit plugins` runs apart from the
- * terminal, so it needs the terminal to have signed in first.
+ * The plugins of every crib this computer's terminal is signed in to, each
+ * address once, or why they can't be read: `cribbit plugins` runs apart from
+ * the terminal, so it needs the terminal to have signed in first. A sign-in
+ * belongs to a plugin's address rather than to a crib, so one covers every
+ * crib that adds the plugin, and nobody has to say which crib they mean.
  */
 export const cribPlugins = async (
   accounts: Pick<TerminalAccounts, "restore">,
@@ -20,21 +37,15 @@ export const cribPlugins = async (
     return "Run cribbit in a checkout first, to sign this computer in to Cribbit.";
   }
 
-  const cribId = await findCrib(db, account.uid);
+  const memberships = await listMemberships(db, account.uid);
 
-  if (cribId === null) {
+  if (memberships.length === 0) {
     return `You're not in a crib yet: make one at ${webUrl}.`;
   }
 
-  return new Promise((resolve, reject) => {
-    // The first report is all it needs; Firestore reports after `watch` returns.
-    const stop = createPluginStore(db).watch(
-      cribId,
-      (plugins) => {
-        resolve(plugins);
-        setTimeout(() => stop());
-      },
-      reject,
-    );
-  });
+  const plugins = (
+    await Promise.all(memberships.map(({ cribId }) => readPlugins(db, cribId)))
+  ).flat();
+
+  return plugins.filter((plugin, at) => plugins.findIndex(({ url }) => url === plugin.url) === at);
 };

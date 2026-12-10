@@ -55,9 +55,11 @@ export const firestore = (() => {
     stampedAt,
     module: {
       serverTimestamp: () => serverTime,
+      Timestamp: { fromMillis: (ms: number) => ({ toMillis: () => ms }) },
       collection: (_db: unknown, path: string) => ({ path, collection: true }),
       collectionGroup: (_db: unknown, id: string) => ({ group: id }),
       doc: (_db: unknown, path: string) => ({ path }),
+      getDoc: async (ref: { path: string }) => snapshotOf(ref.path),
       where: (field: string, _op: string, value: unknown) => ({ field, value }),
       limit: () => null,
       query: (

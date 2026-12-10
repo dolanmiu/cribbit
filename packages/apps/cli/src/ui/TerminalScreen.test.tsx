@@ -73,6 +73,46 @@ describe("TerminalScreen", () => {
     );
   });
 
+  it("asks which crib to run, saying whose each is and how to choose", () => {
+    const listing = { role: "player" as const, joinedAtMs: 1, ownerName: "Clover" };
+    const frame = frameOf({
+      kind: "whichCrib",
+      choice: {
+        kind: "unsure",
+        named: null,
+        cribs: [
+          { ...listing, cribId: "mine", name: "Mossbell Meadow", role: "owner" },
+          { ...listing, cribId: "clovers", name: "Thistle Hollow" },
+        ],
+      },
+    });
+
+    expect(frame).toContain("You're in more than one crib.");
+    expect(frame).toMatch(/Mossbell Meadow\s+yours/);
+    expect(frame).toMatch(/Thistle Hollow\s+Clover's/);
+    expect(frame).toContain('cribbit --crib "Mossbell Meadow"');
+  });
+
+  it("names cribs that share a name by their ids", () => {
+    const listing = { role: "player" as const, joinedAtMs: 1, ownerName: "Clover" };
+    const frame = frameOf({
+      kind: "whichCrib",
+      choice: {
+        kind: "unsure",
+        named: "Mossbell Meadow",
+        cribs: [
+          { ...listing, cribId: "crib-a", name: "Mossbell Meadow" },
+          { ...listing, cribId: "crib-b", name: "Mossbell Meadow", ownerName: "Sam" },
+        ],
+      },
+    });
+
+    expect(frame).toContain('More than one of your cribs is called "Mossbell Meadow"');
+    expect(frame).toMatch(/crib-a\s+Clover's/);
+    expect(frame).toMatch(/crib-b\s+Sam's/);
+    expect(frame).toContain('cribbit --crib "crib-a"');
+  });
+
   it("shows the checkout's critter running here, with its needs", () => {
     const frame = frameOf(runningStep("me"));
 
