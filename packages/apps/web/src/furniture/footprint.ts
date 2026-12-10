@@ -3,7 +3,7 @@ import type { FurnitureKind } from "@cribbit/models";
 
 import type { Vec2 } from "../building/geometry/vec2";
 
-/** The shop turns a piece this much at a time. */
+/** Buy mode turns a piece this much at a time. */
 export const quarterTurn = Math.PI / 2;
 
 /** A piece of furniture standing in the crib, as the meadow sees it. */

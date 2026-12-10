@@ -38,7 +38,7 @@ furniture.
 Cribbit is in early development, and expect things to change quickly. Today:
 
 - **The meadow** is a web app where your crib lives: critters with needs, a shared clock, walls and
-  rooms you build, and furniture from the shop.
+  rooms you build, and furniture you buy.
 - **The terminal** runs a critter's agent in a checkout on your computer: Claude Code, Codex,
   Gemini CLI, Qwen Code or any other ACP agent. Anyone in the crib can give it work and answer what
   it asks, from the meadow.

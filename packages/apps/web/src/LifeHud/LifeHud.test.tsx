@@ -6,8 +6,8 @@ import { AccountProvider } from "../account/AccountContext";
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { BuildTool } from "../building/mode/buildTools";
 import { useSampleCrib } from "../crib/sampleCrib.test-utils";
+import type { HeldPiece } from "../furniture/buyMode";
 import type { PlacedFurniture } from "../furniture/footprint";
-import type { HeldPiece } from "../furniture/shopMode";
 import { LifeHud } from "./LifeHud";
 import type { HudMode } from "./ModeSwitch/ModeSwitch";
 
@@ -57,7 +57,7 @@ const Harness = ({
           onUndo: vi.fn(),
           onRedo: vi.fn(),
         }}
-        shop={{
+        buy={{
           held,
           note: held === null ? "Pick something" : `Holding the ${held.kind}`,
           choose: (kind) => setHeld({ kind, rotation: 0, id: null }),
@@ -92,13 +92,13 @@ afterEach(() => {
 });
 
 describe("LifeHud", () => {
-  it("names the place, marks the sample data and centres the camera on request", () => {
+  it("names the place, keeps quiet while the camera is still, and centres it on request", () => {
     const onRecentre = vi.fn();
     render(<Harness onRecentre={onRecentre} panStatus="idle" />);
 
     expect(screen.getByRole("heading", { name: "Mossbell Meadow" })).toBeInTheDocument();
-    expect(screen.getByText("POC · sample data")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge or press WASD to pan");
+    expect(screen.queryByText(/sample data|WASD/)).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     fireEvent.click(screen.getByRole("button", { name: "Recentre camera" }));
     expect(onRecentre).toHaveBeenCalledOnce();
@@ -132,11 +132,11 @@ describe("LifeHud", () => {
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
   });
 
-  it("raises the shop in Shop mode, an aisle at a time, and reports what's in hand", () => {
+  it("raises the catalogue in Buy mode, an aisle at a time, and reports what's in hand", () => {
     render(<Harness panStatus="idle" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Shop" }));
-    expect(screen.getByRole("region", { name: "Shop" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Buy" }));
+    expect(screen.getByRole("region", { name: "Furniture to buy" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Pick something");
     expect(screen.getByRole("button", { name: "Bookshelf" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Bed" })).not.toBeInTheDocument();
@@ -150,8 +150,8 @@ describe("LifeHud", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Pick something");
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
-    expect(screen.queryByRole("region", { name: "Shop" })).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Move to an edge or press WASD to pan");
+    expect(screen.queryByRole("region", { name: "Furniture to buy" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("raises the selected critter's needs in Live mode only", () => {

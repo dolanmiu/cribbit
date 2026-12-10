@@ -10,9 +10,10 @@ import type { BuildTool } from "../building/mode/buildTools";
 import type { OpenCrib } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";
 import type { PlacedFurniture } from "../furniture/footprint";
-import type { ShopMode } from "../furniture/useShopMode";
+import type { BuyMode } from "../furniture/useBuyMode";
 import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";
+import { BuyPalette } from "./BuyPalette/BuyPalette";
 import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
 import { FlowerCard } from "./FlowerCard/FlowerCard";
@@ -21,15 +22,19 @@ import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 import { PieceCard } from "./PieceCard/PieceCard";
 import { PlayPause } from "./PlayPause/PlayPause";
-import { ShopPalette } from "./ShopPalette/ShopPalette";
 
 import "./lifeHud.css";
 
 /** What the camera is doing, as the HUD reports it to the visitor. */
 export type PanStatus = "idle" | "panning" | "centred";
 
-const panMessages: Record<PanStatus, string> = {
-  idle: "Move to an edge or press WASD to pan",
+/**
+ * What the status line says while the camera moves. A still camera says
+ * nothing, leaving the line to Build and Buy; how to move it is on the
+ * Options dialog's Controls page instead.
+ */
+const panMessages: Record<PanStatus, string | null> = {
+  idle: null,
   panning: "Camera panning",
   centred: "Camera centred",
 };
@@ -47,8 +52,8 @@ export type HudBuildControls = {
   onRedo: () => void;
 };
 
-/** The shop as the tray drives it: the piece in hand, the line for the status, and what to do with it. */
-export type HudShopControls = Pick<ShopMode, "held" | "note" | "choose" | "turn" | "putAway">;
+/** Buy mode as the tray drives it: the piece in hand, the line for the status, and what to do with it. */
+export type HudBuyControls = Pick<BuyMode, "held" | "note" | "choose" | "turn" | "putAway">;
 
 /** The stored crib the tray brings to life, and the writes a player makes from it. */
 export type HudMeadow = Pick<
@@ -86,20 +91,20 @@ type LifeHudProps = {
   mode: HudMode;
   onModeChange: (mode: HudMode) => void;
   build: HudBuildControls;
-  shop: HudShopControls;
+  buy: HudBuyControls;
   chosen: HudChosen;
 };
 
-/** Build and Shop each say what to do next, or why the change in hand won't go. */
+/** Build and Buy each say what to do next, or why the change in hand won't go. */
 const getModeNote = (
   mode: HudMode,
   build: HudBuildControls,
-  shop: HudShopControls,
+  buy: HudBuyControls,
 ): string | null => {
   const notes: Record<HudMode, string | null> = {
     live: null,
     build: build.note,
-    shop: shop.note,
+    buy: buy.note,
   };
 
   return notes[mode];
@@ -108,7 +113,7 @@ const getModeNote = (
 /**
  * The single floating tray over the full-screen meadow. It gathers everything a
  * life-sim keeps at hand, so the scene itself never needs other chrome. It runs
- * the meadow's life too, because the clock, roster and needs card all read it.
+ * the meadow's life too, because pause and play, the roster and the needs card all read it.
  */
 export const LifeHud = ({
   meadow,
@@ -117,20 +122,17 @@ export const LifeHud = ({
   mode,
   onModeChange,
   build,
-  shop,
+  buy,
   chosen,
 }: LifeHudProps) => {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
   const selected = findCritter(life.critters, chosen.critter ?? life.critters[0].id);
-  const modeNote = getModeNote(mode, build, shop);
-  const statusMessage =
-    panStatus === "idle" && modeNote !== null ? modeNote : panMessages[panStatus];
+  const modeNote = getModeNote(mode, build, buy);
+  const statusMessage = panMessages[panStatus] ?? modeNote;
 
   return (
     <TooltipProvider delay={250}>
       <section aria-label="Meadow controls" className="life-hud">
-        <span className="life-hud__sample">POC · sample data</span>
-
         <CritterRoster
           critters={life.critters}
           onSelect={chosen.chooseCritter}
@@ -203,12 +205,12 @@ export const LifeHud = ({
             tool={build.tool}
           />
         )}
-        {mode === "shop" && (
-          <ShopPalette
-            held={shop.held}
-            onChoose={shop.choose}
-            onPutAway={shop.putAway}
-            onTurn={shop.turn}
+        {mode === "buy" && (
+          <BuyPalette
+            held={buy.held}
+            onChoose={buy.choose}
+            onPutAway={buy.putAway}
+            onTurn={buy.turn}
           />
         )}
       </section>

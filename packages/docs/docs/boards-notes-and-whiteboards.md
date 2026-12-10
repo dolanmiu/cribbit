@@ -7,7 +7,7 @@ title: Boards, notes and whiteboards
 
 Three pieces of furniture keep things for your critters' agents, so the household can see them in
 the meadow: a **kanban board** keeps cards, a **filing cabinet** keeps notes, and a **whiteboard**
-keeps diagrams. All three are in the shop's work aisle.
+keeps diagrams. All three are in Buy mode's work aisle.
 
 Agents keep them; you watch. Click one in Live mode to read it in full. To change what's on it, ask
 a critter, by giving it a task in the meadow or from its terminal:
@@ -79,7 +79,7 @@ copied again on a schedule.
 
 ### Keep a board in a Notion database
 
-1. In Shop mode, pick a kanban board from the **Work** aisle, and put it down.
+1. In Buy mode, pick a kanban board from the **Work** aisle, and put it down.
 2. In Live mode, click it. Under **Keep it somewhere else, such as Notion**, paste the database's
    link and press **Ask** with a critter's name, such as **Ask Pip**. Only critters with an agent,
    the ones a terminal moved in for a checkout, are offered.
@@ -107,5 +107,5 @@ added on the Plugins page.
 
 ## Taking them away
 
-Putting a board, cabinet or whiteboard away in Shop mode takes everything it kept with it: its
+Putting a board, cabinet or whiteboard away in Buy mode takes everything it kept with it: its
 cards, notes or diagrams. Anything kept in Notion stays in Notion.

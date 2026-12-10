@@ -9,7 +9,7 @@ export type PaintTone = "solid" | "add" | "blocked";
 const ToneContext = createContext<PaintTone>("solid");
 
 /**
- * Draws everything inside it in `tone`. A piece the shop is placing is a
+ * Draws everything inside it in `tone`. A piece being placed in Buy mode is a
  * flat, see-through ghost, sage where it fits and terracotta where it
  * doesn't, as walls are in build mode, so it never reads as already there.
  */

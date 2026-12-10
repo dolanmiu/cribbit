@@ -6,30 +6,30 @@ import type { Lot } from "../building/lot/lot";
 import type { PlanPointerEvent } from "../building/mode/buildModeState";
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { OpenCrib } from "../crib/cribSnapshot";
-import type { PlacedFurniture } from "./footprint";
-import type { FurnitureWorld } from "./furnitureFit";
 import {
+  type BuyCommit,
+  type BuyEvent,
+  type BuyGhost,
+  buyNote,
+  buyStep,
   ghostOf,
   type HeldPiece,
-  idleShop,
-  type ShopCommit,
-  type ShopEvent,
-  type ShopGhost,
-  shopNote,
-  shopStep,
-} from "./shopMode";
+  idleBuy,
+} from "./buyMode";
+import type { PlacedFurniture } from "./footprint";
+import type { FurnitureWorld } from "./furnitureFit";
 
-/** Shop mode as the stage and the tray use it. */
-export type ShopMode = {
+/** Buy mode as the stage and the tray use it. */
+export type BuyMode = {
   readonly held: HeldPiece | null;
   /** The piece in hand where it would go, drawn as a ghost. */
-  readonly ghost: ShopGhost | null;
+  readonly ghost: BuyGhost | null;
   /** The placed piece picked up to move, which stands in hand rather than where it was. */
   readonly lifted: string | null;
   readonly note: string;
-  /** Ground pointer events while the shop is open, or `null` while it's closed. */
+  /** Ground pointer events in Buy mode, or `null` while it's closed. */
   readonly onPointer: ((event: PlanPointerEvent) => void) | null;
-  /** Picks a placed piece up, while the shop is open with nothing in hand. */
+  /** Picks a placed piece up, in Buy mode with nothing in hand. */
   readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
   readonly choose: (kind: FurnitureKind) => void;
   readonly turn: () => void;
@@ -38,10 +38,10 @@ export type ShopMode = {
 };
 
 /**
- * The ground's pointer, as the shop hears it: where it is, a click, or gone.
+ * The ground's pointer, as Buy mode hears it: where it is, a click, or gone.
  * A click points there first, since a touch screen has no pointer to follow.
  */
-const shopEventsOf = (event: PlanPointerEvent): ShopEvent[] => {
+const buyEventsOf = (event: PlanPointerEvent): BuyEvent[] => {
   switch (event.type) {
     case "pointerMove":
       return [{ type: "point", at: event.pointer.at }];
@@ -57,25 +57,25 @@ const shopEventsOf = (event: PlanPointerEvent): ShopEvent[] => {
 type FurnitureWrites = Pick<OpenCrib, "placeFurniture" | "moveFurniture" | "removeFurniture">;
 
 /**
- * Runs shop mode over the stored crib: what's in hand, where it would go, and
+ * Runs Buy mode over the stored crib: what's in hand, where it would go, and
  * the write each finished gesture makes. A piece put down shows at once,
  * because Firestore reports a write to its own listeners before the server
  * has it.
  */
-export const useShopMode = (
+export const useBuyMode = (
   lot: Lot,
   active: boolean,
   crib: { readonly plan: BuildPlan; readonly furniture: readonly PlacedFurniture[] },
   writes: FurnitureWrites,
-): ShopMode => {
-  const [state, setState] = useState(idleShop);
+): BuyMode => {
+  const [state, setState] = useState(idleBuy);
   // Steps read the latest state and crib, so events arriving between renders build on each other.
   const world: FurnitureWorld = { lot, ...crib };
   const latest = useRef({ state, world, writes });
 
   latest.current = { ...latest.current, world, writes };
 
-  const commit = (change: ShopCommit): void => {
+  const commit = (change: BuyCommit): void => {
     const { placeFurniture, moveFurniture, removeFurniture } = latest.current.writes;
 
     if (change.type === "place") {
@@ -87,8 +87,8 @@ export const useShopMode = (
     }
   };
 
-  const send = (event: ShopEvent): void => {
-    const step = shopStep(latest.current.state, event, latest.current.world);
+  const send = (event: BuyEvent): void => {
+    const step = buyStep(latest.current.state, event, latest.current.world);
 
     latest.current = { ...latest.current, state: step.state };
     setState(step.state);
@@ -98,14 +98,14 @@ export const useShopMode = (
     }
   };
 
-  const shown = active ? state : idleShop;
+  const shown = active ? state : idleBuy;
 
   return {
     held: shown.held,
     ghost: ghostOf(shown, world),
     lifted: shown.held?.id ?? null,
-    note: shopNote(shown, world),
-    onPointer: active ? (event) => shopEventsOf(event).forEach(send) : null,
+    note: buyNote(shown, world),
+    onPointer: active ? (event) => buyEventsOf(event).forEach(send) : null,
     onPickUp: active && shown.held === null ? (piece) => send({ type: "pickUp", piece }) : null,
     choose: (kind) => send({ type: "choose", kind }),
     turn: () => send({ type: "turn" }),

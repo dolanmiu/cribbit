@@ -3,29 +3,29 @@ import { describe, expect, it } from "vitest";
 import { meadowLot } from "../building/lot/lot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { p } from "../building/planFixtures.test-utils";
+import { type BuyEvent, buyNote, type BuyState, buyStep, ghostOf, idleBuy } from "./buyMode";
 import { type PlacedFurniture, quarterTurn } from "./footprint";
 import type { FurnitureWorld } from "./furnitureFit";
-import { ghostOf, idleShop, type ShopEvent, shopNote, type ShopState, shopStep } from "./shopMode";
 
 const armchair: PlacedFurniture = { id: "f1", kind: "armchair", at: p(1, 5), rotation: 0 };
 const world: FurnitureWorld = { lot: meadowLot, plan: emptyPlan, furniture: [armchair] };
 
-/** Runs `events` from an idle shop, keeping every write they make. */
-const run = (...events: ShopEvent[]) => {
-  return events.reduce<{ state: ShopState; commits: unknown[] }>(
+/** Runs `events` from Buy mode with nothing in hand, keeping every write they make. */
+const run = (...events: BuyEvent[]) => {
+  return events.reduce<{ state: BuyState; commits: unknown[] }>(
     ({ state, commits }, event) => {
-      const step = shopStep(state, event, world);
+      const step = buyStep(state, event, world);
 
       return {
         state: step.state,
         commits: step.commit === null ? commits : [...commits, step.commit],
       };
     },
-    { state: idleShop, commits: [] },
+    { state: idleBuy, commits: [] },
   );
 };
 
-describe("shopStep", () => {
+describe("buyStep", () => {
   it("puts a new piece down where it's pointed, on the quarter-unit grid", () => {
     const { state, commits } = run(
       { type: "choose", kind: "bed" },
@@ -61,7 +61,7 @@ describe("shopStep", () => {
     expect(commits).toEqual([]);
     expect(state.held?.kind).toBe("bed");
     expect(ghostOf(state, world)?.misfit).toBe("on another piece");
-    expect(shopNote(state, world)).toBe("Something's already there");
+    expect(buyNote(state, world)).toBe("Something's already there");
   });
 
   it("picks a placed piece up to move and turn it, writing only where it ends up", () => {
@@ -101,10 +101,8 @@ describe("shopStep", () => {
   });
 
   it("tells the player what to do next", () => {
-    expect(shopNote(idleShop, world)).toBe(
-      "Pick something from the shop, or click a piece to move it",
-    );
-    expect(shopNote(run({ type: "pickUp", piece: armchair }).state, world)).toBe(
+    expect(buyNote(idleBuy, world)).toBe("Pick something to buy, or click a piece to move it");
+    expect(buyNote(run({ type: "pickUp", piece: armchair }).state, world)).toBe(
       "Click to put it down · R to turn · Delete to put it away",
     );
   });

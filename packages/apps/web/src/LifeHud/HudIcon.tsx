@@ -122,7 +122,7 @@ export const RedoIcon = () => {
   );
 };
 
-export const ShopIcon = () => {
+export const BuyIcon = () => {
   return (
     <HudIcon>
       <path d="M5.4 8.6h13.2l-1.2 10.6H6.6L5.4 8.6Z" />
@@ -175,6 +175,15 @@ export const AccountIcon = () => {
     <HudIcon>
       <circle cx="12" cy="8.5" r="3.5" />
       <path d="M5 19.5a7 7 0 0 1 14 0" />
+    </HudIcon>
+  );
+};
+
+export const ControlsIcon = () => {
+  return (
+    <HudIcon>
+      <rect height="11" rx="2.5" width="18" x="3" y="6.5" />
+      <path d="M7 10.4h.01M10.3 10.4h.01M13.7 10.4h.01M17 10.4h.01M8.5 13.8h7" />
     </HudIcon>
   );
 };

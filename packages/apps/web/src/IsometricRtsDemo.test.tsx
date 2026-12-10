@@ -21,8 +21,6 @@ vi.mock("@react-three/fiber", async () => {
   };
 });
 
-const idleMessage = "Move to an edge or press WASD to pan";
-
 const renderStage = () => {
   return render(
     <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
@@ -52,7 +50,7 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByTestId("r3f-canvas")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Meadow controls" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Mossbell Meadow" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
       "Mossbell Meadow",
       "Pip's needs",
@@ -69,17 +67,17 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
 
     fireEvent.pointerMove(stage, { clientX: 410, clientY: 320 });
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     fireEvent.pointerMove(stage, { clientX: 810, clientY: 320 });
     fireEvent.pointerLeave(stage);
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     fireEvent.click(screen.getByRole("button", { name: "Recentre camera" }));
     expect(screen.getByRole("status")).toHaveTextContent("Camera centred");
 
     fireEvent.pointerMove(stage, { clientX: 410, clientY: 320 });
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("supports keyboard panning and keeps it active when the pointer leaves", () => {
@@ -98,7 +96,7 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
 
     fireEvent.keyUp(stage, { key: "ArrowUp" });
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("keeps the edge-pan status when a keyboard key is released at the edge", () => {
@@ -120,11 +118,11 @@ describe("IsometricRtsDemo", () => {
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
     fireEvent.keyDown(stage, { key: "Enter" });
     fireEvent.keyUp(stage, { key: "Enter" });
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     fireEvent.keyDown(stage, { key: "w" });
     fireEvent.blur(stage);
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("opens the build palette in Build mode and puts the active tool's hint in the status", () => {
@@ -151,7 +149,7 @@ describe("IsometricRtsDemo", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("offers undo and redo while building, with nothing to take back yet", () => {
@@ -169,13 +167,13 @@ describe("IsometricRtsDemo", () => {
     expect(fireEvent.keyDown(stage, { key: "z", ctrlKey: true, altKey: true })).toBe(true);
   });
 
-  it("opens the shop in Shop mode, turns the piece in hand with R, and puts it back with Escape", () => {
+  it("opens the catalogue in Buy mode, turns the piece in hand with R, and puts it back with Escape", () => {
     renderStage();
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Buy" }));
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Pick something from the shop, or click a piece to move it",
+      "Pick something to buy, or click a piece to move it",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Bookshelf" }));

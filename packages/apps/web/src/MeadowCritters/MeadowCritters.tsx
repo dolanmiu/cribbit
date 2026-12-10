@@ -50,7 +50,7 @@ type MeadowCrittersProps = {
   readonly boards: Boards;
   /** The sheets agents keep, whose diagrams whiteboards show. */
   readonly sheets: readonly Sheet[];
-  /** A piece picked up in the shop, drawn in hand rather than where it stood. */
+  /** A piece picked up in Buy mode, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
   /** What clicking a piece does in this mode, if anything: see `Furnishings`. */
   readonly onPiece: ((piece: PlacedFurniture) => void) | null;
@@ -104,7 +104,7 @@ export const MeadowCritters = memo(
       () => [...navBlockers(plan), ...groundBlockers(household, furniture)],
       [plan, household, furniture],
     );
-    // A piece in hand in the shop isn't anywhere to sit until it's put down.
+    // A piece in hand in Buy mode isn't anywhere to sit until it's put down.
     const home = useMemo(
       () =>
         furnishedHome(

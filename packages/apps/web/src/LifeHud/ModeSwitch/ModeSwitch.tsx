@@ -2,18 +2,18 @@ import type { ReactNode } from "react";
 
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 
-import { BuildIcon, LiveIcon, ShopIcon } from "../HudIcon";
+import { BuildIcon, BuyIcon, LiveIcon } from "../HudIcon";
 
 /**
  * The life-sim modes the HUD offers: Live to watch and tend the household,
- * Build to put up walls, and Shop to furnish the crib.
+ * Build to put up walls, and Buy to furnish the crib.
  */
-export type HudMode = "live" | "build" | "shop";
+export type HudMode = "live" | "build" | "buy";
 
 const modeOptions: readonly { value: HudMode; label: string; icon: ReactNode }[] = [
   { value: "live", label: "Live", icon: <LiveIcon /> },
   { value: "build", label: "Build", icon: <BuildIcon /> },
-  { value: "shop", label: "Shop", icon: <ShopIcon /> },
+  { value: "buy", label: "Buy", icon: <BuyIcon /> },
 ];
 
 type ModeSwitchProps = {

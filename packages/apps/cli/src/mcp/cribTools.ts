@@ -135,7 +135,7 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
 
       return said(
         listed.length === 0
-          ? "Nothing stands in the crib yet: the household buys furniture in the meadow's shop."
+          ? "Nothing stands in the crib yet: the household buys furniture in the meadow, in Buy mode."
           : JSON.stringify(listed, null, 2),
       );
     },

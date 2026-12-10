@@ -10,8 +10,6 @@
   --meadow: #98c28d;
   --sage: #7d9d7c;
   --deep-leaf: #46604e;
-  --badge-paper: #fffae9;
-  --badge-text: #596c59;
   --faint-line: #9cad8c;
   --rim: #fffdf2;
   --surround: #b4d4d8;
@@ -58,8 +56,6 @@
   --color-meadow: var(--meadow);
   --color-sage: var(--sage);
   --color-deep-leaf: var(--deep-leaf);
-  --color-badge-paper: var(--badge-paper);
-  --color-badge-text: var(--badge-text);
   --color-faint-line: var(--faint-line);
   --color-rim: var(--rim);
   --color-surround: var(--surround);

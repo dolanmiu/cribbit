@@ -27,7 +27,8 @@ you say no). Real critters move in when you run [`cribbit`](./cli.md) in a check
   you've clicked in it.
 - **Recentre** with the round button beside **Options**.
 
-The camera looks down at a fixed angle and zoom.
+The camera looks down at a fixed angle and zoom. The tray doesn't repeat these: they're on the
+**Controls** page in [Options](#options), with every other key.
 
 ## The tray
 
@@ -42,7 +43,7 @@ The tray along the bottom holds everything else:
   There's no faster speed, since nothing makes an agent work faster. Life also stops a couple of
   minutes after the last of you leaves (see
   [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
-- **Options**, and the **mode switch**: **Live**, **Build** and **Shop**.
+- **Options**, and the **mode switch**: **Live**, **Build** and **Buy**.
 
 ## Day and night
 
@@ -150,11 +151,10 @@ out or what won't fit.
 back as 50 steps. The plan is shared, so undo only takes back what you built while nobody else has
 built over it since; if someone has, it says so rather than take their work away too.
 
-## Shop mode
+## Buy mode
 
-Shop is for furniture, in three aisles: **Work**, **Home** and **Garden**. See
-[Furniture](./furniture.md) for every piece and what it does. Everything in the shop is free for
-now.
+Buy is for furniture, in three aisles: **Work**, **Home** and **Garden**. See
+[Furniture](./furniture.md) for every piece and what it does. Everything is free for now.
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
    doesn't. It has to go on the lot, can't cross a wall, and can't sit on something else.
@@ -176,6 +176,7 @@ To move a piece, click it with nothing in hand, then put it down somewhere else.
   away; it needs a subscription, and only the crib's owner can choose it. Below that, **Running
   now** lists where each critter runs. See [Running a crib](./running-a-crib.md).
 - **Account**: who you're signed in as, and **Sign out**.
+- **Controls**: how to get around the meadow, and the keys in each mode, as in [Keys](#keys) below.
 
 **LLM Models**, **Appearance** and **Privacy** are there too, marked _Not ready yet_.
 
@@ -188,8 +189,8 @@ To move a piece, click it with nothing in hand, then put it down somewhere else.
 | Shift               | Build | Draws a straight wall                       |
 | Ctrl+Z or ⌘Z        | Build | Undoes your latest building                 |
 | Ctrl+Shift+Z or ⌘⇧Z | Build | Does it again; Ctrl+Y does too              |
-| R                   | Shop  | Turns the piece in hand                     |
-| Delete or Backspace | Shop  | Puts the piece in hand away                 |
+| R                   | Buy   | Turns the piece in hand                     |
+| Delete or Backspace | Buy   | Puts the piece in hand away                 |
 
 ## Accessibility and small screens
 

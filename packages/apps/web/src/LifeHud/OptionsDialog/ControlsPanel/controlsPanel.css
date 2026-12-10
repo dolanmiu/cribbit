@@ -1,0 +1,73 @@
+/*
+ * The Controls page: each mode's keys in a dashed hairline card, like the
+ * Crib page's, with the keys as small paper caps.
+ */
+.controls-panel__group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.controls-panel__heading {
+  margin: 0;
+  color: var(--deep-leaf);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.controls-panel__list {
+  display: grid;
+  margin: 0;
+  padding: 0.35rem 1rem;
+  border: 1px dashed var(--hairline);
+  border-radius: 1.25rem;
+}
+
+.controls-panel__row {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding: 0.5rem 0;
+}
+
+.controls-panel__row + .controls-panel__row {
+  border-top: 1px dashed var(--hairline);
+}
+
+.controls-panel__how {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.controls-panel__does {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.controls-panel__key {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--hairline);
+  border-bottom-width: 2px;
+  border-radius: 0.45rem;
+  background: var(--rim);
+  color: var(--deep-leaf);
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* On narrow screens each control's description sits under its keys. */
+@media (max-width: 640px) {
+  .controls-panel__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

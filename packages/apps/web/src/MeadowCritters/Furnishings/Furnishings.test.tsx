@@ -44,7 +44,7 @@ describe("Furnishings", () => {
     expect(shelf.props["rotation-y"]).toBe(Math.PI / 2);
   });
 
-  it("picks a piece up when clicked in the shop, and leaves it out while it's in hand", async () => {
+  it("picks a piece up when clicked in Buy mode, and leaves it out while it's in hand", async () => {
     const onPiece = vi.fn();
     const renderer = await ReactThreeTestRenderer.create(
       <Furnishings

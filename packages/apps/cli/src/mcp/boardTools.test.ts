@@ -116,7 +116,7 @@ describe("the board tools", () => {
     const none = await connect([piece("rug", "rug")]);
 
     expect((await none.call("read_board")).content[0].text).toBe(
-      "No kanban board stands in the crib: the household buys one in the meadow's shop.",
+      "No kanban board stands in the crib: the household buys one in the meadow, in Buy mode.",
     );
 
     const two = await connect([piece("a", "kanban-board"), piece("b", "kanban-board")]);

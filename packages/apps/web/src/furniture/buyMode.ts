@@ -4,21 +4,21 @@ import type { Vec2 } from "../building/geometry/vec2";
 import { type FurnitureSetting, type PlacedFurniture, quarterTurn } from "./footprint";
 import { type FurnitureWorld, type Misfit, misfitOf } from "./furnitureFit";
 
-/** A piece in hand: one from the shop, or one picked up to move. */
+/** A piece in hand: one being bought, or one picked up to move. */
 export type HeldPiece = {
   readonly kind: FurnitureKind;
   readonly rotation: number;
-  /** The piece being moved, or `null` for a new one from the shop. */
+  /** The piece being moved, or `null` for a new one being bought. */
   readonly id: string | null;
 };
 
-export type ShopState = {
+export type BuyState = {
   readonly held: HeldPiece | null;
   /** Where the pointer is on the ground, snapped, or `null` while it's off the meadow. */
   readonly at: Vec2 | null;
 };
 
-export type ShopEvent =
+export type BuyEvent =
   | { readonly type: "choose"; readonly kind: FurnitureKind }
   | { readonly type: "pickUp"; readonly piece: PlacedFurniture }
   | { readonly type: "point"; readonly at: Vec2 }
@@ -28,16 +28,16 @@ export type ShopEvent =
   | { readonly type: "putAway" }
   | { readonly type: "cancel" };
 
-/** What a step of the shop writes to the crib. */
-export type ShopCommit =
+/** What a step of Buy mode writes to the crib. */
+export type BuyCommit =
   | { readonly type: "place"; readonly piece: Omit<PlacedFurniture, "id"> }
   | { readonly type: "move"; readonly id: string; readonly setting: FurnitureSetting }
   | { readonly type: "remove"; readonly id: string };
 
 /** The piece in hand, drawn where it would go, and why it can't if it can't. */
-export type ShopGhost = Omit<PlacedFurniture, "id"> & { readonly misfit: Misfit | null };
+export type BuyGhost = Omit<PlacedFurniture, "id"> & { readonly misfit: Misfit | null };
 
-export const idleShop: ShopState = { held: null, at: null };
+export const idleBuy: BuyState = { held: null, at: null };
 
 /** How finely pieces line up: on a quarter-unit grid, so rows of them sit square. */
 const snapStep = 0.25;
@@ -47,7 +47,7 @@ const snapped = ({ x, z }: Vec2): Vec2 => {
 };
 
 /** The piece in hand where the pointer is, or `null` with nothing in hand or nowhere to put it. */
-export const ghostOf = ({ held, at }: ShopState, world: FurnitureWorld): ShopGhost | null => {
+export const ghostOf = ({ held, at }: BuyState, world: FurnitureWorld): BuyGhost | null => {
   if (held === null || at === null) {
     return null;
   }
@@ -58,7 +58,7 @@ export const ghostOf = ({ held, at }: ShopState, world: FurnitureWorld): ShopGho
 };
 
 /** Putting the piece in hand down where the ghost stands, if it fits there. */
-const dropped = (state: ShopState, world: FurnitureWorld): ShopCommit | null => {
+const dropped = (state: BuyState, world: FurnitureWorld): BuyCommit | null => {
   const ghost = ghostOf(state, world);
 
   if (state.held === null || ghost === null || ghost.misfit !== null) {
@@ -73,17 +73,17 @@ const dropped = (state: ShopState, world: FurnitureWorld): ShopCommit | null => 
 };
 
 /**
- * One step of the shop: the state after `event`, and anything it writes to
- * the crib. Choosing from the shop or picking up a piece puts it in hand; it
+ * One step of Buy mode: the state after `event`, and anything it writes to
+ * the crib. Choosing something to buy or picking up a piece puts it in hand; it
  * follows the pointer, turns a quarter at a time, and goes down with a click
  * wherever it fits. Putting it away takes a placed piece out of the crib, or
  * puts a new one back on the shelf.
  */
-export const shopStep = (
-  state: ShopState,
-  event: ShopEvent,
+export const buyStep = (
+  state: BuyState,
+  event: BuyEvent,
   world: FurnitureWorld,
-): { readonly state: ShopState; readonly commit: ShopCommit | null } => {
+): { readonly state: BuyState; readonly commit: BuyCommit | null } => {
   const { held } = state;
 
   switch (event.type) {
@@ -134,12 +134,12 @@ const misfitNotes: Readonly<Record<Misfit, string>> = {
   "on another piece": "Something's already there",
 };
 
-/** The tray's line for the shop: what to do next, or why the piece in hand won't go there. */
-export const shopNote = (state: ShopState, world: FurnitureWorld): string => {
+/** The tray's line for Buy mode: what to do next, or why the piece in hand won't go there. */
+export const buyNote = (state: BuyState, world: FurnitureWorld): string => {
   const ghost = ghostOf(state, world);
 
   if (state.held === null) {
-    return "Pick something from the shop, or click a piece to move it";
+    return "Pick something to buy, or click a piece to move it";
   }
 
   if (ghost?.misfit != null) {

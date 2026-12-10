@@ -7,7 +7,7 @@ import type { YardFitting } from "./workYard";
 
 /**
  * Somewhere in the work yard an agent's step sends its critter: a piece from
- * the shop's catalogue, and what the critter does there.
+ * the catalogue, and what the critter does there.
  */
 export type Station = YardFitting & { readonly kind: FurnitureKind; readonly pose: Pose };
 

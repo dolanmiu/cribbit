@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { meadowLot } from "../building/lot/lot";
 import { p } from "../building/planFixtures.test-utils";
 import { named, ofType } from "../sceneQueries.test-utils";
-import { ShopLayer } from "./ShopLayer";
+import { BuyLayer } from "./BuyLayer";
 
-describe("ShopLayer", () => {
+describe("BuyLayer", () => {
   it("draws the piece in hand as a see-through ghost, sage where it fits and terracotta where not", async () => {
     const renderer = await ReactThreeTestRenderer.create(
-      <ShopLayer
+      <BuyLayer
         ghost={{ kind: "rug", at: p(0, 5), rotation: 0, misfit: null }}
         lot={meadowLot}
         onPointer={vi.fn()}
@@ -22,7 +22,7 @@ describe("ShopLayer", () => {
     expect(colourOf()).toBe("#7d9d7c");
 
     await renderer.update(
-      <ShopLayer
+      <BuyLayer
         ghost={{ kind: "rug", at: p(0, 5), rotation: 0, misfit: "on another piece" }}
         lot={meadowLot}
         onPointer={vi.fn()}
