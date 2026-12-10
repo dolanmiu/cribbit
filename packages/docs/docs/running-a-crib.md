@@ -1,12 +1,12 @@
 ---
-sidebar_position: 5
+sidebar_position: 8
 title: Running a crib
 ---
 
 # Running a crib
 
-A crib is shared: everyone invited into it sees the same critters, the same clock and the same
-walls. Something has to run those critters, which today means living through their needs, and soon
+A crib is shared: everyone in it, on every computer they open it on, sees the same critters, the
+same clock and the same walls. Something has to run those critters, which today means living through their needs, and soon
 means running the agents behind them. Cribbit gives each crib one of two homes for that work.
 
 | Crib       | Where the critters run                               | When time passes            |
@@ -420,6 +420,9 @@ done once by hand in the `cribbit-app` project:
 
 ## Still to come for local cribs
 
+- **Inviting people.** A crib can already have players beside its owner, through invitations that
+  last a week, and the rules check both. Nothing in the app makes or accepts an invitation yet, so
+  today each crib is its owner's, shared between their own computers.
 - **Clock drift.** Liveness is judged by each computer's own clock, so one running far ahead keeps
   trying claims the rules refuse until the others' beats catch up. Measuring the offset from the
   runner's own heartbeat would remove that.

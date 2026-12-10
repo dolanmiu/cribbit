@@ -1,0 +1,251 @@
+---
+sidebar_position: 7
+title: Crib tools
+---
+
+# Crib tools
+
+Every task's agent gets Cribbit's own tools, as an [MCP](https://modelcontextprotocol.io) server
+named `cribbit`. The agent starts it itself, as `cribbit mcp --crib <id> --critter <id>`, and it
+acts as whoever the terminal is signed in as, so the agent needs no Cribbit credentials of its
+own. The terminal starts the agent with it already set up; this page is for anyone curious what the
+agent sees, or wiring Cribbit into an agent by hand.
+
+Every tool answers in a line of text, or JSON for what it reads. When something can't be done, the
+answer is marked as an error and says why in a sentence the agent can act on, such as "Name which
+board with furniture_id: kanban-1, kanban-2." Wherever a tool takes `furniture_id` and the crib has
+only one piece of that kind, it can be left out.
+
+Like any tool, the agent asks you before it calls one, unless you've told it it may.
+
+## Furniture and hooks
+
+Some furniture shows things from outside the crib, on its **hooks**. See
+[Furniture](./furniture.md) for which pieces have which.
+
+### `list_furniture`
+
+Lists the furniture in the crib, with each piece's id, its hooks (what kind of value each takes,
+where it might come from, what it shows now and how it was wired up) and what it keeps, if
+anything: `board`, `notes` or `diagrams`. Read-only.
+
+### `set_hook`
+
+Shows a value on one of a piece's hooks, and records how the agent wired it up so anyone can see
+where it comes from and it can be looked up again.
+
+| Input           | Type             | What it is                                                           |
+| --------------- | ---------------- | -------------------------------------------------------------------- |
+| `furniture_id`  | string           | The piece's id, from `list_furniture`                                |
+| `hook`          | string           | Which of the piece's hooks, such as `today`                          |
+| `value`         | string or number | What it should show now                                              |
+| `wiring`        | string           | How the agent wired it up, so it can be done again the same way      |
+| `every_minutes` | integer, if any  | How often to look it up again: 0 for only when asked, or 60 to 10080 |
+
+A **text** hook takes a short line, a **count** hook a whole number, and a **level** hook a whole
+number from 0 to 100.
+
+## Keepsakes
+
+### `leave_keepsake`
+
+Leaves a keepsake of the task in hand: something lasting the agent made, such as a file it saved,
+a Notion page, a database record or a pull request. The task's flower in the garden links to it.
+
+| Input   | Type   | What it is                                             |
+| ------- | ------ | ------------------------------------------------------ |
+| `title` | string | What it is, in a line, such as "Q3 roadmap in Notion"  |
+| `where` | string | Its web address (`https://…`), or the file's full path |
+
+### `list_keepsakes`
+
+Lists what earlier tasks left behind, newest first, with where each is kept, so an agent can find
+work done before. Read-only.
+
+## Kanban boards
+
+A board has 1 to 6 columns and up to 6 swim lanes, each named in 1 to 40 characters, and holds up
+to 100 cards. A card's title is a line (up to 200 characters) and its note up to 1,000.
+
+### `read_board`
+
+Reads a board whole: its columns, its swim lanes, every card top to bottom with its id and who's on
+it (`"you"`, another critter's id, or `null`), and `kept_in` if it's a copy of a board kept
+elsewhere. Read-only.
+
+| Input          | Type           | What it is     |
+| -------------- | -------------- | -------------- |
+| `furniture_id` | string, if any | The board's id |
+
+### `set_board`
+
+Lays out a board's columns, left to right, and its swim lanes, top to bottom. It refuses a layout
+that would leave cards in a column or lane it takes away: move them first.
+
+| Input          | Type                    | What it is                    |
+| -------------- | ----------------------- | ----------------------------- |
+| `furniture_id` | string                  | The board's id                |
+| `columns`      | list of strings         | The columns, left to right    |
+| `lanes`        | list of strings, if any | The swim lanes, top to bottom |
+
+### `add_card`
+
+Adds a card to the bottom of a column: the first column and lane unless the agent names others.
+
+| Input          | Type            | What it is                 |
+| -------------- | --------------- | -------------------------- |
+| `furniture_id` | string, if any  | The board's id             |
+| `title`        | string          | The work, in a line        |
+| `note`         | string, if any  | Anything more about it     |
+| `column`       | string, if any  | Which column, by name      |
+| `lane`         | string, if any  | Which swim lane, by name   |
+| `take`         | boolean, if any | Whether the agent is on it |
+
+### `update_card`
+
+Changes a card's title or note, moves it to another column or lane (to the bottom), or says who's
+on it. Anything left out stays the same.
+
+| Input      | Type                         | What it is                       |
+| ---------- | ---------------------------- | -------------------------------- |
+| `card_id`  | string                       | The card's id, from `read_board` |
+| `title`    | string, if any               | Its new title                    |
+| `note`     | string, if any               | Its new note                     |
+| `column`   | string, if any               | The column to move it to         |
+| `lane`     | string, if any               | The swim lane to move it to      |
+| `taken_by` | `"me"` or `"nobody"`, if any | Who's on it                      |
+
+### `remove_card`
+
+Takes a card off its board for good. To mark work finished, move it to the last column instead.
+
+| Input     | Type   | What it is                       |
+| --------- | ------ | -------------------------------- |
+| `card_id` | string | The card's id, from `read_board` |
+
+### `copy_board`
+
+Copies a board kept outside the crib, such as a Notion database, onto one of the crib's boards,
+replacing everything it held in one write. The agent reads the board where it's kept with its other
+tools first. Once copied, the board is changed where it's kept and copied again; the tools above
+turn changes to it away, saying so.
+
+| Input           | Type                    | What it is                                                                                                                          |
+| --------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `furniture_id`  | string, if any          | The board's id                                                                                                                      |
+| `where`         | string                  | Its web address where it's kept, `http://` or `https://`                                                                            |
+| `wiring`        | string                  | How the agent copied it, so it can be copied again the same way                                                                     |
+| `every_minutes` | integer, if any         | How often to copy it again: 0 for only when asked, or 60 to 10080                                                                   |
+| `columns`       | list of strings         | Its columns, left to right                                                                                                          |
+| `lanes`         | list of strings, if any | Its swim lanes, top to bottom                                                                                                       |
+| `cards`         | list                    | Every card, top to bottom within its column: `title`, and if any `note`, `column`, `lane`, and `yours` (whether the agent is on it) |
+
+### `keep_board_here`
+
+Stops copying a board from where it was kept. It keeps its cards, and from then on is changed with
+the board tools here.
+
+| Input          | Type           | What it is     |
+| -------------- | -------------- | -------------- |
+| `furniture_id` | string, if any | The board's id |
+
+## Filing cabinets
+
+A note is a title (up to 200 characters) and up to 20,000 characters of text, in Markdown. A
+cabinet holds up to 50.
+
+### `list_notes`
+
+Lists the notes in the crib's filing cabinets: each one's id, its cabinet, its title, how many
+characters it runs to, and `kept_in` if it's a copy. Read-only.
+
+| Input          | Type           | What it is                       |
+| -------------- | -------------- | -------------------------------- |
+| `furniture_id` | string, if any | Only this filing cabinet's notes |
+
+### `read_note`
+
+Reads one note whole: its title, its text and `kept_in`. Read-only.
+
+| Input     | Type   | What it is                       |
+| --------- | ------ | -------------------------------- |
+| `note_id` | string | The note's id, from `list_notes` |
+
+### `write_note`
+
+Files a new note, or rewrites one whole by its id. It turns away a rewrite of a note copied from
+elsewhere: that's changed where it's kept, then copied again.
+
+| Input          | Type           | What it is                                        |
+| -------------- | -------------- | ------------------------------------------------- |
+| `note_id`      | string, if any | The note to rewrite; left out, a new one is filed |
+| `furniture_id` | string, if any | The filing cabinet's id                           |
+| `title`        | string         | What it's called, in a line                       |
+| `text`         | string         | What it says, in Markdown                         |
+
+### `copy_note`
+
+Files a copy of a page kept outside the crib, such as a Notion page, or copies it again over its
+old copy.
+
+| Input           | Type            | What it is                                    |
+| --------------- | --------------- | --------------------------------------------- |
+| `note_id`       | string, if any  | Its old copy, to copy over                    |
+| `furniture_id`  | string, if any  | The filing cabinet's id                       |
+| `title`         | string          | What it's called, in a line                   |
+| `text`          | string          | What it says, in Markdown                     |
+| `where`         | string          | Its web address where it's kept               |
+| `wiring`        | string          | How the agent copied it                       |
+| `every_minutes` | integer, if any | How often to copy it again: 0, or 60 to 10080 |
+
+### `keep_note_here`
+
+Stops copying a note from where it was kept. It keeps what it says, and from then on is rewritten
+with `write_note`.
+
+| Input     | Type   | What it is    |
+| --------- | ------ | ------------- |
+| `note_id` | string | The note's id |
+
+### `remove_note`
+
+Takes a note away for good.
+
+| Input     | Type   | What it is    |
+| --------- | ------ | ------------- |
+| `note_id` | string | The note's id |
+
+## Whiteboards
+
+A whiteboard holds up to 50 diagrams, each a title and its [Mermaid](https://mermaid.js.org/)
+source.
+
+### `read_whiteboard`
+
+Reads every diagram on a whiteboard: its id, title, Mermaid source, and who drew it. Read-only.
+
+| Input          | Type           | What it is          |
+| -------------- | -------------- | ------------------- |
+| `furniture_id` | string, if any | The whiteboard's id |
+
+### `draw_diagram`
+
+Draws a diagram, or redraws one whole by its id. The source must start with a kind of diagram
+Mermaid knows, such as `flowchart LR`, `sequenceDiagram`, `classDiagram`, `stateDiagram-v2`,
+`erDiagram`, `gantt` or `mindmap` (front matter and `%%` comments before it are fine). The browser
+draws the rest; if Mermaid can't, the whiteboard's card shows the source instead.
+
+| Input          | Type           | What it is                                          |
+| -------------- | -------------- | --------------------------------------------------- |
+| `diagram_id`   | string, if any | The diagram to redraw; left out, a new one is drawn |
+| `furniture_id` | string, if any | The whiteboard's id                                 |
+| `title`        | string         | What it shows, in a line                            |
+| `mermaid`      | string         | The diagram's Mermaid source                        |
+
+### `erase_diagram`
+
+Erases a diagram for good.
+
+| Input        | Type   | What it is                               |
+| ------------ | ------ | ---------------------------------------- |
+| `diagram_id` | string | The diagram's id, from `read_whiteboard` |

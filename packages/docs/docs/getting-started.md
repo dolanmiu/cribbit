@@ -5,44 +5,63 @@ title: Getting started
 
 # Getting started
 
-Cribbit is a TypeScript monorepo, managed by npm workspaces and Turborepo.
+Cribbit has two halves: the **meadow**, a web app where your crib lives and everyone in it watches,
+and the **terminal**, which runs a critter's agent in a checkout on your computer. You'll want both.
 
-## Prerequisites
+:::note
 
-- Node.js 22.13 or newer, and npm
-- The [Tauri prerequisites](https://tauri.app/start/prerequisites/), only if you are working on the
-  desktop app
+The `cribbit` on npm is an early build, from before critters ran agents. Until the next release,
+build the terminal from the repository to use what these docs describe: see
+[Running your own build of the terminal](./developing.md#running-your-own-build-of-the-terminal).
+Wherever these docs say `cribbit`, run your build.
 
-## Install
+:::
 
-```bash
-git clone https://github.com/dolanmiu/cribbit.git
-cd cribbit
-npm install
-```
+## 1. Open your crib
 
-`npm install` also sets up the repository's Git hooks. Commit messages must follow
-[Conventional Commits](https://www.conventionalcommits.org/), for example
-`feat(web): add a new view`.
+Go to [cribbit-app.web.app](https://cribbit-app.web.app) and press **Continue with Google**. Your
+crib is made the first time, with a sample household of three critters to show you around. See
+[The meadow](./the-meadow.md) for a tour.
 
-## Run a surface
+## 2. Bring a critter home
 
-| Surface   | Command                                      |
-| --------- | -------------------------------------------- |
-| Web       | `npm run dev --workspace @cribbit/web`       |
-| Extension | `npm run dev --workspace @cribbit/extension` |
-| CLI       | `npm run dev --workspace cribbit`            |
-| Desktop   | `npm run dev --workspace @cribbit/desktop`   |
-| Docs      | `npm run dev --workspace @cribbit/docs`      |
+You need Node.js 24.12 or newer, and an agent's API key in your environment, such as
+`ANTHROPIC_API_KEY` for Claude Code. See the [CLI](./cli.md#agents) for the agents it can run.
 
-The web app runs without Firebase credentials for local UI work. To connect it to Firebase, copy
-`packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill in the values.
-
-## Check your work
+In a checkout you'd like help with, run the terminal:
 
 ```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
+cd ~/code/my-project
+cribbit
 ```
+
+The first time, your browser opens to sign the terminal in: press **Connect with Google**. A
+critter named after the folder then moves into the meadow, and runs for as long as the terminal is
+open.
+
+## 3. Give it a task
+
+Say what you want done, from the terminal:
+
+```bash
+cribbit "fix the flaky clock test"
+```
+
+Or select the critter in the meadow, open its **Tasks** and type it there. The critter walks to its
+desk and its agent gets to work in the checkout. When the agent wants to change a file or run a
+command, it asks you, in the terminal and on the critter's card in the meadow. Answer in either.
+
+When the task is done, the critter hands it into the out-tray, and a flower comes up in the garden.
+
+## 4. Make it yours
+
+- **Build** walls, doors and windows, and close in rooms.
+- **Shop** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).
+- Put up a **kanban board**, **filing cabinet** or **whiteboard** for agents to keep work, notes and
+  diagrams on. See [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
+- Add **plugins** under **Options**, so agents can reach your other tools, such as Notion or
+  Linear. See the [CLI](./cli.md#plugins).
+
+## Working on Cribbit itself
+
+To run Cribbit from source, against Firebase's emulators, see [Developing](./developing.md).

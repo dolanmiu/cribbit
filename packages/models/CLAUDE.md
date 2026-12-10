@@ -25,6 +25,10 @@ cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue)
 cribs/{cribId}/furniture/{itemId}    FurnitureDocument
 cribs/{cribId}/hooks/{hookId}        HookDocument (what a piece shows from outside the crib)
 cribs/{cribId}/keepsakes/{id}        KeepsakeDocument (what finished work left in the world)
+cribs/{cribId}/boards/{furnitureId}  BoardDocument (a kanban board's columns and lanes)
+cribs/{cribId}/cards/{cardId}        CardDocument (one card on a kanban board)
+cribs/{cribId}/sheets/{sheetId}      SheetDocument (a filing cabinet's note or a whiteboard's diagram)
+cribs/{cribId}/plugins/{pluginId}    PluginDocument (a remote MCP server agents get, by address only)
 cribs/{cribId}/chats/{chatId}        ChatDocument (two critters' agents chatting on the bench)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
@@ -35,8 +39,8 @@ writes it and what must stay consistent:
 
 - The build plan is one document because walls form a graph. A gesture rewrites
   several walls at once, so it runs as a transaction over the whole plan.
-- Critters, tasks, furniture, hooks, keepsakes and members each get a document per item. They
-  stand alone and are written by different people, often at the same time.
+- Critters, tasks, furniture, hooks, keepsakes, cards, sheets, plugins and members each get a
+  document per item. They stand alone and are written by different people, often at the same time.
 - Values that change every tick are stored as a snapshot plus the time it was
   taken, and every client steps them on from there: the clock (`minute` at
   `setAt`) and a critter's needs (levels at a meadow `minute`). Only changes the

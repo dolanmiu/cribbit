@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 6
 title: CLI
 ---
 
@@ -25,6 +25,14 @@ cribbit
 ```
 
 The CLI needs Node.js 24.12 or newer.
+
+:::note
+
+The `cribbit` on npm is an early build, from before critters ran agents. Until the next release,
+build it from the repository to use what this page describes: see
+[Running your own build of the terminal](./developing.md#running-your-own-build-of-the-terminal).
+
+:::
 
 ## What it does
 
@@ -109,7 +117,7 @@ task carries into the next.
 
 Every task gives the agent Cribbit's own tools, as an [MCP](https://modelcontextprotocol.io)
 server named `cribbit`. The agent starts it itself, as `cribbit mcp`, and it acts as whoever the
-terminal is signed in as, so the agent needs no Cribbit credentials of its own.
+terminal is signed in as, so the agent needs no Cribbit credentials of its own. See [Crib tools](./crib-tools.md) for each tool's inputs.
 
 - **`list_furniture`** lists the furniture in the crib, with each piece's hooks: what it can show
   from outside the crib, and what it shows now.
@@ -217,14 +225,15 @@ another critter starts with it then ends straight away, without its agent being 
 
 ## Settings
 
-The CLI keeps its session and this computer's id in `~/.config/cribbit` (or `%APPDATA%\cribbit`
-on Windows). Both files are readable only by you. These environment variables change what it does:
+The CLI keeps its session, this computer's id and its sign-ins to plugins (`plugin-logins.json`)
+in `~/.config/cribbit`, or `$XDG_CONFIG_HOME/cribbit` when that's set, or `%APPDATA%\cribbit` on
+Windows. Each file is readable only by you. These environment variables change what it does:
 
 | Variable                | What it sets                                                | Default                       |
 | ----------------------- | ----------------------------------------------------------- | ----------------------------- |
 | `CRIBBIT_AGENT`         | The agent to work with: `claude`, `codex`, `gemini`, `qwen` | The first with a key set      |
 | `CRIBBIT_AGENT_COMMAND` | A command that starts any other ACP agent                   | None                          |
-| `CRIBBIT_CONFIG_DIR`    | Where the session and computer id are kept                  | `~/.config/cribbit`           |
+| `CRIBBIT_CONFIG_DIR`    | Where the session, computer id and plugin sign-ins are kept | `~/.config/cribbit`           |
 | `CRIBBIT_WEB_URL`       | The web app it signs in through                             | `https://cribbit-app.web.app` |
 
 ## Releases
