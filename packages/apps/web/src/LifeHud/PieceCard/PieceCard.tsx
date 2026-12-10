@@ -9,6 +9,7 @@ import { CloseIcon } from "../HudIcon";
 import { BoardKeeping } from "./BoardKeeping/BoardKeeping";
 import { BoardView } from "./BoardView/BoardView";
 import { HookItem } from "./HookItem/HookItem";
+import { NotesView } from "./NotesView/NotesView";
 import { askers, pieceHooks } from "./pieceHooks";
 
 import "../hudCard.css";
@@ -28,7 +29,7 @@ type PieceCardProps = {
  * meadow is too small to read it), how an agent wired it, and a way to ask a
  * critter's agent to wire it up. Wiring a hook is work like any other, so it
  * goes on the critter's queue rather than happening here. A kanban board
- * shows its cards instead, which agents keep.
+ * shows its cards instead, and a filing cabinet its notes, which agents keep.
  */
 export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => {
   const titleId = useId();
@@ -64,6 +65,16 @@ export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => 
               : board.keptIn === null
                 ? "Critters' agents keep this board with the crib's tools: ask one from its card to add or move a card."
                 : "It's changed where it's kept, then copied here."}
+          </p>
+        </>
+      )}
+      {keeps === "notes" && (
+        <>
+          <NotesView askers={canAsk} crib={crib} furnitureId={piece.id} onQueue={onQueue} />
+          <p className="hud-card__lede">
+            {canAsk.length === 0
+              ? "Only a critter with an agent can file notes: run cribbit in a checkout to bring one."
+              : "Critters' agents file notes here for each other with the crib's tools."}
           </p>
         </>
       )}

@@ -2,7 +2,7 @@ import type { StandingPiece } from "../firestore/furnitureStore";
 import type { QueuedTask } from "../runningCrib";
 import { boardOf, type Boards } from "./board";
 import { furnitureSpecs } from "./catalogue";
-import { stillToDo } from "./hookTasks";
+import { copiesDue } from "./copiesDue";
 
 /**
  * The task that asks a critter's agent to keep piece `pieceId`'s board in
@@ -40,9 +40,7 @@ export const boardKey = (furnitureId: string): string => {
 /**
  * The copies `critterId`'s agent is due to make at `nowMs`: one task title
  * for each board kept elsewhere that it copies, standing in the crib, whose
- * time has come, and that isn't already waiting to be done. As with hooks, a
- * board is due `everyMinutes` after it was last copied or last asked for,
- * whichever is later, since every copy is an agent's turn.
+ * time has come (see `copiesDue`).
  */
 export const boardsDue = (crib: {
   readonly furniture: readonly StandingPiece[];
@@ -52,33 +50,13 @@ export const boardsDue = (crib: {
   readonly nowMs: number;
   readonly lastAsked: ReadonlyMap<string, number>;
 }): { readonly key: string; readonly title: string }[] => {
-  const { furniture, boards, tasks, critterId, nowMs, lastAsked } = crib;
-  const waiting = new Set(
-    tasks
-      .filter((task) => task.critterId === critterId && stillToDo.has(task.state))
-      .map(({ title }) => title),
-  );
-
-  return furniture
+  const copies = crib.furniture
     .filter(({ kind }) => furnitureSpecs[kind].keeps === "board")
-    .flatMap(({ id }) => {
-      const { keptIn, setAtMs } = boardOf(id, boards);
+    .map(({ id }) => {
+      const { keptIn, setAtMs } = boardOf(id, crib.boards);
 
-      if (
-        keptIn === null ||
-        keptIn.critterId !== critterId ||
-        keptIn.everyMinutes === 0 ||
-        setAtMs === null
-      ) {
-        return [];
-      }
-
-      const key = boardKey(id);
-      const since = Math.max(setAtMs, lastAsked.get(key) ?? setAtMs);
-      const title = copyAgainTitle(id);
-
-      return nowMs >= since + keptIn.everyMinutes * 60_000 && !waiting.has(title)
-        ? [{ key, title }]
-        : [];
+      return { key: boardKey(id), title: copyAgainTitle(id), keptIn, copiedAtMs: setAtMs };
     });
+
+  return copiesDue(copies, crib);
 };

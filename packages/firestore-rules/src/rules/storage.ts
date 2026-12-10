@@ -6,6 +6,7 @@ import {
   type CardDocument,
   collections,
   limits,
+  type SheetDocument,
 } from "@cribbit/models";
 
 import { anyOf, field, incoming, signedInUid, stampedNow, unchanged } from "./conditions";
@@ -15,6 +16,14 @@ import type { RootFunctions } from "./rootFunctions";
 /** A piece of furniture standing in this crib, by the rules expression for its id. */
 const pieceExists = (furnitureId: string): string => {
   return `exists(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.furniture}/$(${furnitureId}))`;
+};
+
+/**
+ * Where something's kept elsewhere is a link players open, so it must be
+ * `http` or `https`: never a `javascript:` or `data:` address.
+ */
+const opensSafely = (keptIn: string): string => {
+  return anyOf(`${keptIn} == null`, `${keptIn}.where.matches('https?://.+')`);
 };
 
 /**
@@ -38,7 +47,7 @@ const eachName = (list: string, most: number): string[] => {
  */
 export const createBoardsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const columns = field<BoardDocument>(incoming, "columns");
-  const keptIn = field<BoardDocument>(incoming, "keptIn");
+
   const stamped = [
     `${field<BoardDocument>(incoming, "setBy")} == ${signedInUid}`,
     stampedNow<BoardDocument>("setAt"),
@@ -46,7 +55,7 @@ export const createBoardsRules = (root: RootFunctions): IFirestoreRulesModelCons
     ...eachName(columns, boardSettings.mostColumns),
     ...eachName(field<BoardDocument>(incoming, "lanes"), boardSettings.mostLanes),
     pieceExists("boardId"),
-    anyOf(`${keptIn} == null`, `${keptIn}.where.matches('https?://.+')`),
+    opensSafely(field<BoardDocument>(incoming, "keptIn")),
   ];
 
   return createContentRules(root, {
@@ -73,5 +82,26 @@ export const createCardsRules = (root: RootFunctions): IFirestoreRulesModelConst
     isValid: root.isCard,
     onCreate: [...stamped, pieceExists(field<CardDocument>(incoming, "furnitureId"))],
     onUpdate: [...stamped, unchanged<CardDocument>("furnitureId")],
+  });
+};
+
+/**
+ * A sheet of text a piece keeps, such as a note in a filing cabinet. It's
+ * written into a piece standing in the crib and stays in it, stamped with
+ * who wrote it last and when.
+ */
+export const createSheetsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
+  const stamped = [
+    `${field<SheetDocument>(incoming, "writtenBy")} == ${signedInUid}`,
+    stampedNow<SheetDocument>("writtenAt"),
+    `${field<SheetDocument>(incoming, "title")}.size() > 0`,
+    opensSafely(field<SheetDocument>(incoming, "keptIn")),
+  ];
+
+  return createContentRules(root, {
+    path: `/${collections.sheets}/{sheetId}`,
+    isValid: root.isSheet,
+    onCreate: [...stamped, pieceExists(field<SheetDocument>(incoming, "furnitureId"))],
+    onUpdate: [...stamped, unchanged<SheetDocument>("furnitureId")],
   });
 };

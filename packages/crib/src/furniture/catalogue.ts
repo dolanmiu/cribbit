@@ -31,9 +31,10 @@ export type FurnitureSeat = {
 
 /**
  * What a piece keeps inside the crib for agents to read and write, beyond
- * what its hooks show: a kanban board keeps cards.
+ * what its hooks show: a kanban board keeps cards, and a filing cabinet
+ * keeps notes.
  */
-export type FurnitureKeeps = "board";
+export type FurnitureKeeps = "board" | "notes";
 
 /** Where in the shop a piece is found. */
 export type ShopAisle = "work" | "home" | "garden";
@@ -91,7 +92,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
   },
   "filing-cabinet": {
     name: "Filing cabinet",
-    blurb: "Somewhere to rummage while an agent searches",
+    blurb: "Notes agents file and read, and somewhere to rummage while one searches",
     aisle: "work",
     width: 0.5,
     depth: 0.4,
@@ -99,6 +100,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     uses: [{ activity: "searching" }],
     seats: inFront(0.55),
     hooks: [],
+    keeps: "notes",
   },
   workbench: {
     name: "Workbench",

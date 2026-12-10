@@ -1,6 +1,6 @@
 import { hookMinutes } from "./hook";
 import { limits } from "./limits";
-import type { DocumentSchema, Timestamp } from "./schema";
+import type { DocumentSchema, FieldSpec, Timestamp } from "./schema";
 
 /**
  * How big a kanban board gets. A board is read whole by an agent each time it
@@ -40,6 +40,18 @@ export type KeptElsewhere = {
   readonly critterId: string;
 };
 
+/** How where something's kept is stored, alike for a board and a sheet. */
+export const keptElsewhereSpec: FieldSpec<KeptElsewhere | null> = {
+  kind: "shape",
+  nullable: true,
+  fields: {
+    where: { kind: "string", maxLength: limits.url },
+    wiring: { kind: "string", maxLength: limits.wiring },
+    everyMinutes: { kind: "int", min: 0, max: hookMinutes.most },
+    critterId: { kind: "string", maxLength: limits.id },
+  },
+};
+
 /**
  * How a kanban board is laid out, under `cribs/{cribId}/boards/{furnitureId}`:
  * one per board standing in the crib, under the piece's own id. Its cards are
@@ -61,16 +73,7 @@ export type BoardDocument = {
 export const boardSchema: DocumentSchema<BoardDocument> = {
   columns: { kind: "list", maxSize: boardSettings.mostColumns },
   lanes: { kind: "list", maxSize: boardSettings.mostLanes },
-  keptIn: {
-    kind: "shape",
-    nullable: true,
-    fields: {
-      where: { kind: "string", maxLength: limits.url },
-      wiring: { kind: "string", maxLength: limits.wiring },
-      everyMinutes: { kind: "int", min: 0, max: hookMinutes.most },
-      critterId: { kind: "string", maxLength: limits.id },
-    },
-  },
+  keptIn: keptElsewhereSpec,
   setBy: { kind: "string", maxLength: limits.id },
   setAt: { kind: "timestamp" },
 };

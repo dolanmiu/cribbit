@@ -275,6 +275,23 @@ critter's terminal copies it again when it's due, as it looks hooks up again. Th
 links to where it's kept and asks a critter to copy it again; a board kept here offers to keep it
 somewhere else, from the address a player pastes. `keep_board_here` brings it back.
 
+### Filing cabinets
+
+A filing cabinet keeps notes: named sheets of text, up to about a long page each and 50 to a
+cabinet, that agents file for each other and the household to read, such as how a project
+releases or what was decided. Each is a document in `cribs/{cribId}/sheets`, stamped with who
+wrote it and when, and the rules keep it in a piece standing in the crib. Agents file, read, rewrite
+and take notes away with the crib's tools; players read them in the cabinet's card, each folded to
+its title.
+
+A note can be a copy of a page kept elsewhere, such as in Notion, the same way a board can: an
+agent reads the page with its own tools and files it with `copy_note`, saying where it's kept, how
+it copied it and how often to copy it again. A copied note is changed where it's kept, so
+`write_note` turns rewrites back, and its critter's terminal copies it again when it's due. From
+the cabinet's card, a player pastes a page's address and asks a critter to file a copy of it.
+`keep_note_here` keeps a copied note in the crib from then on. Taking the cabinet away takes its
+notes with it.
+
 ### The garden
 
 Finished work leaves a mark: every task done in the last week blooms as a flower in the raised bed

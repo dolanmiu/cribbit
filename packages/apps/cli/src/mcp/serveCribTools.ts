@@ -5,6 +5,7 @@ import {
   createBoardStore,
   createFurnishingsStore,
   createKeepsakeStore,
+  createSheetStore,
 } from "@cribbit/crib/firestore";
 
 import { createTerminalAccounts } from "../account/terminalAccounts";
@@ -36,6 +37,7 @@ export const serveCribTools = async (
     store: createFurnishingsStore(firebase.db),
     keepsakes: createKeepsakeStore(firebase.db),
     boards: createBoardStore(firebase.db),
+    sheets: createSheetStore(firebase.db),
     newId: randomUUID,
   });
   const transport = new StdioServerTransport();

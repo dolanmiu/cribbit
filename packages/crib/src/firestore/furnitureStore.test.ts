@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBoardStore } from "./boardStore";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { createFurnishingsStore, type NewHook } from "./furnitureStore";
+import { createSheetStore } from "./sheetStore";
 
 vi.mock(
   "firebase/firestore",
@@ -115,5 +116,19 @@ describe("createFurnishingsStore", () => {
 
     expect(left.layouts).toEqual([]);
     expect(left.cards.map(({ id }) => id)).toEqual(["c2"]);
+  });
+
+  it("takes a filing cabinet away with its notes, leaving other pieces'", async () => {
+    const store = createFurnishingsStore(db);
+    const sheets = createSheetStore(db);
+    const note = { title: "Releasing", text: "Tag it", keptIn: null, critterId: "pip" };
+
+    place("cabinet", "filing-cabinet");
+    place("other", "filing-cabinet");
+    await sheets.write("crib-1", "uid-1", { ...note, id: "s1", furnitureId: "cabinet" });
+    await sheets.write("crib-1", "uid-1", { ...note, id: "s2", furnitureId: "other" });
+    await store.removePiece("crib-1", "cabinet");
+
+    expect((await sheets.read("crib-1")).map(({ id }) => id)).toEqual(["s2"]);
   });
 });

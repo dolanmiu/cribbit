@@ -205,7 +205,7 @@ describe("PieceCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask Pip to keep it there" }));
 
     expect(
-      await screen.findByText("Paste the board's web address, such as a Notion database's link."),
+      await screen.findByText("Paste its web address, such as a Notion page's link."),
     ).toBeInTheDocument();
     expect(onQueue).not.toHaveBeenCalled();
 

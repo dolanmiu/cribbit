@@ -39,6 +39,16 @@ export {
   keepElsewhereTitle,
 } from "./furniture/boardTasks";
 export {
+  asksToFile,
+  copySheetAgainTitle,
+  fileCopyTitle,
+  type NewSheet,
+  type Sheet,
+  sheetProblem,
+  sheetsDue,
+  sheetsIn,
+} from "./furniture/sheets";
+export {
   type FurnitureBlocks,
   type FurnitureKeeps,
   type FurnitureSeat,

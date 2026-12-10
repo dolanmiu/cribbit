@@ -17,6 +17,7 @@ import {
   pluginSchema,
   runnerSchema,
   serverClaim,
+  sheetSchema,
   taskSchema,
   userSchema,
 } from "@cribbit/models";
@@ -174,6 +175,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isCard(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), cardSchema)));
+  }
+
+  get isSheet(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), sheetSchema)));
   }
 
   get isPlugin(): BooleanFunction {
