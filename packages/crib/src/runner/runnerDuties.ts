@@ -1,10 +1,17 @@
-import { type RunnerKind, runnerSettings, type StoredNeeds } from "@cribbit/models";
+import {
+  type AgentQuestion,
+  type RunnerKind,
+  runnerSettings,
+  type StoredNeeds,
+} from "@cribbit/models";
 
 import { minuteAt } from "../clock";
 import { needsAt } from "../needs/needsAt";
 import { breaksOf } from "../needs/passMinute";
 import type { RunningCrib, SharedClock, StoredCritter, StoredRunner } from "../runningCrib";
 import { assignCritters, byArrival } from "./assignCritters";
+import { sampleAgentDuties } from "./sampleAgent";
+import type { StatusChange } from "./taskQueue";
 
 /** Who a runner is, as it writes itself into the crib. */
 export type RunnerIdentity = {
@@ -36,7 +43,11 @@ export type RunnerDuty =
   /** Record a held critter's needs as they stand, so nobody replays them from far back. */
   | { readonly type: "checkpoint"; readonly critterId: string; readonly needs: StoredNeeds }
   /** Clear away the record of a runner long gone. */
-  | { readonly type: "forget"; readonly runnerId: string };
+  | { readonly type: "forget"; readonly runnerId: string }
+  /** Ask, for a held critter with no agent, what the sample household asks of you. */
+  | { readonly type: "ask"; readonly critterId: string; readonly question: AgentQuestion }
+  /** Let a held critter with no agent stop waiting, now someone has answered it. */
+  | { readonly type: "settle"; readonly change: StatusChange };
 
 /** `runnerSettings` reads in seconds; the crib's times are in milliseconds. */
 const ms = (seconds: number): number => seconds * 1000;
@@ -100,8 +111,13 @@ const critterDuties = (
       return [{ type: "release", critterId: critter.id }];
     }
 
-    if (minute - critter.needs.minute < runnerSettings.checkpointEveryMinutes) {
-      return [];
+    const standIn = sampleAgentDuties(crib, critter, nowMs);
+
+    if (
+      standIn.length > 0 ||
+      minute - critter.needs.minute < runnerSettings.checkpointEveryMinutes
+    ) {
+      return standIn;
     }
 
     const needs = needsAt(critter.needs, critter.status, minute, breaksOf(critter));
@@ -157,8 +173,12 @@ export const dutyKey = (duty: RunnerDuty): string => {
   switch (duty.type) {
     case "claim":
     case "release":
-    case "checkpoint": {
+    case "checkpoint":
+    case "ask": {
       return `${duty.type}:${duty.critterId}`;
+    }
+    case "settle": {
+      return `${duty.type}:${duty.change.critterId}`;
     }
     case "forget": {
       return `${duty.type}:${duty.runnerId}`;

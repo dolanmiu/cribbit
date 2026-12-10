@@ -40,8 +40,11 @@ export const clockOf = ({ minute, speed, setAt, keptAt }: StoredCrib["clock"]): 
 };
 
 /** What the crib document itself contributes to the running crib. */
-export const cribOf = (stored: StoredCrib): Pick<RunningCrib, "ownerUid" | "hosting" | "clock"> => {
+export const cribOf = (
+  stored: StoredCrib,
+): Pick<RunningCrib, "name" | "ownerUid" | "hosting" | "clock"> => {
   return {
+    name: stored.name,
     ownerUid: stored.ownerUid,
     hosting: stored.hosting ?? "local",
     clock: clockOf(stored.clock),

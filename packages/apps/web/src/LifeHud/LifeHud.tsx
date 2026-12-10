@@ -40,6 +40,11 @@ export type HudBuildControls = {
   /** The active tool's hint, or why the pending change will not go ahead. */
   note: string;
   onToolChange: (tool: BuildTool) => void;
+  /** Whether the player has building of their own to take back, or to do again. */
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
 };
 
 /** The shop as the tray drives it: the piece in hand, the line for the status, and what to do with it. */
@@ -133,7 +138,7 @@ export const LifeHud = ({
         />
 
         <div className="life-hud__place">
-          <h1 className="life-hud__title">Mossbell Meadow</h1>
+          <h1 className="life-hud__title">{meadow.crib.name}</h1>
           <MeadowClock minute={life.minute} onSpeedChange={life.setSpeed} speed={life.speed} />
           <p aria-live="polite" className="life-hud__status" role="status">
             {statusMessage}
@@ -188,7 +193,16 @@ export const LifeHud = ({
             onWithdraw={meadow.withdrawTask}
           />
         )}
-        {mode === "build" && <BuildPalette onToolChange={build.onToolChange} tool={build.tool} />}
+        {mode === "build" && (
+          <BuildPalette
+            canRedo={build.canRedo}
+            canUndo={build.canUndo}
+            onRedo={build.onRedo}
+            onToolChange={build.onToolChange}
+            onUndo={build.onUndo}
+            tool={build.tool}
+          />
+        )}
         {mode === "shop" && (
           <ShopPalette
             held={shop.held}

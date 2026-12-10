@@ -133,6 +133,14 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     });
   };
 
+  // A new status starts a new step, so what the agent was last doing, or
+  // last asked, no longer stands.
+  const changeStatus = (
+    cribId: string,
+    runner: RunnerIdentity,
+    { critterId, status, needs }: StatusChange,
+  ) => updateHeld(cribId, runner, critterId, { status, needs, activity: null, question: null });
+
   const writes: DutyWrites = {
     join: (cribId, runner) => {
       const now = serverTimestamp();
@@ -190,6 +198,11 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
       updateHeld(cribId, runner, critterId, { needs }),
 
     forget: (cribId, _runner, { runnerId }) => deleteDoc(runnerRef(cribId, runnerId)),
+
+    ask: (cribId, runner, { critterId, question }) =>
+      updateHeld(cribId, runner, critterId, { question }),
+
+    settle: (cribId, runner, { change }) => changeStatus(cribId, runner, change),
   };
 
   return {
@@ -208,10 +221,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     // whose runner is gone is anybody's to take over.
     stopRunner: (cribId, runnerId) => deleteDoc(runnerRef(cribId, runnerId)),
 
-    // A new status starts a new step, so what the agent was last doing, or
-    // last asked, no longer stands.
-    setStatus: (cribId, runner, { critterId, status, needs }) =>
-      updateHeld(cribId, runner, critterId, { status, needs, activity: null, question: null }),
+    setStatus: changeStatus,
 
     setActivity: (cribId, runner, critterId, activity) =>
       updateHeld(cribId, runner, critterId, { activity }),

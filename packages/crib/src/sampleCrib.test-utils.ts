@@ -74,6 +74,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
 export const sampleCrib = (): RunningCrib => {
   return {
     cribId: "crib-1",
+    name: "Mossbell Meadow",
     ownerUid: owner.uid,
     hosting: "local",
     clock: { minute: sampleMinute, speed: "play", setAtMs: Date.now(), keptAtMs: Date.now() },

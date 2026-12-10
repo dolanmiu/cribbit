@@ -28,6 +28,20 @@ const shopKeys: Readonly<Record<string, "turn" | "putAway">> = {
   Backspace: "putAway",
 };
 
+/**
+ * What a key does to the plan while building, with Control or Command held:
+ * Z undoes, Shift and Z redoes, and Y redoes too, as it does on Windows.
+ */
+const buildKey = (event: KeyboardEvent<HTMLElement>): "undo" | "redo" | null => {
+  const key = event.key.toLowerCase();
+
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) {
+    return null;
+  }
+
+  return key === "y" || (key === "z" && event.shiftKey) ? "redo" : key === "z" ? "undo" : null;
+};
+
 /** What a click in the meadow chose, whose card the tray raises in Live. */
 type Chosen =
   | { readonly kind: "piece"; readonly id: string }
@@ -42,6 +56,7 @@ export const IsometricRtsDemo = ({
   crib,
   setClock,
   editPlan,
+  restorePlan,
   queueTask,
   withdrawTask,
   placeFurniture,
@@ -54,7 +69,11 @@ export const IsometricRtsDemo = ({
 }: OpenCrib) => {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
-  const build = useBuildMode(meadowLot, mode === "build", { plan: crib.plan, onEdit: editPlan });
+  const build = useBuildMode(meadowLot, mode === "build", {
+    plan: crib.plan,
+    onEdit: editPlan,
+    onRestore: restorePlan,
+  });
   const shop = useShopMode(meadowLot, mode === "shop", crib, {
     placeFurniture,
     moveFurniture,
@@ -96,6 +115,7 @@ export const IsometricRtsDemo = ({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const shopKey = mode === "shop" ? shopKeys[event.key] : undefined;
+    const stepKey = mode === "build" ? buildKey(event) : null;
 
     if (event.key === "Escape") {
       build.cancel();
@@ -104,6 +124,10 @@ export const IsometricRtsDemo = ({
     } else if (shopKey !== undefined) {
       event.preventDefault();
       shop[shopKey]();
+      return;
+    } else if (stepKey !== null) {
+      event.preventDefault();
+      build[stepKey]();
       return;
     }
 
@@ -165,7 +189,15 @@ export const IsometricRtsDemo = ({
       </section>
 
       <LifeHud
-        build={{ tool: build.tool, note: build.note, onToolChange: build.selectTool }}
+        build={{
+          tool: build.tool,
+          note: build.note,
+          onToolChange: build.selectTool,
+          canUndo: build.canUndo,
+          canRedo: build.canRedo,
+          onUndo: build.undo,
+          onRedo: build.redo,
+        }}
         shop={shop}
         meadow={{
           crib,

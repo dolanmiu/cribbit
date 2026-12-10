@@ -2,7 +2,9 @@ import { vi } from "vitest";
 
 import type { CribHosting } from "@cribbit/models";
 
+import { restoredOver, samePlan } from "../building/plan/planHistory";
 import type { CribSnapshot, CribStore } from "./cribSnapshot";
+import { rebaseEdit } from "./planEdits";
 import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
 
 /**
@@ -45,7 +47,25 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       current = { ...current, hosting };
       watcher?.(current);
     }),
-    editPlan: vi.fn(async () => {}),
+    editPlan: vi.fn<CribStore["editPlan"]>(async (_cribId, _uid, action) => {
+      const before = current.plan;
+      const after = rebaseEdit(before, action);
+
+      current = { ...current, plan: after };
+      watcher?.(current);
+
+      return { before, after };
+    }),
+    restorePlan: vi.fn<CribStore["restorePlan"]>(async (_cribId, _uid, from, to) => {
+      if (!samePlan(current.plan, from)) {
+        return false;
+      }
+
+      current = { ...current, plan: restoredOver(to, current.plan) };
+      watcher?.(current);
+
+      return true;
+    }),
     placeFurniture: vi.fn<CribStore["placeFurniture"]>(async (_cribId, _uid, piece) =>
       changeFurniture((furniture) => [...furniture, piece]),
     ),

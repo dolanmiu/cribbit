@@ -99,6 +99,51 @@ describe("createFirestoreCribStore", () => {
     expect(firestore.docs.get(pipPath)?.question).toEqual({ ...question, answer: "once" });
   });
 
+  it.each([
+    ["once", "done"],
+    ["no", "failed"],
+  ] as const)(
+    "ends a sample critter's waiting task with the answer %s, since it has no agent",
+    async (answer, state) => {
+      const store = createFirestoreCribStore(db);
+      const cribId = await store.openCrib(pip);
+      const cloverPath = `cribs/${cribId}/critters/clover`;
+      const question = {
+        id: "sample-clover",
+        action: "Hand it in",
+        canAlways: false,
+        answer: null,
+      };
+      firestore.docs.set(cloverPath, { ...firestore.docs.get(cloverPath), question });
+
+      await store.answerQuestion(cribId, "clover", "sample-clover", answer);
+
+      expect(firestore.docs.get(cloverPath)?.question).toEqual({ ...question, answer });
+      expect(firestore.docs.get(`cribs/${cribId}/tasks/clover-first-task`)).toMatchObject({
+        state,
+        updatedAt: { seconds: 5 },
+      });
+    },
+  );
+
+  it("leaves a checkout critter's task to its own agent when answering it", async () => {
+    const store = createFirestoreCribStore(db);
+    const cribId = await store.openCrib(pip);
+    const cloverPath = `cribs/${cribId}/critters/clover`;
+    const question = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
+    firestore.docs.set(cloverPath, {
+      ...firestore.docs.get(cloverPath),
+      home: "checkout",
+      question,
+    });
+
+    await store.answerQuestion(cribId, "clover", "q1", "once");
+
+    expect(firestore.docs.get(`cribs/${cribId}/tasks/clover-first-task`)).toMatchObject({
+      state: "blocked",
+    });
+  });
+
   it("says when the crib it is watching is gone", () => {
     const { errors } = watchCrib("missing");
 
@@ -122,6 +167,28 @@ describe("createFirestoreCribStore", () => {
 
     expect(Object.keys(latest()?.plan.openings ?? {})).toEqual([`o${nextId}`]);
     expect(firestore.docs.get(`cribs/${pip.uid}/plans/main`)).toMatchObject({ updatedBy: pip.uid });
+  });
+
+  it("says what each gesture changed, and puts it back only while nobody has built over it", async () => {
+    const store = createFirestoreCribStore(db);
+    const cribId = await store.openCrib(pip);
+    const stored = () => firestore.docs.get(`cribs/${cribId}/plans/main`);
+
+    const change = await store.editPlan(cribId, pip.uid, {
+      type: "buildWalls",
+      paths: [[p(0, 0), p(4, 0)]],
+    });
+
+    expect(change.before).toEqual(emptyPlan);
+    expect(Object.keys(change.after.walls)).toHaveLength(1);
+
+    expect(await store.restorePlan(cribId, pip.uid, change.after, change.before)).toBe(true);
+    expect(stored()).toMatchObject({ walls: {}, nextId: change.after.nextId, updatedBy: pip.uid });
+
+    // The wall is gone now, so taking it back again would undo nothing of the player's own.
+    expect(await store.restorePlan(cribId, pip.uid, change.after, change.before)).toBe(false);
+    expect(await store.restorePlan(cribId, pip.uid, change.before, change.after)).toBe(true);
+    expect(Object.keys(stored()?.walls ?? {})).toHaveLength(1);
   });
 
   it("starts from an empty plan if the stored one is missing", async () => {

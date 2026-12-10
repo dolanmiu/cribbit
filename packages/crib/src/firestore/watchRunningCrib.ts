@@ -22,7 +22,7 @@ import {
 
 /** Each listener's latest report, until all of them have reported once. */
 type CribParts = {
-  crib?: Pick<RunningCrib, "ownerUid" | "hosting" | "clock">;
+  crib?: Pick<RunningCrib, "name" | "ownerUid" | "hosting" | "clock">;
   runners?: RunningCrib["runners"];
   critters?: readonly Omit<StoredCritter, "runner">[];
   holders?: ReadonlyMap<string, string>;

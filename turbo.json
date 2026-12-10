@@ -1,7 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": [
-    "packages/tooling/lint/oxlint.json",
+    "eslint.config.mjs",
     "packages/tooling/lint/oxfmt.json",
     ".prettierignore"
   ],

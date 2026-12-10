@@ -183,6 +183,25 @@ describe("running a crib", () => {
     );
   });
 
+  it("asks for a held sample critter, and lets it stop waiting once answered", async () => {
+    const { latest, perform } = await openAndRun();
+    const needs = { ...latest()!.critters[2].needs, minute: 2100 };
+    const question = { id: "sample-pip", action: "Hand it in", canAlways: false, answer: null };
+    const pip = () => latest()?.critters.find(({ id }) => id === "pip");
+
+    await perform({ type: "claim", critterId: "pip" });
+    await perform({ type: "ask", critterId: "pip", question });
+
+    expect(pip()?.question).toEqual(question);
+
+    await perform({ type: "settle", change: { critterId: "pip", status: "complete", needs } });
+
+    expect(pip()).toMatchObject({ status: "complete", question: null, needs });
+    await expect(perform({ type: "ask", critterId: "clover", question })).rejects.toThrow(
+      "Another runner now runs clover.",
+    );
+  });
+
   it("reads a critter stored before activities as doing nothing, and gives it one with its next change", async () => {
     const { latest, perform, cribId } = await openAndRun();
     const stored = firestore.docs.get(`cribs/${cribId}/critters/pip`)!;
