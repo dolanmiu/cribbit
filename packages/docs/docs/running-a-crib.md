@@ -120,6 +120,8 @@ crib uses the same clock, kept by Cribbit's servers, so its time never stops.
 | `release`    | The sharing-out gives one of its critters to someone else.                 |
 | `checkpoint` | A critter it runs has needs stored six meadow hours behind the clock.      |
 | `forget`     | It arrived first and another runner has been gone ten minutes.             |
+| `ask`        | A critter it runs with no home is waiting on you, and has asked nothing.   |
+| `settle`     | A critter it runs with no home has had its question answered.              |
 
 Duties are data, so the sharing logic is tested without Firestore, and each duty is one small
 write.
@@ -216,6 +218,13 @@ stays as asked, and "always" only where the agent offered it. So the first answe
 The runner takes an answer only to the question it is waiting on, matched by id, and the next
 status change clears the question. Whichever comes first, the terminal's answer or the meadow's,
 is the one the agent gets.
+
+A critter with no home, such as the sample household's Clover, has no agent to ask anything, so
+the runner holding it stands in: it asks the sample question (`ask`), and once someone answers,
+lets the critter stop waiting (`settle`). There's no agent to pass the answer on to, so the answer
+ends its waiting task itself, in the same transaction: done if allowed, failed if not. That keeps
+every write within what its writer may already do, so it works in a hosted crib too, where
+Cribbit's server may change a critter it holds but not a task.
 
 ### What the agent is doing
 

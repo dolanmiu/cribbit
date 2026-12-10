@@ -120,24 +120,26 @@ export const firestore = (() => {
           commit: () => commit(() => writes.forEach((apply) => apply())),
         };
       },
-      runTransaction: async (
+      runTransaction: async <Result>(
         _db: unknown,
         run: (transaction: {
           get: (ref: { path: string }) => Promise<ReturnType<typeof snapshotOf>>;
           set: (ref: { path: string }, data: Record<string, unknown>) => void;
           update: (ref: { path: string }, data: Record<string, unknown>) => void;
           delete: (ref: { path: string }) => void;
-        }) => Promise<void>,
-      ) => {
+        }) => Promise<Result>,
+      ): Promise<Result> => {
         const writes: (() => void)[] = [];
 
-        await run({
+        const result = await run({
           get: async (ref) => snapshotOf(ref.path),
           set: (ref, data) => writes.push(() => write(ref.path, data)),
           update: (ref, data) => writes.push(() => merge(ref.path, data)),
           delete: (ref) => writes.push(() => remove(ref.path)),
         });
         await commit(() => writes.forEach((apply) => apply()));
+
+        return result;
       },
     },
   };

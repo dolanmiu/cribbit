@@ -12,9 +12,11 @@ import { previewAction } from "./mode/previewAction";
 import type { Anchor } from "./mode/snapping";
 import type { BuildPlan } from "./plan/buildPlan";
 import type { BuildAction } from "./plan/buildPlanReducer";
+import type { PlanChange } from "./plan/planHistory";
+import { type PlanHistoryControls, usePlanHistory } from "./usePlanHistory";
 
 /** Everything the scene and the HUD need from build mode, already derived. */
-export type BuildMode = {
+export type BuildMode = Pick<PlanHistoryControls, "canUndo" | "canRedo" | "undo" | "redo"> & {
   readonly tool: BuildTool;
   readonly plan: BuildPlan;
   readonly view: PlanView;
@@ -33,9 +35,12 @@ export type StoredPlan = {
   readonly plan: BuildPlan;
   /**
    * Replays one change on the stored plan, which then comes back as `plan`,
-   * even when the stored plan turned the change down.
+   * even when the stored plan turned the change down, and says what the plan
+   * was before and after it, to undo.
    */
-  readonly onEdit: (action: BuildAction) => Promise<void>;
+  readonly onEdit: (action: BuildAction) => Promise<PlanChange>;
+  /** Puts `to` back in place of `from`, for undo and redo, only while the stored plan is still `from`. */
+  readonly onRestore: (from: BuildPlan, to: BuildPlan) => Promise<boolean>;
 };
 
 /**
@@ -59,25 +64,42 @@ export const useBuildMode = (lot: Lot, active: boolean, stored: StoredPlan): Bui
     dispatch({ type: "planChanged", plan: stored.plan });
   }, [stored.plan]);
 
+  const history = usePlanHistory({
+    restore: (from, to) => latest.current.onRestore(from, to),
+    show: (plan) => dispatch({ type: "planChanged", plan }),
+    stored: () => latest.current.plan,
+  });
+  const { record } = history;
+
   // Each edit is sent once, when it is made. If it never reaches the stored
   // plan, nothing will come back, so the plan as last stored is put back.
   useEffect(() => {
     if (state.edit !== null) {
       latest.current
         .onEdit(state.edit.action)
+        .then(record)
         .catch(() => dispatch({ type: "planChanged", plan: latest.current.plan }));
     }
-  }, [state.edit]);
+  }, [state.edit, record]);
   const built = useMemo(() => viewPlan(state.plan), [state.plan]);
   const action = useMemo(() => (active ? pendingAction(state) : null), [state, active]);
   const view = useMemo(() => previewAction(state.plan, built, action), [state.plan, built, action]);
+  const { dismiss } = history;
   const commands = useMemo(
     () => ({
-      selectTool: (tool: BuildTool) => dispatch({ type: "selectTool", tool }),
+      selectTool: (tool: BuildTool) => {
+        dismiss();
+        dispatch({ type: "selectTool", tool });
+      },
       cancel: () => dispatch({ type: "cancel" }),
     }),
-    [],
+    [dismiss],
   );
+  // Undoing drops any gesture in hand first, which was drawn over the plan being taken back.
+  const stepBack = (step: () => void) => () => {
+    dispatch({ type: "cancel" });
+    step();
+  };
 
   return {
     ...commands,
@@ -85,7 +107,11 @@ export const useBuildMode = (lot: Lot, active: boolean, stored: StoredPlan): Bui
     plan: state.plan,
     view,
     marker: active ? cursorMarker(state) : null,
-    note: describeBuildNote(state, action),
+    note: history.notice ?? describeBuildNote(state, action),
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
+    undo: stepBack(history.undo),
+    redo: stepBack(history.redo),
     onPointer: active ? dispatch : null,
   };
 };

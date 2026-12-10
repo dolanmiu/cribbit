@@ -7,6 +7,8 @@
   z-index: 1;
   right: 1.15rem;
   bottom: calc(100% + 1rem);
+  display: flex;
+  align-items: center;
   gap: 0.3rem;
   padding: 0.45rem;
   border: 2px solid var(--hud-rim);
@@ -42,9 +44,25 @@
   row-gap: 0.15rem;
 }
 
+.build-palette__tools.build-palette__tools {
+  gap: 0.3rem;
+}
+
+/* Sets undo and redo apart from the tools, which stay chosen while they're pressed. */
+.build-palette__divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.5rem 0.15rem;
+  background: var(--hud-rim);
+}
+
 .build-palette__item .hud-icon {
   width: 1.4rem;
   height: 1.4rem;
+}
+
+.build-palette__item.build-palette__item:disabled {
+  opacity: 0.4;
 }
 
 .build-palette__item.build-palette__item:hover {

@@ -6,6 +6,7 @@ import { needsAt } from "../needs/needsAt";
 import type { RunningCrib, StoredRunner } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import { dutyKey, isLive, runnerDuties } from "./runnerDuties";
+import { sampleAction } from "./sampleAgent";
 
 const { checkpointEveryMinutes } = runnerSettings;
 
@@ -13,7 +14,13 @@ const now = 10_000_000;
 const second = 1000;
 const me = sampleRunner({ id: "me", startedAtMs: now - 60 * second, heartbeatAtMs: now });
 
-/** The sample crib at `now`, its clock just kept, run by `runners`, its critters held as `held` says. */
+/** What Clover, the sample critter waiting on you, has asked, so only the duties under test come up. */
+const asked = { id: "sample-clover", action: sampleAction, canAlways: false, answer: null };
+
+/**
+ * The sample crib at `now`, its clock just kept, run by `runners`, its
+ * critters held as `held` says, and Clover's question already asked.
+ */
 const crib = (
   runners: readonly StoredRunner[],
   held: Readonly<Record<string, string>> = {},
@@ -25,7 +32,11 @@ const crib = (
     ...sample,
     clock: { ...sample.clock, setAtMs: now, keptAtMs: now },
     runners,
-    critters: sample.critters.map((critter) => ({ ...critter, runner: held[critter.id] ?? null })),
+    critters: sample.critters.map((critter) => ({
+      ...critter,
+      runner: held[critter.id] ?? null,
+      question: critter.id === "clover" ? asked : critter.question,
+    })),
     ...overrides,
   };
 };

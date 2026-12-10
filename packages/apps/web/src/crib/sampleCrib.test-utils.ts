@@ -39,6 +39,7 @@ export const sampleCrib = (): InhabitedCrib => {
 
   return {
     cribId: "crib-1",
+    name: "Mossbell Meadow",
     ownerUid: pip.uid,
     hosting: "local",
     clock: { minute: openingMinute, speed: "play", setAtMs: Date.now(), keptAtMs: Date.now() },

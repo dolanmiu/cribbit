@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["VITE_FIREBASE_*"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/apps/web/.env*"]
+    }
+  }
+}

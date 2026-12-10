@@ -3,7 +3,6 @@ import {
   type DocumentSnapshot,
   type Firestore,
   onSnapshot,
-  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -29,7 +28,6 @@ import {
 import {
   cribChildPath,
   cribPath,
-  type CritterDocument,
   type FurnitureDocument,
   mainPlanId,
   type PlanDocument,
@@ -39,8 +37,9 @@ import type { Account } from "../../account/account";
 import type { BuildPlan } from "../../building/plan/buildPlan";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import type { CribStore } from "../cribSnapshot";
-import { rebaseEdit } from "../planEdits";
+import { answerQuestion } from "./answerQuestion";
 import { foundCrib } from "./founding";
+import { createPlanWrites } from "./planWrites";
 import { planOf } from "./readPlan";
 
 /** Writes a new crib and everything in it as one batch, so it is never half-founded. */
@@ -72,6 +71,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const pluginStore = createPluginStore(db);
   const boardStore = createBoardStore(db);
   const sheetStore = createSheetStore(db);
+  const planWrites = createPlanWrites(db);
 
   return {
     async openCrib(account) {
@@ -216,38 +216,12 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     removePlugin: (cribId, pluginId) => pluginStore.remove(cribId, pluginId),
 
-    async answerQuestion(cribId, critterId, questionId, answer) {
-      const ref = doc(db, cribChildPath(cribId, "critters", critterId));
+    answerQuestion: (cribId, critterId, questionId, answer) =>
+      answerQuestion(db, cribId, critterId, questionId, answer),
 
-      await runTransaction(db, async (transaction) => {
-        const { question } = ((await transaction.get(ref)).data() ??
-          {}) as Partial<CritterDocument>;
+    editPlan: (cribId, uid, action) => planWrites.edit(cribId, uid, action),
 
-        if (question?.id === questionId && question.answer === null) {
-          transaction.update(ref, { question: { ...question, answer } });
-        }
-      });
-    },
-
-    async editPlan(cribId, uid, action) {
-      const ref = doc(db, cribChildPath(cribId, "plans", mainPlanId));
-
-      await runTransaction(db, async (transaction) => {
-        const stored = planOf((await transaction.get(ref)).data() as PlanDocument | undefined);
-        // Written even when the change no longer fits, so the plan comes back
-        // to the player who tried it and their screen drops what was refused.
-        const { nodes, walls, openings, nextId } = rebaseEdit(stored, action);
-
-        transaction.set(ref, {
-          nodes,
-          walls,
-          openings,
-          nextId,
-          updatedBy: uid,
-          updatedAt: serverTimestamp(),
-        });
-      });
-    },
+    restorePlan: (cribId, uid, from, to) => planWrites.restore(cribId, uid, from, to),
 
     async placeFurniture(cribId, uid, { id, kind, at, rotation }) {
       const piece: Record<keyof FurnitureDocument, unknown> = {

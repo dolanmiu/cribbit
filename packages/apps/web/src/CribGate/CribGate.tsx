@@ -57,6 +57,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
         cribs.setClock(cribId, clock).catch(reportFailedWrite);
       },
       editPlan: (action) => cribs.editPlan(cribId, uid, action),
+      restorePlan: (from, to) => cribs.restorePlan(cribId, uid, from, to),
       setHosting: (hosting) => cribs.setHosting(cribId, hosting),
       answerQuestion: (critterId, questionId, answer) =>
         cribs.answerQuestion(cribId, critterId, questionId, answer),

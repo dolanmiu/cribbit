@@ -20,6 +20,8 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   flowerTask?: string;
   /** A critter clicked in the meadow before the tray is looked at. */
   critterId?: string;
+  /** What the household has called its crib, if not the name it was founded with. */
+  cribName?: string;
 };
 
 /** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
@@ -30,6 +32,7 @@ const Harness = ({
   piece,
   flowerTask,
   critterId,
+  cribName,
 }: HarnessProps) => {
   const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
   const [flower, setFlower] = useState<string | null>(flowerTask ?? null);
@@ -37,13 +40,23 @@ const Harness = ({
   const [mode, setMode] = useState<HudMode>("live");
   const [tool, setTool] = useState<BuildTool>("wall");
   const [held, setHeld] = useState<HeldPiece | null>(null);
-  const meadow = useSampleCrib();
+  const sample = useSampleCrib();
+  const meadow =
+    cribName === undefined ? sample : { ...sample, crib: { ...sample.crib, name: cribName } };
 
   return (
     <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <LifeHud
         meadow={meadow}
-        build={{ tool, note: buildNote ?? `Using the ${tool} tool`, onToolChange: setTool }}
+        build={{
+          tool,
+          note: buildNote ?? `Using the ${tool} tool`,
+          onToolChange: setTool,
+          canUndo: false,
+          canRedo: false,
+          onUndo: vi.fn(),
+          onRedo: vi.fn(),
+        }}
         shop={{
           held,
           note: held === null ? "Pick something" : `Holding the ${held.kind}`,
@@ -89,6 +102,13 @@ describe("LifeHud", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Recentre camera" }));
     expect(onRecentre).toHaveBeenCalledOnce();
+  });
+
+  it("names the crib as the household called it", () => {
+    render(<Harness cribName="Willow Bank" panStatus="idle" />);
+
+    expect(screen.getByRole("heading", { name: "Willow Bank" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Mossbell Meadow" })).not.toBeInTheDocument();
   });
 
   it("opens the options dialog from the tray", async () => {

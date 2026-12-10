@@ -17,8 +17,9 @@ time, on any computer.
 
 Your crib starts with a sample household of three critters: **Pip** the frog, who's working;
 **Clover** the rabbit, who needs you; and **Bramble** the bear, who's done. They show how the meadow
-looks while agents work, but no agent drives them, so they never change. Real critters move in when
-you run [`cribbit`](./cli.md) in a checkout.
+looks while agents work, though no agent drives them. Clover is waiting for you to look over its
+work: answer it from its card, as you would a real agent, and it hands the work in (or doesn't, if
+you say no). Real critters move in when you run [`cribbit`](./cli.md) in a checkout.
 
 ## Getting around
 
@@ -132,7 +133,9 @@ they close in becomes a room with a board floor. Critters walk through doors, bu
 windows or walls. A sage preview shows what you're adding, and a terracotta one what you're taking
 out or what won't fit.
 
-There's no undo yet, so take care with **Remove**.
+**Undo** and **Redo**, at the end of the tools, take back your own building and do it again, as far
+back as 50 steps. The plan is shared, so undo only takes back what you built while nobody else has
+built over it since; if someone has, it says so rather than take their work away too.
 
 ## Shop mode
 
@@ -170,6 +173,8 @@ To move a piece, click it with nothing in hand, then put it down somewhere else.
 | WASD or arrows      | Any   | Pans, once you've clicked in the meadow     |
 | Escape              | Any   | Closes a card, or drops what you're holding |
 | Shift               | Build | Draws a straight wall                       |
+| Ctrl+Z or ⌘Z        | Build | Undoes your latest building                 |
+| Ctrl+Shift+Z or ⌘⇧Z | Build | Does it again; Ctrl+Y does too              |
 | R                   | Shop  | Turns the piece in hand                     |
 | Delete or Backspace | Shop  | Puts the piece in hand away                 |
 

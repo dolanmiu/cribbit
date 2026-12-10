@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AccountProvider } from "./account/AccountContext";
 import { pip } from "./account/fakeAccounts.test-utils";
+import { emptyPlan } from "./building/plan/buildPlan";
 import { sampleCrib } from "./crib/sampleCrib.test-utils";
 import { IsometricRtsDemo } from "./IsometricRtsDemo";
 
@@ -27,7 +28,8 @@ const renderStage = () => {
     <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <IsometricRtsDemo
         crib={sampleCrib()}
-        editPlan={vi.fn(async () => {})}
+        editPlan={vi.fn(async () => ({ before: emptyPlan, after: emptyPlan }))}
+        restorePlan={vi.fn(async () => true)}
         queueTask={vi.fn(async () => {})}
         moveFurniture={vi.fn()}
         placeFurniture={vi.fn()}
@@ -150,6 +152,21 @@ describe("IsometricRtsDemo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(idleMessage);
+  });
+
+  it("offers undo and redo while building, with nothing to take back yet", () => {
+    renderStage();
+    fireEvent.click(screen.getByRole("button", { name: "Build" }));
+
+    const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
+    const undo = screen.getByRole("button", { name: "Undo" });
+    const pressed = fireEvent.keyDown(stage, { key: "z", ctrlKey: true });
+
+    expect(undo).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();
+    // The key is the meadow's while building, so the browser's own undo stays out of it.
+    expect(pressed).toBe(false);
+    expect(fireEvent.keyDown(stage, { key: "z", ctrlKey: true, altKey: true })).toBe(true);
   });
 
   it("opens the shop in Shop mode, turns the piece in hand with R, and puts it back with Escape", () => {

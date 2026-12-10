@@ -10,8 +10,7 @@ Cribbit is a TypeScript ESM monorepo, managed by npm workspaces and Turborepo. S
 
 ## Prerequisites
 
-- **Node.js 24.12 or newer**, and npm. The CLI and the server need 24.12 to run; the rest also
-  builds on 22.13, which is what CI uses.
+- **Node.js 24.12 or newer**, and npm. CI and the deploys use Node 24 too.
 - **Java 21**, for the Firebase emulators. `npm test` runs the Firestore rules' tests in the
   emulator, so it needs Java too. The Firebase CLI comes with the repository's dependencies, so
   there's nothing else to install for it.
@@ -103,11 +102,11 @@ node ~/git/cribbit/packages/apps/cli/dist/Cli.js "tidy up the README"
 Or run `npm link` once in `packages/apps/cli`, and `cribbit` runs your build from anywhere.
 
 A build has its Firebase settings written in when it's built, from the environment or the web
-app's `.env.local`, `VITE_FIREBASE_EMULATORS` included. So a build made while `.env.local` points
-at the emulators keeps talking to the emulators: build it again with the flag off before using it
-against the real project. Build the CLI in its own workspace, as above, whenever the settings
-matter: a root `npm run build` doesn't pass them through to the CLI, and caches its build without
-them.
+app's `.env.local`, `VITE_FIREBASE_EMULATORS` included. So a build made with the flag on keeps
+talking to the emulators: build it again with the flag off before using it against the real
+project. Turbo knows the build depends on those settings, so a root `npm run build` passes them
+through too, and builds again whenever they change rather than handing back a cached build made
+with others.
 
 ## Check your work
 

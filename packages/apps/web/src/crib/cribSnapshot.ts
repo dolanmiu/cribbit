@@ -18,6 +18,7 @@ import type { CribHosting, PermissionAnswer } from "@cribbit/models";
 
 import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
+import type { PlanChange } from "../building/plan/planHistory";
 import type { FurnitureSetting, PlacedFurniture } from "../furniture/footprint";
 
 /**
@@ -63,7 +64,13 @@ export type SetClock = (clock: ClockSetting) => void;
 export type OpenCrib = {
   readonly crib: InhabitedCrib;
   readonly setClock: SetClock;
-  readonly editPlan: (action: BuildAction) => Promise<void>;
+  /** Builds as the signed-in player, saying what the plan was before and after, to undo. */
+  readonly editPlan: (action: BuildAction) => Promise<PlanChange>;
+  /**
+   * Puts `to` back in place of `from`, for undo and redo, only while the
+   * stored plan is still `from`; says whether it did.
+   */
+  readonly restorePlan: (from: BuildPlan, to: BuildPlan) => Promise<boolean>;
   /** Adds a task to the end of a critter's queue, as the signed-in player. */
   readonly queueTask: (critterId: string, title: string) => Promise<void>;
   /** Takes a task back out of its queue, if no agent has started on it. */
@@ -127,7 +134,8 @@ export type CribStore = RunnerWrites &
     addPlugin(cribId: string, uid: string, plugin: NewPlugin): Promise<void>;
     removePlugin(cribId: string, pluginId: string): Promise<void>;
     /** Applies one building gesture to the stored plan, as a transaction. */
-    editPlan(cribId: string, uid: string, action: BuildAction): Promise<void>;
+    editPlan(cribId: string, uid: string, action: BuildAction): Promise<PlanChange>;
+    restorePlan(cribId: string, uid: string, from: BuildPlan, to: BuildPlan): Promise<boolean>;
     /** Stores a new piece of furniture under `piece.id`, placed by `uid`. */
     placeFurniture(cribId: string, uid: string, piece: PlacedFurniture): Promise<void>;
     moveFurniture(cribId: string, id: string, setting: FurnitureSetting): Promise<void>;

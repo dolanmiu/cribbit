@@ -75,6 +75,8 @@ export type QueuedTask = {
  */
 export type RunningCrib = {
   readonly cribId: string;
+  /** What the household calls it, which every player sees over the clock. */
+  readonly name: string;
   readonly ownerUid: string;
   readonly hosting: CribHosting;
   readonly clock: SharedClock;

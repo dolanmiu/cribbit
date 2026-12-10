@@ -112,6 +112,24 @@ export const RemoveIcon = () => {
   );
 };
 
+export const UndoIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M9 14 4.5 9.5 9 5" />
+      <path d="M4.5 9.5h9.5a5 5 0 0 1 0 10h-3" />
+    </HudIcon>
+  );
+};
+
+export const RedoIcon = () => {
+  return (
+    <HudIcon>
+      <path d="m15 14 4.5-4.5L15 5" />
+      <path d="M19.5 9.5H10a5 5 0 0 0 0 10h3" />
+    </HudIcon>
+  );
+};
+
 export const ShopIcon = () => {
   return (
     <HudIcon>
