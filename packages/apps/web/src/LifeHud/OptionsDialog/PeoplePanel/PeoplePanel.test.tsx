@@ -17,6 +17,11 @@ const clover: CribMember = {
   joinedAtMs: Date.UTC(2026, 11, 3, 12),
 };
 
+/** 3 December as the reader's own browser writes it: "3 Dec" in Britain, "Dec 3" in America. */
+const cloverJoined = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" }).format(
+  clover.joinedAtMs,
+);
+
 /** The sample crib with Clover in it too, owned by `ownerUid`. */
 const sharedCrib = (ownerUid = pip.uid): CribSnapshot => {
   const crib = sampleCrib();
@@ -56,7 +61,7 @@ describe("PeoplePanel", () => {
     const [owner, player] = people.getAllByRole("listitem");
 
     expect(owner).toHaveTextContent("Pip Meadows(you)Owns the crib");
-    expect(player).toHaveTextContent(/^CloverJoined 3 Dec/);
+    expect(player).toHaveTextContent(`CloverJoined ${cloverJoined}`);
     expect(within(player).getByRole("presentation", { hidden: true })).toHaveAttribute(
       "src",
       "https://example.com/clover.png",
