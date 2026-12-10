@@ -101,7 +101,12 @@ describe("createFurnishingsStore", () => {
 
     place("kanban", "kanban-board");
     place("other", "kanban-board");
-    await boards.lay("crib-1", "uid-1", { furnitureId: "kanban", columns: ["Now"], lanes: [] });
+    await boards.lay("crib-1", "uid-1", {
+      furnitureId: "kanban",
+      columns: ["Now"],
+      lanes: [],
+      keptIn: null,
+    });
     await boards.write("crib-1", "uid-1", { ...card, id: "c1", furnitureId: "kanban" });
     await boards.write("crib-1", "uid-1", { ...card, id: "c2", furnitureId: "other" });
     await store.removePiece("crib-1", "kanban");

@@ -1,16 +1,28 @@
-import { boardSettings, type CardDocument, defaultColumns, limits } from "@cribbit/models";
+import {
+  boardSettings,
+  type CardDocument,
+  defaultColumns,
+  type KeptElsewhere,
+  limits,
+} from "@cribbit/models";
 
 /** A card on a kanban board, as every reader sees it. */
 export type BoardCard = Omit<CardDocument, "writtenBy" | "writtenAt"> & {
   readonly id: string;
 };
 
-/** How a board is laid out, as its stored document says. */
+/** How a board is laid out, and where it's really kept, as its stored document says. */
 export type BoardLayout = {
   readonly furnitureId: string;
   readonly columns: readonly string[];
   readonly lanes: readonly string[];
+  readonly keptIn: KeptElsewhere | null;
+  /** When it was last laid out or copied, or `null` while the server has yet to stamp it. */
+  readonly setAtMs: number | null;
 };
+
+/** A board's layout as an agent writes it, which the server stamps. */
+export type NewLayout = Omit<BoardLayout, "setAtMs">;
 
 /** Every board's layout in a crib, and every card on them. */
 export type Boards = {
@@ -31,6 +43,8 @@ export const boardOf = (furnitureId: string, { layouts, cards }: Boards): Board 
   const layout = layouts.find((each) => each.furnitureId === furnitureId);
   const columns = layout?.columns.length ? layout.columns : defaultColumns;
   const lanes = layout?.lanes ?? [];
+  const keptIn = layout?.keptIn ?? null;
+  const setAtMs = layout?.setAtMs ?? null;
   const placed = cards
     .filter((card) => card.furnitureId === furnitureId)
     .map((card) => ({
@@ -53,6 +67,8 @@ export const boardOf = (furnitureId: string, { layouts, cards }: Boards): Board 
     furnitureId,
     columns,
     lanes,
+    keptIn,
+    setAtMs,
     cards: placed.sort((a, b) => {
       const [x, y] = [rank(a), rank(b)];
       const differs = x.findIndex((value, index) => value !== y[index]);

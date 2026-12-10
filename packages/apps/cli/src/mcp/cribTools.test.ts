@@ -67,6 +67,8 @@ describe("createCribTools", () => {
       "add_card",
       "update_card",
       "remove_card",
+      "copy_board",
+      "keep_board_here",
     ]);
   });
 

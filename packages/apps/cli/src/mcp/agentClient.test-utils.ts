@@ -1,5 +1,7 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 
+import type { BoardCard, BoardLayout, NewLayout } from "@cribbit/crib";
+
 /** A reply from the crib's tools, as an agent reads it. */
 export type Reply = {
   readonly id: number;
@@ -48,34 +50,30 @@ export const connectAgent = async (server: McpServer) => {
 
 /** A crib's boards kept in memory, as the board tools read and write them. */
 export const boardsInMemory = () => {
-  const held: {
-    layouts: { furnitureId: string; columns: readonly string[]; lanes: readonly string[] }[];
-    cards: {
-      id: string;
-      furnitureId: string;
-      title: string;
-      note: string;
-      column: string;
-      lane: string | null;
-      critterId: string | null;
-      order: number;
-    }[];
-  } = { layouts: [], cards: [] };
+  const held: { layouts: BoardLayout[]; cards: BoardCard[] } = { layouts: [], cards: [] };
+  const lay = async (_cribId: string, _uid: string, layout: NewLayout) => {
+    held.layouts = [
+      ...held.layouts.filter((each) => each.furnitureId !== layout.furnitureId),
+      { ...layout, setAtMs: 1 },
+    ];
+  };
 
   return {
     held,
     read: async () => ({ layouts: [...held.layouts], cards: [...held.cards] }),
-    lay: async (_cribId: string, _uid: string, layout: (typeof held.layouts)[number]) => {
-      held.layouts = [
-        ...held.layouts.filter((each) => each.furnitureId !== layout.furnitureId),
-        layout,
-      ];
-    },
-    write: async (_cribId: string, _uid: string, card: (typeof held.cards)[number]) => {
+    lay,
+    write: async (_cribId: string, _uid: string, card: BoardCard) => {
       held.cards = [...held.cards.filter(({ id }) => id !== card.id), card];
     },
     remove: async (_cribId: string, cardId: string) => {
       held.cards = held.cards.filter(({ id }) => id !== cardId);
+    },
+    copy: async (cribId: string, uid: string, layout: NewLayout, cards: readonly BoardCard[]) => {
+      await lay(cribId, uid, layout);
+      held.cards = [
+        ...held.cards.filter(({ furnitureId }) => furnitureId !== layout.furnitureId),
+        ...cards,
+      ];
     },
   };
 };

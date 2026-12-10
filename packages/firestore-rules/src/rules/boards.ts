@@ -8,7 +8,7 @@ import {
   limits,
 } from "@cribbit/models";
 
-import { field, incoming, signedInUid, stampedNow, unchanged } from "./conditions";
+import { anyOf, field, incoming, signedInUid, stampedNow, unchanged } from "./conditions";
 import { createContentRules } from "./contentRules";
 import type { RootFunctions } from "./rootFunctions";
 
@@ -32,10 +32,13 @@ const eachName = (list: string, most: number): string[] => {
 /**
  * How a kanban board is laid out: its columns and swim lanes, under the id of
  * the piece it belongs to, which must be standing in the crib. Anyone in it
- * may set them, as the agents they run do.
+ * may set them, as the agents they run do. A board copied from elsewhere
+ * links to where it's kept, which players open, so that must be `http` or
+ * `https`: never a `javascript:` or `data:` address.
  */
 export const createBoardsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const columns = field<BoardDocument>(incoming, "columns");
+  const keptIn = field<BoardDocument>(incoming, "keptIn");
   const stamped = [
     `${field<BoardDocument>(incoming, "setBy")} == ${signedInUid}`,
     stampedNow<BoardDocument>("setAt"),
@@ -43,6 +46,7 @@ export const createBoardsRules = (root: RootFunctions): IFirestoreRulesModelCons
     ...eachName(columns, boardSettings.mostColumns),
     ...eachName(field<BoardDocument>(incoming, "lanes"), boardSettings.mostLanes),
     pieceExists("boardId"),
+    anyOf(`${keptIn} == null`, `${keptIn}.where.matches('https?://.+')`),
   ];
 
   return createContentRules(root, {

@@ -28,7 +28,7 @@ export const lookAgainTitle = (kind: FurnitureKind, hook: HookSpec, pieceId: str
 };
 
 /** Tasks still to do, which a refresh already asked for would be among. */
-const stillToDo: ReadonlySet<QueuedTask["state"]> = new Set(["queued", "active", "blocked"]);
+export const stillToDo: ReadonlySet<QueuedTask["state"]> = new Set(["queued", "active", "blocked"]);
 
 /** The key a hook's last refresh is remembered by. */
 export const hookKey = ({

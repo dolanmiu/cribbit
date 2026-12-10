@@ -44,6 +44,7 @@ describe("the board tools", () => {
       furniture_id: "kanban",
       columns: ["To do", "Doing", "Done"],
       lanes: [],
+      kept_in: null,
       cards: [],
     });
   });
@@ -137,5 +138,80 @@ describe("the board tools", () => {
       "No card has the id nope: read_board lists each card's id.",
     );
     expect(two.boards.held.cards).toEqual([]);
+  });
+
+  it("copies a board from where it's kept, and turns changes here back until it's kept here", async () => {
+    const { call, read } = await connect([piece("kanban", "kanban-board")]);
+
+    await call("add_card", { title: "Made here, gone once copied" });
+
+    const copied = await call("copy_board", {
+      where: "https://www.notion.so/team/Roadmap-1234",
+      wiring: "Notion: the Roadmap database, grouped by Status",
+      every_minutes: 60,
+      columns: ["Not started", "In progress", "Done"],
+      cards: [
+        { title: "Ship the shop", column: "In progress", yours: true },
+        { title: "Plan the garden", column: "Not started", note: "After the shop" },
+        { title: "Draw the whiteboard", column: "Not started" },
+      ],
+    });
+
+    expect(copied.content[0].text).toBe(
+      "Copied 3 cards from https://www.notion.so/team/Roadmap-1234.",
+    );
+    expect(await read()).toMatchObject({
+      columns: ["Not started", "In progress", "Done"],
+      kept_in: {
+        where: "https://www.notion.so/team/Roadmap-1234",
+        every_minutes: 60,
+        copied_by: "you",
+      },
+      cards: [
+        { title: "Plan the garden", column: "Not started", note: "After the shop" },
+        { title: "Draw the whiteboard", column: "Not started" },
+        { title: "Ship the shop", column: "In progress", taken_by: "you" },
+      ],
+    });
+
+    const refused = await call("add_card", { title: "Sneak one in" });
+
+    expect(refused).toMatchObject({ isError: true });
+    expect(refused.content[0].text).toBe(
+      "This board is kept in https://www.notion.so/team/Roadmap-1234: change it there, then copy it here with copy_board.",
+    );
+
+    await call("keep_board_here", {});
+    await call("add_card", { title: "Made here again" });
+
+    expect((await read()).kept_in).toBeNull();
+    expect((await read()).cards).toHaveLength(4);
+  });
+
+  it("turns a copy back that couldn't be opened, kept up or laid out, copying nothing", async () => {
+    const { call, boards } = await connect([piece("kanban", "kanban-board")]);
+    const copy = {
+      where: "https://www.notion.so/Roadmap",
+      wiring: "Notion",
+      columns: ["To do"],
+      cards: [{ title: "Ship it", column: "To do" }],
+    };
+    const refusal = async (args: Record<string, unknown>) =>
+      (await call("copy_board", { ...copy, ...args })).content[0].text;
+
+    expect(await refusal({ where: "javascript:alert(1)" })).toBe(
+      "Say where the board is kept as its web address, starting http:// or https://.",
+    );
+    expect(await refusal({ every_minutes: 5 })).toBe("every_minutes is 0, or from 60 to 10080.");
+    expect(await refusal({ cards: [{ title: "Ship it", column: "Someday" }] })).toBe(
+      'Card 1: The board has no "Someday" column. Its columns are To do.',
+    );
+    expect(await refusal({ cards: Array.from({ length: 101 }, () => copy.cards[0]) })).toBe(
+      "A board holds at most 100 cards.",
+    );
+    expect((await call("keep_board_here", {})).content[0].text).toBe(
+      "The board is kept here already.",
+    );
+    expect(boards.held).toEqual({ layouts: [], cards: [] });
   });
 });

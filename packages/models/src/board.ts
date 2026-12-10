@@ -1,3 +1,4 @@
+import { hookMinutes } from "./hook";
 import { limits } from "./limits";
 import type { DocumentSchema, Timestamp } from "./schema";
 
@@ -21,6 +22,25 @@ export const boardSettings = {
 export const defaultColumns: readonly string[] = ["To do", "Doing", "Done"];
 
 /**
+ * Where a board is really kept, when it's a copy of one outside the crib,
+ * such as a Notion database. Cribbit never reaches Notion itself: a critter's
+ * agent reads the board there with its own tools and copies it here, and
+ * changes it there rather than here, so the two stay one board. Like a hook,
+ * it says how the agent copies it and how often, and which critter's agent
+ * does.
+ */
+export type KeptElsewhere = {
+  /** Where it's kept, as a link a player can open: `http` or `https` only. */
+  readonly where: string;
+  /** How the agent copies it, in its own words, so it can be copied again the same way. */
+  readonly wiring: string;
+  /** How often it's copied again, in minutes, or 0 for only when someone asks. */
+  readonly everyMinutes: number;
+  /** The critter whose agent copies it. */
+  readonly critterId: string;
+};
+
+/**
  * How a kanban board is laid out, under `cribs/{cribId}/boards/{furnitureId}`:
  * one per board standing in the crib, under the piece's own id. Its cards are
  * documents of their own, so two agents adding cards at once never write over
@@ -32,6 +52,8 @@ export type BoardDocument = {
   readonly columns: readonly string[];
   /** Its swim lanes, top to bottom, or none for a board that is one row. */
   readonly lanes: readonly string[];
+  /** Where it's really kept, if it's a copy of a board outside the crib; `null` when it's kept here. */
+  readonly keptIn: KeptElsewhere | null;
   readonly setBy: string;
   readonly setAt: Timestamp;
 };
@@ -39,6 +61,16 @@ export type BoardDocument = {
 export const boardSchema: DocumentSchema<BoardDocument> = {
   columns: { kind: "list", maxSize: boardSettings.mostColumns },
   lanes: { kind: "list", maxSize: boardSettings.mostLanes },
+  keptIn: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      where: { kind: "string", maxLength: limits.url },
+      wiring: { kind: "string", maxLength: limits.wiring },
+      everyMinutes: { kind: "int", min: 0, max: hookMinutes.most },
+      critterId: { kind: "string", maxLength: limits.id },
+    },
+  },
   setBy: { kind: "string", maxLength: limits.id },
   setAt: { kind: "timestamp" },
 };

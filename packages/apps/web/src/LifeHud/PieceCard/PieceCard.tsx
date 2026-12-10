@@ -6,6 +6,7 @@ import { boardOf, furnitureSpecs } from "@cribbit/crib";
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { CloseIcon } from "../HudIcon";
+import { BoardKeeping } from "./BoardKeeping/BoardKeeping";
 import { BoardView } from "./BoardView/BoardView";
 import { HookItem } from "./HookItem/HookItem";
 import { askers, pieceHooks } from "./pieceHooks";
@@ -34,6 +35,7 @@ export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => 
   const { name, keeps } = furnitureSpecs[piece.kind];
   const rows = pieceHooks(piece, crib);
   const canAsk = askers(crib.critters);
+  const board = boardOf(piece.id, crib.boards);
 
   return (
     <section aria-labelledby={titleId} className="hud-card piece-card" data-keeps={keeps}>
@@ -54,11 +56,14 @@ export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => 
 
       {keeps === "board" && (
         <>
-          <BoardView board={boardOf(piece.id, crib.boards)} critters={crib.critters} />
+          <BoardView board={board} critters={crib.critters} />
+          <BoardKeeping askers={canAsk} board={board} crib={crib} onQueue={onQueue} />
           <p className="hud-card__lede">
             {canAsk.length === 0
               ? "Only a critter with an agent can keep a board: run cribbit in a checkout to bring one."
-              : "Critters' agents keep this board with the crib's tools: ask one from its card to add or move a card."}
+              : board.keptIn === null
+                ? "Critters' agents keep this board with the crib's tools: ask one from its card to add or move a card."
+                : "It's changed where it's kept, then copied here."}
           </p>
         </>
       )}

@@ -1,68 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import {
-  type Board,
-  type BoardCard,
-  boardOf,
-  bottomOf,
-  cardProblem,
-  furnitureSpecs,
-  namesProblem,
-} from "@cribbit/crib";
-import type { BoardStore, FurnishingsStore, StandingPiece } from "@cribbit/crib/firestore";
+import { bottomOf, cardProblem, namesProblem } from "@cribbit/crib";
 import { boardSettings } from "@cribbit/models";
 
+import { type BoardToolsContext, createBoardAccess, describeBoard, placeOn } from "./boardAccess";
 import { said } from "./said";
-
-/** Who the board tools act for, and where they read and write the crib's boards. */
-export type BoardToolsContext = {
-  readonly cribId: string;
-  readonly critterId: string;
-  readonly uid: string;
-  readonly store: Pick<FurnishingsStore, "read">;
-  readonly boards: Pick<BoardStore, "read" | "lay" | "write" | "remove">;
-  readonly newId: () => string;
-};
-
-/** A board as an agent reads it: its layout, and each card with who's on it. */
-const describe = (board: Board, critterId: string) => ({
-  furniture_id: board.furnitureId,
-  columns: board.columns,
-  lanes: board.lanes,
-  cards: board.cards.map((card) => ({
-    id: card.id,
-    title: card.title,
-    note: card.note,
-    column: card.column,
-    lane: card.lane,
-    taken_by:
-      card.critterId === null ? null : card.critterId === critterId ? "you" : card.critterId,
-  })),
-});
-
-/** Where a card goes on `board`, from the names an agent gave, or why it can't go there. */
-const placeOn = (
-  board: Board,
-  column: string | undefined,
-  lane: string | undefined,
-): { column: string; lane: string | null } | string => {
-  const into = column ?? board.columns[0];
-
-  if (!board.columns.includes(into)) {
-    return `The board has no "${into}" column. Its columns are ${board.columns.join(", ")}.`;
-  }
-
-  if (board.lanes.length === 0) {
-    return lane === undefined ? { column: into, lane: null } : "The board has no swim lanes.";
-  }
-
-  const across = lane ?? board.lanes[0];
-
-  return board.lanes.includes(across)
-    ? { column: into, lane: across }
-    : `The board has no "${across}" lane. Its lanes are ${board.lanes.join(", ")}.`;
-};
 
 /**
  * The tools for the crib's kanban boards: reading one whole, laying out its
@@ -70,43 +13,8 @@ const placeOn = (
  * Agents keep the boards; the household watches them in the meadow.
  */
 export const registerBoardTools = (server: McpServer, context: BoardToolsContext): void => {
-  const { cribId, critterId, uid, store, boards, newId } = context;
-
-  /** The board on `furnitureId`, or the crib's only board when none is named, or why there's none. */
-  const boardAt = async (furnitureId: string | undefined): Promise<Board | string> => {
-    const { furniture } = await store.read(cribId);
-    const standing = furniture.filter(({ kind }) => furnitureSpecs[kind].keeps === "board");
-    const piece: StandingPiece | undefined =
-      furnitureId === undefined
-        ? standing.length === 1
-          ? standing[0]
-          : undefined
-        : standing.find(({ id }) => id === furnitureId);
-
-    if (piece === undefined) {
-      return standing.length === 0
-        ? "No kanban board stands in the crib: the household buys one in the meadow's shop."
-        : `Name which board with furniture_id: ${standing.map(({ id }) => id).join(", ")}.`;
-    }
-
-    return boardOf(piece.id, await boards.read(cribId));
-  };
-
-  /** The card `cardId` and the board it's on, or why there's no such card. */
-  const cardAt = async (cardId: string): Promise<{ board: Board; card: BoardCard } | string> => {
-    const { cards } = await boards.read(cribId);
-    const found = cards.find(({ id }) => id === cardId);
-
-    if (found === undefined) {
-      return `No card has the id ${cardId}: read_board lists each card's id.`;
-    }
-
-    const board = await boardAt(found.furnitureId);
-
-    return typeof board === "string"
-      ? board
-      : { board, card: board.cards.find(({ id }) => id === cardId) ?? found };
-  };
+  const { cribId, critterId, uid, boards, newId } = context;
+  const { boardAt, changeableBoard, changeableCard } = createBoardAccess(context);
 
   server.registerTool(
     "read_board",
@@ -126,7 +34,7 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
 
       return typeof board === "string"
         ? said(board, true)
-        : said(JSON.stringify(describe(board, critterId), null, 2));
+        : said(JSON.stringify(describeBoard(board, critterId), null, 2));
     },
   );
 
@@ -145,7 +53,7 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
       }),
     },
     async ({ furniture_id, columns, lanes = [] }) => {
-      const board = await boardAt(furniture_id);
+      const board = await changeableBoard(furniture_id);
 
       if (typeof board === "string") {
         return said(board, true);
@@ -171,7 +79,12 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
         );
       }
 
-      await boards.lay(cribId, uid, { furnitureId: board.furnitureId, columns, lanes });
+      await boards.lay(cribId, uid, {
+        furnitureId: board.furnitureId,
+        columns,
+        lanes,
+        keptIn: null,
+      });
 
       return said(`The board's columns are now ${columns.join(", ")}.`);
     },
@@ -198,7 +111,7 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
       }),
     },
     async ({ furniture_id, title, note = "", column, lane, take = false }) => {
-      const board = await boardAt(furniture_id);
+      const board = await changeableBoard(furniture_id);
 
       if (typeof board === "string") {
         return said(board, true);
@@ -252,7 +165,7 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
       }),
     },
     async ({ card_id, title, note, column, lane, taken_by }) => {
-      const found = await cardAt(card_id);
+      const found = await changeableCard(card_id);
 
       if (typeof found === "string") {
         return said(found, true);
@@ -292,7 +205,7 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
       annotations: { destructiveHint: true },
     },
     async ({ card_id }) => {
-      const found = await cardAt(card_id);
+      const found = await changeableCard(card_id);
 
       if (typeof found === "string") {
         return said(found, true);

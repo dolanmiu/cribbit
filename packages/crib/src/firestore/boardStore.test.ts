@@ -32,6 +32,7 @@ describe("createBoardStore", () => {
       furnitureId: "kanban",
       columns: ["Now", "Later"],
       lanes: ["Web"],
+      keptIn: null,
     });
     await store.write("crib-1", "uid-1", card);
     await store.write("crib-1", "uid-2", { ...card, column: "Later" });
@@ -42,7 +43,15 @@ describe("createBoardStore", () => {
       writtenBy: "uid-2",
     });
     expect(seen.at(-1)).toEqual({
-      layouts: [{ furnitureId: "kanban", columns: ["Now", "Later"], lanes: ["Web"] }],
+      layouts: [
+        {
+          furnitureId: "kanban",
+          columns: ["Now", "Later"],
+          lanes: ["Web"],
+          keptIn: null,
+          setAtMs: firestore.stampedAt,
+        },
+      ],
       cards: [{ ...card, column: "Later" }],
     });
 
@@ -50,5 +59,35 @@ describe("createBoardStore", () => {
 
     expect((await store.read("crib-1")).cards).toEqual([]);
     stop();
+  });
+
+  it("copies a board whole, leaving none of its old cards and none of another board's", async () => {
+    const store = createBoardStore(db);
+    const keptIn = {
+      where: "https://www.notion.so/Roadmap",
+      wiring: "Notion: the Roadmap database",
+      everyMinutes: 60,
+      critterId: "pip",
+    };
+
+    await store.write("crib-1", "uid-1", card);
+    await store.write("crib-1", "uid-1", { ...card, id: "other", furnitureId: "elsewhere" });
+    await store.copy(
+      "crib-1",
+      "uid-2",
+      { furnitureId: "kanban", columns: ["Backlog", "Shipped"], lanes: [], keptIn },
+      [
+        { ...card, id: "n1", title: "From Notion", column: "Backlog" },
+        { ...card, id: "n2", title: "Also from Notion", column: "Shipped" },
+      ],
+    );
+
+    const { layouts, cards } = await store.read("crib-1");
+
+    expect(layouts).toEqual([
+      expect.objectContaining({ furnitureId: "kanban", columns: ["Backlog", "Shipped"], keptIn }),
+    ]);
+    expect(cards.map(({ id }) => id).sort()).toEqual(["n1", "n2", "other"]);
+    expect(firestore.docs.get("cribs/crib-1/cards/n1")).toMatchObject({ writtenBy: "uid-2" });
   });
 });

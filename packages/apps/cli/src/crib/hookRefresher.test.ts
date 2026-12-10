@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { furnitureSpecs, lookAgainTitle, type RunningCrib } from "@cribbit/crib";
+import {
+  type Boards,
+  copyAgainTitle,
+  furnitureSpecs,
+  lookAgainTitle,
+  type RunningCrib,
+} from "@cribbit/crib";
 import type { Furnishings, NewTask } from "@cribbit/crib/firestore";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
 
@@ -42,6 +48,7 @@ const heldCrib = (runner: string | null = "runner-1"): RunningCrib => {
 const start = (crib: RunningCrib = heldCrib()) => {
   const queued: NewTask[] = [];
   let report: (furnishings: Furnishings) => void = () => {};
+  let reportBoards: (boards: Boards) => void = () => {};
   const stopWatching = vi.fn();
   const refresher = startHookRefresher({
     cribId: "crib-1",
@@ -50,6 +57,10 @@ const start = (crib: RunningCrib = heldCrib()) => {
     runnerId: "runner-1",
     watch: (_cribId, onChange) => {
       report = onChange;
+      return stopWatching;
+    },
+    watchBoards: (_cribId, onChange) => {
+      reportBoards = onChange;
       return stopWatching;
     },
     queue: async (_cribId, task) => {
@@ -65,7 +76,13 @@ const start = (crib: RunningCrib = heldCrib()) => {
 
   refresher.look(crib);
 
-  return { refresher, queued, report: (next: Furnishings) => report(next), stopWatching };
+  return {
+    refresher,
+    queued,
+    report: (next: Furnishings) => report(next),
+    reportBoards: (next: Boards) => reportBoards(next),
+    stopWatching,
+  };
 };
 
 beforeEach(() => {
@@ -123,5 +140,40 @@ describe("startHookRefresher", () => {
 
     expect(queued).toEqual([]);
     expect(stopWatching).toHaveBeenCalled();
+  });
+
+  it("queues a copy of a board Pip keeps from elsewhere once its time comes, beside the hooks", () => {
+    const { queued, report, reportBoards } = start();
+
+    report({
+      ...furnished,
+      furniture: [
+        ...furnished.furniture,
+        { id: "kanban", kind: "kanban-board", at: { x: 2, z: 4 }, rotation: 0 },
+      ],
+    });
+    reportBoards({
+      layouts: [
+        {
+          furnitureId: "kanban",
+          columns: ["To do"],
+          lanes: [],
+          keptIn: {
+            where: "https://www.notion.so/Roadmap",
+            wiring: "Notion",
+            everyMinutes: 120,
+            critterId: pip,
+          },
+          setAtMs: 10.5 * hour,
+        },
+      ],
+      cards: [],
+    });
+
+    expect(queued.map(({ title }) => title)).toEqual([copyAgainTitle("kanban")]);
+
+    vi.advanceTimersByTime(0.5 * hour);
+
+    expect(queued.map(({ title }) => title)).toEqual([copyAgainTitle("kanban"), lookAgain]);
   });
 });

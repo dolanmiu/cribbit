@@ -5,22 +5,32 @@ import {
   type Firestore,
   getDocs,
   onSnapshot,
+  query,
   type QueryDocumentSnapshot,
   type QuerySnapshot,
   serverTimestamp,
   setDoc,
+  where,
+  writeBatch,
 } from "firebase/firestore";
 
 import { type BoardDocument, type CardDocument, cribChildPath } from "@cribbit/models";
 
-import type { BoardCard, BoardLayout, Boards } from "../furniture/board";
+import type { BoardCard, BoardLayout, Boards, NewLayout } from "../furniture/board";
 
 /** Every board's layout, as stored. */
 export const layoutsOf = (docs: readonly QueryDocumentSnapshot[]): BoardLayout[] => {
   return docs.map((snapshot) => {
     const data = snapshot.data() as BoardDocument;
 
-    return { furnitureId: snapshot.id, columns: data.columns, lanes: data.lanes };
+    return {
+      furnitureId: snapshot.id,
+      columns: data.columns,
+      lanes: data.lanes,
+      // A board laid out before boards could be kept elsewhere is kept here.
+      keptIn: data.keptIn ?? null,
+      setAtMs: data.setAt?.toMillis() ?? null,
+    };
   });
 };
 
@@ -55,8 +65,14 @@ export type BoardStore = {
     onChange: (boards: Boards) => void,
     onError: (error: Error) => void,
   ): () => void;
-  /** Sets a board's columns and lanes, as the person `uid`. */
-  lay(cribId: string, uid: string, layout: BoardLayout): Promise<void>;
+  /** Sets a board's columns and lanes, and where it's kept, as the person `uid`. */
+  lay(cribId: string, uid: string, layout: NewLayout): Promise<void>;
+  /**
+   * Replaces a board whole, its layout and every card, as the person `uid`,
+   * in one write: a board copied from where it's kept is never seen half
+   * copied.
+   */
+  copy(cribId: string, uid: string, layout: NewLayout, cards: readonly BoardCard[]): Promise<void>;
   /** Writes a card whole, new or changed, as the person `uid`. */
   write(cribId: string, uid: string, card: BoardCard): Promise<void>;
   /** Takes a card off its board. */
@@ -105,13 +121,35 @@ export const createBoardStore = (db: Firestore): BoardStore => {
 
       return () => listeners.forEach((stop) => stop());
     },
-    async lay(cribId, uid, { furnitureId, columns, lanes }) {
+    async lay(cribId, uid, { furnitureId, columns, lanes, keptIn }) {
       await setDoc(doc(db, cribChildPath(cribId, "boards", furnitureId)), {
         columns,
         lanes,
+        keptIn,
         setBy: uid,
         setAt: serverTimestamp(),
       });
+    },
+    async copy(cribId, uid, { furnitureId, columns, lanes, keptIn }, copied) {
+      const batch = writeBatch(db);
+      const old = await getDocs(query(cards(cribId), where("furnitureId", "==", furnitureId)));
+
+      old.docs.forEach((card) => batch.delete(card.ref));
+      batch.set(doc(db, cribChildPath(cribId, "boards", furnitureId)), {
+        columns,
+        lanes,
+        keptIn,
+        setBy: uid,
+        setAt: serverTimestamp(),
+      });
+      copied.forEach(({ id, ...card }) =>
+        batch.set(doc(db, cribChildPath(cribId, "cards", id)), {
+          ...card,
+          writtenBy: uid,
+          writtenAt: serverTimestamp(),
+        }),
+      );
+      await batch.commit();
     },
     async write(cribId, uid, { id, ...card }) {
       await setDoc(doc(db, cribChildPath(cribId, "cards", id)), {
