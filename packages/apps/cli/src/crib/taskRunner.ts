@@ -56,9 +56,9 @@ export type TaskRunnerOptions = {
   /**
    * Tools the agent gets for a task: the crib's own, and its plugins as they
    * stand when the task starts, so one added while the agent works is there
-   * for its next.
+   * for its next. Signing in to the plugins can take a moment, so it may wait.
    */
-  readonly mcpServers: () => readonly McpServer[];
+  readonly mcpServers: () => readonly McpServer[] | Promise<readonly McpServer[]>;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion">;
   readonly tasks: Pick<TaskWrites, "setState">;
@@ -212,17 +212,21 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     say(`Started: ${task.title}`);
     move(task.id, "active", "working");
 
-    const outcome = await options
-      .runAgent(launch, {
+    const start = (mcpServers: readonly McpServer[]) =>
+      options.runAgent(launch, {
         prompt: task.title,
         cwd,
-        mcpServers: options.mcpServers(),
+        mcpServers,
         signal,
         ask: (question) => ask(task.id, signal, question),
         report: say,
         act: activity.offer,
-      })
-      .catch((error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }));
+      });
+    // The agent starts at once when the tools are to hand, waiting only on a sign-in to refresh.
+    const servers = options.mcpServers();
+    const outcome = await (servers instanceof Promise ? servers.then(start) : start(servers)).catch(
+      (error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }),
+    );
 
     settling = true;
     move(task.id, outcome.ok ? "done" : "failed", "complete");

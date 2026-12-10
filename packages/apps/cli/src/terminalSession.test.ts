@@ -243,6 +243,38 @@ describe("startTerminal", () => {
     );
   });
 
+  it("hands the agent the plugins it's signed in to, and says which need signing in", async () => {
+    joinSampleCrib();
+    await createPluginStore(db).add("crib-1", account.uid, {
+      id: "p1",
+      name: "Notion",
+      url: "https://mcp.notion.com/mcp",
+    });
+    const runAgent = vi.fn(async (): Promise<AgentOutcome> => ({
+      ok: true,
+      summary: "Copied the board.",
+    }));
+    const { last } = start({
+      ...fakeServices(account, {
+        queue: "Copy the roadmap",
+        agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
+        runAgent,
+        cribTools: () => [],
+      }).services,
+      signIntoPlugins: async (servers) => ({ servers: [], needSignIn: [...servers] }),
+    });
+
+    await settle();
+
+    expect(runAgent).toHaveBeenCalledWith(
+      ["claude-acp"],
+      expect.objectContaining({ mcpServers: [] }),
+    );
+    expect((last() as Extract<TerminalStep, { kind: "running" }>).work.activity).toContain(
+      'Notion needs you to sign in before agents can use it: run cribbit plugins sign-in "Notion".',
+    );
+  });
+
   it("asks the critter's agent to look a hook it wired up again, unless told not to", async () => {
     const hour = 60 * 60_000;
 

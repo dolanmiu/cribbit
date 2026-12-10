@@ -196,8 +196,10 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
       )}
 
       <p className="options-panel__note">
-        Each critter's agent connects to these with its next task, if it can use remote servers. A
-        server that needs you to sign in doesn't work yet.
+        Each critter's agent connects to these with its next task, if it can use remote servers. For
+        one that needs you to sign in, such as Notion, run{" "}
+        <code>cribbit plugins sign-in &lt;name&gt;</code> on each computer whose agents use it: the
+        sign-in stays on that computer.
       </p>
     </div>
   );

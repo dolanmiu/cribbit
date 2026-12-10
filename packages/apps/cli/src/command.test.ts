@@ -65,6 +65,24 @@ describe("readCommand", () => {
     expect(readCommand(["review", "-h"])).toEqual({ kind: "help" });
   });
 
+  it("reads listing the crib's plugins, and signing in to or out of one by name", () => {
+    expect(readCommand(["plugins"])).toEqual({ kind: "plugins", action: "list" });
+    expect(readCommand(["plugins", "sign-in", "Google", "Calendar"])).toEqual({
+      kind: "plugins",
+      action: "signIn",
+      plugin: "Google Calendar",
+    });
+    expect(readCommand(["plugins", "sign-out", "Notion"])).toEqual({
+      kind: "plugins",
+      action: "signOut",
+      plugin: "Notion",
+    });
+    expect(readCommand(["plugins", "sign-in"])).toEqual({
+      kind: "wrong",
+      message: "Say which plugin: cribbit plugins sign-in <name>",
+    });
+  });
+
   it.each([
     [["--agent"], "Say which agent"],
     [["--agent", "--help-me"], "Say which agent"],
