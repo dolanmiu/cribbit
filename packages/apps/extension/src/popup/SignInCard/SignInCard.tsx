@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
 import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
+import { GoogleSignInButton } from "@cribbit/core/ui/google/GoogleSignInButton";
 
 import "./signInCard.css";
 
@@ -38,7 +38,7 @@ export const SignInCard = ({ onSignIn }: SignInCardProps) => {
       <p className="sign-in-card__lead">
         Sign in to see what your critters are doing, answer what they ask and give them work.
       </p>
-      <Button onClick={signIn}>Continue with Google</Button>
+      <GoogleSignInButton onClick={signIn} />
       <p className="sign-in-card__note" data-tone={note} role="status">
         {note === "opened" && "Finish signing in on the page that opened, then open Cribbit again."}
         {note === "failed" && "The sign-in page didn't open. Try again."}

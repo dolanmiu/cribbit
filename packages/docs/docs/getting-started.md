@@ -35,7 +35,7 @@ cd ~/code/my-project
 cribbit
 ```
 
-The first time, your browser opens to sign the terminal in: press **Connect with Google**. A
+The first time, your browser opens to sign the terminal in: press **Continue with Google**. A
 critter named after the folder then moves into the meadow, and runs for as long as the terminal is
 open.
 

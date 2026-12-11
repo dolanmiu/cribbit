@@ -71,7 +71,7 @@ describe("ConnectPage", () => {
     expect(screen.getByRole("heading", { name: "Connect your terminal" })).toBeInTheDocument();
     expect(accounts.googleIdToken).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(sent).toEqual([
       {
@@ -91,7 +91,7 @@ describe("ConnectPage", () => {
     expect(screen.getByRole("heading", { name: "Sign in the Cribbit app" })).toBeInTheDocument();
     expect(screen.getByText(/pressed Continue with Google in it/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(sent).toEqual([
       {
@@ -111,7 +111,7 @@ describe("ConnectPage", () => {
       screen.getByRole("heading", { name: "Sign in Cribbit's extension" }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(sendMessage).toHaveBeenCalledWith(
       extensionId,
@@ -133,10 +133,10 @@ describe("ConnectPage", () => {
 
     const { user } = renderConnect(`?app=extension&extension=${extensionId}&state=${state}`);
 
-    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(await screen.findByText(/Check Cribbit's extension is on/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Connect with Google" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
   });
 
   it("waits for Google, and lets the visitor try again if it fails", async () => {
@@ -147,15 +147,15 @@ describe("ConnectPage", () => {
     );
     const { user } = renderConnect(`?port=5123&state=${state}`, fake.accounts);
 
-    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
-    expect(screen.getByRole("button", { name: "Connect with Google" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("window that opened");
 
     fail(new Error("auth/popup-closed-by-user"));
 
     expect(await screen.findByText("That didn't go through. Try again.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Connect with Google" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
   });
 
   it.each([

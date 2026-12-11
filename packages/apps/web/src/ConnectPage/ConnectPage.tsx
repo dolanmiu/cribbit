@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { Accounts } from "../account/account";
 import { MeadowPage } from "../MeadowBackdrop/MeadowBackdrop";
-import { MeadowCard, type MeadowCardAction } from "../MeadowBackdrop/MeadowCard/MeadowCard";
+import { MeadowCard, type MeadowCardGoogleAction } from "../MeadowBackdrop/MeadowCard/MeadowCard";
 import { type AskingApp, handOverToApp, readAppRequest } from "./appRequest";
 
 /** Where connecting has got to, once the page has a request it can answer. */
@@ -101,19 +101,16 @@ export const ConnectPage = ({ accounts, search }: ConnectPageProps) => {
     try {
       await handOverToApp(request, await accounts.googleIdToken());
       setProgress("sent");
-    } catch {
+    } catch (error) {
+      console.error("Connecting the app with Google didn't go through.", error);
       setProgress("failed");
     }
   };
 
-  const button: MeadowCardAction | null =
+  const button: MeadowCardGoogleAction | null =
     action === null
       ? null
-      : {
-          label: "Connect with Google",
-          onPress: () => void connect(),
-          disabled: progress === "pending",
-        };
+      : { google: true, onPress: () => void connect(), disabled: progress === "pending" };
 
   return (
     <MeadowPage>

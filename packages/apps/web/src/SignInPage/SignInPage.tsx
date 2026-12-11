@@ -61,11 +61,15 @@ export const SignInPage = ({
   return (
     <MeadowPage>
       <MeadowCard
-        action={{
-          label: reopens ? "Open your browser again" : "Continue with Google",
-          onPress: onSignIn,
-          disabled: (status === "pending" && !reopens) || status === "unavailable",
-        }}
+        action={
+          reopens
+            ? { label: "Open your browser again", onPress: onSignIn }
+            : {
+                google: true,
+                onPress: onSignIn,
+                disabled: status === "pending" || status === "unavailable",
+              }
+        }
         lede={
           invited
             ? "Someone has asked you into their crib. Sign in to see whose, and to join them."

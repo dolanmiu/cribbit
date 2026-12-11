@@ -43,7 +43,15 @@ export const useAccount = (
       () => setPending(false),
       (error: unknown) => {
         setPending(false);
-        setFailed(!isDismissal(error));
+
+        if (isDismissal(error)) {
+          return;
+        }
+
+        // The page only says it didn't go through; the cause, such as a host
+        // Firebase doesn't authorise, belongs where a developer will look.
+        console.error("Signing in didn't go through.", error);
+        setFailed(true);
       },
     );
   }, [accounts]);

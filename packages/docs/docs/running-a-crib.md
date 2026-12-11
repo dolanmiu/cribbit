@@ -99,7 +99,7 @@ A terminal can't show Google's sign-in, so it borrows the web app's:
 
 1. The terminal listens on `127.0.0.1`, on a port the system picks, and opens
    `/connect?port=…&state=…` in the browser. `state` is a one-off code.
-2. The person presses **Connect with Google**. The page signs in with Google again (as whoever is
+2. The person presses **Continue with Google**. The page signs in with Google again (as whoever is
    already signed in there), takes Google's ID token, and posts it back to the terminal as a form.
 3. The terminal accepts only a post from the web app's origin that carries the code. It signs in to
    Firebase with the token and keeps the session in a file only its owner can read.

@@ -34,7 +34,7 @@ follows [Conventional Commits](https://www.conventionalcommits.org/), such as
 
 | Surface   | Command                                      | Where                                 |
 | --------- | -------------------------------------------- | ------------------------------------- |
-| Web       | `npm run dev --workspace @cribbit/web`       | http://127.0.0.1:5173                 |
+| Web       | `npm run dev --workspace @cribbit/web`       | http://localhost:5173                 |
 | CLI       | `npm run dev --workspace cribbit`            | The terminal you run it in            |
 | Server    | `npm run serve --workspace @cribbit/server`  | No page: it runs the hosted cribs     |
 | Docs      | `npm run dev --workspace @cribbit/docs`      | http://127.0.0.1:3000/cribbit/        |
@@ -49,6 +49,10 @@ at the sign-in page, which says signing in isn't set up on this build, because a
 someone signed in. Copy `packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill
 in the project's web settings. To keep off the real project, use them with the emulators (below).
 The CLI and the server read the same file in development.
+
+Open the web app at `localhost`, not `127.0.0.1`. Firebase only lets Google's sign-in back to the
+hosts the project authorises, and `localhost` is one from the start; on `127.0.0.1` the sign-in
+window closes as soon as it opens.
 
 ## Against the emulators
 
@@ -70,7 +74,7 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
    real one:
 
    ```bash
-   CRIBBIT_WEB_URL=http://127.0.0.1:5173 CRIBBIT_CONFIG_DIR=/tmp/cribbit-dev \
+   CRIBBIT_WEB_URL=http://localhost:5173 CRIBBIT_CONFIG_DIR=/tmp/cribbit-dev \
      npm run dev --workspace cribbit -- "say hello"
    ```
 
@@ -95,7 +99,7 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
 5. **The extension.** Build it against the local web app, which it signs in through:
 
    ```bash
-   VITE_CRIBBIT_WEB_URL=http://127.0.0.1:5173 npm run build --workspace @cribbit/extension
+   VITE_CRIBBIT_WEB_URL=http://localhost:5173 npm run build --workspace @cribbit/extension
    ```
 
    Then turn on **Developer mode** at `chrome://extensions`, choose **Load unpacked**, and pick

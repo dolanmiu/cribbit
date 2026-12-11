@@ -11,6 +11,10 @@ export default mergeConfig(
     root: import.meta.dirname,
     plugins: [react(), tailwindcss()],
     server: {
+      // Firebase only lets Google's sign-in back to the hosts it authorises, and
+      // a project authorises `localhost` from the start but not `127.0.0.1`.
+      // Served on 127.0.0.1, the popup opens and closes at once.
+      host: "localhost",
       port: 5173,
       strictPort: true,
     },

@@ -62,6 +62,12 @@
   outline-offset: 3px;
 }
 
+/* Google's button keeps Google's look; the card only lifts it over the contour. */
+.meadow-card__google {
+  z-index: 1;
+  margin-top: 0.35rem;
+}
+
 .meadow-card__aside.meadow-card__aside {
   position: relative;
   z-index: 1;
