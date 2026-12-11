@@ -6,11 +6,11 @@ import {
   limits,
   type NeedKind,
   runnerSettings,
-  type TaskState,
 } from "@cribbit/models";
 
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
+import { cutShortReport, promptFor, reportOf } from "../runner/reviews";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
@@ -50,7 +50,7 @@ export type TaskRunnerOptions = {
   readonly mcpServers: () => readonly McpServer[] | Promise<readonly McpServer[]>;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion">;
-  readonly tasks: Pick<TaskWrites, "setState" | "finish">;
+  readonly tasks: Pick<TaskWrites, "setState" | "end">;
   readonly onWork: (work: WorkState) => void;
 };
 
@@ -77,6 +77,11 @@ const breakCheckMs = 2000;
 
 /** A write the rules refused was overtaken, as when the critter passed to another runner. */
 const overtaken = (): void => {};
+
+/** Where a task moves to: on with its work, or over, with what its agent said it did. */
+type TaskStep =
+  | { readonly state: "active" | "blocked" }
+  | { readonly state: "done" | "failed"; readonly report: string };
 
 const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
@@ -125,12 +130,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   const write = (make: () => Promise<void> | undefined): void => {
     writing = writing.then(make).catch(overtaken);
   };
-  // A task done earns the crib its acorns, as the person whose agent did it.
-  const setState = (taskId: string, state: TaskState): void =>
+  // A task's end keeps what its agent said it did, and work done earns the
+  // crib its acorns, as the person whose agent did it.
+  const setState = (taskId: string, step: TaskStep): void =>
     write(() =>
-      state === "done"
-        ? options.tasks.finish(cribId, taskId, runner.uid)
-        : options.tasks.setState(cribId, taskId, state),
+      "report" in step
+        ? options.tasks.end(cribId, taskId, { ...step, uid: runner.uid })
+        : options.tasks.setState(cribId, taskId, step.state),
     );
   // The needs are worked out as the write is made, from the crib as it then stands.
   const setStatus = (status: AgentStatus): void =>
@@ -144,9 +150,9 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     write(() => options.writes.setActivity(cribId, runner, critterId, doing)),
   );
   // A status change clears what the agent was doing, so the next step is news again.
-  const move = (taskId: string, state: TaskState, status: AgentStatus): void => {
+  const move = (taskId: string, step: TaskStep, status: AgentStatus): void => {
     activity.reset();
-    setState(taskId, state);
+    setState(taskId, step);
     setStatus(status);
   };
 
@@ -160,7 +166,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     const id = crypto.randomUUID();
     const action = question.action.slice(0, limits.action);
 
-    move(taskId, "blocked", "blocked");
+    move(taskId, { state: "blocked" }, "blocked");
     write(() =>
       options.writes.setQuestion(cribId, runner, critterId, {
         id,
@@ -190,7 +196,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     );
 
     if (!signal.aborted) {
-      move(taskId, "active", "working");
+      move(taskId, { state: "active" }, "working");
     }
 
     return answer;
@@ -204,11 +210,11 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     handled.add(task.id);
     show({ task: { id: task.id, title: task.title }, question: null });
     say(`Started: ${task.title}`);
-    move(task.id, "active", "working");
+    move(task.id, { state: "active" }, "working");
 
     const start = (mcpServers: readonly McpServer[]) =>
       options.runAgent(launch, {
-        prompt: task.title,
+        prompt: promptFor(task, latest?.tasks ?? []),
         cwd,
         mcpServers,
         signal,
@@ -223,7 +229,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     );
 
     settling = true;
-    move(task.id, outcome.ok ? "done" : "failed", "complete");
+    move(task.id, { state: outcome.ok ? "done" : "failed", report: reportOf(outcome) }, "complete");
     say(`${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`);
     show({ task: null, question: null });
   };
@@ -278,7 +284,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     for (const stranded of strandedTasks(unhandled, critterId, null)) {
       handled.add(stranded.id);
-      setState(stranded.id, "failed");
+      setState(stranded.id, { state: "failed", report: cutShortReport });
       say(`Failed: ${stranded.title} (cut short last time)`);
     }
 

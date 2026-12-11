@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
-import type { AgentActivity, AgentStatus } from "@cribbit/models";
+import { type AgentActivity, type AgentStatus, taskReviewDefaults } from "@cribbit/models";
 
 import { distance, type Vec2 } from "../building/geometry/vec2";
 import { meadowLot } from "../building/lot/lot";
@@ -33,8 +33,22 @@ const spotOf = (status: AgentStatus): Vec2 => {
 };
 
 /** One of Pip's tasks, in the state given. */
-const pipTask = (id: string, state: QueuedTask["state"], order = 0): QueuedTask => {
-  return { id, critterId: "pip", title: `Task ${id}`, state, order, updatedAtMs: 0 };
+const pipTask = (
+  id: string,
+  state: QueuedTask["state"],
+  order = 0,
+  report: string | null = null,
+): QueuedTask => {
+  return {
+    id,
+    critterId: "pip",
+    title: `Task ${id}`,
+    state,
+    order,
+    updatedAtMs: 0,
+    ...taskReviewDefaults,
+    report,
+  };
 };
 
 const meadowOf = (
@@ -133,6 +147,20 @@ describe("MeadowCritters", () => {
     await renderer.update(meadowOf("blocked"));
 
     expect(renderer.scene.findAll(named("needs you"))).toHaveLength(2);
+  });
+
+  it("brings finished work to you once it's done, with a dot of its own", async () => {
+    const { renderer } = await createMeadow("working", [pipTask("t1", "done", 0, "Fixed it.")]);
+
+    expect(renderer.scene.findAll(named("work to look over"))).toHaveLength(0);
+
+    await renderer.update(meadowOf("complete", [pipTask("t1", "done", 0, "Fixed it.")]));
+
+    expect(renderer.scene.findAll(named("work to look over"))).toHaveLength(1);
+
+    await renderer.update(meadowOf("complete", [pipTask("t1", "done")]));
+
+    expect(renderer.scene.findAll(named("work to look over"))).toHaveLength(0);
   });
 
   it("starts out where each critter belongs, without walking there", async () => {

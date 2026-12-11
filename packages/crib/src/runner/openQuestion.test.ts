@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { runnerSettings } from "@cribbit/models";
 
-import type { StoredCritter } from "../runningCrib";
+import type { QueuedTask, StoredCritter } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import { type AskingCrib, openQuestion, waitingCount } from "./openQuestion";
 
@@ -22,6 +22,7 @@ const cloverAsks = (
     critters: crib.critters.map((critter) =>
       critter.id === "clover" ? { ...critter, status, question, runner: "terminal" } : critter,
     ),
+    tasks: [],
   };
 };
 
@@ -50,5 +51,28 @@ describe("waitingCount", () => {
     expect(waitingCount(cloverAsks(), nowMs)).toBe(1);
     expect(waitingCount(cloverAsks(asked, quietSince), nowMs)).toBe(0);
     expect(waitingCount(cloverAsks(null), nowMs)).toBe(0);
+  });
+
+  it("counts a critter with finished work nobody has looked over, once however much there is", () => {
+    const finished = (id: string, review: QueuedTask["review"] = null): QueuedTask => ({
+      id,
+      critterId: "pip",
+      title: `Task ${id}`,
+      state: "done",
+      order: 0,
+      updatedAtMs: nowMs,
+      report: "Done it.",
+      review,
+      followUpOf: null,
+    });
+    const crib = cloverAsks(null);
+
+    expect(waitingCount({ ...crib, tasks: [finished("a"), finished("b")] }, nowMs)).toBe(1);
+    expect(
+      waitingCount(
+        { ...crib, tasks: [finished("a", { verdict: "accepted", by: "sam", atMs: nowMs })] },
+        nowMs,
+      ),
+    ).toBe(0);
   });
 });

@@ -115,6 +115,41 @@ export const newPiece = (placedBy: string, kind = "armchair"): DocumentData => {
   return { kind, at: { x: 1, z: 3 }, rotation: 0, placedBy, placedAt: serverTimestamp() };
 };
 
+/** A task as a player queues it for Pip. */
+export const newTask = (createdBy: string, more: DocumentData = {}): DocumentData => {
+  return {
+    critterId: "pip",
+    title: "Tidy the auth flow",
+    state: "queued",
+    order: 1.5,
+    createdBy,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    report: null,
+    review: null,
+    followUpOf: null,
+    ...more,
+  };
+};
+
+/** A task as it stands, in `state`, queued yesterday by the player. */
+export const storedTask = (state: string, more: DocumentData = {}): DocumentData => {
+  return {
+    ...newTask(playerUid),
+    state,
+    createdAt: yesterday,
+    updatedAt: yesterday,
+    ...more,
+  };
+};
+
+/** A task as it was stored before reviews existed. */
+export const withoutReviews = (data: DocumentData): DocumentData => {
+  return Object.fromEntries(
+    Object.entries(data).filter(([key]) => !["report", "review", "followUpOf"].includes(key)),
+  );
+};
+
 /** The purse as a write leaves it, holding `acorns` after `kind` with `id`. */
 export const pursed = (
   changedBy: string,

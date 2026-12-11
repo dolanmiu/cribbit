@@ -17,10 +17,17 @@ type HarnessProps = {
   crib?: InhabitedCrib;
   queueTask?: OpenCrib["queueTask"];
   answerQuestion?: OpenCrib["answerQuestion"];
+  reviewTask?: OpenCrib["reviewTask"];
 };
 
 /** The card over a sample crib whose task writes land at once, as Firestore's listener brings them. */
-const Harness = ({ critterId = "pip", crib, queueTask, answerQuestion }: HarnessProps) => {
+const Harness = ({
+  critterId = "pip",
+  crib,
+  queueTask,
+  answerQuestion,
+  reviewTask,
+}: HarnessProps) => {
   const meadow = useSampleCrib();
 
   return (
@@ -30,6 +37,7 @@ const Harness = ({ critterId = "pip", crib, queueTask, answerQuestion }: Harness
         critter={findCritter(sampleCritters, critterId)}
         onAnswer={answerQuestion ?? meadow.answerQuestion}
         onQueue={queueTask ?? meadow.queueTask}
+        onReview={reviewTask ?? meadow.reviewTask}
         onWithdraw={meadow.withdrawTask}
       />
     </AccountProvider>
@@ -211,6 +219,57 @@ describe("CritterCard", () => {
     render(<Harness crib={askingCrib(asked, (runnerSettings.staleAfterSeconds + 5) * 1000)} />);
 
     expect(screen.queryByRole("region", { name: "Pip needs you" })).toBeNull();
+  });
+
+  it("brings Pip's finished work to look over, earliest first, with what it left", async () => {
+    const reviewTask = vi.fn<OpenCrib["reviewTask"]>(async () => {});
+    const crib = sampleCrib();
+    const finished = (id: string, updatedAtMs: number, report: string) => ({
+      ...crib.tasks[0],
+      id,
+      title: `Task ${id}`,
+      state: "done" as const,
+      updatedAtMs,
+      report,
+    });
+
+    render(
+      <Harness
+        crib={{
+          ...crib,
+          tasks: [finished("later", 20, "Did the later one."), finished("sooner", 10, "Did it.")],
+          keepsakes: [
+            {
+              id: "k1",
+              taskId: "sooner",
+              critterId: "pip",
+              title: "The pull request",
+              place: "web",
+              where: "https://github.com/example/repo/pull/7",
+              leftAtMs: 10,
+            },
+          ],
+        }}
+        reviewTask={reviewTask}
+      />,
+    );
+
+    const prompt = screen.getByRole("region", { name: "Pip finished" });
+
+    expect(within(prompt).getByText("Task sooner")).toBeInTheDocument();
+    expect(within(prompt).getByText("Did it.")).toBeInTheDocument();
+    expect(within(prompt).getByText("1 more to look over")).toBeInTheDocument();
+    expect(within(prompt).getByRole("link", { name: "Open on github.com" })).toBeInTheDocument();
+
+    fireEvent.click(within(prompt).getByRole("button", { name: "Looks good" }));
+
+    await waitFor(() => expect(reviewTask).toHaveBeenCalledWith("sooner", "accepted", null));
+  });
+
+  it("asks nothing of work nobody needs to look over", () => {
+    render(<Harness />);
+
+    expect(screen.queryByRole("region", { name: /finished/ })).toBeNull();
   });
 
   it("says when a critter has nothing to do", () => {

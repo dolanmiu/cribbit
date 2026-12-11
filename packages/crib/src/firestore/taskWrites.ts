@@ -1,14 +1,21 @@
 import {
   doc,
+  type DocumentData,
   type Firestore,
   runTransaction,
   serverTimestamp,
   setDoc,
-  updateDoc,
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { acornSettings, cribChildPath, type TaskDocument, type TaskState } from "@cribbit/models";
+import {
+  acornSettings,
+  cribChildPath,
+  type ReviewVerdict,
+  type TaskDocument,
+  taskReviewDefaults,
+  type TaskState,
+} from "@cribbit/models";
 
 import { purseChange, purseOf, purseRef } from "./purse";
 
@@ -21,6 +28,27 @@ export type NewTask = {
   readonly createdBy: string;
 };
 
+/** How a task ended, as its runner writes it. */
+export type TaskEnding = {
+  readonly state: "done" | "failed";
+  /** What its agent said it did, or why it stopped; `null` for work no agent did. */
+  readonly report: string | null;
+  /** The person whose agent did the work, who earns the crib its acorns for it. */
+  readonly uid: string;
+};
+
+/** Someone's verdict on finished work, and the follow-up if they sent it back. */
+export type TaskReviewing = {
+  readonly verdict: ReviewVerdict;
+  readonly uid: string;
+  /** The task that takes the work up again, for work sent back; `null` otherwise. */
+  readonly followUp: {
+    readonly id: string;
+    readonly title: string;
+    readonly order: number;
+  } | null;
+};
+
 /**
  * Writing the crib's task queue. Anyone in the crib may queue work or move a
  * task on, so these need no lease; the runner running a critter moves its
@@ -28,15 +56,22 @@ export type NewTask = {
  */
 export type TaskWrites = {
   queue(cribId: string, task: NewTask): Promise<void>;
-  /** Moves a task along, short of done, which `finish` alone does. */
-  setState(cribId: string, taskId: string, state: Exclude<TaskState, "done">): Promise<void>;
+  /** Moves a task along, short of its end, which `end` alone writes. */
+  setState(cribId: string, taskId: string, state: "queued" | "active" | "blocked"): Promise<void>;
   /**
-   * Ends a task as done and earns the crib its acorns in the same write, as
-   * the person `uid`, whose agent did the work. Finished work is what
-   * furnishes a crib, so nothing marks a task done without paying for it; a
-   * task already done stays as it was and earns nothing more.
+   * Ends a task with what its agent said it did. Work done earns the crib its
+   * acorns in the same write, as the person whose agent did it: finished
+   * work is what furnishes a crib, so nothing marks a task done without
+   * paying for it. A task already over stays as it was and earns nothing more.
    */
-  finish(cribId: string, taskId: string, uid: string): Promise<void>;
+  end(cribId: string, taskId: string, ending: TaskEnding): Promise<void>;
+  /**
+   * Looks finished work over, once: whoever gets there first decides, and
+   * says whether it was this review that landed. Work sent back gets its
+   * follow-up in the same transaction, for the same critter, so it is never
+   * sent back without one, or followed up twice.
+   */
+  review(cribId: string, taskId: string, reviewing: TaskReviewing): Promise<boolean>;
   /**
    * Takes a task back out of its queue, but only while it still waits: once
    * an agent has started on it, the work is under way in someone's checkout
@@ -44,6 +79,18 @@ export type TaskWrites = {
    */
   withdraw(cribId: string, taskId: string): Promise<void>;
 };
+
+/**
+ * The fields reviews added that a task stored before them lacks, as `null`,
+ * so a write that changes it leaves it whole for the rules' shape check.
+ */
+export const lackedByOlderTask = (stored: DocumentData | undefined): Partial<TaskDocument> => {
+  return Object.fromEntries(
+    Object.entries(taskReviewDefaults).filter(([key]) => !(key in (stored ?? {}))),
+  );
+};
+
+const isOver = (state: TaskState | undefined): boolean => state === "done" || state === "failed";
 
 export const createTaskWrites = (db: Firestore): TaskWrites => {
   const taskRef = (cribId: string, taskId: string) =>
@@ -57,30 +104,87 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
         state: "queued",
         createdAt: now,
         updatedAt: now,
+        ...taskReviewDefaults,
       };
 
       return setDoc(taskRef(cribId, id), queued);
     },
     setState: (cribId, taskId, state) =>
-      updateDoc(taskRef(cribId, taskId), { state, updatedAt: serverTimestamp() }),
-    finish: (cribId, taskId, uid) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const task = await transaction.get(ref);
+
+        if (task.exists()) {
+          transaction.update(ref, {
+            state,
+            updatedAt: serverTimestamp(),
+            ...lackedByOlderTask(task.data()),
+          });
+        }
+      }),
+    end: (cribId, taskId, { state, report, uid }) =>
       runTransaction(db, async (transaction) => {
         const ref = taskRef(cribId, taskId);
         const [task, purse] = await Promise.all([
           transaction.get(ref),
           transaction.get(purseRef(db, cribId)),
         ]);
+        const stored = task.data() as Partial<TaskDocument> | undefined;
 
-        if ((task.data() as TaskDocument | undefined)?.state === "done") {
+        if (stored === undefined || isOver(stored.state)) {
           return;
         }
 
-        transaction.update(ref, { state: "done", updatedAt: serverTimestamp() });
-        transaction.set(
-          purseRef(db, cribId),
-          purseChange(purseOf(purse), acornSettings.perTask, "earned", taskId, uid),
-          { merge: true },
-        );
+        transaction.update(ref, {
+          ...lackedByOlderTask(stored),
+          state,
+          report,
+          updatedAt: serverTimestamp(),
+        });
+
+        if (state === "done") {
+          transaction.set(
+            purseRef(db, cribId),
+            purseChange(purseOf(purse), acornSettings.perTask, "earned", taskId, uid),
+            { merge: true },
+          );
+        }
+      }),
+    review: (cribId, taskId, { verdict, uid, followUp }) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+
+        if (
+          stored === undefined ||
+          !isOver(stored.state) ||
+          (stored.report ?? null) === null ||
+          (stored.review ?? null) !== null
+        ) {
+          return false;
+        }
+
+        const now = serverTimestamp();
+
+        transaction.update(ref, { review: { verdict, by: uid, at: now }, updatedAt: now });
+
+        if (verdict === "returned" && followUp !== null) {
+          const next: WithFieldValue<TaskDocument> = {
+            critterId: stored.critterId ?? null,
+            title: followUp.title,
+            state: "queued",
+            order: followUp.order,
+            createdBy: uid,
+            createdAt: now,
+            updatedAt: now,
+            ...taskReviewDefaults,
+            followUpOf: taskId,
+          };
+
+          transaction.set(taskRef(cribId, followUp.id), next);
+        }
+
+        return true;
       }),
     withdraw: (cribId, taskId) =>
       runTransaction(db, async (transaction) => {

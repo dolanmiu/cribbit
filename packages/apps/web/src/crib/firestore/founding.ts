@@ -7,6 +7,7 @@ import {
   type MemberDocument,
   type PlanDocument,
   type TaskDocument,
+  taskReviewDefaults,
   type TaskState,
 } from "@cribbit/models";
 
@@ -39,6 +40,17 @@ const taskStates: Readonly<Record<Critter["status"], TaskState>> = {
   complete: "done",
 };
 
+/**
+ * What the sample household's finished work says it did, so a new crib has
+ * something to look over from the start: Bramble brings its test sweep to
+ * whoever opens the meadow, as a real agent's critter would.
+ */
+const sampleReports: Readonly<Partial<Record<string, string>>> = {
+  bramble:
+    "Ran the whole test suite twice over. Two tests failed now and then on a slow clock, so I " +
+    "gave them a fixed one. Everything passes now, and nothing else changed.",
+};
+
 const critterDocument = (
   critter: Critter,
   index: number,
@@ -59,7 +71,8 @@ const critterDocument = (
 
 /**
  * A new crib for `account`: its owner's membership, an empty plot, and the
- * sample household with each critter's task queued, all stamped by the server.
+ * sample household with each critter's task queued, and Bramble's finished
+ * work to look over, all stamped by the server.
  * The household is sample data until real agents move in, and the tray says so.
  */
 export const foundCrib = (account: Account): Founding => {
@@ -97,6 +110,8 @@ export const foundCrib = (account: Account): Founding => {
           createdBy: account.uid,
           createdAt: stamp,
           updatedAt: stamp,
+          ...taskReviewDefaults,
+          report: sampleReports[critter.id] ?? null,
         },
       ]),
     ),

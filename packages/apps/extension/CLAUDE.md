@@ -1,7 +1,8 @@
 # Chrome extension
 
 The Manifest V3 extension: a popup onto someone's crib, and a toolbar badge
-counting the critters waiting on someone to answer. Keep extension-specific
+counting the critters waiting on someone to answer them or look their work
+over. Keep extension-specific
 browser APIs and permissions here, and add only the permissions a concrete
 feature needs (today `alarms` and `storage`).
 
@@ -26,6 +27,7 @@ APIs.
 - **The background** (`startBackground`) also counts the waiting critters
   (`waitingCount` from `@cribbit/crib`) of the crib chosen last onto the badge:
   on a one-minute alarm, when another crib is chosen, and after a sign-in. It
+  reads only the tasks without a review, since finished work piles up, and
   reads with `firebase/firestore/lite` and `@cribbit/crib/firestore/read`,
   because a service worker can't hold the full SDK's live connection; keep the
   full SDK out of it.
@@ -33,8 +35,8 @@ APIs.
   `PopupBackend`, made for real by `createChromeBackend`, so its React Testing
   Library tests hand it a fake. It reads the crib live with the full Firestore
   and writes through `@cribbit/crib`'s writes, as the meadow does. It shares
-  the portrait, question prompt, task form and the meadow's theme with the web
-  app through `@cribbit/core`.
+  the portrait, question prompt, review prompt, task form and the meadow's
+  theme with the web app through `@cribbit/core`.
 
 Background tests stub the `chrome` global with `src/chrome/fakeChrome.test-utils.ts`
 and run the lite SDK on `@cribbit/crib`'s in-memory Firestore.

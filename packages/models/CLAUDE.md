@@ -21,7 +21,7 @@ cribs/{cribId}                       CribDocument (name, owner, hosting, shared 
 cribs/{cribId}/members/{uid}         MemberDocument (id is the member's uid)
 cribs/{cribId}/plans/main            PlanDocument (every wall and fitting)
 cribs/{cribId}/critters/{critterId}  CritterDocument
-cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue)
+cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue, reports and reviews)
 cribs/{cribId}/furniture/{itemId}    FurnitureDocument (priced by furniturePrices)
 cribs/{cribId}/purses/main           PurseDocument (the crib's acorns and what last changed them)
 cribs/{cribId}/hooks/{hookId}        HookDocument (what a piece shows from outside the crib)

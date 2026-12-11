@@ -247,7 +247,7 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 - **Rim White** (rim): The tray's 2px rim, each portrait's 2px rim, and the groove each need bar sits in.
 - **Field Cream** (paper): The speed-toggle track, tooltip text, and the root background behind the stage.
 - **Pale Meadow Cream** (pale-cream): Hover fill for the recentre button, speed toggles and mode tiles.
-- **Pond Teal** (done-teal): The "done" status dot and the tint behind the done chip.
+- **Pond Teal** (done-teal): The "done" status dot, the tint behind the done and "To look over" chips, the review prompt's tint (16%) and rim (70%), whose heading is a darkened teal (#3d5f63), and the still dot over a critter bringing work to look over.
 - **Need Green** (need-green): The fill of a need bar at 60 or more. It is a step darker than sage so the fill holds 3:1 against its rim-white groove.
 - **Honey** (honey): The fill of a need bar from 30 to 59, a straw tone between the meadow and the terracotta cue, deep enough to hold 3.7:1 against the groove.
 
@@ -358,7 +358,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 ### Status Chips
 
-- **Style:** Pills beside the critter's name at the label size, tinted from the status colour with darkened text: working sage, "Needs you" terracotta, done teal.
+- **Style:** Pills beside the critter's name at the label size, tinted from the status colour with darkened text: working sage, "Needs you" terracotta, done teal. A done critter with finished work nobody has looked over says "To look over" instead, still in teal.
 - **Working words:** While a critter's agent says what it's doing, the working chip names it instead of "Working": Reading, Writing, Searching, Running a command, Fetching from the web or Thinking, still in sage.
 
 ### Critter Card
@@ -373,6 +373,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Semantics:** Each bar is a meter named by its label, reading its percentage plus "running low" and "refilling" when they apply, so no one has to judge a shade.
 - **Tasks:** A short timeline: the last task the critter finished, the one in hand, then up to three waiting, with "And N more waiting" under a longer queue. Each row is a 0.7rem dot in the portraits' status colours (sage working, terracotta waiting on someone, pond teal done; an open ring for waiting or unfinished), the title in task type with an ellipsis, and the state in label type: darkened sage for "Working", darkened terracotta for "Needs you", muted otherwise. Finished titles recede to muted text. A waiting task ends in a small round × to take it back; once an agent starts on it, it can't be.
 - **Task field:** A 2.25rem rim-white pill pressed into the paper with the Pressed Groove, "Give Name a task…" in muted text, beside a deep-leaf "Queue" pill that is disabled until something is typed. A line under them holds its space: "Added to Name's queue." in muted text, or "That task didn't save. Try again." in darkened terracotta, with the words put back. Focus takes the controls' terracotta outline.
+- **Review prompt:** Above either view, under any question, the earliest finished work nobody has looked over, in a pond-teal panel with 0.75rem corners: "Name finished" (or "Name didn't finish") in bold darkened teal with "N more to look over" muted beside it, the task's title in bold, then its agent's own words on a 75% warm-paper slip that keeps their line breaks and scrolls past 7.5rem. The keepsakes the task left follow, as on the flower card. Under them sit a deep-leaf "Looks good" and an outline "Send back" ("Let it go" and "Try again" for work that stopped short). Sending back opens a field, "What's left to do?", with "Send back" disabled until something is typed, and "Cancel". It is teal, never terracotta, since the agent is not waiting on anyone: the work is.
 
 ### Piece Card
 
@@ -484,7 +485,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Critters in the Scene
 
 - **Character:** The household as the same characters as their portraits: low-poly, toon-shaded figures in each portrait's colours, with flat dark eyes and pink cheeks. They are drawn in every mode.
-- **Where they go:** Status, what its agent is doing and the real clock decide it, the same for every player. A working critter stands at its own desk in the work yard behind the garden, off the lot, so nothing is built through it, or at a piece its agent's step calls for: one the household built if there's a seat free, or else the yard's station. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many. A done critter wanders the lawn between the garden and the hills, sitting a while (30s) in each of its own spots, so two never share one. A critter on a break goes to a built piece for its need, or else the need's own place, unless it needs you.
+- **Where they go:** Status, what its agent is doing and the real clock decide it, the same for every player. A working critter stands at its own desk in the work yard behind the garden, off the lot, so nothing is built through it, or at a piece its agent's step calls for: one the household built if there's a seat free, or else the yard's station. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many, those bringing work to look over behind those that need you. A done critter wanders the lawn between the garden and the hills, sitting a while (30s) in each of its own spots, so two never share one. A critter on a break goes to a built piece for its need, or else the need's own place, unless it needs you.
 - **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
 - **Task board:** A cork board (#c99a6e on #a97c5a posts) at the yard's far end, behind the garden, with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
 - **Out-tray:** A round wooden table in front of the desks with a sage tray (#86b57f) holding a stack of paper for the household's finished work.
@@ -496,6 +497,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **On a break:** A critter munches at the table, curls up breathing slowly on a mat, hops and spins after the butterflies, turns and bobs as it chats, wiggles and hops at the pond, and settles squashed into a cushion.
 - **Small moments:** A working critter patters at its desk, and every 10s glances one way, stretches, then glances the other way, each critter on its own beat. One that needs you hops every 1.8s to catch your eye. A done one sits still and looks about every 9s. Point at any critter that has arrived and it turns to look at you.
 - **Needs-you dot:** The tray's blocked dot floats over the head of a critter waiting on you: terracotta in a warm-paper ring, breathing its 22% halo on the tray's 2.4s loop, drawn flat and over everything so nothing hides it.
+- **Work to look over:** A done critter whose finished work nobody has looked over comes to the front of the garden too, behind every critter that needs you, with the same dot in pond teal, which keeps still: it is waiting with something, not on anything.
 - **Reduced motion:** Critters move straight to their spot, skip their calls on the way, keep still and stop wandering, the butterflies hold still, and the dot doesn't breathe.
 
 ### Tooltips

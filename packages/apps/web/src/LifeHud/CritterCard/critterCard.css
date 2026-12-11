@@ -7,8 +7,12 @@
   --critter-card-body: calc(2 * (10.3rem + 3 * 0.4rem) + 1.1rem);
 }
 
-/* A question sits above the card's views, as wide as they are. */
-.critter-card .question-prompt {
+/*
+ * A question, and finished work to look over, sit above the card's views, as
+ * wide as they are, so a long report wraps rather than widening the card.
+ */
+.critter-card .question-prompt,
+.critter-card .review-prompt {
   width: var(--critter-card-body);
 }
 

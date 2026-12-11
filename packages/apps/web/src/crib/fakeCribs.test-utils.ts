@@ -1,7 +1,12 @@
 import { vi } from "vitest";
 
 import type { StoredCritter } from "@cribbit/crib";
-import { acornSettings, type CribHosting, furniturePrices } from "@cribbit/models";
+import {
+  acornSettings,
+  type CribHosting,
+  furniturePrices,
+  taskReviewDefaults,
+} from "@cribbit/models";
 
 import { restoredOver, samePlan } from "../building/plan/planHistory";
 import type { CribSnapshot, CribStore } from "./cribSnapshot";
@@ -144,20 +149,57 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     queue: vi.fn<CribStore["queue"]>(async (_cribId, { id, critterId, title, order }) =>
       changeTasks((tasks) => [
         ...tasks,
-        { id, critterId, title, order, state: "queued", updatedAtMs: Date.now() },
+        {
+          id,
+          critterId,
+          title,
+          order,
+          state: "queued",
+          updatedAtMs: Date.now(),
+          ...taskReviewDefaults,
+        },
       ]),
     ),
     setState: vi.fn<CribStore["setState"]>(async (_cribId, taskId, state) =>
       changeTasks((tasks) => tasks.map((task) => (task.id === taskId ? { ...task, state } : task))),
     ),
-    finish: vi.fn<CribStore["finish"]>(async (_cribId, taskId) => {
+    end: vi.fn<CribStore["end"]>(async (_cribId, taskId, { state, report }) => {
+      const earned = state === "done" ? acornSettings.perTask : 0;
+
       current = {
         ...current,
-        purse: { acorns: current.purse.acorns + acornSettings.perTask, stored: true },
+        purse: { acorns: current.purse.acorns + earned, stored: true },
       };
       changeTasks((tasks) =>
-        tasks.map((task) => (task.id === taskId ? { ...task, state: "done" } : task)),
+        tasks.map((task) => (task.id === taskId ? { ...task, state, report } : task)),
       );
+    }),
+    review: vi.fn<CribStore["review"]>(async (_cribId, taskId, { verdict, uid, followUp }) => {
+      const reviewed = current.tasks.find((task) => task.id === taskId);
+
+      if (reviewed === undefined || reviewed.review !== null) {
+        return false;
+      }
+
+      changeTasks((tasks) => [
+        ...tasks.map((task) =>
+          task.id === taskId ? { ...task, review: { verdict, by: uid, atMs: Date.now() } } : task,
+        ),
+        ...(followUp === null
+          ? []
+          : [
+              {
+                ...followUp,
+                critterId: reviewed.critterId,
+                state: "queued" as const,
+                updatedAtMs: Date.now(),
+                ...taskReviewDefaults,
+                followUpOf: taskId,
+              },
+            ]),
+      ]);
+
+      return true;
     }),
     withdraw: vi.fn<CribStore["withdraw"]>(async (_cribId, taskId) =>
       changeTasks((tasks) => tasks.filter((task) => task.id !== taskId || task.state !== "queued")),

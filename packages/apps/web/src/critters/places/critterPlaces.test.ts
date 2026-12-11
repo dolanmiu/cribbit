@@ -47,6 +47,28 @@ describe("critterPlaces", () => {
     ]);
   });
 
+  it("brings finished work to you once it's done, behind anyone who needs you", () => {
+    const bringing = [
+      { id: "pip", status: "complete", activity: null, tending: null, toLookOver: true },
+      { id: "fern", status: "working", activity: null, tending: null, toLookOver: true },
+      { id: "clover", status: "blocked", activity: null, tending: null },
+      { id: "moss", status: "complete", activity: null, tending: "hunger", toLookOver: true },
+    ] as const;
+    const placed = critterPlaces(bringing);
+    const front = critterPlaces([household[1]])[0];
+
+    expect(placed.map(({ id, place }) => `${id}:${place}`)).toEqual([
+      "pip:bringing",
+      "fern:desk",
+      "clover:you",
+      "moss:need",
+    ]);
+    // The one who needs you takes the front of the line, whoever comes first in the crib.
+    expect(placed[2].spot).toEqual(front.spot);
+    expect(placed[0].spot).not.toEqual(front.spot);
+    expect(placed[0].pose).toBe("you");
+  });
+
   it("gives every critter a spot of its own, however big the household", () => {
     for (const status of statuses) {
       const spots = critterPlaces(crowdOf(24, status)).map(({ spot }) => `${spot.x},${spot.z}`);

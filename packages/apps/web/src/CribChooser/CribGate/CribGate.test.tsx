@@ -17,7 +17,14 @@ vi.mock("@react-three/fiber", async () => {
 });
 
 vi.mock("../../IsometricRtsDemo", () => ({
-  IsometricRtsDemo: ({ crib, setClock, editPlan, queueTask, withdrawTask }: OpenCrib) => {
+  IsometricRtsDemo: ({
+    crib,
+    setClock,
+    editPlan,
+    queueTask,
+    withdrawTask,
+    reviewTask,
+  }: OpenCrib) => {
     return (
       <main aria-label="Meadow">
         <p>{crib.critters.map((critter) => critter.name).join(", ")}</p>
@@ -35,6 +42,12 @@ vi.mock("../../IsometricRtsDemo", () => ({
         </button>
         <button onClick={() => withdrawTask("pip-task")} type="button">
           Take back
+        </button>
+        <button
+          onClick={() => void reviewTask("pip-task", "returned", "Cover Windows too")}
+          type="button"
+        >
+          Send back
         </button>
       </main>
     );
@@ -73,6 +86,20 @@ describe("CribGate", () => {
       createdBy: pip.uid,
     });
     expect(cribs.withdraw).toHaveBeenCalledWith("crib-1", "pip-task");
+  });
+
+  it("sends work back first in its critter's queue, as the signed-in person", async () => {
+    const { cribs } = createFakeCribs();
+    const { user } = renderGate(cribs);
+
+    await user.click(await screen.findByRole("button", { name: "Queue" }));
+    await user.click(screen.getByRole("button", { name: "Send back" }));
+
+    expect(cribs.review).toHaveBeenCalledWith("crib-1", "pip-task", {
+      verdict: "returned",
+      uid: pip.uid,
+      followUp: { id: expect.any(String), title: "Cover Windows too", order: 0 },
+    });
   });
 
   it("opens the signed-in person's crib before showing the meadow", async () => {

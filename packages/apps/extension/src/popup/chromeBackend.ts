@@ -16,9 +16,9 @@ import type { PopupBackend } from "./popupBackend";
 
 /**
  * The popup's backend over Firebase and Chrome. The popup reads the crib with
- * the full Firestore, live, as the meadow does, and writes tasks and answers
- * through the same `@cribbit/crib` writes, so the rules see the same writes
- * from every surface.
+ * the full Firestore, live, as the meadow does, and writes tasks, answers and
+ * reviews through the same `@cribbit/crib` writes, so the rules see the same
+ * writes from every surface.
  */
 export const createChromeBackend = ({ app, auth }: ExtensionFirebase): PopupBackend => {
   const db = getFirestore(app);
@@ -48,6 +48,7 @@ export const createChromeBackend = ({ app, auth }: ExtensionFirebase): PopupBack
     chooseCrib,
     watchCrib: (cribId, onChange, onError) => watchRunningCrib(db, cribId, onChange, onError),
     queueTask: (cribId, task) => tasks.queue(cribId, task),
+    reviewTask: (cribId, taskId, reviewing) => tasks.review(cribId, taskId, reviewing),
     answerQuestion: (cribId, critterId, questionId, answer, uid) =>
       answerQuestion(db, cribId, critterId, questionId, answer, uid),
     showWaiting,

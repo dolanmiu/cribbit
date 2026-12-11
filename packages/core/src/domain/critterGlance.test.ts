@@ -16,6 +16,13 @@ describe("statusLabelOf", () => {
     expect(statusLabelOf({ status: "blocked", activity: "reading" })).toBe("Needs you");
     expect(statusLabelOf({ status: "complete", activity: null })).toBe("Done");
   });
+
+  it("says a critter done with its work has some to look over, once it's done", () => {
+    expect(statusLabelOf({ status: "complete", activity: null, toLookOver: true })).toBe(
+      "To look over",
+    );
+    expect(statusLabelOf({ status: "working", activity: null, toLookOver: true })).toBe("Working");
+  });
 });
 
 describe("currentTask", () => {

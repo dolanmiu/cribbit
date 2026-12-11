@@ -1,0 +1,85 @@
+import { finishedTaskStates, limits, type TaskState } from "@cribbit/models";
+
+import type { QueuedTask, RunningCrib } from "../runningCrib";
+import { nextOrder } from "./taskQueue";
+
+const isFinished = (state: TaskState): boolean =>
+  (finishedTaskStates as readonly TaskState[]).includes(state);
+
+/**
+ * Whether finished work waits for someone to look it over: its agent said
+ * what it did as it finished, and nobody has reviewed it yet. Work no agent
+ * did, such as the sample household's, has nothing to read, so it never asks.
+ */
+export const awaitsReview = (task: QueuedTask): boolean => {
+  return isFinished(task.state) && task.report !== null && task.review === null;
+};
+
+/**
+ * A critter's finished work waiting to be looked over, the earliest finished
+ * first, so work is looked at in the order it was done.
+ */
+export const workToReview = (tasks: readonly QueuedTask[], critterId: string): QueuedTask[] => {
+  return tasks
+    .filter((task) => task.critterId === critterId && awaitsReview(task))
+    .sort((a, b) => a.updatedAtMs - b.updatedAtMs);
+};
+
+/**
+ * Where work sent back goes in its critter's queue: ahead of everything still
+ * waiting, so the critter takes it up next, while whoever sent it back still
+ * has it in mind.
+ */
+export const firstOrder = (crib: RunningCrib, critterId: string): number => {
+  const waiting = crib.tasks
+    .filter((task) => task.critterId === critterId && task.state === "queued")
+    .map(({ order }) => order);
+
+  return waiting.length === 0 ? nextOrder(crib, critterId) : Math.min(...waiting) - 1;
+};
+
+/** `text`, cut to `length` characters with an ellipsis if it runs over. */
+export const cutTo = (text: string, length: number): string => {
+  return text.length <= length ? text : `${text.slice(0, length - 1).trimEnd()}…`;
+};
+
+/**
+ * What a task's agent said it did, to keep on the task for whoever looks the
+ * work over: everything it said after its last step when it finished, and
+ * otherwise why it stopped. Each agent starts fresh, so this is also all a
+ * follow-up's agent hears of the work before.
+ */
+export const reportOf = (outcome: {
+  readonly ok: boolean;
+  readonly summary: string;
+  readonly said?: string;
+}): string => {
+  const said = outcome.ok ? (outcome.said ?? "") : "";
+
+  return cutTo(said.length > 0 ? said : outcome.summary, limits.report);
+};
+
+/** What a task its runner cut short says of itself, for whoever looks it over. */
+export const cutShortReport =
+  "Its agent was cut short before it finished, so its changes may be half made.";
+
+/**
+ * What a task's agent is asked to do. New work is its title as it was asked;
+ * work sent back tells the agent, which starts with no memory of the earlier
+ * task, what that task was, what its agent said it did, and what's left.
+ */
+export const promptFor = (task: QueuedTask, tasks: readonly QueuedTask[]): string => {
+  const earlier = tasks.find(({ id }) => id === task.followUpOf);
+
+  if (earlier === undefined) {
+    return task.title;
+  }
+
+  return [
+    `This takes up earlier work in this checkout again. The earlier task was: ${earlier.title}`,
+    earlier.state === "done"
+      ? `When it finished, its agent said:\n\n${earlier.report ?? "Done."}`
+      : `It didn't finish:\n\n${earlier.report ?? "It stopped before it finished."}`,
+    `Someone looked it over and sent it back. What's left to do: ${task.title}`,
+  ].join("\n\n");
+};

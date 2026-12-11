@@ -17,6 +17,8 @@ export type Critter = AgentSummary & {
   breaks: Breaks;
   /** What its agent is doing right now, while it works; `null` otherwise. */
   activity: AgentActivity | null;
+  /** Whether finished work of its waits for someone to look it over; absent for none. */
+  toLookOver?: boolean;
 };
 
 /** A household always has someone in it, so the HUD always has a critter in view. */

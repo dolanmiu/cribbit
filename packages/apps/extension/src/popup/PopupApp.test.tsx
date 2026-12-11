@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RunningCrib } from "@cribbit/crib";
 import type { CribListing } from "@cribbit/crib/firestore";
 import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
+import { taskReviewDefaults } from "@cribbit/models";
 
 import { PopupApp } from "./PopupApp";
 import type { Account, PopupBackend } from "./popupBackend";
@@ -46,6 +47,7 @@ const askingCrib = (): RunningCrib => {
         state: "active",
         order: 0,
         updatedAtMs: 0,
+        ...taskReviewDefaults,
       },
     ],
   };
@@ -91,6 +93,7 @@ const fakeBackend = ({
       },
     ),
     queueTask: vi.fn(async () => {}),
+    reviewTask: vi.fn(async () => true),
     answerQuestion: vi.fn(async () => {}),
     showWaiting: vi.fn(),
     openMeadow: vi.fn(),
@@ -156,6 +159,49 @@ describe("PopupApp", () => {
       "once",
       "pip-uid",
     );
+  });
+
+  it("brings a critter's finished work to look over, and sends it back first in its queue", async () => {
+    const crib = askingCrib();
+    const backend = fakeBackend({
+      opened: {
+        "crib-1": {
+          ...crib,
+          tasks: [
+            ...crib.tasks,
+            {
+              ...crib.tasks[0],
+              id: "t0",
+              title: "Fix the flaky test",
+              state: "done",
+              report: "Gave it a fixed clock.",
+            },
+          ],
+        },
+      },
+    });
+    const user = userEvent.setup();
+    render(<PopupApp backend={backend} />);
+
+    expect(await screen.findByText("2 waiting on you")).toBeVisible();
+
+    const pipsRow = critterRow("Pip");
+
+    expect(within(pipsRow).getByRole("region", { name: "Pip finished" })).toBeVisible();
+    expect(within(pipsRow).getByText("Gave it a fixed clock.")).toBeVisible();
+
+    await user.click(within(pipsRow).getByRole("button", { name: "Send back" }));
+    await user.type(
+      within(pipsRow).getByRole("textbox", { name: "What's left to do?" }),
+      "Cover Windows too",
+    );
+    await user.click(within(pipsRow).getByRole("button", { name: "Send back" }));
+
+    expect(backend.reviewTask).toHaveBeenCalledWith("crib-1", "t0", {
+      verdict: "returned",
+      uid: "pip-uid",
+      followUp: { id: expect.any(String), title: "Cover Windows too", order: 1 },
+    });
   });
 
   it("gives a critter work at the back of its queue", async () => {

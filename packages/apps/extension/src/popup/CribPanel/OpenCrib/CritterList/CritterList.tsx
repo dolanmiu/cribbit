@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import { currentTask } from "@cribbit/core/domain";
-import { openQuestion, type RunningCrib } from "@cribbit/crib";
-import type { PermissionAnswer } from "@cribbit/models";
+import { openQuestion, type QueuedTask, type RunningCrib, workToReview } from "@cribbit/crib";
+import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import { CritterRow } from "./CritterRow/CritterRow";
 
@@ -15,14 +15,20 @@ type CritterListProps = {
     questionId: string,
     answer: PermissionAnswer,
   ) => Promise<void>;
+  readonly onReview: (
+    task: QueuedTask,
+    verdict: ReviewVerdict,
+    followUp: string | null,
+  ) => Promise<void>;
 };
 
 /**
  * Every critter in the crib, in the meadow's order, so each is where it was
- * last time. One at a time opens its line for a new task, so the popup stays
+ * last time, each with what it asks and the earliest of its finished work
+ * waiting to be looked over. One at a time opens its line for a new task, so the popup stays
  * short enough to read at a glance.
  */
-export const CritterList = ({ crib, nowMs, onQueue, onAnswer }: CritterListProps) => {
+export const CritterList = ({ crib, nowMs, onQueue, onAnswer, onReview }: CritterListProps) => {
   const [openId, setOpenId] = useState<string | null>(null);
 
   if (crib.critters.length === 0) {
@@ -33,6 +39,7 @@ export const CritterList = ({ crib, nowMs, onQueue, onAnswer }: CritterListProps
     <ul aria-label="Critters" className="critter-list">
       {crib.critters.map((critter) => {
         const question = openQuestion(crib, critter.id, nowMs);
+        const [looking, ...afterwards] = workToReview(crib.tasks, critter.id);
 
         return (
           <CritterRow
@@ -42,9 +49,13 @@ export const CritterList = ({ crib, nowMs, onQueue, onAnswer }: CritterListProps
               question === null ? Promise.resolve() : onAnswer(critter.id, question.id, answer)
             }
             onQueue={(title) => onQueue(critter.id, title)}
+            onReview={(verdict, followUp) =>
+              looking === undefined ? Promise.resolve() : onReview(looking, verdict, followUp)
+            }
             onToggle={() => setOpenId((was) => (was === critter.id ? null : critter.id))}
             open={openId === critter.id}
             question={question}
+            review={looking === undefined ? null : { task: looking, more: afterwards.length }}
             task={currentTask(crib.tasks, critter.id)}
           />
         );

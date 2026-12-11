@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 
-import { nextOrder } from "@cribbit/crib";
+import { firstOrder, nextOrder } from "@cribbit/crib";
+import type { ReviewVerdict } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
 import { useSignedIn } from "../../account/AccountContext";
@@ -86,7 +87,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
   useCribRunner(cribs, crib, account);
   useOwnersTimeZone(cribs, crib, uid);
   const writes = useMemo(
-    (): Omit<OpenCrib, "crib" | "queueTask"> => ({
+    (): Omit<OpenCrib, "crib" | "queueTask" | "reviewTask"> => ({
       setClock: (clock) => {
         cribs.setClock(cribId, clock).catch(reportFailedWrite);
       },
@@ -129,7 +130,26 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
     [cribs, cribId, uid, crib],
   );
 
-  const meadow = <IsometricRtsDemo crib={crib} queueTask={queueTask} {...writes} />;
+  // Work sent back goes first in its critter's queue as this player last saw it.
+  const reviewTask = useCallback(
+    async (taskId: string, verdict: ReviewVerdict, followUp: string | null) => {
+      const critterId = crib.tasks.find(({ id }) => id === taskId)?.critterId ?? null;
+
+      await cribs.review(cribId, taskId, {
+        verdict,
+        uid,
+        followUp:
+          followUp === null || critterId === null
+            ? null
+            : { id: crypto.randomUUID(), title: followUp, order: firstOrder(crib, critterId) },
+      });
+    },
+    [cribs, cribId, uid, crib],
+  );
+
+  const meadow = (
+    <IsometricRtsDemo crib={crib} queueTask={queueTask} reviewTask={reviewTask} {...writes} />
+  );
 
   return computer === null ? (
     meadow

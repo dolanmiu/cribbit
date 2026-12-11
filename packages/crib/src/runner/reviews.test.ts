@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+
+import { limits, taskReviewDefaults } from "@cribbit/models";
+
+import type { QueuedTask } from "../runningCrib";
+import { sampleCrib } from "../sampleCrib.test-utils";
+import { awaitsReview, firstOrder, promptFor, reportOf, workToReview } from "./reviews";
+
+const task = (id: string, more: Partial<QueuedTask> = {}): QueuedTask => ({
+  id,
+  critterId: "pip",
+  title: `Task ${id}`,
+  state: "queued",
+  order: 0,
+  updatedAtMs: 0,
+  ...taskReviewDefaults,
+  ...more,
+});
+
+const finished = (id: string, more: Partial<QueuedTask> = {}): QueuedTask =>
+  task(id, { state: "done", report: "Done it.", ...more });
+
+describe("awaitsReview", () => {
+  it("asks for a look at work that ended with something said and nobody's verdict", () => {
+    expect(awaitsReview(finished("a"))).toBe(true);
+    expect(awaitsReview(finished("b", { state: "failed" }))).toBe(true);
+  });
+
+  it("doesn't ask of work under way, work nobody said anything of, or work looked over", () => {
+    expect(awaitsReview(task("a", { state: "active", report: "Halfway." }))).toBe(false);
+    expect(awaitsReview(finished("b", { report: null }))).toBe(false);
+    expect(
+      awaitsReview(finished("c", { review: { verdict: "accepted", by: "sam", atMs: 1 } })),
+    ).toBe(false);
+  });
+});
+
+describe("workToReview", () => {
+  it("lists a critter's work to look over, the earliest finished first", () => {
+    const tasks = [
+      finished("later", { updatedAtMs: 20 }),
+      finished("theirs", { critterId: "clover" }),
+      finished("sooner", { updatedAtMs: 10 }),
+    ];
+
+    expect(workToReview(tasks, "pip").map(({ id }) => id)).toEqual(["sooner", "later"]);
+  });
+});
+
+describe("firstOrder", () => {
+  it("puts work sent back ahead of everything still waiting", () => {
+    const crib = {
+      ...sampleCrib(),
+      tasks: [
+        finished("old", { order: 0 }),
+        task("next", { order: 4 }),
+        task("after", { order: 7 }),
+      ],
+    };
+
+    expect(firstOrder(crib, "pip")).toBe(3);
+    expect(firstOrder({ ...crib, tasks: [finished("old", { order: 2 })] }, "pip")).toBe(3);
+  });
+});
+
+describe("reportOf", () => {
+  it("keeps everything the agent said as it finished, cut to fit", () => {
+    expect(reportOf({ ok: true, summary: "…passes.", said: "It passes." })).toBe("It passes.");
+    expect(reportOf({ ok: true, summary: "Done." })).toBe("Done.");
+
+    const long = reportOf({ ok: true, summary: "", said: "a".repeat(limits.report + 10) });
+
+    expect(long).toHaveLength(limits.report);
+    expect(long.endsWith("…")).toBe(true);
+  });
+
+  it("says why work stopped when it didn't finish", () => {
+    expect(reportOf({ ok: false, summary: "Stopped before it finished." })).toBe(
+      "Stopped before it finished.",
+    );
+  });
+});
+
+describe("promptFor", () => {
+  it("asks for new work in its own words", () => {
+    expect(promptFor(task("a", { title: "Fix the flaky test" }), [])).toBe("Fix the flaky test");
+  });
+
+  it("tells a follow-up's agent what the earlier work was, what came of it, and what's left", () => {
+    const earlier = finished("a", {
+      title: "Fix the flaky test",
+      state: "failed",
+      report: "Ran out of room.",
+    });
+    const prompt = promptFor(task("b", { title: "Try a smaller fix", followUpOf: "a" }), [earlier]);
+
+    expect(prompt).toContain("The earlier task was: Fix the flaky test");
+    expect(prompt).toContain("It didn't finish:\n\nRan out of room.");
+    expect(prompt).toContain("What's left to do: Try a smaller fix");
+  });
+});

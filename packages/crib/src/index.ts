@@ -82,6 +82,15 @@ export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCrit
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export { type AskingCrib, openQuestion, waitingCount } from "./runner/openQuestion";
 export {
+  awaitsReview,
+  cutShortReport,
+  cutTo,
+  firstOrder,
+  promptFor,
+  reportOf,
+  workToReview,
+} from "./runner/reviews";
+export {
   nextOrder,
   nextTask,
   onBreak,
@@ -101,6 +110,7 @@ export type {
   RunningCrib,
   SharedClock,
   StoredCritter,
+  StoredReview,
   StoredRunner,
 } from "./runningCrib";
 export { ownTimeZone } from "./timeZone";

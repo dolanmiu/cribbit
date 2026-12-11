@@ -5,6 +5,7 @@ import type {
   ClockSpeed,
   CribHosting,
   CritterSpecies,
+  ReviewVerdict,
   RunnerKind,
   StoredNeeds,
   TaskState,
@@ -66,6 +67,19 @@ export type QueuedTask = {
    * has stamped it): for a finished task, when it finished.
    */
   readonly updatedAtMs: number;
+  /** What its agent said it did as it finished; `null` before then, or with no agent. */
+  readonly report: string | null;
+  /** Someone's verdict on the finished work; `null` until someone looks it over. */
+  readonly review: StoredReview | null;
+  /** The task it takes up again, when finished work was sent back; `null` for new work. */
+  readonly followUpOf: string | null;
+};
+
+/** Someone looking finished work over, as stored. */
+export type StoredReview = {
+  readonly verdict: ReviewVerdict;
+  readonly by: string;
+  readonly atMs: number;
 };
 
 /**

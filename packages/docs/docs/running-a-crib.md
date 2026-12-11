@@ -192,6 +192,9 @@ stays, to say how it went.
 | The agent finishes            | `done`    | `complete` |
 | The agent fails or is stopped | `failed`  | `complete` |
 
+A task's end keeps what its agent said it did, for whoever looks the work over (see
+[Looking finished work over](#looking-finished-work-over)).
+
 Each status change stores the critter's needs as they stand, as a checkpoint does, since a
 critter's status changes how its needs move. The terminal makes a critter's writes one after
 another, so the last one made is the one that stands. A task some earlier run left `active` or
@@ -297,6 +300,33 @@ lets the critter stop waiting (`settle`). There's no agent to pass the answer on
 ends its waiting task itself, in the same transaction: done if allowed, failed if not. That keeps
 every write within what its writer may already do, so it works in a hosted crib too, where
 Cribbit's server may change a critter it holds but not a task.
+
+### Looking finished work over
+
+Reading and judging an agent's work is part of the job, so finished work waits for someone to look
+it over. As a task ends, its runner writes the task's `report` in the same write: everything the
+agent said after its last step (cut to 2,000 characters) when it finished, and otherwise why it
+stopped, such as "Stopped before it finished." A task some earlier run left under way is failed
+with a report saying its changes may be half made. The rules let a report be written only by the
+write that ends its task, and never changed after.
+
+A task awaits review (`awaitsReview`) when it is `done` or `failed`, has a report, and has no
+`review`. Work no agent did, such as most of the sample household's, has no report and never asks.
+Its critter is counted as waiting on someone, as a critter with a question is (`waitingCount`):
+in the meadow it comes to the front of the garden behind anyone who needs you, and the extension's
+badge counts it.
+
+Anyone in the crib may review a task, once: the rules hold the write to the `review` alone, on a
+finished task with a report and none yet, naming the signed-in person and stamped with the server's
+time. A review is `accepted` or `returned`. Work returned gets a follow-up in the same transaction
+(`TaskWrites.review`): a new task for the same critter whose title is what's left to do, first in
+its queue (`firstOrder`), naming the task it follows up in `followUpOf`, which the rules check
+exists and never let change. Each agent starts afresh, so when a runner takes up a follow-up it
+tells the agent what the earlier task was, what its agent said, and what's left (`promptFor`).
+
+Tasks stored before reviews existed lack `report`, `review` and `followUpOf`. Each write that
+changes a task reads it first and fills in whichever it lacks as `null`, so the rules' shape check,
+which wants every field, holds for them too.
 
 ### What the agent is doing
 

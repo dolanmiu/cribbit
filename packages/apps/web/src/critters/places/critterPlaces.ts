@@ -10,8 +10,12 @@ import { needSeat, needSpots } from "./needSpots";
 import { type Station, stationFor } from "./stations";
 import { deskSpot, standAt } from "./workYard";
 
-/** Where in the meadow a critter goes for what it is doing. */
-export type CritterPlace = "desk" | "station" | "furniture" | "you" | "rest" | "need";
+/**
+ * Where in the meadow a critter goes for what it is doing. `bringing` is
+ * coming to you with finished work to look over, which waits in line with
+ * the critters that need you, behind them.
+ */
+export type CritterPlace = "desk" | "station" | "furniture" | "you" | "bringing" | "rest" | "need";
 
 /** A critter, and the spot in the meadow its status sends it to. */
 export type PlacedCritter = {
@@ -39,6 +43,8 @@ export type PlaceableCritter = {
   readonly tending: NeedKind | null;
   /** Whether its agent is in a chat; a critter with nothing else to do meets at the bench for it. */
   readonly chatting?: boolean;
+  /** Whether finished work of its waits for someone to look it over. */
+  readonly toLookOver?: boolean;
 };
 
 /**
@@ -51,11 +57,12 @@ const needOf = ({ status, tending, chatting = false }: PlaceableCritter): NeedKi
 
 /**
  * Coming to you while it waits on you comes first; then off seeing to a need
- * if it is; then working, or resting once it's done. Where at work it goes
- * depends on who else is there (`critterPlaces`).
+ * if it is; then working; then, once it's done, bringing you work to look
+ * over if it has any, and otherwise resting. Where at work it goes depends on
+ * who else is there (`critterPlaces`).
  */
-const placeOf = (critter: PlaceableCritter): "desk" | "you" | "rest" | "need" => {
-  const { status } = critter;
+const placeOf = (critter: PlaceableCritter): "desk" | "you" | "bringing" | "rest" | "need" => {
+  const { status, toLookOver = false } = critter;
 
   if (status === "blocked") {
     return "you";
@@ -65,7 +72,11 @@ const placeOf = (critter: PlaceableCritter): "desk" | "you" | "rest" | "need" =>
     return "need";
   }
 
-  return status === "working" ? "desk" : "rest";
+  if (status === "working") {
+    return "desk";
+  }
+
+  return toLookOver ? "bringing" : "rest";
 };
 
 /** Facing the camera, which looks across the meadow from the front right. */
@@ -89,6 +100,34 @@ const meetingSpot = (place: number): Vec2 => {
     x: meeting.x + step - row * meeting.back,
     z: meeting.z - step - row * meeting.back,
   });
+};
+
+/**
+ * Where each critter coming to you stands, in line: those that need you
+ * first, nearest the front, then those bringing work to look over. Furniture
+ * may stand where someone would wait; they wait a place along.
+ */
+const meetingSpots = (
+  critters: readonly PlaceableCritter[],
+  home: FurnishedHome,
+): ReadonlyMap<string, Vec2> => {
+  const coming = [
+    ...critters.filter((critter) => placeOf(critter) === "you"),
+    ...critters.filter((critter) => placeOf(critter) === "bringing"),
+  ];
+  const spots = new Map<string, Vec2>();
+  let waiting = 0;
+
+  for (const { id } of coming) {
+    while (isTaken(home, meetingSpot(waiting)) && waiting < critters.length + 20) {
+      waiting += 1;
+    }
+
+    spots.set(id, meetingSpot(waiting));
+    waiting += 1;
+  }
+
+  return spots;
 };
 
 /**
@@ -192,7 +231,7 @@ export const critterPlaces = (
   nowMs = 0,
   home: FurnishedHome = unfurnished,
 ): PlacedCritter[] => {
-  let waiting = 0;
+  const meetings = meetingSpots(critters, home);
   const onBreak = new Map<NeedKind, number>();
   const atStation = new Map<Station, number>();
   const seated = new Set<WorldSeat>();
@@ -251,15 +290,8 @@ export const critterPlaces = (
       };
     }
 
-    if (place === "you") {
-      // Furniture may stand where someone would wait; they wait a place along.
-      while (isTaken(home, meetingSpot(waiting)) && waiting < critters.length + 20) {
-        waiting += 1;
-      }
-
-      const spot = meetingSpot(waiting);
-
-      waiting += 1;
+    if (place === "you" || place === "bringing") {
+      const spot = meetings.get(id) ?? meetingSpot(0);
 
       return { id, place, pose: "you", spot, facing: towardYou, ...standing };
     }
