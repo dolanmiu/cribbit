@@ -37,7 +37,7 @@ build it from the repository to use what this page describes: see
 ## What it does
 
 1. **Signs in through your browser.** The first time, it opens Cribbit's sign-in page. Press
-   **Connect with Google** there and the terminal is signed in as you. It stays signed in, so you
+   **Continue with Google** there and the terminal is signed in as you. It stays signed in, so you
    do this once per computer.
 2. **Opens your crib.** It's the same crib as the web app. If you don't have one yet, open
    [Cribbit](https://cribbit-app.web.app) once to make it. If you're in more than one, see

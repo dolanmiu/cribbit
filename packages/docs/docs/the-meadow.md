@@ -267,7 +267,7 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
 
 - **The desktop app** is a window around the same web app. Google turns sign-in away inside an
   app's own web view, so **Continue with Google** opens your browser instead, as the terminal does.
-  Press **Connect with Google** there, and the app signs in and comes back to the front. Closed the
+  Press **Continue with Google** there, and the app signs in and comes back to the front. Closed the
   tab too soon? **Open your browser again** brings back the same page. Links that leave Cribbit,
   such as a keepsake's, open in your browser too, and invite links point at the web app, so the
   people you send them to can open them. There's no download yet: run it from the repository (see
@@ -278,6 +278,6 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
   opens a line to give it a task. Its button counts the critters waiting on someone to answer, and
   checks again every minute, with the popup closed too. In several cribs? Pick another from the
   crib's name at the top; the count follows the crib you chose. To sign in, press **Continue with
-  Google**: the web app's connect page opens in a tab, and **Connect with Google** there signs the
+  Google**: the web app's connect page opens in a tab, and **Continue with Google** there signs the
   extension in. There's no download yet: load a build of it (see
   [Developing](./developing.md#against-the-emulators)).

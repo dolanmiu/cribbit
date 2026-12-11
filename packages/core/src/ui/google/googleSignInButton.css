@@ -1,0 +1,96 @@
+/*
+ * Google's sign-in button in the light theme and pill shape, as Google's
+ * branding guidelines and button artwork have it: a white fill inside a 1px
+ * #747775 stroke, #1f1f1f Google Sans Medium at 14/20, 40px high, with 12px
+ * either end and 10px between the G and the words.
+ *
+ * Its states are Material's, as Google's own button has them: a #303030 layer
+ * over it at 8% on hover and 12% when pressed or focused, a lift on hover, and
+ * 38% when it can't be pressed.
+ */
+.google-sign-in {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 10px;
+  max-width: 400px;
+  height: 40px;
+  /* With the 1px stroke, 12px from the edge to the G and from the words to the end. */
+  padding: 0 11px;
+  overflow: hidden;
+  border: 1px solid #747775;
+  border-radius: 20px;
+  background: #fff;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: "Google Sans", arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 20px;
+  transition:
+    background-color 218ms,
+    border-color 218ms,
+    box-shadow 218ms;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.google-sign-in__state {
+  position: absolute;
+  background: #303030;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 218ms;
+}
+
+.google-sign-in__logo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.google-sign-in__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.google-sign-in:not(:disabled):hover {
+  box-shadow:
+    0 1px 2px 0 rgb(60 64 67 / 30%),
+    0 1px 3px 1px rgb(60 64 67 / 15%);
+}
+
+.google-sign-in:not(:disabled):hover .google-sign-in__state {
+  opacity: 8%;
+}
+
+.google-sign-in:not(:disabled):active .google-sign-in__state,
+.google-sign-in:focus-visible .google-sign-in__state {
+  opacity: 12%;
+}
+
+.google-sign-in:focus-visible {
+  outline: 3px solid var(--ring, #1f1f1f);
+  outline-offset: 3px;
+}
+
+.google-sign-in:disabled {
+  border-color: rgb(31 31 31 / 12%);
+  background-color: rgb(255 255 255 / 38%);
+  cursor: default;
+}
+
+.google-sign-in:disabled .google-sign-in__logo,
+.google-sign-in:disabled .google-sign-in__label {
+  opacity: 38%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .google-sign-in,
+  .google-sign-in__state {
+    transition: none;
+  }
+}
