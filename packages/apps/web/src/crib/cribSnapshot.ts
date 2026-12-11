@@ -1,5 +1,6 @@
 import type {
   Boards,
+  CheckoutCritter,
   RunningCrib,
   SharedClock,
   Sheet,
@@ -133,6 +134,12 @@ export type CribStore = RunnerWrites &
     foundCrib(account: Account): Promise<string>;
     /** Renames the crib, which only its owner may. */
     renameCrib(cribId: string, name: string): Promise<void>;
+    /**
+     * Moves a checkout's critter in, if it isn't in the crib already, with
+     * its needs starting at the clock's minute. The desktop app does this
+     * for a checkout it runs, as the terminal does for its own.
+     */
+    moveIn(cribId: string, critter: CheckoutCritter, clock: SharedClock): Promise<void>;
     /** Calls back with the whole crib whenever any part of it changes; returns how to stop. */
     watch(
       cribId: string,

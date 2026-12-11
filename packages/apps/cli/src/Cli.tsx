@@ -3,12 +3,13 @@ import { render } from "ink";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
+import type { PermissionAnswer } from "@cribbit/crib/agents";
+
 import { startBrowserSignIn } from "./account/browserSignIn";
 import { forgetSession } from "./account/fileSession";
 import { openInBrowser } from "./account/openInBrowser";
 import { createTerminalAccounts } from "./account/terminalAccounts";
 import { chooseAgent } from "./agents/agentChoice";
-import type { PermissionAnswer } from "./agents/agentTask";
 import { cribToolsServer } from "./agents/cribToolsServer";
 import { runLaunchedAgent } from "./agents/launchAgent";
 import { readCommand, usage } from "./command";

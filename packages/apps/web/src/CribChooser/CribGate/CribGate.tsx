@@ -4,6 +4,8 @@ import { nextOrder } from "@cribbit/crib";
 
 import type { Account } from "../../account/account";
 import { useSignedIn } from "../../account/AccountContext";
+import { ComputerCheckouts } from "../../checkouts/ComputerCheckouts";
+import { useThisComputer } from "../../checkouts/thisComputer";
 import type { CribStore, InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
 import { useCribRunner } from "../../crib/runner/useCribRunner";
 import { type CribState, useCrib } from "../../crib/useCrib";
@@ -73,11 +75,13 @@ type OpenMeadowProps = {
 
 /**
  * The meadow over an open crib, writing every change back for everyone in it
- * to see. While it is open, this tab is one of the computers running the crib.
+ * to see. While it is open, this tab is one of the computers running the crib,
+ * and in the desktop app, so is each checkout it runs.
  */
 const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
   const { cribId, purse } = crib;
   const { uid } = account;
+  const computer = useThisComputer();
 
   useCribRunner(cribs, crib, account);
   useOwnersTimeZone(cribs, crib, uid);
@@ -125,5 +129,13 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
     [cribs, cribId, uid, crib],
   );
 
-  return <IsometricRtsDemo crib={crib} queueTask={queueTask} {...writes} />;
+  const meadow = <IsometricRtsDemo crib={crib} queueTask={queueTask} {...writes} />;
+
+  return computer === null ? (
+    meadow
+  ) : (
+    <ComputerCheckouts account={account} computer={computer} crib={crib} cribs={cribs}>
+      {meadow}
+    </ComputerCheckouts>
+  );
 };

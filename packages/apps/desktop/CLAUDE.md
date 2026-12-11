@@ -8,7 +8,9 @@ belongs in `packages/apps/web` or `packages/core`.
 and serves that frontend on port 1420 with its own cache and `dist`. Keep it
 apart from the web dev server on 5173 so both can run at once.
 
-The window shows the web app, so the Rust side does only what a web view can't:
+The window shows the web app, so the Rust side does only what a web view can't.
+The window's own side of running checkouts lives in the web app
+(`src/checkouts`, `src/desktop`).
 
 - `src-tauri/src/sign_in` signs in through the person's browser, as the CLI
   does, because Google refuses sign-in inside an embedded web view. The
@@ -22,6 +24,22 @@ The window shows the web app, so the Rust side does only what a web view can't:
   opens a second app window.
 - `main.rs` makes the window from `tauri.conf.json` itself (`"create": false`),
   since a new-window handler can only be set on a window built in code.
+- `src-tauri/src/agents` starts the agents behind the critters of this
+  computer's checkouts. The window runs each task over ACP with the same
+  `createTaskRunner` and `runAcpTask` the terminal uses (`@cribbit/crib/agents`),
+  but can't start a program, so `start_agent` starts the agent in the checkout
+  (`process.rs`) and passes each line it writes back on a `Channel`,
+  `send_to_agent` writes the window's lines to it, and `stop_agent` stops it.
+  An agent leads a process group of its own, so stopping it (and closing the
+  app) stops what it started too, such as the agent `npx` runs.
+  `login_env.rs` asks the person's login shell for its environment once,
+  since an app opened from the Dock has no `PATH` to `npx` and none of the API
+  keys in their profile.
+- `src-tauri/src/checkouts.rs` gives the window this computer's id, read from
+  the terminal's own `machine-id` file (or made there for it), so a checkout
+  has one critter whichever runs it, and asks for a checkout with the native
+  folder picker (`tauri-plugin-dialog`, used only from Rust), finding the
+  checkout's top as the terminal does.
 - A build defines `VITE_CRIBBIT_WEB_URL` (the public web app unless the
   environment names another) because the window's own address,
   `tauri://localhost`, opens nowhere else. Development leaves it out, so sign-in

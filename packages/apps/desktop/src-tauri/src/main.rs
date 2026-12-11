@@ -1,18 +1,32 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agents;
+mod checkouts;
 mod outside_links;
 mod sign_in;
 
-use tauri::WebviewWindowBuilder;
+use tauri::{Manager, RunEvent, WebviewWindowBuilder};
 
 fn main() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(sign_in::SignIns::default())
+        .manage(agents::Agents::default())
         .invoke_handler(tauri::generate_handler![
             sign_in::sign_in_through_browser,
             sign_in::reopen_browser_sign_in,
+            agents::start_agent,
+            agents::send_to_agent,
+            agents::stop_agent,
+            checkouts::this_machine,
+            checkouts::choose_checkout,
         ])
         .setup(|app| {
+            // Asked for now, so the first agent doesn't wait on the person's shell.
+            std::thread::spawn(|| {
+                agents::login_environment();
+            });
+
             // The window is described in tauri.conf.json but made here, since only
             // code can say what happens to a link that asks for a new window.
             let config = app
@@ -29,6 +43,13 @@ fn main() {
 
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("failed to run Cribbit desktop app");
+        .build(tauri::generate_context!())
+        .expect("failed to build Cribbit desktop app");
+
+    app.run(|app, event| {
+        // An agent leads a process group of its own, so it wouldn't end with the app.
+        if let RunEvent::Exit = event {
+            app.state::<agents::Agents>().stop_all();
+        }
+    });
 }

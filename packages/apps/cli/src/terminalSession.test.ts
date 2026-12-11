@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
 import { createPluginStore } from "@cribbit/crib/firestore";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
 import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccounts } from "./account/terminalAccounts";
-import type { AgentOutcome, AgentTask } from "./agents/agentTask";
 import type { Checkout } from "./home/checkout";
 import {
   startTerminal,

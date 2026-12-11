@@ -2,8 +2,7 @@ import { ndJsonStream } from "@agentclientprotocol/sdk";
 import { spawn } from "node:child_process";
 import { Readable, Writable } from "node:stream";
 
-import { runAcpTask } from "./acpTask";
-import type { AgentOutcome, AgentTask } from "./agentTask";
+import { type AgentOutcome, type AgentTask, runAcpTask } from "@cribbit/crib/agents";
 
 /** How much of what the agent printed to stderr is kept, to say why it failed. */
 const keptErrors = 1500;

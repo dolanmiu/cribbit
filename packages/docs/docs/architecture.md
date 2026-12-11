@@ -12,7 +12,7 @@ meadow's theme, so the experience stays the same wherever you open it.
 packages/
 ├── apps/
 │   ├── web/          Firebase Hosting site, also embedded by the desktop app
-│   ├── desktop/      Thin Tauri shell around the web build
+│   ├── desktop/      Tauri shell around the web build, running checkouts' agents
 │   ├── extension/    Manifest V3 Chrome extension: your crib from the toolbar
 │   ├── cli/          Ink terminal app, published to npm as `cribbit`
 │   └── server/       Node process that runs the hosted cribs
@@ -105,4 +105,6 @@ allow: `hosted`, which lets a crib's owner have it hosted (billing will set it),
 only Cribbit's own server account carries.
 
 Some things never go into Firestore: the terminal's session, and each computer's sign-ins to
-plugins, stay in files on that computer that only their owner can read.
+plugins, stay in files on that computer that only their owner can read. The folders of the
+checkouts the desktop app runs stay in the app, on that computer; the crib only knows their
+critters' homes.

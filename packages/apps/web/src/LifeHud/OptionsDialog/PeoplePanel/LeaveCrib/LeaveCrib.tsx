@@ -26,7 +26,7 @@ export const LeaveCrib = ({ crib }: { crib: CribSnapshot }) => {
         <div className="people-panel__confirm" role="group" aria-label={`Leave ${crib.name}?`}>
           <p className="options-panel__note">
             You'll need a new invite to come back. Critters living in your checkouts stay behind,
-            waiting for their terminal.
+            waiting for their terminal or desktop app.
           </p>
           <div className="people-panel__confirm-buttons">
             <Button onClick={() => leaveCrib(crib.cribId)} variant="destructive">

@@ -1,9 +1,8 @@
 import { Box, Text } from "ink";
 
 import { needSpecs } from "@cribbit/crib";
+import type { PermissionAnswer, WorkState } from "@cribbit/crib/agents";
 
-import type { PermissionAnswer } from "../../agents/agentTask";
-import type { WorkState } from "../../crib/taskRunner";
 import { PermissionPrompt } from "./PermissionPrompt";
 
 type WorkPanelProps = {

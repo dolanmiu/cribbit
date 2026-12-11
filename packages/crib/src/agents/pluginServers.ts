@@ -1,6 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import type { StoredPlugin } from "@cribbit/crib/firestore";
+import type { StoredPlugin } from "../firestore/pluginStore";
 
 /**
  * The crib's plugins as MCP servers for an agent, alongside `taken`, the

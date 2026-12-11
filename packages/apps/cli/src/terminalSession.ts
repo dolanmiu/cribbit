@@ -4,6 +4,16 @@ import { randomUUID } from "node:crypto";
 
 import { nextOrder, type RunningCrib } from "@cribbit/crib";
 import {
+  type AgentChoice,
+  type AgentOutcome,
+  type AgentTask,
+  createTaskRunner,
+  idleWork,
+  type PermissionAnswer,
+  pluginServers,
+  type WorkState,
+} from "@cribbit/crib/agents";
+import {
   createBoardStore,
   createChatStore,
   createFurnishingsStore,
@@ -11,20 +21,16 @@ import {
   createRunnerWrites,
   createSheetStore,
   createTaskWrites,
+  moveIn,
   runCrib,
   type StoredPlugin,
 } from "@cribbit/crib/firestore";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
-import type { AgentChoice } from "./agents/agentChoice";
-import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agents/agentTask";
-import { pluginServers } from "./agents/pluginServers";
 import { startChatter } from "./crib/chatter";
 import { chooseCrib, type CribChoice } from "./crib/chooseCrib";
 import { startHookRefresher } from "./crib/hookRefresher";
-import { moveIn } from "./crib/moveIn";
-import { createTaskRunner, idleWork, type WorkState } from "./crib/taskRunner";
 import { terminalRunner } from "./crib/terminalRunner";
 import type { Checkout } from "./home/checkout";
 import type { SignedIn } from "./plugins/pluginSignIns";

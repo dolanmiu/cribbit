@@ -7,6 +7,7 @@ import { useSignedIn } from "../../../account/AccountContext";
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import { whereCrittersRun } from "../../../crib/runner/whereCrittersRun";
 import { CribName } from "./CribName/CribName";
+import { HereCheckouts } from "./HereCheckouts/HereCheckouts";
 import { YourCribs } from "./YourCribs/YourCribs";
 
 import "./cribPanel.css";
@@ -65,7 +66,8 @@ const useMayHost = (isOwner: boolean): boolean | null => {
 
 /**
  * The crib itself: its name, where it runs, whose computer runs each critter
- * right now, and the person's other cribs to move to. Only the owner may
+ * right now, the checkouts the desktop app runs here, and the person's other
+ * cribs to move to. Only the owner may
  * rename it or choose where it runs, and hosting only while their
  * subscription is active, which the rules check again. The choice shows the
  * crib as stored, so it moves when the write comes back, for every player at
@@ -145,6 +147,8 @@ export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
           ))}
         </ul>
       </section>
+
+      <HereCheckouts places={places} />
 
       <YourCribs openCribId={crib.cribId} />
     </div>

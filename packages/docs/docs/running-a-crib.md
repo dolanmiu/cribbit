@@ -21,8 +21,9 @@ billing exists, the claim is handed out by hand (see [Trying it out](#trying-it-
 
 ## Runners
 
-Every copy of Cribbit open on a crib is a **runner**: a browser tab or the terminal app, Cribbit's
-server for a [hosted crib](#hosted-cribs), and later the desktop app. A runner writes itself into the crib
+Every copy of Cribbit open on a crib is a **runner**: a browser tab, the terminal app, the desktop
+app for each checkout it runs, or Cribbit's server for a [hosted crib](#hosted-cribs). A runner
+writes itself into the crib
 (`cribs/{cribId}/runners/{runnerId}`) and beats every 20 seconds. It counts as alive for 90
 seconds after its last beat. Nobody has to announce that a runner has gone: when a laptop sleeps,
 a tab crashes or the network drops, the beats stop and the runner stops counting.
@@ -71,8 +72,8 @@ Leaving closes the meadow first, so the tab stops its runner while it's still al
 then removes the membership: the client sends writes in the order they're made. Someone the owner
 takes out can't do that, so their runners stop beating once the rules turn them away, and their
 critters move to another computer within about a minute and a half, as when a laptop sleeps.
-Critters that live in their checkouts have nowhere to go, and wait for a terminal that can't come
-back.
+Critters that live in their checkouts have nowhere to go, and wait for a terminal or desktop app
+that can't come back.
 
 ## Homes
 
@@ -81,14 +82,17 @@ a **home**, and only a runner offering the same home may run it. The rules check
 claim.
 
 - **No home** (`null`): any browser tab can run the critter. The sample household lives here.
-- **A checkout**: running `cribbit` in a checkout moves a critter in for it, and only a terminal in
-  that checkout runs it. The home is a hash of the computer's id and the checkout's path, so it
-  says nothing about either. It is also the critter's id, so running `cribbit` there again finds
-  the same critter.
+- **A checkout**: running `cribbit` in a checkout, or adding it to the desktop app, moves a critter
+  in for it, and only a terminal in that checkout or the desktop app on that computer runs it. The
+  home is a hash of the computer's id and the checkout's path, so it says nothing about either. It
+  is also the critter's id, so running `cribbit` there again finds the same critter. The desktop
+  app reads the same computer id the terminal keeps, so the two find the same critter for a
+  checkout, and whichever arrived first runs it.
 
-A terminal offers its checkout's home and room for one critter. Close it, and its critter waits on
-the Crib page for its terminal to come back, rather than going to a browser tab. A critter's home
-never changes once it moves in.
+A terminal offers its checkout's home and room for one critter, and the desktop app does the same
+for each checkout it runs (see [The desktop app](#the-desktop-app)). Close them, and the critter
+waits on the Crib page for its terminal or desktop app to come back, rather than going to a browser
+tab. A critter's home never changes once it moves in.
 
 Critters and runners stored before homes existed count as having none. The rules read a missing
 home as `null`, and a critter's next checkpoint writes `null` in so it matches its schema again.
@@ -169,8 +173,8 @@ write.
 ## Running tasks
 
 A task belongs to a critter and waits in its queue, in `order`, until the critter's runner takes it
-up. Only a terminal runs tasks today, since only it has a checkout for an agent to work in, and it
-runs one task at a time. Anyone in the crib may add a task or move one along; the critter's status
+up. Only a terminal or the desktop app runs tasks, since only they have a checkout for an agent to
+work in, and each runs one task at a time for each checkout. Anyone in the crib may add a task or move one along; the critter's status
 can only be changed by the runner holding it, through the same lease check as every other write
 for a critter.
 
@@ -241,7 +245,35 @@ The agent is any program that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com). The terminal starts a fresh one in the
 checkout for each task, gives it the task's title as its prompt, and shows each step it takes. It
 asks the person before every step the agent wants permission for. See the [CLI](./cli.md#agents)
-for which agents it can run.
+for which agents it can run. The desktop app runs tasks the same way, with the same code
+(`createTaskRunner` and `runAcpTask` in `@cribbit/crib/agents`), and asks in the meadow.
+
+### The desktop app
+
+The desktop app runs the critters of checkouts on its computer, as a terminal in each would. On the
+Crib page, under **Checkouts on this computer**, **Add a checkout…** asks for a folder; choosing
+one inside a checkout finds its top, as running `cribbit` there would. The checkout's critter moves
+in, and the app becomes its runner: a `desktop` runner offering the checkout's home and room for one
+critter, beside the window's own runner for the critters with no home. Each checkout is a runner of
+its own, so several run at once and each takes its own critter.
+
+Its agent is the one chosen above the list, for every checkout on this computer: Claude, Codex,
+Gemini or Qwen Code, each started with `npx` as the terminal starts them. It changes only between
+tasks, since a task under way keeps its agent. A web view can't start a program, so the app's Rust
+side starts the agent in the checkout and passes its messages to the window and back; the window
+runs the task over ACP as the terminal does. An app opened from the Dock starts with almost none of
+the person's environment, so the agent is started with their login shell's instead, which has the
+`PATH` that finds `npx` and the API keys set in their profile. With no terminal to answer in, the
+agent asks in the meadow, on its critter's card.
+
+The checkouts' folders are remembered on that computer, for each crib and each person, and never
+written to the crib: only their critters' homes are. **Stop** stops running a checkout here, and
+its critter waits for its terminal or the desktop app, like any critter whose computer has gone.
+Closing the app stops every agent it started, along with anything they started.
+
+For now the desktop app's agents work without the crib's own tools and plugins, which reach agents
+through the terminal (`cribbit mcp`), and don't chat on the bench or look hooks up again. Run
+`cribbit` in a checkout for those.
 
 ### Answering from the meadow
 

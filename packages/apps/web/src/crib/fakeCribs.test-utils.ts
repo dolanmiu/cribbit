@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 
+import type { StoredCritter } from "@cribbit/crib";
 import { acornSettings, type CribHosting, furniturePrices } from "@cribbit/models";
 
 import { restoredOver, samePlan } from "../building/plan/planHistory";
@@ -96,6 +97,21 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     removeFurniture: vi.fn<CribStore["removeFurniture"]>(async (_cribId, id) =>
       changeFurniture((furniture) => furniture.filter((piece) => piece.id !== id), priceOf(id)),
     ),
+    moveIn: vi.fn<CribStore["moveIn"]>(async (_cribId, { home, name, species }) => {
+      if (current.critters.some(({ id }) => id === home)) {
+        return;
+      }
+
+      const [first] = current.critters;
+      const critter: StoredCritter = {
+        ...first,
+        ...{ id: home, name, species, home, activity: null, question: null, runner: null },
+        status: "complete",
+      };
+
+      current = { ...current, critters: [...current.critters, critter] };
+      watcher?.(current);
+    }),
     perform: vi.fn<CribStore["perform"]>(async () => {}),
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
     setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),

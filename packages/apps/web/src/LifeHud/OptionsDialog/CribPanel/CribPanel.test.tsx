@@ -66,6 +66,14 @@ describe("CribPanel", () => {
     expect(screen.getByText(/^Mossbell Meadow: where your critters run/)).toBeInTheDocument();
   });
 
+  it("runs no checkouts in a browser tab, which can't reach this computer's folders", () => {
+    renderPanel();
+
+    expect(
+      screen.queryByRole("heading", { name: "Checkouts on this computer" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("lists every crib they're in, to open another", async () => {
     const { choice, user } = renderPanel();
     const cribs = within(await screen.findByRole("region", { name: "Your cribs" }));

@@ -21,6 +21,7 @@ import {
   createTaskWrites,
   homeCrib,
   listMemberships,
+  moveIn,
   type Purse,
   purseChange,
   purseOf,
@@ -269,6 +270,8 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     answerQuestion: (cribId, critterId, questionId, answer, uid) =>
       answerQuestion(db, cribId, critterId, questionId, answer, uid),
+
+    moveIn: (cribId, critter, clock) => moveIn(db, cribId, critter, clock),
 
     editPlan: (cribId, uid, action) => planWrites.edit(cribId, uid, action),
 

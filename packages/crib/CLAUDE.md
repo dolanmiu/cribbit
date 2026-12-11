@@ -1,14 +1,15 @@
 # Crib
 
 `@cribbit/crib` is how a crib runs, shared by every computer that runs one: a
-browser tab of the web app today, and the terminal app, the desktop app and
-Cribbit's servers as they become runners. They all work out the same answers
+browser tab of the web app, the terminal app, the desktop app and Cribbit's
+servers. They all work out the same answers
 from the same crib, so this logic lives once, here. See
 `packages/docs/docs/running-a-crib.md` for the design.
 
 It must stay free of browser APIs, React and Three.js, so the CLI and a
-server can import it. It depends only on `@cribbit/models` and Firebase's
-JavaScript SDK, which runs in Node as well as the browser.
+server can import it. It depends only on `@cribbit/models`, Firebase's
+JavaScript SDK and the ACP SDK, which all run in Node as well as the browser,
+and on Web Crypto, which both have too.
 
 ## Layout
 
@@ -48,6 +49,22 @@ JavaScript SDK, which runs in Node as well as the browser.
 - `keepsakes/keepsakes.ts` says where a keepsake is kept (`keepsakePlace`:
   a web address or a file's full path) and why one can't be left
   (`keepsakeProblem`).
+- `checkouts/checkoutCritter.ts` works out the critter that lives in a
+  checkout on one computer: its home, a hash of the computer's id and the
+  checkout's top folder, and the name and species that follow from them. The
+  terminal and the desktop app both use it, so a checkout has one critter.
+- `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
+  checkout works through its critter's tasks with an AI agent, as a client of
+  the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.
+  `knownAgents` lists the agents Cribbit starts with `npx`; `runAcpTask` runs
+  one task over any ACP `Stream`, turning permission requests into
+  `PermissionQuestion`s; `createTaskRunner` takes up the critter's tasks one
+  at a time, moving each task and the critter's status along together and
+  asking in the crib as well as wherever it runs, with `paced` keeping its
+  `activity` writes to every `activityEverySeconds`; `pluginServers` turns the
+  crib's plugins into servers an agent can use. Starting the agent is the
+  runner's own (`runAgent`), since a terminal spawns it and the desktop app
+  asks its Rust side to.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib, and `runCrib` makes a Node runner
   (the terminal, the server) do its duties on every change and on a steady
@@ -65,6 +82,7 @@ JavaScript SDK, which runs in Node as well as the browser.
   price, for the web app and the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
   leaves keepsakes, and finds the task a critter's agent has in hand.
   `createChatStore` follows chats, starts one and adds each line.
+  `moveIn` writes a checkout's critter the first time it's run.
   `answerQuestion` answers what a critter's agent asks, earning for a sample
   critter's task. `readCrib.ts` turns stored documents into the crib's shapes
   and imports nothing from Firebase, so it is also exported alone as
@@ -81,3 +99,7 @@ to run the store against. Mock `firebase/firestore` with its `module` and the
 code under test, here or in an app, runs on it unchanged.
 `@cribbit/crib/testing/seedCrib` stores a sample crib to watch, and
 `@cribbit/crib/testing/sampleCrib` is the same crib as a runner sees it.
+
+Test the ACP client against an in-process agent made with the SDK's `agent()`
+builder, so it speaks the real protocol without starting a model; tests never
+run a real agent or spend an API key.

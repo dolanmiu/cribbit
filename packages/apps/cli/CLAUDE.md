@@ -21,13 +21,13 @@ Three.js into the CLI.
   than guess. `cribbit plugins` reads the plugins of every crib they're in,
   since a sign-in belongs to a plugin's address, not to a crib. Everything it reaches outside itself comes in as
   `TerminalServices`, so tests use fakes.
-- `agents/` is how Cribbit works with an AI agent: as a client of the Agent
-  Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK, so any
-  ACP agent and provider works. `agentChoice` picks the agent from the
-  environment and `--agent`, `launchAgent` starts it in the checkout and talks
-  ACP over its stdio, and `acpTask` runs one task over a connection, turning
-  its permission requests into `PermissionQuestion`s. `AgentTask` is the seam
-  the rest of the CLI sees.
+- `agents/` is how the terminal starts an AI agent. Running a task with it is
+  shared with the desktop app, in `@cribbit/crib/agents` (`runAcpTask`,
+  `createTaskRunner`, `knownAgents`), as a client of the Agent Client
+  Protocol, so any ACP agent and provider works. `agentChoice` picks the agent
+  from the environment and `--agent`, and `launchAgent` starts it in the
+  checkout and talks ACP over its stdio. `AgentTask` is the seam the rest of
+  the CLI sees.
 - `mcp/` is the crib's own tools for an agent, as an MCP server
   (`@modelcontextprotocol/server`): `createCribTools` lists the furniture
   and its hooks and shows a value on one (`set_hook`, checked by `hookFrom`
@@ -41,18 +41,19 @@ Three.js into the CLI.
   `127.0.0.1` for the web app's `/connect` page to post back Google's ID token,
   and `TerminalAccounts` signs in to Firebase with it. `fileSession` is the
   Firebase Auth persistence that keeps the session in a 0600 file.
-- `home/checkout.ts` works out the checkout's critter: its home (a hash of
-  this computer's id and the checkout's top folder), name and species.
-- `crib/` is the terminal as a runner: `moveIn` writes the checkout's critter
-  once, `runCrib` (from `@cribbit/crib`) carries out `runnerDuties` for a `cli` runner
-  offering only the checkout's home, and `taskRunner` works through the
-  critter's tasks with its agent while the terminal holds the critter, moving
-  each task and the critter's status along together. It passes on the kind of
-  each step the agent takes as the critter's `activity` (`acpTask` maps ACP's
-  tool kinds), through `paced` so it writes the latest at most every
-  `activityEverySeconds`. Between tasks it waits
-  for the crib to show the last one over, then for any break the critter took
-  (`onBreak`), looking again every couple of seconds while it's away.
+- `home/checkout.ts` finds the checkout's top folder and this computer's id,
+  kept in `configDir/machine-id`, which the desktop app reads too; its
+  critter (home, name and species) comes from `checkoutCritter` in
+  `@cribbit/crib`.
+- `crib/` is the terminal as a runner: `moveIn` (from `@cribbit/crib/firestore`)
+  writes the checkout's critter once, `runCrib` carries out `runnerDuties` for a
+  `cli` runner offering only the checkout's home, and the shared
+  `createTaskRunner` works through the critter's tasks with its agent while
+  the terminal holds the critter, moving each task and the critter's status
+  along together. It passes on the kind of each step the agent takes as the
+  critter's `activity`, at most every `activityEverySeconds`. Between tasks it
+  waits for the crib to show the last one over, then for any break the critter
+  took (`onBreak`), looking again every couple of seconds while it's away.
   `hookRefresher` keeps the hooks the critter wired up current: when one is
   due (`hooksDue`), it queues the agent a task to look it up again. Each is
   an agent's turn and costs tokens, so it asks at most once per hook per

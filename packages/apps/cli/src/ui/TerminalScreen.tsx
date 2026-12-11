@@ -2,8 +2,8 @@ import { Box, Text } from "ink";
 import type { ReactNode } from "react";
 
 import { isLive } from "@cribbit/crib";
+import type { PermissionAnswer } from "@cribbit/crib/agents";
 
-import type { PermissionAnswer } from "../agents/agentTask";
 import type { TerminalStep } from "../terminalSession";
 import { CheckoutCritter } from "./CheckoutCritter/CheckoutCritter";
 import { WhichCrib } from "./WhichCrib/WhichCrib";
