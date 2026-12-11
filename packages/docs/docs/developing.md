@@ -44,10 +44,11 @@ follows [Conventional Commits](https://www.conventionalcommits.org/), such as
 `npm run dev` at the root starts the web app, extension, CLI and docs together, leaving the desktop
 app out.
 
-The web app runs without Firebase settings for work on the meadow's look: it shows the sample
-household, and signing in is unavailable. To sign in, copy `packages/apps/web/.env.example` to
-`packages/apps/web/.env.local` and fill in the project's web settings. The CLI and the server read
-the same file in development.
+The web app needs Firebase settings before it shows a crib. Without them it still runs, but it stops
+at the sign-in page, which says signing in isn't set up on this build, because a crib only opens to
+someone signed in. Copy `packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill
+in the project's web settings. To keep off the real project, use them with the emulators (below).
+The CLI and the server read the same file in development.
 
 ## Against the emulators
 

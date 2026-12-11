@@ -99,9 +99,11 @@ npm run test:ui
 `npm install` configures the repository's Git hooks. Commit messages must use
 the Conventional Commits header format, for example `feat(web): add a new view`.
 
-The web app starts without Firebase credentials for local UI work. Copy
-`packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill in
-the Firebase values to connect it to a Firebase project. Every push to `master`
+The web app needs Firebase settings before it shows a crib. Without them it
+stops at the sign-in page, saying signing in isn't set up, since a crib only
+opens to someone signed in. Copy `packages/apps/web/.env.example` to
+`packages/apps/web/.env.local` and fill in the Firebase values to connect it to
+a Firebase project, or to the local emulators. Every push to `master`
 deploys the web app to Firebase Hosting through
 `.github/workflows/deploy-web.yml`, which reads the same `VITE_FIREBASE_*`
 values from the repository's Actions variables and signs in to Google through
