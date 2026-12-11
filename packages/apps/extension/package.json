@@ -7,11 +7,14 @@
     "format": "oxfmt --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "format:check": "oxfmt --check --config ../../tooling/lint/oxfmt.json --ignore-path ../../../.prettierignore .",
     "lint": "eslint .",
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite build --watch",
     "test": "vitest run --config ../../vitest.config.ts packages/apps/extension/src",
     "build": "tsc -p tsconfig.json && vite build",
     "typecheck": "tsc -p tsconfig.json",
     "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@cribbit/models": "0.1.0"
   },
   "devDependencies": {
     "@cribbit/tooling": "0.1.0",

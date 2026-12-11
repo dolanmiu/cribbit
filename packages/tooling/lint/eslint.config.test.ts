@@ -34,10 +34,10 @@ describe("ESLint configuration", () => {
     const messages = await lint(`
       import { vi } from "vitest";
       import { useState } from "react";
-      import { WorkspaceShell } from "@cribbit/core";
+      import { statusLabelOf } from "@cribbit/core/domain";
       import { helper } from "./helper";
 
-      void [vi, useState, WorkspaceShell, helper];
+      void [vi, useState, statusLabelOf, helper];
     `);
 
     expect(ruleIds(messages)).toContain("simple-import-sort/imports");
@@ -48,11 +48,11 @@ describe("ESLint configuration", () => {
       import { useState } from "react";
       import { vi } from "vitest";
 
-      import { WorkspaceShell } from "@cribbit/core";
+      import { statusLabelOf } from "@cribbit/core/domain";
 
       import { helper } from "./helper";
 
-      void [vi, useState, WorkspaceShell, helper];
+      void [vi, useState, statusLabelOf, helper];
     `);
 
     expect(ruleIds(messages)).not.toContain("simple-import-sort/imports");

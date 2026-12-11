@@ -5,18 +5,18 @@ title: Architecture
 
 # Architecture
 
-Cribbit has several surfaces that share one core. Browser-facing apps share their React UI and
-Three.js scene, so the experience stays the same wherever you open it.
+Cribbit has several surfaces that share one core. Browser-facing apps share their React UI and the
+meadow's theme, so the experience stays the same wherever you open it.
 
 ```text
 packages/
 ├── apps/
 │   ├── web/          Firebase Hosting site, also embedded by the desktop app
 │   ├── desktop/      Thin Tauri shell around the web build
-│   ├── extension/    Manifest V3 Chrome extension popup
+│   ├── extension/    Manifest V3 Chrome extension: your crib from the toolbar
 │   ├── cli/          Ink terminal app, published to npm as `cribbit`
 │   └── server/       Node process that runs the hosted cribs
-├── core/             Shared React components, the R3F scene and domain types
+├── core/             Shared React components, the meadow's theme and domain types
 ├── crib/             How a crib runs, shared by every computer that runs one
 ├── models/           The shape of every Firestore document
 ├── firestore-rules/  The Firestore rules, written in typed TypeScript

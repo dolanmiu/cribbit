@@ -1,4 +1,4 @@
-import type { AgentStatus, AgentSummary } from "@cribbit/core/domain";
+import type { AgentSummary } from "@cribbit/core/domain";
 import type { Breaks, CritterNeeds } from "@cribbit/crib";
 import type { AgentActivity, CritterSpecies } from "@cribbit/models";
 
@@ -21,36 +21,6 @@ export type Critter = AgentSummary & {
 
 /** A household always has someone in it, so the HUD always has a critter in view. */
 export type Household = readonly [Critter, ...Critter[]];
-
-/** Status words written for people glancing at the HUD, not for logs. */
-export const critterStatusLabels: Readonly<Record<AgentStatus, string>> = {
-  working: "Working",
-  blocked: "Needs you",
-  complete: "Done",
-};
-
-/** What a working critter's agent is doing, in the same words, for a glance at the HUD. */
-export const activityLabels: Readonly<Record<AgentActivity, string>> = {
-  reading: "Reading",
-  writing: "Writing",
-  searching: "Searching",
-  running: "Running a command",
-  fetching: "Fetching from the web",
-  thinking: "Thinking",
-};
-
-/**
- * What the HUD says a critter is up to: what its agent is doing while it
- * works, when the agent says, and otherwise its status.
- */
-export const statusLabelOf = ({
-  status,
-  activity,
-}: Pick<Critter, "status" | "activity">): string => {
-  return status === "working" && activity !== null
-    ? activityLabels[activity]
-    : critterStatusLabels[status];
-};
 
 /**
  * Looks a critter up by id, falling back to the first resident so a selection

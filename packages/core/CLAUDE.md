@@ -1,10 +1,21 @@
 # Shared core
 
-`@cribbit/core` is the only place for UI and scene code that multiple app
-surfaces consume. Keep its browser-independent domain types portable to the CLI;
-keep Three.js, DOM, and React rendering concerns in their own subdirectories.
-Import `@cribbit/core/workspace.css` when consuming the shared workspace shell
-so platform apps do not couple their styling to another app's source tree.
+`@cribbit/core` is the only place for UI code that multiple app surfaces
+consume: today the web app and the extension's popup. Keep its
+browser-independent domain types (`src/domain`, imported as
+`@cribbit/core/domain`) portable to the CLI; keep DOM and React rendering
+concerns under `src/ui`.
+
+- `src/ui/meadow.css` (`@cribbit/core/meadow.css`) is the Mossbell Meadow theme
+  from `DESIGN.md`: Tailwind and the shadcn tokens, Kalam (its fonts live in
+  `src/ui/fonts`), and the meadow's utilities. An app imports it from its own
+  theme stylesheet.
+- `src/ui/critters` (`@cribbit/core/ui/critters/<Name>`) holds a critter's
+  portrait, the question prompt and the task form, each with its own
+  stylesheet. Where each sits (its width, the card around it) belongs to the
+  app that places it.
+- Components import their stylesheets; `src/ui/stylesheets.d.ts` lets core's
+  own typecheck accept that, since the apps' Vite builds bundle them.
 
 ## shadcn/ui
 

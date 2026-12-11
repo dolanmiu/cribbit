@@ -1,11 +1,12 @@
+import { statusLabelOf } from "@cribbit/core/domain";
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
+import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
 import { type NeedKind, needSpecs } from "@cribbit/crib";
 
-import { type Critter, type Household, statusLabelOf } from "../../critters/critter";
+import type { Critter, Household } from "../../critters/critter";
 import { findUnmetNeed } from "../../critters/needs/needViews";
 import { NeedIcon } from "../NeedIcon";
-import { CritterPortrait } from "./CritterPortrait/CritterPortrait";
 
 import "./critterRoster.css";
 

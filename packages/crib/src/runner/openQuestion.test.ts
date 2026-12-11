@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+
+import { runnerSettings } from "@cribbit/models";
+
+import type { StoredCritter } from "../runningCrib";
+import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
+import { type AskingCrib, openQuestion, waitingCount } from "./openQuestion";
+
+const nowMs = 1_000_000_000;
+const asked = { id: "q1", action: "Run npm test", canAlways: true, answer: null };
+
+/** The sample crib with Clover asking `question`, run by a runner last beating at `beatAtMs`. */
+const cloverAsks = (
+  question: StoredCritter["question"] = asked,
+  beatAtMs = nowMs,
+  status: StoredCritter["status"] = "blocked",
+): AskingCrib => {
+  const crib = sampleCrib();
+
+  return {
+    runners: [sampleRunner({ id: "terminal", heartbeatAtMs: beatAtMs })],
+    critters: crib.critters.map((critter) =>
+      critter.id === "clover" ? { ...critter, status, question, runner: "terminal" } : critter,
+    ),
+  };
+};
+
+describe("openQuestion", () => {
+  it("offers a question nobody has answered while its runner is still running", () => {
+    expect(openQuestion(cloverAsks(), "clover", nowMs)).toEqual(asked);
+  });
+
+  it("offers nothing once someone has answered, or the critter has moved on", () => {
+    expect(openQuestion(cloverAsks({ ...asked, answer: "once" }), "clover", nowMs)).toBeNull();
+    expect(openQuestion(cloverAsks(asked, nowMs, "working"), "clover", nowMs)).toBeNull();
+    expect(openQuestion(cloverAsks(), "pip", nowMs)).toBeNull();
+  });
+
+  it("offers nothing left behind by a runner that has gone quiet", () => {
+    const quietSince = nowMs - runnerSettings.staleAfterSeconds * 1000;
+
+    expect(openQuestion(cloverAsks(asked, quietSince), "clover", nowMs)).toBeNull();
+  });
+});
+
+describe("waitingCount", () => {
+  it("counts only the critters an answer would still reach", () => {
+    const quietSince = nowMs - runnerSettings.staleAfterSeconds * 1000;
+
+    expect(waitingCount(cloverAsks(), nowMs)).toBe(1);
+    expect(waitingCount(cloverAsks(asked, quietSince), nowMs)).toBe(0);
+    expect(waitingCount(cloverAsks(null), nowMs)).toBe(0);
+  });
+});

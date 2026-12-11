@@ -1,0 +1,52 @@
+/*
+ * What a critter's agent waits on someone to allow, wherever its card is.
+ * It wears the "Needs you" chip's faint terracotta tint (the One-Cue Rule),
+ * with the answers in the tray's own buttons.
+ */
+.question-prompt {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  border: 1px solid rgb(180 117 107 / 45%);
+  border-radius: 0.75rem;
+  background: rgb(180 117 107 / 10%);
+}
+
+.question-prompt__title {
+  margin: 0;
+  color: #84483f;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.question-prompt__ask {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.question-prompt__action {
+  font-weight: 700;
+}
+
+.question-prompt__answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.question-prompt__answer.question-prompt__answer {
+  height: 2.1rem;
+  padding: 0 0.95rem;
+  font-size: 0.9rem;
+}
+
+.question-prompt__note {
+  margin: 0;
+  color: #84483f;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}

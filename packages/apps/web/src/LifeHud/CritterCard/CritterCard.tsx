@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
+import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
+import { openQuestion } from "@cribbit/crib";
 import type { PermissionAnswer } from "@cribbit/models";
 
 import { useSignedIn } from "../../account/AccountContext";
@@ -8,8 +10,6 @@ import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { whereCrittersRun } from "../../crib/runner/whereCrittersRun";
 import type { Critter } from "../../critters/critter";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
-import { openQuestion } from "./QuestionPrompt/openQuestion";
-import { QuestionPrompt } from "./QuestionPrompt/QuestionPrompt";
 import { taskList } from "./TasksPanel/taskList";
 import { TasksPanel } from "./TasksPanel/TasksPanel";
 

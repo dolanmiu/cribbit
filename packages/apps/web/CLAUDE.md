@@ -97,7 +97,8 @@ listeners, for every player in the crib at once.
   (with `needsAt` and `minuteAt` from `@cribbit/crib`), so every player sees
   the same meadow and nothing is written as time passes. Needs count meadow
   minutes, so changing speed writes only the clock. A critter's task is the
-  first in its queue (`currentTask`).
+  first in its queue (`currentTask`, from `@cribbit/core/domain`, which the
+  extension shares).
 - A local crib is run by the computers of everyone in it (see
   `packages/docs/docs/running-a-crib.md`). How a crib runs lives in
   `@cribbit/crib`, shared with every other kind of runner: `CribSnapshot` is
@@ -187,8 +188,8 @@ starting acorns until the crib's first change writes it; prices are
 a piece down pays in the same batch (`placeFurniture`, with the purse the
 player last saw), putting one away refunds it (`removePiece` in
 `@cribbit/crib`), and the purse helpers in `@cribbit/crib` say how either
-moves the count. `answerQuestion` earns for a sample critter's task, since
-answering is the whole of that work.
+moves the count. `answerQuestion` in `@cribbit/crib/firestore` earns for a
+sample critter's task, since answering is the whole of that work.
 
 - `src/furniture` is browser-free: `footprint` works out the square-cornered
   ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
@@ -274,6 +275,10 @@ predicates in `src/sceneQueries.test-utils.ts`.
 Run `npm run dev --workspace @cribbit/web` from the repository root for local
 development.
 
-`src/theme.css` maps `DESIGN.md` onto the shadcn theme from `@cribbit/core`, so
-shadcn components follow the Mossbell Meadow palette, Kalam and its radii.
-Update both files together when the design system changes.
+`src/theme.css` imports `@cribbit/core/meadow.css`, which maps `DESIGN.md` onto
+the shadcn theme, so shadcn components follow the Mossbell Meadow palette,
+Kalam and its radii, here and in the extension's popup. Update it and
+`DESIGN.md` together when the design system changes. The critter portrait, the
+question prompt and the task form come from `@cribbit/core/ui/critters`, shared
+with the popup; their places in the tray (widths, the card around them) stay
+in this app's stylesheets.

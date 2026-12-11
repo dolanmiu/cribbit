@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./firestore": "./src/firestore/index.ts",
+    "./firestore/read": "./src/firestore/readCrib.ts",
     "./testing/fakeFirestore": "./src/firestore/fakeFirestore.test-utils.ts",
     "./testing/seedCrib": "./src/firestore/seedCrib.test-utils.ts",
     "./testing/sampleCrib": "./src/sampleCrib.test-utils.ts"

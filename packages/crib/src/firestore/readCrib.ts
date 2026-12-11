@@ -1,5 +1,3 @@
-import type { DocumentSnapshot } from "firebase/firestore";
-
 import type {
   ClockSpeed,
   CribDocument,
@@ -24,6 +22,17 @@ import type {
  * counts as live, rather than either waiting for the server.
  */
 export const estimate = { serverTimestamps: "estimate" } as const;
+
+/**
+ * A stored document as either Firestore SDK hands it back: the full one,
+ * which the meadow and the terminal watch the crib with, or the lite one,
+ * which reads over plain requests and so works in the extension's background,
+ * where the full one's live connection can't. Both give its id and its data.
+ */
+export type StoredSnapshot = {
+  readonly id: string;
+  data(options?: typeof estimate): unknown;
+};
 
 /**
  * A crib as it may be stored. Cribs founded before `hosting`, `timeZone` and
@@ -77,7 +86,7 @@ type OlderCritter = Omit<Homeless<CritterDocument>, "activity" | "question"> &
   Partial<Pick<CritterDocument, "activity" | "question">>;
 
 /** A critter without its runner, which comes from its lease. */
-export const critterOf = (snapshot: DocumentSnapshot): Omit<StoredCritter, "runner"> => {
+export const critterOf = (snapshot: StoredSnapshot): Omit<StoredCritter, "runner"> => {
   const { name, species, home, status, activity, question, needs } =
     snapshot.data() as OlderCritter;
 
@@ -93,13 +102,13 @@ export const critterOf = (snapshot: DocumentSnapshot): Omit<StoredCritter, "runn
   };
 };
 
-export const taskOf = (snapshot: DocumentSnapshot): QueuedTask => {
+export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
   const { critterId, title, state, order, updatedAt } = snapshot.data(estimate) as TaskDocument;
 
   return { id: snapshot.id, critterId, title, state, order, updatedAtMs: updatedAt.toMillis() };
 };
 
-export const runnerOf = (snapshot: DocumentSnapshot): StoredRunner => {
+export const runnerOf = (snapshot: StoredSnapshot): StoredRunner => {
   const { uid, displayName, kind, home, capacity, startedAt, heartbeatAt } = snapshot.data(
     estimate,
   ) as Homeless<RunnerDocument>;
@@ -117,6 +126,6 @@ export const runnerOf = (snapshot: DocumentSnapshot): StoredRunner => {
 };
 
 /** The runner holding each critter's lease, by the critter's id. */
-export const holderOf = (snapshot: DocumentSnapshot): [string, string] => {
+export const holderOf = (snapshot: StoredSnapshot): [string, string] => {
   return [snapshot.id, (snapshot.data() as LeaseDocument).runner];
 };

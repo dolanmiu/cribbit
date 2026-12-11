@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { Toggle } from "./toggle";
 
+import "@testing-library/jest-dom/vitest";
+
 describe("Toggle", () => {
   it("reports its pressed state to assistive technology", () => {
     render(<Toggle aria-label="Bold">B</Toggle>);

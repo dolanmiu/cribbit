@@ -1,0 +1,72 @@
+import type { AgentActivity, AgentStatus, TaskState } from "@cribbit/models";
+
+/**
+ * Status words written for people glancing at a critter, not for logs. Every
+ * surface that shows the household says the same thing, so they live here.
+ */
+export const critterStatusLabels: Readonly<Record<AgentStatus, string>> = {
+  working: "Working",
+  blocked: "Needs you",
+  complete: "Done",
+};
+
+/** What a working critter's agent is doing, in the same words, for a glance. */
+export const activityLabels: Readonly<Record<AgentActivity, string>> = {
+  reading: "Reading",
+  writing: "Writing",
+  searching: "Searching",
+  running: "Running a command",
+  fetching: "Fetching from the web",
+  thinking: "Thinking",
+};
+
+/**
+ * What a critter is up to, said in a word or two: what its agent is doing
+ * while it works, when the agent says, and otherwise its status.
+ */
+export const statusLabelOf = ({
+  status,
+  activity,
+}: {
+  readonly status: AgentStatus;
+  readonly activity: AgentActivity | null;
+}): string => {
+  return status === "working" && activity !== null
+    ? activityLabels[activity]
+    : critterStatusLabels[status];
+};
+
+/** The parts of a queued task that decide which one a glance names. */
+export type GlancedTask = {
+  readonly critterId: string | null;
+  readonly title: string;
+  readonly state: TaskState;
+  readonly order: number;
+};
+
+/**
+ * Which of a critter's tasks a glance names: work in hand, then work waiting,
+ * then what it last finished, each in queue order.
+ */
+const taskPriority: Readonly<Record<TaskState, number>> = {
+  active: 0,
+  blocked: 0,
+  queued: 1,
+  done: 2,
+  failed: 2,
+};
+
+/** What a glance says of a critter that has never had a task. */
+export const idleTask = "Nothing queued";
+
+/**
+ * The title of the task a critter is on, or would pick up next, so a glance
+ * at the household says what each one is for without opening its queue.
+ */
+export const currentTask = (tasks: readonly GlancedTask[], critterId: string): string => {
+  const [first] = tasks
+    .filter((task) => task.critterId === critterId)
+    .sort((a, b) => taskPriority[a.state] - taskPriority[b.state] || a.order - b.order);
+
+  return first?.title ?? idleTask;
+};

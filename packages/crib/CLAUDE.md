@@ -29,7 +29,9 @@ JavaScript SDK, which runs in Node as well as the browser.
   runner. `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
   `nextOrder`) and works out a `statusChange`, which starts a break the moment
   a task ends if a need is low; `onBreak` says whether that break still holds
-  up the next task. All are pure.
+  up the next task. `openQuestion` is what a critter asks while an answer can
+  still reach it (its runner is live), and `waitingCount` counts those for the
+  extension's toolbar. All are pure.
 - `furniture/catalogue.ts` is the shop's catalogue (`furnitureSpecs`): each
   piece's name, the ground it covers, which sides critters walk round, what
   they do there (an agent's step or a need) and the seats they take, in the
@@ -63,6 +65,11 @@ JavaScript SDK, which runs in Node as well as the browser.
   price, for the web app and the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
   leaves keepsakes, and finds the task a critter's agent has in hand.
   `createChatStore` follows chats, starts one and adds each line.
+  `answerQuestion` answers what a critter's agent asks, earning for a sample
+  critter's task. `readCrib.ts` turns stored documents into the crib's shapes
+  and imports nothing from Firebase, so it is also exported alone as
+  `@cribbit/crib/firestore/read`, for the extension's background, which reads
+  with Firestore's lite build.
 
 Every interval and limit is in `runnerSettings` from `@cribbit/models`; read
 it rather than writing a number.

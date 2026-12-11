@@ -10,6 +10,7 @@ import {
 
 import type { Boards, RunningCrib, Sheet, StoredChat } from "@cribbit/crib";
 import {
+  answerQuestion,
   createBoardStore,
   createChatStore,
   createFurnishingsStore,
@@ -42,7 +43,6 @@ import type { Account } from "../../account/account";
 import type { BuildPlan } from "../../building/plan/buildPlan";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import type { CribMember, CribStore } from "../cribSnapshot";
-import { answerQuestion } from "./answerQuestion";
 import { foundCrib } from "./founding";
 import { watchMembers } from "./members";
 import { createPlanWrites } from "./planWrites";
