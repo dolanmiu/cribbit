@@ -39,7 +39,7 @@ follows [Conventional Commits](https://www.conventionalcommits.org/), such as
 | Server    | `npm run serve --workspace @cribbit/server`  | No page: it runs the hosted cribs     |
 | Docs      | `npm run dev --workspace @cribbit/docs`      | http://127.0.0.1:3000/cribbit/        |
 | Desktop   | `npm run dev --workspace @cribbit/desktop`   | A window, serving the web app on 1420 |
-| Extension | `npm run dev --workspace @cribbit/extension` | The popup, in Vite                    |
+| Extension | `npm run dev --workspace @cribbit/extension` | Rebuilt into `dist/` for Chrome       |
 
 `npm run dev` at the root starts the web app, extension, CLI and docs together, leaving the desktop
 app out.
@@ -90,6 +90,16 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
    ```bash
    VITE_FIREBASE_EMULATORS=true npm run grant-hosting --workspace @cribbit/server -- you@example.com
    ```
+
+5. **The extension.** Build it against the local web app, which it signs in through:
+
+   ```bash
+   VITE_CRIBBIT_WEB_URL=http://127.0.0.1:5173 npm run build --workspace @cribbit/extension
+   ```
+
+   Then turn on **Developer mode** at `chrome://extensions`, choose **Load unpacked**, and pick
+   `packages/apps/extension/dist`. A build without `VITE_CRIBBIT_WEB_URL` signs in through the
+   public web app, and only takes a sign-in from there.
 
 The emulators keep nothing once they stop.
 

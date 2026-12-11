@@ -22,28 +22,40 @@ type CardText = {
   readonly action: "connect" | null;
 };
 
-/** How the page speaks of each app that asks: what it's called, and how it asked. */
-const apps: Readonly<Record<AskingApp, { title: string; asked: string; back: string }>> = {
+/** How the page speaks of each app that asks: what it's called, how it asked, and how it went. */
+const apps: Readonly<
+  Record<AskingApp, { title: string; asked: string; back: string; failed: string }>
+> = {
   terminal: {
     title: "Connect your terminal",
     asked:
       "Your terminal asked to join your crib as you. Only go on if you just ran cribbit on this computer.",
     back: "You're signed in. Head back to your terminal.",
+    failed: "That didn't go through. Try again.",
   },
   desktop: {
     title: "Sign in the Cribbit app",
     asked:
       "The Cribbit app asked to sign in as you. Only go on if you just pressed Continue with Google in it, on this computer.",
     back: "You're signed in. Head back to the Cribbit app.",
+    failed: "That didn't go through. Try again.",
+  },
+  extension: {
+    title: "Sign in Cribbit's extension",
+    asked:
+      "Cribbit's extension asked to sign in as you. Only go on if you just pressed Continue with Google in it, in this browser.",
+    back: "You're signed in. Open Cribbit from your browser's toolbar.",
+    failed:
+      "The extension didn't answer. Check Cribbit's extension is on in this browser, then try again.",
   },
 };
 
 const textFor = (app: AskingApp, progress: Progress): CardText => {
-  const { title, asked, back } = apps[app];
+  const { title, asked, back, failed } = apps[app];
   const notes: Readonly<Record<Progress, string>> = {
     ready: "",
     pending: "Finish with Google in the window that opened.",
-    failed: "That didn't go through. Try again.",
+    failed,
     sent: "",
   };
 
@@ -68,10 +80,10 @@ const unavailable: CardText = {
 
 /**
  * Where an app that can't sign in with Google itself sends someone to sign it
- * in: the terminal, or the desktop app's window. The app opens this page with
- * the port it listens on; the page signs in with Google here and posts the ID
- * token back to it. The person presses the button themselves, so a link from
- * anywhere else can't sign an app in behind their back.
+ * in: the terminal, the desktop app's window, or the extension. The app opens
+ * this page saying where it can be reached; the page signs in with Google here
+ * and hands the ID token back to it. The person presses the button themselves,
+ * so a link from anywhere else can't sign an app in behind their back.
  */
 export const ConnectPage = ({ accounts, search }: ConnectPageProps) => {
   const [progress, setProgress] = useState<Progress>("ready");
@@ -87,7 +99,7 @@ export const ConnectPage = ({ accounts, search }: ConnectPageProps) => {
     setProgress("pending");
 
     try {
-      handOverToApp(request, await accounts.googleIdToken());
+      await handOverToApp(request, await accounts.googleIdToken());
       setProgress("sent");
     } catch {
       setProgress("failed");

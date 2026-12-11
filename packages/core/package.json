@@ -8,9 +8,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./domain": "./src/domain/index.ts",
-    "./workspace.css": "./src/ui/workspace.css",
+    "./meadow.css": "./src/ui/meadow.css",
     "./globals.css": "./src/ui/globals.css",
     "./ui/components/*": "./src/ui/components/*.tsx",
+    "./ui/critters/*": "./src/ui/critters/*.tsx",
     "./ui/hooks/*": "./src/ui/hooks/*.ts",
     "./ui/lib/*": "./src/ui/lib/*.ts"
   },
@@ -22,14 +23,6 @@
     "test:coverage": "vitest run --coverage --config ../../vitest.config.ts",
     "typecheck": "tsc -p tsconfig.json",
     "clean": "rm -rf dist"
-  },
-  "peerDependencies": {
-    "@react-three/fiber": "^9.8.2",
-    "three": "^0.187.0"
-  },
-  "devDependencies": {
-    "@react-three/fiber": "^9.8.2",
-    "@types/three": "^0.187.0"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -33,6 +33,20 @@ const catchSubmits = (): { action: string; method: string; fields: object }[] =>
   return sent;
 };
 
+/** An id as Chrome makes them: 32 letters from a to p. */
+const extensionId = "p".repeat(32);
+
+/** Chrome's messaging as a page sees it, with the extension answering `reply`. */
+const stubExtension = (reply: unknown) => {
+  const sendMessage = vi.fn((_id: string, _message: unknown, answer: (reply: unknown) => void) =>
+    answer(reply),
+  );
+
+  vi.stubGlobal("chrome", { runtime: { sendMessage } });
+
+  return sendMessage;
+};
+
 const renderConnect = (search: string, accounts = createFakeAccounts().accounts) => {
   render(
     <App
@@ -46,6 +60,7 @@ const renderConnect = (search: string, accounts = createFakeAccounts().accounts)
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("ConnectPage", () => {
@@ -88,6 +103,42 @@ describe("ConnectPage", () => {
     expect(screen.getByText("You're signed in. Head back to the Cribbit app.")).toBeInTheDocument();
   });
 
+  it("hands the extension the token in this browser, and says where to find it", async () => {
+    const sendMessage = stubExtension({ signedIn: true });
+    const { user } = renderConnect(`?app=extension&extension=${extensionId}&state=${state}`);
+
+    expect(
+      screen.getByRole("heading", { name: "Sign in Cribbit's extension" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+
+    expect(sendMessage).toHaveBeenCalledWith(
+      extensionId,
+      { kind: "cribbit-sign-in", state, idToken: "google-id-token" },
+      expect.any(Function),
+    );
+    expect(
+      await screen.findByText("You're signed in. Open Cribbit from your browser's toolbar."),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["no extension takes messages from the site", null],
+    ["the extension turns the token down", { signedIn: false }],
+  ])("asks to check the extension is on when %s", async (_case, reply) => {
+    if (reply !== null) {
+      stubExtension(reply);
+    }
+
+    const { user } = renderConnect(`?app=extension&extension=${extensionId}&state=${state}`);
+
+    await user.click(screen.getByRole("button", { name: "Connect with Google" }));
+
+    expect(await screen.findByText(/Check Cribbit's extension is on/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Connect with Google" })).toBeEnabled();
+  });
+
   it("waits for Google, and lets the visitor try again if it fails", async () => {
     const fake = createFakeAccounts();
     let fail: (error: unknown) => void = () => {};
@@ -113,6 +164,8 @@ describe("ConnectPage", () => {
     ["a port that isn't a number", `?port=web&state=${state}`],
     ["a code too short to be the terminal's", "?port=5123&state=short"],
     ["an app Cribbit doesn't have", `?port=5123&state=${state}&app=phone`],
+    ["an extension with no id", `?app=extension&state=${state}`],
+    ["an id Chrome would never give", `?app=extension&extension=not-an-id&state=${state}`],
   ])("offers nothing to press for %s", (_case, search) => {
     renderConnect(search);
 

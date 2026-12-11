@@ -1,9 +1,9 @@
 import { Button } from "@cribbit/core/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
+import { TaskForm } from "@cribbit/core/ui/critters/TaskForm";
 
 import type { Critter } from "../../../critters/critter";
 import { CloseIcon } from "../../HudIcon";
-import { TaskForm } from "./TaskForm/TaskForm";
 import type { TaskList } from "./taskList";
 
 import "./tasksPanel.css";

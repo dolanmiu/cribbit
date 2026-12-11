@@ -1,13 +1,40 @@
 # Chrome extension
 
-This workspace builds the Manifest V3 popup with Vite. Its shared React shell
-and R3F scene come from `@cribbit/core`; keep extension-specific browser APIs
-and permissions here. Add only the permissions required by a concrete feature.
+The Manifest V3 extension: a popup onto someone's crib, and a toolbar badge
+counting the critters waiting on someone to answer. Keep extension-specific
+browser APIs and permissions here, and add only the permissions a concrete
+feature needs (today `alarms` and `storage`).
 
-The production bundle in `dist/` is loaded through Chrome's extension developer
-mode. Validate the built manifest and entry paths after changing Vite inputs.
+`vite.config.ts` builds the popup (`index.html`, `src/Main.tsx`) and the
+background service worker (`src/background/background.ts`, emitted as
+`background.js`), and writes `manifest.json` from `src/manifest.ts`. It reads
+the web app's `.env` files (`envDir`), so the Firebase settings and
+`VITE_FIREBASE_EMULATORS` are the web app's own. `VITE_CRIBBIT_WEB_URL` names
+the web app the build signs in through (the public one unless set); it goes
+into the code and into the manifest's `externally_connectable`, the one site
+allowed to message the extension. `npm run dev` rebuilds `dist/` on change for
+Chrome to load unpacked; there is no dev server, since the popup needs Chrome's
+APIs.
 
-The popup is always dark, like core's workspace shell: `index.html` sets
-`class="dark"`, and `src/theme.css` copies the shell's slate colours into
-shadcn's dark tokens. Update them together when `@cribbit/core/workspace.css`
-changes colour.
+- **Signing in.** Google won't sign in inside an extension, so the popup opens
+  the web app's `/connect?app=extension&extension=…&state=…` in a tab, keeping
+  the one-off code in `chrome.storage.session`. The page messages the token to
+  the extension; `src/background/takeSignIn.ts` accepts only the web app's
+  origin with that code (`tokenFrom` in `src/signIn`), signs in and spends the
+  code. Auth is `firebase/auth/web-extension`, which loads no remote code and
+  keeps the session in IndexedDB, shared by the popup and the background.
+- **The background** (`startBackground`) also counts the waiting critters
+  (`waitingCount` from `@cribbit/crib`) of the crib chosen last onto the badge:
+  on a one-minute alarm, when another crib is chosen, and after a sign-in. It
+  reads with `firebase/firestore/lite` and `@cribbit/crib/firestore/read`,
+  because a service worker can't hold the full SDK's live connection; keep the
+  full SDK out of it.
+- **The popup** (`src/popup`) talks to Firebase and Chrome only through
+  `PopupBackend`, made for real by `createChromeBackend`, so its React Testing
+  Library tests hand it a fake. It reads the crib live with the full Firestore
+  and writes through `@cribbit/crib`'s writes, as the meadow does. It shares
+  the portrait, question prompt, task form and the meadow's theme with the web
+  app through `@cribbit/core`.
+
+Background tests stub the `chrome` global with `src/chrome/fakeChrome.test-utils.ts`
+and run the lite SDK on `@cribbit/crib`'s in-memory Firestore.

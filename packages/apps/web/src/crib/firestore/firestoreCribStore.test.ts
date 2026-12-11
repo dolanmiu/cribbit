@@ -182,55 +182,6 @@ describe("createFirestoreCribStore", () => {
     expect(firestore.docs.get(pipPath)?.question).toEqual({ ...question, answer: "once" });
   });
 
-  it.each([
-    ["once", "done", acornSettings.starting + acornSettings.perTask],
-    ["no", "failed", acornSettings.starting],
-  ] as const)(
-    "ends a sample critter's waiting task with the answer %s, since it has no agent",
-    async (answer, state, acorns) => {
-      const store = createFirestoreCribStore(db);
-      const cribId = await store.openCrib(pip, null);
-      const cloverPath = `cribs/${cribId}/critters/clover`;
-      const question = {
-        id: "sample-clover",
-        action: "Hand it in",
-        canAlways: false,
-        answer: null,
-      };
-      firestore.docs.set(cloverPath, { ...firestore.docs.get(cloverPath), question });
-
-      const { latest } = watchCrib(cribId);
-
-      await store.answerQuestion(cribId, "clover", "sample-clover", answer, pip.uid);
-
-      expect(firestore.docs.get(cloverPath)?.question).toEqual({ ...question, answer });
-      expect(firestore.docs.get(`cribs/${cribId}/tasks/clover-first-task`)).toMatchObject({
-        state,
-        updatedAt: { seconds: 5 },
-      });
-      // Work allowed is work done, and earns its acorns as the task a real agent finished would.
-      expect(latest()?.purse.acorns).toBe(acorns);
-    },
-  );
-
-  it("leaves a checkout critter's task to its own agent when answering it", async () => {
-    const store = createFirestoreCribStore(db);
-    const cribId = await store.openCrib(pip, null);
-    const cloverPath = `cribs/${cribId}/critters/clover`;
-    const question = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
-    firestore.docs.set(cloverPath, {
-      ...firestore.docs.get(cloverPath),
-      home: "checkout",
-      question,
-    });
-
-    await store.answerQuestion(cribId, "clover", "q1", "once", pip.uid);
-
-    expect(firestore.docs.get(`cribs/${cribId}/tasks/clover-first-task`)).toMatchObject({
-      state: "blocked",
-    });
-  });
-
   it("says when the crib it is watching is gone", () => {
     const { errors } = watchCrib("missing");
 

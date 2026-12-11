@@ -272,4 +272,12 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
   such as a keepsake's, open in your browser too, and invite links point at the web app, so the
   people you send them to can open them. There's no download yet: run it from the repository (see
   [Developing](./developing.md#run-a-surface)).
-- **The Chrome extension** is a placeholder popup for now, and doesn't show your crib.
+- **The Chrome extension** puts your crib in the browser's toolbar. Its popup lists each critter
+  with its portrait, what it's doing and its task, as the meadow's caption does. A question shows
+  straight away under the critter asking, with the same answers as its card, and pressing a critter
+  opens a line to give it a task. Its button counts the critters waiting on someone to answer, and
+  checks again every minute, with the popup closed too. In several cribs? Pick another from the
+  crib's name at the top; the count follows the crib you chose. To sign in, press **Continue with
+  Google**: the web app's connect page opens in a tab, and **Connect with Google** there signs the
+  extension in. There's no download yet: load a build of it (see
+  [Developing](./developing.md#against-the-emulators)).

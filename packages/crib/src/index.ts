@@ -79,6 +79,7 @@ export { hookKey, hooksDue, lookAgainTitle, wireUpTitle } from "./furniture/hook
 export { keepsakePlace, keepsakeProblem } from "./keepsakes/keepsakes";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
 export { createDutyPerformer } from "./runner/dutyPerformer";
+export { type AskingCrib, openQuestion, waitingCount } from "./runner/openQuestion";
 export {
   nextOrder,
   nextTask,

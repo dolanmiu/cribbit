@@ -1,0 +1,52 @@
+/* The signed-out popup: the frog, a line on what the popup is for, and the way in. */
+.sign-in-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.6rem 1.5rem 1.1rem;
+  text-align: center;
+}
+
+.sign-in-card__portrait {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: #e3efd5;
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 4px 10px rgb(83 105 93 / 14%);
+}
+
+.sign-in-card__portrait .critter-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.sign-in-card__title {
+  margin: 0.2rem 0 0;
+  color: var(--deep-leaf);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.sign-in-card__lead {
+  margin: 0 0 0.3rem;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+/* It holds its line, so the note never shifts the card. */
+.sign-in-card__note {
+  min-height: 2.6em;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.sign-in-card__note[data-tone="failed"] {
+  color: #84483f;
+}

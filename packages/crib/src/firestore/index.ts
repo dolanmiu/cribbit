@@ -1,3 +1,4 @@
+export { answerQuestion } from "./answerQuestion";
 export { type BoardStore, cardsOf, createBoardStore, layoutsOf } from "./boardStore";
 export { createSheetStore, type SheetStore, sheetsOf } from "./sheetStore";
 export {
@@ -25,6 +26,7 @@ export {
   holderOf,
   runnerOf,
   type StoredCrib,
+  type StoredSnapshot,
   taskOf,
 } from "./readCrib";
 export { type ChatStore, chatsOf, createChatStore } from "./chatStore";
