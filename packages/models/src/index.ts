@@ -62,7 +62,13 @@ export type { PurseChangeKind, PurseDocument } from "./purse";
 export { acornSettings, mainPurseId, purseChangeKinds, purseSchema } from "./purse";
 export type { LeaseDocument, RunnerDocument, RunnerKind, RunnerSettings } from "./runner";
 export { leaseSchema, runnerKinds, runnerSchema, runnerSettings, serverClaim } from "./runner";
-export type { TaskDocument, TaskState } from "./task";
-export { taskSchema, taskStates } from "./task";
+export type { ReviewVerdict, TaskDocument, TaskReview, TaskState } from "./task";
+export {
+  finishedTaskStates,
+  reviewVerdicts,
+  taskReviewDefaults,
+  taskSchema,
+  taskStates,
+} from "./task";
 export type { UserDocument } from "./user";
 export { userSchema } from "./user";

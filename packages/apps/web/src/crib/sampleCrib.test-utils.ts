@@ -1,7 +1,14 @@
 import { useState } from "react";
 
-import { nextOrder, ownTimeZone, type StoredCritter, type StoredRunner } from "@cribbit/crib";
+import {
+  firstOrder,
+  nextOrder,
+  ownTimeZone,
+  type StoredCritter,
+  type StoredRunner,
+} from "@cribbit/crib";
 import { startingPurse } from "@cribbit/crib/firestore";
+import { taskReviewDefaults } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
@@ -54,6 +61,7 @@ export const sampleCrib = (): InhabitedCrib => {
       state: critter.status === "complete" ? "done" : "active",
       order,
       updatedAtMs: Date.now(),
+      ...taskReviewDefaults,
     })),
     plan: emptyPlan,
     furniture: [],
@@ -102,6 +110,7 @@ export const useSampleCrib = (
   | "setClock"
   | "queueTask"
   | "withdrawTask"
+  | "reviewTask"
   | "setHosting"
   | "answerQuestion"
   | "addPlugin"
@@ -126,10 +135,40 @@ export const useSampleCrib = (
             state: "queued",
             order: nextOrder(current, critterId),
             updatedAtMs: Date.now(),
+            ...taskReviewDefaults,
           },
         ],
       }));
     },
+    reviewTask: async (taskId, verdict, followUp) =>
+      setCrib((current) => {
+        const critterId = current.tasks.find(({ id }) => id === taskId)?.critterId ?? null;
+        const reviewed = current.tasks.map((task) =>
+          task.id === taskId
+            ? { ...task, review: { verdict, by: pip.uid, atMs: Date.now() } }
+            : task,
+        );
+
+        return {
+          ...current,
+          tasks:
+            followUp === null || critterId === null
+              ? reviewed
+              : [
+                  ...reviewed,
+                  {
+                    id: `follow-up-${current.tasks.length}`,
+                    critterId,
+                    title: followUp,
+                    state: "queued" as const,
+                    order: firstOrder(current, critterId),
+                    updatedAtMs: Date.now(),
+                    ...taskReviewDefaults,
+                    followUpOf: taskId,
+                  },
+                ],
+        };
+      }),
     withdrawTask: (taskId) =>
       setCrib((current) => ({
         ...current,

@@ -18,6 +18,7 @@ import {
 } from "@cribbit/models";
 
 import { purseChange, purseOf, purseRef } from "./purse";
+import { lackedByOlderTask } from "./taskWrites";
 
 /** How a sample critter's task ends once someone answers it: handed in, unless it wasn't allowed. */
 const sampleOutcome = (answer: PermissionAnswer): TaskState =>
@@ -71,7 +72,11 @@ export const answerQuestion = async (
     const outcome = sampleOutcome(answer);
 
     for (const task of waiting.docs) {
-      transaction.update(task.ref, { state: outcome, updatedAt: serverTimestamp() });
+      transaction.update(task.ref, {
+        ...lackedByOlderTask(task.data()),
+        state: outcome,
+        updatedAt: serverTimestamp(),
+      });
     }
 
     // One write to the purse names one task, so a critter's first waiting task is what earns.

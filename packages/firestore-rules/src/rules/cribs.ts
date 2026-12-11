@@ -24,7 +24,6 @@ import {
   createKeepsakesRules,
   createPlansRules,
   createPluginsRules,
-  createTasksRules,
 } from "./cribContents";
 import { createLeasesRules } from "./leases";
 import { createMembersRules } from "./members";
@@ -32,6 +31,7 @@ import { createPursesRules } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
 import { createRunnersRules } from "./runners";
 import { createBoardsRules, createCardsRules, createSheetsRules } from "./storage";
+import { createTasksRules } from "./tasks";
 
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member

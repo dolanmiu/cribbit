@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
+import { taskReviewDefaults } from "@cribbit/models";
 
 import { taskList } from "./taskList";
 
@@ -11,6 +12,7 @@ const task = (id: string, state: QueuedTask["state"], order: number, critterId =
   state,
   order,
   updatedAtMs: 0,
+  ...taskReviewDefaults,
 });
 
 describe("taskList", () => {

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
+import { taskReviewDefaults } from "@cribbit/models";
 
 import { outTray, standAt, taskBoard } from "../places/workYard";
 import { stopsAfter, stopTarget } from "./trips";
 
 const task = (id: string, state: QueuedTask["state"], critterId: string | null = "pip") => {
-  return { id, critterId, title: id, state, order: 0, updatedAtMs: 0 };
+  return { id, critterId, title: id, state, order: 0, updatedAtMs: 0, ...taskReviewDefaults };
 };
 
 describe("stopsAfter", () => {

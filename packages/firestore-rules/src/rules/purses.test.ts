@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 
 import { acornSettings, cribChildPath, mainPurseId } from "@cribbit/models";
 
-import { cribId, newPiece, pursed, seed, seedCrib, yesterday } from "../fixtures";
+import { cribId, newPiece, pursed, seed, seedCrib, storedTask, yesterday } from "../fixtures";
 import {
   playerUid,
   signedInAs,
@@ -35,16 +35,6 @@ const heldPurse = (acorns: number): DocumentData => ({
   change: { kind: "earned", id: "t0" },
   changedBy: playerUid,
   changedAt: yesterday,
-});
-
-const storedTask = (state: string): DocumentData => ({
-  critterId: "pip",
-  title: "Tidy the auth flow",
-  state,
-  order: 1,
-  createdBy: playerUid,
-  createdAt: yesterday,
-  updatedAt: yesterday,
 });
 
 /** Puts a piece down and pays for it, in one write. */

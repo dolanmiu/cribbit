@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkoutCritter } from "@cribbit/crib";
 import { type AgentOutcome, knownAgents } from "@cribbit/crib/agents";
+import { taskReviewDefaults } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
@@ -107,6 +108,7 @@ describe("ComputerCheckouts", () => {
           state: "queued",
           order: 0,
           updatedAtMs: 0,
+          ...taskReviewDefaults,
         },
       ],
     });
@@ -125,7 +127,11 @@ describe("ComputerCheckouts", () => {
     finish({ ok: true, summary: "Fixed the race in the clock test." });
 
     expect(await screen.findByText("Done: Fixed the race in the clock test.")).toBeInTheDocument();
-    expect(cribs.finish).toHaveBeenCalledWith("crib-1", "flaky", pip.uid);
+    expect(cribs.end).toHaveBeenCalledWith("crib-1", "flaky", {
+      state: "done",
+      report: "Fixed the race in the clock test.",
+      uid: pip.uid,
+    });
   });
 
   it("remembers this computer's checkouts and agent for the next time the crib opens", async () => {

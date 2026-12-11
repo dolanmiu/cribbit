@@ -11,8 +11,8 @@ concerns under `src/ui`.
   `src/ui/fonts`), and the meadow's utilities. An app imports it from its own
   theme stylesheet.
 - `src/ui/critters` (`@cribbit/core/ui/critters/<Name>`) holds a critter's
-  portrait, the question prompt and the task form, each with its own
-  stylesheet. Where each sits (its width, the card around it) belongs to the
+  portrait, the question prompt, the review prompt (finished work to look
+  over) and the task form, each with its own stylesheet. Where each sits (its width, the card around it) belongs to the
   app that places it.
 - Components import their stylesheets; `src/ui/stylesheets.d.ts` lets core's
   own typecheck accept that, since the apps' Vite builds bundle them.

@@ -4,6 +4,8 @@ import { Button } from "@cribbit/core/ui/components/button";
 import { keepsakePlace } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
 
+import "./keepsakeItem.css";
+
 /** The site a web keepsake lives on, which says more at a glance than its whole address. */
 const siteOf = (where: string): string => {
   try {
@@ -14,7 +16,8 @@ const siteOf = (where: string): string => {
 };
 
 /**
- * One keepsake on a flower's card: what it is, and a way to it. One on the
+ * One keepsake, on a flower's card or with work to look over: what it is, and
+ * a way to it. One on the
  * web opens in a new tab; a file lives on the computer its agent ran on, so
  * its path is shown with a way to copy it. An address is only ever a link
  * when it's `http` or `https`, whatever was stored.

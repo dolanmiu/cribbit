@@ -16,7 +16,7 @@ import type {
   StoredPlugin,
   TaskWrites,
 } from "@cribbit/crib/firestore";
-import type { CribHosting, MemberRole, PermissionAnswer } from "@cribbit/models";
+import type { CribHosting, MemberRole, PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import type { Account } from "../account/account";
 import type { BuildPlan } from "../building/plan/buildPlan";
@@ -92,6 +92,16 @@ export type OpenCrib = {
   readonly queueTask: (critterId: string, title: string) => Promise<void>;
   /** Takes a task back out of its queue, if no agent has started on it. */
   readonly withdrawTask: (taskId: string) => void;
+  /**
+   * Looks finished work over as the signed-in player: it stands, or goes back
+   * to its critter with `followUp` as the follow-up's title, first in its
+   * queue. Someone else may have got there first, which leaves it as they left it.
+   */
+  readonly reviewTask: (
+    taskId: string,
+    verdict: ReviewVerdict,
+    followUp: string | null,
+  ) => Promise<void>;
   /** Buys a new piece of furniture and puts it down, as the signed-in player. */
   readonly placeFurniture: (piece: Omit<PlacedFurniture, "id">) => void;
   /** Moves or turns a piece that stands in the crib, whoever placed it. */

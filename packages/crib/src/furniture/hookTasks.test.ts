@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { furnitureKinds, limits } from "@cribbit/models";
+import { furnitureKinds, limits, taskReviewDefaults } from "@cribbit/models";
 
 import type { StandingPiece, StoredHook } from "../firestore/furnitureStore";
 import type { QueuedTask } from "../runningCrib";
@@ -76,6 +76,7 @@ describe("hooksDue", () => {
       state: "queued",
       order: 1,
       updatedAtMs: 0,
+      ...taskReviewDefaults,
     };
 
     expect(due({ tasks: [asked] })).toEqual([]);

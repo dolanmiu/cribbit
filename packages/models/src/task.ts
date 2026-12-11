@@ -6,11 +6,36 @@ export const taskStates = ["queued", "active", "blocked", "done", "failed"] as c
 
 export type TaskState = (typeof taskStates)[number];
 
+/** The states a task ends in, after which its agent has nothing more to do with it. */
+export const finishedTaskStates = ["done", "failed"] as const satisfies readonly TaskState[];
+
+/**
+ * What someone made of finished work: it can stand as it is, or it goes back
+ * to its critter with a follow-up saying what's left to do.
+ */
+export const reviewVerdicts = ["accepted", "returned"] as const;
+
+export type ReviewVerdict = (typeof reviewVerdicts)[number];
+
+/**
+ * Someone in the crib looking finished work over. A task is reviewed once,
+ * by whoever gets there first, so two players can't both send it back.
+ */
+export type TaskReview = {
+  readonly verdict: ReviewVerdict;
+  readonly by: string;
+  readonly at: Timestamp;
+};
+
 /**
  * One piece of work, under `cribs/{cribId}/tasks/{taskId}`. Tasks live beside
  * the critters rather than inside them, so the whole crib's queue is one
  * listener, two players can queue work at once without rewriting a shared
  * list, and a task can wait unassigned or move to another critter.
+ *
+ * Tasks stored before reviews existed lack `report`, `review` and
+ * `followUpOf`. Every write that changes a task fills in whichever it lacks
+ * (`taskReviewDefaults`), so the rules' shape check holds for them too.
  */
 export type TaskDocument = {
   /** The critter doing it, or `null` while it waits for someone free. */
@@ -25,6 +50,19 @@ export type TaskDocument = {
   readonly createdBy: string;
   readonly createdAt: Timestamp;
   readonly updatedAt: Timestamp;
+  /**
+   * What its agent said it did, in its own words, written as the task ends,
+   * so whoever looks the work over can see what it says it did. `null` until
+   * then, and for work no agent did, such as the sample household's.
+   */
+  readonly report: string | null;
+  /** Someone's verdict on the finished work; `null` until someone looks it over. */
+  readonly review: TaskReview | null;
+  /**
+   * The task this one takes up again, when finished work was sent back, so
+   * its agent hears what the earlier one did and said. `null` for new work.
+   */
+  readonly followUpOf: string | null;
 };
 
 export const taskSchema: DocumentSchema<TaskDocument> = {
@@ -35,4 +73,22 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
   createdBy: { kind: "string", maxLength: limits.id },
   createdAt: { kind: "timestamp" },
   updatedAt: { kind: "timestamp" },
+  report: { kind: "string", maxLength: limits.report, nullable: true },
+  review: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      verdict: { kind: "oneOf", values: reviewVerdicts },
+      by: { kind: "string", maxLength: limits.id },
+      at: { kind: "timestamp" },
+    },
+  },
+  followUpOf: { kind: "string", maxLength: limits.id, nullable: true },
 };
+
+/** What a task stored before reviews existed stands for in the fields they added. */
+export const taskReviewDefaults = {
+  report: null,
+  review: null,
+  followUpOf: null,
+} as const satisfies Pick<TaskDocument, "report" | "review" | "followUpOf">;

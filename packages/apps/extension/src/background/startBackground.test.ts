@@ -104,6 +104,29 @@ describe("startBackground", () => {
     await vi.waitFor(() => expect(chrome.badge()).toBe(""));
   });
 
+  it("counts a critter whose finished work nobody has looked over", async () => {
+    const tidy = "cribs/crib-1/tasks/tidy";
+    const chrome = fakeChrome({ local: { cribId: "crib-1" } });
+
+    firestore.docs.delete("cribs/crib-1/leases/clover");
+    firestore.docs.set(tidy, {
+      ...firestore.docs.get(tidy),
+      state: "done",
+      report: "Tidied it.",
+    });
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webOrigin });
+
+    await vi.waitFor(() => expect(chrome.badge()).toBe("1"));
+
+    firestore.docs.set(tidy, {
+      ...firestore.docs.get(tidy),
+      review: { verdict: "accepted", by: "pip-uid", at: { toMillis: () => Date.now() } },
+    });
+    chrome.alarms.onAlarm.send({ name: "look-in" });
+
+    await vi.waitFor(() => expect(chrome.badge()).toBe(""));
+  });
+
   it("counts again for whichever crib is chosen, and shows nothing signed out", async () => {
     const chrome = fakeChrome();
     startBackground({ auth: authAs(null), db: db as never, webOrigin });

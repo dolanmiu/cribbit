@@ -1,0 +1,88 @@
+/*
+ * Finished work brought to whoever is looking, wherever its critter's card
+ * is. It wears the "Done" chip's pond-teal tint, so it reads as work handed
+ * in rather than an agent waiting (which is terracotta's alone), with the
+ * verdicts in the tray's own buttons.
+ */
+.review-prompt {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  border: 1px solid rgb(141 188 192 / 70%);
+  border-radius: 0.75rem;
+  background: rgb(141 188 192 / 16%);
+}
+
+.review-prompt__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.review-prompt__title {
+  margin: 0;
+  color: #3d5f63;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.review-prompt__more {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.review-prompt__task {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* The agent's own words, line breaks and all, scrolling when it said a lot. */
+.review-prompt__report {
+  max-height: 7.5rem;
+  overflow-y: auto;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.5rem;
+  background: rgb(255 253 242 / 75%);
+  color: var(--foreground);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.review-prompt__report:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.review-prompt__follow-up {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.review-prompt__verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.review-prompt__verdict.review-prompt__verdict {
+  height: 2.1rem;
+  padding: 0 0.95rem;
+  font-size: 0.9rem;
+}
+
+.review-prompt__note {
+  margin: 0;
+  color: #84483f;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}

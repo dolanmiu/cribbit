@@ -12,7 +12,7 @@ import { describe, it } from "vitest";
 
 import { cribChildPath, mainPlanId } from "@cribbit/models";
 
-import { cribId, newCritter, seed, seedCrib, withoutHome, yesterday } from "../fixtures";
+import { cribId, newCritter, newTask, seed, seedCrib, withoutHome, yesterday } from "../fixtures";
 import {
   playerUid,
   signedInAs,
@@ -28,16 +28,6 @@ const plan = (updatedBy: string): Record<string, unknown> => ({
   openings: {},
   nextId: 2,
   updatedBy,
-  updatedAt: serverTimestamp(),
-});
-
-const task = (createdBy: string): Record<string, unknown> => ({
-  critterId: "pip",
-  title: "Tidy the auth flow",
-  state: "queued",
-  order: 1.5,
-  createdBy,
-  createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
 });
 
@@ -114,8 +104,8 @@ describe("what a crib holds", () => {
     const db = signedInAs(environment(), playerUid).firestore();
     const ref = doc(db, cribChildPath(cribId, "tasks", "t1"));
 
-    await assertFails(setDoc(ref, task(strangerUid)));
-    await assertSucceeds(setDoc(ref, task(playerUid)));
+    await assertFails(setDoc(ref, newTask(strangerUid)));
+    await assertSucceeds(setDoc(ref, newTask(playerUid)));
     await assertSucceeds(updateDoc(ref, { state: "active", updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(ref, { state: "done" }));
     await assertFails(updateDoc(ref, { createdBy: strangerUid, updatedAt: serverTimestamp() }));

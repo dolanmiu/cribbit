@@ -5,8 +5,8 @@ import { Button } from "@cribbit/core/ui/components/button";
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { useWallClock } from "../../useWallClock";
 import { CloseIcon } from "../HudIcon";
+import { KeepsakeItem } from "../KeepsakeItem/KeepsakeItem";
 import { finishedWhen } from "./finishedWhen";
-import { KeepsakeItem } from "./KeepsakeItem/KeepsakeItem";
 
 import "../hudCard.css";
 import "./flowerCard.css";
@@ -55,7 +55,7 @@ export const FlowerCard = ({ taskId, crib, onClose }: FlowerCardProps) => {
       {keepsakes.length === 0 ? (
         <p className="hud-card__lede">{`${name} left no keepsake for it.`}</p>
       ) : (
-        <ul aria-label="Keepsakes" className="flower-card__keepsakes">
+        <ul aria-label="Keepsakes" className="keepsake-list">
           {keepsakes.map((keepsake) => (
             <KeepsakeItem key={keepsake.id} keepsake={keepsake} />
           ))}

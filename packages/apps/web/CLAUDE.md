@@ -159,6 +159,10 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   mode, as `BuildPalette` does in Build mode: its needs (`NeedsPanel`), or its
   tasks (`TasksPanel`), where anyone in the crib can queue work for it or take
   back a task no agent has started. `taskList` decides which tasks it lists.
+  Above either tab it asks what the critter's agent is asking, then brings the
+  earliest of its finished work to look over (`ReviewPrompt`, with the
+  keepsakes that task left); work sent back is queued first for the same
+  critter (`firstOrder`) by `CribGate`'s `reviewTask`.
   The tray owns the selection, so `CritterRoster` and the card always agree on
   who is in view. A piece clicked in the meadow raises `src/LifeHud/PieceCard`
   in the critter card's place (`IsometricRtsDemo` holds which, and choosing a
@@ -166,16 +170,18 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   buttons that queue a critter's agent the task to wire it up. Both cards
   share their paper shell, header and slips, `hudCard.css`. A flower clicked in
   the garden raises `src/LifeHud/FlowerCard` the same way: the finished task
-  and each keepsake its agent left, a web one as a link (only ever `http` or
-  `https`) and a file as a path to copy. The roster
+  and each keepsake its agent left (`src/LifeHud/KeepsakeItem`, shared with the
+  critter card), a web one as a link (only ever `http` or `https`) and a file
+  as a path to copy. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
   with a thought bubble, so the household reads at a glance.
 - Critters walk the meadow by their status, their needs and the clock, so
   every player sees the same and nothing is written as they walk.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while
   working, or a piece for what its agent is doing; the front of the garden
-  when it needs you; a piece or the spot for the need it's seeing to on a
-  break; wandering the lawn when done). Built furniture comes first:
+  when it needs you, or, behind those, when done with work to look over, with
+  `NeedsYouCue` over it in terracotta or a still pond teal; a piece or the spot
+  for the need it's seeing to on a break; wandering the lawn when done). Built furniture comes first:
   `furnishedHome` turns the crib's pieces into seats in the meadow (from the
   catalogue's `seats`, leaving out any a critter can't reach) and the ground
   they cover, which resting and waiting critters keep off. `workYard` lays out

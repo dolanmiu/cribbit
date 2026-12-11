@@ -1,0 +1,128 @@
+import { vi } from "vitest";
+
+import { taskReviewDefaults } from "@cribbit/models";
+
+import type { RunnerWrites } from "../firestore/runnerWrites";
+import type { TaskWrites } from "../firestore/taskWrites";
+import type { RunnerIdentity } from "../runner/runnerDuties";
+import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
+import { sampleCrib } from "../sampleCrib.test-utils";
+import type { AgentOutcome, AgentTask } from "./agentTask";
+import type { AgentChoice } from "./knownAgents";
+import { createTaskRunner, type TaskRunner, type WorkState } from "./taskRunner";
+
+export const runner: RunnerIdentity = {
+  id: "terminal-1",
+  uid: "sam-uid",
+  displayName: "Sam",
+  kind: "cli",
+  home: "burrow",
+  capacity: 1,
+};
+export const claude: AgentChoice = { kind: "chosen", label: "Claude", launch: ["claude-acp"] };
+/** Every runner a test started, for `stopStarted` to stop after it. */
+const started: TaskRunner[] = [];
+
+export const toppedUp = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 80, comfort: 80 };
+
+/** A task for the checkout's critter, as a test gives it: new work unless it says otherwise. */
+export type GivenTask = Omit<
+  QueuedTask,
+  "critterId" | "updatedAtMs" | keyof typeof taskReviewDefaults
+> &
+  Partial<Pick<QueuedTask, keyof typeof taskReviewDefaults>>;
+
+/**
+ * The sample crib with the checkout's critter, held by `holder`, and `tasks`
+ * for it. The critter is done with any earlier task and its needs are topped
+ * up, unless `critter` says otherwise.
+ */
+export const cribWith = (
+  tasks: GivenTask[],
+  holder: string | null = runner.id,
+  critter: Partial<StoredCritter> = {},
+): RunningCrib => {
+  const crib = sampleCrib();
+  const burrow: StoredCritter = {
+    ...crib.critters[2],
+    id: "burrow",
+    home: "burrow",
+    runner: holder,
+    status: "complete",
+    needs: { levels: toppedUp, tending: null, minute: crib.critters[2].needs.minute },
+    ...critter,
+  };
+
+  return {
+    ...crib,
+    critters: [...crib.critters, burrow],
+    tasks: tasks.map((task) => ({
+      ...taskReviewDefaults,
+      ...task,
+      critterId: "burrow",
+      updatedAtMs: 0,
+    })),
+  };
+};
+
+/** A task runner whose agent the test drives by hand. */
+export const startRunner = (
+  agent: AgentChoice = claude,
+  writeStatus: RunnerWrites["setStatus"] = async () => {},
+) => {
+  const runs: { task: AgentTask; finish: (outcome: AgentOutcome) => void }[] = [];
+  const work: WorkState[] = [];
+  const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
+  const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
+  const setQuestion = vi.fn<RunnerWrites["setQuestion"]>(async () => {});
+  const moves: string[] = [];
+  const setState = vi.fn<TaskWrites["setState"]>(async (_cribId, taskId, state) => {
+    moves.push(`${taskId}:${state}`);
+  });
+  const end = vi.fn<TaskWrites["end"]>(async (_cribId, taskId, { state }) => {
+    moves.push(`${taskId}:${state}`);
+  });
+  const taskRunner = createTaskRunner({
+    cribId: "crib-1",
+    critterId: "burrow",
+    runner,
+    cwd: "/work/burrow",
+    agent,
+    mcpServers: () => [],
+    // Like a real agent, it stops when told to.
+    runAgent: (_launch, task) =>
+      new Promise((finish) => {
+        runs.push({ task, finish });
+        task.signal.addEventListener("abort", () =>
+          finish({ ok: false, summary: "Stopped before it finished." }),
+        );
+      }),
+    writes: { setStatus, setActivity, setQuestion },
+    tasks: { setState, end },
+    onWork: (state) => work.push(state),
+  });
+
+  started.push(taskRunner);
+
+  const states = () => [...moves];
+  const statuses = () => setStatus.mock.calls.map(([, , change]) => change.status);
+
+  const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
+  const questions = () => setQuestion.mock.calls.map(([, , , question]) => question);
+
+  return {
+    taskRunner,
+    runs,
+    latest: () => work.at(-1),
+    states,
+    statuses,
+    activities,
+    questions,
+    end,
+  };
+};
+
+/** Stops every runner the last test started, and waits for their last writes. */
+export const stopStarted = async (): Promise<void> => {
+  await Promise.all(started.splice(0).map((each) => each.stop()));
+};

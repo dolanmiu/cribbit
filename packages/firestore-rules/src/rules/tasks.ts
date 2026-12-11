@@ -1,0 +1,102 @@
+import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
+
+import { collections, finishedTaskStates, type TaskDocument, taskStates } from "@cribbit/models";
+
+import {
+  allOf,
+  anyOf,
+  changesOnly,
+  field,
+  fieldOr,
+  incoming,
+  listOf,
+  signedInUid,
+  stampedNow,
+  stored,
+  unchanged,
+} from "./conditions";
+import { createContentRules } from "./contentRules";
+import type { RootFunctions } from "./rootFunctions";
+
+/** The states a task is still under way in, or waiting to be. */
+const openStates = taskStates.filter(
+  (state) => !(finishedTaskStates as readonly string[]).includes(state),
+);
+
+/** A field of the stored task as it was, or `null` for one stored before the field existed. */
+const storedOrNull = (name: "report" | "review" | "followUpOf"): string =>
+  fieldOr<TaskDocument>(stored, name, "null");
+
+/** The write leaves a field reviews added as it was, counting one never stored as `null`. */
+const keeps = (name: "report" | "review" | "followUpOf"): string =>
+  `${field<TaskDocument>(incoming, name)} == ${storedOrNull(name)}`;
+
+/**
+ * The write ends the task: it was waiting or under way, and now it's done or
+ * failed. Only then does its runner say what the agent did, so a report is
+ * always the agent's account of the work as it finished, never written over.
+ */
+const endsTask = (): string =>
+  allOf(
+    `${field<TaskDocument>(stored, "state")} in ${listOf(openStates)}`,
+    `${field<TaskDocument>(incoming, "state")} in ${listOf(finishedTaskStates)}`,
+  );
+
+/**
+ * The write looks finished work over and does nothing else: the task ended
+ * with a report to read, nobody has reviewed it yet, and the review is the
+ * signed-in person's own, stamped with the server's time. So a task is
+ * reviewed once, and two players can't both send it back.
+ */
+const reviewsWork = (): string => {
+  const review = field<TaskDocument>(incoming, "review");
+
+  return allOf(
+    changesOnly<TaskDocument>("review", "updatedAt"),
+    `${field<TaskDocument>(stored, "state")} in ${listOf(finishedTaskStates)}`,
+    `${storedOrNull("report")} != null`,
+    `${storedOrNull("review")} == null`,
+    `${review} != null`,
+    `${review}.by == ${signedInUid}`,
+    `${review}.at == request.time`,
+  );
+};
+
+/**
+ * The crib's work. Anyone in the crib may queue a task or move one along, but
+ * a task done stays done, so it earns the crib its acorns once (see
+ * `createPursesRules`).
+ *
+ * What an agent said it did is written by the write that ends its task, and
+ * stays. Anyone in the crib may look finished work over, once; a task sent
+ * back is followed up by a new one that names it, and the name never moves.
+ */
+export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
+  const followed = field<TaskDocument>(incoming, "followUpOf");
+
+  return createContentRules(root, {
+    path: `/${collections.tasks}/{taskId}`,
+    isValid: root.isTask,
+    onCreate: [
+      `${field<TaskDocument>(incoming, "createdBy")} == ${signedInUid}`,
+      stampedNow<TaskDocument>("createdAt"),
+      stampedNow<TaskDocument>("updatedAt"),
+      `${field<TaskDocument>(incoming, "review")} == null`,
+      anyOf(
+        `${followed} == null`,
+        `exists(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.tasks}/$(${followed}))`,
+      ),
+    ],
+    onUpdate: [
+      unchanged<TaskDocument>("createdBy"),
+      unchanged<TaskDocument>("createdAt"),
+      stampedNow<TaskDocument>("updatedAt"),
+      anyOf(`${field<TaskDocument>(stored, "state")} != 'done'`, unchanged<TaskDocument>("state")),
+      keeps("followUpOf"),
+      anyOf(keeps("report"), endsTask()),
+      anyOf(keeps("review"), reviewsWork()),
+    ],
+    // A hosted crib's runner reads the queue to see what each critter has to do.
+    server: {},
+  });
+};

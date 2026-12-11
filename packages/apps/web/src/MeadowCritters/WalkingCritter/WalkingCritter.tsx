@@ -26,7 +26,7 @@ import { NeedsYouCue } from "./NeedsYouCue/NeedsYouCue";
 /** The height of the grass, where a critter's feet rest. */
 const ground = -0.03;
 
-/** How far above a critter's head its "needs you" dot floats. */
+/** How far above a critter's head its "needs you" or "work to look over" dot floats. */
 const cueGap = 0.3;
 
 /** How close a passing critter comes before the two nod hello, and how long before they nod again. */
@@ -70,7 +70,8 @@ type WalkingCritterProps = {
  * One critter, which walks to wherever its status sends it, calling at the
  * task board or out-tray on the way when a task begins or ends, and then
  * shows what it's doing there, with the tray's "needs you" dot over its head
- * while it waits on someone. Along the way it nods to critters it passes, and
+ * while it waits on someone, or a pond-teal one while it brings finished work
+ * to look over. Along the way it nods to critters it passes, and
  * it turns to look at you when you point at it. Clicking it in Live opens its
  * card, so a critter that needs you is one click from its question.
  *
@@ -197,8 +198,12 @@ export const WalkingCritter = ({
       rotation-y={start.facing}
     >
       <CritterFigure species={species} />
-      {placed.place === "you" && (
-        <NeedsYouCue height={figureHeights[species] + cueGap} still={still} />
+      {(placed.place === "you" || placed.place === "bringing") && (
+        <NeedsYouCue
+          height={figureHeights[species] + cueGap}
+          reason={placed.place === "you" ? "needs you" : "work to look over"}
+          still={still}
+        />
       )}
     </group>
   );

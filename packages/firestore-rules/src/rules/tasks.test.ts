@@ -1,0 +1,118 @@
+import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { doc, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { describe, it } from "vitest";
+
+import { cribChildPath, taskReviewDefaults } from "@cribbit/models";
+
+import { cribId, newTask, seed, seedCrib, storedTask, withoutReviews } from "../fixtures";
+import {
+  ownerUid,
+  playerUid,
+  signedInAs,
+  strangerUid,
+  useRulesTestEnvironment,
+} from "../rulesTestEnvironment";
+
+const taskPath = (id: string) => cribChildPath(cribId, "tasks", id);
+
+const report = "Gave the flaky clock test a fixed clock. The suite passes.";
+
+/** A review as `by` makes it, stamped with the server's time. */
+const reviewBy = (by: string, verdict = "accepted") => ({
+  review: { verdict, by, at: serverTimestamp() },
+  updatedAt: serverTimestamp(),
+});
+
+describe("tasks and their reviews", () => {
+  const environment = useRulesTestEnvironment();
+
+  it("records what the agent said only on the write that ends its task, and keeps it", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [taskPath("t1")]: storedTask("active"),
+      [taskPath("t2")]: storedTask("active"),
+    });
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ended = doc(db, taskPath("t1"));
+
+    await assertFails(updateDoc(ended, { report, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ended, { state: "done", report, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ended, { report: "Did more.", updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(doc(db, taskPath("t2")), {
+        state: "failed",
+        report: "Stopped before it finished.",
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it("lets anyone in the crib look finished work over, once, as themselves", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [taskPath("done")]: storedTask("done", { report }),
+      [taskPath("unsaid")]: storedTask("done"),
+      [taskPath("under-way")]: storedTask("active"),
+    });
+    const player = signedInAs(environment(), playerUid).firestore();
+    const owner = signedInAs(environment(), ownerUid).firestore();
+    const stranger = signedInAs(environment(), strangerUid).firestore();
+    const done = taskPath("done");
+
+    await assertFails(updateDoc(doc(stranger, done), reviewBy(strangerUid)));
+    await assertFails(updateDoc(doc(player, done), reviewBy(ownerUid)));
+    await assertFails(
+      updateDoc(doc(player, done), { ...reviewBy(playerUid), title: "Something else" }),
+    );
+    await assertFails(updateDoc(doc(player, taskPath("unsaid")), reviewBy(playerUid)));
+    await assertFails(updateDoc(doc(player, taskPath("under-way")), reviewBy(playerUid)));
+    await assertSucceeds(updateDoc(doc(player, done), reviewBy(playerUid)));
+    await assertFails(updateDoc(doc(owner, done), reviewBy(ownerUid, "returned")));
+    await assertFails(updateDoc(doc(player, done), { review: null, updatedAt: serverTimestamp() }));
+  });
+
+  it("sends work back with a follow-up that names it, in the same write", async () => {
+    await seedCrib(environment());
+    await seed(environment(), { [taskPath("t1")]: storedTask("done", { report }) });
+    const db = signedInAs(environment(), playerUid).firestore();
+    const batch = writeBatch(db);
+
+    batch.update(doc(db, taskPath("t1")), reviewBy(playerUid, "returned"));
+    batch.set(
+      doc(db, taskPath("t2")),
+      newTask(playerUid, { title: "Cover the Windows path too", order: 0, followUpOf: "t1" }),
+    );
+
+    await assertSucceeds(batch.commit());
+    await assertFails(
+      updateDoc(doc(db, taskPath("t2")), { followUpOf: null, updatedAt: serverTimestamp() }),
+    );
+  });
+
+  it("refuses a task that's born reviewed, or follows up on nothing", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+
+    await assertFails(
+      setDoc(
+        doc(db, taskPath("t1")),
+        newTask(playerUid, {
+          review: { verdict: "accepted", by: playerUid, at: serverTimestamp() },
+        }),
+      ),
+    );
+    await assertFails(setDoc(doc(db, taskPath("t2")), newTask(playerUid, { followUpOf: "gone" })));
+  });
+
+  it("moves a task stored before reviews along once the write fills in what it lacks", async () => {
+    await seedCrib(environment());
+    await seed(environment(), { [taskPath("t1")]: withoutReviews(storedTask("queued")) });
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, taskPath("t1"));
+
+    await assertFails(updateDoc(ref, { state: "active", updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(ref, { state: "active", updatedAt: serverTimestamp(), ...taskReviewDefaults }),
+    );
+  });
+});

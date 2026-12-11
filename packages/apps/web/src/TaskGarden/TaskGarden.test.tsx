@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
+import { taskReviewDefaults } from "@cribbit/models";
 
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { TaskGarden } from "./TaskGarden";
@@ -15,6 +16,7 @@ const task = (id: string, state: QueuedTask["state"], finishedAgoMs = 60_000): Q
     state,
     order: 1,
     updatedAtMs: Date.now() - finishedAgoMs,
+    ...taskReviewDefaults,
   };
 };
 

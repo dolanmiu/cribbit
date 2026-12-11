@@ -3,120 +3,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { limits } from "@cribbit/models";
 
-import type { RunnerWrites } from "../firestore/runnerWrites";
-import type { TaskWrites } from "../firestore/taskWrites";
-import type { RunnerIdentity } from "../runner/runnerDuties";
-import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
-import { sampleCrib, sampleMinute } from "../sampleCrib.test-utils";
-import type { AgentOutcome, AgentTask } from "./agentTask";
-import type { AgentChoice } from "./knownAgents";
-import { createTaskRunner, type TaskRunner, type WorkState } from "./taskRunner";
+import { cutShortReport } from "../runner/reviews";
+import { sampleMinute } from "../sampleCrib.test-utils";
+import {
+  claude,
+  cribWith,
+  runner,
+  startRunner,
+  stopStarted,
+  toppedUp,
+} from "./taskRunner.test-utils";
 
-const runner: RunnerIdentity = {
-  id: "terminal-1",
-  uid: "sam-uid",
-  displayName: "Sam",
-  kind: "cli",
-  home: "burrow",
-  capacity: 1,
-};
-const claude: AgentChoice = { kind: "chosen", label: "Claude", launch: ["claude-acp"] };
-const started: TaskRunner[] = [];
-
-const toppedUp = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 80, comfort: 80 };
-
-/**
- * The sample crib with the checkout's critter, held by `holder`, and `tasks`
- * for it. The critter is done with any earlier task and its needs are topped
- * up, unless `critter` says otherwise.
- */
-const cribWith = (
-  tasks: Omit<QueuedTask, "critterId" | "updatedAtMs">[],
-  holder: string | null = runner.id,
-  critter: Partial<StoredCritter> = {},
-): RunningCrib => {
-  const crib = sampleCrib();
-  const burrow: StoredCritter = {
-    ...crib.critters[2],
-    id: "burrow",
-    home: "burrow",
-    runner: holder,
-    status: "complete",
-    needs: { levels: toppedUp, tending: null, minute: crib.critters[2].needs.minute },
-    ...critter,
-  };
-
-  return {
-    ...crib,
-    critters: [...crib.critters, burrow],
-    tasks: tasks.map((task) => ({ ...task, critterId: "burrow", updatedAtMs: 0 })),
-  };
-};
-
-/** A task runner whose agent the test drives by hand. */
-const startRunner = (
-  agent: AgentChoice = claude,
-  writeStatus: RunnerWrites["setStatus"] = async () => {},
-) => {
-  const runs: { task: AgentTask; finish: (outcome: AgentOutcome) => void }[] = [];
-  const work: WorkState[] = [];
-  const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
-  const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
-  const setQuestion = vi.fn<RunnerWrites["setQuestion"]>(async () => {});
-  const moves: string[] = [];
-  const setState = vi.fn<TaskWrites["setState"]>(async (_cribId, taskId, state) => {
-    moves.push(`${taskId}:${state}`);
-  });
-  const finish = vi.fn<TaskWrites["finish"]>(async (_cribId, taskId) => {
-    moves.push(`${taskId}:done`);
-  });
-  const taskRunner = createTaskRunner({
-    cribId: "crib-1",
-    critterId: "burrow",
-    runner,
-    cwd: "/work/burrow",
-    agent,
-    mcpServers: () => [],
-    // Like a real agent, it stops when told to.
-    runAgent: (_launch, task) =>
-      new Promise((finish) => {
-        runs.push({ task, finish });
-        task.signal.addEventListener("abort", () =>
-          finish({ ok: false, summary: "Stopped before it finished." }),
-        );
-      }),
-    writes: { setStatus, setActivity, setQuestion },
-    tasks: { setState, finish },
-    onWork: (state) => work.push(state),
-  });
-
-  started.push(taskRunner);
-
-  const states = () => [...moves];
-  const statuses = () => setStatus.mock.calls.map(([, , change]) => change.status);
-
-  const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
-  const questions = () => setQuestion.mock.calls.map(([, , , question]) => question);
-
-  return {
-    taskRunner,
-    runs,
-    latest: () => work.at(-1),
-    states,
-    statuses,
-    activities,
-    questions,
-    finish,
-  };
-};
-
-afterEach(async () => {
-  await Promise.all(started.splice(0).map((each) => each.stop()));
-});
+afterEach(stopStarted);
 
 describe("createTaskRunner", () => {
   it("works through the critter's tasks in order, moving each and the critter along", async () => {
-    const { taskRunner, runs, latest, states, statuses, finish } = startRunner();
+    const { taskRunner, runs, latest, states, statuses, end } = startRunner();
 
     taskRunner.look(
       cribWith([
@@ -135,7 +37,11 @@ describe("createTaskRunner", () => {
 
     expect(states()).toEqual(["first:active", "first:done", "second:active"]);
     // Done is the write that earns the crib its acorns, as the person running the agent.
-    expect(finish).toHaveBeenCalledWith("crib-1", "first", "sam-uid");
+    expect(end).toHaveBeenCalledWith("crib-1", "first", {
+      state: "done",
+      report: "Fixed the race.",
+      uid: "sam-uid",
+    });
     expect(statuses()).toEqual(["working", "complete", "working"]);
     expect(latest()?.activity).toEqual([
       "Started: Fix the flaky test",
@@ -304,12 +210,18 @@ describe("createTaskRunner", () => {
   });
 
   it("marks tasks an earlier run left under way as failed, rather than running them again", async () => {
-    const { taskRunner, runs, states } = startRunner();
+    const { taskRunner, runs, states, end } = startRunner();
 
     taskRunner.look(cribWith([{ id: "old", title: "Half done", state: "active", order: 0 }]));
 
     await vi.waitFor(() => expect(states()).toEqual(["old:failed"]));
     expect(runs).toHaveLength(0);
+    // Whoever looks it over hears its changes may be half made.
+    expect(end).toHaveBeenCalledWith("crib-1", "old", {
+      state: "failed",
+      report: cutShortReport,
+      uid: "sam-uid",
+    });
   });
 
   it("stops the task under way when the critter passes to another runner", async () => {

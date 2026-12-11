@@ -6,6 +6,7 @@ export {
   type GlancedTask,
   idleTask,
   statusLabelOf,
+  toLookOverLabel,
 } from "./critterGlance";
 export {
   type ExtensionSignIn,

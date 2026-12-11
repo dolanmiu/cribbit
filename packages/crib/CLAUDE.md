@@ -31,8 +31,12 @@ and on Web Crypto, which both have too.
   `nextOrder`) and works out a `statusChange`, which starts a break the moment
   a task ends if a need is low; `onBreak` says whether that break still holds
   up the next task. `openQuestion` is what a critter asks while an answer can
-  still reach it (its runner is live), and `waitingCount` counts those for the
-  extension's toolbar. All are pure.
+  still reach it (its runner is live), and `waitingCount` counts the critters
+  asking or with work to look over, for the extension's toolbar. `reviews`
+  says which finished work awaits a review (`awaitsReview`, `workToReview`),
+  where work sent back goes in the queue (`firstOrder`), what a task's report
+  is (`reportOf`, cut to `limits.report`), and what a follow-up's agent is
+  told of the task before it (`promptFor`). All are pure.
 - `furniture/catalogue.ts` is the shop's catalogue (`furnitureSpecs`): each
   piece's name, the ground it covers, which sides critters walk round, what
   they do there (an agent's step or a need) and the seats they take, in the
@@ -72,9 +76,12 @@ and on Web Crypto, which both have too.
   `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
   whenever it acts for a critter (as `setStatus` and `setActivity` do too). `createTaskWrites`
-  queues tasks and moves them along, which any member may do; only its
-  `finish` marks one done, earning the crib its acorns in the same
-  transaction. `purse.ts` reads a crib's acorns (`purseOf`, the starting
+  queues tasks and moves them along, which any member may do; only its `end`
+  finishes one, writing its agent's report and, when done, earning the crib its
+  acorns in the same transaction. `review` looks finished work over once, and
+  queues the follow-up of work sent back in the same transaction. Each update
+  fills in what a task stored before reviews lacks (`lackedByOlderTask`), since
+  the rules' shape check wants every field. `purse.ts` reads a crib's acorns (`purseOf`, the starting
   acorns while it has no purse yet) and makes the write that moves them
   (`purseChange`), which goes beside whatever earned or spent them.
   `createFurnishingsStore` reads or follows the furniture and what its hooks

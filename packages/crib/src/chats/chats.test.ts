@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chatSettings } from "@cribbit/models";
+import { chatSettings, taskReviewDefaults } from "@cribbit/models";
 
 import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
@@ -126,6 +126,7 @@ describe("chatPrompt", () => {
     state: "done",
     order: 1,
     updatedAtMs,
+    ...taskReviewDefaults,
   });
 
   it("asks for the speaker's next line, with what both finished lately and what's been said", () => {

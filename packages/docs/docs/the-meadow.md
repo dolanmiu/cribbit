@@ -19,7 +19,9 @@ Your crib starts with a sample household of three critters: **Pip** the frog, wh
 **Clover** the rabbit, who needs you; and **Bramble** the bear, who's done. They show how the meadow
 looks while agents work, though no agent drives them. Clover is waiting for you to look over its
 work: answer it from its card, as you would a real agent, and it hands the work in (or doesn't, if
-you say no). Real critters move in when you run [`cribbit`](./cli.md) in a checkout.
+you say no). Bramble has finished its test sweep and, once it's had a snack, brings it to you to
+look over (see [Looking work over](#looking-work-over)). Real critters move in when you run
+[`cribbit`](./cli.md) in a checkout.
 
 ## Getting around
 
@@ -92,6 +94,22 @@ tab: **Allow once**, **Always allow** (for the rest of the task, when the agent 
 **Don't allow**. Anyone in the crib can answer, and the first answer to arrive, here or in the
 terminal, is the one the agent gets.
 
+### Looking work over
+
+When an agent finishes a task, its critter brings the work to you, and its card says **Pip
+finished**, above either tab: the task, what its agent said it did, in its own words, and any
+keepsake it left, such as a pull request. Read it, then:
+
+- **Looks good** lets the work stand.
+- **Send back** asks **What's left to do?** Say it, press **Send back**, and a follow-up goes first
+  in Pip's queue. Its agent starts afresh, so Cribbit tells it what the earlier task was, what its
+  agent said it did, and what you said is left.
+
+Work that stopped short says **Pip didn't finish**, with why: **Let it go**, or **Try again**, which
+queues it again as it was asked unless you add something. With more than one piece of work waiting,
+the card shows the earliest first and says how many more there are. Anyone in the crib can look
+work over, and the first verdict to arrive decides.
+
 ### A piece's card
 
 Clicking furniture shows what it does beyond being furniture:
@@ -120,6 +138,8 @@ You can read the meadow without opening anything:
   command, the letterbox while fetching from the web. It writes at its desk and ponders there while
   its agent thinks.
 - **Needs you**: it comes to the front of the garden with a terracotta dot over its head.
+- **To look over**: it's done, and comes to the front of the garden with a still pond-teal dot over
+  its head, behind anyone who needs you, bringing work for you to look over.
 - **Done**: it wanders the lawn.
 - **On a break**: it goes to the picnic table, the nap mats, the butterflies over the flower bed,
   the bench, the edge of the pond or the cushions, or to furniture you've placed for that need.
@@ -279,9 +299,10 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
   yet: run it from the repository (see [Developing](./developing.md#run-a-surface)).
 - **The Chrome extension** puts your crib in the browser's toolbar. Its popup lists each critter
   with its portrait, what it's doing and its task, as the meadow's caption does. A question shows
-  straight away under the critter asking, with the same answers as its card, and pressing a critter
-  opens a line to give it a task. Its button counts the critters waiting on someone to answer, and
-  checks again every minute, with the popup closed too. In several cribs? Pick another from the
+  straight away under the critter asking, with the same answers as its card, and so does finished
+  work to look over, and pressing a critter opens a line to give it a task. Its button counts the
+  critters waiting on someone, to answer them or to look their work over, and checks again every
+  minute, with the popup closed too. In several cribs? Pick another from the
   crib's name at the top; the count follows the crib you chose. To sign in, press **Continue with
   Google**: the web app's connect page opens in a tab, and **Continue with Google** there signs the
   extension in. There's no download yet: load a build of it (see

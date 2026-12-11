@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
+import { runnerSettings, taskReviewDefaults } from "@cribbit/models";
 
 import { needsAt } from "../needs/needsAt";
 import type { RunningCrib, StoredRunner } from "../runningCrib";
@@ -98,7 +98,17 @@ describe("runnerDuties", () => {
         critters: crib([], all).critters.map((critter) =>
           critter.id === "pip" ? { ...critter, status } : critter,
         ),
-        tasks: [{ id: "t", critterId: "pip", title: "Fix it", state, order: 0, updatedAtMs: now }],
+        tasks: [
+          {
+            id: "t",
+            critterId: "pip",
+            title: "Fix it",
+            state,
+            order: 0,
+            updatedAtMs: now,
+            ...taskReviewDefaults,
+          },
+        ],
       });
     const withHome = (shared: RunningCrib): RunningCrib => ({
       ...shared,

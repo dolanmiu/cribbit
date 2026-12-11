@@ -52,6 +52,9 @@ desk and its agent gets to work in the checkout. When the agent wants to change 
 command, it asks you, in the terminal and on the critter's card in the meadow. Answer in either.
 
 When the task is done, the critter hands it into the out-tray, and a flower comes up in the garden.
+Then it brings the work to you, with what its agent said it did: press **Looks good**, or **Send
+back** with what's left, and it takes that up next. See
+[Looking work over](./the-meadow.md#looking-work-over).
 
 ## 4. Make it yours
 

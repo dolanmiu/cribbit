@@ -56,5 +56,11 @@ export {
 export { moveIn } from "./moveIn";
 export { type CribListener, runCrib } from "./runCrib";
 export { createRunnerWrites, type RunnerWrites } from "./runnerWrites";
-export { createTaskWrites, type NewTask, type TaskWrites } from "./taskWrites";
+export {
+  createTaskWrites,
+  type NewTask,
+  type TaskEnding,
+  type TaskReviewing,
+  type TaskWrites,
+} from "./taskWrites";
 export { watchRunningCrib } from "./watchRunningCrib";

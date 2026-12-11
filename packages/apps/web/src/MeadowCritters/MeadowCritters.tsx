@@ -10,6 +10,7 @@ import {
   type Sheet,
   type StoredChat,
   type StoredCritter,
+  workToReview,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
 
@@ -74,7 +75,8 @@ const lookAgainMs = 1000;
  * needs, the furniture and the clock (`critterPlaces`): it works at its desk,
  * or at a piece for what its agent is doing (a bookshelf, a filing cabinet, a
  * workbench or a letterbox, built or in the yard), comes to you when it needs
- * you, and wanders the garden once it's done. A critter off seeing to a need
+ * you, brings you its finished work to look over once it's done, and otherwise
+ * wanders the garden. A critter off seeing to a need
  * goes to a piece for that need, or the need's own spot, unless it needs you.
  * A critter whose agent is chatting with another's meets it at the bench, if
  * it has nothing else to do, with what's said over their heads (`SpeechAnchors`).
@@ -122,6 +124,7 @@ export const MeadowCritters = memo(
         ...critter,
         tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending,
         chatting: chatting.has(critter.id),
+        toLookOver: workToReview(tasks, critter.id).length > 0,
       })),
       still ? 0 : nowMs,
       home,

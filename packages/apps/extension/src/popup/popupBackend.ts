@@ -1,5 +1,5 @@
 import type { RunningCrib } from "@cribbit/crib";
-import type { CribListing, NewTask } from "@cribbit/crib/firestore";
+import type { CribListing, NewTask, TaskReviewing } from "@cribbit/crib/firestore";
 import type { PermissionAnswer } from "@cribbit/models";
 
 /** Who is signed in, as far as the popup needs to know. */
@@ -30,6 +30,8 @@ export type PopupBackend = {
     onError: (error: unknown) => void,
   ): () => void;
   queueTask(cribId: string, task: NewTask): Promise<void>;
+  /** Looks finished work over, once; says whether this verdict was the one that landed. */
+  reviewTask(cribId: string, taskId: string, reviewing: TaskReviewing): Promise<boolean>;
   answerQuestion(
     cribId: string,
     critterId: string,

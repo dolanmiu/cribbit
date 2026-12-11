@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { nextOrder, waitingCount } from "@cribbit/crib";
+import { firstOrder, nextOrder, waitingCount } from "@cribbit/crib";
 import type { CribListing } from "@cribbit/crib/firestore";
 
 import type { PopupBackend } from "../../popupBackend";
@@ -21,10 +21,10 @@ type OpenCribProps = {
 const lookEveryMs = 15_000;
 
 /**
- * The crib shown, live: its critters, and work and answers sent to them
- * through the same writes the meadow makes. While it is open it keeps the
- * toolbar's count, so answering a question clears it at once rather than at
- * the background's next look.
+ * The crib shown, live: its critters, and work, answers and reviews sent to
+ * them through the same writes the meadow makes. While it is open it keeps
+ * the toolbar's count, so answering a question or looking work over clears it
+ * at once rather than at the background's next look.
  */
 export const OpenCrib = ({ backend, uid, cribs, cribId, onChoose }: OpenCribProps) => {
   const crib = useWatchedCrib(backend, cribId);
@@ -53,6 +53,21 @@ export const OpenCrib = ({ backend, uid, cribs, cribId, onChoose }: OpenCribProp
           onAnswer={(critterId, questionId, answer) =>
             backend.answerQuestion(cribId, critterId, questionId, answer, uid)
           }
+          // Work sent back goes first in its critter's queue as the popup last saw it.
+          onReview={async (task, verdict, followUp) => {
+            await backend.reviewTask(cribId, task.id, {
+              verdict,
+              uid,
+              followUp:
+                followUp === null || task.critterId === null
+                  ? null
+                  : {
+                      id: crypto.randomUUID(),
+                      title: followUp,
+                      order: firstOrder(crib, task.critterId),
+                    },
+            });
+          }}
           // A new task goes to the back of the critter's queue as the popup last saw it.
           onQueue={(critterId, title) =>
             backend.queueTask(cribId, {

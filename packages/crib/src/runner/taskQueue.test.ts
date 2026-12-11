@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AgentStatus } from "@cribbit/models";
+import { type AgentStatus, taskReviewDefaults } from "@cribbit/models";
 
 import { minuteAt } from "../clock";
 import type { NeedKind, NeedLevels } from "../needs/needs";
@@ -21,6 +21,7 @@ const task = (
   state,
   order,
   updatedAtMs: 0,
+  ...taskReviewDefaults,
 });
 
 const withTasks = (...tasks: QueuedTask[]): RunningCrib => ({ ...sampleCrib(), tasks });

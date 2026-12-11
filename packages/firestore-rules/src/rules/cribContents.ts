@@ -12,7 +12,6 @@ import {
   mainPlanId,
   type PlanDocument,
   type PluginDocument,
-  type TaskDocument,
 } from "@cribbit/models";
 
 import {
@@ -117,31 +116,6 @@ export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelCo
         `${field<LeaseDocument>(holder, "uid")} == ${signedInUid}`,
       ],
     },
-  });
-};
-
-/**
- * The crib's work. Anyone in the crib may queue a task or move one along, but
- * a task done stays done, so it earns the crib its acorns once (see
- * `createPursesRules`).
- */
-export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
-  return createContentRules(root, {
-    path: `/${collections.tasks}/{taskId}`,
-    isValid: root.isTask,
-    onCreate: [
-      `${field<TaskDocument>(incoming, "createdBy")} == ${signedInUid}`,
-      stampedNow<TaskDocument>("createdAt"),
-      stampedNow<TaskDocument>("updatedAt"),
-    ],
-    onUpdate: [
-      unchanged<TaskDocument>("createdBy"),
-      unchanged<TaskDocument>("createdAt"),
-      stampedNow<TaskDocument>("updatedAt"),
-      anyOf(`${field<TaskDocument>(stored, "state")} != 'done'`, unchanged<TaskDocument>("state")),
-    ],
-    // A hosted crib's runner reads the queue to see what each critter has to do.
-    server: {},
   });
 };
 

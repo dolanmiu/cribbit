@@ -2,13 +2,15 @@ import { useId, useState } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
 import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
-import { openQuestion } from "@cribbit/crib";
-import type { PermissionAnswer } from "@cribbit/models";
+import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
+import { openQuestion, type QueuedTask, workToReview } from "@cribbit/crib";
+import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import { useSignedIn } from "../../account/AccountContext";
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { whereCrittersRun } from "../../crib/runner/whereCrittersRun";
 import type { Critter } from "../../critters/critter";
+import { KeepsakeItem } from "../KeepsakeItem/KeepsakeItem";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
 import { taskList } from "./TasksPanel/taskList";
 import { TasksPanel } from "./TasksPanel/TasksPanel";
@@ -24,6 +26,7 @@ type CritterCardProps = {
   onQueue: (critterId: string, title: string) => Promise<void>;
   onWithdraw: (taskId: string) => void;
   onAnswer: (critterId: string, questionId: string, answer: PermissionAnswer) => Promise<void>;
+  onReview: (taskId: string, verdict: ReviewVerdict, followUp: string | null) => Promise<void>;
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */
@@ -35,19 +38,41 @@ const agentPlace = (crib: InhabitedCrib, critterId: string, uid: string): string
     : (whereCrittersRun(crib, uid, Date.now()).find(({ id }) => id === critterId)?.place ?? null);
 };
 
+/** What finished work left in the world, listed under what its agent said. */
+const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
+  const left = crib.keepsakes.filter(({ taskId }) => taskId === task.id);
+
+  return left.length === 0 ? undefined : (
+    <ul aria-label="Keepsakes" className="keepsake-list">
+      {left.map((keepsake) => (
+        <KeepsakeItem key={keepsake.id} keepsake={keepsake} />
+      ))}
+    </ul>
+  );
+};
+
 /**
  * The selected critter, raised out of the tray while Live is the mode, as the
  * build palette is in Build: its needs, or its tasks and a line to add one.
  * The view stays put as the selection moves, so a player can go down the
  * household handing out work. Whatever its agent waits on someone to allow
- * sits above both, so it is answered whichever view is up.
+ * sits above both, so it is answered whichever view is up, and then the
+ * earliest of its finished work nobody has looked over yet, one at a time.
  */
-export const CritterCard = ({ critter, crib, onQueue, onWithdraw, onAnswer }: CritterCardProps) => {
+export const CritterCard = ({
+  critter,
+  crib,
+  onQueue,
+  onWithdraw,
+  onAnswer,
+  onReview,
+}: CritterCardProps) => {
   const titleId = useId();
   const { account } = useSignedIn();
   const [view, setView] = useState<CritterView>("needs");
   const tasks = taskList(crib.tasks, critter.id);
   const question = openQuestion(crib, critter.id, Date.now());
+  const [looking, ...afterwards] = workToReview(crib.tasks, critter.id);
 
   return (
     <section aria-labelledby={titleId} className="hud-card critter-card">
@@ -85,6 +110,21 @@ export const CritterCard = ({ critter, crib, onQueue, onWithdraw, onAnswer }: Cr
             key={question.id}
             onAnswer={(answer) => onAnswer(critter.id, question.id, answer)}
             question={question}
+          />
+        )}
+
+        {looking !== undefined && (
+          <ReviewPrompt
+            critterName={critter.name}
+            keepsakes={keepsakesOf(crib, looking)}
+            key={looking.id}
+            more={afterwards.length}
+            onReview={(verdict, followUp) => onReview(looking.id, verdict, followUp)}
+            task={{
+              title: looking.title,
+              finished: looking.state === "done",
+              report: looking.report ?? "",
+            }}
           />
         )}
 

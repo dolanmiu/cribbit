@@ -151,8 +151,9 @@
   white-space: nowrap;
 }
 
-/* The question and the task line sit under the name, clear of the portrait. */
+/* The question, work to look over and the task line sit under the name, clear of the portrait. */
 .critter-row > .question-prompt,
+.critter-row > .review-prompt,
 .critter-row > div {
   margin-left: 3.75rem;
   margin-right: 0.3rem;

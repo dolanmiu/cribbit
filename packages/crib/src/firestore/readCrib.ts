@@ -102,10 +102,29 @@ export const critterOf = (snapshot: StoredSnapshot): Omit<StoredCritter, "runner
   };
 };
 
-export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
-  const { critterId, title, state, order, updatedAt } = snapshot.data(estimate) as TaskDocument;
+/** A task as stored, which lacks what reviews added if it was stored before them. */
+type StoredTask = Omit<TaskDocument, "report" | "review" | "followUpOf"> &
+  Partial<Pick<TaskDocument, "report" | "review" | "followUpOf">>;
 
-  return { id: snapshot.id, critterId, title, state, order, updatedAtMs: updatedAt.toMillis() };
+export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
+  const { critterId, title, state, order, updatedAt, report, review, followUpOf } = snapshot.data(
+    estimate,
+  ) as StoredTask;
+
+  return {
+    id: snapshot.id,
+    critterId,
+    title,
+    state,
+    order,
+    updatedAtMs: updatedAt.toMillis(),
+    report: report ?? null,
+    review:
+      review == null
+        ? null
+        : { verdict: review.verdict, by: review.by, atMs: review.at.toMillis() },
+    followUpOf: followUpOf ?? null,
+  };
 };
 
 export const runnerOf = (snapshot: StoredSnapshot): StoredRunner => {
