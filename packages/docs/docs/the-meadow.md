@@ -232,8 +232,9 @@ of its own on the **Crib** page.
 - **Crib**: its name, which only the owner changes, and where the crib runs. **On your
   computers**, everyone in the crib shares the work and time passes only while someone's there.
   **On Cribbit's servers**, life goes on while you're away; it needs a subscription, and only the
-  crib's owner can choose it. Below that, **Running now** lists where each critter runs, and
-  **Your cribs** every crib you're in. See [Running a crib](./running-a-crib.md).
+  crib's owner can choose it. Below that, **Running now** lists where each critter runs; in the
+  desktop app, **Checkouts on this computer** lists the checkouts it runs critters for; and **Your
+  cribs** lists every crib you're in. See [Running a crib](./running-a-crib.md).
 - **People**: who's in the crib, and inviting, removing or leaving. See
   [Sharing your crib](#sharing-your-crib).
 - **Account**: who you're signed in as, and **Sign out**.
@@ -270,8 +271,12 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
   Press **Continue with Google** there, and the app signs in and comes back to the front. Closed the
   tab too soon? **Open your browser again** brings back the same page. Links that leave Cribbit,
   such as a keepsake's, open in your browser too, and invite links point at the web app, so the
-  people you send them to can open them. There's no download yet: run it from the repository (see
-  [Developing](./developing.md#run-a-surface)).
+  people you send them to can open them. It also runs critters' agents, as the terminal does: on the
+  Options dialog's Crib page, **Add a checkout…** moves in a critter for a checkout on your
+  computer, and the agent chosen there (Claude, Codex, Gemini or Qwen Code) works through the tasks
+  you give it, asking on its card in the meadow before it acts. **Stop** hands the critter back to
+  its terminal (see [The desktop app](./running-a-crib.md#the-desktop-app)). There's no download
+  yet: run it from the repository (see [Developing](./developing.md#run-a-surface)).
 - **The Chrome extension** puts your crib in the browser's toolbar. Its popup lists each critter
   with its portrait, what it's doing and its task, as the meadow's caption does. A question shows
   straight away under the critter asking, with the same answers as its card, and pressing a critter

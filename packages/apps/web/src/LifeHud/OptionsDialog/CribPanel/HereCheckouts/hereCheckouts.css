@@ -1,0 +1,57 @@
+/*
+ * The desktop app's checkouts on the Crib page: the agent they run with, then
+ * each checkout in the same dashed hairline card as the critters' places,
+ * with its folder written small beneath its critter.
+ */
+.here-checkouts {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.here-checkouts__agent {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.here-checkouts__label {
+  color: var(--deep-leaf);
+  font-weight: 700;
+}
+
+.here-checkouts__checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 1rem;
+  padding: 0.7rem 1rem;
+}
+
+.here-checkouts__checkout + .here-checkouts__checkout {
+  border-top: 1px dashed var(--hairline);
+}
+
+.here-checkouts__who,
+.here-checkouts__path,
+.here-checkouts__work {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.here-checkouts__path {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.here-checkouts__work {
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.here-checkouts__stop.here-checkouts__stop {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+}

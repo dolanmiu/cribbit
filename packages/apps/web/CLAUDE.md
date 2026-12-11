@@ -42,8 +42,8 @@ signed-out play.
   in unavailable. Set `VITE_FIREBASE_EMULATORS=true` to use the local Auth
   emulator instead of the real project.
 - The desktop app wraps this build, but Google refuses sign-in inside embedded
-  webviews. `src/desktop/desktopApp.ts` is the one place that knows about
-  Tauri: in the desktop window `Main.tsx` hands `createFirebaseAccounts` a
+  webviews. `src/desktop` is the one place that knows about Tauri. In
+  `desktopApp.ts`, in the desktop window `Main.tsx` hands `createFirebaseAccounts` a
   `createBrowserSignIn`, which borrows an ID token through the browser (see
   `packages/apps/desktop`), and `Accounts.signsInThrough` becomes `"browser"`,
   so the sign-in page says to finish there and offers to reopen it.
@@ -116,6 +116,30 @@ listeners, for every player in the crib at once.
   the index in `packages/firestore-rules/firestore.indexes.json` in production.
 - `npm run emulators` from the root runs Auth and Firestore locally with the
   built rules; pair it with `VITE_FIREBASE_EMULATORS=true`.
+
+## Checkouts in the desktop app
+
+The desktop app runs the critters of checkouts on its computer, as the
+terminal does (see `packages/docs/docs/running-a-crib.md`).
+
+- `src/checkouts/thisComputer.ts` is the seam: `ThisComputer` finds the
+  computer's id, asks for a checkout and runs an agent's task.
+  `src/desktop/desktopComputer.ts` implements it over the Rust side, and
+  `Main.tsx` hands it in as the backend's `computer` only in the desktop
+  window; a browser tab has none, so nothing here runs. Tests use a fake.
+  `src/desktop/agentProcess.ts` runs a task over ACP with the agent the Rust
+  side started, and is loaded only when a task first runs, so the ACP client
+  never reaches a browser tab's bundle.
+- `ComputerCheckouts` wraps the meadow in `CribGate` when there is a
+  computer. It keeps the checkouts' folders on this computer for each person
+  and crib (`rememberedCheckouts`, with the agent chosen), works out each
+  checkout's critter with `checkoutCritter` from `@cribbit/crib`, and runs
+  each through `useCheckoutRunner`: a `desktop` runner offering the
+  checkout's home, which moves the critter in (`CribStore.moveIn`), does its
+  duties and works through its tasks with `createTaskRunner`. A folder is
+  never written to the crib.
+- `CheckoutsContext` hands the list, what each agent is doing and the agent
+  choice to the Crib page's `HereCheckouts`, which a browser tab leaves out.
 
 ## Critters and their needs
 

@@ -5,6 +5,7 @@ import { createFirebaseAccounts } from "./account/firebaseAccounts";
 import { App } from "./App";
 import { createFirestoreCribStore } from "./crib/firestore/firestoreCribStore";
 import { createBrowserSignIn, inDesktopApp } from "./desktop/desktopApp";
+import { createDesktopComputer } from "./desktop/desktopComputer";
 import { createFirestorePeople } from "./people/firestorePeople";
 import { initializeFirebase } from "./services/firebase";
 import { webAddress } from "./services/webAddress";
@@ -22,6 +23,7 @@ const backend =
         ),
         cribs: createFirestoreCribStore(firebase.db),
         people: createFirestorePeople(firebase.db),
+        computer: inDesktopApp() ? createDesktopComputer() : null,
       };
 
 const rootElement = document.getElementById("root");

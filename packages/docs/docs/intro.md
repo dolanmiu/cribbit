@@ -42,6 +42,8 @@ Cribbit is in early development, and expect things to change quickly. Today:
 - **The terminal** runs a critter's agent in a checkout on your computer: Claude Code, Codex,
   Gemini CLI, Qwen Code or any other ACP agent. Anyone in the crib can give it work and answer what
   it asks, from the meadow.
+- **The desktop app** runs the critters of the checkouts you add to it, one agent for each, as a
+  terminal in each would.
 - **Agents use the crib**, through its own tools: they wire furniture up to show your calendar or
   inbox, keep kanban boards, file notes, draw diagrams, and reach your other tools through plugins.
 - **People share a crib.** Its owner sends friends a link to join, and everyone in it sees the

@@ -3,9 +3,9 @@ import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 
 import type { StoredCritter } from "@cribbit/crib";
+import type { WorkState } from "@cribbit/crib/agents";
 import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
 
-import type { WorkState } from "../crib/taskRunner";
 import type { Checkout } from "../home/checkout";
 import type { TerminalStep } from "../terminalSession";
 import { TerminalScreen } from "./TerminalScreen";

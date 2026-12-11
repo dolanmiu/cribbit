@@ -1,28 +1,25 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 
-import { type CritterSpecies, critterSpecies, limits } from "@cribbit/models";
+import { type CheckoutCritter, checkoutCritter } from "@cribbit/crib";
 
 /**
  * The checkout the terminal is in, and the critter that lives there. Its
  * agent can only work in this folder on this computer, so the critter's home
  * names the two together and nothing else can run it.
  */
-export type Checkout = {
+export type Checkout = CheckoutCritter & {
   /** The checkout's top folder, shown to the person but never stored. */
   readonly path: string;
-  /** The critter's home, and its id: says nothing about the machine or the path. */
-  readonly home: string;
-  readonly name: string;
-  readonly species: CritterSpecies;
 };
 
 /**
  * This computer's id, made once and kept in `configDir`. A hostname can be
  * shared or changed, and the same folder path exists on many computers, so
- * the id is what keeps two people's checkouts of one project apart.
+ * the id is what keeps two people's checkouts of one project apart. The
+ * desktop app reads the same file, so either finds a checkout's one critter.
  */
 export const machineId = async (configDir: string): Promise<string> => {
   const path = join(configDir, "machine-id");
@@ -54,18 +51,10 @@ const checkoutRoot = (folder: string): string => {
 
 /**
  * The checkout holding `cwd` on the computer `machine`. Running anywhere inside
- * a checkout finds the same critter, which is named after the checkout's folder
- * and given a species by its home, so it keeps the same one.
+ * a checkout finds the same critter (`checkoutCritter`).
  */
 export const findCheckout = async (cwd: string, machine: string): Promise<Checkout> => {
   const path = checkoutRoot(await realpath(cwd));
-  const digest = createHash("sha256").update(`${machine}\0${path}`).digest();
-  const name = basename(path).slice(0, limits.name) || "Critter";
 
-  return {
-    path,
-    home: digest.toString("hex").slice(0, 32),
-    name,
-    species: critterSpecies[digest[0] % critterSpecies.length],
-  };
+  return { path, ...(await checkoutCritter(machine, path)) };
 };

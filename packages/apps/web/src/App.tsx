@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import type { Account, Accounts } from "./account/account";
 import { AccountProvider } from "./account/AccountContext";
 import { type AccountState, useAccount } from "./account/useAccount";
+import { type ThisComputer, ThisComputerContext } from "./checkouts/thisComputer";
 import { ConnectPage } from "./ConnectPage/ConnectPage";
 import type { CribStore } from "./crib/cribSnapshot";
 import { CribChooser } from "./CribChooser/CribChooser";
@@ -15,6 +16,8 @@ export type Backend = {
   readonly accounts: Accounts;
   readonly cribs: CribStore;
   readonly people: People;
+  /** The computer the app runs on, in the desktop app, which runs its checkouts' critters. */
+  readonly computer?: ThisComputer | null;
 };
 
 type AppProps = {
@@ -74,7 +77,7 @@ const SignedInOnly = ({ backend, inviteCode }: SignedInProps) => {
 };
 
 const SignedInMeadow = ({ account, backend, inviteCode }: SignedInProps & { account: Account }) => {
-  const { accounts, cribs, people } = backend;
+  const { accounts, cribs, people, computer = null } = backend;
   const signedIn = useMemo(
     () => ({
       account,
@@ -86,12 +89,14 @@ const SignedInMeadow = ({ account, backend, inviteCode }: SignedInProps & { acco
 
   return (
     <AccountProvider value={signedIn}>
-      <CribChooser
-        cribs={cribs}
-        inviteCode={inviteCode}
-        onInviteAnswered={forgetInviteLink}
-        people={people}
-      />
+      <ThisComputerContext value={computer}>
+        <CribChooser
+          cribs={cribs}
+          inviteCode={inviteCode}
+          onInviteAnswered={forgetInviteLink}
+          people={people}
+        />
+      </ThisComputerContext>
     </AccountProvider>
   );
 };

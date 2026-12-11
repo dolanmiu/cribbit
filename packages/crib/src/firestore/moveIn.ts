@@ -6,10 +6,11 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { minuteAt, type SharedClock } from "@cribbit/crib";
 import { cribChildPath, type CritterDocument, needKinds, type NeedLevels } from "@cribbit/models";
 
-import type { Checkout } from "../home/checkout";
+import type { CheckoutCritter } from "../checkouts/checkoutCritter";
+import { minuteAt } from "../clock";
+import type { SharedClock } from "../runningCrib";
 
 /** Where a new critter appears: near the middle of the lot, where the household gathers. */
 const doorstep = { x: 0.5, z: 1.5 };
@@ -18,15 +19,15 @@ const doorstep = { x: 0.5, z: 1.5 };
 const settledIn = 80;
 
 /**
- * Moves the checkout's critter into the crib the first time the terminal runs
- * there. It is written only if it isn't there yet, so a critter someone has
+ * Moves a checkout's critter into the crib the first time a terminal or the
+ * desktop app runs it. It is written only if it isn't there yet, so a critter someone has
  * since renamed keeps its name. Its needs start at the crib's current minute,
  * so they don't drain for all the time before it arrived.
  */
 export const moveIn = async (
   db: Firestore,
   cribId: string,
-  checkout: Checkout,
+  checkout: CheckoutCritter,
   clock: SharedClock,
 ): Promise<void> => {
   const ref = doc(db, cribChildPath(cribId, "critters", checkout.home));

@@ -1,32 +1,21 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
-import { randomUUID } from "node:crypto";
 
-import {
-  type NeedKind,
-  nextTask,
-  onBreak,
-  type QueuedTask,
-  type RunnerIdentity,
-  type RunningCrib,
-  statusChange,
-  strandedTasks,
-} from "@cribbit/crib";
-import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
 import {
   type AgentActivity,
   type AgentStatus,
   limits,
+  type NeedKind,
   runnerSettings,
   type TaskState,
 } from "@cribbit/models";
 
-import type { AgentChoice } from "../agents/agentChoice";
-import type {
-  AgentOutcome,
-  AgentTask,
-  PermissionAnswer,
-  PermissionQuestion,
-} from "../agents/agentTask";
+import type { RunnerWrites } from "../firestore/runnerWrites";
+import type { TaskWrites } from "../firestore/taskWrites";
+import type { RunnerIdentity } from "../runner/runnerDuties";
+import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
+import type { QueuedTask, RunningCrib } from "../runningCrib";
+import type { AgentOutcome, AgentTask, PermissionAnswer, PermissionQuestion } from "./agentTask";
+import type { AgentChoice } from "./knownAgents";
 import { paced } from "./paced";
 
 /** What the checkout's agent is up to, which the terminal shows under its critter. */
@@ -168,7 +157,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     signal: AbortSignal,
     question: PermissionQuestion,
   ): Promise<PermissionAnswer> => {
-    const id = randomUUID();
+    const id = crypto.randomUUID();
     const action = question.action.slice(0, limits.action);
 
     move(taskId, "blocked", "blocked");

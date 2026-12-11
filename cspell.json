@@ -57,7 +57,13 @@
     "nums",
     "getrandom",
     "hexdigit",
-    "unminimize"
+    "unminimize",
+    "serde",
+    "libc",
+    "vars",
+    "taskkill",
+    "USERPROFILE",
+    "realpath"
   ],
   "ignorePaths": [
     "**/dist/**",

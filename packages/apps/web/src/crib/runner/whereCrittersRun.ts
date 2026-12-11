@@ -13,7 +13,7 @@ export type RunningPlace = {
 /** Where each kind of runner is, as a phrase that takes whose it is. */
 const placeOf: Readonly<Record<Exclude<RunnerKind, "server">, (whose: string) => string>> = {
   browser: (whose) => `On ${whose} computer`,
-  desktop: (whose) => `On ${whose} computer`,
+  desktop: (whose) => `In ${whose} desktop app`,
   cli: (whose) => `In ${whose} terminal`,
 };
 
@@ -29,7 +29,8 @@ const describeRunner = (runner: StoredRunner, uid: string): string => {
  * Where each of the crib's critters runs at `nowMs`, as seen by `uid`. Every
  * tab of theirs counts as their computer, since they cannot tell tabs apart
  * either. A critter whose runner has gone quiet is waiting for another: one
- * that lives in a checkout can only wait for that checkout's terminal, and one
+ * that lives in a checkout can only wait for a terminal or the desktop app on
+ * that checkout's computer, and one
  * in a hosted crib for Cribbit's servers, since tabs only watch a hosted crib.
  */
 export const whereCrittersRun = (
@@ -41,7 +42,7 @@ export const whereCrittersRun = (
     const runner = crib.runners.find((each) => each.id === runnerId && isLive(each, nowMs));
     const waiting =
       home !== null
-        ? "Waiting for its terminal"
+        ? "Waiting for its terminal or desktop app"
         : crib.hosting === "hosted"
           ? "Waiting for Cribbit's servers"
           : "Waiting for a computer";

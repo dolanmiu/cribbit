@@ -6,7 +6,8 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 ## Structure
 
 - `packages/apps/web` is the Firebase Hosting website and the frontend embedded by Tauri.
-- `packages/apps/desktop` is a thin Tauri shell around the web build.
+- `packages/apps/desktop` is a Tauri shell around the web build, which also
+  runs the agents of checkouts on its computer, as the terminal does.
 - `packages/apps/extension` is the Manifest V3 Chrome extension: a popup onto
   your crib, and a toolbar badge counting the critters waiting on you.
 - `packages/apps/cli` is the Ink terminal surface, published to npm as `cribbit`.
@@ -14,9 +15,9 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
   cribs their owners chose to host.
 - `packages/core` owns shared React components, the meadow's theme, and domain types.
 - `packages/crib` is how a crib runs: the clock, critters' needs, sharing
-  critters out between runners and the Firestore writes behind it. Every
-  runner (web, CLI, server, and later desktop) shares it, so it stays
-  browser-free.
+  critters out between runners, working through a critter's tasks with its
+  agent, and the Firestore writes behind it. Every runner (web, CLI, server
+  and desktop) shares it, so it stays browser-free.
 - `packages/models` is the shape of every Firestore document, with a schema per
   document that the rules are generated from.
 - `packages/firestore-rules` writes the Firestore rules in typed TypeScript and

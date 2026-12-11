@@ -1,13 +1,15 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { QueuedTask, RunnerIdentity, RunningCrib, StoredCritter } from "@cribbit/crib";
-import type { RunnerWrites, TaskWrites } from "@cribbit/crib/firestore";
-import { sampleCrib, sampleMinute } from "@cribbit/crib/testing/sampleCrib";
 import { limits } from "@cribbit/models";
 
-import type { AgentChoice } from "../agents/agentChoice";
-import type { AgentOutcome, AgentTask } from "../agents/agentTask";
+import type { RunnerWrites } from "../firestore/runnerWrites";
+import type { TaskWrites } from "../firestore/taskWrites";
+import type { RunnerIdentity } from "../runner/runnerDuties";
+import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
+import { sampleCrib, sampleMinute } from "../sampleCrib.test-utils";
+import type { AgentOutcome, AgentTask } from "./agentTask";
+import type { AgentChoice } from "./knownAgents";
 import { createTaskRunner, type TaskRunner, type WorkState } from "./taskRunner";
 
 const runner: RunnerIdentity = {

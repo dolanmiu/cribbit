@@ -9,10 +9,9 @@ import {
   type StoredChat,
   whoseTurn,
 } from "@cribbit/crib";
+import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
 import type { ChatStore } from "@cribbit/crib/firestore";
 import { chatSettings } from "@cribbit/models";
-
-import type { AgentOutcome, AgentTask } from "../agents/agentTask";
 
 /** Everything the chatter reaches outside itself, so tests can stand in for each. */
 export type ChatterOptions = {

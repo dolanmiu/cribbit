@@ -1,0 +1,185 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useEffect, useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { checkoutCritter } from "@cribbit/crib";
+import { type AgentOutcome, knownAgents } from "@cribbit/crib/agents";
+
+import { pip } from "../account/fakeAccounts.test-utils";
+import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
+import { createFakeCribs } from "../crib/fakeCribs.test-utils";
+import { whereCrittersRun } from "../crib/runner/whereCrittersRun";
+import { sampleCrib, sampleRunner } from "../crib/sampleCrib.test-utils";
+import { HereCheckouts } from "../LifeHud/OptionsDialog/CribPanel/HereCheckouts/HereCheckouts";
+import { ComputerCheckouts } from "./ComputerCheckouts";
+import type { ThisComputer } from "./thisComputer";
+
+const burrow = "/Users/pip/git/burrow";
+
+/** A computer whose folder picker hands over `folders` in turn, then nothing. */
+const fakeComputer = (folders: string[] = [burrow]) => {
+  return {
+    machineId: vi.fn(async () => "machine-a"),
+    chooseCheckout: vi.fn(async () => folders.shift() ?? null),
+    runAgent: vi.fn<ThisComputer["runAgent"]>(async () => ({ ok: true, summary: "Fixed it." })),
+  } satisfies ThisComputer;
+};
+
+/** The crib as the meadow follows it, with the Crib page's checkouts open over it. */
+const Watching = ({ cribs, computer }: { cribs: CribStore; computer: ThisComputer }) => {
+  const [crib, setCrib] = useState<CribSnapshot | null>(null);
+
+  useEffect(() => cribs.watch("crib-1", setCrib, () => {}), [cribs]);
+
+  return (
+    crib && (
+      <ComputerCheckouts account={pip} computer={computer} crib={crib} cribs={cribs}>
+        <HereCheckouts places={whereCrittersRun(crib, pip.uid, Date.now())} />
+      </ComputerCheckouts>
+    )
+  );
+};
+
+const renderCheckouts = (computer = fakeComputer()) => {
+  const fake = createFakeCribs(sampleCrib());
+  const view = render(<Watching computer={computer} cribs={fake.cribs} />);
+
+  return { ...fake, ...view, computer, user: userEvent.setup() };
+};
+
+/** The desktop runner this computer started for the checkout with `home`. */
+const desktopRunner = (cribs: ReturnType<typeof createFakeCribs>["cribs"], home: string) => {
+  const call = cribs.perform.mock.calls.find(
+    ([, runner]) => runner.kind === "desktop" && runner.home === home,
+  );
+
+  return call?.[1];
+};
+
+afterEach(() => {
+  window.localStorage.clear();
+});
+
+describe("ComputerCheckouts", () => {
+  it("moves a checkout's critter in once it's added, and runs it as this desktop app", async () => {
+    const { cribs, user } = renderCheckouts();
+    const critter = await checkoutCritter("machine-a", burrow);
+
+    await user.click(await screen.findByRole("button", { name: "Add a checkout…" }));
+
+    await waitFor(() =>
+      expect(cribs.moveIn).toHaveBeenCalledWith("crib-1", critter, expect.anything()),
+    );
+    expect(await screen.findByText(burrow)).toBeInTheDocument();
+    expect(screen.getByText("Waiting for its terminal or desktop app")).toBeInTheDocument();
+    expect(desktopRunner(cribs, critter.home)).toMatchObject({ uid: pip.uid, capacity: 1 });
+  });
+
+  it("runs the critter's tasks with the chosen agent in its checkout", async () => {
+    let finish: (outcome: AgentOutcome) => void = () => {};
+    const computer = fakeComputer();
+    const { cribs, change, user } = renderCheckouts(computer);
+    const { home } = await checkoutCritter("machine-a", burrow);
+
+    computer.runAgent.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    await user.click(screen.getByRole("button", { name: "Codex" }));
+    await user.click(screen.getByRole("button", { name: "Add a checkout…" }));
+    await waitFor(() => expect(desktopRunner(cribs, home)).toBeDefined());
+
+    const runnerId = desktopRunner(cribs, home)?.id ?? "";
+    const crib = sampleCrib();
+    const movedIn = sampleCrib().critters[0];
+
+    change({
+      ...crib,
+      runners: [sampleRunner({ id: runnerId, kind: "desktop", home, capacity: 1 })],
+      critters: [
+        ...crib.critters,
+        { ...movedIn, id: home, name: "burrow", home, status: "complete", runner: runnerId },
+      ],
+      tasks: [
+        ...crib.tasks,
+        {
+          id: "flaky",
+          critterId: home,
+          title: "Fix the flaky clock test",
+          state: "queued",
+          order: 0,
+          updatedAtMs: 0,
+        },
+      ],
+    });
+
+    await waitFor(() =>
+      expect(computer.runAgent).toHaveBeenCalledWith(
+        knownAgents.find(({ id }) => id === "codex")?.launch,
+        expect.objectContaining({ prompt: "Fix the flaky clock test", cwd: burrow }),
+      ),
+    );
+    expect(await screen.findByText("Working on: Fix the flaky clock test")).toBeInTheDocument();
+    expect(screen.getByText("In your desktop app")).toBeInTheDocument();
+    // A task under way keeps its agent.
+    expect(screen.getByRole("button", { name: "Claude" })).toBeDisabled();
+
+    finish({ ok: true, summary: "Fixed the race in the clock test." });
+
+    expect(await screen.findByText("Done: Fixed the race in the clock test.")).toBeInTheDocument();
+    expect(cribs.finish).toHaveBeenCalledWith("crib-1", "flaky", pip.uid);
+  });
+
+  it("remembers this computer's checkouts and agent for the next time the crib opens", async () => {
+    const { user, unmount } = renderCheckouts();
+
+    await user.click(await screen.findByRole("button", { name: "Gemini" }));
+    await user.click(screen.getByRole("button", { name: "Add a checkout…" }));
+    expect(await screen.findByText(burrow)).toBeInTheDocument();
+    unmount();
+
+    renderCheckouts(fakeComputer([]));
+
+    expect(await screen.findByText(burrow)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Gemini" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("stops running a checkout, freeing its critter for its terminal", async () => {
+    const { cribs, user } = renderCheckouts();
+    const { home } = await checkoutCritter("machine-a", burrow);
+
+    await user.click(await screen.findByRole("button", { name: "Add a checkout…" }));
+    await waitFor(() => expect(desktopRunner(cribs, home)).toBeDefined());
+    await user.click(screen.getByRole("button", { name: /^Stop running burrow/ }));
+
+    expect(screen.queryByText(burrow)).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(cribs.stopRunner).toHaveBeenCalledWith("crib-1", desktopRunner(cribs, home)?.id),
+    );
+  });
+
+  it("says when the folder chosen already runs here, and does nothing if none is", async () => {
+    const { cribs, user } = renderCheckouts(fakeComputer([burrow, burrow]));
+
+    await user.click(await screen.findByRole("button", { name: "Add a checkout…" }));
+    expect(await screen.findByText(burrow)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Add a checkout…" }));
+
+    expect(await screen.findByText("That checkout already runs here.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Add a checkout…" }));
+
+    expect(screen.queryByText("That checkout already runs here.")).not.toBeInTheDocument();
+    expect(cribs.moveIn).toHaveBeenCalledTimes(1);
+  });
+
+  it("says so when this computer's id can't be read", async () => {
+    const computer = fakeComputer();
+
+    computer.machineId.mockRejectedValueOnce(new Error("EACCES"));
+    renderCheckouts(computer);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This computer's id couldn't be read, so no checkout can run.",
+    );
+    expect(screen.queryByRole("button", { name: "Add a checkout…" })).not.toBeInTheDocument();
+  });
+});

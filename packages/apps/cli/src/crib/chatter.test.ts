@@ -2,9 +2,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { RunningCrib, StoredChat } from "@cribbit/crib";
+import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
 import { sampleCrib, sampleMinute, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
 
-import type { AgentOutcome, AgentTask } from "../agents/agentTask";
 import { startChatter } from "./chatter";
 
 const full = { hunger: 90, energy: 90, fun: 90, social: 90, hygiene: 90, comfort: 90 };

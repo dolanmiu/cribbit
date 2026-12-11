@@ -2,7 +2,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 
-import type { WorkState } from "../../crib/taskRunner";
+import type { WorkState } from "@cribbit/crib/agents";
+
 import { WorkPanel } from "./WorkPanel";
 
 const working: WorkState = {

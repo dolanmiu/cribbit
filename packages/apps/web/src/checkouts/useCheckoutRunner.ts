@@ -1,0 +1,127 @@
+import { useEffect, useRef } from "react";
+
+import { type CheckoutCritter, createDutyPerformer, type RunnerIdentity } from "@cribbit/crib";
+import { type AgentChoice, createTaskRunner, type WorkState } from "@cribbit/crib/agents";
+import { runnerSettings } from "@cribbit/models";
+
+import type { Account } from "../account/account";
+import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
+import type { ThisComputer } from "./thisComputer";
+
+/** A checkout on this computer, and the critter that lives in it. */
+export type HereCheckout = CheckoutCritter & {
+  /** Its top folder, kept on this computer and never in the crib. */
+  readonly path: string;
+};
+
+export type CheckoutRunnerOptions = {
+  readonly cribs: CribStore;
+  readonly crib: CribSnapshot;
+  readonly account: Account;
+  readonly checkout: HereCheckout;
+  readonly agent: AgentChoice;
+  readonly runAgent: ThisComputer["runAgent"];
+  /** Hears what the checkout's agent is up to, for the Crib page to show. */
+  readonly onWork: (work: WorkState) => void;
+};
+
+/**
+ * A write the rules refused was overtaken by another runner, or by this one
+ * going quiet. The next look at the crib works out afresh what is needed.
+ */
+const overtaken = (): void => {};
+
+const messageOf = (error: unknown): string => {
+  return error instanceof Error ? error.message : String(error);
+};
+
+/**
+ * Makes the desktop app the runner for a checkout's critter, as a terminal in
+ * the checkout would be: a `desktop` runner offering only the checkout's home.
+ * It moves the critter in the first time, takes it when the sharing-out gives
+ * it this computer, and works through its tasks with `agent` in the checkout,
+ * through the same task runner the terminal uses. With no terminal to answer
+ * in, the agent's questions are answered in the meadow.
+ *
+ * Stopping lets the task under way make its last writes while the runner
+ * still holds the critter, and only then takes the runner out, freeing the
+ * critter at once for its terminal or the next time the app runs it.
+ */
+export const useCheckoutRunner = ({
+  cribs,
+  crib,
+  account,
+  checkout,
+  agent,
+  runAgent,
+  onWork,
+}: CheckoutRunnerOptions): void => {
+  const latest = useRef(crib);
+  const look = useRef<((crib: CribSnapshot) => void) | null>(null);
+  const report = useRef(onWork);
+  const { cribId } = crib;
+  const { uid, displayName } = account;
+
+  useEffect(() => {
+    report.current = onWork;
+  }, [onWork]);
+
+  // Each change to the crib is a fresh look, for the runner's duties and its agent's work.
+  useEffect(() => {
+    latest.current = crib;
+    look.current?.(crib);
+  }, [crib]);
+
+  useEffect(() => {
+    const runner: RunnerIdentity = {
+      id: crypto.randomUUID(),
+      uid,
+      displayName,
+      kind: "desktop",
+      home: checkout.home,
+      capacity: runnerSettings.terminalCapacity,
+    };
+    const performDuties = createDutyPerformer(cribs, cribId, runner);
+    const work = createTaskRunner({
+      cribId,
+      critterId: checkout.home,
+      runner,
+      cwd: checkout.path,
+      agent,
+      // The crib's own tools and its plugins reach agents through the terminal for now.
+      mcpServers: () => [],
+      runAgent,
+      writes: cribs,
+      tasks: cribs,
+      onWork: (state) => report.current(state),
+    });
+    // The folder stays on this computer; the crib only ever hears of the critter.
+    const { home, name, species } = checkout;
+    let movingIn = false;
+
+    look.current = (now) => {
+      if (!movingIn && !now.critters.some(({ id }) => id === home)) {
+        movingIn = true;
+        cribs
+          .moveIn(cribId, { home, name, species }, now.clock)
+          .catch((error: unknown) => work.note(`Couldn't move in: ${messageOf(error)}`));
+      }
+
+      performDuties(now, Date.now());
+      work.look(now);
+    };
+    look.current(latest.current);
+
+    // Time passing is a change no listener hears, such as another runner going quiet.
+    const timer = window.setInterval(
+      () => performDuties(latest.current, Date.now()),
+      runnerSettings.dutyTickSeconds * 1000,
+    );
+
+    return () => {
+      look.current = null;
+      window.clearInterval(timer);
+      void work.stop().finally(() => cribs.stopRunner(cribId, runner.id).catch(overtaken));
+    };
+  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent]);
+};

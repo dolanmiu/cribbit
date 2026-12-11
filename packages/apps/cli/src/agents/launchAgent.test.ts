@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import type { AgentTask } from "./agentTask";
+import type { AgentTask } from "@cribbit/crib/agents";
+
 import { runLaunchedAgent } from "./launchAgent";
 
 const task: AgentTask = {
