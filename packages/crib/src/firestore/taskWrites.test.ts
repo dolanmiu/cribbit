@@ -105,6 +105,42 @@ describe("createTaskWrites", () => {
     });
   });
 
+  it("counts each task done, and each piece of work looked over, towards the crib's treasures", async () => {
+    const tasks = createTaskWrites(db);
+    const tallies = "cribs/crib-1/tallies/main";
+    const queue = (id: string) =>
+      tasks.queue("crib-1", { id, critterId: "fern", title: id, order: 0, createdBy: "pip-uid" });
+
+    await queue("t1");
+    await queue("t2");
+    await queue("t3");
+    await tasks.end("crib-1", "t3", { state: "failed", report: "Stopped.", uid: "fern-uid" });
+
+    expect(firestore.docs.get(tallies)).toBeUndefined();
+
+    await tasks.end("crib-1", "t1", { state: "done", report: "Done.", uid: "fern-uid" });
+
+    expect(firestore.docs.get(tallies)).toMatchObject({
+      done: 1,
+      lookedOver: 0,
+      change: { kind: "done", id: "t1" },
+      changedBy: "fern-uid",
+      changedAt: { seconds: 5 },
+    });
+
+    await tasks.end("crib-1", "t2", { state: "done", report: "Done.", uid: "fern-uid" });
+    await tasks.review("crib-1", "t1", { verdict: "accepted", uid: "sam-uid", followUp: null });
+    await tasks.review("crib-1", "t1", { verdict: "accepted", uid: "sam-uid", followUp: null });
+    await tasks.review("crib-1", "t3", { verdict: "accepted", uid: "sam-uid", followUp: null });
+
+    expect(firestore.docs.get(tallies)).toMatchObject({
+      done: 2,
+      lookedOver: 2,
+      change: { kind: "lookedOver", id: "t3" },
+      changedBy: "sam-uid",
+    });
+  });
+
   it("looks finished work over once, sending it back with a follow-up for the same critter", async () => {
     const tasks = createTaskWrites(db);
     const queue = (id: string) =>

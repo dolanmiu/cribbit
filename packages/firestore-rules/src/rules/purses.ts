@@ -4,10 +4,10 @@ import {
   acornSettings,
   collections,
   type FurnitureDocument,
-  furnitureKinds,
   furniturePrices,
   mainPurseId,
   type PurseDocument,
+  shopKinds,
   type TaskDocument,
 } from "@cribbit/models";
 
@@ -16,16 +16,20 @@ import { createContentRules } from "./contentRules";
 import type { RootFunctions } from "./rootFunctions";
 
 /** A document in the crib the rule is matching, by collection and a path segment. */
-const inCrib = (collection: string, segment: string): string => {
+export const inCrib = (collection: string, segment: string): string => {
   return `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collection}/${segment}`;
 };
 
 /** The crib's purse, for rules on what changes it alongside. */
 const purse = inCrib(collections.purses, mainPurseId);
 
-/** What a piece of `kind` (rules source) costs, from the price list in `@cribbit/models`. */
+/**
+ * What a piece of `kind` (rules source) costs, from the price list in
+ * `@cribbit/models`. A treasure has no price, so looking one up fails the
+ * rule: nothing buys a treasure or sells one back for acorns.
+ */
 const priceOf = (kind: string): string => {
-  const prices = furnitureKinds.map((each) => `'${each}': ${furniturePrices[each]}`).join(", ");
+  const prices = shopKinds.map((each) => `'${each}': ${furniturePrices[each]}`).join(", ");
 
   return `{${prices}}[${kind}]`;
 };

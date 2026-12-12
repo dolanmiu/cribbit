@@ -4,29 +4,50 @@ import { Button } from "@cribbit/core/ui/components/button";
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import { type CatalogueAisle, furnitureSpecs } from "@cribbit/crib";
-import {
-  acornSettings,
-  type FurnitureKind,
-  furnitureKinds,
-  furniturePrices,
-} from "@cribbit/models";
+import { acornSettings, costOf, type FurnitureKind, furnitureKinds } from "@cribbit/models";
 
 import type { HeldPiece } from "../../furniture/buyMode";
 import { AcornIcon } from "../HudIcon";
 import { FurnitureIcon } from "./FurnitureIcon";
+import { type Shelf, shelfLabelOf, type ShelfTag, shelfTagOf, shelfTipOf } from "./shelfTag";
 
 import "./buyPalette.css";
 
-/** The catalogue's aisles, in the order a household fills its crib: work first, then home, then garden. */
+/**
+ * The catalogue's aisles, in the order a household fills its crib: work
+ * first, then home, then garden, then the treasures it finds along the way.
+ */
 const aisles: readonly { readonly value: CatalogueAisle; readonly label: string }[] = [
   { value: "work", label: "Work" },
   { value: "home", label: "Home" },
   { value: "garden", label: "Garden" },
+  { value: "treasures", label: "Treasures" },
 ];
 
-type BuyPaletteProps = {
-  /** What the crib holds to pay with. */
-  readonly acorns: number;
+/** What a tile shows under its name: a price, or how a treasure stands. */
+const ShelfTagText = ({ tag }: { readonly tag: ShelfTag }) => {
+  switch (tag.kind) {
+    case "price":
+      return (
+        <span className="buy-palette__price">
+          <AcornIcon />
+          {tag.price}
+        </span>
+      );
+    case "found":
+      return <span className="buy-palette__found">Found</span>;
+    case "out":
+      return <span className="buy-palette__found">Out</span>;
+    case "hidden":
+      return (
+        <span className="buy-palette__progress">
+          {tag.counted}/{tag.reach}
+        </span>
+      );
+  }
+};
+
+type BuyPaletteProps = Shelf & {
   readonly held: HeldPiece | null;
   readonly onChoose: (kind: FurnitureKind) => void;
   readonly onTurn: () => void;
@@ -40,8 +61,18 @@ type BuyPaletteProps = {
  * the shelf. A piece the crib can't pay for yet still comes off the shelf, as
  * one that won't fit somewhere still can, and the tray says how many acorns it
  * needs, so nothing about the catalogue is hidden behind a greyed-out button.
+ * Treasures are shelved the same way: one not found yet says how far the crib
+ * has got towards it, and the tray says what's left.
  */
-export const BuyPalette = ({ acorns, held, onChoose, onTurn, onPutAway }: BuyPaletteProps) => {
+export const BuyPalette = ({
+  acorns,
+  tallies,
+  out,
+  held,
+  onChoose,
+  onTurn,
+  onPutAway,
+}: BuyPaletteProps) => {
   const [aisle, setAisle] = useState<CatalogueAisle>("work");
   const chosen = held !== null && held.id === null ? held.kind : null;
   const stocked = furnitureKinds.filter((kind) => furnitureSpecs[kind].aisle === aisle);
@@ -79,7 +110,11 @@ export const BuyPalette = ({ acorns, held, onChoose, onTurn, onPutAway }: BuyPal
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <p className="buy-palette__earning">Each task done earns {acornSettings.perTask} acorns</p>
+        <p className="buy-palette__earning">
+          {aisle === "treasures"
+            ? "Work done and work looked over turn up treasures"
+            : `Each task done earns ${acornSettings.perTask} acorns`}
+        </p>
       </div>
 
       <ToggleGroup
@@ -89,30 +124,26 @@ export const BuyPalette = ({ acorns, held, onChoose, onTurn, onPutAway }: BuyPal
         value={chosen === null ? [] : [chosen]}
       >
         {stocked.map((kind) => {
-          const { name, blurb } = furnitureSpecs[kind];
-          const price = furniturePrices[kind];
-          const short = price - acorns;
+          const tag = shelfTagOf(kind, { acorns, tallies, out });
+          const outOfReach = (tag.kind === "price" && tag.short > 0) || tag.kind === "hidden";
 
           return (
             <Tooltip key={kind}>
               <TooltipTrigger
                 render={
                   <ToggleGroupItem
-                    aria-label={`${name}, ${price} acorns${short > 0 ? `, ${short} more than the crib has` : ""}`}
+                    aria-label={shelfLabelOf(kind, tag)}
                     className="buy-palette__piece"
-                    data-short={short > 0 ? "" : undefined}
+                    data-short={outOfReach ? "" : undefined}
                     value={kind}
                   />
                 }
               >
                 <FurnitureIcon kind={kind} />
-                <span>{name}</span>
-                <span className="buy-palette__price">
-                  <AcornIcon />
-                  {price}
-                </span>
+                <span>{furnitureSpecs[kind].name}</span>
+                <ShelfTagText tag={tag} />
               </TooltipTrigger>
-              <TooltipContent>{blurb}</TooltipContent>
+              <TooltipContent>{shelfTipOf(kind)}</TooltipContent>
             </Tooltip>
           );
         })}
@@ -123,20 +154,31 @@ export const BuyPalette = ({ acorns, held, onChoose, onTurn, onPutAway }: BuyPal
           <Button onClick={onTurn} size="sm" variant="outline">
             Turn
           </Button>
-          {held.id === null ? (
+          {held.id === null && (
             <Button onClick={onPutAway} size="sm" variant="outline">
               Put back
             </Button>
-          ) : (
+          )}
+          {held.id !== null && costOf(held.kind) === 0 && (
             <Button
-              aria-label={`Put away, getting ${furniturePrices[held.kind]} acorns back`}
+              aria-label="Put away, back on its shelf"
+              onClick={onPutAway}
+              size="sm"
+              variant="outline"
+            >
+              Put away
+            </Button>
+          )}
+          {held.id !== null && costOf(held.kind) > 0 && (
+            <Button
+              aria-label={`Put away, getting ${costOf(held.kind)} acorns back`}
               onClick={onPutAway}
               size="sm"
               variant="outline"
             >
               Put away
               <span className="buy-palette__price">
-                <AcornIcon />+{furniturePrices[held.kind]}
+                <AcornIcon />+{costOf(held.kind)}
               </span>
             </Button>
           )}

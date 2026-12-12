@@ -23,6 +23,7 @@ import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 import { PieceCard } from "./PieceCard/PieceCard";
 import { PlayPause } from "./PlayPause/PlayPause";
 import { Purse } from "./Purse/Purse";
+import { useFoundTreasure } from "./useFoundTreasure";
 
 import "./lifeHud.css";
 
@@ -130,7 +131,8 @@ export const LifeHud = ({
   const life = useMeadowLife(meadow.crib, meadow.setClock);
   const selected = findCritter(life.critters, chosen.critter ?? life.critters[0].id);
   const modeNote = getModeNote(mode, build, buy);
-  const statusMessage = panMessages[panStatus] ?? modeNote;
+  const found = useFoundTreasure(meadow.crib);
+  const statusMessage = panMessages[panStatus] ?? modeNote ?? found;
 
   return (
     <TooltipProvider delay={250}>
@@ -215,6 +217,8 @@ export const LifeHud = ({
           <BuyPalette
             acorns={meadow.crib.purse.acorns}
             held={buy.held}
+            out={meadow.crib.furniture.map(({ kind }) => kind)}
+            tallies={meadow.crib.tallies}
             onChoose={buy.choose}
             onPutAway={buy.putAway}
             onTurn={buy.turn}

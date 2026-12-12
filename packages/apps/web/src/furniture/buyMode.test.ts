@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { startingTallies } from "@cribbit/crib";
+
 import { meadowLot } from "../building/lot/lot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { p } from "../building/planFixtures.test-utils";
@@ -15,7 +17,13 @@ import {
 import { type PlacedFurniture, quarterTurn } from "./footprint";
 
 const armchair: PlacedFurniture = { id: "f1", kind: "armchair", at: p(1, 5), rotation: 0 };
-const world: BuyWorld = { lot: meadowLot, plan: emptyPlan, furniture: [armchair], acorns: 120 };
+const world: BuyWorld = {
+  lot: meadowLot,
+  plan: emptyPlan,
+  furniture: [armchair],
+  acorns: 120,
+  tallies: startingTallies,
+};
 
 /** Runs `events` from Buy mode with nothing in hand, keeping every write they make. */
 const run = (...events: BuyEvent[]) => runIn(world, ...events);
@@ -36,6 +44,46 @@ const runIn = (within: BuyWorld, ...events: BuyEvent[]) => {
 };
 
 describe("buyStep", () => {
+  it("puts a treasure down free once the crib has found it, and only one of each", () => {
+    const putOut = (within: BuyWorld) =>
+      runIn(
+        within,
+        { type: "choose", kind: "garden-gnome" },
+        { type: "point", at: p(-1, 7) },
+        { type: "drop" },
+      );
+    const someFound: BuyWorld = {
+      ...world,
+      acorns: 0,
+      tallies: { ...startingTallies, done: 7, stored: true },
+    };
+    const hidden = putOut(someFound);
+
+    expect(hidden.commits).toEqual([]);
+    expect(ghostOf(hidden.state, someFound)?.misfit).toBe("not found yet");
+    expect(buyNote(hidden.state, someFound)).toBe("It turns up with 10 tasks done: 3 to go");
+
+    const found: BuyWorld = { ...someFound, tallies: { ...someFound.tallies, done: 10 } };
+
+    expect(putOut(found).commits).toEqual([
+      { type: "place", piece: { kind: "garden-gnome", at: p(-1, 7), rotation: 0 } },
+    ]);
+
+    const gnome: PlacedFurniture = {
+      id: "garden-gnome",
+      kind: "garden-gnome",
+      at: p(2, 2),
+      rotation: 0,
+    };
+    const alreadyOut: BuyWorld = { ...found, furniture: [armchair, gnome] };
+    const again = putOut(alreadyOut);
+
+    expect(again.commits).toEqual([]);
+    expect(buyNote(again.state, alreadyOut)).toBe(
+      "It's already out: click it in the meadow to move it",
+    );
+  });
+
   it("won't put a new piece down the crib can't pay for, but moves one it already has", () => {
     const poor: BuyWorld = { ...world, acorns: 25 };
     const bought = runIn(

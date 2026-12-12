@@ -1,6 +1,7 @@
 import type { AgentActivity, FurnitureKind, NeedKind } from "@cribbit/models";
 
 import type { HookSpec } from "./hooks";
+import { treasureSpecs } from "./treasureSpecs";
 
 /**
  * What a critter can do at a piece: an agent's step, such as reading at a
@@ -36,8 +37,8 @@ export type FurnitureSeat = {
  */
 export type FurnitureKeeps = "board" | "notes" | "diagrams";
 
-/** Where in the catalogue a piece is found. */
-export type CatalogueAisle = "work" | "home" | "garden";
+/** Where in the catalogue a piece is found: the shop's three aisles, or among the treasures. */
+export type CatalogueAisle = "work" | "home" | "garden" | "treasures";
 
 /** One piece in the catalogue: what it is, the ground it takes, and what critters do there. */
 export type FurnitureSpec = {
@@ -74,9 +75,10 @@ const inside = (rise: number): FurnitureSeat[] => {
 };
 
 /**
- * Everything there is to buy. Every runner and player reads the same
- * catalogue, so a piece means the same to all of them: the meadow draws it
- * and sends critters to it, and an agent can find it by what it's for.
+ * Everything there is to buy, and every treasure there is to find. Every
+ * runner and player reads the same catalogue, so a piece means the same to
+ * all of them: the meadow draws it and sends critters to it, and an agent can
+ * find it by what it's for.
  */
 export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
   bookshelf: {
@@ -283,4 +285,5 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     seats: [],
     hooks: [],
   },
+  ...treasureSpecs,
 };

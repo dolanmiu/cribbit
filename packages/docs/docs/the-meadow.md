@@ -20,7 +20,8 @@ Your crib starts with a sample household of three critters: **Pip** the frog, wh
 looks while agents work, though no agent drives them. Clover is waiting for you to look over its
 work: answer it from its card, as you would a real agent, and it hands the work in (or doesn't, if
 you say no). Bramble has finished its test sweep and, once it's had a snack, brings it to you to
-look over (see [Looking work over](#looking-work-over)). Real critters move in when you run
+look over (see [Looking work over](#looking-work-over)). Each turns up your first
+[treasure](#treasures) of its kind. Real critters move in when you run
 [`cribbit`](./cli.md) in a checkout.
 
 ## Getting around
@@ -176,7 +177,8 @@ built over it since; if someone has, it says so rather than take their work away
 ## Buy mode
 
 Buy is for furniture, in three aisles: **Work**, **Home** and **Garden**. Each piece shows what it
-costs in acorns. See [Furniture](./furniture.md) for every piece, what it does and its price.
+costs in acorns. See [Furniture](./furniture.md) for every piece, what it does and its price. A
+fourth aisle, **Treasures**, holds what the crib has found (see [Treasures](#treasures)).
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
    doesn't. It has to go on the lot, can't cross a wall, and can't sit on something else. A piece
@@ -201,6 +203,17 @@ Acorns are how a crib pays for furniture, and finished work is how it earns them
 
 Everyone in the crib shares its acorns, as they share everything else. If two people buy at once
 and there's only enough for one, the second piece doesn't go down, and the crib keeps its acorns.
+
+### Treasures
+
+As the household works, the crib finds treasures: garden ornaments that turn up when it has done
+enough tasks, or looked enough work over. The first of each come quickly, a watering can with the
+first task done and a spyglass with the first work looked over; the rest take longer. When one
+turns up with the meadow open, the tray says who found what, such as "Clover found a watering can!"
+
+Found treasures wait in the **Treasures** aisle, and go down free, one of each, like any other
+piece. One not found yet shows how far the crib has got. See
+[Treasures](./furniture.md#treasures) for each, and what turns it up.
 
 ## Sharing your crib
 

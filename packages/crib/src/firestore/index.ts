@@ -53,6 +53,7 @@ export {
   type PurseWrite,
   startingPurse,
 } from "./purse";
+export { tallyChange, talliesOf, talliesRef, type TalliesWrite } from "./tallies";
 export { moveIn } from "./moveIn";
 export { type CribListener, runCrib } from "./runCrib";
 export { createRunnerWrites, type RunnerWrites } from "./runnerWrites";

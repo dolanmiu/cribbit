@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { Tallies } from "@cribbit/crib";
+
 import { AccountProvider } from "../account/AccountContext";
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { BuildTool } from "../building/mode/buildTools";
@@ -24,6 +26,8 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   cribName?: string;
   /** What the crib holds, if not its starting acorns. */
   acorns?: number;
+  /** What the crib has counted towards its treasures, if not nothing. */
+  tallies?: Tallies;
 };
 
 /** Owns the mode and tool the way the stage does, so switching behaves as in the app. */
@@ -36,6 +40,7 @@ const Harness = ({
   critterId,
   cribName,
   acorns,
+  tallies,
 }: HarnessProps) => {
   const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
   const [flower, setFlower] = useState<string | null>(flowerTask ?? null);
@@ -50,6 +55,7 @@ const Harness = ({
       ...sample.crib,
       name: cribName ?? sample.crib.name,
       purse: acorns === undefined ? sample.crib.purse : { acorns, stored: true },
+      tallies: tallies ?? sample.crib.tallies,
     },
   };
 
@@ -282,6 +288,35 @@ describe("LifeHud", () => {
     expect(
       screen.getByRole("button", { name: "Clover, needs you, getting lonely" }),
     ).toBeInTheDocument();
+  });
+
+  it("says who found a treasure as it turns up, for a while", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<Harness panStatus="idle" />);
+
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+    rerender(
+      <Harness
+        panStatus="idle"
+        tallies={{
+          done: 1,
+          lookedOver: 0,
+          last: { kind: "done", taskId: "clover-task" },
+          stored: true,
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Clover found a watering can! Put it out from Buy, under Treasures.",
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(12_000);
+    });
+
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("puts camera feedback ahead of the mode note", () => {

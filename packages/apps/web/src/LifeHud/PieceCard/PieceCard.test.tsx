@@ -119,6 +119,21 @@ describe("PieceCard", () => {
     );
   });
 
+  it("says what turned a treasure up, rather than anything to wire", () => {
+    render(
+      <Harness
+        piece={{ id: "garden-gnome", kind: "garden-gnome", at: { x: 2, z: 4 }, rotation: 0 }}
+      />,
+    );
+
+    const card = screen.getByRole("region", { name: "Garden gnome" });
+
+    expect(card).toHaveTextContent(
+      "A gnome in a pointed hat, keeping an eye on things. Found with 10 tasks done.",
+    );
+    expect(card).not.toHaveTextContent("Nothing on the");
+  });
+
   it("says a piece with no hooks has nothing to wire, and closes", () => {
     render(<Harness piece={rug} />);
 

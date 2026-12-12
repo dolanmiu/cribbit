@@ -2,9 +2,11 @@ import { useId } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
 import { boardOf, furnitureSpecs } from "@cribbit/crib";
+import { isTreasure } from "@cribbit/models";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import type { PlacedFurniture } from "../../furniture/footprint";
+import { milestoneOf } from "../../furniture/treasureWords";
 import { CloseIcon } from "../HudIcon";
 import { BoardKeeping } from "./BoardKeeping/BoardKeeping";
 import { BoardView } from "./BoardView/BoardView";
@@ -31,11 +33,11 @@ type PieceCardProps = {
  * critter's agent to wire it up. Wiring a hook is work like any other, so it
  * goes on the critter's queue rather than happening here. A kanban board
  * shows its cards instead, a filing cabinet its notes, and a whiteboard its
- * diagrams, which agents keep.
+ * diagrams, which agents keep. A treasure says what turned it up.
  */
 export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => {
   const titleId = useId();
-  const { name, keeps } = furnitureSpecs[piece.kind];
+  const { name, blurb, keeps } = furnitureSpecs[piece.kind];
   const rows = pieceHooks(piece, crib);
   const canAsk = askers(crib.critters);
   const board = boardOf(piece.id, crib.boards);
@@ -90,7 +92,10 @@ export const PieceCard = ({ piece, crib, onQueue, onClose }: PieceCardProps) => 
           </p>
         </>
       )}
-      {keeps !== undefined ? null : rows.length === 0 ? (
+      {isTreasure(piece.kind) && (
+        <p className="hud-card__lede">{`${blurb}. Found with ${milestoneOf(piece.kind)}.`}</p>
+      )}
+      {keeps !== undefined || isTreasure(piece.kind) ? null : rows.length === 0 ? (
         <p className="hud-card__lede">{`Nothing on the ${name} to wire up.`}</p>
       ) : (
         <>

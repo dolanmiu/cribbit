@@ -147,3 +147,21 @@
     flex-wrap: wrap;
   }
 }
+
+/* A treasure found, or out in the crib, says so where a price would be, in deep leaf. */
+.buy-palette__found {
+  color: var(--hud-leaf);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* How far the crib has got towards a treasure, in the price's tabular figures. */
+.buy-palette__progress {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.buy-palette__piece.buy-palette__piece[aria-pressed="true"] .buy-palette__found {
+  color: inherit;
+}

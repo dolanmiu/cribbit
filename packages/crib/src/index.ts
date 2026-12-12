@@ -59,6 +59,15 @@ export {
   type CatalogueAisle,
 } from "./furniture/catalogue";
 export {
+  foundTreasures,
+  hasFound,
+  newlyFound,
+  startingTallies,
+  type Tallies,
+  type TreasureProgress,
+  treasureProgress,
+} from "./treasures/treasures";
+export {
   fullLevel,
   hookNumber,
   type HookKind,

@@ -23,8 +23,8 @@ export type { BoardDocument, CardDocument, KeptElsewhere } from "./board";
 export { boardSchema, boardSettings, cardSchema, defaultColumns } from "./board";
 export type { SheetDocument } from "./sheet";
 export { sheetSchema, sheetSettings } from "./sheet";
-export type { FurnitureDocument, FurnitureKind } from "./furniture";
-export { furnitureKinds, furniturePrices, furnitureSchema } from "./furniture";
+export type { FurnitureDocument, FurnitureKind, ShopKind } from "./furniture";
+export { costOf, furnitureKinds, furniturePrices, furnitureSchema, shopKinds } from "./furniture";
 export type { GroundPoint } from "./ground";
 export type { HookDocument } from "./hook";
 export { hookDocumentId, hookMinutes, hookSchema } from "./hook";
@@ -61,8 +61,12 @@ export type {
 export type { PurseChangeKind, PurseDocument } from "./purse";
 export { acornSettings, mainPurseId, purseChangeKinds, purseSchema } from "./purse";
 export type { LeaseDocument, RunnerDocument, RunnerKind, RunnerSettings } from "./runner";
+export type { TalliesDocument, TallyKind } from "./tally";
+export { mainTalliesId, talliesSchema, tallyKinds } from "./tally";
 export { leaseSchema, runnerKinds, runnerSchema, runnerSettings, serverClaim } from "./runner";
 export type { ReviewVerdict, TaskDocument, TaskReview, TaskState } from "./task";
+export type { TreasureFind, TreasureKind } from "./treasure";
+export { isTreasure, treasureFinds, treasureKinds } from "./treasure";
 export {
   finishedTaskStates,
   reviewVerdicts,

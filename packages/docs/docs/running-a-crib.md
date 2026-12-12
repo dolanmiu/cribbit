@@ -429,6 +429,28 @@ its card: the work, who finished it and when, and each keepsake, opened in a new
 the web or shown as a path to copy if it's a file. Only `http` and `https` addresses are ever
 links, which the rules insist on too.
 
+### Treasures
+
+The crib keeps two tallies, in `tallies/main`: tasks done, and finished work looked over. Each
+treasure turns up when one of them reaches its milestone (`treasureFinds` in `@cribbit/models`).
+Counting care as well as work means looking work over finds treasures too, not only getting more
+done.
+
+A tally moves only by what the same write does to a task, as the purse does: one `done` as a task
+moves to done, and one `lookedOver` as a review appears on a task. A task is done once and reviewed
+once, so each counts once. The write that ends a task (`TaskWrites.end`), answering a sample
+critter's question (`answerQuestion`), and the write that looks work over (`TaskWrites.review`)
+each count beside what they change, in the same transaction. Every writer moves its own tally by
+one, from whatever is stored by then, so two counted at once both count. A crib that has counted
+nothing has no tallies yet, and its first count writes them; nobody deletes them.
+
+Which treasures a crib has found follows from its tallies (`foundTreasures`), so nothing else is
+stored for them. A treasure goes down as a piece of furniture whose id is its own kind, so there's
+only ever one of each, and the rules let it be placed, free, only once the tally behind it has
+reached its milestone. It has no price, so the purse can neither sell one nor refund it. The meadow
+says what turned up when it sees the tallies cross a milestone (`newlyFound`), naming the critter
+whose task was counted last.
+
 ## Tuning
 
 Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented

@@ -16,6 +16,7 @@ by what it's for.
 Each piece costs acorns, which the crib earns by finishing tasks (see
 [Acorns](./the-meadow.md#acorns)). Putting a piece away gives its price back. Prices live in
 `furniturePrices` in `@cribbit/models`, beside the list of pieces, so the rules can charge them.
+[Treasures](#treasures) aren't bought: the crib finds them.
 
 ## Work aisle
 
@@ -47,6 +48,29 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 | ------------ | ----: | ----------------------------------------------------------------------------------- |
 | Potted plant |    10 | **How it's growing**: flowers while something goes well, and wilts while it doesn't |
 | Rug          |    15 | Softens a room. Critters walk straight over it                                      |
+
+## Treasures
+
+Treasures are garden ornaments the crib finds as its work goes on, rather than buys. Each turns up
+when the crib has done enough tasks, or looked enough work over:
+
+| Treasure      | Turns up with                 | What it is                                    |
+| ------------- | ----------------------------- | --------------------------------------------- |
+| Watering can  | 1 task done                   | A little terracotta watering can              |
+| Garden gnome  | 10 tasks done                 | A gnome in a pointed hat                      |
+| Sundial       | 50 tasks done                 | A stone sundial with a brass gnomon           |
+| Spyglass      | 1 piece of work looked over   | A brass spyglass on a tripod                  |
+| Bird bath     | 10 pieces of work looked over | A stone bird bath, with a bird come to splash |
+| Stone lantern | 50 pieces of work looked over | A stone lantern that glows through the night  |
+
+They live in Buy mode's **Treasures** aisle. One the crib has found says **Found**, and goes down
+free; one it hasn't shows how far the crib has got, such as **7/10**, and picking it up says
+what's left. There's one of each, so a treasure already out says **Out**. Putting one away puts it
+back on its shelf, to go out again whenever you like. Critters walk round them; they're for looking
+at. Click one in Live mode and its card says what turned it up.
+
+What turns each up is `treasureFinds` in `@cribbit/models`, beside the list of treasures, so the
+rules can check a treasure was found before it goes down.
 
 ## Where critters go
 

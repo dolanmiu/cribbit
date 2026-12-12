@@ -18,6 +18,7 @@ import {
 } from "@cribbit/models";
 
 import { purseChange, purseOf, purseRef } from "./purse";
+import { talliesOf, talliesRef, tallyChange } from "./tallies";
 import { lackedByOlderTask } from "./taskWrites";
 
 /** How a sample critter's task ends once someone answers it: handed in, unless it wasn't allowed. */
@@ -53,9 +54,10 @@ export const answerQuestion = async (
   );
 
   await runTransaction(db, async (transaction) => {
-    const [critter, purse] = await Promise.all([
+    const [critter, purse, tallies] = await Promise.all([
       transaction.get(ref),
       transaction.get(purseRef(db, cribId)),
+      transaction.get(talliesRef(db, cribId)),
     ]);
     const { question, home } = (critter.data() ?? {}) as Partial<CritterDocument>;
 
@@ -79,13 +81,18 @@ export const answerQuestion = async (
       });
     }
 
-    // One write to the purse names one task, so a critter's first waiting task is what earns.
+    // A write to the purse or the tallies names one task: a critter's first waiting task counts.
     const [earner] = waiting.docs;
 
     if (outcome === "done" && earner !== undefined) {
       transaction.set(
         purseRef(db, cribId),
         purseChange(purseOf(purse), acornSettings.perTask, "earned", earner.id, uid),
+        { merge: true },
+      );
+      transaction.set(
+        talliesRef(db, cribId),
+        tallyChange(talliesOf(tallies), "done", earner.id, uid),
         { merge: true },
       );
     }

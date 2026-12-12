@@ -1,13 +1,14 @@
 import { type GroundPoint, groundPointSpec } from "./ground";
 import { limits } from "./limits";
 import type { DocumentSchema, Timestamp } from "./schema";
+import { isTreasure, type TreasureKind, treasureKinds } from "./treasure";
 
 /**
  * Every piece there is to buy, by the id stored in `kind`. What each is and
  * does is the catalogue's business (`furnitureSpecs` in `@cribbit/crib`);
  * listing them here lets the rules refuse a piece nobody could draw.
  */
-export const furnitureKinds = [
+export const shopKinds = [
   "bookshelf",
   "filing-cabinet",
   "workbench",
@@ -26,7 +27,12 @@ export const furnitureKinds = [
   "whiteboard",
 ] as const;
 
-export type FurnitureKind = (typeof furnitureKinds)[number];
+export type ShopKind = (typeof shopKinds)[number];
+
+/** Every piece that can stand in a crib: those bought, and the treasures a crib finds. */
+export const furnitureKinds = [...shopKinds, ...treasureKinds] as const;
+
+export type FurnitureKind = ShopKind | TreasureKind;
 
 /**
  * What each piece costs in acorns, which a crib earns by finishing tasks (see
@@ -35,7 +41,7 @@ export type FurnitureKind = (typeof furnitureKinds)[number];
  * Small things for a corner cost little; pieces agents work at, and the
  * biggest pieces to rest in, cost most.
  */
-export const furniturePrices: Readonly<Record<FurnitureKind, number>> = {
+export const furniturePrices: Readonly<Record<ShopKind, number>> = {
   bookshelf: 30,
   "filing-cabinet": 30,
   workbench: 35,
@@ -52,6 +58,11 @@ export const furniturePrices: Readonly<Record<FurnitureKind, number>> = {
   rug: 15,
   "kanban-board": 40,
   whiteboard: 40,
+};
+
+/** What putting a piece down costs: its price, or nothing for a treasure, which is found instead. */
+export const costOf = (kind: FurnitureKind): number => {
+  return isTreasure(kind) ? 0 : furniturePrices[kind];
 };
 
 /**

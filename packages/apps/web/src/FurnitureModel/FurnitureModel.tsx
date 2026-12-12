@@ -15,6 +15,14 @@ import {
   ToyChest,
 } from "./HomePieces/HomePieces";
 import { KanbanBoard } from "./KanbanBoard/KanbanBoard";
+import {
+  BirdBath,
+  GardenGnome,
+  Spyglass,
+  StoneLantern,
+  Sundial,
+  WateringCan,
+} from "./Treasures/Treasures";
 import { Whiteboard } from "./Whiteboard/Whiteboard";
 import { Bookshelf, FilingCabinet, Letterbox, Workbench } from "./WorkPieces/WorkPieces";
 
@@ -48,6 +56,12 @@ const models: Readonly<Record<FurnitureKind, ComponentType<PieceProps>>> = {
   rug: Rug,
   "kanban-board": KanbanBoard,
   whiteboard: Whiteboard,
+  "watering-can": WateringCan,
+  "garden-gnome": GardenGnome,
+  sundial: Sundial,
+  spyglass: Spyglass,
+  "bird-bath": BirdBath,
+  "stone-lantern": StoneLantern,
 };
 
 type FurnitureModelProps = {
