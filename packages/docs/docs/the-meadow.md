@@ -113,13 +113,17 @@ work over, and the first verdict to arrive decides.
 
 ### A piece's card
 
-Clicking furniture shows what it does beyond being furniture:
+Clicking furniture pops up its card, drawn a little like the piece itself:
 
-- **Hooks**, such as what's on the calendar today: what each shows, who wired it up and how often
-  it's looked up again, with **Ask** buttons to have a critter wire it up or look it up again. See
-  [Furniture](./furniture.md#hooks).
-- **What it keeps**: a kanban board's cards, a filing cabinet's notes or a whiteboard's diagrams.
-  See [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
+- **Hooks**, such as what's on the calendar today: a calendar shows today's page, a letterbox how
+  many letters wait, and a potted plant how it's growing on a garden stake. Each says who wired it
+  up and how often it's looked up again, with **Ask** buttons to have a critter wire it up or look
+  it up again. See [Furniture](./furniture.md#hooks).
+- **What it keeps**: a kanban board's cards pinned to cork, a filing cabinet's notes as folders in
+  its drawer, or a whiteboard's diagrams. See
+  [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
+- **Its tag**, as in a shop: what critters use it for, how many it seats and who's in it now, and
+  what it's worth (you get it all back if you put it away), or for a treasure, what turned it up.
 
 Only critters with an agent can be asked, which means those a terminal moved in for a checkout.
 

@@ -24,10 +24,22 @@
       rgb(110 80 50 / 30%) calc(10% - 1px) 10%
     ),
     linear-gradient(90deg, #ead1a8, #e0c294);
-  box-shadow:
-    0 2px 0 #b4756b,
-    0 6px 0 -1px #8b6a4f;
   clip-path: polygon(0 6%, 50% 0, 100% 6%, 100% 100%, 0 100%);
+}
+
+/* The stake pushed into a terracotta pot's soil. */
+.plant-stake__post {
+  display: grid;
+  justify-items: center;
+}
+
+.plant-stake__pot {
+  width: 3rem;
+  height: 1.6rem;
+  margin-top: -0.3rem;
+  border-top: 0.35rem solid #6b5140;
+  background: linear-gradient(90deg, #a5665c, #c0857a 40%, #a5665c);
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
 }
 
 .plant-stake__fill {

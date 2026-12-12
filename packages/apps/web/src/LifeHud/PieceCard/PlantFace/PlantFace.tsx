@@ -27,21 +27,24 @@ export const PlantFace = ({ row, askers, onAsk }: HookFaceProps) => {
   return (
     <>
       <div className="plant-stake" data-growth={level === null ? "unwired" : growth}>
-        <div
-          aria-label={row.label}
-          aria-valuemax={fullLevel}
-          aria-valuemin={0}
-          aria-valuenow={level ?? undefined}
-          aria-valuetext={
-            level === null
-              ? "Not wired up yet"
-              : `${level} of ${fullLevel}, ${growthWords[growth].toLowerCase()}`
-          }
-          className="plant-stake__gauge"
-          role="meter"
-          style={{ "--level": (level ?? 0) / fullLevel } as CSSProperties}
-        >
-          <span className="plant-stake__fill" />
+        <div className="plant-stake__post">
+          <div
+            aria-label={row.label}
+            aria-valuemax={fullLevel}
+            aria-valuemin={0}
+            aria-valuenow={level ?? undefined}
+            aria-valuetext={
+              level === null
+                ? "Not wired up yet"
+                : `${level} of ${fullLevel}, ${growthWords[growth].toLowerCase()}`
+            }
+            className="plant-stake__gauge"
+            role="meter"
+            style={{ "--level": (level ?? 0) / fullLevel } as CSSProperties}
+          >
+            <span className="plant-stake__fill" />
+          </div>
+          <span aria-hidden="true" className="plant-stake__pot" />
         </div>
         <p className="plant-stake__label">
           <span className="plant-stake__heading">{row.label}</span>

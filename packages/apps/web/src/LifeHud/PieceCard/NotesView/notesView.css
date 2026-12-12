@@ -95,3 +95,8 @@
   font-size: 0.9rem;
   text-align: center;
 }
+
+/* The form to file a copy shows nothing while no critter can be asked, and nor does its slip. */
+.notes-view > .hud-slip:empty {
+  display: none;
+}

@@ -6,7 +6,7 @@
 .letterbox-face {
   display: grid;
   align-items: center;
-  gap: 0.9rem;
+  gap: 1.6rem;
   grid-template-columns: auto 1fr;
   padding: 0.6rem 0.2rem 0.2rem;
 }
@@ -68,14 +68,14 @@
 .letterbox-face__flag {
   position: absolute;
   top: 1.6rem;
-  right: -0.5rem;
+  right: -0.2rem;
   width: 0.35rem;
   height: 1.9rem;
   border-radius: 0.1rem;
   background: #b4756b;
   transform-origin: 50% 100%;
   rotate: 90deg;
-  translate: 0.4rem 0.6rem;
+  translate: 0 0.6rem;
   transition: rotate 300ms var(--hud-ease);
 }
 
@@ -92,7 +92,7 @@
 
 .letterbox-face[data-flag-up="true"] .letterbox-face__flag {
   rotate: 0deg;
-  translate: 0.4rem -0.2rem;
+  translate: 0 -0.2rem;
 }
 
 .letterbox-face__label {

@@ -164,11 +164,22 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   keepsakes that task left); work sent back is queued first for the same
   critter (`firstOrder`) by `CribGate`'s `reviewTask`.
   The tray owns the selection, so `CritterRoster` and the card always agree on
-  who is in view. A piece clicked in the meadow raises `src/LifeHud/PieceCard`
+  who is in view. A piece clicked in the meadow pops up `src/LifeHud/PieceCard`
   in the critter card's place (`IsometricRtsDemo` holds which, and choosing a
-  critter closes it): each hook written out in full (`pieceHooks`), and
-  buttons that queue a critter's agent the task to wire it up. Both cards
-  share their paper shell, header and slips, `hudCard.css`. A flower clicked in
+  critter closes it), drawn a little like the thing itself. A calendar,
+  letterbox or potted plant shows its hook as a face of its own
+  (`CalendarFace`, `LetterboxFace`, `PlantFace`, by `hookFaces`); any other
+  hook is a slip (`HookItem`), each written out in full (`pieceHooks`). Under
+  either, `HookWiring` says how it was wired and has buttons that queue a
+  critter's agent the task to wire it up. A kanban board is a cork board
+  (`BoardView`), a filing cabinet a drawer of folders (`NotesView`) and a
+  whiteboard a framed board (`WhiteboardView`). Every piece hangs a shop tag
+  (`PieceTag`, its lines from `pieceFacts`): what it's for, who's in it now
+  (`MeadowCritters` reports who sits where through `onUsers`), and what it's
+  worth or what turned a treasure up. The meadow's calendar and plant share
+  `src/furniture/calendarPage` and `plantGrowth` with the card, so both say
+  the same. Both cards share their paper shell, header and slips,
+  `hudCard.css`. A flower clicked in
   the garden raises `src/LifeHud/FlowerCard` the same way: the finished task
   and each keepsake its agent left (`src/LifeHud/KeepsakeItem`, shared with the
   critter card), a web one as a link (only ever `http` or `https`) and a file
