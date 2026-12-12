@@ -10,11 +10,16 @@ import {
   wireUpTitle,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
+import { costOf } from "@cribbit/models";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { PieceCard } from "./PieceCard";
+
+/** What the open card's shop tag says against `label`. */
+const factOf = (label: string): string | null =>
+  screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent ?? null;
 
 const calendar: PlacedFurniture = {
   id: "cal-1",
@@ -23,6 +28,7 @@ const calendar: PlacedFurniture = {
   rotation: 0,
 };
 const rug: PlacedFurniture = { id: "rug-1", kind: "rug", at: { x: 2, z: 4 }, rotation: 0 };
+const bed: PlacedFurniture = { id: "bed-1", kind: "bed", at: { x: 3, z: 4 }, rotation: 0 };
 const wireUpToday = wireUpTitle("calendar", furnitureSpecs.calendar.hooks[0], "cal-1");
 
 /** The sample crib with Pip moved into a checkout, so its agent can be asked. */
@@ -37,9 +43,11 @@ const Harness = ({
   hooks,
   boards,
   agent = true,
+  using,
   onQueue,
 }: {
   piece?: PlacedFurniture;
+  using?: readonly string[];
   hooks?: readonly StoredHook[];
   boards?: Boards;
   agent?: boolean;
@@ -56,6 +64,7 @@ const Harness = ({
       onClose={() => setClosed(true)}
       onQueue={onQueue ?? meadow.queueTask}
       piece={piece}
+      using={using}
     />
   );
 };
@@ -128,16 +137,37 @@ describe("PieceCard", () => {
 
     const card = screen.getByRole("region", { name: "Garden gnome" });
 
-    expect(card).toHaveTextContent(
-      "A gnome in a pointed hat, keeping an eye on things. Found with 10 tasks done.",
-    );
-    expect(card).not.toHaveTextContent("Nothing on the");
+    expect(card).toHaveTextContent("A gnome in a pointed hat, keeping an eye on things");
+    expect(factOf("Found with")).toBe("10 tasks done");
+    expect(card).not.toHaveTextContent("acorns");
+    expect(screen.queryByRole("button", { name: /^Ask/ })).not.toBeInTheDocument();
   });
 
-  it("says a piece with no hooks has nothing to wire, and closes", () => {
+  it("hangs a plain piece's shop tag: what it's for, who's in it and what it's worth", () => {
+    render(<Harness piece={bed} using={["pip"]} />);
+
+    expect(screen.getByRole("region", { name: "Bed" })).toHaveTextContent(furnitureSpecs.bed.blurb);
+    expect(factOf("Good for")).toBe("a nap, when a critter's tired");
+    expect(factOf("Room for")).toBe("1 critter");
+    expect(factOf("Here now")).toBe("Pip");
+    expect(factOf("Worth")).toBe(`${costOf("bed")} acorns, all back if it's put away`);
+  });
+
+  it("says nobody's in a piece nobody's using, and leaves seats off a piece with none", () => {
+    const { unmount } = render(<Harness piece={bed} />);
+
+    expect(factOf("Here now")).toBe("Nobody");
+    unmount();
+
     render(<Harness piece={rug} />);
 
-    expect(screen.getByRole("region", { name: "Rug" })).toHaveTextContent("Nothing on the Rug");
+    expect(screen.queryByText("Here now")).not.toBeInTheDocument();
+    expect(screen.queryByText("Good for")).not.toBeInTheDocument();
+    expect(factOf("Worth")).toMatch(/acorns/);
+  });
+
+  it("closes", () => {
+    render(<Harness piece={rug} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Close the Rug's card" }));
 

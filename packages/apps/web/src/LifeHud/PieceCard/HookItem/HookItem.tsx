@@ -1,8 +1,5 @@
-import { useState } from "react";
-
-import { Button } from "@cribbit/core/ui/components/button";
-
 import { PluginIcon } from "../../HudIcon";
+import { HookWiring } from "../HookWiring/HookWiring";
 import type { Asker, HookRow } from "../pieceHooks";
 
 type HookItemProps = {
@@ -14,14 +11,10 @@ type HookItemProps = {
 };
 
 /**
- * One hook on a piece: what it shows (or what it's for, until it's wired),
- * how it was wired and kept, and who to ask. Once a critter has it in hand
- * the card says so instead, since the task's on its queue for all to see.
+ * One hook on a piece with no face of its own to show it: what it shows (or
+ * what it's for, until it's wired), then how it's kept and who to ask.
  */
 export const HookItem = ({ row, askers, onAsk }: HookItemProps) => {
-  const [failed, setFailed] = useState(false);
-  const verb = row.shows === null ? "wire up" : "wire up again";
-
   return (
     <li className="hud-slip hook-item" data-wired={row.shows !== null}>
       <h3 className="hook-item__label">
@@ -33,35 +26,7 @@ export const HookItem = ({ row, askers, onAsk }: HookItemProps) => {
       ) : (
         <p className="hook-item__shows">{row.shows}</p>
       )}
-      {row.wiring !== null && <p className="hook-item__wiring">{row.wiring}</p>}
-      {row.kept !== null && <p className="hook-item__kept">{row.kept}</p>}
-
-      {row.inHand !== null ? (
-        <p className="hook-item__in-hand">{`${row.inHand} is on it.`}</p>
-      ) : (
-        askers.length > 0 && (
-          <div className="hook-item__askers">
-            {askers.map((asker) => (
-              <Button
-                aria-label={`Ask ${asker.name} to ${verb} "${row.label}"`}
-                className="hook-item__ask"
-                key={asker.id}
-                onClick={() => {
-                  setFailed(false);
-                  onAsk(asker.id).catch(() => setFailed(true));
-                }}
-                size="sm"
-                variant="outline"
-              >
-                {`Ask ${asker.name}`}
-              </Button>
-            ))}
-          </div>
-        )
-      )}
-      <p aria-live="polite" className="hook-item__note">
-        {failed ? "That didn't save. Try again." : null}
-      </p>
+      <HookWiring askers={askers} onAsk={onAsk} row={row} />
     </li>
   );
 };

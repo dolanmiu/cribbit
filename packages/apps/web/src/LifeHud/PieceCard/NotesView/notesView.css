@@ -1,21 +1,74 @@
 /*
- * A filing cabinet's notes as paper slips (hudCard.css), each folded to its
- * title, opening to the text with its line breaks kept, and scrolling once
- * the drawer holds more than the card has room for.
+ * A filing cabinet's open drawer: sage-painted metal, as the cabinet in the
+ * meadow, with a brass label holder on its front, and the notes standing in
+ * it as manila folders, each titled on its tab, opening to the text with its
+ * line breaks kept, and scrolling once the drawer holds more than the card
+ * has room for.
  */
 .notes-view {
   display: grid;
   gap: 0.5rem;
 }
 
+.notes-view__drawer {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(#9cc0a0, #86ab8b);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 35%),
+    inset 0 -3px 0 rgb(40 70 50 / 22%),
+    0 4px 10px rgb(60 90 70 / 22%);
+}
+
+/* A brass frame holding a card that names the drawer. */
+.notes-view__holder {
+  justify-self: center;
+  padding: 0.1rem 0.9rem;
+  border: 3px solid #c9a15a;
+  border-radius: 0.2rem;
+  background: #fffdf4;
+  box-shadow:
+    inset 0 1px 2px rgb(90 70 40 / 25%),
+    0 1px 0 rgb(255 255 255 / 40%);
+  color: var(--hud-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .notes-view__list {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.55rem;
   max-height: 22rem;
   margin: 0;
-  padding: 0;
+  padding: 0.4rem 0 0;
   overflow-y: auto;
   list-style: none;
+}
+
+/* A manila folder, its tab standing up at the top left with the title on it. */
+.notes-view__note {
+  position: relative;
+  padding: 0.45rem 0.7rem 0.4rem;
+  border-radius: 0 0.35rem 0.35rem;
+  background: #f3dfae;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 45%),
+    0 2px 3px rgb(60 70 40 / 22%);
+}
+
+.notes-view__note::before {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 40%;
+  height: 0.4rem;
+  border-radius: 0.35rem 0.35rem 0 0;
+  background: #f3dfae;
+  content: "";
 }
 
 .notes-view__title {
@@ -26,9 +79,24 @@
 
 .notes-view__text {
   margin: 0.35rem 0;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.2rem;
+  background: #fffdf4;
   color: var(--hud-ink);
   font-size: 0.9rem;
   line-height: 1.35;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.notes-view__empty {
+  margin: 0;
+  color: #f8fbf3;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* The form to file a copy shows nothing while no critter can be asked, and nor does its slip. */
+.notes-view > .hud-slip:empty {
+  display: none;
 }

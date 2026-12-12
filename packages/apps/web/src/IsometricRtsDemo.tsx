@@ -12,7 +12,7 @@ import type { PlacedFurniture } from "./furniture/footprint";
 import { useBuyMode } from "./furniture/useBuyMode";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
-import { MeadowCritters } from "./MeadowCritters/MeadowCritters";
+import { MeadowCritters, type PieceUsers } from "./MeadowCritters/MeadowCritters";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
 import { Structures } from "./Structures/Structures";
 import { TaskGarden } from "./TaskGarden/TaskGarden";
@@ -95,6 +95,8 @@ export const IsometricRtsDemo = ({
     setCritter(critterId);
   }, []);
   const closeCard = useCallback(() => setChosen(null), []);
+  // Who the meadow has using each piece, for a piece's card to say who's in it.
+  const [users, setUsers] = useState<PieceUsers>(() => new Map());
   // The speech bubbles up over the meadow, which keeps each over its critter's head.
   const bubbles = useMemo(() => new Map<string, HTMLElement>(), []);
   const live = mode === "live";
@@ -171,6 +173,7 @@ export const IsometricRtsDemo = ({
             onCritter={live ? chooseCritter : null}
             plan={crib.plan}
             tasks={crib.tasks}
+            onUsers={setUsers}
           />
           <TaskGarden
             chosen={flower}
@@ -214,7 +217,14 @@ export const IsometricRtsDemo = ({
         mode={mode}
         onModeChange={handleModeChange}
         onRecentre={pan.recentre}
-        chosen={{ piece, flower, critter, chooseCritter, close: closeCard }}
+        chosen={{
+          piece,
+          using: piece === null ? [] : (users.get(piece.id) ?? []),
+          flower,
+          critter,
+          chooseCritter,
+          close: closeCard,
+        }}
         panStatus={pan.panStatus}
       />
     </main>

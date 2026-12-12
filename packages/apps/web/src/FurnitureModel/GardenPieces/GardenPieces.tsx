@@ -1,5 +1,6 @@
 import { furnitureSpecs, hookNumber } from "@cribbit/crib";
 
+import { growthOf } from "../../furniture/plantGrowth";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
 
@@ -12,17 +13,6 @@ const leaves: readonly (readonly [number, number, number])[] = [
   [3.2, 0.5, -0.1],
   [5.3, 0.55, -0.06],
 ];
-
-/** How a plant wired up to something is growing, from how well that is going. */
-type Growth = "wilting" | "growing" | "flowering";
-
-const growthOf = (level: number | null): Growth => {
-  if (level === null) {
-    return "growing";
-  }
-
-  return level < 40 ? "wilting" : level >= 80 ? "flowering" : "growing";
-};
 
 /** Where the flowers sit on a plant that's flowering. */
 const flowers: readonly (readonly [number, number, number])[] = [

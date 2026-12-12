@@ -1,12 +1,47 @@
 /*
- * A whiteboard's diagrams, each on a paper slip (hudCard.css), scaled to the
- * card's width and scrolling once there are more than it has room for.
+ * A whiteboard: a glossy white board in a brushed aluminium frame, with a
+ * sheen across it and the pens lying on the tray beneath. Its diagrams are
+ * scaled to the card's width, and the board scrolls once there are more than
+ * it has room for.
  */
 .whiteboard-view {
   display: grid;
-  gap: 0.5rem;
+}
+
+.whiteboard-view__board {
+  display: grid;
+  gap: 0.9rem;
   max-height: 28rem;
+  padding: 0.8rem 0.9rem;
   overflow-y: auto;
+  border: 0.4rem solid #cfd5d6;
+  border-radius: 0.35rem;
+  background:
+    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 70%) 42%, transparent 55%), #fbfcfb;
+  box-shadow:
+    inset 0 0 0 1px #e4e8e8,
+    0 0 0 1px #aeb6b8,
+    0 4px 10px rgb(70 85 90 / 18%);
+}
+
+/* The tray under the board, with the pens lying on it. */
+.whiteboard-view__tray {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  height: 0.55rem;
+  margin: 0 0.6rem;
+  padding: 0 0.8rem;
+  border-radius: 0 0 0.3rem 0.3rem;
+  background: linear-gradient(#c3cacb, #a9b1b3);
+}
+
+.whiteboard-view__pen {
+  width: 1.6rem;
+  height: 0.35rem;
+  border-radius: 0.2rem 0.05rem 0.05rem 0.2rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+  translate: 0 -0.1rem;
 }
 
 .whiteboard-view__diagram {

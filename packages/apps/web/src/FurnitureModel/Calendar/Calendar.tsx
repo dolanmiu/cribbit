@@ -1,8 +1,8 @@
 import { furnitureSpecs } from "@cribbit/crib";
 
+import { calendarPage } from "../../furniture/calendarPage";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
-import { calendarPage } from "./calendarPage";
 import { usePageTexture } from "./usePageTexture";
 
 /** How far the board leans back on its stand, in radians. */

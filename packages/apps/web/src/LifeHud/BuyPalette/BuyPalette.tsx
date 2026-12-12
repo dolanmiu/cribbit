@@ -7,8 +7,8 @@ import { type CatalogueAisle, furnitureSpecs } from "@cribbit/crib";
 import { acornSettings, costOf, type FurnitureKind, furnitureKinds } from "@cribbit/models";
 
 import type { HeldPiece } from "../../furniture/buyMode";
+import { FurnitureIcon } from "../FurnitureIcon";
 import { AcornIcon } from "../HudIcon";
-import { FurnitureIcon } from "./FurnitureIcon";
 import { type Shelf, shelfLabelOf, type ShelfTag, shelfTagOf, shelfTipOf } from "./shelfTag";
 
 import "./buyPalette.css";

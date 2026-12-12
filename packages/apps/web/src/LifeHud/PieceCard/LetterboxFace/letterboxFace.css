@@ -1,0 +1,120 @@
+/*
+ * A letterbox's front: a teal box with a rounded top and a dark mouth, its
+ * terracotta flag raised while letters wait, envelopes in paper and butter
+ * poking out, and a paper label saying how many.
+ */
+.letterbox-face {
+  display: grid;
+  align-items: center;
+  gap: 1.6rem;
+  grid-template-columns: auto 1fr;
+  padding: 0.6rem 0.2rem 0.2rem;
+}
+
+.letterbox-face__box {
+  position: relative;
+  display: grid;
+  width: 5.2rem;
+  height: 4.4rem;
+  border-radius: 2.6rem 2.6rem 0.5rem 0.5rem;
+  background: linear-gradient(160deg, #7fb7bf, #5f99a2);
+  box-shadow:
+    inset 0 -6px 0 rgb(30 60 66 / 18%),
+    inset 0 3px 0 rgb(255 255 255 / 30%),
+    0 4px 8px rgb(50 80 86 / 22%);
+  place-items: center;
+}
+
+.letterbox-face__mouth {
+  position: relative;
+  display: block;
+  width: 3.4rem;
+  height: 0.9rem;
+  border-radius: 0.3rem;
+  background: #2f4b50;
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 35%);
+}
+
+/* Envelopes fanned out of the mouth, each with its flap drawn on. */
+.letterbox-face__letter {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 50%;
+  width: 2.2rem;
+  height: 1.4rem;
+  border: 1px solid #d8c9a6;
+  border-radius: 0.15rem;
+  background:
+    linear-gradient(155deg, transparent 49%, rgb(150 130 90 / 35%) 50%, transparent 53%) top left /
+      50% 60% no-repeat,
+    linear-gradient(205deg, transparent 49%, rgb(150 130 90 / 35%) 50%, transparent 53%) top right /
+      50% 60% no-repeat,
+    #fffdf4;
+  translate: -50% 0;
+}
+
+.letterbox-face__letter:nth-child(2) {
+  background-color: #fbeeb8;
+  rotate: -9deg;
+  translate: -85% 0.05rem;
+}
+
+.letterbox-face__letter:nth-child(3) {
+  rotate: 8deg;
+  translate: -15% 0.1rem;
+}
+
+/* The flag on its side, down until letters wait. */
+.letterbox-face__flag {
+  position: absolute;
+  top: 1.6rem;
+  right: -0.2rem;
+  width: 0.35rem;
+  height: 1.9rem;
+  border-radius: 0.1rem;
+  background: #b4756b;
+  transform-origin: 50% 100%;
+  rotate: 90deg;
+  translate: 0 0.6rem;
+  transition: rotate 300ms var(--hud-ease);
+}
+
+.letterbox-face__flag::before {
+  position: absolute;
+  top: 0;
+  left: 0.3rem;
+  width: 0.9rem;
+  height: 0.6rem;
+  border-radius: 0 0.15rem 0.15rem 0;
+  background: #b4756b;
+  content: "";
+}
+
+.letterbox-face[data-flag-up="true"] .letterbox-face__flag {
+  rotate: 0deg;
+  translate: 0 -0.2rem;
+}
+
+.letterbox-face__label {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.letterbox-face__count {
+  color: var(--hud-ink);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.letterbox-face__hint {
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letterbox-face__flag {
+    transition: none;
+  }
+}

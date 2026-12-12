@@ -1,11 +1,34 @@
 /*
- * A piece's card, in the card the tray raises (hudCard.css): its hooks, each
- * written out in full, since the meadow is too small to read them.
+ * A piece's card, in the card the tray raises (hudCard.css), popping up from
+ * the tray as a thing handed over would: the piece's own face (a calendar's
+ * page, a cork board, a drawer of folders) and its shop tag below.
  */
 .piece-card {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.6rem;
   width: 23rem;
+  max-height: calc(100vh - 12rem);
+  overflow-y: auto;
+  animation: piece-card-pop 380ms var(--hud-ease);
+  transform-origin: 2rem 100%;
+}
+
+@keyframes piece-card-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem) scale(0.9);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-0.15rem) scale(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-card {
+    animation: none;
+  }
 }
 
 .piece-card__hooks {
@@ -14,6 +37,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* How a face's hook is wired, and who to ask, tucked under the face. */
+.piece-card__wiring {
+  display: grid;
+  gap: 0.2rem;
 }
 
 /*
@@ -50,7 +79,7 @@
   overflow-wrap: anywhere;
 }
 
-.hook-item :is(.hook-item__hint, .hook-item__wiring, .hook-item__kept, .hook-item__in-hand) {
+.piece-card :is(.hook-item__hint, .hook-item__wiring, .hook-item__kept, .hook-item__in-hand) {
   margin: 0;
   color: var(--hud-muted);
   font-size: 0.85rem;
@@ -59,7 +88,7 @@
 }
 
 /* Someone has it in hand: the working chip's sage. */
-.hook-item .hook-item__in-hand {
+.piece-card .hook-item__in-hand {
   color: #3f5a47;
 }
 
@@ -77,17 +106,21 @@
   line-height: 1.3;
 }
 
+.hook-item__note:empty {
+  display: none;
+}
+
 /* A board needs room for its columns side by side, and a diagram to be read. */
-.piece-card[data-keeps="board"],
-.piece-card[data-keeps="diagrams"] {
+.piece-card[data-face="board"],
+.piece-card[data-face="diagrams"] {
   width: 32rem;
 }
 
 /* On a phone the card spans the screen (see hudCard.css). */
 @media (max-width: 480px) {
   .piece-card,
-  .piece-card[data-keeps="board"],
-  .piece-card[data-keeps="diagrams"] {
+  .piece-card[data-face="board"],
+  .piece-card[data-face="diagrams"] {
     width: calc(100vw - 1.5rem);
   }
 }

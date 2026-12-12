@@ -1,0 +1,147 @@
+/*
+ * A piece's shop tag: warm card stock with a reinforced eyelet and a loop of
+ * twine through it, as a tag on a piece in a furniture shop. Its ledger reads
+ * across dotted leaders, as a price list does.
+ */
+.piece-tag {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem 0.7rem 2.3rem;
+  border: 1px solid #dcc79f;
+  border-radius: 0.35rem 0.9rem 0.9rem 0.35rem;
+  background:
+    radial-gradient(circle at 18% 30%, rgb(255 255 255 / 45%), transparent 55%),
+    repeating-linear-gradient(-12deg, rgb(170 140 90 / 5%) 0 2px, transparent 2px 5px), #f7ebcd;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 70%) inset,
+    0 3px 8px rgb(110 88 52 / 16%);
+  color: var(--hud-ink);
+}
+
+/* The tag's notched end, where the eyelet is punched. */
+.piece-tag::before {
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  width: 0.9rem;
+  height: 1.8rem;
+  border: 1px solid #dcc79f;
+  border-left: 0;
+  border-radius: 0 1rem 1rem 0;
+  background: var(--hud-paper);
+  content: "";
+  translate: 0 -50%;
+}
+
+/* A brass-ringed eyelet, with the twine looping through it and off the card. */
+.piece-tag__eyelet {
+  position: absolute;
+  top: 50%;
+  left: 1.05rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--hud-paper) 0 38%, #c9a15a 40% 62%, #a47e3f 64%);
+  box-shadow: 0 1px 1px rgb(90 70 40 / 30%);
+  translate: 0 -50%;
+}
+
+.piece-tag__eyelet::after {
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  width: 1.6rem;
+  height: 1.1rem;
+  border: 2px solid #b8925e;
+  border-right: 0;
+  border-radius: 1rem 0 0 1rem;
+  content: "";
+  translate: 0 -85%;
+}
+
+.piece-tag__head {
+  display: grid;
+  align-items: center;
+  gap: 0.65rem;
+  grid-template-columns: auto 1fr;
+}
+
+/* The glyph stamped in deep leaf ink, a little worn, in a ring. */
+.piece-tag__stamp {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid rgb(70 96 78 / 75%);
+  border-radius: 50%;
+  color: rgb(70 96 78 / 85%);
+  place-items: center;
+  rotate: -6deg;
+}
+
+.piece-tag__stamp .hud-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.piece-tag__blurb {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.piece-tag__ledger {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.piece-tag__fact {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.piece-tag__fact dt {
+  flex: none;
+  color: var(--hud-muted);
+}
+
+/* Dots leading across from the label to what it says, which sits at the far end. */
+.piece-tag__fact dd {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.piece-tag__fact dd::before {
+  flex: 1 0 1rem;
+  border-bottom: 2px dotted rgb(120 104 72 / 35%);
+  content: "";
+}
+
+/* Tied below a face, the tag is smaller and quieter. */
+.piece-tag[data-whole="false"] {
+  gap: 0.35rem;
+  padding-block: 0.5rem 0.45rem;
+}
+
+.piece-tag[data-whole="false"] .piece-tag__stamp {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.piece-tag[data-whole="false"] .piece-tag__stamp .hud-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.piece-tag[data-whole="false"] .piece-tag__blurb {
+  font-size: 0.85rem;
+}

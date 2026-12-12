@@ -1,0 +1,107 @@
+/*
+ * A page of a desk calendar: paper on three wire rings, with a terracotta
+ * band for the month, the day large in deep leaf, and what's on written on
+ * ruled lines in the hand the meadow writes in, as its calendar's page does.
+ */
+.desk-calendar {
+  position: relative;
+  display: grid;
+  margin: 0.5rem 0 0;
+  border: 1px solid #e3d6b8;
+  border-radius: 0.5rem 0.5rem 0.7rem 0.7rem;
+  background: #fffdf4;
+  box-shadow:
+    0 1px 0 #f1e7cf,
+    0 2px 0 #fffaf0,
+    0 3px 0 #e8dcc0,
+    0 6px 12px rgb(110 88 52 / 14%);
+}
+
+/* The wire rings binding the page, looping over its top edge. */
+.desk-calendar__rings {
+  position: absolute;
+  z-index: 1;
+  top: -0.65rem;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.desk-calendar__rings span {
+  width: 0.55rem;
+  height: 1.3rem;
+  border: 2px solid #9aa3a0;
+  border-radius: 0.4rem;
+  background: linear-gradient(90deg, rgb(255 255 255 / 60%), transparent);
+  box-shadow: 0 1px 1px rgb(40 50 45 / 25%);
+}
+
+.desk-calendar__month {
+  margin: 0;
+  padding: 0.55rem 0 0.35rem;
+  border-radius: 0.45rem 0.45rem 0 0;
+  background: linear-gradient(#be8277, #b4756b);
+  color: #fffdf4;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.desk-calendar__date {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0.2rem 0 0.1rem;
+}
+
+.desk-calendar__day {
+  color: var(--hud-leaf);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.desk-calendar__weekday {
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+}
+
+/* What's on, on ruled lines with a margin rule in faded terracotta. */
+.desk-calendar__page {
+  display: grid;
+  min-height: 4.6rem;
+  padding: 0.35rem 0.9rem 0.7rem 1.5rem;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 1.05rem,
+      rgb(180 117 107 / 35%) 1.05rem 1.15rem,
+      transparent 1.15rem
+    ),
+    repeating-linear-gradient(
+        transparent 0 calc(1.3rem - 1px),
+        rgb(120 150 170 / 28%) calc(1.3rem - 1px) 1.3rem
+      )
+      0 0.35rem;
+  line-height: 1.3rem;
+}
+
+.desk-calendar__heading {
+  color: var(--hud-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.desk-calendar__today {
+  color: var(--hud-ink);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.desk-calendar__blank {
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+}

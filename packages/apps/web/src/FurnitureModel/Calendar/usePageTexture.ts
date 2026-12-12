@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 
+import { type CalendarPage, wrapLines } from "../../furniture/calendarPage";
 import { furnitureColours as colours } from "../palette";
-import { type CalendarPage, wrapLines } from "./calendarPage";
 
 /** The page's size in pixels, in the page's own proportions. */
 const size = { width: 256, height: 320 } as const;

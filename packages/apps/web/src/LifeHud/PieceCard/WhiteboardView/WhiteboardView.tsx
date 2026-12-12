@@ -9,7 +9,7 @@ const Diagram = ({ diagram }: { readonly diagram: Sheet }) => {
   const drawing = useMermaid(diagram.text);
 
   return (
-    <figure className="hud-slip whiteboard-view__diagram">
+    <figure className="whiteboard-view__diagram">
       <figcaption className="whiteboard-view__title">{diagram.title}</figcaption>
       {drawing.kind === "drawn" ? (
         <div
@@ -31,9 +31,14 @@ const Diagram = ({ diagram }: { readonly diagram: Sheet }) => {
   );
 };
 
+/** The pens on the tray under the board, in the meadow's colours. */
+const pens = ["#46604e", "#b4756b", "#5f99a2"] as const;
+
 /**
  * A whiteboard's diagrams, each drawn in full, since the meadow shows only
- * the newest, small. Agents draw them in Mermaid; the household reads them.
+ * the newest, small: on the board itself, in its aluminium frame, with the
+ * pens on the tray beneath. Agents draw them in Mermaid; the household reads
+ * them.
  */
 export const WhiteboardView = ({
   furnitureId,
@@ -44,13 +49,20 @@ export const WhiteboardView = ({
 }) => {
   const diagrams = sheetsIn(furnitureId, sheets);
 
-  return diagrams.length === 0 ? (
-    <p className="hud-card__lede">Nothing drawn yet.</p>
-  ) : (
+  return (
     <div className="whiteboard-view">
-      {diagrams.map((diagram) => (
-        <Diagram diagram={diagram} key={diagram.id} />
-      ))}
+      <div className="whiteboard-view__board">
+        {diagrams.length === 0 ? (
+          <p className="whiteboard-view__note">Nothing drawn yet.</p>
+        ) : (
+          diagrams.map((diagram) => <Diagram diagram={diagram} key={diagram.id} />)
+        )}
+      </div>
+      <span aria-hidden="true" className="whiteboard-view__tray">
+        {pens.map((pen) => (
+          <span className="whiteboard-view__pen" key={pen} style={{ background: pen }} />
+        ))}
+      </span>
     </div>
   );
 };

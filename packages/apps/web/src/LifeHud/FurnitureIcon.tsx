@@ -1,6 +1,6 @@
 import type { FurnitureKind } from "@cribbit/models";
 
-import { HudIcon } from "../HudIcon";
+import { HudIcon } from "./HudIcon";
 
 /** Each piece's glyph, drawn in the HUD's one stroke recipe, as paths on a 24-unit square. */
 const glyphs: Readonly<Record<FurnitureKind, readonly string[]>> = {

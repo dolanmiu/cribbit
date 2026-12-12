@@ -23,6 +23,8 @@ export type HookRow = {
   readonly hint: string;
   /** What it shows, written out; `null` until an agent wires it up. */
   readonly shows: string | null;
+  /** What it holds as the agent wrote it, such as "72" for a level; `null` until it's wired. */
+  readonly value: string | null;
   /** How the agent wired it up, in its own words. */
   readonly wiring: string | null;
   /** Who wired it, and how often its terminal looks it up again. */
@@ -90,6 +92,7 @@ export const pieceHooks = (
       label: spec.label,
       hint: spec.hint,
       shows: stored === undefined ? null : shownAs[spec.kind](stored.value),
+      value: stored?.value ?? null,
       wiring: stored?.wiring ?? null,
       kept: stored === undefined ? null : keptBy(stored, nameOf(stored.critterId)),
       inHand: task?.critterId == null ? null : nameOf(task.critterId),
