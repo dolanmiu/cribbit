@@ -281,6 +281,33 @@ describe("createFirestoreCribStore", () => {
     expect(latest()?.purse.acorns).toBe(starting - 15);
   });
 
+  it("hears the crib's tallies, and puts a treasure out and away without touching the purse", async () => {
+    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
+    const gnome = { id: "garden-gnome", kind: "garden-gnome", at: p(1, 5), rotation: 0 } as const;
+
+    expect(latest()?.tallies).toEqual({ done: 0, lookedOver: 0, last: null, stored: false });
+
+    firestore.docs.set(`cribs/${pip.uid}/tallies/main`, {
+      done: 10,
+      lookedOver: 0,
+      change: { kind: "done", id: "t10" },
+    });
+    await store.placeFurniture(pip.uid, pip.uid, gnome, latest()!.purse);
+
+    expect(latest()?.tallies).toEqual({
+      done: 10,
+      lookedOver: 0,
+      last: { kind: "done", taskId: "t10" },
+      stored: true,
+    });
+    expect(latest()?.furniture).toEqual([gnome]);
+
+    await store.removeFurniture(pip.uid, "garden-gnome", pip.uid);
+
+    expect(latest()?.furniture).toEqual([]);
+    expect(firestore.docs.get(`cribs/${pip.uid}/purses/main`)).toBeUndefined();
+  });
+
   it("shows what agents wire up on the furniture, and clears it when the piece goes", async () => {
     const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
 

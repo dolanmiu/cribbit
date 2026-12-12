@@ -14,4 +14,8 @@ export const furnitureColours = {
   drawer: "#c3d4bc",
   lamp: "#ffe7a3",
   lampGlow: "#ffcf6b",
+  stone: "#d3ccbc",
+  darkStone: "#aaa190",
+  brass: "#d6a94e",
+  skin: "#f2c9a0",
 } as const;

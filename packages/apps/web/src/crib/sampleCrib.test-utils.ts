@@ -4,6 +4,7 @@ import {
   firstOrder,
   nextOrder,
   ownTimeZone,
+  startingTallies,
   type StoredCritter,
   type StoredRunner,
 } from "@cribbit/crib";
@@ -72,6 +73,7 @@ export const sampleCrib = (): InhabitedCrib => {
     sheets: [],
     chats: [],
     purse: startingPurse,
+    tallies: startingTallies,
     members: [
       {
         uid: pip.uid,

@@ -6,6 +6,7 @@ import type {
   Sheet,
   StoredChat,
   StoredCritter,
+  Tallies,
 } from "@cribbit/crib";
 import type {
   NewPlugin,
@@ -39,7 +40,8 @@ export type CribMember = {
  * the crib as every runner sees it, plus the walls and furniture it draws,
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
- * the plugins they're given, the people who share it and the acorns it holds.
+ * the plugins they're given, the people who share it, the acorns it holds and
+ * the tallies that turn up its treasures.
  */
 export type CribSnapshot = RunningCrib & {
   /** The owner first, then everyone else in the order they joined. */
@@ -54,6 +56,8 @@ export type CribSnapshot = RunningCrib & {
   readonly chats: readonly StoredChat[];
   /** The acorns finished tasks have earned the crib, less what its furniture cost. */
   readonly purse: Purse;
+  /** The work done and looked over that turns up the crib's treasures. */
+  readonly tallies: Tallies;
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */
@@ -183,7 +187,9 @@ export type CribStore = RunnerWrites &
     /**
      * Stores a new piece of furniture under `piece.id`, placed by `uid`, and
      * pays its price from `purse`, the crib's acorns as last heard, in the
-     * same write. The rules refuse a piece the purse can't cover.
+     * same write. The rules refuse a piece the purse can't cover. A treasure
+     * is free, under its kind as its id, and the rules refuse one the crib
+     * hasn't found.
      */
     placeFurniture(
       cribId: string,

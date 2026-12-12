@@ -57,7 +57,12 @@ what the same write does elsewhere: a task moving to done earns
 `acornSettings.perTask`, a piece appearing costs its price, and one
 disappearing gives its price back. The count never goes below nothing, and
 nobody deletes the purse. A new piece must be paid for by the write that
-places it, and a task done stays done, so it earns once. A task's report is
+places it, and a task done stays done, so it earns once. The tallies
+(`tallies/main`) move the same way: one `done` as a task moves to done, and one
+`lookedOver` as a review appears on a task, each by its own write and never
+deleted. A treasure goes down free, under its own kind as its id, only once
+its tally has reached its milestone (`found`), and has no price for the purse
+to charge or refund. A piece never changes its kind. A task's report is
 written only by the write that ends it, and never changed. Finished work with a
 report is reviewed once, by anyone in the crib, as themselves with the server's
 time, and nothing else changes in that write. A follow-up names a task that

@@ -8,7 +8,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import type { Boards, RunningCrib, Sheet, StoredChat } from "@cribbit/crib";
+import type { Boards, RunningCrib, Sheet, StoredChat, Tallies } from "@cribbit/crib";
 import {
   answerQuestion,
   createBoardStore,
@@ -29,6 +29,8 @@ import {
   type StoredHook,
   type StoredKeepsake,
   type StoredPlugin,
+  talliesOf,
+  talliesRef,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
 import {
@@ -36,6 +38,7 @@ import {
   cribPath,
   type FurnitureDocument,
   furniturePrices,
+  isTreasure,
   mainPlanId,
   type PlanDocument,
 } from "@cribbit/models";
@@ -119,11 +122,12 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { name });
     },
 
-    // The crib as runners see it, its plan, its furniture and its purse are
-    // held back until all have reported once, so the meadow never opens
-    // half-loaded, nor buys from a purse it hasn't heard; hooks, boards,
-    // sheets, keepsakes, chats, plugins and members only add to it, so they
-    // follow when heard.
+    // The crib as runners see it, its plan, its furniture, its purse and its
+    // tallies are held back until all have reported once, so the meadow never
+    // opens half-loaded, buys from a purse it hasn't heard, or takes the
+    // tallies it first hears for treasures just found; hooks, boards, sheets,
+    // keepsakes, chats, plugins and members only add to it, so they follow
+    // when heard.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
@@ -136,12 +140,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let sheets: readonly Sheet[] = [];
       let members: readonly CribMember[] = [];
       let purse: Purse | undefined;
+      let tallies: Tallies | undefined;
       const report = () => {
         if (
           running !== undefined &&
           plan !== undefined &&
           furniture !== undefined &&
-          purse !== undefined
+          purse !== undefined &&
+          tallies !== undefined
         ) {
           onChange({
             ...running,
@@ -155,6 +161,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
             plugins,
             members,
             purse,
+            tallies,
           });
         }
       };
@@ -242,6 +249,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           },
           onError,
         ),
+        onSnapshot(
+          talliesRef(db, cribId),
+          (snapshot: DocumentSnapshot) => {
+            tallies = talliesOf(snapshot);
+            report();
+          },
+          onError,
+        ),
       ];
 
       return () => listeners.forEach((stop) => stop());
@@ -279,7 +294,8 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     // A batch, not a transaction, so the piece shows at once: the purse moves
     // by the price on the server, and the rules refuse the whole write if the
-    // crib can't cover it by then.
+    // crib can't cover it by then. A treasure costs nothing, so leaves the
+    // purse be.
     async placeFurniture(cribId, uid, { id, kind, at, rotation }, purse) {
       const piece: Record<keyof FurnitureDocument, unknown> = {
         kind,
@@ -291,11 +307,15 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       const batch = writeBatch(db);
 
       batch.set(doc(db, cribChildPath(cribId, "furniture", id)), piece);
-      batch.set(
-        purseRef(db, cribId),
-        purseChange(purse, -furniturePrices[kind], "bought", id, uid),
-        { merge: true },
-      );
+
+      if (!isTreasure(kind)) {
+        batch.set(
+          purseRef(db, cribId),
+          purseChange(purse, -furniturePrices[kind], "bought", id, uid),
+          { merge: true },
+        );
+      }
+
       await batch.commit();
     },
 

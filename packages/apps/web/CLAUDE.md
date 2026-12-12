@@ -221,6 +221,14 @@ player last saw), putting one away refunds it (`removePiece` in
 moves the count. `answerQuestion` in `@cribbit/crib/firestore` earns for a
 sample critter's task, since answering is the whole of that work.
 
+Treasures are found, not bought. The tallies (`cribs/{cribId}/tallies/main`)
+come with the snapshot as `tallies`, held back like the purse so the meadow
+never takes the first it hears for treasures just found. A treasure is placed
+under its own kind as its id (`CribGate`), with no purse write; `buyMode`
+holds back one the crib hasn't found (`not found yet`) or already has out
+(`already out`), and `useFoundTreasure` has the tray say who found what as
+the tallies cross a milestone.
+
 - `src/furniture` is browser-free: `footprint` works out the square-cornered
   ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
   says why a piece can't go somewhere (off the lot, across a wall, on another
@@ -242,7 +250,9 @@ sample critter's task, since answering is the whole of that work.
   picker and the ghost while Buy mode is open. `src/GroundPicker` and
   `src/LotPad` are shared with build mode.
 - `src/LifeHud/BuyPalette` is the catalogue in the tray, an aisle at a time,
-  with each piece's price. `src/LifeHud/Purse` keeps the crib's acorns
+  with each piece's price, or for a treasure whether it's found, out, or how
+  far the crib has got (`shelfTag`). `src/FurnitureModel/Treasures` draws
+  the treasures. `src/LifeHud/Purse` keeps the crib's acorns
   beside pause and play, floating each rise up beside the count.
 
 ## The garden

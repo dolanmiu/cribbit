@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 
 import { firstOrder, nextOrder } from "@cribbit/crib";
-import type { ReviewVerdict } from "@cribbit/models";
+import { isTreasure, type ReviewVerdict } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
 import { useSignedIn } from "../../account/AccountContext";
@@ -103,10 +103,11 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       withdrawTask: (taskId) => {
         cribs.withdraw(cribId, taskId).catch(reportFailedWrite);
       },
+      // A treasure stands under its own kind, so a crib only ever has one of each.
       placeFurniture: (piece) => {
-        cribs
-          .placeFurniture(cribId, uid, { id: crypto.randomUUID(), ...piece }, purse)
-          .catch(reportFailedWrite);
+        const id = isTreasure(piece.kind) ? piece.kind : crypto.randomUUID();
+
+        cribs.placeFurniture(cribId, uid, { id, ...piece }, purse).catch(reportFailedWrite);
       },
       moveFurniture: (id, setting) => {
         cribs.moveFurniture(cribId, id, setting).catch(reportFailedWrite);

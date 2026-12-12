@@ -49,11 +49,11 @@ describe("answerQuestion", () => {
   });
 
   it.each([
-    ["once", "done", acornSettings.starting + acornSettings.perTask],
-    ["no", "failed", acornSettings.starting],
+    ["once", "done", acornSettings.starting + acornSettings.perTask, 1],
+    ["no", "failed", acornSettings.starting, 0],
   ] as const)(
     "ends a sample critter's waiting task with the answer %s, since it has no agent",
-    async (answer, state, acorns) => {
+    async (answer, state, acorns, done) => {
       pipAsks(null);
 
       await answerQuestion(db, "crib-1", "pip", "q1", answer, "clover-uid");
@@ -65,6 +65,8 @@ describe("answerQuestion", () => {
       });
       // Work allowed is work done, and earns its acorns as a real agent's finished task would.
       expect(firestore.docs.get(purse)?.acorns ?? acornSettings.starting).toBe(acorns);
+      // And counts towards the crib's treasures, so a new household finds its first by answering.
+      expect(firestore.docs.get("cribs/crib-1/tallies/main")?.done ?? 0).toBe(done);
     },
   );
 });

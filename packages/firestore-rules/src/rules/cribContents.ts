@@ -12,6 +12,7 @@ import {
   mainPlanId,
   type PlanDocument,
   type PluginDocument,
+  treasureKinds,
 } from "@cribbit/models";
 
 import {
@@ -31,6 +32,7 @@ import { createContentRules } from "./contentRules";
 import { paidFor } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
 import { isLiveRunner } from "./runners";
+import { found } from "./tallies";
 
 /** The crib's walls and fittings: one document, written whole by every building gesture. */
 export const createPlansRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
@@ -120,19 +122,33 @@ export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelCo
 };
 
 /**
- * Furniture. Anyone in the crib may place a piece, move it or put it away, and
- * a new piece is paid for in acorns by the same write (see `createPursesRules`).
+ * Furniture. Anyone in the crib may place a piece, move it or put it away. A
+ * new piece from the shop is paid for in acorns by the same write (see
+ * `createPursesRules`). A treasure is free once the crib has found it (see
+ * `createTalliesRules`), and stands under its own kind as its id, so there is
+ * only ever one of each. A piece stays what it is, so moving one never turns
+ * it into another.
  */
 export const createFurnitureRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
+  const kind = field<FurnitureDocument>(incoming, "kind");
+  const treasure = `${kind} in ${listOf(treasureKinds)}`;
+
   return createContentRules(root, {
     path: `/${collections.furniture}/{itemId}`,
     isValid: root.isFurniture,
     onCreate: [
       `${field<FurnitureDocument>(incoming, "placedBy")} == ${signedInUid}`,
       stampedNow<FurnitureDocument>("placedAt"),
-      paidFor("itemId"),
+      anyOf(
+        allOf(`!(${treasure})`, paidFor("itemId")),
+        allOf(treasure, `itemId == ${kind}`, found(kind)),
+      ),
     ],
-    onUpdate: [unchanged<FurnitureDocument>("placedBy"), unchanged<FurnitureDocument>("placedAt")],
+    onUpdate: [
+      unchanged<FurnitureDocument>("kind"),
+      unchanged<FurnitureDocument>("placedBy"),
+      unchanged<FurnitureDocument>("placedAt"),
+    ],
   });
 };
 

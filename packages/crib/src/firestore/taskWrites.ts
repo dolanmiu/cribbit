@@ -18,6 +18,7 @@ import {
 } from "@cribbit/models";
 
 import { purseChange, purseOf, purseRef } from "./purse";
+import { talliesOf, talliesRef, tallyChange } from "./tallies";
 
 /** A task about to join a critter's queue. */
 export type NewTask = {
@@ -125,9 +126,10 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
     end: (cribId, taskId, { state, report, uid }) =>
       runTransaction(db, async (transaction) => {
         const ref = taskRef(cribId, taskId);
-        const [task, purse] = await Promise.all([
+        const [task, purse, tallies] = await Promise.all([
           transaction.get(ref),
           transaction.get(purseRef(db, cribId)),
+          transaction.get(talliesRef(db, cribId)),
         ]);
         const stored = task.data() as Partial<TaskDocument> | undefined;
 
@@ -148,12 +150,21 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
             purseChange(purseOf(purse), acornSettings.perTask, "earned", taskId, uid),
             { merge: true },
           );
+          transaction.set(
+            talliesRef(db, cribId),
+            tallyChange(talliesOf(tallies), "done", taskId, uid),
+            { merge: true },
+          );
         }
       }),
     review: (cribId, taskId, { verdict, uid, followUp }) =>
       runTransaction(db, async (transaction) => {
         const ref = taskRef(cribId, taskId);
-        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+        const [task, tallies] = await Promise.all([
+          transaction.get(ref),
+          transaction.get(talliesRef(db, cribId)),
+        ]);
+        const stored = task.data() as Partial<TaskDocument> | undefined;
 
         if (
           stored === undefined ||
@@ -167,6 +178,11 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
         const now = serverTimestamp();
 
         transaction.update(ref, { review: { verdict, by: uid, at: now }, updatedAt: now });
+        transaction.set(
+          talliesRef(db, cribId),
+          tallyChange(talliesOf(tallies), "lookedOver", taskId, uid),
+          { merge: true },
+        );
 
         if (verdict === "returned" && followUp !== null) {
           const next: WithFieldValue<TaskDocument> = {

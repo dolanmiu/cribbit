@@ -23,6 +23,7 @@ import {
   type GroundPoint,
   type HookDocument,
   hookDocumentId,
+  isTreasure,
 } from "@cribbit/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
@@ -178,8 +179,8 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
       ]);
       const kind = (piece.data() as FurnitureDocument | undefined)?.kind;
 
-      // A piece of a kind this build doesn't sell yet is left for a newer one to refund.
-      if (kind !== undefined && kind in furniturePrices) {
+      // A treasure gives nothing back, and a kind this build doesn't sell yet is left for a newer one.
+      if (kind !== undefined && !isTreasure(kind) && kind in furniturePrices) {
         const price = furniturePrices[kind];
 
         batch.set(

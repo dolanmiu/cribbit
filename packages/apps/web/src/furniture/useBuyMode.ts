@@ -64,13 +64,13 @@ type FurnitureWrites = Pick<OpenCrib, "placeFurniture" | "moveFurniture" | "remo
 export const useBuyMode = (
   lot: Lot,
   active: boolean,
-  crib: Pick<CribSnapshot, "plan" | "furniture" | "purse">,
+  crib: Pick<CribSnapshot, "plan" | "furniture" | "purse" | "tallies">,
   writes: FurnitureWrites,
 ): BuyMode => {
   const [state, setState] = useState(idleBuy);
   // Steps read the latest state and crib, so events arriving between renders build on each other.
-  const { plan, furniture, purse } = crib;
-  const world: BuyWorld = { lot, plan, furniture, acorns: purse.acorns };
+  const { plan, furniture, purse, tallies } = crib;
+  const world: BuyWorld = { lot, plan, furniture, acorns: purse.acorns, tallies };
   const latest = useRef({ state, world, writes });
 
   latest.current = { ...latest.current, world, writes };

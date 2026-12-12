@@ -53,6 +53,8 @@ Cribbit is in early development, and expect things to change quickly. Today:
   takes that up next, knowing what came before.
 - **Finished work furnishes the crib.** Each task a critter's agent finishes earns the crib
   acorns, which buy furniture in Buy mode.
+- **Treasures to find.** Tasks done and work looked over turn up garden ornaments, from a
+  watering can to a stone lantern, which go down free.
 
 - **Your crib from the toolbar.** The Chrome extension shows each critter, what it's doing and
   its task, lets you answer what it asks, look its work over and give it work, and counts on its

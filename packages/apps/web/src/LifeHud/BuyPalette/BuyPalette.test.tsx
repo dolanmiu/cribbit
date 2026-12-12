@@ -1,0 +1,75 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { type ComponentProps, useState } from "react";
+import { describe, expect, it } from "vitest";
+
+import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
+import { startingTallies } from "@cribbit/crib";
+
+import type { HeldPiece } from "../../furniture/buyMode";
+import { BuyPalette } from "./BuyPalette";
+
+type HarnessProps = Partial<Pick<ComponentProps<typeof BuyPalette>, "tallies" | "out">> & {
+  /** A piece picked up from the meadow, if one is in hand. */
+  readonly lifted?: HeldPiece;
+};
+
+/** The palette over a crib with 120 acorns, holding what's chosen as the tray does. */
+const Harness = ({ tallies = startingTallies, out = [], lifted }: HarnessProps) => {
+  const [held, setHeld] = useState<HeldPiece | null>(lifted ?? null);
+
+  return (
+    <TooltipProvider>
+      <BuyPalette
+        acorns={120}
+        held={held}
+        onChoose={(kind) => setHeld({ kind, rotation: 0, id: null })}
+        onPutAway={() => setHeld(null)}
+        onTurn={() => {}}
+        out={out}
+        tallies={tallies}
+      />
+    </TooltipProvider>
+  );
+};
+
+const treasuresAisle = (): HTMLElement => {
+  fireEvent.click(screen.getByRole("button", { name: "Treasures" }));
+
+  return screen.getByRole("group", { name: "Treasures furniture" });
+};
+
+describe("BuyPalette", () => {
+  it("shelves the treasures with how far the crib has got towards each", () => {
+    render(
+      <Harness out={["watering-can"]} tallies={{ ...startingTallies, done: 12, stored: true }} />,
+    );
+
+    const aisle = treasuresAisle();
+
+    expect(screen.getByRole("region", { name: "Furniture to buy" })).toHaveTextContent(
+      "Work done and work looked over turn up treasures",
+    );
+    expect(
+      within(aisle).getByRole("button", { name: "Watering can, already out in the crib" }),
+    ).toHaveTextContent("Out");
+    expect(
+      within(aisle).getByRole("button", { name: "Garden gnome, found, free to put out" }),
+    ).toHaveTextContent("Found");
+    expect(
+      within(aisle).getByRole("button", { name: "Sundial, not found yet: 12 of 50 tasks done" }),
+    ).toHaveTextContent("12/50");
+    expect(
+      within(aisle).getByRole("button", {
+        name: "Spyglass, not found yet: 0 of 1 piece of work looked over",
+      }),
+    ).toHaveTextContent("0/1");
+  });
+
+  it("puts a treasure away free, back on its shelf", () => {
+    render(<Harness lifted={{ kind: "garden-gnome", rotation: 0, id: "garden-gnome" }} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Put away, back on its shelf" }));
+
+    expect(screen.queryByRole("button", { name: /^Put away/ })).not.toBeInTheDocument();
+  });
+});

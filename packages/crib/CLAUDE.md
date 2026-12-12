@@ -46,6 +46,11 @@ and on Web Crypto, which both have too.
   (`hookValueProblem`). `furniture/hookTasks.ts` writes the tasks that ask an
   agent to wire a hook up or look it up again, and says which are due
   (`hooksDue`), so the web app and the terminal word them alike.
+  `furniture/treasureSpecs.ts` lists the treasures in the catalogue, in its
+  `treasures` aisle: ornaments with no uses, seats or hooks.
+- `treasures/treasures.ts` says which treasures a crib has found from its
+  tallies (`hasFound`, `foundTreasures`), how far it has got towards one
+  (`treasureProgress`), and which just turned up (`newlyFound`).
 - `chats/chats.ts` is how critters' agents chat: whose turn it is
   (`whoseTurn`), whether a chat is still going (`chatIsLive`), who a critter
   could chat with (`chatPartner`), what its agent is asked for a line
@@ -84,6 +89,10 @@ and on Web Crypto, which both have too.
   the rules' shape check wants every field. `purse.ts` reads a crib's acorns (`purseOf`, the starting
   acorns while it has no purse yet) and makes the write that moves them
   (`purseChange`), which goes beside whatever earned or spent them.
+  `tallies.ts` does the same for the tallies (`talliesOf`, `tallyChange`):
+  `TaskWrites.end`, `TaskWrites.review` and `answerQuestion` each count in
+  the same transaction as what they count. A treasure is put away without a
+  refund, since it has no price.
   `createFurnishingsStore` reads or follows the furniture and what its hooks
   show, writes a hook, and takes a piece away with its hooks, refunding its
   price, for the web app and the terminal's MCP server alike. `createKeepsakeStore` reads, follows and

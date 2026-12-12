@@ -3,8 +3,9 @@ import { vi } from "vitest";
 import type { StoredCritter } from "@cribbit/crib";
 import {
   acornSettings,
+  costOf,
   type CribHosting,
-  furniturePrices,
+  type TallyKind,
   taskReviewDefaults,
 } from "@cribbit/models";
 
@@ -37,7 +38,15 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
   const priceOf = (id: string): number => {
     const piece = current.furniture.find((each) => each.id === id);
 
-    return piece === undefined ? 0 : furniturePrices[piece.kind];
+    return piece === undefined ? 0 : costOf(piece.kind);
+  };
+  const count = (kind: TallyKind, taskId: string) => {
+    const { tallies } = current;
+
+    current = {
+      ...current,
+      tallies: { ...tallies, [kind]: tallies[kind] + 1, last: { kind, taskId }, stored: true },
+    };
   };
   const changeTasks = (change: (tasks: CribSnapshot["tasks"]) => CribSnapshot["tasks"]) => {
     current = { ...current, tasks: change(current.tasks) };
@@ -92,7 +101,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       return true;
     }),
     placeFurniture: vi.fn<CribStore["placeFurniture"]>(async (_cribId, _uid, piece) =>
-      changeFurniture((furniture) => [...furniture, piece], -furniturePrices[piece.kind]),
+      changeFurniture((furniture) => [...furniture, piece], -costOf(piece.kind)),
     ),
     moveFurniture: vi.fn<CribStore["moveFurniture"]>(async (_cribId, id, setting) =>
       changeFurniture((furniture) =>
@@ -166,6 +175,10 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     end: vi.fn<CribStore["end"]>(async (_cribId, taskId, { state, report }) => {
       const earned = state === "done" ? acornSettings.perTask : 0;
 
+      if (state === "done") {
+        count("done", taskId);
+      }
+
       current = {
         ...current,
         purse: { acorns: current.purse.acorns + earned, stored: true },
@@ -181,6 +194,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
         return false;
       }
 
+      count("lookedOver", taskId);
       changeTasks((tasks) => [
         ...tasks.map((task) =>
           task.id === taskId ? { ...task, review: { verdict, by: uid, atMs: Date.now() } } : task,

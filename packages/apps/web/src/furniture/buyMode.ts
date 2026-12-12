@@ -1,8 +1,10 @@
-import { type FurnitureKind, furniturePrices } from "@cribbit/models";
+import { hasFound, type Tallies, treasureProgress } from "@cribbit/crib";
+import { costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
 
 import type { Vec2 } from "../building/geometry/vec2";
 import { type FurnitureSetting, type PlacedFurniture, quarterTurn } from "./footprint";
 import { type FurnitureWorld, type Misfit, misfitOf } from "./furnitureFit";
+import { milestoneOf } from "./treasureWords";
 
 /** A piece in hand: one being bought, or one picked up to move. */
 export type HeldPiece = {
@@ -37,18 +39,43 @@ export type BuyCommit =
 /** The piece in hand, drawn where it would go, and why it can't if it can't. */
 export type BuyGhost = Omit<PlacedFurniture, "id"> & { readonly misfit: Hitch | null };
 
-/** What Buy mode works in: the ground a piece has to fit, and the acorns a new one is paid from. */
-export type BuyWorld = FurnitureWorld & { readonly acorns: number };
+/**
+ * What Buy mode works in: the ground a piece has to fit, the acorns a new one
+ * is paid from, and the tallies that say which treasures the crib has found.
+ */
+export type BuyWorld = FurnitureWorld & {
+  readonly acorns: number;
+  readonly tallies: Tallies;
+};
 
-/** Why the piece in hand can't go down: it won't fit there, or the crib can't pay for it. */
-export type Hitch = Misfit | "short of acorns";
+/**
+ * Why the piece in hand can't go down: it won't fit there, the crib can't pay
+ * for it, or it's a treasure the crib hasn't found yet or already has out.
+ */
+export type Hitch = Misfit | "short of acorns" | "not found yet" | "already out";
 
 /**
  * How many more acorns a new piece costs than the crib holds, or 0 when it
- * can pay. A piece being moved is already paid for.
+ * can pay. A piece being moved is already paid for, and a treasure is free.
  */
 export const shortBy = (held: HeldPiece, acorns: number): number => {
-  return held.id === null ? Math.max(0, furniturePrices[held.kind] - acorns) : 0;
+  return held.id === null ? Math.max(0, costOf(held.kind) - acorns) : 0;
+};
+
+/**
+ * Why a new treasure can't come off its shelf: the crib hasn't found it yet,
+ * or it's already out, since there's one of each. `null` for anything else.
+ */
+const treasureHitch = (held: HeldPiece, world: BuyWorld): Hitch | null => {
+  if (held.id !== null || !isTreasure(held.kind)) {
+    return null;
+  }
+
+  if (!hasFound(world.tallies, held.kind)) {
+    return "not found yet";
+  }
+
+  return world.furniture.some(({ kind }) => kind === held.kind) ? "already out" : null;
 };
 
 export const idleBuy: BuyState = { held: null, at: null };
@@ -67,8 +94,10 @@ export const ghostOf = ({ held, at }: BuyState, world: BuyWorld): BuyGhost | nul
   }
 
   const spot = { id: held.id, kind: held.kind, at, rotation: held.rotation };
-  // No spot makes a piece cheaper, so being short says more than where it would go.
-  const misfit = shortBy(held, world.acorns) > 0 ? "short of acorns" : misfitOf(spot, world);
+  // No spot makes a piece cheaper or finds a treasure, so those say more than where it would go.
+  const misfit =
+    treasureHitch(held, world) ??
+    (shortBy(held, world.acorns) > 0 ? "short of acorns" : misfitOf(spot, world));
 
   return { kind: held.kind, at, rotation: held.rotation, misfit };
 };
@@ -150,6 +179,9 @@ const misfitNotes: Readonly<Record<Misfit, string>> = {
   "on another piece": "Something's already there",
 };
 
+/** Whether a hitch is about where the piece would go, rather than whether it can be had. */
+const isMisfit = (hitch: Hitch): hitch is Misfit => hitch in misfitNotes;
+
 /** The tray's line for Buy mode: what to do next, or why the piece in hand won't go there. */
 export const buyNote = (state: BuyState, world: BuyWorld): string => {
   const ghost = ghostOf(state, world);
@@ -158,13 +190,26 @@ export const buyNote = (state: BuyState, world: BuyWorld): string => {
     return "Pick something to buy, or click a piece to move it";
   }
 
+  const { kind } = state.held;
+  const hitch = treasureHitch(state.held, world);
+
+  if (hitch === "not found yet" && isTreasure(kind)) {
+    const { counted, reach } = treasureProgress(world.tallies, kind);
+
+    return `It turns up with ${milestoneOf(kind)}: ${reach - counted} to go`;
+  }
+
+  if (hitch === "already out") {
+    return "It's already out: click it in the meadow to move it";
+  }
+
   const short = shortBy(state.held, world.acorns);
 
   if (short > 0) {
     return `It needs ${short} more ${short === 1 ? "acorn" : "acorns"}`;
   }
 
-  if (ghost?.misfit != null && ghost.misfit !== "short of acorns") {
+  if (ghost?.misfit != null && isMisfit(ghost.misfit)) {
     return misfitNotes[ghost.misfit];
   }
 

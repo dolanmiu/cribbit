@@ -32,6 +32,7 @@ export type RootFunctions = {
   readonly isSheet: BooleanFunction;
   readonly isPlugin: BooleanFunction;
   readonly isPurse: BooleanFunction;
+  readonly isTallies: BooleanFunction;
   readonly isChat: BooleanFunction;
   readonly isRunner: BooleanFunction;
   readonly isLease: BooleanFunction;
