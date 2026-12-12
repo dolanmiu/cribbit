@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { startingTallies } from "@cribbit/crib";
 
-import { meadowLot } from "../building/lot/lot";
+import { meadowLot } from "../building/lot/meadowLot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { p } from "../building/planFixtures.test-utils";
 import {
@@ -44,6 +44,24 @@ const runIn = (within: BuyWorld, ...events: BuyEvent[]) => {
 };
 
 describe("buyStep", () => {
+  it("says which of the meadow's own things is in the way of a piece", () => {
+    const toThePond = runIn(
+      world,
+      { type: "choose", kind: "rug" },
+      { type: "point", at: p(2.8, -5.3) },
+      { type: "drop" },
+    );
+
+    expect(toThePond.commits).toEqual([]);
+    expect(buyNote(toThePond.state, world)).toBe("The pond is in the way");
+    expect(
+      buyNote(
+        runIn(world, { type: "choose", kind: "rug" }, { type: "point", at: p(10, -3) }).state,
+        world,
+      ),
+    ).toBe("A tree is in the way");
+  });
+
   it("puts a treasure down free once the crib has found it, and only one of each", () => {
     const putOut = (within: BuyWorld) =>
       runIn(

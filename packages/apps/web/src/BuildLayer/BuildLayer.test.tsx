@@ -6,12 +6,12 @@ import type { Anchor } from "../building/mode/snapping";
 import { named, ofType } from "../sceneQueries.test-utils";
 import { BuildLayer } from "./BuildLayer";
 
-const lot: Lot = { minX: 0, minZ: 0, maxX: 3, maxZ: 2 };
+const lot: Lot = { minX: 0, minZ: 0, maxX: 3, maxZ: 2, fixtures: [] };
 
-const renderLayer = async (marker: Anchor | null = null) => {
+const renderLayer = async (marker: Anchor | null = null, on: Lot = lot) => {
   const onPointer = vi.fn();
   const renderer = await ReactThreeTestRenderer.create(
-    <BuildLayer lot={lot} marker={marker} onPointer={onPointer} />,
+    <BuildLayer lot={on} marker={marker} onPointer={onPointer} />,
   );
 
   return { renderer, onPointer, ground: renderer.scene.find(named("ground picker")) };
@@ -24,6 +24,26 @@ describe("BuildLayer", () => {
 
     expect(pad.findAll(ofType("LineLoop"))).toHaveLength(1);
     expect(pad.findAll(ofType("LineSegments"))).toEqual([]);
+  });
+
+  it("rings each of the meadow's own things on the pad, where walls stop", async () => {
+    const { renderer } = await renderLayer(null, {
+      ...lot,
+      fixtures: [
+        {
+          name: "the pond",
+          shape: { kind: "oval", at: { x: 1, z: 1 }, radiusX: 0.5, radiusZ: 0.3 },
+        },
+        { name: "the shed", shape: { kind: "box", minX: 2, maxX: 3, minZ: 0, maxZ: 1 } },
+      ],
+    });
+    const pad = renderer.scene.find(named("lot pad"));
+
+    expect(pad.findAll(ofType("LineLoop")).map(({ instance }) => instance.name)).toEqual([
+      "",
+      "the pond kept clear",
+      "the shed kept clear",
+    ]);
   });
 
   it("turns pointer gestures on the ground into plan events", async () => {

@@ -1,5 +1,7 @@
 import type { Vec2 } from "../../building/geometry/vec2";
-import type { Lot } from "../../building/lot/lot";
+import { fixtureOutline } from "../../building/lot/fixtures";
+import type { Area } from "../../building/lot/lot";
+import { meadowLot, walkedRound } from "../../building/lot/meadowLot";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { furnitureBlockers } from "../../furniture/furnitureBlockers";
@@ -8,14 +10,17 @@ import { stations } from "../places/stations";
 import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/workYard";
 
 /**
- * The ground critters walk over: the lot and the work yard beside it, up to
- * the hills and the edge of the pond. Path-finding samples it, so a walk can
- * leave the lot to reach a desk or somewhere to take a break.
+ * The ground critters walk over: the whole meadow, as the lot is, round the
+ * pond, the hills and the trees. Path-finding samples it, so a critter can
+ * reach a room the household built anywhere.
  */
-export const meadowGrounds: Lot = { minX: -5, minZ: -4, maxX: 8, maxZ: 9 };
+export const meadowGrounds: Area = meadowLot;
 
 /** How far a critter's middle keeps from anything it walks round, about half its width. */
 const clearance = 0.3;
+
+/** How far it keeps from the pond's edge, close enough to splash from the seats beside it. */
+const pondClearance = 0.12;
 
 /** The four sides of a rectangle, pushed out by `clearance`, as walls nobody can cross. */
 const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
@@ -39,8 +44,9 @@ const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
 /**
  * What stands in the meadow besides the walls the household builds: the task
  * board, the out-tray, the stations, the picnic table, a desk for each of
- * `household` critters, and the furniture they've placed.
- * Critters walk round these as they do round walls.
+ * `household` critters, the furniture they've placed, and the meadow's own
+ * scenery. Critters walk round these as they do round walls, and skirt the
+ * pond closely, since they splash at its edge.
  */
 export const groundBlockers = (
   household: number,
@@ -61,5 +67,8 @@ export const groundBlockers = (
     ),
     ...desks.flat(),
     ...furnitureBlockers(furniture, clearance),
+    ...walkedRound.flatMap((fixture) =>
+      fixtureOutline(fixture, fixture.name === "the pond" ? pondClearance : clearance),
+    ),
   ];
 };

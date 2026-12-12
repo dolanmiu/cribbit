@@ -1,6 +1,6 @@
 import { segmentCrossing } from "../geometry/crossings";
 import type { Vec2 } from "../geometry/vec2";
-import type { Lot } from "../lot/lot";
+import type { Area } from "../lot/lot";
 import type { NavBlocker } from "./navBlockers";
 import { containsCell, type NavCell, navCellCentre } from "./navGrid";
 
@@ -21,6 +21,19 @@ export const isStepBlocked = (blockers: readonly NavBlocker[], a: Vec2, b: Vec2)
   return blockers.some((blocker) => segmentCrossing(a, b, blocker.from, blocker.to) !== null);
 };
 
+/** Whether a step from one point to another is blocked, however the blockers are kept. */
+export type StepCheck = (a: Vec2, b: Vec2) => boolean;
+
+/** The cells a person can step to from `cell`, where `blocked` says which steps can't be taken. */
+export const neighboursOf = (blocked: StepCheck, area: Area, cell: NavCell): NavCell[] => {
+  const from = navCellCentre(area, cell);
+
+  return steps
+    .map((step) => ({ col: cell.col + step.col, row: cell.row + step.row }))
+    .filter((next) => containsCell(area, next))
+    .filter((next) => !blocked(from, navCellCentre(area, next)));
+};
+
 /**
  * The cells a person can step to from `cell`. This, with the distance between
  * cell centres, is all a path-finder such as A* needs; build `blockers` once per
@@ -28,13 +41,8 @@ export const isStepBlocked = (blockers: readonly NavBlocker[], a: Vec2, b: Vec2)
  */
 export const getNavNeighbours = (
   blockers: readonly NavBlocker[],
-  area: Lot,
+  area: Area,
   cell: NavCell,
 ): NavCell[] => {
-  const from = navCellCentre(area, cell);
-
-  return steps
-    .map((step) => ({ col: cell.col + step.col, row: cell.row + step.row }))
-    .filter((next) => containsCell(area, next))
-    .filter((next) => !isStepBlocked(blockers, from, navCellCentre(area, next)));
+  return neighboursOf((a, b) => isStepBlocked(blockers, a, b), area, cell);
 };

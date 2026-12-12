@@ -1,11 +1,12 @@
 import { segmentCrossing } from "../building/geometry/crossings";
 import type { Vec2 } from "../building/geometry/vec2";
+import { fixtureUnder } from "../building/lot/fixtures";
 import type { Lot } from "../building/lot/lot";
 import type { BuildPlan } from "../building/plan/buildPlan";
 import { wallSize } from "../Structures/wallGeometry";
 import { type Footprint, footprintOf, overlaps, type PlacedFurniture } from "./footprint";
 
-/** What a piece has to fit round: the lot's edge, the walls and the other pieces. */
+/** What a piece has to fit round: the lot's edge and fixtures, the walls and the other pieces. */
 export type FurnitureWorld = {
   readonly lot: Lot;
   readonly plan: BuildPlan;
@@ -13,7 +14,7 @@ export type FurnitureWorld = {
 };
 
 /** Why a piece can't go somewhere. */
-export type Misfit = "off the lot" | "across a wall" | "on another piece";
+export type Misfit = "off the lot" | "on a fixture" | "across a wall" | "on another piece";
 
 /** A new piece, or one being moved, as it would stand. */
 export type FurnitureSpot = Omit<PlacedFurniture, "id"> & {
@@ -55,8 +56,9 @@ const crosses = (a: Vec2, b: Vec2, footprint: Footprint): boolean => {
 
 /**
  * Why `spot` can't take its piece, or `null` where it fits: wholly on the
- * lot, clear of every wall (doors and windows included, so nothing blocks a
- * doorway), and clear of every other piece.
+ * lot and off the meadow's own things, clear of every wall (doors and
+ * windows included, so nothing blocks a doorway), and clear of every other
+ * piece.
  */
 export const misfitOf = (spot: FurnitureSpot, world: FurnitureWorld): Misfit | null => {
   const footprint = footprintOf(spot);
@@ -69,6 +71,10 @@ export const misfitOf = (spot: FurnitureSpot, world: FurnitureWorld): Misfit | n
     footprint.maxZ > lot.maxZ
   ) {
     return "off the lot";
+  }
+
+  if (fixtureUnder(footprint, lot.fixtures) !== null) {
+    return "on a fixture";
   }
 
   const clearOfWalls = grow(footprint, wallSize.thickness / 2);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Vec2 } from "../geometry/vec2";
-import type { Lot } from "../lot/lot";
+import type { Area } from "../lot/lot";
 import type { OpeningKind } from "../openings/openingKind";
 import type { BuildPlan } from "../plan/buildPlan";
 import { built, fitted, p, sides, wallBetween } from "../planFixtures.test-utils";
@@ -9,7 +9,7 @@ import { navBlockers } from "./navBlockers";
 import { containsCell, type NavCell, navCellAt, navCellCentre, navCellKey } from "./navGrid";
 import { getNavNeighbours, isStepBlocked } from "./navNeighbours";
 
-const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
+const lot: Area = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
 const room = built(...sides(1, 1, 3));
 const southWall = wallBetween(room, p(1, 1), p(4, 1));
 

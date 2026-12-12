@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
 
+import { wallSize } from "../../Structures/wallGeometry";
 import { emptyPlan } from "../plan/buildPlan";
 import { built, fitted, p, wallBetween, wallEnds } from "../planFixtures.test-utils";
 import { idleCursor } from "./buildModeState";
-import { dragAlong, move, press, release, run, stateWith } from "./modeFixtures.test-utils";
+import {
+  dragAlong,
+  move,
+  pondLot,
+  press,
+  release,
+  run,
+  stateWith,
+} from "./modeFixtures.test-utils";
 
 const wallPlan = built([p(1, 2), p(5, 2)]);
 const wall = wallBetween(wallPlan, p(1, 2), p(5, 2));
@@ -13,6 +22,20 @@ const otherFirst = wallBetween(otherPlan, p(1, 2), p(5, 2));
 
 describe("drawing walls", () => {
   const drawing = stateWith(emptyPlan, "wall");
+
+  it("stops a wall at the meadow's own things, and builds none from inside them", () => {
+    const byThePond = { ...drawing, lot: pondLot };
+    const gap = wallSize.thickness / 2 + 0.05;
+
+    expect(wallEnds(run(byThePond, ...dragAlong(p(1, 1), p(7, 1))).plan)).toEqual([
+      `1,1 → ${+(3 - gap).toFixed(3)},1`,
+    ]);
+    expect(wallEnds(run(byThePond, ...dragAlong(p(1, 1), p(7, 1), true)).plan)).toEqual([
+      `1,1 → ${+(3 - gap).toFixed(3)},1`,
+    ]);
+    expect(wallEnds(run(byThePond, ...dragAlong(p(4, 1), p(4, 5))).plan)).toEqual([]);
+    expect(wallEnds(run(byThePond, ...dragAlong(p(1, 4), p(7, 4))).plan)).toEqual(["1,4 → 7,4"]);
+  });
 
   it("builds a dragged wall on release and rests the cursor where it ended", () => {
     const after = run(drawing, ...dragAlong(p(1, 1), p(4, 1)));

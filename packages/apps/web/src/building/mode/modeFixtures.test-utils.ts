@@ -10,7 +10,13 @@ import {
 } from "./buildModeState";
 import type { BuildTool } from "./buildTools";
 
-export const testLot: Lot = { minX: 0, minZ: 0, maxX: 8, maxZ: 8 };
+export const testLot: Lot = { minX: 0, minZ: 0, maxX: 8, maxZ: 8, fixtures: [] };
+
+/** The test lot with a pond on it, a box from 3 to 5 along x and 0 to 2 along z. */
+export const pondLot: Lot = {
+  ...testLot,
+  fixtures: [{ name: "the pond", shape: { kind: "box", minX: 3, maxX: 5, minZ: 0, maxZ: 2 } }],
+};
 
 export const stateWith = (plan: BuildPlan, tool: BuildTool): BuildModeState => {
   return { ...createBuildModeState(testLot, plan), tool };

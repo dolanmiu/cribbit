@@ -1,8 +1,10 @@
+import { wallSize } from "../../Structures/wallGeometry";
 import { type Path, pathLength } from "../geometry/polyline";
 import { distance, heading, type Vec2 } from "../geometry/vec2";
+import { type Fixture, stopAtFixtures } from "../lot/fixtures";
 import { clampToLot, type Lot } from "../lot/lot";
 import type { BuildPlan } from "../plan/buildPlan";
-import { shapeStroke } from "../walls/shapeStroke";
+import { shapeStroke, strokeShaping } from "../walls/shapeStroke";
 import { type Anchor, snapToPlan } from "./snapping";
 
 /** Straight walls turn in 15° steps, so they line up with each other without a grid. */
@@ -42,6 +44,26 @@ export const strokeEnds = (
   return { start, end: { at: clampToLot(lot, alignHeading(start.at, end.at)), joined: false } };
 };
 
+/** How far a wall's middle keeps from the meadow's own things, so its face stops just short of them. */
+const fixtureGap = wallSize.thickness / 2 + 0.05;
+
+/**
+ * The walls a stroke would build if the builder let go now, and the fixture
+ * that stopped them short, if one did: a wall runs up to the pond or a tree
+ * and no further.
+ */
+export const strokeWalls = (
+  plan: BuildPlan,
+  lot: Lot,
+  points: readonly Vec2[],
+  straight: boolean,
+): { readonly paths: Path[]; readonly stoppedAt: Fixture | null } => {
+  const { start, end } = strokeEnds(plan, lot, points, straight);
+  const shaped = shapeStroke([start.at, ...points.slice(1, -1), end.at], straight);
+
+  return stopAtFixtures(shaped, lot.fixtures, fixtureGap, strokeShaping.minLength);
+};
+
 /** The walls a stroke would build if the builder let go now. */
 export const strokePaths = (
   plan: BuildPlan,
@@ -49,7 +71,5 @@ export const strokePaths = (
   points: readonly Vec2[],
   straight: boolean,
 ): Path[] => {
-  const { start, end } = strokeEnds(plan, lot, points, straight);
-
-  return shapeStroke([start.at, ...points.slice(1, -1), end.at], straight);
+  return strokeWalls(plan, lot, points, straight).paths;
 };

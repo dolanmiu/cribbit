@@ -1,31 +1,16 @@
 import { distance, type Vec2 } from "../geometry/vec2";
-import { clampToLot, type Lot } from "../lot/lot";
+import { type Area, clampToLot } from "../lot/lot";
+import { indexBlockers, isStepBlockedIn } from "./blockerIndex";
 import type { NavBlocker } from "./navBlockers";
 import { type NavCell, navCellAt, navCellCentre, navCellKey } from "./navGrid";
-import { getNavNeighbours, isStepBlocked } from "./navNeighbours";
+import { neighboursOf, type StepCheck } from "./navNeighbours";
+import { createVisitQueue } from "./visitQueue";
 
 type Visit = {
   readonly cell: NavCell;
   /** How far it is from the start along the best way found so far. */
   readonly cost: number;
-  /** That cost plus a straight line to the goal, which A* takes the least of first. */
-  readonly estimate: number;
   readonly from: string | null;
-};
-
-/** The cheapest visit still waiting, taken out of `open`. */
-const takeCheapest = (open: Map<string, Visit>): [string, Visit] => {
-  let best: [string, Visit] | null = null;
-
-  for (const entry of open) {
-    if (best === null || entry[1].estimate < best[1].estimate) {
-      best = entry;
-    }
-  }
-
-  open.delete((best as [string, Visit])[0]);
-
-  return best as [string, Visit];
 };
 
 /** The cells from the start to `key`, by following each visit back to where it came from. */
@@ -41,14 +26,14 @@ const cellsTo = (visits: ReadonlyMap<string, Visit>, key: string): NavCell[] => 
 };
 
 /** Drops every corner the path can cut straight past, so a walk is a few straight legs. */
-const pullTaut = (blockers: readonly NavBlocker[], points: readonly Vec2[]): Vec2[] => {
+const pullTaut = (blocked: StepCheck, points: readonly Vec2[]): Vec2[] => {
   const taut = [points[0]];
   let anchor = 0;
 
   while (anchor < points.length - 1) {
     let reach = points.length - 1;
 
-    while (reach > anchor + 1 && isStepBlocked(blockers, points[anchor], points[reach])) {
+    while (reach > anchor + 1 && blocked(points[anchor], points[reach])) {
       reach -= 1;
     }
 
@@ -60,18 +45,23 @@ const pullTaut = (blockers: readonly NavBlocker[], points: readonly Vec2[]): Vec
 };
 
 /**
- * The way to walk from `from` to `to` across the lot, around every wall, as a
+ * The way to walk from `from` to `to` across `area`, around every wall, as a
  * few straight legs. Where nothing stands between them it is one; otherwise A*
  * finds the shortest way over the nav grid, and the path is pulled taut. It is
- * `null` when walls shut `to` away, as a room with no door does.
+ * `null` when walls shut `to` away, as a room with no door does. The blockers
+ * are sorted by where they lie first, and the cheapest visit kept on a heap,
+ * so even a search of the whole meadow stays quick.
  */
 export const findPath = (
   blockers: readonly NavBlocker[],
-  area: Lot,
+  area: Area,
   from: Vec2,
   to: Vec2,
 ): Vec2[] | null => {
-  if (!isStepBlocked(blockers, from, to)) {
+  const index = indexBlockers(blockers);
+  const blocked: StepCheck = (a, b) => isStepBlockedIn(index, a, b);
+
+  if (!blocked(from, to)) {
     return [from, to];
   }
 
@@ -79,34 +69,38 @@ export const findPath = (
   const goal = navCellKey(navCellAt(area, clampToLot(area, to)));
   const toGoal = (cell: NavCell) => distance(navCellCentre(area, cell), to);
   const visits = new Map<string, Visit>();
-  const open = new Map<string, Visit>();
-  const first: Visit = { cell: start, cost: 0, estimate: toGoal(start), from: null };
+  const settled = new Set<string>();
+  const open = createVisitQueue();
 
-  visits.set(navCellKey(start), first);
-  open.set(navCellKey(start), first);
+  visits.set(navCellKey(start), { cell: start, cost: 0, from: null });
+  open.push(navCellKey(start), toGoal(start));
 
-  while (open.size > 0) {
-    const [key, visit] = takeCheapest(open);
+  for (let key = open.pop(); key !== null; key = open.pop()) {
+    if (settled.has(key)) {
+      continue;
+    }
 
     if (key === goal) {
       const centres = cellsTo(visits, key).map((cell) => navCellCentre(area, cell));
 
       // The start and goal cells' centres stay in, for pulling taut to drop:
       // a spot near a wall can't always be reached straight from the next cell.
-      return pullTaut(blockers, [from, ...centres, to]);
+      return pullTaut(blocked, [from, ...centres, to]);
     }
 
-    for (const next of getNavNeighbours(blockers, area, visit.cell)) {
+    settled.add(key);
+
+    const visit = visits.get(key) as Visit;
+
+    for (const next of neighboursOf(blocked, area, visit.cell)) {
       const nextKey = navCellKey(next);
       const cost =
         visit.cost + distance(navCellCentre(area, visit.cell), navCellCentre(area, next));
       const known = visits.get(nextKey);
 
-      if (known === undefined || cost < known.cost) {
-        const better = { cell: next, cost, estimate: cost + toGoal(next), from: key };
-
-        visits.set(nextKey, better);
-        open.set(nextKey, better);
+      if (!settled.has(nextKey) && (known === undefined || cost < known.cost)) {
+        visits.set(nextKey, { cell: next, cost, from: key });
+        open.push(nextKey, cost + toGoal(next));
       }
     }
   }

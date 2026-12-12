@@ -6,7 +6,9 @@ import {
   flowerPositions,
   grassPatches,
   hills,
+  meadowGround,
   pathStones,
+  pond,
   treePositions,
 } from "./sceneryLayout";
 
@@ -26,7 +28,7 @@ export const MeadowScenery = memo(({ timeZone }: MeadowSceneryProps) => {
       <Daylight timeZone={timeZone} />
 
       <mesh castShadow position={[0, -0.45, 0]} receiveShadow>
-        <boxGeometry args={[28, 0.75, 20]} />
+        <boxGeometry args={[meadowGround.width, 0.75, meadowGround.depth]} />
         <meshToonMaterial color="#98c28d" />
       </mesh>
 
@@ -47,7 +49,12 @@ export const MeadowScenery = memo(({ timeZone }: MeadowSceneryProps) => {
           <meshToonMaterial color={hill.color} />
         </mesh>
       ))}
-      <mesh castShadow position={[2.8, 0.14, -5.3]} scale={[2.8, 0.14, 1.65]}>
+      <mesh
+        castShadow
+        name="pond"
+        position={[pond.at.x, pond.height, pond.at.z]}
+        scale={[pond.radiusX, pond.height, pond.radiusZ]}
+      >
         <sphereGeometry args={[1, 20, 12]} />
         <meshToonMaterial color="#8fc8d0" />
       </mesh>
