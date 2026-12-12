@@ -12,9 +12,9 @@ type BoardViewProps = {
 
 /**
  * A kanban board written out in full, since the meadow shows it too small to
- * read: each swim lane in turn, its columns side by side, and every card with
- * its note and whose agent is on it. Agents keep the board, so it's here to
- * read, not to change.
+ * read, as a cork board: each swim lane in turn, its columns side by side, and
+ * every card a pinned note with whose agent is on it. Agents keep the board,
+ * so it's here to read, not to change.
  */
 export const BoardView = ({ board, critters }: BoardViewProps) => {
   const lanes: readonly (string | null)[] = board.lanes.length === 0 ? [null] : board.lanes;
@@ -22,7 +22,13 @@ export const BoardView = ({ board, critters }: BoardViewProps) => {
     critters.find(({ id }) => id === critterId)?.name ?? "A critter that's left";
 
   if (board.cards.length === 0) {
-    return <p className="board-view__empty">{`No cards yet, in ${board.columns.join(", ")}.`}</p>;
+    return (
+      <div className="board-view">
+        <p className="board-view__card board-view__empty">
+          {`No cards yet, in ${board.columns.join(", ")}.`}
+        </p>
+      </div>
+    );
   }
 
   return (

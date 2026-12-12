@@ -78,6 +78,8 @@ export type HudMeadow = Pick<
  */
 export type HudChosen = {
   readonly piece: PlacedFurniture | null;
+  /** The critters using the chosen piece now, by id, for its card to say who's in it. */
+  readonly using: readonly string[];
   /** The finished task whose flower was clicked. */
   readonly flower: string | null;
   /** The critter picked last, or `null` before anyone is, for the first in the household. */
@@ -185,9 +187,11 @@ export const LifeHud = ({
         {mode === "live" && chosen.piece !== null && (
           <PieceCard
             crib={meadow.crib}
+            key={chosen.piece.id}
             onClose={chosen.close}
             onQueue={meadow.queueTask}
             piece={chosen.piece}
+            using={chosen.using}
           />
         )}
         {mode === "live" && chosen.piece === null && chosen.flower !== null && (

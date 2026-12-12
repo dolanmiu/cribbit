@@ -57,6 +57,7 @@ describe("pieceHooks", () => {
         label: "What's on today",
         hint: today.hint,
         shows: null,
+        value: null,
         wiring: null,
         kept: null,
         inHand: null,

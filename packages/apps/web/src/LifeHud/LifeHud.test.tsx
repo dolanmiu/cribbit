@@ -85,6 +85,7 @@ const Harness = ({
         panStatus={panStatus}
         chosen={{
           piece: chosen,
+          using: [],
           flower,
           critter,
           chooseCritter: (critterId) => {

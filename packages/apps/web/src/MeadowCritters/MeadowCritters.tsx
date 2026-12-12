@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 
 import {
   type Boards,
@@ -63,7 +63,20 @@ type MeadowCrittersProps = {
   readonly chats: readonly StoredChat[];
   /** Each speech bubble showing, by the critter it's over, which this keeps over its head. */
   readonly bubbles: ReadonlyMap<string, HTMLElement>;
+  /** Told who is using which piece whenever that changes, for the piece's card to say. */
+  readonly onUsers?: (users: PieceUsers) => void;
 };
+
+/** The critters using each piece now, by the piece's id. */
+export type PieceUsers = ReadonlyMap<string, readonly string[]>;
+
+/** Who's using what, from the [piece, critter] pairs written out as JSON. */
+const usersFrom = (pairs: string): PieceUsers =>
+  (JSON.parse(pairs) as [string, string][]).reduce(
+    (users, [furnitureId, critterId]) =>
+      users.set(furnitureId, [...(users.get(furnitureId) ?? []), critterId]),
+    new Map<string, string[]>(),
+  );
 
 /** How often the critters are looked at again, to see if a break has begun or it's time to wander. */
 const lookAgainMs = 1000;
@@ -100,6 +113,7 @@ export const MeadowCritters = memo(
     chosen,
     chats,
     bubbles,
+    onUsers,
   }: MeadowCrittersProps) => {
     const household = critters.length;
     const blockers = useMemo(
@@ -130,6 +144,14 @@ export const MeadowCritters = memo(
       home,
     );
     const inUse = places.flatMap(({ furnitureId }) => (furnitureId === null ? [] : [furnitureId]));
+    // Told only when someone changes piece, as a key, not every time the clock ticks.
+    const usersKey = JSON.stringify(
+      places
+        .flatMap(({ id, furnitureId }) => (furnitureId === null ? [] : [[furnitureId, id]]))
+        .sort(),
+    );
+
+    useEffect(() => onUsers?.(usersFrom(usersKey)), [onUsers, usersKey]);
     // Kept the same set while nobody changes piece, so the furniture isn't redrawn every second.
     const inUseKey = [...inUse].sort().join(" ");
     const busyFurniture = useMemo(
