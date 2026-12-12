@@ -11,7 +11,7 @@ import { type PlanChange, restoredOver, samePlan } from "./plan/planHistory";
 import { built, p, square } from "./planFixtures.test-utils";
 import { useBuildMode } from "./useBuildMode";
 
-const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
+const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6, fixtures: [] };
 
 const renderBuildMode = (
   active = true,

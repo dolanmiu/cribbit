@@ -2,7 +2,8 @@ import { hasFound, type Tallies, treasureProgress } from "@cribbit/crib";
 import { costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
 
 import type { Vec2 } from "../building/geometry/vec2";
-import { type FurnitureSetting, type PlacedFurniture, quarterTurn } from "./footprint";
+import { fixtureUnder } from "../building/lot/fixtures";
+import { footprintOf, type FurnitureSetting, type PlacedFurniture, quarterTurn } from "./footprint";
 import { type FurnitureWorld, type Misfit, misfitOf } from "./furnitureFit";
 import { milestoneOf } from "./treasureWords";
 
@@ -172,11 +173,16 @@ export const buyStep = (
   }
 };
 
-/** What each reason a piece won't fit says to the player. */
-const misfitNotes: Readonly<Record<Misfit, string>> = {
-  "off the lot": "It has to go on the lot",
-  "across a wall": "It won't fit across a wall",
-  "on another piece": "Something's already there",
+/** What each reason a piece won't fit says to the player, given where it would go. */
+const misfitNotes: Readonly<Record<Misfit, (ghost: BuyGhost, world: BuyWorld) => string>> = {
+  "off the lot": () => "It has to go on the lot",
+  "on a fixture": (ghost, world) => {
+    const name = fixtureUnder(footprintOf(ghost), world.lot.fixtures)?.name ?? "something";
+
+    return `${name[0].toUpperCase()}${name.slice(1)} is in the way`;
+  },
+  "across a wall": () => "It won't fit across a wall",
+  "on another piece": () => "Something's already there",
 };
 
 /** Whether a hitch is about where the piece would go, rather than whether it can be had. */
@@ -210,7 +216,7 @@ export const buyNote = (state: BuyState, world: BuyWorld): string => {
   }
 
   if (ghost?.misfit != null && isMisfit(ghost.misfit)) {
-    return misfitNotes[ghost.misfit];
+    return misfitNotes[ghost.misfit](ghost, world);
   }
 
   return state.held.id === null

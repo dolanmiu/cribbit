@@ -153,9 +153,11 @@ the finished work into the out-tray: cheerfully when it went well, and slumped w
 
 ## Build mode
 
-Build is for walls, doors and windows. While you build, the lot shows as a pale square in the middle
-of the garden, and everything you build stays on it. Nothing stands there when a crib is new, so the
-household's first home is whatever you build.
+Build is for walls, doors and windows. The whole meadow is yours to build on: while you build, it
+shows pale, out to its edges. The meadow keeps a few things for itself, each ringed with a dashed
+line: the work yard, the places critters take their breaks, the garden bed, the pond, the hills and
+the trees. A wall you draw stops where it meets one of them, and the tray says which. Nothing else
+stands on the meadow when a crib is new, so the household's first home is whatever you build.
 
 | Tool       | How it works                                                 |
 | ---------- | ------------------------------------------------------------ |
@@ -181,7 +183,8 @@ costs in acorns. See [Furniture](./furniture.md) for every piece, what it does a
 fourth aisle, **Treasures**, holds what the crib has found (see [Treasures](#treasures)).
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
-   doesn't. It has to go on the lot, can't cross a wall, and can't sit on something else. A piece
+   doesn't. It has to go on the meadow, clear of the meadow's own things (the tray says which is in
+   the way), can't cross a wall, and can't sit on something else. A piece
    the crib can't pay for yet shows faded on the shelf. You can still pick it up, but it won't go
    down, and the tray says how many more acorns it needs.
 2. Press **Turn** or **R** to turn it a quarter.

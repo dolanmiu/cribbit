@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
-import { meadowLot } from "../building/lot/lot";
+import { meadowLot } from "../building/lot/meadowLot";
 import { p } from "../building/planFixtures.test-utils";
 import { named, ofType } from "../sceneQueries.test-utils";
 import { BuyLayer } from "./BuyLayer";

@@ -24,8 +24,8 @@ export const flowerBed = { x: -4.6, z: 3.7 } as const;
 
 /**
  * Where critters go on a break, one place for each need, around the edge of
- * the garden with everything that stands there off the lot, so nothing the
- * household builds runs through it: a picnic table at the back corner for a
+ * the garden, each kept by the meadow for itself (`meadowFixtures`), so
+ * nothing the household builds runs through it: a picnic table at the back corner for a
  * snack, nap mats and cushions in the cosy corner below the hill, the flower
  * bed's butterflies, a bench for a chat, and the edge of the pond for a
  * splash.
