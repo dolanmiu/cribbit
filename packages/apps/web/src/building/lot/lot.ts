@@ -1,24 +1,29 @@
 import type { Vec2 } from "../geometry/vec2";
+import type { Fixture } from "./fixtures";
 
-/**
- * The rectangle of ground a household may build on. Drawing is held inside it
- * and navigation treats it as the floor, so nothing is built or walked off the edge.
- */
-export type Lot = {
+/** A rectangle of ground, square to the meadow. */
+export type Area = {
   readonly minX: number;
   readonly minZ: number;
   readonly maxX: number;
   readonly maxZ: number;
 };
 
-/** The open garden at the meadow's heart, clear of the hills, trees and pond. */
-export const meadowLot: Lot = { minX: -4, minZ: 1, maxX: 4, maxZ: 9 };
+/**
+ * The rectangle of ground a household may build on, and what on it the
+ * meadow keeps for itself. Drawing is held inside it, walls stop at its
+ * fixtures and furniture keeps off them, so nothing is built off the edge or
+ * through the pond.
+ */
+export type Lot = Area & {
+  readonly fixtures: readonly Fixture[];
+};
 
 const clamp = (value: number, min: number, max: number): number => {
   return Math.min(max, Math.max(min, value));
 };
 
 /** The nearest point on the lot, so a drag that strays off it keeps building along its edge. */
-export const clampToLot = (lot: Lot, point: Vec2): Vec2 => {
-  return { x: clamp(point.x, lot.minX, lot.maxX), z: clamp(point.z, lot.minZ, lot.maxZ) };
+export const clampToLot = (area: Area, point: Vec2): Vec2 => {
+  return { x: clamp(point.x, area.minX, area.maxX), z: clamp(point.z, area.minZ, area.maxZ) };
 };

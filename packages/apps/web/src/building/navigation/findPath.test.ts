@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { Vec2 } from "../geometry/vec2";
-import type { Lot } from "../lot/lot";
+import type { Area } from "../lot/lot";
 import { built, p, sides } from "../planFixtures.test-utils";
 import { findPath } from "./findPath";
 import { navBlockers } from "./navBlockers";
 import { isStepBlocked } from "./navNeighbours";
 
-const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
+const lot: Area = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
 
 /** A wall across the middle of the lot, with a way round at its north end. */
 const fence = [{ from: p(3, 1), to: p(3, 6) }];

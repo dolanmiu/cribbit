@@ -1,9 +1,10 @@
 import type { Vec2 } from "../../building/geometry/vec2";
 
 /**
- * The work yard behind the garden, along its path to the pond. It
- * lies off the lot, so building never runs a wall through a desk. Desks stand
- * in rows across it, and a big household doubles up beside them.
+ * The work yard behind the garden, along its path to the pond. The meadow
+ * keeps it for itself (`meadowFixtures`), so building never runs a wall
+ * through a desk. Desks stand in rows across it, and a big household doubles
+ * up beside them.
  */
 const yard = {
   left: 0.6,
@@ -65,7 +66,7 @@ export const taskBoard: YardFitting = {
 /**
  * The out-tray on its little table in front of the desks, by the garden
  * path, where a critter drops its finished work before it goes off to rest.
- * It stands just off the lot, so nobody builds over it.
+ * It's part of the work yard, so nobody builds over it.
  */
 export const outTray: YardFitting = {
   at: { x: 4.6, z: 0.8 },

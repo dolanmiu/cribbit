@@ -6,7 +6,7 @@ import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
 import { type AgentActivity, type AgentStatus, taskReviewDefaults } from "@cribbit/models";
 
 import { distance, type Vec2 } from "../building/geometry/vec2";
-import { meadowLot } from "../building/lot/lot";
+import { meadowLot } from "../building/lot/meadowLot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { critterPlaces, towardYou } from "../critters/places/critterPlaces";
 import { furnishedHome } from "../critters/places/furnishedHome";

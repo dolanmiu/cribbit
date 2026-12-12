@@ -1,5 +1,5 @@
 import type { Vec2 } from "../geometry/vec2";
-import type { Lot } from "../lot/lot";
+import type { Area } from "../lot/lot";
 
 /**
  * Side of a navigation cell in world units. Walls can run at any angle, so the
@@ -18,7 +18,7 @@ export const navCellKey = (cell: NavCell): string => {
   return `${cell.col},${cell.row}`;
 };
 
-export const navCellCentre = (area: Lot, cell: NavCell): Vec2 => {
+export const navCellCentre = (area: Area, cell: NavCell): Vec2 => {
   return {
     x: area.minX + (cell.col + 0.5) * navCellSize,
     z: area.minZ + (cell.row + 0.5) * navCellSize,
@@ -26,7 +26,7 @@ export const navCellCentre = (area: Lot, cell: NavCell): Vec2 => {
 };
 
 /** The cell a point stands in, which may lie outside the lot. */
-export const navCellAt = (area: Lot, point: Vec2): NavCell => {
+export const navCellAt = (area: Area, point: Vec2): NavCell => {
   return {
     col: Math.floor((point.x - area.minX) / navCellSize),
     row: Math.floor((point.z - area.minZ) / navCellSize),
@@ -34,7 +34,7 @@ export const navCellAt = (area: Lot, point: Vec2): NavCell => {
 };
 
 /** Whether a cell is part of the lot's floor. */
-export const containsCell = (area: Lot, cell: NavCell): boolean => {
+export const containsCell = (area: Area, cell: NavCell): boolean => {
   const cols = Math.round((area.maxX - area.minX) / navCellSize);
   const rows = Math.round((area.maxZ - area.minZ) / navCellSize);
 

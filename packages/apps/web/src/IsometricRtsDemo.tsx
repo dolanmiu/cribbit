@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 
-import { meadowLot } from "./building/lot/lot";
+import { meadowLot } from "./building/lot/meadowLot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { BuyLayer } from "./BuyLayer/BuyLayer";

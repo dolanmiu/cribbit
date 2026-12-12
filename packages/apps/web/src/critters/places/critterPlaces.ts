@@ -2,7 +2,8 @@ import type { FurnitureUse, NeedKind } from "@cribbit/crib";
 import type { AgentActivity, AgentStatus } from "@cribbit/models";
 
 import type { Vec2 } from "../../building/geometry/vec2";
-import { clampToLot, meadowLot } from "../../building/lot/lot";
+import { clampToLot } from "../../building/lot/lot";
+import { meadowLot } from "../../building/lot/meadowLot";
 import { phaseOf } from "../phaseOf";
 import type { Pose } from "../walking/poses";
 import { type FurnishedHome, isTaken, unfurnished, type WorldSeat } from "./furnishedHome";

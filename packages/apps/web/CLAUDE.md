@@ -231,8 +231,8 @@ the tallies cross a milestone.
 
 - `src/furniture` is browser-free: `footprint` works out the square-cornered
   ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
-  says why a piece can't go somewhere (off the lot, across a wall, on another
-  piece), and `buyMode` is Buy mode as one pure step function over
+  says why a piece can't go somewhere (off the lot, on a fixture, across a
+  wall, on another piece), and `buyMode` is Buy mode as one pure step function over
   `BuyEvent`s, giving the next state and any write. A new piece the crib
   can't pay for is one more hitch (`short of acorns`), so it won't go down,
   and the note says how many acorns it needs. `useBuyMode` wires it to
@@ -257,8 +257,8 @@ the tallies cross a milestone.
 
 ## The garden
 
-Finished work blooms in a raised bed beyond the work yard, off the lot and
-the ground critters walk. `src/garden` is browser-free: `gardenFlowers` turns
+Finished work blooms in a raised bed beyond the work yard, which the meadow
+keeps for itself, so nothing is built over it and critters walk round it. `src/garden` is browser-free: `gardenFlowers` turns
 the tasks done in the last `bloomDays` into flowers, each in the patch its
 task's id points to (older flowers choose first, so none moves as new ones
 come up), with the keepsakes its agent left (the crib's `keepsakes`, in the
@@ -287,9 +287,12 @@ There is no grid. It is layered so that the logic is pure and the scene is a
 thin event source:
 
 - `src/building` holds browser-free domain code. `geometry` has points, paths,
-  crossings and stroke smoothing; `lot` is the buildable area; `walls` turns a
-  hand-drawn stroke into wall paths; `openings` describes fittings as data and
-  where they fit.
+  crossings and stroke smoothing; `lot` is the buildable area, which is the
+  whole meadow (`meadowLot`), and the fixtures on it that the meadow keeps for
+  itself (`meadowFixtures`: the work yard, the break spots, the garden bed, the
+  pond, the hills and the trees), which walls stop at (`stopAtFixtures`) and
+  furniture keeps off; `walls` turns a hand-drawn stroke into wall paths;
+  `openings` describes fittings as data and where they fit.
 - `src/building/plan` is the immutable `BuildPlan`: a graph of joints (nodes)
   and walls (paths between them), plus fittings at offsets along walls. Its
   reducer joins new walls into what stands (splitting where they cross or end on
@@ -303,11 +306,14 @@ thin event source:
 - `src/building/navigation` is path-finding. Walls run at any angle, so the
   ground is sampled as a fine grid of nav cells and a step is blocked when it
   crosses a wall. `findPath` walks straight where it can, and otherwise runs A*
-  over `getNavNeighbours` and pulls the path taut into a few straight legs.
+  over the cells' neighbours and pulls the path taut into a few straight legs.
+  Critters walk the whole meadow, so a search sorts the blockers into buckets
+  first (`indexBlockers`) and keeps its open cells on a heap (`visitQueue`).
   Doors are passable and windows are not, as `openingSpecs` declares.
 - `src/Structures` draws the plan in every mode: walls as ribbon meshes along
   their paths, round posts at joints and floors for rooms. `src/BuildLayer` adds
-  the lot pad, cursor marker and invisible ground picker only while building.
+  the lot pad (`LotPad`, which rings each fixture with a dashed line), cursor
+  marker and invisible ground picker only while building.
 
 Test scene components with `@react-three/test-renderer`, querying with the
 predicates in `src/sceneQueries.test-utils.ts`.

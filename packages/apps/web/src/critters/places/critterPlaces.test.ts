@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { meadowLot } from "../../building/lot/lot";
+import { fixtureUnder } from "../../building/lot/fixtures";
+import { meadowLot } from "../../building/lot/meadowLot";
 import { emptyPlan } from "../../building/plan/buildPlan";
 import { p } from "../../building/planFixtures.test-utils";
 import type { PlacedFurniture } from "../../furniture/footprint";
@@ -77,9 +78,17 @@ describe("critterPlaces", () => {
     }
   });
 
-  it("keeps desks off the lot, so nobody builds through them", () => {
+  it("keeps desks in the work yard, so nobody builds through them", () => {
     expect(critterPlaces(household)[0].spot).toEqual(deskSpot(0));
-    expect(Array.from({ length: 24 }, (_, slot) => deskSpot(slot)).some(onLot)).toBe(false);
+
+    for (const { x, z } of Array.from({ length: 24 }, (_, slot) => deskSpot(slot))) {
+      const under = fixtureUnder(
+        { minX: x, maxX: x + 0.01, minZ: z, maxZ: z + 0.01 },
+        meadowLot.fixtures,
+      );
+
+      expect(under?.name).toBe("the work yard");
+    }
   });
 
   it("gathers critters waiting or resting in the garden, on the lot", () => {

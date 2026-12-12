@@ -4,6 +4,16 @@
  */
 type Vector3Tuple = readonly [number, number, number];
 
+/**
+ * The meadow's ground: a slab this wide along x and deep along z, centred on
+ * the origin. All of it is the household's to build on, but for what the
+ * meadow keeps for itself (`meadowFixtures`).
+ */
+export const meadowGround = { width: 28, depth: 20 } as const;
+
+/** The pond behind the work yard: a flat lens of water, this wide and deep across. */
+export const pond = { at: { x: 2.8, z: -5.3 }, radiusX: 2.8, radiusZ: 1.65, height: 0.14 } as const;
+
 export const treePositions = [
   { x: -9, z: -6, scale: 0.9, color: "#8fb899" },
   { x: -8, z: -2, scale: 1.1, color: "#9bc5a4" },

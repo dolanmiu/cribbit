@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { meadowLot } from "../building/lot/lot";
+import { meadowLot } from "../building/lot/meadowLot";
 import { emptyPlan } from "../building/plan/buildPlan";
 import { built, p } from "../building/planFixtures.test-utils";
 import { footprintOf, groundSize, quarterTurn } from "./footprint";
@@ -25,15 +25,25 @@ describe("footprints", () => {
 });
 
 describe("misfitOf", () => {
-  it("lets a piece stand anywhere wholly on the lot", () => {
+  it("lets a piece stand anywhere on the meadow, out to its very edge", () => {
     expect(misfitOf(bed(0, 5), world)).toBeNull();
-    expect(misfitOf(bed(-3.6, 1.6), world)).toBeNull();
+    expect(misfitOf(bed(-13.5, 9.3), world)).toBeNull();
+    expect(misfitOf(bed(12, -9.3), world)).toBeNull();
   });
 
-  it("keeps every piece on the lot, however it's turned", () => {
-    expect(misfitOf(bed(0, 0.8), world)).toBe("off the lot");
-    expect(misfitOf(bed(3.5, 5), world)).toBeNull();
-    expect(misfitOf(bed(3.5, 5, quarterTurn), world)).toBe("off the lot");
+  it("keeps every piece on the meadow, however it's turned", () => {
+    expect(misfitOf(bed(-13.7, 0), world)).toBe("off the lot");
+    expect(misfitOf(bed(13.5, 0), world)).toBeNull();
+    expect(misfitOf(bed(13.5, 0, quarterTurn), world)).toBe("off the lot");
+  });
+
+  it("keeps pieces off the meadow's own things: the work yard, the break spots, the pond, the hills and the trees", () => {
+    expect(misfitOf(bed(2, -1.5), world)).toBe("on a fixture");
+    expect(misfitOf(bed(-4.4, 1.7), world)).toBe("on a fixture");
+    expect(misfitOf(bed(2.8, -5.3), world)).toBe("on a fixture");
+    expect(misfitOf(bed(-6.5, -4.5), world)).toBe("on a fixture");
+    expect(misfitOf(bed(-9, -6), world)).toBe("on a fixture");
+    expect(misfitOf(bed(-12, -8.5), world)).toBeNull();
   });
 
   it("keeps a piece out of walls, and close enough to sit against one", () => {
