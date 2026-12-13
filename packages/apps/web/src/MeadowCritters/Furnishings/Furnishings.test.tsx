@@ -31,6 +31,7 @@ describe("Furnishings", () => {
         furniture={furniture}
         hooks={[]}
         sheets={[]}
+        tanks={new Map()}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -53,6 +54,7 @@ describe("Furnishings", () => {
         furniture={furniture}
         hooks={[]}
         sheets={[]}
+        tanks={new Map()}
         lifted={null}
         chosen={null}
         onPiece={onPiece}
@@ -73,6 +75,7 @@ describe("Furnishings", () => {
         furniture={furniture}
         hooks={[]}
         sheets={[]}
+        tanks={new Map()}
         lifted="f1"
         chosen={null}
         onPiece={null}
@@ -92,6 +95,7 @@ describe("Furnishings", () => {
         furniture={furniture}
         hooks={[]}
         sheets={[]}
+        tanks={new Map()}
         lifted={null}
         onPiece={null}
       />,
@@ -111,6 +115,7 @@ describe("Furnishings", () => {
         furniture={furniture}
         hooks={[]}
         sheets={[]}
+        tanks={new Map()}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -151,6 +156,7 @@ describe("Furnishings", () => {
           hook("w", "health", "12"),
         ]}
         sheets={[]}
+        tanks={new Map()}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -183,6 +189,7 @@ describe("Furnishings", () => {
         ]}
         hooks={[]}
         sheets={[]}
+        tanks={new Map()}
         lifted={null}
         chosen={null}
         onPiece={null}
@@ -209,6 +216,7 @@ describe("Furnishings", () => {
           { id: "w2", kind: "whiteboard", at: p(2, 4), rotation: 0 },
         ]}
         hooks={[]}
+        tanks={new Map()}
         sheets={[
           { ...diagram, id: "d1", furnitureId: "w1", title: "Flow" },
           { ...diagram, id: "d2", furnitureId: "w1", title: "Deploys", writtenAtMs: 2 },
@@ -237,6 +245,7 @@ describe("Furnishings", () => {
         ]}
         hooks={[]}
         sheets={[]}
+        tanks={new Map()}
         lifted={null}
         chosen={null}
         onPiece={null}

@@ -8,7 +8,9 @@ import type {
   Sheet,
   StoredChat,
   StoredCritter,
+  StoredTank,
   Tallies,
+  TankCare,
 } from "@cribbit/crib";
 import type {
   Delivery,
@@ -50,7 +52,8 @@ export type CribMember = {
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
  * the plugins they're given, the people who share it, the acorns it holds,
- * the tallies that turn up its treasures and the groceries in its larder.
+ * the tallies that turn up its treasures, the groceries in its larder and
+ * how its fish tanks and terrariums have been kept.
  */
 export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   /** The owner first, then everyone else in the order they joined. */
@@ -68,6 +71,8 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly purse: Purse;
   /** The work done and looked over that turns up the crib's treasures. */
   readonly tallies: Tallies;
+  /** How each fish tank and terrarium has been kept, by the piece it keeps. */
+  readonly tanks: readonly StoredTank[];
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */
@@ -133,6 +138,11 @@ export type OpenCrib = {
    * the critter is free, for every player at once.
    */
   readonly sendCritter: (critterId: string, furnitureId: string, errand: Errand) => Promise<void>;
+  /**
+   * Feeds, mists or cleans the tank `furnitureId` now, as the signed-in
+   * player, so it shows well kept again for every player at once.
+   */
+  readonly keepTank: (furnitureId: string, care: TankCare) => Promise<void>;
   /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   /**
@@ -210,13 +220,15 @@ export type CribStore = RunnerWrites &
      * pays its price from `purse`, the crib's acorns as last heard, in the
      * same write. The rules refuse a piece the purse can't cover. A treasure
      * is free, under its kind as its id, and the rules refuse one the crib
-     * hasn't found.
+     * hasn't found. A tank comes freshly kept as of `minute`, the meadow
+     * minute it's bought.
      */
     placeFurniture(
       cribId: string,
       uid: string,
       piece: PlacedFurniture,
       purse: Purse,
+      minute: number,
     ): Promise<void>;
     moveFurniture(cribId: string, id: string, setting: FurnitureSetting): Promise<void>;
     /** Takes a piece away, giving its price back to the crib, as `uid`. */
@@ -241,5 +253,18 @@ export type CribStore = RunnerWrites &
       critterId: string,
       furnitureId: string,
       errand: Errand,
+    ): Promise<void>;
+    /**
+     * Does `care` for the tank `furnitureId` at the meadow `minute`, as `uid`,
+     * given how it was `known` to be kept (`null` for never), leaving its
+     * other care as it was.
+     */
+    keepTank(
+      cribId: string,
+      uid: string,
+      furnitureId: string,
+      care: TankCare,
+      minute: number,
+      known: StoredTank | null,
     ): Promise<void>;
   };

@@ -103,6 +103,12 @@ const pieceVerbs: Partial<Readonly<Record<FurnitureKind, string>>> = {
   beanbag: "Flop",
   bathtub: "Bathe",
   shower: "Shower",
+  fishbowl: "Watch",
+  "fish-tank": "Watch",
+  aquarium: "Watch",
+  "moss-jar": "Look",
+  terrarium: "Look",
+  vivarium: "Look",
 };
 
 const needVerbs: Readonly<Record<NeedKind, string>> = {

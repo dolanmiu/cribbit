@@ -1,7 +1,7 @@
 import { type ComponentType, useId } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import { boardOf, furnitureSpecs, larderByPiece } from "@cribbit/crib";
+import { boardOf, furnitureSpecs, larderByPiece, tankOf } from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
 import type { InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
@@ -20,6 +20,7 @@ import { NotesView } from "./NotesView/NotesView";
 import { askers, pieceHooks } from "./pieceHooks";
 import { PieceTag } from "./PieceTag/PieceTag";
 import { PlantFace } from "./PlantFace/PlantFace";
+import { TankFace } from "./TankFace/TankFace";
 import { WhiteboardView } from "./WhiteboardView/WhiteboardView";
 
 import "../hudCard.css";
@@ -40,6 +41,8 @@ type PieceCardProps = {
   /** Who goes to the piece unless another is picked: the critter picked last. */
   sender: string;
   onSend: OpenCrib["sendCritter"];
+  /** Feeds, mists or cleans a fish tank or terrarium. */
+  onKeepTank: OpenCrib["keepTank"];
   onClose: () => void;
 };
 
@@ -67,8 +70,9 @@ const keepersLede = {
  * critter card sits, looking a little like the thing itself. A calendar shows
  * today's page, a letterbox its letters, a potted plant its garden stake, a
  * kanban board its cork board of pinned cards, a filing cabinet its drawer of
- * folders, a whiteboard its diagrams in their frame, and a fridge, freezer or
- * pantry the groceries inside it: what the meadow is too small to read,
+ * folders, a whiteboard its diagrams in their frame, a fridge, freezer or
+ * pantry the groceries inside it, and a fish tank or terrarium the life in
+ * it, with how well it's kept and buttons to keep it: what the meadow is too small to read,
  * written out in full. Under it hangs the piece's shop tag,
  * saying what it's for, who's in it and what it's worth, or for a treasure,
  * what turned it up; a piece with nothing else to show is all tag.
@@ -88,10 +92,11 @@ export const PieceCard = ({
   minute,
   sender,
   onSend,
+  onKeepTank,
   onClose,
 }: PieceCardProps) => {
   const titleId = useId();
-  const { name, keeps, holds } = furnitureSpecs[piece.kind];
+  const { name, keeps, holds, habitat } = furnitureSpecs[piece.kind];
   const rows = pieceHooks(piece, crib);
   const canAsk = askers(crib.critters);
   const board = boardOf(piece.id, crib.boards);
@@ -99,14 +104,17 @@ export const PieceCard = ({
   const users = using.flatMap(
     (id) => crib.critters.find((critter) => critter.id === id)?.name ?? [],
   );
-  const hasFace = keeps !== undefined || holds !== undefined || rows.length > 0;
+  const hasFace =
+    keeps !== undefined || holds !== undefined || habitat !== undefined || rows.length > 0;
 
   return (
     <section
       aria-labelledby={titleId}
       className="hud-card piece-card"
       data-face={
-        Face === undefined ? (keeps ?? (holds === undefined ? "tag" : "larder")) : piece.kind
+        Face !== undefined
+          ? piece.kind
+          : (keeps ?? (holds !== undefined ? "larder" : habitat !== undefined ? "tank" : "tag"))
       }
     >
       <header className="hud-card__header">
@@ -152,6 +160,17 @@ export const PieceCard = ({
           holds={holds}
           kept={larderByPiece(crib.furniture, crib.larder).get(piece.id) ?? []}
           onShop={onShop}
+        />
+      )}
+
+      {habitat !== undefined && (
+        <TankFace
+          habitat={habitat}
+          kind={piece.kind}
+          minute={minute}
+          onKeep={onKeepTank}
+          pieceId={piece.id}
+          tank={tankOf(crib.tanks, piece.id)}
         />
       )}
 

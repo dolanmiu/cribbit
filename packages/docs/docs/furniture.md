@@ -79,6 +79,20 @@ The fridge, freezer and pantry hold the groceries the household orders (see
 
 See [Playing](#playing) for how critters choose between them.
 
+## Tanks aisle
+
+Fish tanks and terrariums, three sizes of each. Critters gather at the glass to watch, for
+**fun**, and you keep the life inside them (see [Keeping a tank](#keeping-a-tank)).
+
+| Piece     | Price | What's inside                                       | Watchers |
+| --------- | ----: | --------------------------------------------------- | -------: |
+| Fishbowl  |    20 | A goldfish going round and round, on a little table |        1 |
+| Fish tank |    45 | Little fish, waterweed, an air stone and a castle   |        2 |
+| Aquarium  |    75 | A shoal, coral, a treasure chest and two air stones |        3 |
+| Moss jar  |    15 | Moss, a toadstool and a ladybird, under a cork      |        1 |
+| Terrarium |    35 | Ferns and moss in a glasshouse, with a snail        |        2 |
+| Vivarium  |    65 | A branch, a pool and a gecko, under a warm lamp     |        3 |
+
 ## Groceries
 
 Groceries come from **Mossbell Market**, the crib's online grocery shop: press the basket button
@@ -161,6 +175,10 @@ television" or "Playing pool".
   watch the balls roll round the baize.
 - **Swimming pool**: a critter steps in over the low front edge and sinks to its shoulders, with
   ripples spreading out round it as it paddles.
+- **Fish tanks and terrariums**: a critter stands nose to the glass, its head following the fish
+  or the creature inside, and gives a little hop when something catches its eye. While someone
+  watches, the fish come to the front glass to look back. Its card says "Watching the fish" or
+  "Peering into the terrarium".
 
 With nothing built for fun, a critter goes out into the meadow: some chase the butterflies over the
 flower bed, and some wade into the pond at its beach for a swim.
@@ -175,6 +193,8 @@ what they do there:
 | Television                                      | Watch         |
 | Pool table, toy chest                           | Play          |
 | Swimming pool                                   | Swim          |
+| Fishbowl, fish tank, aquarium                   | Watch         |
+| Moss jar, terrarium, vivarium                   | Look          |
 | Bed                                             | Nap           |
 | Armchair, sofa                                  | Sit           |
 | Beanbag                                         | Flop          |
@@ -190,6 +210,37 @@ somewhere else and it goes there instead.
 The order is kept with the crib (`cribs/{cribId}/orders/{critterId}`). The critter's runner sets it
 off, writing the minute it started and how long it will take, so every player sees it go at once.
 If the piece has been put away, or there's nothing it can cook, the runner drops the order.
+
+## Keeping a tank
+
+Click a tank in Live mode to look inside it. Its card shows the tank as it is, with a meter for
+each thing it needs and a button to do it:
+
+| Tank      | Needs     | Button          | Fine      | Going      | Neglected |
+| --------- | --------- | --------------- | --------- | ---------- | --------- |
+| Aquarium  | **Fed**   | Feed the fish   | Full      | Peckish    | Hungry    |
+| Aquarium  | **Water** | Clean the tank  | Sparkling | Cloudy     | Murky     |
+| Terrarium | **Damp**  | Mist the plants | Dewy      | Drying out | Parched   |
+| Terrarium | **Glass** | Wipe the glass  | Spotless  | Smudged    | Grimy     |
+
+Each falls steadily as the meadow's clock runs. Fish want feeding every three days and their water
+cleaning every week; a terrarium wants misting every four days and its glass wiping every ten.
+The meadow shows how it's kept, too:
+
+- Going hungry, the fish slow down and hang at the surface for food. Just fed, flakes drift down
+  and the fish crowd up to them.
+- The water clouds, then turns green and murky, with algae on the glass.
+- A terrarium drying out yellows, then browns and droops; its snail keeps to its shell and its
+  gecko lies low. Just misted, droplets run down the glass.
+- Glass nobody wipes gathers smudges.
+
+Anyone in the crib can feed, mist or clean any tank. Nothing goes wrong if nobody does: a
+neglected tank only looks it, and critters still enjoy watching.
+
+A tank's upkeep is kept with the crib (`cribs/{cribId}/tanks/{furnitureId}`): the meadow minute it
+was last tended and the minute it was last cleaned, from which every player works out the same
+levels as the clock runs, so nothing is written while nobody tends it. Buying a tank writes it,
+freshly kept, in the same write as the piece, and putting the tank away clears it.
 
 ## Garden aisle
 

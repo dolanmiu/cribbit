@@ -11,6 +11,7 @@ import {
   type Sheet,
   type StoredChat,
   type StoredCritter,
+  type StoredTank,
   workToReview,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
@@ -26,6 +27,7 @@ import { cookingAt } from "../critters/places/kitchenPlaces";
 import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
 import type { PlacedFurniture } from "../furniture/footprint";
+import { tankLooksAt, tankLooksFrom } from "../furniture/tankLooks";
 import { HeldStill } from "../FurnitureModel/heldStill";
 import { useWallClock } from "../useWallClock";
 import { BathTime } from "./BathTime/BathTime";
@@ -58,6 +60,8 @@ type MeadowCrittersProps = {
   readonly boards: Boards;
   /** The sheets agents keep, whose diagrams whiteboards show. */
   readonly sheets: readonly Sheet[];
+  /** How each fish tank and terrarium has been kept, which they show. */
+  readonly tanks: readonly StoredTank[];
   /** A piece picked up in Buy mode, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
   /** What clicking a piece does in this mode, if anything: see `Furnishings`. */
@@ -123,6 +127,7 @@ export const MeadowCritters = memo(
     hooks,
     boards,
     sheets,
+    tanks,
     lifted,
     onPiece,
     onCritter,
@@ -179,6 +184,9 @@ export const MeadowCritters = memo(
       () => new Set(inUseKey === "" ? [] : inUseKey.split(" ")),
       [inUseKey],
     );
+    // Kept the same while no tank looks any different, for the same reason.
+    const tankKey = tankLooksAt(furniture, tanks, minute);
+    const tankLooks = useMemo(() => tankLooksFrom(tankKey), [tankKey]);
     const busy = new Set(
       critters.flatMap(({ activity }, slot) => {
         const kind = places[slot].place === "station" ? stationKindOf(activity) : null;
@@ -199,6 +207,7 @@ export const MeadowCritters = memo(
             hooks={hooks}
             boards={boards}
             sheets={sheets}
+            tanks={tankLooks}
             lifted={lifted}
             onPiece={onPiece}
             chosen={chosen}

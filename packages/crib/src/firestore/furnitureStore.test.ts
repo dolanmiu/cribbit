@@ -90,6 +90,16 @@ describe("createFurnishingsStore", () => {
     expect(hooks.map(({ furnitureId }) => furnitureId)).toEqual(["box"]);
   });
 
+  it("takes a tank away with how it was kept", async () => {
+    const store = createFurnishingsStore(db);
+
+    place("tank", "aquarium");
+    firestore.docs.set("cribs/crib-1/tanks/tank", { tendedAt: 1, cleanedAt: 1, keptBy: "uid-1" });
+    await store.removePiece("crib-1", "tank", "uid-1");
+
+    expect(firestore.docs.has("cribs/crib-1/tanks/tank")).toBe(false);
+  });
+
   it("gives a piece's price back as it's put away, starting a purse a crib has yet to keep", async () => {
     const store = createFurnishingsStore(db);
     const purse = "cribs/crib-1/purses/main";

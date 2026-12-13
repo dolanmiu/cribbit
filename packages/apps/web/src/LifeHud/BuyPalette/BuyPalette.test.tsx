@@ -81,6 +81,25 @@ describe("BuyPalette", () => {
     ).toBeInTheDocument();
   });
 
+  it("stocks a tanks aisle of aquariums and terrariums in three sizes each", () => {
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Tanks" }));
+
+    const aisle = within(screen.getByRole("group", { name: "Tanks furniture" }));
+
+    for (const name of [
+      "Fishbowl, 20 acorns",
+      "Fish tank, 45 acorns",
+      "Aquarium, 75 acorns",
+      "Moss jar, 15 acorns",
+      "Terrarium, 35 acorns",
+      "Vivarium, 65 acorns",
+    ]) {
+      expect(aisle.getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
   it("shelves the treasures with how far the crib has got towards each", () => {
     render(
       <Harness out={["watering-can"]} tallies={{ ...startingTallies, done: 12, stored: true }} />,

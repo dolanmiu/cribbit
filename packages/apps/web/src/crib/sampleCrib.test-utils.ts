@@ -6,11 +6,13 @@ import {
   countOf,
   emptyLarder,
   firstOrder,
+  minuteAt,
   nextOrder,
   ownTimeZone,
   startingTallies,
   type StoredCritter,
   type StoredRunner,
+  tankOf,
 } from "@cribbit/crib";
 import { startingPurse } from "@cribbit/crib/firestore";
 import { taskReviewDefaults } from "@cribbit/models";
@@ -74,6 +76,7 @@ export const sampleCrib = (): InhabitedCrib => {
     furniture: [],
     hooks: [],
     keepsakes: [],
+    tanks: [],
     plugins: [],
     boards: { layouts: [], cards: [] },
     sheets: [],
@@ -126,6 +129,7 @@ export const useSampleCrib = (
   | "removePlugin"
   | "orderGroceries"
   | "sendCritter"
+  | "keepTank"
 > => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
@@ -190,6 +194,25 @@ export const useSampleCrib = (
         const [first, ...rest] = current.critters;
 
         return { ...current, critters: [sent(first), ...rest.map(sent)] };
+      }),
+    // Kept at the clock's minute, as the meadow reads it, whatever was kept before.
+    keepTank: async (furnitureId, care) =>
+      setCrib((current) => {
+        const minute = minuteAt(current.clock, Date.now());
+        const known = tankOf(current.tanks, furnitureId) ?? {
+          furnitureId,
+          tendedAt: minute,
+          cleanedAt: minute,
+        };
+        const kept = {
+          ...known,
+          ...(care === "tend" ? { tendedAt: minute } : { cleanedAt: minute }),
+        };
+
+        return {
+          ...current,
+          tanks: [...current.tanks.filter((tank) => tank.furnitureId !== furnitureId), kept],
+        };
       }),
     // Delivered whole and at once, as the rules let an order through with the acorns to pay.
     orderGroceries: async (basket) => {

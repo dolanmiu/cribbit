@@ -25,6 +25,9 @@ import { KitchenCounter, StandMixer } from "./KitchenPieces/Worktops";
 import { PoolTable } from "./PlayPieces/PoolTable";
 import { SwimmingPool } from "./PlayPieces/SwimmingPool";
 import { Television } from "./PlayPieces/Television";
+import { Aquarium, Fishbowl, FishTank } from "./TankPieces/Aquariums";
+import type { TankLook } from "./TankPieces/tankLook";
+import { MossJar, Terrarium, Vivarium } from "./TankPieces/Terrariums";
 import {
   BirdBath,
   GardenGnome,
@@ -38,14 +41,15 @@ import { Bookshelf, FilingCabinet, Letterbox, Workbench } from "./WorkPieces/Wor
 
 /**
  * What a piece is drawn from: whether it's in use, what its hooks show, by
- * hook, and the board or diagrams it keeps, if it's a kanban board or a
- * whiteboard.
+ * hook, the board or diagrams it keeps, if it's a kanban board or a
+ * whiteboard, and how well kept it looks, if it's a tank.
  */
 type PieceProps = {
   readonly busy: boolean;
   readonly shows: Readonly<Record<string, string>>;
   readonly board: Board | null;
   readonly diagrams: readonly Sheet[] | null;
+  readonly tank: TankLook | null;
 };
 
 /** How each piece in the catalogue is drawn. */
@@ -89,6 +93,12 @@ const models: Readonly<Record<FurnitureKind, ComponentType<PieceProps>>> = {
   shower: Shower,
   basin: Basin,
   "towel-rail": TowelRail,
+  fishbowl: Fishbowl,
+  "fish-tank": FishTank,
+  aquarium: Aquarium,
+  "moss-jar": MossJar,
+  terrarium: Terrarium,
+  vivarium: Vivarium,
 };
 
 type FurnitureModelProps = {
@@ -101,6 +111,8 @@ type FurnitureModelProps = {
   readonly board?: Board | null;
   /** The diagrams drawn on it, for a whiteboard: Buy mode shows one blank. */
   readonly diagrams?: readonly Sheet[] | null;
+  /** How well kept it looks, for a tank: Buy mode shows one freshly set up. */
+  readonly tank?: TankLook | null;
 };
 
 /** Nothing wired up. */
@@ -111,8 +123,8 @@ const nothingShown: Readonly<Record<string, string>> = {};
  * facing +z, cel-shaded in the meadow's colours. Buy mode and the work yard
  * both draw with it, so a piece looks the same wherever it stands; turn and
  * place it from outside. Pieces with hooks show whatever an agent wired them
- * up to, a kanban board the cards agents keep on it, and a whiteboard the
- * diagram they drew on it last.
+ * up to, a kanban board the cards agents keep on it, a whiteboard the
+ * diagram they drew on it last, and a tank how well it has been kept.
  */
 export const FurnitureModel = ({
   kind,
@@ -120,8 +132,9 @@ export const FurnitureModel = ({
   shows = nothingShown,
   board = null,
   diagrams = null,
+  tank = null,
 }: FurnitureModelProps) => {
   const Model = models[kind];
 
-  return <Model board={board} busy={busy} diagrams={diagrams} shows={shows} />;
+  return <Model board={board} busy={busy} diagrams={diagrams} shows={shows} tank={tank} />;
 };

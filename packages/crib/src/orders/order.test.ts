@@ -58,6 +58,8 @@ describe("errandsAt", () => {
     expect(errandsAt("tv")).toEqual([{ errand: "fun", verb: "Watch" }]);
     expect(errandsAt("pool-table")).toEqual([{ errand: "fun", verb: "Play" }]);
     expect(errandsAt("swimming-pool")).toEqual([{ errand: "fun", verb: "Swim" }]);
+    expect(errandsAt("aquarium")).toEqual([{ errand: "fun", verb: "Watch" }]);
+    expect(errandsAt("vivarium")).toEqual([{ errand: "fun", verb: "Look" }]);
     expect(errandsAt("fridge")).toEqual([{ errand: "meal", verb: "Prepare food" }]);
     expect(errandsAt("stove")).toEqual([{ errand: "meal", verb: "Prepare food" }]);
     expect(errandsAt("bathtub")).toEqual([{ errand: "hygiene", verb: "Bathe" }]);

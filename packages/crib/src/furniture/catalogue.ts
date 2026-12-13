@@ -6,6 +6,7 @@ import type { HookSpec } from "./hooks";
 import { kitchenSpecs } from "./kitchenSpecs";
 import { playSpecs } from "./playSpecs";
 import { inFront, inside } from "./seats";
+import { tankSpecs } from "./tankSpecs";
 import { treasureSpecs } from "./treasureSpecs";
 
 /**
@@ -77,8 +78,16 @@ export type CatalogueAisle =
   | "kitchen"
   | "bathroom"
   | "play"
+  | "tanks"
   | "garden"
   | "treasures";
+
+/**
+ * The life a tank keeps, which someone has to tend: an aquarium's fish, fed
+ * and kept in clean water, or a terrarium's plants, misted and kept behind
+ * clean glass.
+ */
+export type Habitat = "aquarium" | "terrarium";
 
 /** The food a piece keeps for the household: which way, and how much it has room for. */
 export type FurnitureHolds = { readonly keeping: Keeping; readonly room: number };
@@ -103,6 +112,8 @@ export type FurnitureSpec = {
   readonly keeps?: FurnitureKeeps;
   /** The groceries it keeps for the household, if any: a fridge's, a freezer's or a pantry's. */
   readonly holds?: FurnitureHolds;
+  /** The life it keeps, if it's a tank: fish or plants for someone to tend. */
+  readonly habitat?: Habitat;
 };
 
 /**
@@ -308,5 +319,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
   ...kitchenSpecs,
   ...bathroomSpecs,
   ...playSpecs,
+  ...tankSpecs,
   ...treasureSpecs,
 };

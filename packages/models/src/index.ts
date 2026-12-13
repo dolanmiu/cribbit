@@ -39,6 +39,8 @@ export type { DishKind, MealDocument } from "./meal";
 export { dishKinds, mealSchema, mostInADish } from "./meal";
 export type { Errand, OrderDocument } from "./order";
 export { errands, longestErrand, orderSchema } from "./order";
+export type { TankDocument } from "./tank";
+export { tankSchema } from "./tank";
 export { keepsakePlaces, keepsakeSchema } from "./keepsake";
 export type { PluginDocument } from "./plugin";
 export { pluginSchema } from "./plugin";

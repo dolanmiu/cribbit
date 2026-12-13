@@ -17,6 +17,11 @@ const furniture = [
   { id: "bath-1", kind: "bathtub" as const },
   { id: "shower-1", kind: "shower" as const },
 ];
+const tanks = [
+  ...furniture,
+  { id: "tank-1", kind: "aquarium" as const },
+  { id: "jar-1", kind: "moss-jar" as const },
+];
 
 describe("what a critter does for fun", () => {
   it("has favourites of its own among the pieces for fun, and goes out with none", () => {
@@ -45,6 +50,15 @@ describe("activityOf", () => {
     expect(
       activityOf({ ...pip, order: sentTo("bed-1", "energy") }, tending("energy"), 110, furniture),
     ).toBe("Taking a nap");
+  });
+
+  it("watches the fish at a tank, and peers into a terrarium", () => {
+    expect(activityOf({ ...pip, order: sentTo("tank-1", "fun") }, tending("fun"), 110, tanks)).toBe(
+      "Watching the fish",
+    );
+    expect(activityOf({ ...pip, order: sentTo("jar-1", "fun") }, tending("fun"), 110, tanks)).toBe(
+      "Peering into the terrarium",
+    );
   });
 
   it("washes one sent to the bath in the bath, whichever it would rather", () => {

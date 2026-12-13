@@ -23,6 +23,7 @@ import {
   serverClaim,
   sheetSchema,
   talliesSchema,
+  tankSchema,
   taskSchema,
   userSchema,
 } from "@cribbit/models";
@@ -184,6 +185,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isOrder(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), orderSchema)));
+  }
+
+  get isTank(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), tankSchema)));
   }
 
   get isHook(): BooleanFunction {

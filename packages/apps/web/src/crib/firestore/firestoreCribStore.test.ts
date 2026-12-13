@@ -141,6 +141,7 @@ describe("createFirestoreCribStore", () => {
       furniture: [],
       hooks: [],
       keepsakes: [],
+      tanks: [],
       boards: { layouts: [], cards: [] },
       sheets: [],
       chats: [],
@@ -248,6 +249,7 @@ describe("createFirestoreCribStore", () => {
       pip.uid,
       { id: "f1", kind: "bed", at: p(1, 5), rotation: 0 },
       latest()!.purse,
+      600,
     );
 
     expect(latest()?.furniture).toEqual([{ id: "f1", kind: "bed", at: p(1, 5), rotation: 0 }]);
@@ -271,6 +273,7 @@ describe("createFirestoreCribStore", () => {
       pip.uid,
       { id: "f2", kind: "rug", at: p(3, 5), rotation: 0 },
       latest()!.purse,
+      600,
     );
 
     expect(latest()?.purse.acorns).toBe(starting - 55);
@@ -279,6 +282,27 @@ describe("createFirestoreCribStore", () => {
 
     expect(latest()?.furniture.map(({ id }) => id)).toEqual(["f2"]);
     expect(latest()?.purse.acorns).toBe(starting - 15);
+  });
+
+  it("sets a tank up freshly kept as it's bought, and keeps it as players tend it", async () => {
+    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
+
+    await store.placeFurniture(
+      pip.uid,
+      pip.uid,
+      { id: "t1", kind: "aquarium", at: p(1, 5), rotation: 0 },
+      latest()!.purse,
+      600,
+    );
+
+    const bought = { furnitureId: "t1", tendedAt: 600, cleanedAt: 600 };
+
+    expect(latest()?.tanks).toEqual([bought]);
+
+    await store.keepTank(pip.uid, pip.uid, "t1", "tend", 900, bought);
+
+    expect(latest()?.tanks).toEqual([{ ...bought, tendedAt: 900 }]);
+    expect(firestore.docs.get(`cribs/${pip.uid}/tanks/t1`)).toMatchObject({ keptBy: pip.uid });
   });
 
   it("hears the crib's tallies, and puts a treasure out and away without touching the purse", async () => {
@@ -292,7 +316,7 @@ describe("createFirestoreCribStore", () => {
       lookedOver: 0,
       change: { kind: "done", id: "t10" },
     });
-    await store.placeFurniture(pip.uid, pip.uid, gnome, latest()!.purse);
+    await store.placeFurniture(pip.uid, pip.uid, gnome, latest()!.purse, 600);
 
     expect(latest()?.tallies).toEqual({
       done: 10,
@@ -316,6 +340,7 @@ describe("createFirestoreCribStore", () => {
       pip.uid,
       { id: "c1", kind: "calendar", at: p(1, 5), rotation: 0 },
       startingPurse,
+      600,
     );
     firestore.docs.set(`cribs/${pip.uid}/hooks/c1_today`, {
       furnitureId: "c1",

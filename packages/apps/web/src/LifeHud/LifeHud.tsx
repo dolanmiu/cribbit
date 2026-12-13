@@ -74,6 +74,7 @@ export type HudMeadow = Pick<
   | "removePlugin"
   | "orderGroceries"
   | "sendCritter"
+  | "keepTank"
 >;
 
 /**
@@ -221,6 +222,7 @@ export const LifeHud = ({
             household={life.critters}
             minute={life.minute}
             onSend={meadow.sendCritter}
+            onKeepTank={meadow.keepTank}
             onShop={() => setShopping(true)}
             piece={chosen.piece}
             sender={selected.id}
