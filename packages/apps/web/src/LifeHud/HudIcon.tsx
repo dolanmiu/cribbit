@@ -141,6 +141,19 @@ export const GroceriesIcon = () => {
   );
 };
 
+/** A paw print, for the pet shop, which will stock the cats' and dogs' things too. */
+export const PetShopIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M12 12.8c-2.6 0-4.6 2.1-4.6 4.2 0 1.4 1.1 2.4 2.4 2.4.9 0 1.5-.4 2.2-.4s1.3.4 2.2.4c1.3 0 2.4-1 2.4-2.4 0-2.1-2-4.2-4.6-4.2Z" />
+      <circle cx="6.6" cy="10.6" r="1.6" />
+      <circle cx="10" cy="6.8" r="1.7" />
+      <circle cx="14" cy="6.8" r="1.7" />
+      <circle cx="17.4" cy="10.6" r="1.6" />
+    </HudIcon>
+  );
+};
+
 export const OptionsIcon = () => {
   return (
     <HudIcon>

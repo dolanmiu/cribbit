@@ -2,8 +2,7 @@ import type { CSSProperties } from "react";
 
 import type { TankLook } from "../../../../FurnitureModel/TankPieces/tankLook";
 import { marksAt, scatter } from "../tankViews";
-
-type AquariumKind = "fishbowl" | "fish-tank" | "aquarium";
+import { type AquariumKind, CardPlants } from "./CardPlants";
 
 type AquariumViewProps = {
   readonly kind: AquariumKind;
@@ -31,19 +30,6 @@ const FishShape = ({ colour }: { readonly colour: string }) => (
   </>
 );
 
-/** A strand of waterweed rooted at `x`, swaying. */
-const Weed = ({ x, tall }: { readonly x: number; readonly tall: number }) => (
-  <path
-    className="tank-view__sway"
-    d={`M${x} 108 C ${x - 8} ${108 - tall / 3}, ${x + 8} ${108 - (tall * 2) / 3}, ${x} ${108 - tall}`}
-    fill="none"
-    stroke="#6f9868"
-    strokeLinecap="round"
-    strokeWidth="4"
-    style={{ "--sway-delay": `-${x / 40}s` } as CSSProperties}
-  />
-);
-
 /** What stands on the tank's floor: a castle in a fish tank, coral and a chest in an aquarium. */
 const Decor = ({ kind }: { readonly kind: AquariumKind }) => {
   if (kind === "fishbowl") {
@@ -62,9 +48,6 @@ const Decor = ({ kind }: { readonly kind: AquariumKind }) => {
         <rect fill="#d3ccbc" height="34" width="9" x="146" y="74" />
         <rect fill="#d3ccbc" height="34" width="9" x="175" y="74" />
         <path d="M160 108 v-8 a5 5 0 0 1 10 0 v8 z" fill="#aaa190" />
-        <Weed tall={58} x={30} />
-        <Weed tall={44} x={40} />
-        <Weed tall={62} x={205} />
       </g>
     );
   }
@@ -87,16 +70,14 @@ const Decor = ({ kind }: { readonly kind: AquariumKind }) => {
       <rect fill="#a97c5a" height="12" rx="2" width="22" x="120" y="96" />
       <path d="M120 97 a11 7 0 0 1 22 0 z" fill="#d6a94e" />
       <circle cx="131" cy="99" fill="#f1c96e" r="2.5" />
-      <Weed tall={64} x={212} />
-      <Weed tall={50} x={24} />
     </g>
   );
 };
 
 /**
  * An aquarium on its card: a goldfish going round its bowl, or little fish
- * swimming back and forth past waterweed, a castle or coral, in water as
- * clear or as murky as it's kept. Going hungry, the fish hang at the surface
+ * swimming back and forth past a castle or coral and whatever's planted, in
+ * water as clear or as murky as it's kept. Going hungry, the fish hang at the surface
  * for food; just fed, flakes drift down among them.
  */
 export const AquariumView = ({ kind, look }: AquariumViewProps) => {
@@ -131,6 +112,7 @@ export const AquariumView = ({ kind, look }: AquariumViewProps) => {
         ))}
         <rect fill="#d9c7a4" height="14" width="240" x="0" y="106" />
         <Decor kind={kind} />
+        <CardPlants kind={kind} plants={look.plants} surface={bowl ? 38 : 30} />
         {Array.from(
           { length: kind === "aquarium" ? 2 : kind === "fish-tank" ? 1 : 0 },
           (_, stone) => (

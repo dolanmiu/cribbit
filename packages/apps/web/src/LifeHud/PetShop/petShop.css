@@ -1,0 +1,16 @@
+/*
+ * Pondweed & Paws' own touches on the shop: a pond-teal awning, and its
+ * aisle of aquatic plants tinted like clear water.
+ */
+.shop[data-shop="pets"] {
+  --awning: #7dbcc5;
+}
+
+.shop__shelf[data-aisle="aquatic-plants"] {
+  --aisle-tint: #d9eeec;
+}
+
+.pet-shop__note {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}

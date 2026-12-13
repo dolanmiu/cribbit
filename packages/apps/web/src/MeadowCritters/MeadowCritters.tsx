@@ -11,6 +11,7 @@ import {
   type Sheet,
   type StoredChat,
   type StoredCritter,
+  type StoredPlanting,
   type StoredTank,
   workToReview,
 } from "@cribbit/crib";
@@ -62,6 +63,8 @@ type MeadowCrittersProps = {
   readonly sheets: readonly Sheet[];
   /** How each fish tank and terrarium has been kept, which they show. */
   readonly tanks: readonly StoredTank[];
+  /** What grows in each aquarium, which they show. */
+  readonly plantings: readonly StoredPlanting[];
   /** A piece picked up in Buy mode, drawn in hand rather than where it stood. */
   readonly lifted: string | null;
   /** What clicking a piece does in this mode, if anything: see `Furnishings`. */
@@ -128,6 +131,7 @@ export const MeadowCritters = memo(
     boards,
     sheets,
     tanks,
+    plantings,
     lifted,
     onPiece,
     onCritter,
@@ -185,7 +189,7 @@ export const MeadowCritters = memo(
       [inUseKey],
     );
     // Kept the same while no tank looks any different, for the same reason.
-    const tankKey = tankLooksAt(furniture, tanks, minute);
+    const tankKey = tankLooksAt(furniture, tanks, plantings, minute);
     const tankLooks = useMemo(() => tankLooksFrom(tankKey), [tankKey]);
     const busy = new Set(
       critters.flatMap(({ activity }, slot) => {

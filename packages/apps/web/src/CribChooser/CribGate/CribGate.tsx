@@ -129,6 +129,9 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
           minuteAt(clock, Date.now()),
           tankOf(tanks, furnitureId),
         ),
+      buyPetSupplies: (basket) => cribs.buyPetSupplies(cribId, uid, basket, purse),
+      plant: (furnitureId, plant) => cribs.plant(cribId, uid, furnitureId, plant),
+      takeOutPlant: (furnitureId, plant) => cribs.takeOutPlant(cribId, uid, furnitureId, plant),
     }),
     [cribs, cribId, uid, purse, larder, clock, tanks],
   );

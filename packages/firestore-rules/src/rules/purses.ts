@@ -9,6 +9,11 @@ import {
   groceryPrices,
   type LarderDocument,
   mainPurseId,
+  type PetSuppliesDocument,
+  petSuppliesId,
+  type PetSupplyKind,
+  petSupplyKinds,
+  petSupplyPrices,
   type PurseDocument,
   shopKinds,
   type TaskDocument,
@@ -49,10 +54,24 @@ const groceryPriceOf = (kind: string): string => {
 };
 
 /**
+ * What a basket from the pet shop cost, from how much more of each supply the
+ * crib has after the write than `before` (rules source for each) says it had.
+ */
+const petSuppliesCost = (after: string, before: (kind: PetSupplyKind) => string): string => {
+  const stockOf = (data: string, kind: PetSupplyKind): string =>
+    `${field<PetSuppliesDocument>(data, "stock")}['${kind}']`;
+
+  return `(${petSupplyKinds
+    .map((kind) => `${petSupplyPrices[kind]} * (${stockOf(after, kind)} - ${before(kind)})`)
+    .join(" + ")})`;
+};
+
+/**
  * A crib's acorns. Any member may change them, but only by what the same
  * write does elsewhere in the crib: a task moving to done earns `perTask`, a
- * piece appearing costs its price, one disappearing gives its price back, and
- * more of a grocery in the larder costs its price for each one more.
+ * piece appearing costs its price, one disappearing gives its price back,
+ * more of a grocery in the larder costs its price for each one more, and a
+ * basket from the pet shop costs each supply's price for each one more.
  * A task earns once, on the write that ends it, and the count never goes
  * below nothing, so a purchase the purse can't cover is refused whole. A crib
  * that has never earned or spent counts on from its starting acorns, and
@@ -68,6 +87,15 @@ export const createPursesRules = (root: RootFunctions): IFirestoreRulesModelCons
   const delivered = field<LarderDocument>(`getAfter(${grocery}).data`, "count");
   const hadBefore = field<LarderDocument>(`get(${grocery}).data`, "count");
   const groceryPrice = groceryPriceOf(`${change}.id`);
+  const supplies = inCrib(collections.petSupplies, petSuppliesId);
+  const suppliesAfter = `getAfter(${supplies}).data`;
+  const suppliesBefore = `get(${supplies}).data`;
+  const boughtSupplies = allOf(
+    `${change}.kind == 'pet-supplies'`,
+    `${change}.id == '${petSuppliesId}'`,
+    `${field<PetSuppliesDocument>(suppliesAfter, "change")}.kind == 'bought'`,
+    `${field<PetSuppliesDocument>(suppliesAfter, "changedAt")} == request.time`,
+  );
   const stateOf = (data: string): string => field<TaskDocument>(data, "state");
   const movedFrom = (before: string): string =>
     anyOf(
@@ -101,6 +129,17 @@ export const createPursesRules = (root: RootFunctions): IFirestoreRulesModelCons
         `exists(${grocery})`,
         `${delivered} > ${hadBefore}`,
         `${acorns} == ${before} - ${groceryPrice} * (${delivered} - ${hadBefore})`,
+      ),
+      // The crib's first basket from the pet shop, and every one after.
+      allOf(
+        boughtSupplies,
+        `!exists(${supplies})`,
+        `${acorns} == ${before} - ${petSuppliesCost(suppliesAfter, () => "0")}`,
+      ),
+      allOf(
+        boughtSupplies,
+        `exists(${supplies})`,
+        `${acorns} == ${before} - ${petSuppliesCost(suppliesAfter, (kind) => `${field<PetSuppliesDocument>(suppliesBefore, "stock")}['${kind}']`)}`,
       ),
     );
   const stamped = [
@@ -147,3 +186,14 @@ export const paidForGroceries = (groceryId: string): string => {
     `${field<PurseDocument>(after, "changedAt")} == request.time`,
   );
 };
+
+/**
+ * More pet supplies arrive only as the same write pays for them, as
+ * groceries do. The purse's own rules work out what the basket cost; this
+ * checks the purse paid the pet shop, by this write.
+ */
+export const paidForPetSupplies = allOf(
+  `${field<PurseDocument>(`getAfter(${purse}).data`, "change")}.kind == 'pet-supplies'`,
+  `${field<PurseDocument>(`getAfter(${purse}).data`, "change")}.id == '${petSuppliesId}'`,
+  `${field<PurseDocument>(`getAfter(${purse}).data`, "changedAt")} == request.time`,
+);

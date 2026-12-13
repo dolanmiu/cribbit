@@ -5,17 +5,21 @@ import {
   basketLines,
   countOf,
   emptyLarder,
+  emptyStock,
   firstOrder,
   minuteAt,
   nextOrder,
   ownTimeZone,
+  petBasketCost,
+  type PetStock,
+  plantingOf,
   startingTallies,
   type StoredCritter,
   type StoredRunner,
   tankOf,
 } from "@cribbit/crib";
 import { startingPurse } from "@cribbit/crib/firestore";
-import { taskReviewDefaults } from "@cribbit/models";
+import { type AquaticPlantKind, petSupplyKinds, taskReviewDefaults } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
@@ -77,6 +81,8 @@ export const sampleCrib = (): InhabitedCrib => {
     hooks: [],
     keepsakes: [],
     tanks: [],
+    petStock: emptyStock,
+    plantings: [],
     plugins: [],
     boards: { layouts: [], cards: [] },
     sheets: [],
@@ -99,6 +105,36 @@ export const sampleCrib = (): InhabitedCrib => {
 /** Applies a clock write straight back to the crib, as Firestore's listener would. */
 export const applyClock = <Crib extends CribSnapshot>(crib: Crib, clock: ClockSetting): Crib => {
   return { ...crib, clock: { ...clock, setAtMs: Date.now(), keptAtMs: Date.now() } };
+};
+
+/** `stock` with `by` of each added `times` over, leaving out what comes to none. */
+const movedStock = (stock: PetStock, by: PetStock, times: number): PetStock => {
+  return Object.fromEntries(
+    petSupplyKinds.flatMap((kind) => {
+      const count = (stock[kind] ?? 0) + (by[kind] ?? 0) * times;
+
+      return count > 0 ? [[kind, count]] : [];
+    }),
+  );
+};
+
+/** One `plant` moved from the crib's supplies into the tank `furnitureId`, or out at `by` -1. */
+const movePlant = <Crib extends CribSnapshot>(
+  crib: Crib,
+  furnitureId: string,
+  plant: AquaticPlantKind,
+  by: 1 | -1,
+): Crib => {
+  const plants = plantingOf(crib.plantings, furnitureId)?.plants ?? {};
+
+  return {
+    ...crib,
+    petStock: movedStock(crib.petStock, { [plant]: 1 }, -by),
+    plantings: [
+      ...crib.plantings.filter((planting) => planting.furnitureId !== furnitureId),
+      { furnitureId, plants: movedStock(plants, { [plant]: 1 }, by) },
+    ],
+  };
 };
 
 /**
@@ -130,6 +166,9 @@ export const useSampleCrib = (
   | "orderGroceries"
   | "sendCritter"
   | "keepTank"
+  | "buyPetSupplies"
+  | "plant"
+  | "takeOutPlant"
 > => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
@@ -214,6 +253,17 @@ export const useSampleCrib = (
           tanks: [...current.tanks.filter((tank) => tank.furnitureId !== furnitureId), kept],
         };
       }),
+    // Brought home whole and at once, as the rules let a basket through with the acorns to pay.
+    buyPetSupplies: async (basket) =>
+      setCrib((current) => ({
+        ...current,
+        petStock: movedStock(current.petStock, basket, 1),
+        purse: { acorns: current.purse.acorns - petBasketCost(basket), stored: true },
+      })),
+    plant: async (furnitureId, plant) =>
+      setCrib((current) => movePlant(current, furnitureId, plant, 1)),
+    takeOutPlant: async (furnitureId, plant) =>
+      setCrib((current) => movePlant(current, furnitureId, plant, -1)),
     // Delivered whole and at once, as the rules let an order through with the acorns to pay.
     orderGroceries: async (basket) => {
       setCrib((current) => ({

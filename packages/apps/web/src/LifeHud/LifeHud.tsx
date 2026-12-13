@@ -19,13 +19,13 @@ import { BuyPalette } from "./BuyPalette/BuyPalette";
 import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
 import { FlowerCard } from "./FlowerCard/FlowerCard";
-import { GroceryShop } from "./GroceryShop/GroceryShop";
-import { GroceriesIcon, RecentreIcon } from "./HudIcon";
+import { RecentreIcon } from "./HudIcon";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 import { PieceCard } from "./PieceCard/PieceCard";
 import { PlayPause } from "./PlayPause/PlayPause";
 import { Purse } from "./Purse/Purse";
+import { ShopButtons, type ShopName } from "./ShopButtons/ShopButtons";
 import { useFoundTreasure } from "./useFoundTreasure";
 
 import "./lifeHud.css";
@@ -75,6 +75,9 @@ export type HudMeadow = Pick<
   | "orderGroceries"
   | "sendCritter"
   | "keepTank"
+  | "buyPetSupplies"
+  | "plant"
+  | "takeOutPlant"
 >;
 
 /**
@@ -141,7 +144,7 @@ export const LifeHud = ({
   const modeNote = getModeNote(mode, build, buy);
   const found = useFoundTreasure(meadow.crib);
   const statusMessage = panMessages[panStatus] ?? modeNote ?? found;
-  const [shopping, setShopping] = useState(false);
+  const [shop, setShop] = useState<ShopName | null>(null);
 
   return (
     <TooltipProvider delay={250}>
@@ -181,28 +184,7 @@ export const LifeHud = ({
               </TooltipTrigger>
               <TooltipContent>Recentre camera</TooltipContent>
             </Tooltip>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label="Order groceries"
-                    className="life-hud__round-button"
-                    onClick={() => setShopping(true)}
-                    size="icon-lg"
-                    variant="outline"
-                  />
-                }
-              >
-                <GroceriesIcon />
-              </TooltipTrigger>
-              <TooltipContent>Order groceries</TooltipContent>
-            </Tooltip>
-            <GroceryShop
-              crib={meadow.crib}
-              onOpenChange={setShopping}
-              open={shopping}
-              orderGroceries={meadow.orderGroceries}
-            />
+            <ShopButtons meadow={meadow} onShopChange={setShop} shop={shop} />
             <OptionsDialog
               addPlugin={meadow.addPlugin}
               crib={meadow.crib}
@@ -223,7 +205,10 @@ export const LifeHud = ({
             minute={life.minute}
             onSend={meadow.sendCritter}
             onKeepTank={meadow.keepTank}
-            onShop={() => setShopping(true)}
+            onPlant={meadow.plant}
+            onPetShop={() => setShop("pets")}
+            onShop={() => setShop("market")}
+            onTakeOutPlant={meadow.takeOutPlant}
             piece={chosen.piece}
             sender={selected.id}
             using={chosen.using}

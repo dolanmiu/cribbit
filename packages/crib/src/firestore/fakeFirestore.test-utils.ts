@@ -46,8 +46,35 @@ export const firestore = (() => {
 
     docs.set(path, stamp(counted) as Record<string, unknown>);
   };
-  const merge = (path: string, data: Record<string, unknown>) => {
+  /** An update: each field given takes the place of the one held. */
+  const update = (path: string, data: Record<string, unknown>) => {
     write(path, { ...docs.get(path), ...data });
+  };
+  const isMap = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    value !== serverTime &&
+    !isIncrement(value);
+  /** `data` laid over `held` as a merging set lays it: map into map, counting each increment. */
+  const mergeMaps = (
+    held: Record<string, unknown>,
+    data: Record<string, unknown>,
+  ): Record<string, unknown> => ({
+    ...held,
+    ...Object.fromEntries(
+      Object.entries(data).map(([key, value]) => [
+        key,
+        isMap(value)
+          ? mergeMaps(isMap(held[key]) ? held[key] : {}, value)
+          : isIncrement(value)
+            ? (Number(held[key]) || 0) + value.by
+            : value,
+      ]),
+    ),
+  });
+  const merge = (path: string, data: Record<string, unknown>) => {
+    write(path, mergeMaps(docs.get(path) ?? {}, data));
   };
   const remove = (path: string) => {
     docs.delete(path);
@@ -126,7 +153,7 @@ export const firestore = (() => {
         options?: { readonly merge?: boolean },
       ) => commit(() => (options?.merge ? merge : write)(ref.path, data)),
       updateDoc: (ref: { path: string }, data: Record<string, unknown>) =>
-        commit(() => merge(ref.path, data)),
+        commit(() => update(ref.path, data)),
       deleteDoc: (ref: { path: string }) => commit(() => remove(ref.path)),
       writeBatch: () => {
         const writes: (() => void)[] = [];
@@ -138,7 +165,7 @@ export const firestore = (() => {
             options?: { readonly merge?: boolean },
           ) => writes.push(() => (options?.merge ? merge : write)(ref.path, data)),
           update: (ref: { path: string }, data: Record<string, unknown>) =>
-            writes.push(() => merge(ref.path, data)),
+            writes.push(() => update(ref.path, data)),
           delete: (ref: { path: string }) => writes.push(() => remove(ref.path)),
           commit: () => commit(() => writes.forEach((apply) => apply())),
         };
@@ -162,7 +189,7 @@ export const firestore = (() => {
           get: async (ref) => snapshotOf(ref.path),
           set: (ref, data, options) =>
             writes.push(() => (options?.merge ? merge : write)(ref.path, data)),
-          update: (ref, data) => writes.push(() => merge(ref.path, data)),
+          update: (ref, data) => writes.push(() => update(ref.path, data)),
           delete: (ref) => writes.push(() => remove(ref.path)),
         });
         await commit(() => writes.forEach((apply) => apply()));

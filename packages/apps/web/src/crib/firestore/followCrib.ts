@@ -1,0 +1,219 @@
+import { doc, type DocumentSnapshot, type Firestore, onSnapshot } from "firebase/firestore";
+
+import {
+  type Boards,
+  emptyStock,
+  type PetStock,
+  type RunningCrib,
+  type Sheet,
+  type StoredChat,
+  type StoredPlanting,
+  type StoredTank,
+  type Tallies,
+} from "@cribbit/crib";
+import {
+  createBoardStore,
+  createChatStore,
+  createFurnishingsStore,
+  createKeepsakeStore,
+  createPetStore,
+  createPluginStore,
+  createSheetStore,
+  createTankStore,
+  type Purse,
+  purseOf,
+  purseRef,
+  type StoredHook,
+  type StoredKeepsake,
+  type StoredPlugin,
+  talliesOf,
+  talliesRef,
+  watchRunningCrib,
+} from "@cribbit/crib/firestore";
+import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
+
+import type { BuildPlan } from "../../building/plan/buildPlan";
+import type { PlacedFurniture } from "../../furniture/footprint";
+import type { CribMember, CribStore } from "../cribSnapshot";
+import { watchMembers } from "./members";
+import { planOf } from "./readPlan";
+
+/**
+ * Following a crib in Firestore for the meadow: every listener the crib's
+ * snapshot is gathered from, brought together.
+ */
+export const followCrib = (db: Firestore): CribStore["watch"] => {
+  const furnishings = createFurnishingsStore(db);
+  const keepsakeStore = createKeepsakeStore(db);
+  const chatStore = createChatStore(db);
+  const pluginStore = createPluginStore(db);
+  const boardStore = createBoardStore(db);
+  const sheetStore = createSheetStore(db);
+  const tankStore = createTankStore(db);
+  const petStore = createPetStore(db);
+
+  // The crib as runners see it (its larder too), its plan, its furniture,
+  // its purse and its tallies are held back until all have reported once,
+  // so the meadow never opens half-loaded, buys from a purse it hasn't
+  // heard, takes the tallies it first hears for treasures just found, or
+  // orders into a larder it thinks is empty; hooks, boards, sheets,
+  // keepsakes, chats, plugins, members, tanks and what's from the pet shop
+  // only add to it, so they follow when heard: a tank not heard yet shows
+  // freshly kept, and bare.
+  return (cribId, onChange, onError) => {
+    let running: RunningCrib | undefined;
+    let plan: BuildPlan | undefined;
+    let furniture: readonly PlacedFurniture[] | undefined;
+    let hooks: readonly StoredHook[] = [];
+    let keepsakes: readonly StoredKeepsake[] = [];
+    let chats: readonly StoredChat[] = [];
+    let plugins: readonly StoredPlugin[] = [];
+    let boards: Boards = { layouts: [], cards: [] };
+    let sheets: readonly Sheet[] = [];
+    let members: readonly CribMember[] = [];
+    let tanks: readonly StoredTank[] = [];
+    let petStock: PetStock = emptyStock;
+    let plantings: readonly StoredPlanting[] = [];
+    let purse: Purse | undefined;
+    let tallies: Tallies | undefined;
+    const report = () => {
+      if (
+        running !== undefined &&
+        plan !== undefined &&
+        furniture !== undefined &&
+        purse !== undefined &&
+        tallies !== undefined
+      ) {
+        onChange({
+          ...running,
+          plan,
+          furniture,
+          hooks,
+          boards,
+          sheets,
+          keepsakes,
+          chats,
+          plugins,
+          members,
+          purse,
+          tallies,
+          tanks,
+          petStock,
+          plantings,
+        });
+      }
+    };
+    const listeners = [
+      watchRunningCrib(
+        db,
+        cribId,
+        (crib) => {
+          running = crib;
+          report();
+        },
+        onError,
+      ),
+      onSnapshot(
+        doc(db, cribChildPath(cribId, "plans", mainPlanId)),
+        (snapshot: DocumentSnapshot) => {
+          plan = planOf(snapshot.data() as PlanDocument | undefined);
+          report();
+        },
+        onError,
+      ),
+      furnishings.watch(
+        cribId,
+        (furnished) => {
+          furniture = furnished.furniture;
+          hooks = furnished.hooks;
+          report();
+        },
+        onError,
+      ),
+      keepsakeStore.watch(
+        cribId,
+        (left) => {
+          keepsakes = left;
+          report();
+        },
+        onError,
+      ),
+      chatStore.watch(
+        cribId,
+        (said) => {
+          chats = said;
+          report();
+        },
+        onError,
+      ),
+      pluginStore.watch(
+        cribId,
+        (added) => {
+          plugins = added;
+          report();
+        },
+        onError,
+      ),
+      boardStore.watch(
+        cribId,
+        (kept) => {
+          boards = kept;
+          report();
+        },
+        onError,
+      ),
+      sheetStore.watch(
+        cribId,
+        (filed) => {
+          sheets = filed;
+          report();
+        },
+        onError,
+      ),
+      tankStore.watch(
+        cribId,
+        (kept) => {
+          tanks = kept;
+          report();
+        },
+        onError,
+      ),
+      petStore.watch(
+        cribId,
+        (goods) => {
+          petStock = goods.stock;
+          plantings = goods.plantings;
+          report();
+        },
+        onError,
+      ),
+      watchMembers(
+        db,
+        cribId,
+        (people) => {
+          members = people;
+          report();
+        },
+        onError,
+      ),
+      onSnapshot(
+        purseRef(db, cribId),
+        (snapshot: DocumentSnapshot) => {
+          purse = purseOf(snapshot);
+          report();
+        },
+        onError,
+      ),
+      onSnapshot(
+        talliesRef(db, cribId),
+        (snapshot: DocumentSnapshot) => {
+          tallies = talliesOf(snapshot);
+          report();
+        },
+        onError,
+      ),
+    ];
+
+    return () => listeners.forEach((stop) => stop());
+  };
+};

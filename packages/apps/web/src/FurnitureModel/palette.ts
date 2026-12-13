@@ -47,4 +47,13 @@ export const furnitureColours = {
   snail: "#c99b6d",
   gecko: "#9cc46a",
   ladybird: "#d9534a",
+  eelgrass: "#6fa86a",
+  hornwort: "#5d8f4e",
+  ludwigia: "#d0705e",
+  swordLeaf: "#79b65f",
+  fern: "#4f7d4a",
+  mossBall: "#5f8f45",
+  lilyPad: "#79ad5e",
+  lilyFlower: "#f4b6c2",
+  driftwood: "#8b6a4a",
 } as const;

@@ -69,6 +69,15 @@ const fieldCheck = (value: string, spec: AnySpec): string => {
   return spec.nullable ? anyOf(`${value} == null`, check) : check;
 };
 
+/**
+ * A field of `value` by `name`. A name that isn't a plain identifier, such as
+ * a kind of plant with a hyphen in it, is looked up by key, since `a.red-x`
+ * would read as a sum.
+ */
+const keyOf = (value: string, name: string): string => {
+  return /^[A-Za-z_]\w*$/.test(name) ? `${value}.${name}` : `${value}['${name}']`;
+};
+
 const matchesShape = (value: string, schema: AnySchema): string => {
   const keys = listOf(Object.keys(schema));
 
@@ -76,7 +85,7 @@ const matchesShape = (value: string, schema: AnySchema): string => {
     `${value} is map`,
     `${value}.keys().hasAll(${keys})`,
     `${value}.keys().hasOnly(${keys})`,
-    ...Object.entries(schema).map(([name, spec]) => fieldCheck(`${value}.${name}`, spec)),
+    ...Object.entries(schema).map(([name, spec]) => fieldCheck(keyOf(value, name), spec)),
   );
 };
 
