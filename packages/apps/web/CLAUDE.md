@@ -240,6 +240,17 @@ holds back one the crib hasn't found (`not found yet`) or already has out
 (`already out`), and `useFoundTreasure` has the tray say who found what as
 the tallies cross a milestone.
 
+Groceries are bought online, from the tray's basket button: `src/LifeHud/GroceryShop`
+is the crib's grocery shop on a tablet, an aisle at a time (`grocerySpecs` in
+`@cribbit/crib`), with the basket as a till receipt (`Receipt`) that only
+checks out with room for everything and the acorns to pay (`orderHitches`).
+`shopWords` says what it says. The larder (`cribs/{cribId}/larder`, one
+document per grocery) comes with the snapshot as `larder`, held back like the
+purse, and `orderGroceries` delivers it a grocery at a time, each paid for by
+its own write. A fridge, freezer or pantry's card opens it up
+(`PieceCard/LarderFace`) to show what's on its shelves (`larderByPiece`), with
+a button into the shop.
+
 - `src/furniture` is browser-free: `footprint` works out the square-cornered
   ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
   says why a piece can't go somewhere (off the lot, on a fixture, across a

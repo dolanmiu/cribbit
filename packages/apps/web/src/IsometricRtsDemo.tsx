@@ -67,6 +67,7 @@ export const IsometricRtsDemo = ({
   answerQuestion,
   addPlugin,
   removePlugin,
+  orderGroceries,
 }: OpenCrib) => {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
@@ -213,6 +214,7 @@ export const IsometricRtsDemo = ({
           answerQuestion,
           addPlugin,
           removePlugin,
+          orderGroceries,
         }}
         mode={mode}
         onModeChange={handleModeChange}

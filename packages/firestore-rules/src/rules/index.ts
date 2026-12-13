@@ -11,6 +11,7 @@ import {
   hookSchema,
   inviteSchema,
   keepsakeSchema,
+  larderSchema,
   leaseSchema,
   memberSchema,
   planSchema,
@@ -169,6 +170,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isTallies(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), talliesSchema)));
+  }
+
+  get isLarder(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), larderSchema)));
   }
 
   get isHook(): BooleanFunction {

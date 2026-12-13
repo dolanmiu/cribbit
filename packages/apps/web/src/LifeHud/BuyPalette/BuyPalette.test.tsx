@@ -39,6 +39,21 @@ const treasuresAisle = (): HTMLElement => {
 };
 
 describe("BuyPalette", () => {
+  it("stocks a kitchen aisle, from the fridge to the dining table", () => {
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Kitchen" }));
+
+    const aisle = screen.getByRole("group", { name: "Kitchen furniture" });
+
+    expect(within(aisle).getByRole("button", { name: "Fridge, 45 acorns" })).toBeInTheDocument();
+    expect(within(aisle).getByRole("button", { name: "Sink, 30 acorns" })).toBeInTheDocument();
+    expect(
+      within(aisle).getByRole("button", { name: "Dining table, 45 acorns" }),
+    ).toBeInTheDocument();
+    expect(within(aisle).queryByRole("button", { name: /^Bed,/ })).not.toBeInTheDocument();
+  });
+
   it("shelves the treasures with how far the crib has got towards each", () => {
     render(
       <Harness out={["watering-can"]} tallies={{ ...startingTallies, done: 12, stored: true }} />,

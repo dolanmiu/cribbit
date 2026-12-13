@@ -62,7 +62,10 @@ places it, and a task done stays done, so it earns once. The tallies
 `lookedOver` as a review appears on a task, each by its own write and never
 deleted. A treasure goes down free, under its own kind as its id, only once
 its tally has reached its milestone (`found`), and has no price for the purse
-to charge or refund. A piece never changes its kind. A task's report is
+to charge or refund. A grocery (`larder/{grocery}`, only one there is to
+order) arrives only as the same write pays for it: the purse names the
+grocery, and moves by its price for each one more there is. Nobody takes a
+delivery back or deletes the larder. A piece never changes its kind. A task's report is
 written only by the write that ends it, and never changed. Finished work with a
 report is reviewed once, by anyone in the crib, as themselves with the server's
 time, and nothing else changes in that write. A follow-up names a task that

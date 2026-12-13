@@ -8,13 +8,14 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import type { Boards, RunningCrib, Sheet, StoredChat, Tallies } from "@cribbit/crib";
+import type { Boards, Larder, RunningCrib, Sheet, StoredChat, Tallies } from "@cribbit/crib";
 import {
   answerQuestion,
   createBoardStore,
   createChatStore,
   createFurnishingsStore,
   createKeepsakeStore,
+  createLarderStore,
   createPluginStore,
   createRunnerWrites,
   createSheetStore,
@@ -81,6 +82,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const pluginStore = createPluginStore(db);
   const boardStore = createBoardStore(db);
   const sheetStore = createSheetStore(db);
+  const larderStore = createLarderStore(db);
   const planWrites = createPlanWrites(db);
 
   return {
@@ -122,10 +124,11 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { name });
     },
 
-    // The crib as runners see it, its plan, its furniture, its purse and its
-    // tallies are held back until all have reported once, so the meadow never
-    // opens half-loaded, buys from a purse it hasn't heard, or takes the
-    // tallies it first hears for treasures just found; hooks, boards, sheets,
+    // The crib as runners see it, its plan, its furniture, its purse, its
+    // tallies and its larder are held back until all have reported once, so
+    // the meadow never opens half-loaded, buys from a purse it hasn't heard,
+    // takes the tallies it first hears for treasures just found, or orders
+    // into a larder it thinks is empty; hooks, boards, sheets,
     // keepsakes, chats, plugins and members only add to it, so they follow
     // when heard.
     watch(cribId, onChange, onError) {
@@ -141,13 +144,15 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let members: readonly CribMember[] = [];
       let purse: Purse | undefined;
       let tallies: Tallies | undefined;
+      let larder: Larder | undefined;
       const report = () => {
         if (
           running !== undefined &&
           plan !== undefined &&
           furniture !== undefined &&
           purse !== undefined &&
-          tallies !== undefined
+          tallies !== undefined &&
+          larder !== undefined
         ) {
           onChange({
             ...running,
@@ -162,6 +167,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
             members,
             purse,
             tallies,
+            larder,
           });
         }
       };
@@ -257,6 +263,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           },
           onError,
         ),
+        larderStore.watch(
+          cribId,
+          (kept) => {
+            larder = kept;
+            report();
+          },
+          onError,
+        ),
       ];
 
       return () => listeners.forEach((stop) => stop());
@@ -326,6 +340,9 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
     async removeFurniture(cribId, id, uid) {
       await furnishings.removePiece(cribId, id, uid);
     },
+
+    orderGroceries: (cribId, uid, basket, purse, larder) =>
+      larderStore.order(cribId, uid, basket, purse, larder),
 
     ...createRunnerWrites(db),
     ...createTaskWrites(db),

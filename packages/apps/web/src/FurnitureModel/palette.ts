@@ -18,4 +18,10 @@ export const furnitureColours = {
   darkStone: "#aaa190",
   brass: "#d6a94e",
   skin: "#f2c9a0",
+  enamel: "#f3ebd6",
+  steel: "#bfc9c6",
+  darkSteel: "#76837f",
+  frost: "#d9edf2",
+  ember: "#f2a072",
+  emberGlow: "#ff8a4c",
 } as const;

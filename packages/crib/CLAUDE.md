@@ -48,6 +48,15 @@ and on Web Crypto, which both have too.
   (`hooksDue`), so the web app and the terminal word them alike.
   `furniture/treasureSpecs.ts` lists the treasures in the catalogue, in its
   `treasures` aisle: ornaments with no uses, seats or hooks.
+  `furniture/kitchenSpecs.ts` lists the kitchen aisle: the fridge, freezer and
+  pantry hold groceries (`holds`: how they keep them and how many), and the
+  rest are steps of making a meal (`{ kitchen: KitchenStep }` uses).
+- `food/groceries.ts` is the grocery shop's catalogue (`grocerySpecs`): each
+  grocery's name, aisle, pack and whether it's kept chilled, frozen or dry.
+  `food/larder.ts` reads the crib's larder: how much room its pieces have
+  (`larderRoom`), what's kept each way (`larderKept`), what a basket costs and
+  why it can't be delivered (`orderHitches`), and which piece each grocery
+  sits in (`larderByPiece`). All are pure.
 - `treasures/treasures.ts` says which treasures a crib has found from its
   tallies (`hasFound`, `foundTreasures`), how far it has got towards one
   (`treasureProgress`), and which just turned up (`newlyFound`).
@@ -98,6 +107,8 @@ and on Web Crypto, which both have too.
   price, for the web app and the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
   leaves keepsakes, and finds the task a critter's agent has in hand.
   `createChatStore` follows chats, starts one and adds each line.
+  `createLarderStore` follows the larder and delivers an order, a grocery at
+  a time, each paid for in the write that delivers it.
   `moveIn` writes a checkout's critter the first time it's run.
   `answerQuestion` answers what a critter's agent asks, earning for a sample
   critter's task. `readCrib.ts` turns stored documents into the crib's shapes

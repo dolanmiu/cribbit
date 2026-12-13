@@ -46,8 +46,10 @@ The tray along the bottom holds everything else:
   There's no faster speed, since nothing makes an agent work faster. Life also stops a couple of
   minutes after the last of you leaves (see
   [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
-- **Acorns**, beside pause and play: what the crib has to spend on furniture. When the count goes
-  up, how much floats up beside it. See [Acorns](#acorns).
+- **Acorns**, beside pause and play: what the crib has to spend on furniture and groceries. When
+  the count goes up, how much floats up beside it. See [Acorns](#acorns).
+- **Groceries**, the basket button, which opens the crib's online grocery shop. See
+  [Groceries](./furniture.md#groceries).
 - **Options**, and the **mode switch**: **Live**, **Build** and **Buy**.
 
 ## Day and night
@@ -122,6 +124,8 @@ Clicking furniture pops up its card, drawn a little like the piece itself:
 - **What it keeps**: a kanban board's cards pinned to cork, a filing cabinet's notes as folders in
   its drawer, or a whiteboard's diagrams. See
   [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
+- **Food**: a fridge, freezer or pantry opens up to show the groceries on its shelves and how full
+  it is, with a button to order more.
 - **Its tag**, as in a shop: what critters use it for, how many it seats and who's in it now, and
   what it's worth (you get it all back if you put it away), or for a treasure, what turned it up.
 
@@ -182,9 +186,10 @@ built over it since; if someone has, it says so rather than take their work away
 
 ## Buy mode
 
-Buy is for furniture, in three aisles: **Work**, **Home** and **Garden**. Each piece shows what it
-costs in acorns. See [Furniture](./furniture.md) for every piece, what it does and its price. A
-fourth aisle, **Treasures**, holds what the crib has found (see [Treasures](#treasures)).
+Buy is for furniture, in four aisles: **Work**, **Home**, **Kitchen** and **Garden**. Each piece
+shows what it costs in acorns. See [Furniture](./furniture.md) for every piece, what it does and
+its price. A fifth aisle, **Treasures**, holds what the crib has found (see
+[Treasures](#treasures)).
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
    doesn't. It has to go on the meadow, clear of the meadow's own things (the tray says which is in
@@ -201,12 +206,13 @@ a moved piece back where it was, and **Put back** returns a new one to the shelf
 
 ### Acorns
 
-Acorns are how a crib pays for furniture, and finished work is how it earns them:
+Acorns are how a crib pays for furniture and groceries, and finished work is how it earns them:
 
 - A new crib starts with **120**, enough for a few first pieces.
 - Each task a critter's agent finishes earns **10**, whoever's computer it ran on. A task that
   fails earns nothing. Answering a sample critter's question counts as finishing its task.
 - Putting a piece down costs its price. Putting it away gives the whole price back.
+- Groceries cost an acorn to four each, paid as they're delivered. Food isn't sold back.
 
 Everyone in the crib shares its acorns, as they share everything else. If two people buy at once
 and there's only enough for one, the second piece doesn't go down, and the crib keeps its acorns.

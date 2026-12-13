@@ -1,10 +1,11 @@
 import { vi } from "vitest";
 
-import type { StoredCritter } from "@cribbit/crib";
+import { basketCost, countOf, type StoredCritter } from "@cribbit/crib";
 import {
   acornSettings,
   costOf,
   type CribHosting,
+  groceryKinds,
   type TallyKind,
   taskReviewDefaults,
 } from "@cribbit/models";
@@ -111,6 +112,25 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     removeFurniture: vi.fn<CribStore["removeFurniture"]>(async (_cribId, id) =>
       changeFurniture((furniture) => furniture.filter((piece) => piece.id !== id), priceOf(id)),
     ),
+    // Delivered whole, as the rules would let it through with the acorns to pay.
+    orderGroceries: vi.fn<CribStore["orderGroceries"]>(async (_cribId, _uid, basket) => {
+      const { larder, purse } = current;
+
+      current = {
+        ...current,
+        larder: Object.fromEntries(
+          groceryKinds.flatMap((kind) =>
+            larder[kind] === undefined && basket[kind] === undefined
+              ? []
+              : [[kind, countOf(larder, kind) + (basket[kind] ?? 0)]],
+          ),
+        ),
+        purse: { acorns: purse.acorns - basketCost(basket), stored: true },
+      };
+      watcher?.(current);
+
+      return { delivered: basket, refused: null };
+    }),
     moveIn: vi.fn<CribStore["moveIn"]>(async (_cribId, { home, name, species }) => {
       if (current.critters.some(({ id }) => id === home)) {
         return;

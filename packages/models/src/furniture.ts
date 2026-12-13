@@ -25,6 +25,16 @@ export const shopKinds = [
   "rug",
   "kanban-board",
   "whiteboard",
+  "fridge",
+  "freezer",
+  "pantry",
+  "kitchen-counter",
+  "mixer",
+  "stove",
+  "oven",
+  "microwave",
+  "sink",
+  "dining-table",
 ] as const;
 
 export type ShopKind = (typeof shopKinds)[number];
@@ -38,8 +48,8 @@ export type FurnitureKind = ShopKind | TreasureKind;
  * What each piece costs in acorns, which a crib earns by finishing tasks (see
  * `acornSettings`). Prices live beside the kinds, not in the catalogue, so the
  * rules can charge for a piece and give the same back when it's put away.
- * Small things for a corner cost little; pieces agents work at, and the
- * biggest pieces to rest in, cost most.
+ * Small things for a corner cost little; pieces agents work at, the biggest
+ * pieces to rest in, and the kitchen's big appliances cost most.
  */
 export const furniturePrices: Readonly<Record<ShopKind, number>> = {
   bookshelf: 30,
@@ -58,6 +68,16 @@ export const furniturePrices: Readonly<Record<ShopKind, number>> = {
   rug: 15,
   "kanban-board": 40,
   whiteboard: 40,
+  fridge: 45,
+  freezer: 35,
+  pantry: 30,
+  "kitchen-counter": 25,
+  mixer: 30,
+  stove: 40,
+  oven: 40,
+  microwave: 25,
+  sink: 30,
+  "dining-table": 45,
 };
 
 /** What putting a piece down costs: its price, or nothing for a treasure, which is found instead. */

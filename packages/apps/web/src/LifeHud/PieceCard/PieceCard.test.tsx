@@ -7,6 +7,7 @@ import {
   copyAgainTitle,
   furnitureSpecs,
   keepElsewhereTitle,
+  type Larder,
   wireUpTitle,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
@@ -29,6 +30,8 @@ const calendar: PlacedFurniture = {
 };
 const rug: PlacedFurniture = { id: "rug-1", kind: "rug", at: { x: 2, z: 4 }, rotation: 0 };
 const bed: PlacedFurniture = { id: "bed-1", kind: "bed", at: { x: 3, z: 4 }, rotation: 0 };
+const fridge: PlacedFurniture = { id: "fridge-1", kind: "fridge", at: { x: 4, z: 4 }, rotation: 0 };
+const stove: PlacedFurniture = { id: "stove-1", kind: "stove", at: { x: 5, z: 4 }, rotation: 0 };
 const wireUpToday = wireUpTitle("calendar", furnitureSpecs.calendar.hooks[0], "cal-1");
 
 /** The sample crib with Pip moved into a checkout, so its agent can be asked. */
@@ -45,8 +48,12 @@ const Harness = ({
   agent = true,
   using,
   onQueue,
+  onShop,
+  larder,
 }: {
   piece?: PlacedFurniture;
+  onShop?: () => void;
+  larder?: Larder;
   using?: readonly string[];
   hooks?: readonly StoredHook[];
   boards?: Boards;
@@ -55,7 +62,12 @@ const Harness = ({
 }) => {
   const meadow = useSampleCrib();
   const [closed, setClosed] = useState(false);
-  const shown = boards === undefined ? meadow.crib : { ...meadow.crib, boards };
+  const shown = {
+    ...meadow.crib,
+    boards: boards ?? meadow.crib.boards,
+    larder: larder ?? meadow.crib.larder,
+    furniture: [piece],
+  };
   const crib = agent ? withAgent(shown, hooks) : shown;
 
   return closed ? null : (
@@ -63,6 +75,7 @@ const Harness = ({
       crib={crib}
       onClose={() => setClosed(true)}
       onQueue={onQueue ?? meadow.queueTask}
+      onShop={onShop ?? vi.fn()}
       piece={piece}
       using={using}
     />
@@ -164,6 +177,34 @@ describe("PieceCard", () => {
     expect(screen.queryByText("Here now")).not.toBeInTheDocument();
     expect(screen.queryByText("Good for")).not.toBeInTheDocument();
     expect(factOf("Worth")).toMatch(/acorns/);
+  });
+
+  it("opens a fridge to show what's on its shelves, and sends you shopping to fill it", () => {
+    const onShop = vi.fn();
+
+    render(<Harness larder={{ milk: 2, eggs: 1, bread: 3 }} onShop={onShop} piece={fridge} />);
+
+    const inside = screen.getByRole("group", { name: "Inside the fridge" });
+
+    expect(inside).toContainElement(screen.getByRole("listitem", { name: "Milk, 2" }));
+    expect(inside).toContainElement(screen.getByRole("listitem", { name: "Eggs, 1" }));
+    expect(screen.queryByRole("listitem", { name: /Bread/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Fridge" })).toHaveTextContent(
+      "3 of 30 groceries kept cold.",
+    );
+    expect(factOf("Keeps")).toBe("Up to 30 groceries, kept cold");
+    expect(screen.queryByText("Room for")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Order groceries" }));
+
+    expect(onShop).toHaveBeenCalled();
+  });
+
+  it("says what a kitchen piece is for, and who's at it", () => {
+    render(<Harness piece={stove} using={["pip"]} />);
+
+    expect(factOf("Good for")).toBe("frying, boiling and simmering");
+    expect(factOf("Here now")).toBe("Pip");
   });
 
   it("closes", () => {

@@ -386,6 +386,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Kanban board:** A cork board in a 0.45rem wooden frame. Lane and column names sit on strips of masking tape with torn ends; each card is a sticky note in butter, pink or sage, a degree or so askew, pinned at the top with a terracotta pin.
 - **Filing cabinet:** The cabinet's open sage drawer, a brass label holder reading "Notes" on its front, and each note a manila folder with its tab at the top left, opening to its text on a paper sheet.
 - **Whiteboard:** A white board with a soft sheen in a brushed aluminium frame, the diagrams drawn on it, and three pens (deep leaf, terracotta, pond teal) on the tray beneath.
+- **Fridge, freezer and pantry:** The piece opened up, in a 0.5rem shell with 1rem corners: the fridge cream outside and lit pale teal inside, with a warm glow from the top and glass shelves; the freezer frosted pale blue with dashed wire baskets; the pantry warm wood with planked shelves. Each grocery stands on a shelf as a 2.3rem white packet with its glyph, five to a shelf, with a deep-leaf "×3" tag when there's more than one. Beneath, "12 of 30 groceries kept cold." in muted text and an outline "Order groceries" pill into the shop.
 - **Hooks:** Any other hook is a slip with a sage hairline border and 0.9rem corners: a plug glyph and the hook's label in bold deep leaf, then what it shows in 1.05rem ink. A hook not wired yet is a dashed slip on the bare paper, saying what it's for in place of a value. Under a slip or a face, how the agent wired it and who keeps it ("Wired by Pip, looked up again every hour") in muted 0.85rem.
 - **Asking:** Outline "Ask Name" pills, one for each critter with an agent, queue that critter the task to wire the hook up. Once a critter has it in hand, it says "Name is on it." in darkened sage instead. A muted line under the face says that wiring and looking up are tasks for the critter's agent, or that only a critter with an agent can do it.
 - **Shop tag:** Every piece hangs a tag of warm card stock with a notched end, a brass eyelet and a loop of twine. On it, the piece's glyph stamped in a worn deep-leaf ring, tilted 6°, beside its blurb, then a ledger read across dotted leaders: **Good for** (what critters do there, such as "a nap, when a critter's tired"), **Room for** and **Here now** (who's in it, or "Nobody") for a piece with seats, and **Worth** (its price, all back if it's put away) or, for a treasure, **Found with**. A piece with nothing else to show is all tag; one with a face wears a smaller tag below it.
@@ -402,6 +403,10 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Shape:** A 2.75rem round outline button in warm paper with a sage hairline border and the recentre glyph.
 - **Hover:** Pale cream. **Focus:** the shared terracotta outline. **Tooltip:** "Recentre camera".
 
+### Groceries Button
+
+- **Shape:** The recentre button's round paper shape beside it, with a basket glyph. It opens the grocery shop. **Tooltip:** "Order groceries".
+
 ### Options Button
 
 - **Shape:** The recentre button's round paper shape beside it, with the sliders glyph.
@@ -415,6 +420,16 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Rail:** Plugins, Crib, Account, LLM Models, Appearance and Privacy tabs down the left, each a glyph and a body-size label, divided from the page by a dashed sage hairline. Hover and selection follow the Deep-Leaf Press Rule. At 640px and below the rail keeps only its glyphs.
 - **Pages:** A name-size heading in deep leaf and a lede in muted text. Pages that aren't built yet say what will live there and carry a "Not ready yet" badge inside a dashed empty card, the way unready modes speak in the status line.
 - **Crib page:** "Where it runs" offers On your computers and On Cribbit's servers as two choice rows in dashed hairline cards, each a bold name over a muted note. The chosen row follows the Deep-Leaf Press Rule; hosting carries a "Not ready yet" badge until subscriptions exist, and a player who isn't the owner is told only the owner can change it. "Running now" lists each critter in bold deep leaf beside where it runs, in muted text, in one dashed card divided by hairlines.
+
+### Grocery Shop
+
+- **Character:** Ordering groceries online, for now: the crib's own web shop, Mossbell Market, on a tablet over the meadow. Skeuomorphic as the piece card is, but only a little.
+- **Tablet:** Up to 62rem by 42rem, a 0.85rem soft deep-leaf bezel (#5a6f61 to #3f5046) with 2.2rem corners, a small camera dot in its top edge, and a bright screen (#fffdf6) inside with 1.45rem corners. The meadow dims behind it under the deep-leaf wash every dialog has.
+- **Awning:** A scalloped sage and cream striped awning along the top of the screen, over "Mossbell Market" in bold deep leaf at 1.55rem and "Fresh to your door, paid in acorns" muted beneath; a ghost × to close.
+- **Aisles:** Fruit & veg, Dairy & eggs, Meat & fish, Bakery, Cupboard and Frozen as the buy palette's field-cream pill switch.
+- **Shelves:** White product cards with 1rem corners in a grid, each a 3.4rem pastel disc for the grocery's glyph (tinted by aisle: sage, sky, pink, butter, wood, frost), its name in bold deep leaf, its pack muted ("a punnet"), a butter price tag tied on at 6° in the corner with the acorn and the price, and "3 at home" in sage when the crib has some. "Add" is an outline pill that turns into a − count + stepper on field cream.
+- **Basket:** A till receipt beside the shelves, tilted 0.4°, with a torn zig-zag foot: a line per grocery ("2 × Carrots" and what it comes to), dotted rules, the total in bold deep leaf against the acorns in the purse, then a small meter each for the fridge, freezer and pantry, sage filling up to what they'd hold with the basket put away, terracotta when it won't fit, "none yet" when the crib has none. Why it can't go through yet reads in darkened terracotta (#84483f). Check out is a full-width deep-leaf pill; once delivered, a deep-leaf line says what went where.
+- **Small screens:** At 720px and below the receipt goes under the shelves.
 
 ### Sign-in Page
 
@@ -439,7 +454,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Buy Palette
 
 - **Character:** The catalogue, raised out of the tray only while Buy is the mode, in the same small paper tray as the build palette.
-- **Aisles:** Work, Home, Garden and Treasures as a pill switch on the pause and play toggle's field-cream track, one aisle of the catalogue showing at a time so the palette stays narrow.
+- **Aisles:** Work, Home, Kitchen, Garden and Treasures as a pill switch on the pause and play toggle's field-cream track, one aisle of the catalogue showing at a time so the palette stays narrow.
 - **Header:** The aisle switch, with "Each task done earns 10 acorns" in the muted label size at the row's far end, said once where acorns are spent. In Treasures it says "Work done and work looked over turn up treasures" instead.
 - **Pieces:** 4.6rem by 5.4rem tiles with a 1.4rem glyph above the name, which may wrap to two lines, and the price under it: a 0.95rem acorn and the figure in bold tabular numerals. They take the build tiles' hover and pressed states and a tooltip saying what the piece is for. A piece the crib can't pay for yet is quietened to muted text at 60% opacity, never greyed out or marked in terracotta, and can still be picked up. Pressing the piece in hand again puts it back.
 - **Treasures:** The same tiles, with no price. A treasure found says "Found" in bold deep leaf, one already out says "Out", and one not found yet shows how far the crib has got, "7/10" in the price's bold tabular figures, quietened as an unaffordable piece is. Its tooltip says what turns it up ("Turns up with 10 tasks done"), and picking one up, the status line says what's left ("3 to go"), or that it's already out.

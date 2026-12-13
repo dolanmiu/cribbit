@@ -1,6 +1,10 @@
 import { useState } from "react";
 
 import {
+  basketCost,
+  basketLines,
+  countOf,
+  emptyLarder,
   firstOrder,
   nextOrder,
   ownTimeZone,
@@ -74,6 +78,7 @@ export const sampleCrib = (): InhabitedCrib => {
     chats: [],
     purse: startingPurse,
     tallies: startingTallies,
+    larder: emptyLarder,
     members: [
       {
         uid: pip.uid,
@@ -117,6 +122,7 @@ export const useSampleCrib = (
   | "answerQuestion"
   | "addPlugin"
   | "removePlugin"
+  | "orderGroceries"
 > => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
@@ -171,6 +177,21 @@ export const useSampleCrib = (
                 ],
         };
       }),
+    // Delivered whole and at once, as the rules let an order through with the acorns to pay.
+    orderGroceries: async (basket) => {
+      setCrib((current) => ({
+        ...current,
+        larder: Object.fromEntries(
+          basketLines({ ...current.larder, ...basket }).map(({ kind }) => [
+            kind,
+            countOf(current.larder, kind) + (basket[kind] ?? 0),
+          ]),
+        ),
+        purse: { acorns: current.purse.acorns - basketCost(basket), stored: true },
+      }));
+
+      return { delivered: basket, refused: null };
+    },
     withdrawTask: (taskId) =>
       setCrib((current) => ({
         ...current,

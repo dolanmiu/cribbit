@@ -1,7 +1,7 @@
 import { type ComponentType, useId } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import { boardOf, furnitureSpecs } from "@cribbit/crib";
+import { boardOf, furnitureSpecs, larderByPiece } from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
@@ -12,6 +12,7 @@ import { BoardView } from "./BoardView/BoardView";
 import { CalendarFace } from "./CalendarFace/CalendarFace";
 import type { HookFaceProps } from "./faceProps";
 import { HookItem } from "./HookItem/HookItem";
+import { LarderFace } from "./LarderFace/LarderFace";
 import { LetterboxFace } from "./LetterboxFace/LetterboxFace";
 import { NotesView } from "./NotesView/NotesView";
 import { askers, pieceHooks } from "./pieceHooks";
@@ -29,6 +30,8 @@ type PieceCardProps = {
   using?: readonly string[];
   /** Queues a task for a critter; it rejects when the crib turned the write down. */
   onQueue: (critterId: string, title: string) => Promise<void>;
+  /** Opens the grocery shop, from a fridge, freezer or pantry. */
+  onShop: () => void;
   onClose: () => void;
 };
 
@@ -56,8 +59,9 @@ const keepersLede = {
  * critter card sits, looking a little like the thing itself. A calendar shows
  * today's page, a letterbox its letters, a potted plant its garden stake, a
  * kanban board its cork board of pinned cards, a filing cabinet its drawer of
- * folders and a whiteboard its diagrams in their frame: what the meadow is too
- * small to read, written out in full. Under it hangs the piece's shop tag,
+ * folders, a whiteboard its diagrams in their frame, and a fridge, freezer or
+ * pantry the groceries inside it: what the meadow is too small to read,
+ * written out in full. Under it hangs the piece's shop tag,
  * saying what it's for, who's in it and what it's worth, or for a treasure,
  * what turned it up; a piece with nothing else to show is all tag.
  *
@@ -65,9 +69,16 @@ const keepersLede = {
  * wire it up. Wiring a hook is work like any other, so it goes on the
  * critter's queue rather than happening here.
  */
-export const PieceCard = ({ piece, crib, using = [], onQueue, onClose }: PieceCardProps) => {
+export const PieceCard = ({
+  piece,
+  crib,
+  using = [],
+  onQueue,
+  onShop,
+  onClose,
+}: PieceCardProps) => {
   const titleId = useId();
-  const { name, keeps } = furnitureSpecs[piece.kind];
+  const { name, keeps, holds } = furnitureSpecs[piece.kind];
   const rows = pieceHooks(piece, crib);
   const canAsk = askers(crib.critters);
   const board = boardOf(piece.id, crib.boards);
@@ -75,13 +86,15 @@ export const PieceCard = ({ piece, crib, using = [], onQueue, onClose }: PieceCa
   const users = using.flatMap(
     (id) => crib.critters.find((critter) => critter.id === id)?.name ?? [],
   );
-  const hasFace = keeps !== undefined || rows.length > 0;
+  const hasFace = keeps !== undefined || holds !== undefined || rows.length > 0;
 
   return (
     <section
       aria-labelledby={titleId}
       className="hud-card piece-card"
-      data-face={Face === undefined ? (keeps ?? "tag") : piece.kind}
+      data-face={
+        Face === undefined ? (keeps ?? (holds === undefined ? "tag" : "larder")) : piece.kind
+      }
     >
       <header className="hud-card__header">
         <h2 className="hud-card__title" id={titleId}>
@@ -119,6 +132,14 @@ export const PieceCard = ({ piece, crib, using = [], onQueue, onClose }: PieceCa
         <p className="hud-card__lede">
           {keepersLede[keeps][canAsk.length === 0 ? "without" : "with"]}
         </p>
+      )}
+
+      {holds !== undefined && (
+        <LarderFace
+          holds={holds}
+          kept={larderByPiece(crib.furniture, crib.larder).get(piece.id) ?? []}
+          onShop={onShop}
+        />
       )}
 
       {keeps === undefined && rows.length > 0 && (

@@ -80,7 +80,7 @@ type OpenMeadowProps = {
  * and in the desktop app, so is each checkout it runs.
  */
 const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
-  const { cribId, purse } = crib;
+  const { cribId, purse, larder } = crib;
   const { uid } = account;
   const computer = useThisComputer();
 
@@ -115,8 +115,9 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       removeFurniture: (id) => {
         cribs.removeFurniture(cribId, id, uid).catch(reportFailedWrite);
       },
+      orderGroceries: (basket) => cribs.orderGroceries(cribId, uid, basket, purse, larder),
     }),
-    [cribs, cribId, uid, purse],
+    [cribs, cribId, uid, purse, larder],
   );
   // A new task goes to the back of the critter's queue as this player last saw it.
   const queueTask = useCallback(
