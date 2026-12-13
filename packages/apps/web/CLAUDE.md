@@ -270,10 +270,28 @@ draws the spray, suds and steam about a critter washing, from the moment alone
 (`bathMotion`). The blur over a critter in the water is on the page
 (`BathBlurs`), since only the page can blur what's behind it, one ready for
 each critter; `MeadowCritters/BlurAnchors` shows and sizes it each frame, as
-`SpeechAnchors` does a bubble. `WalkingCritter/BathKit` is the towel or
-toothbrush it takes up once there, and `WalkingCritter/Freshness` the stink
-or sparkles of how clean it is (`auraOf`). A critter's card and the terminal
-say what it's doing about a meal or its wash alike (`doingNow`).
+`SpeechAnchors` does a bubble. `WalkingCritter/HeldKit` is the towel,
+toothbrush or pool cue it takes up once there, and `WalkingCritter/Freshness`
+the stink or sparkles of how clean it is (`auraOf`). A critter's card and the
+terminal say what it's doing alike (`activityOf` in `@cribbit/crib`).
+
+Critters play the same way: `critters/places/funPlaces` sends a bored critter
+to its favourite piece for fun (`funOrder`), a television's watchers to a
+comfy seat facing the screen first, and `needPlaces` sends it into the pond
+(through the beach cut in the pond's outline, `pondBeach`) or after the
+butterflies with nothing built. The television's cartoon and the pool table's
+rolling balls run only while someone's there, and hold still for less motion
+(`FurnitureModel/heldStill`). `MeadowCritters/PlayTime` draws a swimmer's
+ripples and splashes on the water (`swimMotion`), shown once it's there, as
+a wash is (`MeadowCritters/ArrivedAt`).
+
+A piece's card can send a critter to it (`PieceCard/Errands`): who goes, the
+critter picked last unless another is, then a button for each errand
+(`errandsAt`), such as "Watch" or "Prepare food". `sendCritter` writes the
+order (`cribs/{cribId}/orders/{critterId}`), the critter's runner sets it off
+once it's free, and `critterPlaces` sends it to the piece while it's under way
+(`orderedPieceAt`). The card says whether it has come yet, or what it's
+waiting for (`errandNote`).
 `chats/tableTalk` has critters sat at the same dining table talk over their
 meal, a line at a time from the real clock, shown with the agents' chats in
 `ChatBubbles`. The card's lede says the step (`mealActivity` in

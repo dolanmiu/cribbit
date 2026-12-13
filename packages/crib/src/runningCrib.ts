@@ -14,6 +14,7 @@ import type {
 
 import type { Larder } from "./food/larder";
 import type { StoredMeal } from "./food/meal";
+import type { StoredOrder } from "./orders/order";
 
 /**
  * How long the crib has lived, as it shares it: the minute the clock read when
@@ -44,6 +45,8 @@ export type StoredCritter = {
   readonly needs: StoredNeeds;
   /** The meal it last made, which it may still be making or eating; `null` if it never has. */
   readonly meal: StoredMeal | null;
+  /** What someone last sent it to do, which it may yet set off on, or be at; `null` if nobody has. */
+  readonly order: StoredOrder | null;
   /** The runner holding its lease, which may since have stopped beating; `null` if none. */
   readonly runner: string | null;
 };

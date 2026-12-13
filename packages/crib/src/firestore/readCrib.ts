@@ -8,12 +8,14 @@ import {
   type LeaseDocument,
   type MeadowClock,
   type MealDocument,
+  type OrderDocument,
   type RunnerDocument,
   type TaskDocument,
 } from "@cribbit/models";
 
 import type { Larder } from "../food/larder";
 import type { StoredMeal } from "../food/meal";
+import type { StoredOrder } from "../orders/order";
 import type {
   QueuedTask,
   RunningCrib,
@@ -92,8 +94,10 @@ type Homeless<Document extends { readonly home: string | null }> = Omit<Document
 type OlderCritter = Omit<Homeless<CritterDocument>, "activity" | "question"> &
   Partial<Pick<CritterDocument, "activity" | "question">>;
 
-/** A critter without its runner, which comes from its lease, or its meal, which is kept apart. */
-export const critterOf = (snapshot: StoredSnapshot): Omit<StoredCritter, "runner" | "meal"> => {
+/** A critter without its runner, which comes from its lease, or its meal and order, which are kept apart. */
+export const critterOf = (
+  snapshot: StoredSnapshot,
+): Omit<StoredCritter, "runner" | "meal" | "order"> => {
   const { name, species, home, status, activity, question, needs } =
     snapshot.data() as OlderCritter;
 
@@ -166,6 +170,13 @@ export const mealOf = (snapshot: StoredSnapshot): [string, StoredMeal] => {
   const { dish, with: groceries, startedAt } = snapshot.data() as MealDocument;
 
   return [snapshot.id, { dish, with: groceries, startedAt }];
+};
+
+/** What someone last sent a critter to do, under the critter's id. */
+export const orderOf = (snapshot: StoredSnapshot): [string, StoredOrder] => {
+  const { furnitureId, errand, startedAt, minutes } = snapshot.data() as OrderDocument;
+
+  return [snapshot.id, { furnitureId, errand, startedAt, minutes }];
 };
 
 /**

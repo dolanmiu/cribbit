@@ -116,6 +116,8 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
         cribs.removeFurniture(cribId, id, uid).catch(reportFailedWrite);
       },
       orderGroceries: (basket) => cribs.orderGroceries(cribId, uid, basket, purse, larder),
+      sendCritter: (critterId, furnitureId, errand) =>
+        cribs.sendCritter(cribId, uid, critterId, furnitureId, errand),
     }),
     [cribs, cribId, uid, purse, larder],
   );

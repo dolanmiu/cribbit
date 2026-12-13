@@ -16,6 +16,7 @@ export const sampleCritters: Household = [
     breaks: "anytime",
     activity: null,
     meal: null,
+    order: null,
     doing: null,
     needs: {
       tending: null,
@@ -31,6 +32,7 @@ export const sampleCritters: Household = [
     breaks: "anytime",
     activity: null,
     meal: null,
+    order: null,
     doing: null,
     needs: {
       tending: null,
@@ -46,6 +48,7 @@ export const sampleCritters: Household = [
     breaks: "anytime",
     activity: null,
     meal: null,
+    order: null,
     doing: null,
     needs: {
       tending: "hunger",

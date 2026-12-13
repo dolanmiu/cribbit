@@ -2,7 +2,7 @@ import type { AgentStatus, StoredNeeds } from "@cribbit/models";
 
 import { minuteAt } from "../clock";
 import type { NeedKind } from "../needs/needs";
-import { needsAt } from "../needs/needsAt";
+import { critterNeedsAt } from "../needs/needsAt";
 import { breaksOf, findNeglectedNeed, mayStartBreak } from "../needs/passMinute";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 
@@ -72,7 +72,7 @@ export const statusChange = (
 
   const breaks = breaksOf(critter);
   const minute = minuteAt(crib.clock, nowMs);
-  const { levels, tending } = needsAt(critter.needs, critter.status, minute, breaks, critter.meal);
+  const { levels, tending } = critterNeedsAt(critter, minute);
   const nowTending = mayStartBreak(status, breaks) ? (tending ?? findNeglectedNeed(levels)) : null;
 
   return { critterId, status, needs: { levels, tending: nowTending, minute } };
@@ -93,5 +93,5 @@ export const onBreak = (crib: RunningCrib, critterId: string, nowMs: number): Ne
 
   const minute = minuteAt(crib.clock, nowMs);
 
-  return needsAt(critter.needs, critter.status, minute, breaksOf(critter), critter.meal).tending;
+  return critterNeedsAt(critter, minute).tending;
 };

@@ -171,6 +171,7 @@ describe("runnerDuties", () => {
         critterId: "bramble",
         meal: { dish: "omelette", with: ["eggs", "cheese"], startedAt: minute },
         needs: expect.objectContaining({ tending: "hunger", minute }),
+        order: null,
       },
     ]);
 

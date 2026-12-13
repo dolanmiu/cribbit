@@ -1,11 +1,9 @@
 import {
-  bathActivity,
-  breaksOf,
+  activityOf,
+  critterNeedsAt,
   isLive,
-  mealActivity,
   minuteAt,
   needOrder,
-  needsAt,
   needSpecs,
   type RunningCrib,
 } from "@cribbit/crib";
@@ -77,20 +75,9 @@ export const critterLines = (
   }
 
   const minute = minuteAt(crib.clock, nowMs);
-  const { levels, tending } = needsAt(
-    critter.needs,
-    critter.status,
-    minute,
-    breaksOf(critter),
-    critter.meal,
-  );
-  const doing =
-    mealActivity(critter.meal, minute) ??
-    bathActivity(
-      critter.id,
-      { levels, tending },
-      crib.furniture.map(({ kind }) => kind),
-    );
+  const needs = critterNeedsAt(critter, minute);
+  const { levels, tending } = needs;
+  const doing = activityOf(critter, needs, minute, crib.furniture);
 
   return {
     name: critter.name,

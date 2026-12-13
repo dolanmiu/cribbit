@@ -6,9 +6,11 @@ import {
 } from "@cribbit/models";
 
 import { minuteAt } from "../clock";
-import { chooseMeal, isMealUnderWay, type StoredMeal } from "../food/meal";
-import { needsAt } from "../needs/needsAt";
-import { breaksOf } from "../needs/passMinute";
+import { chooseMeal, isMealUnderWay, mealMinutes, type StoredMeal } from "../food/meal";
+import type { CritterNeeds } from "../needs/needs";
+import { critterNeedsAt } from "../needs/needsAt";
+import { breaksOf, mayStartBreak } from "../needs/passMinute";
+import { errandMinutes, isWaiting, type StoredOrder } from "../orders/order";
 import type { RunningCrib, SharedClock, StoredCritter, StoredRunner } from "../runningCrib";
 import { assignCritters, byArrival } from "./assignCritters";
 import { sampleAgentDuties } from "./sampleAgent";
@@ -44,15 +46,32 @@ export type RunnerDuty =
   /** Record a held critter's needs as they stand, so nobody replays them from far back. */
   | { readonly type: "checkpoint"; readonly critterId: string; readonly needs: StoredNeeds }
   /**
-   * Start a held critter that's gone to see to its hunger on a meal, taking
-   * what goes in it out of the larder, and record its needs as they stand.
+   * Start a held critter that's gone to see to its hunger, or was sent to
+   * cook, on a meal, taking what goes in it out of the larder, and record its
+   * needs as they stand, and when the order it was sent with set off.
    */
   | {
       readonly type: "cook";
       readonly critterId: string;
       readonly meal: StoredMeal;
       readonly needs: StoredNeeds;
+      readonly order: StoredOrder | null;
     }
+  /**
+   * Set a held critter off on what someone sent it to do, now it's free to,
+   * recording when and for how long, and its needs as they stand.
+   */
+  | {
+      readonly type: "setOff";
+      readonly critterId: string;
+      readonly order: StoredOrder;
+      readonly needs: StoredNeeds;
+    }
+  /**
+   * Let go of what someone sent a held critter to do, which it can't: the
+   * piece has gone, or there's nothing to cook. It's set going for no time.
+   */
+  | { readonly type: "dropOrder"; readonly critterId: string; readonly order: StoredOrder }
   /** Clear away the record of a runner long gone. */
   | { readonly type: "forget"; readonly runnerId: string }
   /** Ask, for a held critter with no agent, what the sample household asks of you. */
@@ -96,6 +115,65 @@ const isBusy = (crib: RunningCrib, critter: StoredCritter): boolean => {
   );
 };
 
+/**
+ * What to do about what someone sent `critter` to do, if it waits on it: set
+ * it off once the critter is free to go (between tasks, and not in the middle
+ * of a meal), on a meal if it was sent to cook, or let it go when the piece
+ * has gone or there's nothing to cook.
+ */
+const orderDuty = (
+  crib: RunningCrib,
+  critter: StoredCritter,
+  needs: CritterNeeds,
+  minute: number,
+): RunnerDuty | null => {
+  const { id: critterId, order } = critter;
+
+  if (
+    !isWaiting(order) ||
+    !mayStartBreak(critter.status, breaksOf(critter)) ||
+    isMealUnderWay(critter.meal, minute)
+  ) {
+    return null;
+  }
+
+  const dropped: RunnerDuty = {
+    type: "dropOrder",
+    critterId,
+    order: { ...order, startedAt: minute, minutes: 0 },
+  };
+
+  if (!crib.furniture.some(({ id }) => id === order.furnitureId)) {
+    return dropped;
+  }
+
+  if (order.errand === "meal") {
+    const kinds = crib.furniture.map(({ kind }) => kind);
+    const meal = chooseMeal(critterId, minute, crib.larder, kinds);
+
+    return meal === null
+      ? dropped
+      : {
+          type: "cook",
+          critterId,
+          meal,
+          needs: { ...needs, minute },
+          order: { ...order, startedAt: minute, minutes: mealMinutes(meal.dish) },
+        };
+  }
+
+  return {
+    type: "setOff",
+    critterId,
+    order: {
+      ...order,
+      startedAt: minute,
+      minutes: errandMinutes(order.errand, needs.levels[order.errand]),
+    },
+    needs: { ...needs, minute },
+  };
+};
+
 const critterDuties = (
   crib: RunningCrib,
   runnerId: string,
@@ -128,7 +206,13 @@ const critterDuties = (
       return standIn;
     }
 
-    const needs = needsAt(critter.needs, critter.status, minute, breaksOf(critter), critter.meal);
+    const needs = critterNeedsAt(critter, minute);
+    const sent = orderDuty(crib, critter, needs, minute);
+
+    if (sent !== null) {
+      return [sent];
+    }
+
     const meal =
       needs.tending === "hunger" && !isMealUnderWay(critter.meal, minute)
         ? chooseMeal(
@@ -140,7 +224,9 @@ const critterDuties = (
         : null;
 
     if (meal !== null) {
-      return [{ type: "cook", critterId: critter.id, meal, needs: { ...needs, minute } }];
+      return [
+        { type: "cook", critterId: critter.id, meal, needs: { ...needs, minute }, order: null },
+      ];
     }
 
     return minute - critter.needs.minute < runnerSettings.checkpointEveryMinutes
@@ -198,6 +284,8 @@ export const dutyKey = (duty: RunnerDuty): string => {
     case "release":
     case "checkpoint":
     case "cook":
+    case "setOff":
+    case "dropOrder":
     case "ask": {
       return `${duty.type}:${duty.critterId}`;
     }

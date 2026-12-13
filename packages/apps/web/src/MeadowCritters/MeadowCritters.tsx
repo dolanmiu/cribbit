@@ -1,11 +1,11 @@
 import { memo, useEffect, useMemo } from "react";
 
 import {
-  bathStageOf,
+  bathStageAt,
   type Boards,
-  breaksOf,
+  critterNeedsAt,
   minuteAt,
-  needsAt,
+  orderedPieceAt,
   type QueuedTask,
   type SharedClock,
   type Sheet,
@@ -26,6 +26,7 @@ import { cookingAt } from "../critters/places/kitchenPlaces";
 import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
 import type { PlacedFurniture } from "../furniture/footprint";
+import { HeldStill } from "../FurnitureModel/heldStill";
 import { useWallClock } from "../useWallClock";
 import { BathTime } from "./BathTime/BathTime";
 import { BlurAnchors } from "./BlurAnchors/BlurAnchors";
@@ -33,6 +34,7 @@ import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { Furnishings } from "./Furnishings/Furnishings";
 import { OutTray } from "./OutTray/OutTray";
+import { PlayTime } from "./PlayTime/PlayTime";
 import { SpeechAnchors } from "./SpeechAnchors/SpeechAnchors";
 import { Stations } from "./Stations/Stations";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
@@ -148,28 +150,27 @@ export const MeadowCritters = memo(
     const nowMs = useWallClock(lookAgainMs);
     const minute = minuteAt(clock, nowMs);
     const chatting = chattingAt(chats, nowMs);
-    const needs = critters.map((critter) =>
-      needsAt(critter.needs, critter.status, minute, breaksOf(critter), critter.meal),
-    );
+    const needs = critters.map((critter) => critterNeedsAt(critter, minute));
     const places = critterPlaces(
       critters.map((critter, slot) => ({
         ...critter,
         tending: needs[slot].tending,
         cooking: cookingAt(critter.meal, minute),
-        bathing: bathStageOf(needs[slot]),
+        bathing: bathStageAt(needs[slot], critter.order, minute),
+        sentTo: orderedPieceAt(critter.order, minute),
         chatting: chatting.has(critter.id),
         toLookOver: workToReview(tasks, critter.id).length > 0,
       })),
       still ? 0 : nowMs,
       home,
     );
-    const inUse = places.flatMap(({ furnitureId }) => (furnitureId === null ? [] : [furnitureId]));
-    // Told only when someone changes piece, as a key, not every time the clock ticks.
-    const usersKey = JSON.stringify(
-      places
-        .flatMap(({ id, furnitureId }) => (furnitureId === null ? [] : [[furnitureId, id]]))
-        .sort(),
+    // A television is in use by whoever watches it, from wherever they sit.
+    const pieceUses = places.flatMap(({ id, furnitureId, watching }) =>
+      [furnitureId, watching ?? null].flatMap((piece) => (piece === null ? [] : [[piece, id]])),
     );
+    const inUse = pieceUses.map(([piece]) => piece);
+    // Told only when someone changes piece, as a key, not every time the clock ticks.
+    const usersKey = JSON.stringify(pieceUses.sort());
 
     useEffect(() => onUsers?.(usersFrom(usersKey)), [onUsers, usersKey]);
     // Kept the same set while nobody changes piece, so the furniture isn't redrawn every second.
@@ -191,16 +192,18 @@ export const MeadowCritters = memo(
 
     return (
       <group name="critters">
-        <Furnishings
-          busy={busyFurniture}
-          furniture={furniture}
-          hooks={hooks}
-          boards={boards}
-          sheets={sheets}
-          lifted={lifted}
-          onPiece={onPiece}
-          chosen={chosen}
-        />
+        <HeldStill value={still}>
+          <Furnishings
+            busy={busyFurniture}
+            furniture={furniture}
+            hooks={hooks}
+            boards={boards}
+            sheets={sheets}
+            lifted={lifted}
+            onPiece={onPiece}
+            chosen={chosen}
+          />
+        </HeldStill>
         <BreakSpots still={still} />
         <Stations busy={busy} />
         <TaskBoard cards={count(({ state }) => state === "queued")} />
@@ -229,6 +232,7 @@ export const MeadowCritters = memo(
           />
         ))}
         <BathTime critters={critters} places={places} still={still} whereabouts={whereabouts} />
+        <PlayTime places={places} still={still} whereabouts={whereabouts} />
         <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
         <BlurAnchors blurs={blurs} critters={critters} places={places} whereabouts={whereabouts} />
       </group>

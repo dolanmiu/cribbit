@@ -54,6 +54,33 @@ describe("BuyPalette", () => {
     expect(within(aisle).queryByRole("button", { name: /^Bed,/ })).not.toBeInTheDocument();
   });
 
+  it("stocks a play aisle, from the toy chest to the swimming pool, and a sofa at home", () => {
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+
+    const aisle = screen.getByRole("group", { name: "Play furniture" });
+
+    expect(
+      within(aisle).getByRole("button", { name: "Television, 40 acorns" }),
+    ).toBeInTheDocument();
+    expect(
+      within(aisle).getByRole("button", { name: "Pool table, 50 acorns" }),
+    ).toBeInTheDocument();
+    expect(
+      within(aisle).getByRole("button", { name: "Swimming pool, 60 acorns" }),
+    ).toBeInTheDocument();
+    expect(within(aisle).getByRole("button", { name: /^Toy chest,/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+
+    expect(
+      within(screen.getByRole("group", { name: "Home furniture" })).getByRole("button", {
+        name: "Sofa, 35 acorns",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("shelves the treasures with how far the crib has got towards each", () => {
     render(
       <Harness out={["watering-can"]} tallies={{ ...startingTallies, done: 12, stored: true }} />,

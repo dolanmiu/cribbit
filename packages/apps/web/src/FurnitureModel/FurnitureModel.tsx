@@ -7,13 +7,24 @@ import { Basin, TowelRail } from "./BathroomPieces/Grooming";
 import { Bathtub, Shower } from "./BathroomPieces/Washing";
 import { Calendar } from "./Calendar/Calendar";
 import { PottedPlant, Rug } from "./GardenPieces/GardenPieces";
-import { Armchair, Beanbag, Bed, SnackTable, TeaTable, ToyChest } from "./HomePieces/HomePieces";
+import {
+  Armchair,
+  Beanbag,
+  Bed,
+  SnackTable,
+  Sofa,
+  TeaTable,
+  ToyChest,
+} from "./HomePieces/HomePieces";
 import { KanbanBoard } from "./KanbanBoard/KanbanBoard";
 import { Freezer, Fridge } from "./KitchenPieces/ColdStorage";
 import { Microwave, Oven, Stove } from "./KitchenPieces/Cookers";
 import { DiningTable, Sink } from "./KitchenPieces/Dining";
 import { Pantry } from "./KitchenPieces/Pantry";
 import { KitchenCounter, StandMixer } from "./KitchenPieces/Worktops";
+import { PoolTable } from "./PlayPieces/PoolTable";
+import { SwimmingPool } from "./PlayPieces/SwimmingPool";
+import { Television } from "./PlayPieces/Television";
 import {
   BirdBath,
   GardenGnome,
@@ -51,6 +62,10 @@ const models: Readonly<Record<FurnitureKind, ComponentType<PieceProps>>> = {
   "toy-chest": ToyChest,
   "tea-table": TeaTable,
   beanbag: Beanbag,
+  sofa: Sofa,
+  tv: Television,
+  "pool-table": PoolTable,
+  "swimming-pool": SwimmingPool,
   "potted-plant": PottedPlant,
   rug: Rug,
   "kanban-board": KanbanBoard,

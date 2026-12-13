@@ -27,6 +27,7 @@ import {
   purseChange,
   purseOf,
   purseRef,
+  sendCritter,
   type StoredHook,
   type StoredKeepsake,
   type StoredPlugin,
@@ -332,6 +333,9 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     orderGroceries: (cribId, uid, basket, purse, larder) =>
       larderStore.order(cribId, uid, basket, purse, larder),
+
+    sendCritter: (cribId, uid, critterId, furnitureId, errand) =>
+      sendCritter(db, cribId, critterId, furnitureId, errand, uid),
 
     ...createRunnerWrites(db),
     ...createTaskWrites(db),

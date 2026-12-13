@@ -20,7 +20,13 @@ import type {
   StoredPlugin,
   TaskWrites,
 } from "@cribbit/crib/firestore";
-import type { CribHosting, MemberRole, PermissionAnswer, ReviewVerdict } from "@cribbit/models";
+import type {
+  CribHosting,
+  Errand,
+  MemberRole,
+  PermissionAnswer,
+  ReviewVerdict,
+} from "@cribbit/models";
 
 import type { Account } from "../account/account";
 import type { BuildPlan } from "../building/plan/buildPlan";
@@ -121,6 +127,12 @@ export type OpenCrib = {
    * acorns as they last saw them, and says what was delivered.
    */
   readonly orderGroceries: (basket: Basket) => Promise<Delivery>;
+  /**
+   * Sends a critter to a piece to do `errand` there, as the signed-in player,
+   * as a life-sim player clicks a television and picks "Watch". It goes once
+   * the critter is free, for every player at once.
+   */
+  readonly sendCritter: (critterId: string, furnitureId: string, errand: Errand) => Promise<void>;
   /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   /**
@@ -222,4 +234,12 @@ export type CribStore = RunnerWrites &
       purse: Purse,
       larder: Larder,
     ): Promise<Delivery>;
+    /** Sends a critter to a piece to do `errand`, as `uid`, over whatever it was sent to do before. */
+    sendCritter(
+      cribId: string,
+      uid: string,
+      critterId: string,
+      furnitureId: string,
+      errand: Errand,
+    ): Promise<void>;
   };

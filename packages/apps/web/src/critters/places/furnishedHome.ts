@@ -1,4 +1,5 @@
 import { furnitureSpecs, type FurnitureUse } from "@cribbit/crib";
+import type { FurnitureKind } from "@cribbit/models";
 
 import { segmentCrossing } from "../../building/geometry/crossings";
 import { closestOnPath } from "../../building/geometry/polyline";
@@ -10,6 +11,7 @@ import { meadowGrounds } from "../walking/meadowGrounds";
 /** A seat at a piece standing in the crib, where it is in the meadow. */
 export type WorldSeat = {
   readonly furnitureId: string;
+  readonly kind: FurnitureKind;
   readonly uses: readonly FurnitureUse[];
   readonly at: Vec2;
   /** Which way a critter in it faces, as a turn about the vertical from facing +z. */
@@ -23,9 +25,24 @@ export type FurnishedHome = {
   readonly seats: readonly WorldSeat[];
   /** The ground taken by solid pieces, where nobody rests or waits. */
   readonly taken: readonly Footprint[];
+  /** The pieces themselves, for a critter to find one by where it stands: a television to watch, say. */
+  readonly pieces: readonly PlacedFurniture[];
 };
 
-export const unfurnished: FurnishedHome = { seats: [], taken: [] };
+export const unfurnished: FurnishedHome = { seats: [], taken: [], pieces: [] };
+
+/** Takes the first free seat `fits` allows, as `critterPlaces` hands them out, one critter to a seat. */
+export type TakeSeat = (fits: (seat: WorldSeat) => boolean) => WorldSeat | null;
+
+/** Whether a seat is at a piece used for something `fits`. */
+export const usedFor = (fits: (use: FurnitureUse) => boolean) => {
+  return (seat: WorldSeat): boolean => seat.uses.some(fits);
+};
+
+/** Whether a seat is at the piece `furnitureId`. */
+export const atPiece = (furnitureId: string) => {
+  return (seat: WorldSeat): boolean => seat.furnitureId === furnitureId;
+};
 
 /** How far from a wall or another piece a seat must be for a critter to fit in it. */
 const seatRoom = 0.2;
@@ -84,6 +101,7 @@ export const furnishedHome = (
     return local
       .map((seat) => ({
         furnitureId: piece.id,
+        kind: piece.kind,
         uses,
         at: placed(piece, seat),
         facing: piece.rotation + seat.facing,
@@ -92,7 +110,7 @@ export const furnishedHome = (
       .filter(({ at }) => reachable(at, piece.id));
   });
 
-  return { seats, taken: solid.map(footprintOf) };
+  return { seats, taken: solid.map(footprintOf), pieces: furniture };
 };
 
 /** Whether `spot` is on ground a solid piece takes, give or take a critter's width. */

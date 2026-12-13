@@ -112,6 +112,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     removeFurniture: vi.fn<CribStore["removeFurniture"]>(async (_cribId, id) =>
       changeFurniture((furniture) => furniture.filter((piece) => piece.id !== id), priceOf(id)),
     ),
+    sendCritter: vi.fn<CribStore["sendCritter"]>(async () => {}),
     // Delivered whole, as the rules would let it through with the acorns to pay.
     orderGroceries: vi.fn<CribStore["orderGroceries"]>(async (_cribId, _uid, basket) => {
       const { larder, purse } = current;

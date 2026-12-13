@@ -3,20 +3,21 @@ import { describe, expect, it } from "vitest";
 
 import { named } from "../../../sceneQueries.test-utils";
 import { Freshness } from "../Freshness/Freshness";
-import { BathKit } from "./BathKit";
+import { HeldKit } from "./HeldKit";
 
-describe("BathKit", () => {
+describe("HeldKit", () => {
   it.each([
     ["dry", "towel on head"],
     ["brush", "toothbrush"],
+    ["cue", "pool cue"],
   ] as const)("gives a critter at the %s step its %s", async (pose, kit) => {
-    const renderer = await ReactThreeTestRenderer.create(<BathKit pose={pose} species="bear" />);
+    const renderer = await ReactThreeTestRenderer.create(<HeldKit pose={pose} species="bear" />);
 
     expect(renderer.scene.findAll(named(kit))).toHaveLength(1);
   });
 
   it("gives it nothing for anything else", async () => {
-    const renderer = await ReactThreeTestRenderer.create(<BathKit pose="desk" species="bear" />);
+    const renderer = await ReactThreeTestRenderer.create(<HeldKit pose="desk" species="bear" />);
 
     expect(renderer.scene.children).toHaveLength(0);
   });

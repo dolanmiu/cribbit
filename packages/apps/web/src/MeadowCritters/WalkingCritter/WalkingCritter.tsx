@@ -21,11 +21,11 @@ import {
 } from "../../critters/walking/journey";
 import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
 import { turnToward } from "../../critters/walking/walking";
-import { BathKit } from "./BathKit/BathKit";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
 import { Freshness } from "./Freshness/Freshness";
 import { HeldFood } from "./HeldFood/HeldFood";
+import { HeldKit } from "./HeldKit/HeldKit";
 import { NeedsYouCue } from "./NeedsYouCue/NeedsYouCue";
 
 /** The height of the grass, where a critter's feet rest. */
@@ -234,8 +234,8 @@ export const WalkingCritter = ({
       rotation-y={start.facing}
     >
       <CritterFigure species={species} />
-      <group name="bath kit" ref={kit} visible={false}>
-        <BathKit pose={placed.pose} species={species} />
+      <group name="held kit" ref={kit} visible={false}>
+        <HeldKit pose={placed.pose} species={species} />
       </group>
       {aura !== null && <Freshness aura={aura} species={species} still={still} />}
       {placed.holding !== null && (

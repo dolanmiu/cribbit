@@ -1,10 +1,7 @@
 import { type BathroomStep, type BathStage, type FurnitureUse, washOrder } from "@cribbit/crib";
 
 import type { Pose } from "../walking/poses";
-import type { WorldSeat } from "./furnishedHome";
-
-/** Takes the first free seat at a piece used for something `fits`, as `critterPlaces` hands them out. */
-export type TakeSeat = (fits: (use: FurnitureUse) => boolean) => WorldSeat | null;
+import { type TakeSeat, usedFor, type WorldSeat } from "./furnishedHome";
 
 /** A piece a critter can wash at: one of the bathroom's, or the kitchen sink to brush its teeth at. */
 type WashingPiece = BathroomStep | "sink";
@@ -50,19 +47,39 @@ export const pondPoses: Readonly<Record<BathStage, Pose>> = {
   teeth: "dry",
 };
 
+/** The pieces a critter can be sent to wash in. */
+const washesIn = ["shower", "bath"] as const;
+
 /**
  * The first free seat for `stage` of `critterId`'s wash, and what it does
  * there, or `null` with nowhere free, when it goes to the pond instead. Only
  * washing itself is done in the water: a critter that dries off where it
- * washed, with no towel rail, does it with a towel.
+ * washed, with no towel rail, does it with a towel. One someone sent to a
+ * shower or a bath, `sentTo`, washes there if it's free, whichever it would
+ * rather.
  */
 export const takeBathSeat = (
   takeSeat: TakeSeat,
   critterId: string,
   stage: BathStage,
+  sentTo: string | null = null,
 ): { readonly seat: WorldSeat; readonly pose: Pose } | null => {
+  const sent =
+    stage === "wash" && sentTo !== null
+      ? takeSeat(
+          (seat) =>
+            seat.furnitureId === sentTo && washesIn.some((piece) => seat.uses.some(fitsFor[piece])),
+        )
+      : null;
+
+  if (sent !== null) {
+    const piece = washesIn.find((washes) => sent.uses.some(fitsFor[washes])) ?? "bath";
+
+    return { seat: sent, pose: washPoses[piece] };
+  }
+
   for (const piece of piecesFor(critterId, stage)) {
-    const seat = takeSeat(fitsFor[piece]);
+    const seat = takeSeat(usedFor(fitsFor[piece]));
 
     if (seat !== null) {
       const brushing = washPoses[piece] === "brush";

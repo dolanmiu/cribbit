@@ -29,4 +29,11 @@ export const furnitureColours = {
   grout: "#a9cbc2",
   water: "#a9d6dc",
   foam: "#ffffff",
+  sofa: "#7fa38a",
+  cushion: "#a9c7a2",
+  felt: "#4f9468",
+  rail: "#3d7a55",
+  screen: "#2f3b38",
+  poolTile: "#bfe3ea",
+  poolWater: "#7ccbd9",
 } as const;
