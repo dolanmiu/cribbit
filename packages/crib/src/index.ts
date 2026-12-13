@@ -154,8 +154,10 @@ export {
   type PetStock,
   type PetSupplySpec,
   petSupplySpecs,
+  plantGrows,
   type PlantPlace,
   stockOf,
+  type SupplyAisle,
 } from "./pets/petSupplies";
 export {
   type PlacedPlant,
@@ -166,6 +168,34 @@ export {
   plantLines,
   type StoredPlanting,
 } from "./pets/plantings";
+export {
+  foodsFor,
+  mealFor,
+  mealsFor,
+  mostPets,
+  petCoatNames,
+  petKindName,
+  petSpeciesNames,
+  type StoredPet,
+  suggestedPetName,
+  toysFor,
+  toysOwned,
+} from "./pets/pets";
+export {
+  eatsBelow,
+  petBandOf,
+  type PetBand,
+  petLevelsAt,
+  type PetLevels,
+  type PetNeed,
+  petNeeds,
+  petNeedWords,
+  petMealMinutes,
+  playEvery,
+  playMinutes,
+} from "./pets/petNeeds";
+export { type PetDoing, petDoingAt, hauntMinutes } from "./pets/petDay";
+export { hashOf } from "./hashOf";
 export {
   foundTreasures,
   hasFound,

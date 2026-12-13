@@ -9,6 +9,9 @@ import {
   groceryPrices,
   type LarderDocument,
   mainPurseId,
+  type PetDocument,
+  petPrices,
+  petSpecies,
   type PetSuppliesDocument,
   petSuppliesId,
   type PetSupplyKind,
@@ -90,6 +93,8 @@ export const createPursesRules = (root: RootFunctions): IFirestoreRulesModelCons
   const supplies = inCrib(collections.petSupplies, petSuppliesId);
   const suppliesAfter = `getAfter(${supplies}).data`;
   const suppliesBefore = `get(${supplies}).data`;
+  const pet = inCrib(collections.pets, `$(${change}.id)`);
+  const petPrice = `{${petSpecies.map((species) => `'${species}': ${petPrices[species]}`).join(", ")}}[${field<PetDocument>(`getAfter(${pet}).data`, "species")}]`;
   const boughtSupplies = allOf(
     `${change}.kind == 'pet-supplies'`,
     `${change}.id == '${petSuppliesId}'`,
@@ -129,6 +134,12 @@ export const createPursesRules = (root: RootFunctions): IFirestoreRulesModelCons
         `exists(${grocery})`,
         `${delivered} > ${hadBefore}`,
         `${acorns} == ${before} - ${groceryPrice} * (${delivered} - ${hadBefore})`,
+      ),
+      allOf(
+        `${change}.kind == 'adopted'`,
+        `!exists(${pet})`,
+        `existsAfter(${pet})`,
+        `${acorns} == ${before} - ${petPrice}`,
       ),
       // The crib's first basket from the pet shop, and every one after.
       allOf(
@@ -183,6 +194,21 @@ export const paidForGroceries = (groceryId: string): string => {
   return allOf(
     `${field<PurseDocument>(after, "change")}.kind == 'groceries'`,
     `${field<PurseDocument>(after, "change")}.id == ${groceryId}`,
+    `${field<PurseDocument>(after, "changedAt")} == request.time`,
+  );
+};
+
+/**
+ * A pet comes home only as the same write pays for it, as a piece goes
+ * down. The purse's own rules check its price; this checks the purse paid
+ * for this pet, by this write.
+ */
+export const paidForPet = (petId: string): string => {
+  const after = `getAfter(${purse}).data`;
+
+  return allOf(
+    `${field<PurseDocument>(after, "change")}.kind == 'adopted'`,
+    `${field<PurseDocument>(after, "change")}.id == ${petId}`,
     `${field<PurseDocument>(after, "changedAt")} == request.time`,
   );
 };

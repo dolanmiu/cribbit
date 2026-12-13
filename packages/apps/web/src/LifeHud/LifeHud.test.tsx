@@ -22,6 +22,8 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   flowerTask?: string;
   /** A critter clicked in the meadow before the tray is looked at. */
   critterId?: string;
+  /** A pet clicked in the meadow before the tray is looked at. */
+  petId?: string;
   /** What the household has called its crib, if not the name it was founded with. */
   cribName?: string;
   /** What the crib holds, if not its starting acorns. */
@@ -38,6 +40,7 @@ const Harness = ({
   piece,
   flowerTask,
   critterId,
+  petId,
   cribName,
   acorns,
   tallies,
@@ -87,6 +90,7 @@ const Harness = ({
           piece: chosen,
           using: [],
           flower,
+          pet: petId ?? null,
           critter,
           chooseCritter: (critterId) => {
             setChosen(null);
@@ -139,6 +143,25 @@ describe("LifeHud", () => {
 
     expect(await screen.findByRole("dialog", { name: "Mossbell Market" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Pondweed & Paws" })).not.toBeInTheDocument();
+  });
+
+  it("brings a pet home from the pet shop, and raises its card once it's clicked", async () => {
+    render(<Harness panStatus="idle" petId="pet-1" />);
+
+    // Until the pet comes home, a pet clicked earlier leaves the critter's card up.
+    expect(screen.queryByRole("region", { name: "Mochi" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Visit the pet shop" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Choose the Ginger cat" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adopt Mochi" }));
+
+    expect(
+      await screen.findByText("Mochi is home! Get some cat food in from the Pet food aisle."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close the pet shop" }));
+
+    expect(await screen.findByRole("region", { name: "Mochi" })).toHaveTextContent("Ginger cat");
   });
 
   it("opens the options dialog from the tray", async () => {

@@ -19,7 +19,12 @@ import {
   tankOf,
 } from "@cribbit/crib";
 import { startingPurse } from "@cribbit/crib/firestore";
-import { type AquaticPlantKind, petSupplyKinds, taskReviewDefaults } from "@cribbit/models";
+import {
+  type AquaticPlantKind,
+  petPrices,
+  petSupplyKinds,
+  taskReviewDefaults,
+} from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { emptyPlan } from "../building/plan/buildPlan";
@@ -83,6 +88,7 @@ export const sampleCrib = (): InhabitedCrib => {
     tanks: [],
     petStock: emptyStock,
     plantings: [],
+    pets: [],
     plugins: [],
     boards: { layouts: [], cards: [] },
     sheets: [],
@@ -169,6 +175,8 @@ export const useSampleCrib = (
   | "buyPetSupplies"
   | "plant"
   | "takeOutPlant"
+  | "adoptPet"
+  | "renamePet"
 > => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
@@ -264,6 +272,33 @@ export const useSampleCrib = (
       setCrib((current) => movePlant(current, furnitureId, plant, 1)),
     takeOutPlant: async (furnitureId, plant) =>
       setCrib((current) => movePlant(current, furnitureId, plant, -1)),
+    // Home at once and fed, as the rules let an adoption through with the acorns to pay.
+    adoptPet: async (species, coat, name) =>
+      setCrib((current) => {
+        const minute = minuteAt(current.clock, Date.now());
+
+        return {
+          ...current,
+          pets: [
+            ...current.pets,
+            {
+              id: `pet-${current.pets.length + 1}`,
+              name,
+              species,
+              coat,
+              adoptedAt: minute,
+              fedAt: minute,
+              ate: null,
+            },
+          ],
+          purse: { acorns: current.purse.acorns - petPrices[species], stored: true },
+        };
+      }),
+    renamePet: async (petId, name) =>
+      setCrib((current) => ({
+        ...current,
+        pets: current.pets.map((pet) => (pet.id === petId ? { ...pet, name } : pet)),
+      })),
     // Delivered whole and at once, as the rules let an order through with the acorns to pay.
     orderGroceries: async (basket) => {
       setCrib((current) => ({

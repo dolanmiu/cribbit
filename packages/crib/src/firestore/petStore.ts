@@ -9,6 +9,8 @@ import {
   type QueryDocumentSnapshot,
   type QuerySnapshot,
   serverTimestamp,
+  updateDoc,
+  type WithFieldValue,
   writeBatch,
 } from "firebase/firestore";
 
@@ -16,6 +18,10 @@ import {
   type AquaticPlantKind,
   aquaticPlantKinds,
   cribChildPath,
+  type PetCoat,
+  type PetDocument,
+  petPrices,
+  type PetSpecies,
   type PetSuppliesDocument,
   petSuppliesId,
   type PetSupplyChangeKind,
@@ -23,19 +29,20 @@ import {
   type PlantingDocument,
 } from "@cribbit/models";
 
-import { type PetBasket, petBasketCost, type PetStock } from "../pets/petSupplies";
+import type { StoredPet } from "../pets/pets";
+import { type PetBasket, petBasketCost, type PetStock, stockOf } from "../pets/petSupplies";
 import type { StoredPlanting } from "../pets/plantings";
 import { type Purse, purseChange, purseRef } from "./purse";
 
-/** What the crib has from the pet shop, as its supplies document stores it, or none. */
 /**
- * The counts there are some of. Every write counts every kind, so a stored
+ * The counts there are some of. Every basket counts every kind, so a stored
  * count can be nought, and the crib should hold only what it has.
  */
 const someOf = (counts: PetStock): PetStock => {
   return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
 };
 
+/** What the crib has from the pet shop, as its supplies document stores it, or none. */
 export const stockFrom = (snapshot: DocumentSnapshot): PetStock => {
   return snapshot.exists() ? someOf((snapshot.data() as PetSuppliesDocument).stock) : {};
 };
@@ -48,6 +55,21 @@ export const plantingsOf = (docs: readonly QueryDocumentSnapshot[]): StoredPlant
       plants: someOf((snapshot.data() as PlantingDocument).plants),
     }))
     .sort((a, b) => (a.furnitureId < b.furnitureId ? -1 : 1));
+};
+
+/** The crib's pets, in the order they came home. */
+export const petsOf = (docs: readonly QueryDocumentSnapshot[]): StoredPet[] => {
+  return docs
+    .map((snapshot) => {
+      const { name, species, coat, adoptedAt, fedAt, ate } = snapshot.data() as PetDocument;
+
+      return { id: snapshot.id, name, species, coat, adoptedAt, fedAt, ate };
+    })
+    .sort((a, b) => a.adoptedAt - b.adoptedAt || (a.id < b.id ? -1 : 1));
+};
+
+export const petRef = (db: Firestore, cribId: string, petId: string): DocumentReference => {
+  return doc(db, cribChildPath(cribId, "pets", petId));
 };
 
 export const suppliesRef = (db: Firestore, cribId: string): DocumentReference => {
@@ -63,10 +85,11 @@ export const plantingRef = (
 };
 
 /**
- * The crib's supplies moved by `by` of each, as `uid` for `kind` of the
- * person or tank `id`. Every count moves on the server, by none for most, so
- * two players shopping or planting at once both count, and a crib's first
- * write has every count the rules look for.
+ * The crib's supplies moved by `by` of each it names, as `uid` for `kind` of
+ * the person, tank or pet `id`. The counts move on the server, so two players
+ * shopping or planting at once both count. A basket names every supply, by
+ * none for most, so the crib has every count a basket's rules look for; a
+ * plant or a meal names only what moves, as its rules ask.
  */
 export const suppliesChange = (
   by: PetStock,
@@ -75,7 +98,9 @@ export const suppliesChange = (
   uid: string,
 ) => {
   return {
-    stock: Object.fromEntries(petSupplyKinds.map((each) => [each, increment(by[each] ?? 0)])),
+    stock: Object.fromEntries(
+      Object.entries(by).map(([each, count]) => [each, increment(count ?? 0)]),
+    ),
     change: { kind, id },
     changedBy: uid,
     changedAt: serverTimestamp(),
@@ -91,18 +116,24 @@ const plantingChange = (by: Readonly<Partial<Record<AquaticPlantKind, number>>>,
   };
 };
 
-/** What the web app follows of the pet shop's goods: what's at home, and what's planted where. */
-export type PetGoods = {
-  readonly stock: PetStock;
-  readonly plantings: readonly StoredPlanting[];
+/** A pet as someone picks it out at the pet shop, before it comes home. */
+export type NewPet = {
+  readonly id: string;
+  readonly name: string;
+  readonly species: PetSpecies;
+  readonly coat: PetCoat;
 };
 
-/** Shopping at the pet shop and planting the aquariums, for the web app. */
+/**
+ * Shopping at the pet shop, planting the aquariums and adopting pets, for the
+ * web app. The running crib follows the supplies and the pets, since runners
+ * feed the pets from them; only what's planted is followed here.
+ */
 export type PetStore = {
-  /** Follows the crib's supplies and every tank's planting, once both are heard. Returns a stop. */
-  watch(
+  /** Follows every tank's planting. Returns a stop. */
+  watchPlantings(
     cribId: string,
-    onChange: (goods: PetGoods) => void,
+    onChange: (plantings: readonly StoredPlanting[]) => void,
     onError: (error: Error) => void,
   ): () => void;
   /**
@@ -114,6 +145,13 @@ export type PetStore = {
   plant(cribId: string, uid: string, furnitureId: string, plant: AquaticPlantKind): Promise<void>;
   /** Takes one `plant` out of the tank `furnitureId`, back into the crib's supplies, as `uid`. */
   takeOut(cribId: string, uid: string, furnitureId: string, plant: AquaticPlantKind): Promise<void>;
+  /**
+   * Brings `pet` home as the person `uid` at the meadow `minute`, fed, paid
+   * for from `purse` in the same write, as the rules ask.
+   */
+  adopt(cribId: string, uid: string, pet: NewPet, minute: number, purse: Purse): Promise<void>;
+  /** Calls the pet `petId` `name` from now on, as `uid`. */
+  rename(cribId: string, uid: string, petId: string, name: string): Promise<void>;
 };
 
 export const createPetStore = (db: Firestore): PetStore => {
@@ -140,39 +178,21 @@ export const createPetStore = (db: Firestore): PetStore => {
   };
 
   return {
-    watch(cribId, onChange, onError) {
-      let stock: PetStock | undefined;
-      let plantings: readonly StoredPlanting[] | undefined;
-      const report = () => {
-        if (stock !== undefined && plantings !== undefined) {
-          onChange({ stock, plantings });
-        }
-      };
-      const listeners = [
-        onSnapshot(
-          suppliesRef(db, cribId),
-          (snapshot: DocumentSnapshot) => {
-            stock = stockFrom(snapshot);
-            report();
-          },
-          onError,
-        ),
-        onSnapshot(
-          collection(db, cribChildPath(cribId, "plantings")),
-          (snapshot: QuerySnapshot) => {
-            plantings = plantingsOf(snapshot.docs);
-            report();
-          },
-          onError,
-        ),
-      ];
-
-      return () => listeners.forEach((stop) => stop());
+    watchPlantings(cribId, onChange, onError) {
+      return onSnapshot(
+        collection(db, cribChildPath(cribId, "plantings")),
+        (snapshot: QuerySnapshot) => onChange(plantingsOf(snapshot.docs)),
+        onError,
+      );
     },
     async buy(cribId, uid, basket, purse) {
       const batch = writeBatch(db);
 
-      batch.set(suppliesRef(db, cribId), suppliesChange(basket, "bought", uid, uid), {
+      const everything = Object.fromEntries(
+        petSupplyKinds.map((kind) => [kind, stockOf(basket, kind)]),
+      );
+
+      batch.set(suppliesRef(db, cribId), suppliesChange(everything, "bought", uid, uid), {
         merge: true,
       });
       batch.set(
@@ -187,6 +207,35 @@ export const createPetStore = (db: Firestore): PetStore => {
     },
     takeOut(cribId, uid, furnitureId, plant) {
       return move(cribId, uid, furnitureId, plant, false);
+    },
+    async adopt(cribId, uid, pet, minute, purse) {
+      const batch = writeBatch(db);
+      const adopted: WithFieldValue<PetDocument> = {
+        name: pet.name,
+        species: pet.species,
+        coat: pet.coat,
+        adoptedAt: minute,
+        fedAt: minute,
+        ate: null,
+        adoptedBy: uid,
+        changedBy: uid,
+        changedAt: serverTimestamp(),
+      };
+
+      batch.set(petRef(db, cribId, pet.id), adopted);
+      batch.set(
+        purseRef(db, cribId),
+        purseChange(purse, -petPrices[pet.species], "adopted", pet.id, uid),
+        { merge: true },
+      );
+      await batch.commit();
+    },
+    rename(cribId, uid, petId, name) {
+      return updateDoc(petRef(db, cribId, petId), {
+        name,
+        changedBy: uid,
+        changedAt: serverTimestamp(),
+      });
     },
   };
 };

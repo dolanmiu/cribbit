@@ -2,8 +2,6 @@ import { doc, type DocumentSnapshot, type Firestore, onSnapshot } from "firebase
 
 import {
   type Boards,
-  emptyStock,
-  type PetStock,
   type RunningCrib,
   type Sheet,
   type StoredChat,
@@ -57,7 +55,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   // so the meadow never opens half-loaded, buys from a purse it hasn't
   // heard, takes the tallies it first hears for treasures just found, or
   // orders into a larder it thinks is empty; hooks, boards, sheets,
-  // keepsakes, chats, plugins, members, tanks and what's from the pet shop
+  // keepsakes, chats, plugins, members, tanks and what's planted where
   // only add to it, so they follow when heard: a tank not heard yet shows
   // freshly kept, and bare.
   return (cribId, onChange, onError) => {
@@ -72,7 +70,6 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
     let sheets: readonly Sheet[] = [];
     let members: readonly CribMember[] = [];
     let tanks: readonly StoredTank[] = [];
-    let petStock: PetStock = emptyStock;
     let plantings: readonly StoredPlanting[] = [];
     let purse: Purse | undefined;
     let tallies: Tallies | undefined;
@@ -98,7 +95,6 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
           purse,
           tallies,
           tanks,
-          petStock,
           plantings,
         });
       }
@@ -178,11 +174,10 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
         },
         onError,
       ),
-      petStore.watch(
+      petStore.watchPlantings(
         cribId,
-        (goods) => {
-          petStock = goods.stock;
-          plantings = goods.plantings;
+        (planted) => {
+          plantings = planted;
           report();
         },
         onError,

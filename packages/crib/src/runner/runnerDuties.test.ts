@@ -228,10 +228,59 @@ describe("runnerDuties", () => {
   });
 });
 
+describe("feeding the crib's pets", () => {
+  const pet = {
+    id: "mochi",
+    name: "Mochi",
+    species: "cat",
+    coat: "ginger",
+    adoptedAt: 0,
+    fedAt: 0,
+    ate: null,
+  } as const;
+  // A day in, long enough for a pet fed at the start to be hungry.
+  const later = 24 * 60;
+  const clock = { ...sampleCrib().clock, minute: later, setAtMs: now, keptAtMs: now };
+  const other = sampleRunner({ id: "other", startedAtMs: now - 30 * second, heartbeatAtMs: now });
+
+  it("feeds a hungry pet, if it arrived first and the crib has food in for it", () => {
+    const hungry = crib([me, other], all, { clock, pets: [pet], petStock: { "tuna-tin": 1 } });
+
+    expect(runnerDuties(hungry, "me", now)).toContainEqual({
+      type: "feedPet",
+      petId: "mochi",
+      food: "tuna-tin",
+      minute: later,
+      fedAt: 0,
+    });
+    expect(runnerDuties(hungry, "other", now)).not.toContainEqual(
+      expect.objectContaining({ type: "feedPet" }),
+    );
+  });
+
+  it("leaves a pet that isn't hungry yet, or has nothing in for it", () => {
+    const full = crib([me], all, {
+      clock,
+      pets: [{ ...pet, fedAt: later }],
+      petStock: { "tuna-tin": 1 },
+    });
+    const bare = crib([me], all, { clock, pets: [pet], petStock: { "dog-kibble": 3 } });
+
+    for (const pets of [full, bare]) {
+      expect(runnerDuties(pets, "me", now)).not.toContainEqual(
+        expect.objectContaining({ type: "feedPet" }),
+      );
+    }
+  });
+});
+
 describe("dutyKey", () => {
   it("names a duty by what it acts on, so the same one never runs twice at once", () => {
     expect(dutyKey({ type: "join" })).toBe("join");
     expect(dutyKey({ type: "claim", critterId: "pip" })).toBe("claim:pip");
     expect(dutyKey({ type: "forget", runnerId: "r" })).toBe("forget:r");
+    expect(
+      dutyKey({ type: "feedPet", petId: "mochi", food: "tuna-tin", minute: 9, fedAt: 0 }),
+    ).toBe("feedPet:mochi");
   });
 });

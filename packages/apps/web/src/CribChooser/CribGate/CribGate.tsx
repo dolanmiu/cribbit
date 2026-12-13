@@ -132,6 +132,15 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       buyPetSupplies: (basket) => cribs.buyPetSupplies(cribId, uid, basket, purse),
       plant: (furnitureId, plant) => cribs.plant(cribId, uid, furnitureId, plant),
       takeOutPlant: (furnitureId, plant) => cribs.takeOutPlant(cribId, uid, furnitureId, plant),
+      adoptPet: (species, coat, name) =>
+        cribs.adoptPet(
+          cribId,
+          uid,
+          { id: crypto.randomUUID(), name, species, coat },
+          minuteAt(clock, Date.now()),
+          purse,
+        ),
+      renamePet: (petId, name) => cribs.renamePet(cribId, uid, petId, name),
     }),
     [cribs, cribId, uid, purse, larder, clock, tanks],
   );

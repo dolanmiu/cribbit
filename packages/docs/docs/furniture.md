@@ -116,8 +116,32 @@ grocery's price (`groceryPrices` in `@cribbit/models`) for each one more there i
 ## The pet shop
 
 **Pondweed & Paws** is the crib's pet shop: press the paw button beside the grocery basket. It's
-laid out like Mossbell Market, aisles of tiles to fill a basket from and a receipt to check out,
-and sells for now one aisle, **aquatic plants**, to grow in the aquariums:
+laid out like Mossbell Market, aisles of tiles to fill a basket from and a receipt to check out.
+Its four aisles are **Cats & dogs**, to adopt from (see [Pets](#pets)), **Pet food**, **Toys**,
+and **Aquatic plants** to grow in the aquariums.
+
+| Food             | For | Price |
+| ---------------- | --- | ----: |
+| Tuna             | Cat |     2 |
+| Chicken in jelly | Cat |     2 |
+| Cat biscuits     | Cat |     1 |
+| Beef chunks      | Dog |     2 |
+| Dog kibble       | Dog |     1 |
+| Lamb & rice      | Dog |     3 |
+
+Each is one meal. A pet eats any food for its kind the crib has in, a bit of each.
+
+| Toy          | For | Price |
+| ------------ | --- | ----: |
+| Ball of yarn | Cat |     3 |
+| Feather wand | Cat |     4 |
+| Toy mouse    | Cat |     3 |
+| Tennis ball  | Dog |     3 |
+| Rope tug     | Dog |     4 |
+| Squeaky bone | Dog |     5 |
+
+Toys don't wear out: a pet plays with every toy the crib has for its kind. The shop says so if a
+basket has food or toys for a kind of pet the crib has none of yet.
 
 | Plant        | Price | Grows                                         |
 | ------------ | ----: | --------------------------------------------- |
@@ -129,14 +153,46 @@ and sells for now one aisle, **aquatic plants**, to grow in the aquariums:
 | Moss ball    |     2 | A soft green ball at the front                |
 | Water lily   |     8 | A pad and a pink flower floating on the water |
 
-What's bought comes home with the crib, to plant from an aquarium's card (see
+Plants come home with the crib, to plant from an aquarium's card (see
 [Keeping a tank](#keeping-a-tank)). The shop says so if the crib has no aquarium to plant in yet.
-Cats, dogs and other pets will come to the pet shop later, in aisles of their own.
 
 The crib's pet supplies are one document, `cribs/{cribId}/petSupplies/main`, with how many of each
 it has at home. A basket is paid for in the same write that brings it home, and the rules hold the
 acorns taken to the prices in `petSupplyPrices` (in `@cribbit/models`) for every one more there is.
 Nothing can be sold back.
+
+## Pets
+
+Cats and dogs live in the crib alongside the critters. Adopt one from the pet shop's **Cats &
+dogs** aisle: pick a coat, give it a name (the shop suggests one nobody in the crib has), and
+press **Adopt**. A cat costs 40 acorns and a dog 50, and a crib keeps up to six.
+
+| Cat coats                         | Dog coats                          |
+| --------------------------------- | ---------------------------------- |
+| Ginger, Grey tabby, Black, Calico | Golden, Chocolate, Spotty, Fox-red |
+
+Nobody steers a pet. It goes about the home on its own, among the furniture or on the lawn before
+there's any, pottering from spot to spot, napping (a cat for longer), and playing with its toys
+every so often: every four hours with one toy, and more often with more, up to once an hour.
+
+A pet has two needs, fewer than a critter, and they fall more slowly:
+
+- **Fed**. A pet comes home fed. Once it's peckish it eats on its own, from any food for its kind
+  the crib has in, one meal at a time, with its bowl in front of it. With none in, it sits by an
+  empty bowl until someone buys some. A dog gets hungry a little sooner than a cat.
+- **Play**. A pet with toys of its own keeps happy. Without any, it gets bored.
+
+Click a pet in Live mode for its card: its name and coat, what it's up to, its two needs as bars,
+how many meals the crib has in for it and its toys, with a button to the pet shop. Anyone in the
+crib can rename it there.
+
+Each pet is a document in `cribs/{cribId}/pets`, saying when it came home and last ate, and what
+it ate. Everything else (what it's doing, where it is, how hungry and bored) every player works
+out from those and the meadow clock, so everyone sees the same pet in the same spot, and nothing
+is written as it goes about. Adopting it pays for it in the same write (`petPrices`, in
+`@cribbit/models`). The first runner to join the crib feeds a hungry pet, writing its meal and
+taking the food from the supplies together, and the rules let only food for its kind be taken,
+one at a time.
 
 ## Cooking
 
