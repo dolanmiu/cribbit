@@ -46,10 +46,12 @@ The tray along the bottom holds everything else:
   There's no faster speed, since nothing makes an agent work faster. Life also stops a couple of
   minutes after the last of you leaves (see
   [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
-- **Acorns**, beside pause and play: what the crib has to spend on furniture and groceries. When
-  the count goes up, how much floats up beside it. See [Acorns](#acorns).
+- **Acorns**, beside pause and play: what the crib has to spend on furniture, groceries and pet
+  supplies. When the count goes up, how much floats up beside it. See [Acorns](#acorns).
 - **Groceries**, the basket button, which opens the crib's online grocery shop. See
   [Groceries](./furniture.md#groceries).
+- **Pet shop**, the paw button, which opens the crib's pet shop, for plants to grow in the
+  aquariums. See [The pet shop](./furniture.md#the-pet-shop).
 - **Options**, and the **mode switch**: **Live**, **Build** and **Buy**.
 
 ## Day and night
@@ -127,7 +129,8 @@ Clicking furniture pops up its card, drawn a little like the piece itself:
 - **Food**: a fridge, freezer or pantry opens up to show the groceries on its shelves and how full
   it is, with a button to order more.
 - **Life**: a fish tank or terrarium shows its fish or creature going about its day, with how well
-  it's fed or misted and how clean it is, and buttons to feed, mist or clean it. See
+  it's fed or misted and how clean it is, and buttons to feed, mist or clean it. An aquarium also
+  shows what's planted in it and what the crib has at home to plant. See
   [Keeping a tank](./furniture.md#keeping-a-tank).
 - **Its tag**, as in a shop: what critters use it for, how many it seats and who's in it now, and
   what it's worth (you get it all back if you put it away), or for a treasure, what turned it up.

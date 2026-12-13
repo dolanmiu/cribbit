@@ -1,0 +1,376 @@
+/*
+ * A shop: a web shop on a tablet over the meadow. The tablet is a soft
+ * deep-leaf bezel round a bright screen; the shop has a striped awning over
+ * its name, shelves of product cards tinted by aisle, each with a butter
+ * price tag, and the basket printed as a till receipt with a torn edge. Each
+ * shop sets its awning's stripe (`--awning`) and its aisles' tints
+ * (`--aisle-tint`) in its own styles. Unlayered, like the tray's own styles,
+ * so it wins over the shadcn utilities it restyles.
+ */
+.shop.shop {
+  --awning: #86b57f;
+
+  display: block;
+  width: min(calc(100% - 2rem), 62rem);
+  max-width: none;
+  height: min(calc(100dvh - 2rem), 42rem);
+  padding: 0.85rem;
+  border-radius: 2.2rem;
+  background: linear-gradient(160deg, #5a6f61, #3f5046);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 22%) inset,
+    0 0 0 1px rgb(40 52 45 / 60%),
+    0 22px 44px rgb(52 70 58 / 28%),
+    0 4px 10px rgb(52 70 58 / 18%);
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+/* The tablet's camera, centred in the bezel above the screen. */
+.shop::before {
+  position: absolute;
+  top: 0.32rem;
+  left: 50%;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: #2c3830;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+  content: "";
+  translate: -50% 0;
+}
+
+.shop__screen {
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.45rem;
+  background: #fffdf6;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+/* A striped shop awning, scalloped along its lower edge, over the shop's name. */
+.shop__awning {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.55rem 1.2rem 0.6rem;
+}
+
+.shop__awning::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1.05rem;
+  background: repeating-linear-gradient(90deg, var(--awning) 0 1.4rem, #fff4dc 1.4rem 2.8rem);
+  content: "";
+  mask:
+    radial-gradient(circle at 0.7rem 0.35rem, #000 0.72rem, transparent 0.74rem) 0 0 / 1.4rem 100%
+      repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% 0.35rem no-repeat;
+}
+
+.shop__name.shop__name {
+  color: var(--deep-leaf);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.shop__tagline.shop__tagline {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.shop__close.shop__close:hover {
+  background: var(--pale-cream);
+  color: var(--deep-leaf);
+}
+
+.shop__aisles.shop__aisles {
+  justify-self: start;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 1.2rem 0.75rem;
+  padding: 2px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--pale-cream);
+}
+
+.shop__aisle.shop__aisle {
+  height: 2rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.shop__aisle.shop__aisle:hover {
+  background: var(--card);
+  color: var(--deep-leaf);
+}
+
+.shop__aisle.shop__aisle[data-pressed] {
+  background: var(--deep-leaf);
+  color: var(--card);
+}
+
+.shop__body {
+  display: grid;
+  min-height: 0;
+  padding: 0 1.2rem 1.2rem;
+  gap: 1.1rem;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+}
+
+.shop__shelf {
+  --aisle-tint: #e3efd5;
+
+  display: grid;
+  align-content: start;
+  min-height: 0;
+  margin: 0;
+  padding: 0.2rem 0.3rem 0.6rem 0.1rem;
+  overflow-y: auto;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr));
+  list-style: none;
+}
+
+/* A product card, as a web shop lists one: picture, name, pack and price tag. */
+.shop-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0.7rem 0.6rem 0.65rem;
+  border: 1px solid rgb(119 147 123 / 28%);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(83 105 93 / 8%);
+  gap: 0.1rem;
+  text-align: center;
+}
+
+.shop-tile__picture {
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  margin-bottom: 0.3rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 60%), transparent 60%), var(--aisle-tint);
+  color: var(--deep-leaf);
+  place-items: center;
+}
+
+.shop-tile__picture .hud-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.shop-tile__name {
+  color: var(--deep-leaf);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.shop-tile__pack {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+
+/* A butter price tag, tied on at a slant, as a market stall's are. */
+.shop-tile__price {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.4rem 0.05rem 0.55rem;
+  border-radius: 0.25rem 0.5rem 0.5rem 0.25rem;
+  background: #f6dd9c;
+  box-shadow: 0 1px 2px rgb(110 88 52 / 22%);
+  color: #6b4f22;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  gap: 0.15rem;
+  rotate: 6deg;
+}
+
+.shop-tile__price .hud-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.shop-tile__home {
+  color: var(--sage);
+  font-size: 0.8rem;
+}
+
+.shop-tile__add.shop-tile__add {
+  margin-top: 0.4rem;
+  border-color: var(--hairline);
+  background: var(--card);
+  color: var(--deep-leaf);
+}
+
+.shop-tile__add.shop-tile__add:hover {
+  background: var(--deep-leaf);
+  color: var(--card);
+}
+
+.shop-tile__stepper {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.4rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--pale-cream);
+}
+
+.shop-tile__stepper button {
+  color: var(--deep-leaf);
+  font-size: 1.1rem;
+}
+
+.shop-tile__count {
+  min-width: 1.6rem;
+  color: var(--deep-leaf);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/*
+ * The basket as a till receipt: thin paper, dotted rules and a torn foot.
+ * A long basket scrolls its lines, so the total and Check out stay in view.
+ */
+.receipt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  max-height: 100%;
+  padding: 0.95rem 1rem 1.4rem;
+  overflow-y: auto;
+  background: #fffffb;
+  box-shadow:
+    0 1px 0 rgb(119 147 123 / 25%) inset,
+    0 4px 12px rgb(83 105 93 / 14%);
+  gap: 0.55rem;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 0.5rem) no-repeat,
+    conic-gradient(from 135deg at top, #000 90deg, transparent 0) bottom / 0.8rem 0.5rem repeat-x;
+  rotate: 0.4deg;
+}
+
+.receipt > * {
+  flex-shrink: 0;
+}
+
+.receipt > .receipt__lines {
+  flex-shrink: 1;
+  min-height: 2.5rem;
+  overflow-y: auto;
+}
+
+.receipt__title {
+  color: var(--deep-leaf);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.receipt__empty {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.receipt__lines,
+.receipt__hitches {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.2rem;
+  list-style: none;
+}
+
+.receipt__sums {
+  padding-block: 0.5rem;
+  border-block: 2px dotted rgb(119 147 123 / 45%);
+}
+
+.receipt__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.receipt__figure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  gap: 0.15rem;
+}
+
+.receipt__figure .hud-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.receipt__sums {
+  display: grid;
+  margin: 0;
+  gap: 0.15rem 0.5rem;
+  grid-template-columns: 1fr auto;
+}
+
+.receipt__sums dt:first-of-type,
+.receipt__sums dd:first-of-type {
+  color: var(--deep-leaf);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.receipt__hitches {
+  color: #84483f;
+  font-size: 0.85rem;
+}
+
+.receipt__check-out.receipt__check-out {
+  height: 2.6rem;
+  border-radius: 999px;
+  background: var(--deep-leaf);
+  color: var(--card);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.receipt__delivered {
+  color: var(--deep-leaf);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.receipt__delivered:empty {
+  display: none;
+}
+
+@media (width <= 720px) {
+  .shop__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .receipt {
+    max-height: 16rem;
+  }
+}

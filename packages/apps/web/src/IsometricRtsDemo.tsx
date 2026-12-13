@@ -72,6 +72,9 @@ export const IsometricRtsDemo = ({
   orderGroceries,
   sendCritter,
   keepTank,
+  buyPetSupplies,
+  plant,
+  takeOutPlant,
 }: OpenCrib) => {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
@@ -173,6 +176,7 @@ export const IsometricRtsDemo = ({
             boards={crib.boards}
             sheets={crib.sheets}
             tanks={crib.tanks}
+            plantings={crib.plantings}
             chats={crib.chats}
             bubbles={bubbles}
             blurs={blurs}
@@ -231,6 +235,9 @@ export const IsometricRtsDemo = ({
           orderGroceries,
           sendCritter,
           keepTank,
+          buyPetSupplies,
+          plant,
+          takeOutPlant,
         }}
         mode={mode}
         onModeChange={handleModeChange}

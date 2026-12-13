@@ -64,7 +64,9 @@
     "vars",
     "taskkill",
     "USERPROFILE",
-    "realpath"
+    "realpath",
+    "ludwigia",
+    "unplanted"
   ],
   "ignorePaths": [
     "**/dist/**",

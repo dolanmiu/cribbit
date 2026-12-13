@@ -1,50 +1,23 @@
-import {
-  doc,
-  type DocumentSnapshot,
-  type Firestore,
-  onSnapshot,
-  serverTimestamp,
-  updateDoc,
-  writeBatch,
-} from "firebase/firestore";
+import { doc, type Firestore, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 
-import {
-  type Boards,
-  furnitureSpecs,
-  type RunningCrib,
-  type Sheet,
-  type StoredChat,
-  type StoredTank,
-  type Tallies,
-} from "@cribbit/crib";
+import { furnitureSpecs } from "@cribbit/crib";
 import {
   answerQuestion,
-  createBoardStore,
-  createChatStore,
   createFurnishingsStore,
-  createKeepsakeStore,
   createLarderStore,
+  createPetStore,
   createPluginStore,
   createRunnerWrites,
-  createSheetStore,
   createTankStore,
   createTaskWrites,
   freshTank,
   homeCrib,
   listMemberships,
   moveIn,
-  type Purse,
   purseChange,
-  purseOf,
   purseRef,
   sendCritter,
-  type StoredHook,
-  type StoredKeepsake,
-  type StoredPlugin,
-  talliesOf,
-  talliesRef,
   tankRef,
-  watchRunningCrib,
 } from "@cribbit/crib/firestore";
 import {
   cribChildPath,
@@ -53,17 +26,13 @@ import {
   furniturePrices,
   isTreasure,
   mainPlanId,
-  type PlanDocument,
 } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
-import type { BuildPlan } from "../../building/plan/buildPlan";
-import type { PlacedFurniture } from "../../furniture/footprint";
-import type { CribMember, CribStore } from "../cribSnapshot";
+import type { CribStore } from "../cribSnapshot";
+import { followCrib } from "./followCrib";
 import { foundCrib } from "./founding";
-import { watchMembers } from "./members";
 import { createPlanWrites } from "./planWrites";
-import { planOf } from "./readPlan";
 
 /** Writes a new crib and everything in it as one batch, so it is never half-founded. */
 const foundCribAt = async (db: Firestore, cribId: string, account: Account): Promise<void> => {
@@ -89,13 +58,10 @@ const foundCribAt = async (db: Firestore, cribId: string, account: Account): Pro
  */
 export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const furnishings = createFurnishingsStore(db);
-  const keepsakeStore = createKeepsakeStore(db);
-  const chatStore = createChatStore(db);
   const pluginStore = createPluginStore(db);
-  const boardStore = createBoardStore(db);
-  const sheetStore = createSheetStore(db);
   const larderStore = createLarderStore(db);
   const tankStore = createTankStore(db);
+  const petStore = createPetStore(db);
   const planWrites = createPlanWrites(db);
 
   return {
@@ -137,156 +103,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { name });
     },
 
-    // The crib as runners see it (its larder too), its plan, its furniture,
-    // its purse and its tallies are held back until all have reported once,
-    // so the meadow never opens half-loaded, buys from a purse it hasn't
-    // heard, takes the tallies it first hears for treasures just found, or
-    // orders into a larder it thinks is empty; hooks, boards, sheets,
-    // keepsakes, chats, plugins, members and tanks only add to it, so they
-    // follow when heard: a tank not heard yet shows freshly kept.
-    watch(cribId, onChange, onError) {
-      let running: RunningCrib | undefined;
-      let plan: BuildPlan | undefined;
-      let furniture: readonly PlacedFurniture[] | undefined;
-      let hooks: readonly StoredHook[] = [];
-      let keepsakes: readonly StoredKeepsake[] = [];
-      let chats: readonly StoredChat[] = [];
-      let plugins: readonly StoredPlugin[] = [];
-      let boards: Boards = { layouts: [], cards: [] };
-      let sheets: readonly Sheet[] = [];
-      let members: readonly CribMember[] = [];
-      let tanks: readonly StoredTank[] = [];
-      let purse: Purse | undefined;
-      let tallies: Tallies | undefined;
-      const report = () => {
-        if (
-          running !== undefined &&
-          plan !== undefined &&
-          furniture !== undefined &&
-          purse !== undefined &&
-          tallies !== undefined
-        ) {
-          onChange({
-            ...running,
-            plan,
-            furniture,
-            hooks,
-            boards,
-            sheets,
-            keepsakes,
-            chats,
-            plugins,
-            members,
-            purse,
-            tallies,
-            tanks,
-          });
-        }
-      };
-      const listeners = [
-        watchRunningCrib(
-          db,
-          cribId,
-          (crib) => {
-            running = crib;
-            report();
-          },
-          onError,
-        ),
-        onSnapshot(
-          doc(db, cribChildPath(cribId, "plans", mainPlanId)),
-          (snapshot: DocumentSnapshot) => {
-            plan = planOf(snapshot.data() as PlanDocument | undefined);
-            report();
-          },
-          onError,
-        ),
-        furnishings.watch(
-          cribId,
-          (furnished) => {
-            furniture = furnished.furniture;
-            hooks = furnished.hooks;
-            report();
-          },
-          onError,
-        ),
-        keepsakeStore.watch(
-          cribId,
-          (left) => {
-            keepsakes = left;
-            report();
-          },
-          onError,
-        ),
-        chatStore.watch(
-          cribId,
-          (said) => {
-            chats = said;
-            report();
-          },
-          onError,
-        ),
-        pluginStore.watch(
-          cribId,
-          (added) => {
-            plugins = added;
-            report();
-          },
-          onError,
-        ),
-        boardStore.watch(
-          cribId,
-          (kept) => {
-            boards = kept;
-            report();
-          },
-          onError,
-        ),
-        sheetStore.watch(
-          cribId,
-          (filed) => {
-            sheets = filed;
-            report();
-          },
-          onError,
-        ),
-        tankStore.watch(
-          cribId,
-          (kept) => {
-            tanks = kept;
-            report();
-          },
-          onError,
-        ),
-        watchMembers(
-          db,
-          cribId,
-          (people) => {
-            members = people;
-            report();
-          },
-          onError,
-        ),
-        onSnapshot(
-          purseRef(db, cribId),
-          (snapshot: DocumentSnapshot) => {
-            purse = purseOf(snapshot);
-            report();
-          },
-          onError,
-        ),
-        onSnapshot(
-          talliesRef(db, cribId),
-          (snapshot: DocumentSnapshot) => {
-            tallies = talliesOf(snapshot);
-            report();
-          },
-          onError,
-        ),
-      ];
-
-      return () => listeners.forEach((stop) => stop());
-    },
+    watch: followCrib(db),
 
     // Setting the clock starts it counting from now, so it is kept as of now too.
     async setClock(cribId, { minute, speed }) {
@@ -366,6 +183,13 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     keepTank: (cribId, uid, furnitureId, care, minute, known) =>
       tankStore.keep(cribId, uid, furnitureId, care, minute, known),
+
+    buyPetSupplies: (cribId, uid, basket, purse) => petStore.buy(cribId, uid, basket, purse),
+
+    plant: (cribId, uid, furnitureId, plant) => petStore.plant(cribId, uid, furnitureId, plant),
+
+    takeOutPlant: (cribId, uid, furnitureId, plant) =>
+      petStore.takeOut(cribId, uid, furnitureId, plant),
 
     ...createRunnerWrites(db),
     ...createTaskWrites(db),

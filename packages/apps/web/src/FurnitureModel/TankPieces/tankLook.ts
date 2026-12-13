@@ -1,22 +1,26 @@
 import type { TankBand } from "@cribbit/crib";
+import type { AquaticPlantKind } from "@cribbit/models";
 
 /**
  * How kept a tank looks, broadly, which is all its model draws: how its fish
- * are fed or its plants misted, how clean its water or glass is, and whether
- * it was just tended, when flakes drift down or droplets run down the glass.
- * Bands, not levels, so a tank is only drawn again when it looks different.
+ * are fed or its plants misted, how clean its water or glass is, whether it
+ * was just tended, when flakes drift down or droplets run down the glass, and
+ * what's planted in an aquarium. Bands, not levels, so a tank is only drawn
+ * again when it looks different.
  */
 export type TankLook = {
   readonly tend: TankBand;
   readonly clean: TankBand;
   readonly tended: boolean;
+  /** Every plant growing in it, from the back to the top (`plantsIn`). */
+  readonly plants: readonly AquaticPlantKind[];
 };
 
 /** What a tank is drawn from: whether a critter is watching it, and how well kept it looks. */
 export type TankProps = { readonly busy: boolean; readonly tank: TankLook | null };
 
 /** A tank as it's bought, or before its upkeep is heard. */
-export const freshLook: TankLook = { tend: "fine", clean: "fine", tended: false };
+export const freshLook: TankLook = { tend: "fine", clean: "fine", tended: false, plants: [] };
 
 /** An aquarium's water at each band of clean: clear, cloudy, then green and murky. */
 export const waterLooks: Readonly<Record<TankBand, { colour: string; see: number }>> = {

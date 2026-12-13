@@ -1,7 +1,15 @@
 import { type ComponentType, useId } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import { boardOf, furnitureSpecs, larderByPiece, tankOf } from "@cribbit/crib";
+import {
+  boardOf,
+  furnitureSpecs,
+  larderByPiece,
+  plantingOf,
+  plantRoomOf,
+  plantsIn,
+  tankOf,
+} from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
 import type { InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
@@ -20,6 +28,7 @@ import { NotesView } from "./NotesView/NotesView";
 import { askers, pieceHooks } from "./pieceHooks";
 import { PieceTag } from "./PieceTag/PieceTag";
 import { PlantFace } from "./PlantFace/PlantFace";
+import { Planting } from "./Planting/Planting";
 import { TankFace } from "./TankFace/TankFace";
 import { WhiteboardView } from "./WhiteboardView/WhiteboardView";
 
@@ -35,6 +44,8 @@ type PieceCardProps = {
   onQueue: (critterId: string, title: string) => Promise<void>;
   /** Opens the grocery shop, from a fridge, freezer or pantry. */
   onShop: () => void;
+  /** Opens the pet shop, from an aquarium, for plants. */
+  onPetShop: () => void;
   /** The household as the meadow lives it now, and the minute it's at, for who to send and whether they've come. */
   household: Household;
   minute: number;
@@ -43,6 +54,9 @@ type PieceCardProps = {
   onSend: OpenCrib["sendCritter"];
   /** Feeds, mists or cleans a fish tank or terrarium. */
   onKeepTank: OpenCrib["keepTank"];
+  /** Plants one of the crib's plants in an aquarium, or takes one out. */
+  onPlant: OpenCrib["plant"];
+  onTakeOutPlant: OpenCrib["takeOutPlant"];
   onClose: () => void;
 };
 
@@ -72,7 +86,8 @@ const keepersLede = {
  * kanban board its cork board of pinned cards, a filing cabinet its drawer of
  * folders, a whiteboard its diagrams in their frame, a fridge, freezer or
  * pantry the groceries inside it, and a fish tank or terrarium the life in
- * it, with how well it's kept and buttons to keep it: what the meadow is too small to read,
+ * it, with how well it's kept and buttons to keep it, and an aquarium what's
+ * planted in it and what's at home to plant: what the meadow is too small to read,
  * written out in full. Under it hangs the piece's shop tag,
  * saying what it's for, who's in it and what it's worth, or for a treasure,
  * what turned it up; a piece with nothing else to show is all tag.
@@ -88,11 +103,14 @@ export const PieceCard = ({
   using = [],
   onQueue,
   onShop,
+  onPetShop,
   household,
   minute,
   sender,
   onSend,
   onKeepTank,
+  onPlant,
+  onTakeOutPlant,
   onClose,
 }: PieceCardProps) => {
   const titleId = useId();
@@ -170,7 +188,20 @@ export const PieceCard = ({
           minute={minute}
           onKeep={onKeepTank}
           pieceId={piece.id}
+          plants={plantsIn(plantingOf(crib.plantings, piece.id))}
           tank={tankOf(crib.tanks, piece.id)}
+        />
+      )}
+
+      {plantRoomOf(piece.kind) > 0 && (
+        <Planting
+          kind={piece.kind}
+          onPlant={onPlant}
+          onShop={onPetShop}
+          onTakeOut={onTakeOutPlant}
+          pieceId={piece.id}
+          planting={plantingOf(crib.plantings, piece.id)}
+          stock={crib.petStock}
         />
       )}
 

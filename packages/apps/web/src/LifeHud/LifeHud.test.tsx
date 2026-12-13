@@ -127,6 +127,20 @@ describe("LifeHud", () => {
     expect(screen.queryByRole("heading", { name: "Mossbell Meadow" })).not.toBeInTheDocument();
   });
 
+  it("opens the grocery shop and the pet shop from the tray", async () => {
+    render(<Harness panStatus="idle" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Visit the pet shop" }));
+
+    expect(await screen.findByRole("dialog", { name: "Pondweed & Paws" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close the pet shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Order groceries" }));
+
+    expect(await screen.findByRole("dialog", { name: "Mossbell Market" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Pondweed & Paws" })).not.toBeInTheDocument();
+  });
+
   it("opens the options dialog from the tray", async () => {
     render(<Harness panStatus="idle" />);
 

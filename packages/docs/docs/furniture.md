@@ -82,16 +82,17 @@ See [Playing](#playing) for how critters choose between them.
 ## Tanks aisle
 
 Fish tanks and terrariums, three sizes of each. Critters gather at the glass to watch, for
-**fun**, and you keep the life inside them (see [Keeping a tank](#keeping-a-tank)).
+**fun**, and you keep the life inside them (see [Keeping a tank](#keeping-a-tank)). The fishbowl,
+fish tank and aquarium have room for plants from the [pet shop](#the-pet-shop).
 
-| Piece     | Price | What's inside                                       | Watchers |
-| --------- | ----: | --------------------------------------------------- | -------: |
-| Fishbowl  |    20 | A goldfish going round and round, on a little table |        1 |
-| Fish tank |    45 | Little fish, waterweed, an air stone and a castle   |        2 |
-| Aquarium  |    75 | A shoal, coral, a treasure chest and two air stones |        3 |
-| Moss jar  |    15 | Moss, a toadstool and a ladybird, under a cork      |        1 |
-| Terrarium |    35 | Ferns and moss in a glasshouse, with a snail        |        2 |
-| Vivarium  |    65 | A branch, a pool and a gecko, under a warm lamp     |        3 |
+| Piece     | Price | What's inside                                       | Watchers | Plants |
+| --------- | ----: | --------------------------------------------------- | -------: | -----: |
+| Fishbowl  |    20 | A goldfish going round and round, on a little table |        1 |      2 |
+| Fish tank |    45 | Little fish, an air stone and a castle              |        2 |      4 |
+| Aquarium  |    75 | A shoal, coral, a treasure chest and two air stones |        3 |      7 |
+| Moss jar  |    15 | Moss, a toadstool and a ladybird, under a cork      |        1 |        |
+| Terrarium |    35 | Ferns and moss in a glasshouse, with a snail        |        2 |        |
+| Vivarium  |    65 | A branch, a pool and a gecko, under a warm lamp     |        3 |        |
 
 ## Groceries
 
@@ -111,6 +112,31 @@ fridge to keep it in again.
 The larder is `cribs/{cribId}/larder`, one document per grocery under its own name, with how many
 the crib has. An order pays for a grocery at a time, so the rules can hold each payment to that
 grocery's price (`groceryPrices` in `@cribbit/models`) for each one more there is.
+
+## The pet shop
+
+**Pondweed & Paws** is the crib's pet shop: press the paw button beside the grocery basket. It's
+laid out like Mossbell Market, aisles of tiles to fill a basket from and a receipt to check out,
+and sells for now one aisle, **aquatic plants**, to grow in the aquariums:
+
+| Plant        | Price | Grows                                         |
+| ------------ | ----: | --------------------------------------------- |
+| Eelgrass     |     4 | Long ribbons along the back                   |
+| Hornwort     |     3 | A bushy stem along the back                   |
+| Red ludwigia |     5 | Stems of red leaves along the back            |
+| Amazon sword |     6 | Broad leaves fanning out in the middle        |
+| Java fern    |     5 | Dark fronds tied to driftwood, in the middle  |
+| Moss ball    |     2 | A soft green ball at the front                |
+| Water lily   |     8 | A pad and a pink flower floating on the water |
+
+What's bought comes home with the crib, to plant from an aquarium's card (see
+[Keeping a tank](#keeping-a-tank)). The shop says so if the crib has no aquarium to plant in yet.
+Cats, dogs and other pets will come to the pet shop later, in aisles of their own.
+
+The crib's pet supplies are one document, `cribs/{cribId}/petSupplies/main`, with how many of each
+it has at home. A basket is paid for in the same write that brings it home, and the rules hold the
+acorns taken to the prices in `petSupplyPrices` (in `@cribbit/models`) for every one more there is.
+Nothing can be sold back.
 
 ## Cooking
 
@@ -236,6 +262,17 @@ The meadow shows how it's kept, too:
 
 Anyone in the crib can feed, mist or clean any tank. Nothing goes wrong if nobody does: a
 neglected tank only looks it, and critters still enjoy watching.
+
+An aquarium's card also shows its **plants**: what grows in it, with a button to take one out, and
+what the crib has at home from the pet shop, with a button to plant it, up to as many as the tank
+has room for. Tall plants grow along the back, bushy ones in the middle, moss balls at the front
+and lilies float on the water, in the meadow and on the card alike, swaying in the current. A
+plant taken out goes back home, to plant in another tank, and so do all of a tank's plants when
+it's put away.
+
+What grows in each aquarium is kept with the crib (`cribs/{cribId}/plantings/{furnitureId}`), and
+moves a plant in the same write as the crib's pet supplies, so the rules can check that every plant
+planted came from home and every one taken out goes back there.
 
 A tank's upkeep is kept with the crib (`cribs/{cribId}/tanks/{furnitureId}`): the meadow minute it
 was last tended and the minute it was last cleaned, from which every player works out the same

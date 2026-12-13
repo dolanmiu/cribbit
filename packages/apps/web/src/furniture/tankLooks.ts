@@ -1,6 +1,9 @@
 import {
   furnitureSpecs,
   justTended,
+  plantingOf,
+  plantsIn,
+  type StoredPlanting,
   type StoredTank,
   tankBandOf,
   tankLevelsAt,
@@ -12,14 +15,16 @@ import type { PlacedFurniture } from "./footprint";
 
 /**
  * How well kept every tank among `furniture` looks at `minute`, by piece,
- * from how each was last `tanks` kept, so the meadow draws its fish fed or
- * hungry and its glass clean or grimy. Written out as JSON, so it can be
+ * from how each was last `tanks` kept and what's in its `plantings`, so the
+ * meadow draws its fish fed or hungry, its glass clean or grimy and its
+ * plants where they grow. Written out as JSON, so it can be
  * kept the same while nothing changes how a tank looks, not redrawn every
  * time the clock ticks.
  */
 export const tankLooksAt = (
   furniture: readonly PlacedFurniture[],
   tanks: readonly StoredTank[],
+  plantings: readonly StoredPlanting[],
   minute: number,
 ): string => {
   const looks = furniture.flatMap(({ id, kind }): [string, TankLook][] => {
@@ -39,6 +44,7 @@ export const tankLooksAt = (
           tend: tankBandOf(levels.tend),
           clean: tankBandOf(levels.clean),
           tended: justTended(kept, minute),
+          plants: plantsIn(plantingOf(plantings, id)),
         },
       ],
     ];

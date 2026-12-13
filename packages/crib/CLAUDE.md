@@ -90,6 +90,13 @@ and on Web Crypto, which both have too.
   (`larderRoom`), what's kept each way (`larderKept`), what a basket costs and
   why it can't be delivered (`orderHitches`), and which piece each grocery
   sits in (`larderByPiece`). All are pure.
+- `pets/petSupplies.ts` is the pet shop's catalogue (`petSupplySpecs`): each
+  supply's name, aisle, pack and, for an aquatic plant, where in a tank it
+  grows; and what a basket costs (`petBasketCost`). `pets/plantings.ts` reads
+  what grows in an aquarium: how many it has room for (`plantRoomOf`), its
+  plants back to front (`plantsIn`), the spot each takes (`placedPlants`, the
+  same in the meadow and on the card) and the lines a count lists
+  (`plantLines`). Cats, dogs and other pets will join them under `pets/`.
   `food/dishes.ts` is the cookbook (`dishSpecs`): what goes in each dish (a
   slot of groceries that will each do), how it's got ready (`chop`, `mix`)
   and what it cooks on. `food/meal.ts` is a meal as it goes: its stages
@@ -161,7 +168,11 @@ and on Web Crypto, which both have too.
   a time, each paid for in the write that delivers it. `createTankStore`
   follows every tank's upkeep and writes the minute of a care, as whoever did
   it; `freshTank` is a tank's upkeep as it's bought, and putting a piece away
-  clears its tank's.
+  clears its tank's. `createPetStore` follows the crib's pet supplies and
+  every aquarium's plants, brings a basket home paid for in the same write,
+  and moves a plant between home and a tank, the supplies and the planting
+  in one batch so the rules can check every plant is accounted for. Putting
+  an aquarium away gives its plants back.
   `moveIn` writes a checkout's critter the first time it's run.
   `answerQuestion` answers what a critter's agent asks, earning for a sample
   critter's task. `readCrib.ts` turns stored documents into the crib's shapes

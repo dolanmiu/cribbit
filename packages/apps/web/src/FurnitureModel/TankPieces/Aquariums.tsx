@@ -1,13 +1,12 @@
-import { useFrame } from "@react-three/fiber";
-import { type ReactNode, useContext, useRef } from "react";
-import type { Group } from "three";
+import type { ReactNode } from "react";
 
 import { furnitureSpecs, type TankBand } from "@cribbit/crib";
 
-import { HeldStill } from "../heldStill";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
+import { Planted, type PlantSpots } from "./AquaticPlants";
 import { type CaseSize, Floor, GlassCase, Hood, TankStand } from "./Glass";
+import { aquariumSpots, bowlSpots, tankSpots } from "./plantSpots";
 import { Bubbles, type FishSpec, Flakes, Swimmers } from "./Swimmers";
 import { freshLook, type TankLook, type TankProps, waterLooks } from "./tankLook";
 
@@ -42,41 +41,6 @@ const Water = ({ room, clean }: { readonly room: CaseSize; readonly clean: TankB
   );
 };
 
-/** A strand of waterweed `tall`, swaying in the current. */
-const Weed = ({
-  x,
-  z,
-  tall,
-}: {
-  readonly x: number;
-  readonly z: number;
-  readonly tall: number;
-}) => {
-  const weed = useRef<Group>(null);
-  const still = useContext(HeldStill);
-
-  useFrame(({ clock }) => {
-    if (weed.current !== null) {
-      weed.current.rotation.z = still ? 0 : 0.12 * Math.sin(clock.elapsedTime * 1.3 + x * 7);
-    }
-  });
-
-  return (
-    <group position={[x, 0, z]} ref={weed}>
-      {[0, 1, 2].map((step) => (
-        <mesh
-          key={step}
-          position={[0, tall * (0.2 + step * 0.3), 0]}
-          rotation-z={(step - 1) * 0.15}
-        >
-          <coneGeometry args={[0.03 - step * 0.006, tall * 0.42, 6]} />
-          <Paint color={step === 1 ? colours.moss : colours.sage} />
-        </mesh>
-      ))}
-    </group>
-  );
-};
-
 const bowl = { lift: 0.45, radius: 0.26 } as const;
 /** How far up its side a fishbowl's water comes, as an angle down from the top. */
 const brim = Math.PI * 0.3;
@@ -98,6 +62,9 @@ export const Fishbowl = ({ busy, tank }: TankProps) => {
           <sphereGeometry args={[radius * 0.6, 14, 8]} />
           <Paint color={colours.gravel} />
         </mesh>
+        <group position={[0, -radius * 0.74, 0]}>
+          <Planted depth={surface + radius * 0.74} plants={look.plants} spots={bowlSpots} />
+        </group>
         <group position={[0, -radius * 0.62, 0]}>
           <Swimmers
             busy={busy}
@@ -128,18 +95,23 @@ export const Fishbowl = ({ busy, tank }: TankProps) => {
   );
 };
 
-/** A tank of water on a stand, `room` inside, with whatever's in it drawn behind the glass. */
+/**
+ * A tank of water on a stand, `room` inside, with whatever's in it drawn
+ * behind the glass and its plants growing in their `spots`.
+ */
 const Tank = ({
   lift,
   room,
   stand,
   look,
+  spots,
   children,
 }: {
   readonly lift: number;
   readonly room: CaseSize;
   readonly stand: CaseSize;
   readonly look: TankLook;
+  readonly spots: PlantSpots;
   readonly children: ReactNode;
 }) => {
   return (
@@ -147,6 +119,7 @@ const Tank = ({
       <TankStand {...stand} height={lift} look="cabinet" />
       <group position={[0, lift, 0]}>
         {children}
+        <Planted depth={room.height * 0.92} plants={look.plants} spots={spots} />
         {look.tended && <Flakes room={room} />}
         <Water clean={look.clean} room={room} />
         <GlassCase clean={look.clean} size={room} />
@@ -163,7 +136,7 @@ const littleFish: readonly FishSpec[] = [
   { colour: colours.butter, size: 0.05, lane: 0.7, speed: 1 },
 ];
 
-/** A tank of little fish on a cabinet, with waterweed, an air stone and a castle. */
+/** A tank of little fish on a cabinet, with an air stone, a castle and whatever's planted. */
 export const FishTank = ({ busy, tank }: TankProps) => {
   const look = tank ?? freshLook;
   const { width, depth } = furnitureSpecs["fish-tank"];
@@ -171,11 +144,14 @@ export const FishTank = ({ busy, tank }: TankProps) => {
 
   return (
     <group name="fish tank">
-      <Tank look={look} lift={0.4} room={room} stand={{ width, depth, height: 0.4 }}>
+      <Tank
+        look={look}
+        lift={0.4}
+        room={room}
+        spots={tankSpots}
+        stand={{ width, depth, height: 0.4 }}
+      >
         <Floor colour={colours.gravel} room={room} />
-        <Weed tall={0.3} x={-0.38} z={-0.1} />
-        <Weed tall={0.24} x={-0.3} z={-0.12} />
-        <Weed tall={0.32} x={0.36} z={-0.1} />
         <group name="castle" position={[0.15, 0.04, -0.06]}>
           <mesh position={[0, 0.06, 0]}>
             <boxGeometry args={[0.14, 0.12, 0.1]} />
@@ -235,7 +211,7 @@ const Coral = ({
   );
 };
 
-/** A long aquarium on a cabinet: sand, coral, a treasure chest, two air stones and a shoal. */
+/** A long aquarium on a cabinet: sand, coral, a treasure chest, two air stones, a shoal and its plants. */
 export const Aquarium = ({ busy, tank }: TankProps) => {
   const look = tank ?? freshLook;
   const { width, depth } = furnitureSpecs.aquarium;
@@ -243,13 +219,17 @@ export const Aquarium = ({ busy, tank }: TankProps) => {
 
   return (
     <group name="aquarium">
-      <Tank look={look} lift={0.38} room={room} stand={{ width, depth, height: 0.38 }}>
+      <Tank
+        look={look}
+        lift={0.38}
+        room={room}
+        spots={aquariumSpots}
+        stand={{ width, depth, height: 0.38 }}
+      >
         <Floor colour={colours.gravel} room={room} />
         <Coral colour={colours.coral} x={-0.7} z={-0.1} />
         <Coral colour={colours.lilac} x={-0.5} z={-0.14} />
         <Coral colour={colours.pink} x={0.55} z={-0.12} />
-        <Weed tall={0.36} x={0.8} z={-0.12} />
-        <Weed tall={0.3} x={-0.85} z={-0.14} />
         <group name="treasure chest" position={[0.2, 0.04, 0.02]} rotation-y={-0.4}>
           <mesh position={[0, 0.04, 0]}>
             <boxGeometry args={[0.14, 0.08, 0.09]} />

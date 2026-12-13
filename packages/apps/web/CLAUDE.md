@@ -102,8 +102,9 @@ listeners, for every player in the crib at once.
 - A local crib is run by the computers of everyone in it (see
   `packages/docs/docs/running-a-crib.md`). How a crib runs lives in
   `@cribbit/crib`, shared with every other kind of runner: `CribSnapshot` is
-  its `RunningCrib` plus the plan, and `firestoreCribStore` builds on its
-  `watchRunningCrib` and `createRunnerWrites`. `src/crib/runner` holds only
+  its `RunningCrib` plus the plan and the pet shop's goods, and
+  `firestoreCribStore` builds on its `watchRunningCrib` and
+  `createRunnerWrites`, following it all in `followCrib`. `src/crib/runner` holds only
   what is the web app's own: `useCribRunner` makes each open tab a runner (with no
   home, so it only runs critters with none) that carries out `runnerDuties`
   through the shared `createDutyPerformer`, and `whereCrittersRun` says where
@@ -240,16 +241,30 @@ holds back one the crib hasn't found (`not found yet`) or already has out
 (`already out`), and `useFoundTreasure` has the tray say who found what as
 the tallies cross a milestone.
 
-Groceries are bought online, from the tray's basket button: `src/LifeHud/GroceryShop`
+Groceries are bought online, from the tray's basket button
+(`LifeHud/ShopButtons`, which opens one shop at a time): `src/LifeHud/GroceryShop`
 is the crib's grocery shop on a tablet, an aisle at a time (`grocerySpecs` in
-`@cribbit/crib`), with the basket as a till receipt (`Receipt`) that only
-checks out with room for everything and the acorns to pay (`orderHitches`).
-`shopWords` says what it says. The larder (`cribs/{cribId}/larder`, one
+`@cribbit/crib`), with the basket as a till receipt that only checks out with
+room for everything (`RoomMeters`) and the acorns to pay (`orderHitches`).
+`shopWords` says what it says. Every shop is built from `LifeHud/Shop`: the
+tablet (`Shop`, its awning and aisle tints set per shop in CSS), a tile
+(`ShopTile`) and the receipt (`Receipt`), so a new shop brings only its
+catalogue, words and colours. The larder (`cribs/{cribId}/larder`, one
 document per grocery) comes with the running crib as `larder`, since runners
 cook from it, and `orderGroceries` delivers it a grocery at a time, each paid for by
 its own write. A fridge, freezer or pantry's card opens it up
 (`PieceCard/LarderFace`) to show what's on its shelves (`larderByPiece`), with
 a button into the shop.
+
+The pet shop, behind the tray's paw button, is `LifeHud/PetShop`: Pondweed &
+Paws, the same tablet selling aquatic plants (`petSupplySpecs`), with room for
+cats, dogs and other pets' aisles later. `buyPetSupplies` brings a basket home
+(`cribs/{cribId}/petSupplies/main`) paid for in the same write. An aquarium's
+card plants them (`PieceCard/Planting`): what grows in it, each with a button
+to take it out, and what's at home, each with one to plant it, as many as it
+has room for (`plantRoomOf`), with a button to the pet shop. `plant` and
+`takeOutPlant` move one between home and the tank's planting
+(`cribs/{cribId}/plantings/{furnitureId}`).
 
 Critters cook for themselves: a runner starts a hungry critter's meal
 (`cribs/{cribId}/meals`, with its critter), and every player replays it from
@@ -291,7 +306,10 @@ works out every tank's look once a tick (`furniture/tankLooks`) and only
 redraws one that looks different. A tank's card (`PieceCard/TankFace`) draws
 it as an SVG with a meter and a button for each care, which `keepTank`
 writes (`cribs/{cribId}/tanks/{furnitureId}`); buying a tank writes it
-freshly kept in the same batch as the piece.
+freshly kept in the same batch as the piece. What's planted is part of its
+look: `TankPieces/AquaticPlants` grows each plant in the meadow at its spot
+(`placedPlants`, through the tank's `plantSpots`), and
+`AquariumView/CardPlants` draws the same on the card.
 
 A piece's card can send a critter to it (`PieceCard/Errands`): who goes, the
 critter picked last unless another is, then a button for each errand

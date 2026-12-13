@@ -41,6 +41,24 @@ export type { Errand, OrderDocument } from "./order";
 export { errands, longestErrand, orderSchema } from "./order";
 export type { TankDocument } from "./tank";
 export { tankSchema } from "./tank";
+export type {
+  AquaticPlantKind,
+  PetSuppliesDocument,
+  PetSupplyChangeKind,
+  PetSupplyKind,
+} from "./petSupply";
+export {
+  aquaticPlantKinds,
+  isPetSupply,
+  mostOfOneSupply,
+  petSuppliesId,
+  petSuppliesSchema,
+  petSupplyChangeKinds,
+  petSupplyKinds,
+  petSupplyPrices,
+} from "./petSupply";
+export type { PlantingDocument } from "./planting";
+export { mostPlants, plantingSchema, plantRoom } from "./planting";
 export { keepsakePlaces, keepsakeSchema } from "./keepsake";
 export type { PluginDocument } from "./plugin";
 export { pluginSchema } from "./plugin";

@@ -144,6 +144,29 @@ export {
   tendingShowsFor,
 } from "./tanks/upkeep";
 export {
+  emptyStock,
+  mostToBuy,
+  type PetAisle,
+  petAisles,
+  type PetBasket,
+  petBasketCost,
+  petBasketLines,
+  type PetStock,
+  type PetSupplySpec,
+  petSupplySpecs,
+  type PlantPlace,
+  stockOf,
+} from "./pets/petSupplies";
+export {
+  type PlacedPlant,
+  placedPlants,
+  plantingOf,
+  plantRoomOf,
+  plantsIn,
+  plantLines,
+  type StoredPlanting,
+} from "./pets/plantings";
+export {
   foundTreasures,
   hasFound,
   newlyFound,

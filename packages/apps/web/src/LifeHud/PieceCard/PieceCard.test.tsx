@@ -77,10 +77,13 @@ const Harness = ({
       onClose={() => setClosed(true)}
       onQueue={onQueue ?? meadow.queueTask}
       onShop={onShop ?? vi.fn()}
+      onPetShop={vi.fn()}
       household={householdAt(crib, crib.clock.minute)}
       minute={crib.clock.minute}
       onSend={meadow.sendCritter}
       onKeepTank={meadow.keepTank}
+      onPlant={meadow.plant}
+      onTakeOutPlant={meadow.takeOutPlant}
       sender={crib.critters[0].id}
       piece={piece}
       using={using}

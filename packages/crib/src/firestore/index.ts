@@ -34,6 +34,15 @@ export { type ChatStore, chatsOf, createChatStore } from "./chatStore";
 export { createLarderStore, type Delivery, type LarderStore } from "./larderStore";
 export { createTankStore, freshTank, tankRef, tanksOf, type TankStore } from "./tankStore";
 export {
+  createPetStore,
+  type PetGoods,
+  type PetStore,
+  plantingRef,
+  plantingsOf,
+  stockFrom,
+  suppliesRef,
+} from "./petStore";
+export {
   createKeepsakeStore,
   type KeepsakeStore,
   keepsakesOf,

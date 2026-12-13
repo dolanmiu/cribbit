@@ -3,11 +3,14 @@ import type {
   Boards,
   CheckoutCritter,
   Larder,
+  PetBasket,
+  PetStock,
   RunningCrib,
   SharedClock,
   Sheet,
   StoredChat,
   StoredCritter,
+  StoredPlanting,
   StoredTank,
   Tallies,
   TankCare,
@@ -23,6 +26,7 @@ import type {
   TaskWrites,
 } from "@cribbit/crib/firestore";
 import type {
+  AquaticPlantKind,
   CribHosting,
   Errand,
   MemberRole,
@@ -52,8 +56,9 @@ export type CribMember = {
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
  * the plugins they're given, the people who share it, the acorns it holds,
- * the tallies that turn up its treasures, the groceries in its larder and
- * how its fish tanks and terrariums have been kept.
+ * the tallies that turn up its treasures, the groceries in its larder,
+ * how its fish tanks and terrariums have been kept, and what it has from the
+ * pet shop, at home or planted.
  */
 export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   /** The owner first, then everyone else in the order they joined. */
@@ -73,6 +78,10 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly tallies: Tallies;
   /** How each fish tank and terrarium has been kept, by the piece it keeps. */
   readonly tanks: readonly StoredTank[];
+  /** What the crib has from the pet shop and hasn't used yet, such as plants still to plant. */
+  readonly petStock: PetStock;
+  /** What grows in each aquarium, by the piece. */
+  readonly plantings: readonly StoredPlanting[];
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */
@@ -143,6 +152,17 @@ export type OpenCrib = {
    * player, so it shows well kept again for every player at once.
    */
   readonly keepTank: (furnitureId: string, care: TankCare) => Promise<void>;
+  /**
+   * Buys `basket` from the pet shop as the signed-in player, paid for from
+   * the crib's acorns as they last saw them, all at once or not at all.
+   */
+  readonly buyPetSupplies: (basket: PetBasket) => Promise<void>;
+  /**
+   * Plants one of the crib's `plant` in the aquarium `furnitureId`, or takes
+   * one out back into the crib's supplies, as the signed-in player.
+   */
+  readonly plant: (furnitureId: string, plant: AquaticPlantKind) => Promise<void>;
+  readonly takeOutPlant: (furnitureId: string, plant: AquaticPlantKind) => Promise<void>;
   /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   /**
@@ -266,5 +286,16 @@ export type CribStore = RunnerWrites &
       care: TankCare,
       minute: number,
       known: StoredTank | null,
+    ): Promise<void>;
+    /** Buys `basket` from the pet shop as `uid`, paid for from `purse` in the same write. */
+    buyPetSupplies(cribId: string, uid: string, basket: PetBasket, purse: Purse): Promise<void>;
+    /** Moves one `plant` from the crib's supplies into the tank `furnitureId`, as `uid`. */
+    plant(cribId: string, uid: string, furnitureId: string, plant: AquaticPlantKind): Promise<void>;
+    /** Moves one `plant` out of the tank `furnitureId`, back into the crib's supplies, as `uid`. */
+    takeOutPlant(
+      cribId: string,
+      uid: string,
+      furnitureId: string,
+      plant: AquaticPlantKind,
     ): Promise<void>;
   };

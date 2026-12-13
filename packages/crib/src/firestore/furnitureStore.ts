@@ -24,9 +24,11 @@ import {
   type HookDocument,
   hookDocumentId,
   isTreasure,
+  type PlantingDocument,
 } from "@cribbit/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
+import { plantingRef, suppliesChange, suppliesRef } from "./petStore";
 import { purseChange, purseOf, purseRef } from "./purse";
 
 /** A piece of furniture standing in the crib, as every reader sees it. */
@@ -107,7 +109,8 @@ export type FurnishingsStore = {
   setHook(cribId: string, uid: string, hook: NewHook): Promise<void>;
   /**
    * Takes a piece away, and with it whatever its hooks showed and whatever it
-   * kept, giving its price back to the crib's acorns as the person `uid`.
+   * kept, giving its price back to the crib's acorns as the person `uid`, and
+   * an aquarium's plants back to the crib's supplies.
    */
   removePiece(cribId: string, furnitureId: string, uid: string): Promise<void>;
 };
@@ -161,8 +164,8 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
       });
     },
     async removePiece(cribId, furnitureId, uid) {
-      // Clearing a hook that was never wired up, or a tank's upkeep that was
-      // never kept, is harmless, and saves reading which were.
+      // Clearing a hook that was never wired up, or a tank's upkeep or planting
+      // that was never kept, is harmless, and saves reading which were.
       const batch = writeBatch(db);
       const pieceRef = doc(db, cribChildPath(cribId, "furniture", furnitureId));
       const inside = (kept: "cards" | "sheets") =>
@@ -172,12 +175,15 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
             where("furnitureId", "==", furnitureId),
           ),
         );
-      const [piece, purse, cards, sheets] = await Promise.all([
+      const [piece, purse, cards, sheets, planting] = await Promise.all([
         getDoc(pieceRef),
         getDoc(purseRef(db, cribId)),
         inside("cards"),
         inside("sheets"),
+        getDoc(plantingRef(db, cribId, furnitureId)),
       ]);
+      const planted: Partial<PlantingDocument["plants"]> =
+        (planting.data() as PlantingDocument | undefined)?.plants ?? {};
       const kind = (piece.data() as FurnitureDocument | undefined)?.kind;
 
       // A treasure gives nothing back, and a kind this build doesn't sell yet is left for a newer one.
@@ -194,6 +200,14 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
       batch.delete(pieceRef);
       batch.delete(doc(db, cribChildPath(cribId, "boards", furnitureId)));
       batch.delete(doc(db, cribChildPath(cribId, "tanks", furnitureId)));
+      batch.delete(plantingRef(db, cribId, furnitureId));
+
+      // What grew in an aquarium goes back to the crib's supplies, to plant again.
+      if (Object.values(planted).some((count) => (count ?? 0) > 0)) {
+        batch.set(suppliesRef(db, cribId), suppliesChange(planted, "unplanted", furnitureId, uid), {
+          merge: true,
+        });
+      }
       [...cards.docs, ...sheets.docs].forEach((kept) => batch.delete(kept.ref));
 
       for (const key of everyHookKey) {

@@ -11,7 +11,7 @@ import {
   tankCareWords,
   tankLevelsAt,
 } from "@cribbit/crib";
-import type { FurnitureKind } from "@cribbit/models";
+import type { AquaticPlantKind, FurnitureKind } from "@cribbit/models";
 
 import type { OpenCrib } from "../../../crib/cribSnapshot";
 import { AquariumView } from "./AquariumView/AquariumView";
@@ -27,6 +27,8 @@ type TankFaceProps = {
   readonly tank: StoredTank | null;
   /** The meadow minute now, which its upkeep falls by. */
   readonly minute: number;
+  /** What's planted in an aquarium, from the back to the top (`plantsIn`). */
+  readonly plants: readonly AquaticPlantKind[];
   readonly onKeep: OpenCrib["keepTank"];
 };
 
@@ -45,13 +47,22 @@ const tendedNote: Readonly<Record<Habitat, string>> = {
  * that does it. Upkeep falls as the meadow's clock runs and anyone in the
  * crib can see to it, so a household keeps its tanks between them.
  */
-export const TankFace = ({ pieceId, kind, habitat, tank, minute, onKeep }: TankFaceProps) => {
+export const TankFace = ({
+  pieceId,
+  kind,
+  habitat,
+  tank,
+  minute,
+  plants,
+  onKeep,
+}: TankFaceProps) => {
   const [keeping, setKeeping] = useState<Keeping>("idle");
   const levels = tankLevelsAt(habitat, tank, minute);
   const look = {
     tend: tankBandOf(levels.tend),
     clean: tankBandOf(levels.clean),
     tended: justTended(tank, minute),
+    plants,
   };
   const words = tankCareWords[habitat];
   const labelIds = { tend: useId(), clean: useId() };
