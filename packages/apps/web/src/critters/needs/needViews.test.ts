@@ -40,6 +40,9 @@ describe("findUnmetNeed", () => {
 describe("describeMood", () => {
   it("says what a critter is doing about a need before anything else", () => {
     expect(describeMood({ levels: levelsAt(90), tending: "energy" })).toBe("Taking a nap");
+    expect(
+      describeMood({ levels: levelsAt(30), tending: "hunger" }, "Cooking a curry on the hob"),
+    ).toBe("Cooking a curry on the hob");
   });
 
   it("sums up a critter left to itself by how full its needs are on average", () => {

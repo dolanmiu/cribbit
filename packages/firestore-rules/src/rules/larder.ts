@@ -1,8 +1,17 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, groceryKinds, type LarderDocument } from "@cribbit/models";
+import { collections, groceryKinds, type LarderDocument, type MealDocument } from "@cribbit/models";
 
-import { allOf, field, incoming, listOf, signedInUid, stampedNow, stored } from "./conditions";
+import {
+  allOf,
+  anyOf,
+  field,
+  incoming,
+  listOf,
+  signedInUid,
+  stampedNow,
+  stored,
+} from "./conditions";
 import { createContentRules } from "./contentRules";
 import { paidForGroceries } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
@@ -14,6 +23,11 @@ import type { RootFunctions } from "./rootFunctions";
  * for each one more there is (see `createPursesRules`). So nothing arrives
  * free, nothing is kept that isn't a grocery, and nobody takes the larder
  * away.
+ *
+ * A critter making a meal takes one of each grocery it cooks with, named by
+ * the meal its runner writes in the same write (see `createMealsRules`), so
+ * food only leaves the larder to be eaten. In a hosted crib, Cribbit's server
+ * takes it for the critters it holds.
  */
 export const createLarderRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const count = field<LarderDocument>(incoming, "count");
@@ -31,11 +45,21 @@ export const createLarderRules = (root: RootFunctions): IFirestoreRulesModelCons
       paidForGroceries("groceryId"),
     );
 
+  const before = field<LarderDocument>(stored, "count");
+  const meal = `getAfter(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.meals}/$(${change}.id)).data`;
+  const taken = allOf(
+    `${change}.kind == 'taken'`,
+    `${count} == ${before} - 1`,
+    `${field<MealDocument>(meal, "cookedAt")} == request.time`,
+    `groceryId in ${field<MealDocument>(meal, "with")}`,
+  );
+
   return createContentRules(root, {
     path: `/${collections.larder}/{groceryId}`,
     isValid: root.isLarder,
     onCreate: [...stamped, delivered("0")],
-    onUpdate: [...stamped, delivered(field<LarderDocument>(stored, "count"))],
+    onUpdate: [...stamped, anyOf(delivered(before), taken)],
     onDelete: ["false"],
+    server: { onUpdate: [...stamped, taken] },
   });
 };

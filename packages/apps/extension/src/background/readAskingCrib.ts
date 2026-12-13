@@ -10,7 +10,8 @@ import { cribChildPath } from "@cribbit/models";
  * critters waiting on someone. Only tasks without a review are read, since a
  * crib's finished work piles up and the rest never counts. The background
  * reads with Firestore's lite build, over plain requests, because a service
- * worker can't hold the full build's live connection open.
+ * worker can't hold the full build's live connection open. A critter's meal
+ * never makes it wait on anyone, so meals aren't read.
  */
 export const readAskingCrib = async (db: Firestore, cribId: string): Promise<AskingCrib> => {
   const read = (name: "critters" | "runners" | "leases") =>
@@ -27,6 +28,7 @@ export const readAskingCrib = async (db: Firestore, cribId: string): Promise<Ask
     critters: critters.docs.map((snapshot) => ({
       ...critterOf(snapshot),
       runner: holders.get(snapshot.id) ?? null,
+      meal: null,
     })),
     runners: runners.docs.map(runnerOf),
     tasks: unreviewed.docs.map(taskOf),

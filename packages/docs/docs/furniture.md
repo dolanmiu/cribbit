@@ -79,6 +79,33 @@ The larder is `cribs/{cribId}/larder`, one document per grocery under its own na
 the crib has. An order pays for a grocery at a time, so the rules can hold each payment to that
 grocery's price (`groceryPrices` in `@cribbit/models`) for each one more there is.
 
+## Cooking
+
+A hungry critter in a crib with a kitchen makes itself a meal from the larder instead of snacking.
+It picks a dish it can make with the groceries there are and the pieces the crib has, out of over
+thirty: scrambled eggs, pancakes, porridge, bolognese, soups, a roast, curry, stir-fry, pizza,
+dumplings, a toastie, a salad, a smoothie, cereal and more. Then, step by step:
+
+1. **Fetch**: it takes what goes in the dish out of the fridge, freezer or pantry. Those groceries
+   leave the larder as it starts.
+2. **Prepare**: it chops on a counter, or mixes at a stand mixer.
+3. **Cook**: on the stove's hob, in the oven or in the microwave, by the dish.
+4. **Plate up** at the counter.
+5. **Eat**, sat at a dining table, or standing at the counter if every seat is taken. Critters sat
+   at a table together chat over their meal.
+6. **Wash up** at the sink, or at the counter without one.
+
+A dish skips any step it doesn't need: cereal is just fetched, plated and eaten. A critter carries
+the meal from one step to the next (a bag of groceries, a bowl, a pan, a full plate, then a dirty
+one), and its card says what it's doing, such as "Cooking an omelette on the hob". Its hunger
+holds while it cooks and fills as it eats. Without what a dish needs, in the larder or the kitchen,
+it has a snack at the picnic table as before.
+
+The runner running the critter starts its meal, as `cribs/{cribId}/meals/{critterId}`, in the
+same write that takes the groceries from the larder, so two critters never cook with the last egg.
+The rules only let a grocery be taken for a meal started in that write, and only one of each
+grocery it names.
+
 ## Garden aisle
 
 | Piece        | Price | What it does                                                                        |
@@ -120,7 +147,8 @@ work yard, which has room for three; anyone else gets on with it at their own de
 A critter on a break goes to furniture for the need it's seeing to: a bed to nap, a snack table, a
 bathtub, a toy chest, a tea table, or an armchair or beanbag to get cosy. Without one, it goes to
 the meadow's own place for that need: the picnic table, the nap mats, the butterflies over the
-flower bed, the bench, the edge of the pond or the cushions.
+flower bed, the bench, the edge of the pond or the cushions. A hungry critter that can cook goes
+round the kitchen instead (see [Cooking](#cooking)).
 
 The needs are **hunger**, **energy**, **fun**, **social**, **hygiene** and **comfort**. Each runs
 from empty to topped up, falls as meadow time passes, and is seen to between tasks, never in the

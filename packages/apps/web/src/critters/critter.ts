@@ -1,5 +1,5 @@
 import type { AgentSummary } from "@cribbit/core/domain";
-import type { Breaks, CritterNeeds } from "@cribbit/crib";
+import type { Breaks, CritterNeeds, StoredMeal } from "@cribbit/crib";
 import type { AgentActivity, CritterSpecies } from "@cribbit/models";
 
 export type { CritterSpecies } from "@cribbit/models";
@@ -17,6 +17,10 @@ export type Critter = AgentSummary & {
   breaks: Breaks;
   /** What its agent is doing right now, while it works; `null` otherwise. */
   activity: AgentActivity | null;
+  /** The meal it last made, which it may still be making or eating; `null` if it never has. */
+  meal: StoredMeal | null;
+  /** What it's doing about its meal right now, in the HUD's words; `null` while it isn't making one. */
+  cooking: string | null;
   /** Whether finished work of its waits for someone to look it over; absent for none. */
   toLookOver?: boolean;
 };

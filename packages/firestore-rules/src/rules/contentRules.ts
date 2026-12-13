@@ -24,10 +24,13 @@ export type ContentRules = {
   readonly onDelete?: readonly string[];
   /**
    * What Cribbit's server may do here in a hosted crib, which is only what
-   * running the crib takes: read, and, where it names the conditions, update.
-   * Anything left out is the members' alone.
+   * running the crib takes: read, and, where it names the conditions, create
+   * or update. Anything left out is the members' alone.
    */
-  readonly server?: { readonly onUpdate?: readonly string[] };
+  readonly server?: {
+    readonly onCreate?: readonly string[];
+    readonly onUpdate?: readonly string[];
+  };
 };
 
 /**
@@ -45,6 +48,8 @@ export const createContentRules = (
   const isReader = (): string =>
     content.server === undefined ? isMember() : call(root.isCribRunner, "cribId");
   const byMember = allOf(isMemberAfter(), isValid, ...content.onUpdate);
+  const newByMember = allOf(isMemberAfter(), isValid, ...content.onCreate);
+  const serverCreate = content.server?.onCreate;
   const serverUpdate = content.server?.onUpdate;
 
   return class extends FirestoreRulesModel {
@@ -61,7 +66,14 @@ export const createContentRules = (
     }
 
     override create(): Condition {
-      return rule(allOf(isMemberAfter(), isValid, ...content.onCreate));
+      return rule(
+        serverCreate === undefined
+          ? newByMember
+          : anyOf(
+              newByMember,
+              allOf(call(root.isHostingServer, "cribId"), ...serverCreate, isValid),
+            ),
+      );
     }
 
     override update(): Condition {

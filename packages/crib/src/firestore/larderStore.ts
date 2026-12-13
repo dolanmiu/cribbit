@@ -1,37 +1,14 @@
-import {
-  collection,
-  doc,
-  type Firestore,
-  increment,
-  onSnapshot,
-  type QueryDocumentSnapshot,
-  type QuerySnapshot,
-  serverTimestamp,
-  writeBatch,
-} from "firebase/firestore";
+import { doc, type Firestore, increment, serverTimestamp, writeBatch } from "firebase/firestore";
 
 import {
   cribChildPath,
   type GroceryKind,
   groceryPrices,
-  isGrocery,
   type LarderDocument,
 } from "@cribbit/models";
 
 import { type Basket, basketLines, type Larder } from "../food/larder";
 import { type Purse, purseChange, purseRef } from "./purse";
-
-/**
- * How much of each grocery the crib has. A grocery this build doesn't sell,
- * ordered from a newer one, is left out rather than kept as something it isn't.
- */
-export const larderOf = (docs: readonly QueryDocumentSnapshot[]): Larder => {
-  return Object.fromEntries(
-    docs
-      .filter(({ id }) => isGrocery(id))
-      .map((snapshot) => [snapshot.id, (snapshot.data() as LarderDocument).count]),
-  ) as Larder;
-};
 
 /** What a delivery brought, a grocery at a time, and where it stopped short, if it did. */
 export type Delivery = {
@@ -40,14 +17,11 @@ export type Delivery = {
   readonly refused: GroceryKind | null;
 };
 
-/** Reading and filling the crib's larder. */
+/**
+ * Filling the crib's larder. What's in it comes with the running crib
+ * (`watchRunningCrib`), since its critters cook from it.
+ */
 export type LarderStore = {
-  /** Follows how much of each grocery the crib has. Returns a stop. */
-  watch(
-    cribId: string,
-    onChange: (larder: Larder) => void,
-    onError: (error: Error) => void,
-  ): () => void;
   /**
    * Delivers `basket` to the crib, paid for from `purse` as the person `uid`,
    * given the `larder` they last saw. Each grocery is paid for by the write
@@ -69,14 +43,6 @@ export const createLarderStore = (db: Firestore): LarderStore => {
     doc(db, cribChildPath(cribId, "larder", kind));
 
   return {
-    watch(cribId, onChange, onError) {
-      return onSnapshot(
-        collection(db, cribChildPath(cribId, "larder")),
-        (snapshot: QuerySnapshot) => onChange(larderOf(snapshot.docs)),
-        onError,
-      );
-    },
-
     async order(cribId, uid, basket, purse, larder) {
       const delivered: Partial<Record<GroceryKind, number>> = {};
       // Once the first grocery is paid for, the purse is stored whatever it was.

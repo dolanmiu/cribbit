@@ -9,12 +9,16 @@ import {
 
 import { cribChildPath, cribPath } from "@cribbit/models";
 
+import type { StoredMeal } from "../food/meal";
 import type { RunningCrib, StoredCritter } from "../runningCrib";
 import {
   cribOf,
   critterOf,
   estimate,
   holderOf,
+  larderOf,
+  mealOf,
+  pieceOf,
   runnerOf,
   type StoredCrib,
   taskOf,
@@ -24,16 +28,19 @@ import {
 type CribParts = {
   crib?: Pick<RunningCrib, "name" | "ownerUid" | "hosting" | "clock" | "timeZone">;
   runners?: RunningCrib["runners"];
-  critters?: readonly Omit<StoredCritter, "runner">[];
+  critters?: readonly Omit<StoredCritter, "runner" | "meal">[];
   holders?: ReadonlyMap<string, string>;
+  meals?: ReadonlyMap<string, StoredMeal>;
   tasks?: RunningCrib["tasks"];
+  furniture?: RunningCrib["furniture"];
+  larder?: RunningCrib["larder"];
 };
 
 /** The whole crib, once every listener has reported. */
 const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => {
-  const { crib, runners, critters, holders, tasks } = parts;
+  const { crib, runners, critters, holders, meals, tasks, furniture, larder } = parts;
 
-  if (!crib || !runners || !critters || !holders || !tasks) {
+  if (!crib || !runners || !critters || !holders || !meals || !tasks || !furniture || !larder) {
     return null;
   }
 
@@ -41,14 +48,20 @@ const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => 
     cribId,
     ...crib,
     runners,
-    critters: critters.map((critter) => ({ ...critter, runner: holders.get(critter.id) ?? null })),
+    critters: critters.map((critter) => ({
+      ...critter,
+      meal: meals.get(critter.id) ?? null,
+      runner: holders.get(critter.id) ?? null,
+    })),
     tasks,
+    furniture,
+    larder,
   };
 };
 
 /**
  * Calls back with the crib as a runner needs it whenever any part of it
- * changes, and returns how to stop. Five listeners feed one crib, which is
+ * changes, and returns how to stop. Eight listeners feed one crib, which is
  * held back until each has reported once, so nobody acts on a crib half-loaded.
  * The documents' shapes come from `@cribbit/models`, and the rules refuse any
  * write that strays from them, so what is read back is trusted to have that
@@ -79,8 +92,9 @@ export const watchRunningCrib = (
 
     report({ crib: cribOf(stored) });
   };
-  const children = (name: "runners" | "critters" | "leases" | "tasks") =>
-    collection(db, cribChildPath(cribId, name));
+  const children = (
+    name: "runners" | "critters" | "leases" | "meals" | "tasks" | "furniture" | "larder",
+  ) => collection(db, cribChildPath(cribId, name));
   const listeners = [
     onSnapshot(doc(db, cribPath(cribId)), onCrib, onError),
     onSnapshot(
@@ -102,8 +116,23 @@ export const watchRunningCrib = (
       onError,
     ),
     onSnapshot(
+      children("meals"),
+      (snapshot: QuerySnapshot) => report({ meals: new Map(snapshot.docs.map(mealOf)) }),
+      onError,
+    ),
+    onSnapshot(
       children("tasks"),
       (snapshot: QuerySnapshot) => report({ tasks: snapshot.docs.map(taskOf) }),
+      onError,
+    ),
+    onSnapshot(
+      children("furniture"),
+      (snapshot: QuerySnapshot) => report({ furniture: snapshot.docs.map(pieceOf) }),
+      onError,
+    ),
+    onSnapshot(
+      children("larder"),
+      (snapshot: QuerySnapshot) => report({ larder: larderOf(snapshot.docs) }),
       onError,
     ),
   ];

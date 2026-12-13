@@ -5,6 +5,8 @@
  * chats, splashes or curls up somewhere cosy, by the need it sees to. At work
  * it reads at the bookshelf, rummages in the filing cabinet, hammers at the
  * workbench, posts at the mailbox or ponders at its desk, by its agent's step.
+ * Making a meal, it reaches into the fridge, chops, stirs, plates up, eats
+ * and washes up.
  */
 export type Pose =
   | "desk"
@@ -23,7 +25,13 @@ export type Pose =
   | "rummage"
   | "hammer"
   | "post"
-  | "ponder";
+  | "ponder"
+  | "fetch"
+  | "chop"
+  | "stir"
+  | "serve"
+  | "eat"
+  | "wash";
 
 /**
  * How a critter holds itself at a moment: how high it is off the ground, how
@@ -170,6 +178,40 @@ const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
     ...restingPosture,
     pitch: -0.12,
     turn: 0.7 * Math.sin(seconds * 0.6),
+  }),
+  // Reaching in, looking along the shelves, and straightening up with an armful.
+  fetch: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.3 * bump(seconds % 2.4, 1.6),
+    turn: 0.25 * Math.sin(seconds * 1.3),
+    stretch: 0.06 * bump((seconds % 2.4) - 1.6, 0.6),
+  }),
+  chop: (seconds) => {
+    const knife = Math.abs(Math.sin(seconds * 9));
+
+    return { ...restingPosture, pitch: 0.18 + 0.08 * knife, lift: 0.015 * knife };
+  },
+  stir: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.16,
+    turn: 0.18 * Math.sin(seconds * 4),
+    lift: 0.012 * Math.abs(Math.cos(seconds * 4)),
+  }),
+  serve: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.2 * bump(seconds % 2, 0.8),
+    turn: 0.15 * Math.sin(seconds * 2),
+  }),
+  eat: (seconds) => {
+    const bite = Math.abs(Math.sin(seconds * 4));
+
+    return { ...restingPosture, pitch: 0.1 + 0.1 * bite, lift: -0.01 * bite };
+  },
+  wash: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.22,
+    turn: 0.22 * Math.sin(seconds * 7),
+    lift: 0.01 * Math.abs(Math.sin(seconds * 7)),
   }),
 };
 

@@ -7,11 +7,21 @@ import { inFront, inside } from "./seats";
 import { treasureSpecs } from "./treasureSpecs";
 
 /**
- * What a piece does as a critter makes a meal at it: chopping or mixing, cooking on the hob, in the
- * oven or the microwave, plating up and eating standing at a counter, eating
- * sat at a table, or washing up after.
+ * What a piece does as a critter makes a meal at it: taking out what goes in
+ * it, chopping or mixing, cooking on the hob, in the oven or the microwave,
+ * plating up and eating standing at a counter, eating sat at a table, or
+ * washing up after.
  */
-export type KitchenStep = "chop" | "mix" | "hob" | "oven" | "microwave" | "serve" | "dine" | "wash";
+export type KitchenStep =
+  | "fetch"
+  | "chop"
+  | "mix"
+  | "hob"
+  | "oven"
+  | "microwave"
+  | "serve"
+  | "dine"
+  | "wash";
 
 /**
  * What a critter can do at a piece: an agent's step, such as reading at a

@@ -40,13 +40,13 @@ const appliance = (
   hooks: [],
 });
 
-/** A piece that keeps groceries. */
+/** A piece that keeps groceries, which a critter making a meal takes them out of. */
 const store = (
   name: string,
   blurb: string,
   size: readonly [number, number],
   holds: FurnitureHolds,
-): FurnitureSpec => ({ ...appliance(name, blurb, size, null), seats: [], holds });
+): FurnitureSpec => ({ ...appliance(name, blurb, size, "fetch"), holds });
 
 /** How far from a dining table's middle its chairs stand, either side. */
 const chairReach = 0.75;

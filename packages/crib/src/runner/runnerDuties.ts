@@ -6,6 +6,7 @@ import {
 } from "@cribbit/models";
 
 import { minuteAt } from "../clock";
+import { chooseMeal, isMealUnderWay, type StoredMeal } from "../food/meal";
 import { needsAt } from "../needs/needsAt";
 import { breaksOf } from "../needs/passMinute";
 import type { RunningCrib, SharedClock, StoredCritter, StoredRunner } from "../runningCrib";
@@ -42,6 +43,16 @@ export type RunnerDuty =
   | { readonly type: "release"; readonly critterId: string }
   /** Record a held critter's needs as they stand, so nobody replays them from far back. */
   | { readonly type: "checkpoint"; readonly critterId: string; readonly needs: StoredNeeds }
+  /**
+   * Start a held critter that's gone to see to its hunger on a meal, taking
+   * what goes in it out of the larder, and record its needs as they stand.
+   */
+  | {
+      readonly type: "cook";
+      readonly critterId: string;
+      readonly meal: StoredMeal;
+      readonly needs: StoredNeeds;
+    }
   /** Clear away the record of a runner long gone. */
   | { readonly type: "forget"; readonly runnerId: string }
   /** Ask, for a held critter with no agent, what the sample household asks of you. */
@@ -113,16 +124,28 @@ const critterDuties = (
 
     const standIn = sampleAgentDuties(crib, critter, nowMs);
 
-    if (
-      standIn.length > 0 ||
-      minute - critter.needs.minute < runnerSettings.checkpointEveryMinutes
-    ) {
+    if (standIn.length > 0) {
       return standIn;
     }
 
-    const needs = needsAt(critter.needs, critter.status, minute, breaksOf(critter));
+    const needs = needsAt(critter.needs, critter.status, minute, breaksOf(critter), critter.meal);
+    const meal =
+      needs.tending === "hunger" && !isMealUnderWay(critter.meal, minute)
+        ? chooseMeal(
+            critter.id,
+            minute,
+            crib.larder,
+            crib.furniture.map(({ kind }) => kind),
+          )
+        : null;
 
-    return [{ type: "checkpoint", critterId: critter.id, needs: { ...needs, minute } }];
+    if (meal !== null) {
+      return [{ type: "cook", critterId: critter.id, meal, needs: { ...needs, minute } }];
+    }
+
+    return minute - critter.needs.minute < runnerSettings.checkpointEveryMinutes
+      ? []
+      : [{ type: "checkpoint", critterId: critter.id, needs: { ...needs, minute } }];
   });
 };
 
@@ -174,6 +197,7 @@ export const dutyKey = (duty: RunnerDuty): string => {
     case "claim":
     case "release":
     case "checkpoint":
+    case "cook":
     case "ask": {
       return `${duty.type}:${duty.critterId}`;
     }

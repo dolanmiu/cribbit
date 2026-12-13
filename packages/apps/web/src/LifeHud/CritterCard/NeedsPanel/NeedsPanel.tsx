@@ -15,7 +15,7 @@ export const NeedsPanel = ({ critter }: { critter: Critter }) => {
 
   return (
     <>
-      <p className="critter-card__lede">{describeMood(critter.needs)}</p>
+      <p className="critter-card__lede">{describeMood(critter.needs, critter.cooking)}</p>
       <ul className="needs-panel__list">
         {needOrder.map((kind) => (
           <NeedMeter key={kind} kind={kind} level={levels[kind]} refilling={kind === tending} />

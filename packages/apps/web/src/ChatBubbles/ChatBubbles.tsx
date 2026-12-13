@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { StoredChat, StoredCritter } from "@cribbit/crib";
 
 import { speechOf } from "../chats/speech";
+import { tableTalk } from "../chats/tableTalk";
 import { useWallClock } from "../useWallClock";
 
 import "./chatBubbles.css";
@@ -12,7 +13,9 @@ const lookAgainMs = 1000;
 
 type ChatBubblesProps = {
   readonly chats: readonly StoredChat[];
-  readonly critters: readonly Pick<StoredCritter, "id" | "name">[];
+  readonly critters: readonly Pick<StoredCritter, "id" | "name" | "meal">[];
+  /** Who's sat at each dining table, by the table's id, who talk over their meal. */
+  readonly tables?: ReadonlyMap<string, readonly string[]>;
   /** Each bubble showing, by the critter it's over, for the meadow to keep over its head. */
   readonly bubbles: Map<string, HTMLElement>;
 };
@@ -68,12 +71,19 @@ const Bubble = ({ critterId, name, words, bubbles }: BubbleProps) => {
  * bench, as paper speech bubbles over their heads: each line over whoever
  * said it, and a thought over whoever's agent is thinking of the next. They
  * sit on the page over the meadow, which keeps each over its critter
- * (`SpeechAnchors`), and never take a click from it.
+ * (`SpeechAnchors`), and never take a click from it. Critters sat at a table
+ * together talk over their meal, a line at a time (`tableTalk`).
  */
-export const ChatBubbles = ({ chats, critters, bubbles }: ChatBubblesProps) => {
+export const ChatBubbles = ({ chats, critters, tables = new Map(), bubbles }: ChatBubblesProps) => {
   const nowMs = useWallClock(lookAgainMs);
   const names = new Map(critters.map(({ id, name }) => [id, name]));
-  const speech = speechOf(chats, nowMs).flatMap(({ critterId, words }) => {
+  const meals = new Map(critters.map(({ id, meal }) => [id, meal]));
+  const chatter = speechOf(chats, nowMs);
+  // A critter in an agents' chat on the bench isn't at a table, but its chat would come first.
+  const talk = tableTalk(tables, meals, nowMs).filter(
+    ({ critterId }) => !chatter.some((said) => said.critterId === critterId),
+  );
+  const speech = [...chatter, ...talk].flatMap(({ critterId, words }) => {
     const name = names.get(critterId);
 
     return name === undefined ? [] : [{ critterId, name, words }];

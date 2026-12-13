@@ -16,19 +16,10 @@ afterEach(resetFirestore);
 describe("createLarderStore", () => {
   it("delivers an order a grocery at a time, each paid for as it comes", async () => {
     const store = createLarderStore(db);
-    const seen: unknown[] = [];
-    const stop = store.watch(
-      "crib-1",
-      (larder) => seen.push(larder),
-      () => {},
-    );
 
     const delivery = await store.order("crib-1", "uid-1", { eggs: 2, milk: 1 }, startingPurse, {});
 
-    stop();
-
     expect(delivery).toEqual({ delivered: { milk: 1, eggs: 2 }, refused: null });
-    expect(seen.at(-1)).toEqual({ milk: 1, eggs: 2 });
     // Eggs are 2 acorns each and milk 1.
     expect(firestore.docs.get("cribs/crib-1/purses/main")).toMatchObject({
       acorns: acornSettings.starting - 5,
@@ -81,20 +72,5 @@ describe("createLarderStore", () => {
 
     expect(delivery).toEqual({ delivered: { apple: 1 }, refused: "milk" });
     expect(firestore.docs.has("cribs/crib-1/larder/cheese")).toBe(false);
-  });
-
-  it("leaves out anything that isn't a grocery", () => {
-    const store = createLarderStore(db);
-    const seen: unknown[] = [];
-
-    firestore.docs.set("cribs/crib-1/larder/caviar", { count: 3 });
-    firestore.docs.set("cribs/crib-1/larder/milk", { count: 2 });
-    store.watch(
-      "crib-1",
-      (larder) => seen.push(larder),
-      () => {},
-    )();
-
-    expect(seen).toEqual([{ milk: 2 }]);
   });
 });

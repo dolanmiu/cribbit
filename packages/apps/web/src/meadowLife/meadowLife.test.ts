@@ -24,4 +24,21 @@ describe("meadow life", () => {
       sampleCritters.map((critter) => critter.task),
     );
   });
+
+  it("feeds a critter eating its meal, and says what it's doing about it", () => {
+    const opening = 9 * 60 + 40;
+    const [first, ...rest] = sampleCritters;
+    const meal = { dish: "porridge", with: ["oats", "milk"], startedAt: opening - 12 } as const;
+    const hungry = {
+      ...first,
+      needs: { ...first.needs, levels: { ...first.needs.levels, hunger: 20 }, tending: "hunger" },
+      meal,
+      cooking: null,
+    } as const;
+    const life = passMeadowMinute(openMeadow([hungry, ...rest]));
+
+    expect(life.critters[0].needs.levels.hunger).toBeGreaterThan(20);
+    expect(life.critters[0].needs.tending).toBe("hunger");
+    expect(life.critters[0].cooking).toBe("Eating porridge");
+  });
 });

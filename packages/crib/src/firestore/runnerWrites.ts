@@ -2,6 +2,7 @@ import {
   deleteDoc,
   doc,
   type Firestore,
+  increment,
   runTransaction,
   serverTimestamp,
   setDoc,
@@ -16,7 +17,9 @@ import {
   cribChildPath,
   cribPath,
   type CritterDocument,
+  type LarderDocument,
   type LeaseDocument,
+  type MealDocument,
   type RunnerDocument,
 } from "@cribbit/models";
 
@@ -79,6 +82,13 @@ class LeaseLost extends Error {
   }
 }
 
+/** Raised when what a meal was to be made with has gone from the larder since it was chosen. */
+class LarderShort extends Error {
+  constructor(critterId: string) {
+    super(`The larder no longer has what ${critterId} meant to cook with.`);
+  }
+}
+
 /**
  * The writes behind each runner duty. Anything that acts for a held critter
  * reads its lease in the same transaction first, so a runner that lost the
@@ -119,12 +129,14 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     runner: RunnerIdentity,
     critterId: string,
     change: Partial<CritterDocument>,
+    alongside?: (transaction: Transaction) => Promise<void>,
   ) => {
     const ref = doc(db, cribChildPath(cribId, "critters", critterId));
 
     return whileHolding(cribId, runner, critterId, async (transaction) => {
       const stored = (await transaction.get(ref)).data() as Partial<CritterDocument> | undefined;
 
+      await alongside?.(transaction);
       transaction.update(ref, {
         activity: stored?.activity ?? null,
         question: stored?.question ?? null,
@@ -202,6 +214,42 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
 
     checkpoint: (cribId, runner, { critterId, needs }) =>
       updateHeld(cribId, runner, critterId, { needs }),
+
+    // The meal and the groceries it takes go in one write, as the rules ask,
+    // with the critter's needs as they stand, so its last meal never has to
+    // be replayed once this one writes over it. Food someone else's critter
+    // took first leaves this one to choose again.
+    cook: (cribId, runner, { critterId, meal, needs }) =>
+      updateHeld(cribId, runner, critterId, { needs }, async (transaction) => {
+        const groceries = meal.with.map((kind) => doc(db, cribChildPath(cribId, "larder", kind)));
+        const counts = await Promise.all(
+          groceries.map(
+            async (ref) =>
+              ((await transaction.get(ref)).data() as LarderDocument | undefined)?.count ?? 0,
+          ),
+        );
+
+        if (counts.some((count) => count < 1)) {
+          throw new LarderShort(critterId);
+        }
+
+        const cooked: WithFieldValue<MealDocument> = {
+          ...meal,
+          cookedBy: runner.uid,
+          cookedAt: serverTimestamp(),
+        };
+
+        transaction.set(doc(db, cribChildPath(cribId, "meals", critterId)), cooked);
+
+        for (const ref of groceries) {
+          transaction.update(ref, {
+            count: increment(-1),
+            change: { kind: "taken", id: critterId },
+            changedBy: runner.uid,
+            changedAt: serverTimestamp(),
+          });
+        }
+      }),
 
     forget: (cribId, _runner, { runnerId }) => deleteDoc(runnerRef(cribId, runnerId)),
 

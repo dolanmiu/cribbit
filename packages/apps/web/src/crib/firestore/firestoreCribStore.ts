@@ -8,7 +8,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import type { Boards, Larder, RunningCrib, Sheet, StoredChat, Tallies } from "@cribbit/crib";
+import type { Boards, RunningCrib, Sheet, StoredChat, Tallies } from "@cribbit/crib";
 import {
   answerQuestion,
   createBoardStore,
@@ -124,11 +124,11 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { name });
     },
 
-    // The crib as runners see it, its plan, its furniture, its purse, its
-    // tallies and its larder are held back until all have reported once, so
-    // the meadow never opens half-loaded, buys from a purse it hasn't heard,
-    // takes the tallies it first hears for treasures just found, or orders
-    // into a larder it thinks is empty; hooks, boards, sheets,
+    // The crib as runners see it (its larder too), its plan, its furniture,
+    // its purse and its tallies are held back until all have reported once,
+    // so the meadow never opens half-loaded, buys from a purse it hasn't
+    // heard, takes the tallies it first hears for treasures just found, or
+    // orders into a larder it thinks is empty; hooks, boards, sheets,
     // keepsakes, chats, plugins and members only add to it, so they follow
     // when heard.
     watch(cribId, onChange, onError) {
@@ -144,15 +144,13 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let members: readonly CribMember[] = [];
       let purse: Purse | undefined;
       let tallies: Tallies | undefined;
-      let larder: Larder | undefined;
       const report = () => {
         if (
           running !== undefined &&
           plan !== undefined &&
           furniture !== undefined &&
           purse !== undefined &&
-          tallies !== undefined &&
-          larder !== undefined
+          tallies !== undefined
         ) {
           onChange({
             ...running,
@@ -167,7 +165,6 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
             members,
             purse,
             tallies,
-            larder,
           });
         }
       };
@@ -259,14 +256,6 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           talliesRef(db, cribId),
           (snapshot: DocumentSnapshot) => {
             tallies = talliesOf(snapshot);
-            report();
-          },
-          onError,
-        ),
-        larderStore.watch(
-          cribId,
-          (kept) => {
-            larder = kept;
             report();
           },
           onError,

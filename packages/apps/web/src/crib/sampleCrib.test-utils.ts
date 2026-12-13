@@ -48,6 +48,7 @@ export const sampleCrib = (): InhabitedCrib => {
     question: null,
     needs: { ...critter.needs, minute: openingMinute },
     runner: null,
+    meal: null,
   }));
 
   return {

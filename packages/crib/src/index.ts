@@ -83,6 +83,18 @@ export {
   type OrderHitches,
   orderHitches,
 } from "./food/larder";
+export { type Cooker, type DishSpec, dishSpecs, type Prep } from "./food/dishes";
+export {
+  chooseMeal,
+  isMealUnderWay,
+  mealMinutes,
+  type MealStage,
+  mealStageAt,
+  mealStages,
+  stepOf,
+  type StoredMeal,
+} from "./food/meal";
+export { mealActivity } from "./food/mealWords";
 export {
   foundTreasures,
   hasFound,
@@ -143,6 +155,7 @@ export type {
   QueuedTask,
   RunningCrib,
   SharedClock,
+  StandingPiece,
   StoredCritter,
   StoredReview,
   StoredRunner,

@@ -153,6 +153,43 @@ describe("runnerDuties", () => {
     });
   });
 
+  it("starts a critter seeing to its hunger on a meal, when the kitchen has what it needs", () => {
+    const minute = crib([me]).clock.minute;
+    const kitchen = {
+      furniture: [
+        { id: "stove-1", kind: "stove" as const },
+        { id: "mixer-1", kind: "mixer" as const },
+      ],
+      larder: { eggs: 2, cheese: 1 },
+    };
+
+    // Bramble has gone off to see to its hunger, but with nothing to cook, it snacks.
+    expect(runnerDuties(crib([me], all), "me", now)).toEqual([]);
+    expect(runnerDuties(crib([me], all, kitchen), "me", now)).toEqual([
+      {
+        type: "cook",
+        critterId: "bramble",
+        meal: { dish: "omelette", with: ["eggs", "cheese"], startedAt: minute },
+        needs: expect.objectContaining({ tending: "hunger", minute }),
+      },
+    ]);
+
+    const cooking = crib([me], all, kitchen);
+    const midMeal: RunningCrib = {
+      ...cooking,
+      critters: cooking.critters.map((critter) =>
+        critter.id === "bramble"
+          ? {
+              ...critter,
+              meal: { dish: "omelette", with: ["eggs", "cheese"], startedAt: minute - 3 },
+            }
+          : critter,
+      ),
+    };
+
+    expect(runnerDuties(midMeal, "me", now)).toEqual([]);
+  });
+
   it("keeps the clock running if it arrived first, and steps in if the first has gone quiet", () => {
     const first = sampleRunner({ id: "first", startedAtMs: 0, heartbeatAtMs: now });
     const lapse = runnerSettings.clockLapseSeconds * second;

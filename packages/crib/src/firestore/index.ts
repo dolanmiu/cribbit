@@ -30,7 +30,7 @@ export {
   taskOf,
 } from "./readCrib";
 export { type ChatStore, chatsOf, createChatStore } from "./chatStore";
-export { createLarderStore, type Delivery, larderOf, type LarderStore } from "./larderStore";
+export { createLarderStore, type Delivery, type LarderStore } from "./larderStore";
 export {
   createKeepsakeStore,
   type KeepsakeStore,

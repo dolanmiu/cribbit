@@ -65,7 +65,10 @@ its tally has reached its milestone (`found`), and has no price for the purse
 to charge or refund. A grocery (`larder/{grocery}`, only one there is to
 order) arrives only as the same write pays for it: the purse names the
 grocery, and moves by its price for each one more there is. Nobody takes a
-delivery back or deletes the larder. A piece never changes its kind. A task's report is
+delivery back or deletes the larder. A grocery is taken (`taken`) one at a
+time, only by the write that starts a meal (`meals/{critterId}`, stamped
+with the server's time) naming it, and a meal is started only by the
+runner holding its critter's lease, as itself. A piece never changes its kind. A task's report is
 written only by the write that ends it, and never changed. Finished work with a
 report is reviewed once, by anyone in the crib, as themselves with the server's
 time, and nothing else changes in that write. A follow-up names a task that
@@ -85,7 +88,8 @@ token minted with the project's credentials carries. It is no member: in a
 crib marked hosted (`isHostingServer`) it lists and reads the crib, keeps
 the clock without setting it, writes only `server` runners (which members
 may not), takes leases, reads critters and tasks, and changes only what a
-critter it holds is doing. `isCribRunner` (a member, or the server in a
+critter it holds is doing. It reads the furniture and the larder, and cooks
+for a critter it holds as a member's runner would. `isCribRunner` (a member, or the server in a
 hosted crib) guards what both may do. It may always delete its own runner,
 so it can leave a crib that has just stopped being hosted.
 

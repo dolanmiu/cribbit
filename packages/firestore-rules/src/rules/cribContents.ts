@@ -149,6 +149,8 @@ export const createFurnitureRules = (root: RootFunctions): IFirestoreRulesModelC
       unchanged<FurnitureDocument>("placedBy"),
       unchanged<FurnitureDocument>("placedAt"),
     ],
+    // A hosted crib's runner reads the furniture to see what its critters can cook with.
+    server: {},
   });
 };
 

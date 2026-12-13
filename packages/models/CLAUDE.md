@@ -26,6 +26,7 @@ cribs/{cribId}/furniture/{itemId}    FurnitureDocument (priced by furniturePrice
 cribs/{cribId}/purses/main           PurseDocument (the crib's acorns and what last changed them)
 cribs/{cribId}/tallies/main          TalliesDocument (tasks done and work looked over, for treasures)
 cribs/{cribId}/larder/{grocery}      LarderDocument (how much of one grocery, priced by groceryPrices)
+cribs/{cribId}/meals/{critterId}     MealDocument (the meal a critter last made, and what went in it)
 cribs/{cribId}/hooks/{hookId}        HookDocument (what a piece shows from outside the crib)
 cribs/{cribId}/keepsakes/{id}        KeepsakeDocument (what finished work left in the world)
 cribs/{cribId}/boards/{furnitureId}  BoardDocument (a kanban board's columns and lanes)
@@ -45,6 +46,11 @@ writes it and what must stay consistent:
 - Critters, tasks, furniture, hooks, keepsakes, cards, sheets, plugins and members each get a
   document per item. So does each grocery in the larder, so an order pays for one grocery
   at a time and the rules can price each payment without adding up a whole basket. They stand alone and are written by different people, often at the same time.
+- A critter's meal is a document of its own beside the critter, under the
+  critter's id, rather than a field of it: the critter's shape check needs
+  every field, so a new one would turn away critters stored before it. Its
+  runner writes it with the groceries it takes and the critter's needs, in one
+  transaction.
 - Values that change every tick are stored as a snapshot plus the time it was
   taken, and every client steps them on from there: the clock (`minute` at
   `setAt`) and a critter's needs (levels at a meadow `minute`). Only changes the

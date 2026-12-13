@@ -60,6 +60,32 @@ describe("watchRunningCrib", () => {
     expect(seen.at(-1)?.critters.find(({ id }) => id === "pip")?.runner).toBe("tab-1");
   });
 
+  it("brings each critter's meal, the furniture's kinds and what's in the larder", async () => {
+    seedCrib();
+    firestore.docs.set("cribs/crib-1/furniture/stove-1", { kind: "stove", at: { x: 0, z: 0 } });
+    firestore.docs.set("cribs/crib-1/larder/eggs", { count: 2 });
+    firestore.docs.set("cribs/crib-1/larder/caviar", { count: 3 });
+    const { seen, stop } = watch("crib-1");
+
+    await firestore.module.setDoc(
+      { path: "cribs/crib-1/meals/pip" },
+      { dish: "omelette", with: ["eggs"], startedAt: 600, cookedBy: owner.uid },
+    );
+    stop();
+
+    const crib = seen.at(-1);
+
+    expect(crib?.furniture).toEqual([{ id: "stove-1", kind: "stove" }]);
+    // A grocery this build doesn't sell is left out rather than kept as something it isn't.
+    expect(crib?.larder).toEqual({ eggs: 2 });
+    expect(crib?.critters.find(({ id }) => id === "pip")?.meal).toEqual({
+      dish: "omelette",
+      with: ["eggs"],
+      startedAt: 600,
+    });
+    expect(crib?.critters.find(({ id }) => id === "clover")?.meal).toBeNull();
+  });
+
   it("says when the crib it is watching is gone, and reports nothing", () => {
     const { seen, errors } = watch("missing");
 

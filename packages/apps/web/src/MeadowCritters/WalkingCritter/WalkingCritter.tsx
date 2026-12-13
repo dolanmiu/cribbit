@@ -10,6 +10,7 @@ import { phaseOf } from "../../critters/phaseOf";
 import { type PlacedCritter, towardYou } from "../../critters/places/critterPlaces";
 import { stopTarget, type Trip } from "../../critters/trips/trips";
 import {
+  endNotReached,
   type Journey,
   journeyAt,
   planJourney,
@@ -21,6 +22,7 @@ import { nodPitch, postureAt, restingPosture } from "../../critters/walking/pose
 import { turnToward } from "../../critters/walking/walking";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
+import { HeldFood } from "./HeldFood/HeldFood";
 import { NeedsYouCue } from "./NeedsYouCue/NeedsYouCue";
 
 /** The height of the grass, where a critter's feet rest. */
@@ -38,6 +40,13 @@ const leanRate = 8;
 
 /** How long a critter takes to climb up into a bed or an armchair, in seconds. */
 const climbFor = 0.3;
+
+/** How long a critter making a meal stops at a step it was late for, on its way to the next, in seconds. */
+const catchUpFor = 1.2;
+
+/** Where a critter holds what it carries: in front of it, at this much of its height. */
+const carryReach = 0.34;
+const carryHeight = 0.38;
 
 /** Where a critter is finally going, and what it does once there. */
 const destinationOf = (placed: PlacedCritter): Target => {
@@ -79,7 +88,11 @@ type WalkingCritterProps = {
  * keeps its own clock from frame times, so it starts out standing wherever it
  * belongs when the meadow opens, and a new journey always starts from
  * wherever it has got to, even halfway along another, keeping any calls it
- * hasn't made yet unless it's hurrying to you.
+ * hasn't made yet unless it's hurrying to you. Making a meal, it carries
+ * what one step left it (groceries, a bowl, a pan, a plate) on its way to the
+ * next, and sets it down once there. A step the clock moves it on from
+ * before it gets there it still calls at, briefly, so it never skips the
+ * fridge on its way to the stove.
  */
 export const WalkingCritter = ({
   species,
@@ -92,9 +105,10 @@ export const WalkingCritter = ({
   onChoose,
 }: WalkingCritterProps) => {
   const body = useRef<Group>(null);
+  const carried = useRef<Group>(null);
   const clock = useRef(0);
   const journey = useRef<Journey>(standingAt(destinationOf(placed)));
-  const routed = useRef({ to: placed.spot, trip: trip?.id ?? null });
+  const routed = useRef({ to: placed.spot, trip: trip?.id ?? null, step: placed.step });
   const lastNod = useRef(-Infinity);
   const pointedAt = useRef(false);
   const [start] = useState(placed);
@@ -123,18 +137,23 @@ export const WalkingCritter = ({
     if (distance(routed.current.to, placed.spot) > 0 || routed.current.trip !== tripId) {
       const here = journeyAt(journey.current, now - journey.current.setOff);
       const newStops = routed.current.trip === tripId ? [] : (trip?.stops ?? []);
+      const lateFor =
+        routed.current.step !== null && placed.step !== null
+          ? endNotReached(journey.current, here, catchUpFor)
+          : [];
       const calls =
         placed.place === "you"
           ? []
           : [
               ...targetsAhead(journey.current, here),
+              ...lateFor,
               ...newStops.map((stop) => stopTarget(stop, slot)),
             ];
 
       journey.current = still
         ? standingAt(destination, now)
         : planJourney(blockers, here.at, [...calls, destination], now);
-      routed.current = { to: placed.spot, trip: tripId };
+      routed.current = { to: placed.spot, trip: tripId, step: placed.step };
     }
 
     const point = journeyAt(journey.current, now - journey.current.setOff);
@@ -151,6 +170,10 @@ export const WalkingCritter = ({
     const facing = looking ? towardYou : point.facing + (arrived ? posture.turn : 0);
 
     whereabouts.set(placed.id, point.at);
+
+    if (carried.current !== null) {
+      carried.current.visible = !settled;
+    }
 
     if (!still && !arrived && now - lastNod.current > nodAgainAfter) {
       const passing = [...whereabouts].some(
@@ -198,6 +221,15 @@ export const WalkingCritter = ({
       rotation-y={start.facing}
     >
       <CritterFigure species={species} />
+      {placed.holding !== null && (
+        <group
+          position={[0, figureHeights[species] * carryHeight, carryReach]}
+          ref={carried}
+          visible={false}
+        >
+          <HeldFood holding={placed.holding} />
+        </group>
+      )}
       {(placed.place === "you" || placed.place === "bringing") && (
         <NeedsYouCue
           height={figureHeights[species] + cueGap}
