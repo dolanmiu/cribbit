@@ -80,7 +80,9 @@ describe("ConnectPage", () => {
         fields: { state, idToken: "google-id-token" },
       },
     ]);
-    expect(screen.getByText("You're signed in. Head back to your terminal.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You're signed in. Head back to your terminal."),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -100,7 +102,9 @@ describe("ConnectPage", () => {
         fields: { state, idToken: "google-id-token" },
       },
     ]);
-    expect(screen.getByText("You're signed in. Head back to the Cribbit app.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You're signed in. Head back to the Cribbit app."),
+    ).toBeInTheDocument();
   });
 
   it("hands the extension the token in this browser, and says where to find it", async () => {
