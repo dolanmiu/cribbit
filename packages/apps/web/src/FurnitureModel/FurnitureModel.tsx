@@ -3,17 +3,11 @@ import type { ComponentType } from "react";
 import type { Board, Sheet } from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
+import { Basin, TowelRail } from "./BathroomPieces/Grooming";
+import { Bathtub, Shower } from "./BathroomPieces/Washing";
 import { Calendar } from "./Calendar/Calendar";
 import { PottedPlant, Rug } from "./GardenPieces/GardenPieces";
-import {
-  Armchair,
-  Bathtub,
-  Beanbag,
-  Bed,
-  SnackTable,
-  TeaTable,
-  ToyChest,
-} from "./HomePieces/HomePieces";
+import { Armchair, Beanbag, Bed, SnackTable, TeaTable, ToyChest } from "./HomePieces/HomePieces";
 import { KanbanBoard } from "./KanbanBoard/KanbanBoard";
 import { Freezer, Fridge } from "./KitchenPieces/ColdStorage";
 import { Microwave, Oven, Stove } from "./KitchenPieces/Cookers";
@@ -77,6 +71,9 @@ const models: Readonly<Record<FurnitureKind, ComponentType<PieceProps>>> = {
   microwave: Microwave,
   sink: Sink,
   "dining-table": DiningTable,
+  shower: Shower,
+  basin: Basin,
+  "towel-rail": TowelRail,
 };
 
 type FurnitureModelProps = {

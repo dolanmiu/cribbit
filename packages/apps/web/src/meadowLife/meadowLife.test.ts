@@ -33,12 +33,26 @@ describe("meadow life", () => {
       ...first,
       needs: { ...first.needs, levels: { ...first.needs.levels, hunger: 20 }, tending: "hunger" },
       meal,
-      cooking: null,
+      doing: null,
     } as const;
     const life = passMeadowMinute(openMeadow([hungry, ...rest]));
 
     expect(life.critters[0].needs.levels.hunger).toBeGreaterThan(20);
     expect(life.critters[0].needs.tending).toBe("hunger");
-    expect(life.critters[0].cooking).toBe("Eating porridge");
+    expect(life.critters[0].doing).toBe("Eating porridge");
+  });
+
+  it("says a critter washing is in the bath, when the crib has one", () => {
+    const [first, ...rest] = sampleCritters;
+    const grubby = {
+      ...first,
+      needs: { ...first.needs, levels: { ...first.needs.levels, hygiene: 20 }, tending: "hygiene" },
+    } as const;
+    const household = [grubby, ...rest] as const;
+
+    expect(passMeadowMinute(openMeadow(household)).critters[0].doing).toBe("Splashing in the pond");
+    expect(passMeadowMinute(openMeadow(household), ["bathtub"]).critters[0].doing).toBe(
+      "Having a bubble bath",
+    );
   });
 });

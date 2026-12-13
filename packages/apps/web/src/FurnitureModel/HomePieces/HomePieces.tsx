@@ -94,45 +94,6 @@ export const Armchair = () => {
   );
 };
 
-/** A white tub of water, with a few bubbles on top. */
-export const Bathtub = () => {
-  const { width, depth } = furnitureSpecs.bathtub;
-
-  return (
-    <group name="bathtub">
-      <mesh castShadow position={[0, 0.22, 0]} receiveShadow>
-        <boxGeometry args={[width, 0.36, depth]} />
-        <Paint color={colours.paper} />
-      </mesh>
-      <mesh position={[0, 0.405, 0]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[width - 0.1, depth - 0.1]} />
-        <Paint color={colours.glass} />
-      </mesh>
-      {[
-        [-0.2, 0.05],
-        [0.05, -0.1],
-        [0.25, 0.08],
-      ].map(([x, z]) => (
-        <mesh key={x} position={[x, 0.43, z]}>
-          <sphereGeometry args={[0.06, 8, 6]} />
-          <Paint color="#ffffff" />
-        </mesh>
-      ))}
-      {[-1, 1].flatMap((side) =>
-        [-1, 1].map((end) => (
-          <mesh
-            key={`${side}${end}`}
-            position={[(side * (width - 0.14)) / 2, 0.02, (end * (depth - 0.14)) / 2]}
-          >
-            <sphereGeometry args={[0.04, 6, 4]} />
-            <Paint color={colours.butter} />
-          </mesh>
-        )),
-      )}
-    </group>
-  );
-};
-
 /** A terracotta chest with its lid up, a ball and a block on top. */
 export const ToyChest = () => {
   const { width, depth } = furnitureSpecs["toy-chest"];

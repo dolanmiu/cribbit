@@ -54,6 +54,12 @@ and on Web Crypto, which both have too.
   `furniture/kitchenSpecs.ts` lists the kitchen aisle: the fridge, freezer and
   pantry hold groceries (`holds`: how they keep them and how many), and the
   rest are steps of making a meal (`{ kitchen: KitchenStep }` uses).
+  `furniture/bathroomSpecs.ts` lists the bathroom aisle: the shower and the
+  bath to wash in, the towel rail and the basin (`{ bathroom: BathroomStep }`
+  uses). `needs/bathing.ts` says which step of its wash a critter seeing to
+  its hygiene is at (`bathStageOf`), worked out from its hygiene alone, so
+  nothing is stored; whether it would rather a shower or a bath
+  (`washOrder`, from its id); and what it's doing in words (`bathActivity`).
 - `food/groceries.ts` is the grocery shop's catalogue (`grocerySpecs`): each
   grocery's name, aisle, pack and whether it's kept chilled, frozen or dry.
   `food/larder.ts` reads the crib's larder: how much room its pieces have

@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+
+import { type BathStage, washOrder } from "@cribbit/crib";
+
+import { emptyPlan } from "../../building/plan/buildPlan";
+import { p } from "../../building/planFixtures.test-utils";
+import type { PlacedFurniture } from "../../furniture/footprint";
+import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
+import { furnishedHome } from "./furnishedHome";
+import { needSeat } from "./needSpots";
+
+const furnished = (...pieces: readonly [PlacedFurniture["kind"], number, number][]) => {
+  return furnishedHome(
+    pieces.map(([kind, x, z], index) => ({ id: `f${index + 1}`, kind, at: p(x, z), rotation: 0 })),
+    emptyPlan,
+  );
+};
+
+const washing = (id: string, bathing: BathStage): PlaceableCritter => {
+  return { id, status: "working", activity: "writing", tending: "hygiene", bathing };
+};
+
+/** Critters that would rather a shower, and one that would rather a bath. */
+const showerFans = ["pip", "bramble", "acorn", "fern", "moss"].filter(
+  (id) => washOrder(id)[0] === "shower",
+);
+const soaker = ["clover", "hazel", "sorrel"].find((id) => washOrder(id)[0] === "bath")!;
+
+describe("critterPlaces for a critter washing", () => {
+  it("washes in the shower or the bath, whichever it would rather", () => {
+    const home = furnished(["shower", 0, 5], ["bathtub", 3, 5]);
+    const [showering, soaking] = critterPlaces(
+      [washing(showerFans[0], "wash"), washing(soaker, "wash")],
+      0,
+      home,
+    );
+
+    expect(showering).toMatchObject({ place: "furniture", furnitureId: "f1", pose: "shower" });
+    expect(soaking).toMatchObject({ place: "furniture", furnitureId: "f2", pose: "soak" });
+  });
+
+  it("takes the other when someone's in the one it would rather", () => {
+    const home = furnished(["shower", 0, 5], ["bathtub", 3, 5]);
+    const placed = critterPlaces(
+      [washing(showerFans[0], "wash"), washing(showerFans[1], "wash")],
+      0,
+      home,
+    );
+
+    expect(placed.map(({ furnitureId, pose }) => [furnitureId, pose])).toEqual([
+      ["f1", "shower"],
+      ["f2", "soak"],
+    ]);
+  });
+
+  it("dries off at the towel rail, then brushes its teeth at the basin", () => {
+    const home = furnished(["shower", 0, 5], ["towel-rail", 2, 5], ["basin", 3.5, 5]);
+
+    expect(critterPlaces([washing(soaker, "dry")], 0, home)[0]).toMatchObject({
+      furnitureId: "f2",
+      pose: "dry",
+    });
+    expect(critterPlaces([washing(soaker, "teeth")], 0, home)[0]).toMatchObject({
+      furnitureId: "f3",
+      pose: "brush",
+    });
+  });
+
+  it("brushes at the kitchen sink with no basin, and dries off in the bath with no rail", () => {
+    const home = furnished(["bathtub", 0, 5], ["sink", 3, 5]);
+
+    expect(critterPlaces([washing(soaker, "teeth")], 0, home)[0]).toMatchObject({
+      furnitureId: "f2",
+      pose: "brush",
+    });
+    expect(critterPlaces([washing(soaker, "dry")], 0, home)[0]).toMatchObject({
+      furnitureId: "f1",
+      pose: "dry",
+    });
+  });
+
+  it("splashes in the pond with nowhere at home to wash, and dries off there", () => {
+    const [splashing] = critterPlaces([washing(soaker, "wash")]);
+    const [drying] = critterPlaces([washing(soaker, "dry")]);
+
+    expect(splashing).toMatchObject({
+      place: "need",
+      pose: "splash",
+      spot: needSeat("hygiene", 0).at,
+    });
+    expect(drying).toMatchObject({ place: "need", pose: "dry" });
+  });
+});

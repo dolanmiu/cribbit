@@ -343,8 +343,9 @@ filing cabinet to search, a workbench to run a command, or a letterbox to fetch 
 writes at its desk and stops there to ponder while its agent thinks, unless the household has built
 an armchair to think in. Furniture the household builds comes first, a critter to a seat; then the
 station in the work yard, which has room for three; anyone else gets on with it at their own desk.
-A critter on a break uses built furniture the same way: a bed to nap in, a snack table, a bathtub, a
-toy chest, a tea table, or an armchair or beanbag to get cosy in.
+A critter on a break uses built furniture the same way: a bed to nap in, a snack table, a toy
+chest, a tea table, or an armchair or beanbag to get cosy in, and the bathroom's shower or bath,
+towel rail and basin to wash.
 
 ### Hooks
 

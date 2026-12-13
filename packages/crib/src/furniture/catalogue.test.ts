@@ -8,9 +8,12 @@ const uses = Object.values(furnitureSpecs).flatMap((spec) => spec.uses);
 
 describe("furnitureSpecs", () => {
   it("sells something for every need, so a household can see to all of them at home", () => {
-    for (const need of needKinds) {
+    for (const need of needKinds.filter((each) => each !== "hygiene")) {
       expect(uses, need).toContainEqual({ need });
     }
+
+    expect(uses).toContainEqual({ bathroom: "shower" });
+    expect(uses).toContainEqual({ bathroom: "bath" });
   });
 
   it("sells something for every step that takes an agent's critter from its desk, and for thinking", () => {

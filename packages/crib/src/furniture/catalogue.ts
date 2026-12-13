@@ -1,6 +1,7 @@
 import type { AgentActivity, FurnitureKind, NeedKind } from "@cribbit/models";
 
 import type { Keeping } from "../food/groceries";
+import { bathroomSpecs } from "./bathroomSpecs";
 import type { HookSpec } from "./hooks";
 import { kitchenSpecs } from "./kitchenSpecs";
 import { inFront, inside } from "./seats";
@@ -28,10 +29,17 @@ export type KitchenStep =
  * bookshelf, seeing to a need, such as napping in a bed, or a step of making
  * a meal, such as cooking on the stove.
  */
+/**
+ * What a critter washing does at a bathroom piece: washes in the shower or
+ * the bath, dries off at the towel rail, and brushes its teeth at the basin.
+ */
+export type BathroomStep = "shower" | "bath" | "dry" | "teeth";
+
 export type FurnitureUse =
   | { readonly activity: AgentActivity }
   | { readonly need: NeedKind }
-  | { readonly kitchen: KitchenStep };
+  | { readonly kitchen: KitchenStep }
+  | { readonly bathroom: BathroomStep };
 
 /**
  * Which sides of a piece critters walk round. Most they walk all the way
@@ -62,7 +70,7 @@ export type FurnitureSeat = {
 export type FurnitureKeeps = "board" | "notes" | "diagrams";
 
 /** Where in the catalogue a piece is found: the shop's four aisles, or among the treasures. */
-export type CatalogueAisle = "work" | "home" | "kitchen" | "garden" | "treasures";
+export type CatalogueAisle = "work" | "home" | "kitchen" | "bathroom" | "garden" | "treasures";
 
 /** The food a piece keeps for the household: which way, and how much it has room for. */
 export type FurnitureHolds = { readonly keeping: Keeping; readonly room: number };
@@ -223,17 +231,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     seats: inside(0.22),
     hooks: [],
   },
-  bathtub: {
-    name: "Bathtub",
-    blurb: "A tub for a splash",
-    aisle: "home",
-    width: 1.1,
-    depth: 0.6,
-    blocks: "all sides",
-    uses: [{ need: "hygiene" }],
-    seats: inFront(0.65, [-0.25, 0.25]),
-    hooks: [],
-  },
   "toy-chest": {
     name: "Toy chest",
     blurb: "A chest of toys to play with",
@@ -301,5 +298,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     hooks: [],
   },
   ...kitchenSpecs,
+  ...bathroomSpecs,
   ...treasureSpecs,
 };

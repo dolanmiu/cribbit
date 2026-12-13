@@ -6,6 +6,7 @@ import type { CritterSpecies } from "@cribbit/models";
 
 import { distance, type Vec2 } from "../../building/geometry/vec2";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
+import type { Aura } from "../../critters/needs/aura";
 import { phaseOf } from "../../critters/phaseOf";
 import { type PlacedCritter, towardYou } from "../../critters/places/critterPlaces";
 import { stopTarget, type Trip } from "../../critters/trips/trips";
@@ -20,8 +21,10 @@ import {
 } from "../../critters/walking/journey";
 import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
 import { turnToward } from "../../critters/walking/walking";
+import { BathKit } from "./BathKit/BathKit";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
+import { Freshness } from "./Freshness/Freshness";
 import { HeldFood } from "./HeldFood/HeldFood";
 import { NeedsYouCue } from "./NeedsYouCue/NeedsYouCue";
 
@@ -73,6 +76,8 @@ type WalkingCritterProps = {
   readonly still: boolean;
   /** What clicking it does in this mode, if anything: in Live, it opens its card. */
   readonly onChoose: ((critterId: string) => void) | null;
+  /** Stink while it's grubby, or sparkles fresh from a wash; `null` for neither. */
+  readonly aura?: Aura | null;
 };
 
 /**
@@ -92,7 +97,9 @@ type WalkingCritterProps = {
  * what one step left it (groceries, a bowl, a pan, a plate) on its way to the
  * next, and sets it down once there. A step the clock moves it on from
  * before it gets there it still calls at, briefly, so it never skips the
- * fridge on its way to the stove.
+ * fridge on its way to the stove. Once at the towel rail or the basin it
+ * takes up a towel or a toothbrush, and it trails stink while it's grubby, or
+ * sparkles fresh from a wash.
  */
 export const WalkingCritter = ({
   species,
@@ -103,9 +110,11 @@ export const WalkingCritter = ({
   whereabouts,
   still,
   onChoose,
+  aura = null,
 }: WalkingCritterProps) => {
   const body = useRef<Group>(null);
   const carried = useRef<Group>(null);
+  const kit = useRef<Group>(null);
   const clock = useRef(0);
   const journey = useRef<Journey>(standingAt(destinationOf(placed)));
   const routed = useRef({ to: placed.spot, trip: trip?.id ?? null, step: placed.step });
@@ -175,6 +184,10 @@ export const WalkingCritter = ({
       carried.current.visible = !settled;
     }
 
+    if (kit.current !== null) {
+      kit.current.visible = settled;
+    }
+
     if (!still && !arrived && now - lastNod.current > nodAgainAfter) {
       const passing = [...whereabouts].some(
         ([id, at]) => id !== placed.id && distance(at, point.at) < nodReach,
@@ -221,6 +234,10 @@ export const WalkingCritter = ({
       rotation-y={start.facing}
     >
       <CritterFigure species={species} />
+      <group name="bath kit" ref={kit} visible={false}>
+        <BathKit pose={placed.pose} species={species} />
+      </group>
+      {aura !== null && <Freshness aura={aura} species={species} still={still} />}
       {placed.holding !== null && (
         <group
           position={[0, figureHeights[species] * carryHeight, carryReach]}

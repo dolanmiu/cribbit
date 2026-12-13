@@ -1,6 +1,7 @@
 import { type DishKind, dishKinds, type FurnitureKind, type GroceryKind } from "@cribbit/models";
 
 import { furnitureSpecs, type KitchenStep } from "../furniture/catalogue";
+import { hashOf } from "../hashOf";
 import { type DishSpec, dishSpecs } from "./dishes";
 import { countOf, type Larder } from "./larder";
 
@@ -143,17 +144,6 @@ const groceriesFor = (
   }
 
   return null;
-};
-
-/** A whole number from `text`, the same for everyone who reads it. */
-const hashOf = (text: string): number => {
-  let hash = 0;
-
-  for (const char of text) {
-    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  }
-
-  return hash;
 };
 
 /**

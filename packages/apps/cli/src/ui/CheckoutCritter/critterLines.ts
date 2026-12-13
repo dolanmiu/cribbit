@@ -1,4 +1,5 @@
 import {
+  bathActivity,
   breaksOf,
   isLive,
   mealActivity,
@@ -83,14 +84,19 @@ export const critterLines = (
     breaksOf(critter),
     critter.meal,
   );
-  const cooking = mealActivity(critter.meal, minute);
+  const doing =
+    mealActivity(critter.meal, minute) ??
+    bathActivity(
+      critter.id,
+      { levels, tending },
+      crib.furniture.map(({ kind }) => kind),
+    );
 
   return {
     name: critter.name,
     species: critter.species,
     place: placeOf(crib, runnerId, critter.runner, nowMs),
-    status:
-      cooking ?? (tending === null ? statusWords[critter.status] : needSpecs[tending].activity),
+    status: doing ?? (tending === null ? statusWords[critter.status] : needSpecs[tending].activity),
     needs: needOrder.map((need) => {
       const level = Math.round(levels[need]);
 

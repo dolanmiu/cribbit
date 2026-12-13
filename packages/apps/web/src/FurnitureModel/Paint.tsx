@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react";
-import type { Texture } from "three";
+import { DoubleSide, type Texture } from "three";
 
 import { ghostLooks } from "../Structures/wallLook";
 
@@ -27,18 +27,34 @@ export const PaintAs = ({
  * A furniture part's material: cel-shaded in its own colour, like the rest
  * of the meadow, or the ghost look the piece is drawn in. Models paint every
  * part through this, so any of them can be a ghost without knowing it. A part
- * can carry a picture, such as a calendar's page, which a ghost leaves off.
+ * can carry a picture, such as a calendar's page, which a ghost leaves off,
+ * or be see-through, as glass is.
  */
 export const Paint = ({
   color,
   glow = null,
   picture = null,
+  see = null,
 }: {
   readonly color: string;
   readonly glow?: string | null;
   readonly picture?: Texture | null;
+  /** How opaque a see-through part is, such as a shower's glass; `null` for solid. */
+  readonly see?: number | null;
 }) => {
   const tone = useContext(ToneContext);
+
+  if (tone === "solid" && see !== null) {
+    return (
+      <meshToonMaterial
+        color={color}
+        depthWrite={false}
+        opacity={see}
+        side={DoubleSide}
+        transparent
+      />
+    );
+  }
 
   if (tone === "solid") {
     if (picture !== null) {

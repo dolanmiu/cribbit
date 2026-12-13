@@ -1,8 +1,9 @@
 import { furnitureSpecs } from "@cribbit/crib";
 
+import { type BusyProps, type Morsel, Morsels } from "../Morsels";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
-import { type BusyProps, Cupboard, type Morsel, Morsels, worktop } from "./KitchenParts";
+import { Cupboard, worktop } from "./KitchenParts";
 
 /** How high the table's top is: at the chest of a critter sat on one of its chairs. */
 const tableTop = 0.44;
