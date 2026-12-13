@@ -6,10 +6,19 @@ import type { CritterNeeds } from "./needs";
 
 /**
  * What a critter does for fun: plays with toys, watches the television,
- * plays pool or swims in the pool at the pieces for them, or, with none
- * built, chases the flower bed's butterflies or swims in the pond.
+ * plays pool, swims in the pool, watches the fish in a tank or peers into a
+ * terrarium at the pieces for them, or, with none built, chases the flower
+ * bed's butterflies or swims in the pond.
  */
-export type Pastime = "toys" | "telly" | "pool" | "swim" | "butterflies" | "pond";
+export type Pastime =
+  | "toys"
+  | "telly"
+  | "pool"
+  | "swim"
+  | "fish"
+  | "terrarium"
+  | "butterflies"
+  | "pond";
 
 /** What each piece for fun is played at for. */
 export const pastimeAt: Partial<Readonly<Record<FurnitureKind, Pastime>>> = {
@@ -17,6 +26,12 @@ export const pastimeAt: Partial<Readonly<Record<FurnitureKind, Pastime>>> = {
   tv: "telly",
   "pool-table": "pool",
   "swimming-pool": "swim",
+  fishbowl: "fish",
+  "fish-tank": "fish",
+  aquarium: "fish",
+  "moss-jar": "terrarium",
+  terrarium: "terrarium",
+  vivarium: "terrarium",
 };
 
 /** What a critter having its fun is doing, in the HUD's words. */
@@ -25,6 +40,8 @@ export const pastimeWords: Readonly<Record<Pastime, string>> = {
   telly: "Watching the television",
   pool: "Playing pool",
   swim: "Swimming in the pool",
+  fish: "Watching the fish",
+  terrarium: "Peering into the terrarium",
   butterflies: "Chasing butterflies",
   pond: "Swimming in the pond",
 };

@@ -8,8 +8,8 @@
  * Making a meal, it reaches into the fridge, chops, stirs, plates up, eats
  * and washes up. Washing itself, it scrubs under the shower or sinks into a
  * bath, rubs itself dry with a towel and brushes its teeth. For fun, it sits
- * back to watch the television, leans over the pool table to take a shot, or
- * swims.
+ * back to watch the television, leans over the pool table to take a shot,
+ * swims, or gazes into a fish tank or a terrarium.
  */
 export type Pose =
   | "desk"
@@ -41,7 +41,8 @@ export type Pose =
   | "brush"
   | "watch"
   | "cue"
-  | "swim";
+  | "swim"
+  | "gaze";
 
 /**
  * How a critter holds itself at a moment: how high it is off the ground, how
@@ -76,6 +77,13 @@ export const aimingLean = 0.15;
 
 /** How often something on the television makes a critter watching it laugh. */
 const laughEvery = 6.5;
+
+/**
+ * How long a fish takes to cross a tank and back, which a critter gazing in
+ * follows with its head, and how often it spots something that makes it hop.
+ */
+const fishCrossing = 7;
+const delightEvery = 5.5;
 
 /** How long a critter takes between hops to catch your eye. */
 const beckonEvery = 1.8;
@@ -282,6 +290,18 @@ const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
       pitch: aiming ? aimingLean : 0.04,
       turn: aiming ? 0.04 * Math.sin(seconds * 6) : 0.35 * Math.sin((into - aimFor) * 1.4),
       stretch: aiming ? -0.04 : 0.05 * bump(into - aimFor, 0.4),
+    };
+  },
+  // Nose to the glass, following a fish across and back, with a hop when something catches its eye.
+  gaze: (seconds) => {
+    const into = seconds % delightEvery;
+
+    return {
+      ...restingPosture,
+      pitch: 0.1 + 0.02 * Math.sin(seconds * 1.3),
+      turn: 0.3 * Math.sin((seconds / fishCrossing) * Math.PI * 2),
+      lift: 0.05 * bump(into, 0.45),
+      stretch: 0.06 * bump(into, 0.45),
     };
   },
   // Bobbing in the water, paddling along with a lean into each stroke.

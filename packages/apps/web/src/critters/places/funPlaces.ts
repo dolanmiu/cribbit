@@ -8,13 +8,15 @@ import { atPiece, type TakeSeat, type WorldSeat } from "./furnishedHome";
 /**
  * What a critter does at each pastime: plays with the toys, sits watching
  * the television, leans over the pool table with a cue, swims in the pool or
- * the pond, or chases the butterflies.
+ * the pond, gazes into a fish tank or a terrarium, or chases the butterflies.
  */
 export const pastimePoses: Readonly<Record<Pastime, Pose>> = {
   toys: "play",
   telly: "watch",
   pool: "cue",
   swim: "swim",
+  fish: "gaze",
+  terrarium: "gaze",
   butterflies: "play",
   pond: "swim",
 };

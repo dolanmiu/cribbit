@@ -126,6 +126,9 @@ Clicking furniture pops up its card, drawn a little like the piece itself:
   [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
 - **Food**: a fridge, freezer or pantry opens up to show the groceries on its shelves and how full
   it is, with a button to order more.
+- **Life**: a fish tank or terrarium shows its fish or creature going about its day, with how well
+  it's fed or misted and how clean it is, and buttons to feed, mist or clean it. See
+  [Keeping a tank](./furniture.md#keeping-a-tank).
 - **Its tag**, as in a shop: what critters use it for, how many it seats and who's in it now, and
   what it's worth (you get it all back if you put it away), or for a treasure, what turned it up.
 
@@ -160,7 +163,8 @@ You can read the meadow without opening anything:
   basin. A grubby critter trails stink, and a clean one sparkles. See
   [Washing](./furniture.md#washing).
 - **Playing**: a bored critter watches a cartoon on the television from the sofa, leans over the
-  pool table with a cue, or swims in the pool or the pond with ripples spreading round it. See
+  pool table with a cue, swims in the pool or the pond with ripples spreading round it, or stands
+  nose to the glass of a fish tank or terrarium, following what's inside. See
   [Playing](./furniture.md#playing).
 - **Sent somewhere**: click a piece in Live mode, pick a critter, and press what it should do
   there, such as **Watch** on the television or **Prepare food** on the fridge. It goes once it's
@@ -199,9 +203,9 @@ built over it since; if someone has, it says so rather than take their work away
 
 ## Buy mode
 
-Buy is for furniture, in six aisles: **Work**, **Home**, **Kitchen**, **Bathroom**, **Play** and
-**Garden**. Each piece shows what it costs in acorns. See [Furniture](./furniture.md) for every
-piece, what it does and its price. A seventh aisle, **Treasures**, holds what the crib has found
+Buy is for furniture, in seven aisles: **Work**, **Home**, **Kitchen**, **Bathroom**, **Play**,
+**Tanks** and **Garden**. Each piece shows what it costs in acorns. See [Furniture](./furniture.md) for every
+piece, what it does and its price. An eighth aisle, **Treasures**, holds what the crib has found
 (see [Treasures](#treasures)).
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it

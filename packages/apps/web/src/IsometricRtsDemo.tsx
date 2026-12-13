@@ -71,6 +71,7 @@ export const IsometricRtsDemo = ({
   removePlugin,
   orderGroceries,
   sendCritter,
+  keepTank,
 }: OpenCrib) => {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
@@ -171,6 +172,7 @@ export const IsometricRtsDemo = ({
             hooks={crib.hooks}
             boards={crib.boards}
             sheets={crib.sheets}
+            tanks={crib.tanks}
             chats={crib.chats}
             bubbles={bubbles}
             blurs={blurs}
@@ -228,6 +230,7 @@ export const IsometricRtsDemo = ({
           removePlugin,
           orderGroceries,
           sendCritter,
+          keepTank,
         }}
         mode={mode}
         onModeChange={handleModeChange}

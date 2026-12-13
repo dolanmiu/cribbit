@@ -1,0 +1,316 @@
+/*
+ * A fish tank or terrarium looked into: a little scene of it in its glass,
+ * then a meter, a word and a button for each thing it needs, like the need
+ * meters on a critter's card. Its look follows how it's kept: the water
+ * clouds and greens, the plants yellow and brown, and the glass smudges.
+ */
+.tank-face {
+  --water: #bfe6ec;
+  --leaf: #7fb069;
+  --moss: #6e9e5a;
+
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.tank-face[data-clean="fading"] {
+  --water: #cfdcb6;
+}
+
+.tank-face[data-clean="neglected"] {
+  --water: #9fae78;
+}
+
+.tank-face[data-tend="fading"] {
+  --leaf: #a8b56c;
+  --moss: #9aa765;
+}
+
+.tank-face[data-tend="neglected"] {
+  --leaf: #c4ac77;
+  --moss: #b59d6c;
+}
+
+.tank-view {
+  padding: 0.35rem;
+  border-radius: 1rem;
+  background: linear-gradient(#f6f1e2, #ece3cb);
+  box-shadow:
+    0 0 0 1px rgb(119 147 123 / 35%),
+    0 3px 8px rgb(83 105 93 / 14%);
+}
+
+.tank-view__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tank-view__water {
+  fill: var(--water);
+  transition: fill 600ms ease-out;
+}
+
+.tank-view__air {
+  fill: #eef5e4;
+}
+
+.tank-view__glass {
+  fill: rgb(141 188 192 / 12%);
+  stroke: #76837f;
+  stroke-width: 2.5;
+}
+
+.tank-view__shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 75%);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.tank-view__algae {
+  fill: rgb(111 143 74 / 45%);
+}
+
+.tank-view__smudge {
+  fill: rgb(168 151 122 / 30%);
+}
+
+.tank-view__fern {
+  fill: var(--leaf);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 600ms ease-out;
+}
+
+.tank-face[data-tend="fading"] .tank-view__fern {
+  transform: scaleY(0.85);
+}
+
+.tank-face[data-tend="neglected"] .tank-view__fern {
+  transform: scaleY(0.62);
+}
+
+.tank-view__moss {
+  fill: var(--moss);
+}
+
+/* Each fish swims to the far side, turns and swims back, flipping about its own middle. */
+.tank-view__fish {
+  animation: tank-view-swim var(--swim) ease-in-out var(--swim-delay) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes tank-view-swim {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+
+  47% {
+    transform: translateX(var(--reach)) scaleX(1);
+  }
+
+  50% {
+    transform: translateX(var(--reach)) scaleX(-1);
+  }
+
+  97% {
+    transform: translateX(0) scaleX(-1);
+  }
+
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+
+.tank-view__sway {
+  animation: tank-view-sway 3.2s ease-in-out var(--sway-delay) infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@keyframes tank-view-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+.tank-view__bubble {
+  animation: tank-view-rise 2.4s linear var(--rise-delay) infinite;
+}
+
+@keyframes tank-view-rise {
+  from {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-78px);
+  }
+}
+
+.tank-view__flake {
+  animation: tank-view-sink 3s linear var(--sink-delay) infinite;
+}
+
+@keyframes tank-view-sink {
+  from {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(52px) rotate(180deg);
+  }
+}
+
+.tank-view__drop {
+  animation: tank-view-run 4s ease-in var(--run-delay) infinite;
+  fill: rgb(234 248 251 / 85%);
+  stroke: rgb(141 188 192 / 70%);
+  stroke-width: 0.6;
+}
+
+@keyframes tank-view-run {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(56px);
+  }
+}
+
+/* A crawler goes to the far end and back, turning round at each end. */
+.tank-view__crawl {
+  animation: tank-view-swim var(--crawl) linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tank-view__crawl[data-hiding="true"] {
+  animation: none;
+}
+
+.tank-view__crawl[data-hiding="true"] .tank-view__snail-body {
+  opacity: 0;
+}
+
+.tank-view__climb {
+  animation: tank-view-climb 12s ease-in-out infinite alternate;
+}
+
+.tank-view__climb[data-resting="true"] {
+  animation: none;
+  transform: translate(126px, 6px);
+}
+
+@keyframes tank-view-climb {
+  0%,
+  15% {
+    transform: translate(0, 0);
+  }
+
+  85%,
+  100% {
+    transform: translate(96px, -42px);
+  }
+}
+
+.tank-face__cares {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tank-face__care {
+  --tank-fill: #6f9868;
+
+  display: grid;
+  grid-template-columns: 3.2rem 5rem minmax(4.2rem, auto) 1fr;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.tank-face__care[data-band="fading"] {
+  --tank-fill: #a97b33;
+}
+
+.tank-face__care[data-band="neglected"] {
+  --tank-fill: #b4756b;
+}
+
+.tank-face__label {
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+}
+
+.tank-face__track {
+  height: 0.8rem;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--hud-rim);
+  box-shadow:
+    inset 0 0 0 1px var(--hud-line),
+    inset 0 1px 2px rgb(83 105 93 / 14%);
+}
+
+/* Running low takes an outline too, so "neglected" never rests on hue alone. */
+.tank-face__care[data-band="neglected"] .tank-face__track {
+  box-shadow:
+    inset 0 0 0 1px var(--tank-fill),
+    inset 0 1px 2px rgb(83 105 93 / 14%);
+}
+
+.tank-face__track::before {
+  display: block;
+  width: var(--tank-level);
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--tank-fill);
+  background-image: linear-gradient(rgb(255 255 255 / 18%) 0 40%, transparent 40%);
+  content: "";
+  transition:
+    width 600ms var(--hud-ease),
+    background-color 200ms ease-out;
+}
+
+.tank-face__word {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.tank-face__keep.tank-face__keep {
+  justify-self: end;
+  border-color: var(--hairline);
+  background: var(--card);
+  color: var(--deep-leaf);
+}
+
+.tank-face__keep.tank-face__keep:hover {
+  background: var(--deep-leaf);
+  color: var(--card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tank-view__fish,
+  .tank-view__sway,
+  .tank-view__bubble,
+  .tank-view__flake,
+  .tank-view__drop,
+  .tank-view__crawl,
+  .tank-view__climb {
+    animation: none;
+  }
+}

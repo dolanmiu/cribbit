@@ -67,7 +67,9 @@ and on Web Crypto, which both have too.
   bath to wash in, the towel rail and the basin (`{ bathroom: BathroomStep }`
   uses). `furniture/playSpecs.ts` lists the play aisle: the toy chest,
   television, pool table and swimming pool, all for fun; the pool's seats sit
-  below the lawn, since it's sunk into it. `needs/bathing.ts` says which step of its wash a critter seeing to
+  below the lawn, since it's sunk into it. `furniture/tankSpecs.ts` lists the
+  tanks aisle: three aquariums and three terrariums, each for fun and each
+  keeping a `habitat` someone tends. `needs/bathing.ts` says which step of its wash a critter seeing to
   its hygiene is at (`bathStageOf`), worked out from its hygiene alone, so
   nothing is stored; whether it would rather a shower or a bath
   (`washOrder`, from its id); and what it's doing in words (`bathActivity`).
@@ -77,6 +79,11 @@ and on Web Crypto, which both have too.
   it's still waiting to set off (`isWaiting`), the piece it's at
   (`orderedPieceAt`) and, sent to wash, its wash's stage by the time left
   (`bathStageAt`).
+- `tanks/upkeep.ts` is how well a fish tank or terrarium is kept: each care
+  (feeding or misting, and cleaning) falls steadily from the minute it was
+  last done (`tankLevelsAt`, by `tankCareLasts`), so nothing is written as it
+  falls; its band (`tankBandOf`); whether it was just tended
+  (`justTended`); and the HUD's words for each (`tankCareWords`).
 - `food/groceries.ts` is the grocery shop's catalogue (`grocerySpecs`): each
   grocery's name, aisle, pack and whether it's kept chilled, frozen or dry.
   `food/larder.ts` reads the crib's larder: how much room its pieces have
@@ -151,7 +158,10 @@ and on Web Crypto, which both have too.
   leaves keepsakes, and finds the task a critter's agent has in hand.
   `createChatStore` follows chats, starts one and adds each line.
   `createLarderStore` follows the larder and delivers an order, a grocery at
-  a time, each paid for in the write that delivers it.
+  a time, each paid for in the write that delivers it. `createTankStore`
+  follows every tank's upkeep and writes the minute of a care, as whoever did
+  it; `freshTank` is a tank's upkeep as it's bought, and putting a piece away
+  clears its tank's.
   `moveIn` writes a checkout's critter the first time it's run.
   `answerQuestion` answers what a critter's agent asks, earning for a sample
   critter's task. `readCrib.ts` turns stored documents into the crib's shapes

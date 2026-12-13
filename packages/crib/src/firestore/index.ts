@@ -32,6 +32,7 @@ export {
 } from "./readCrib";
 export { type ChatStore, chatsOf, createChatStore } from "./chatStore";
 export { createLarderStore, type Delivery, type LarderStore } from "./larderStore";
+export { createTankStore, freshTank, tankRef, tanksOf, type TankStore } from "./tankStore";
 export {
   createKeepsakeStore,
   type KeepsakeStore,

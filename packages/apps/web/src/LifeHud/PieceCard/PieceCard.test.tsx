@@ -80,6 +80,7 @@ const Harness = ({
       household={householdAt(crib, crib.clock.minute)}
       minute={crib.clock.minute}
       onSend={meadow.sendCritter}
+      onKeepTank={meadow.keepTank}
       sender={crib.critters[0].id}
       piece={piece}
       using={using}

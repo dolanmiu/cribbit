@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 
-import { firstOrder, nextOrder } from "@cribbit/crib";
+import { firstOrder, minuteAt, nextOrder, tankOf } from "@cribbit/crib";
 import { isTreasure, type ReviewVerdict } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
@@ -80,7 +80,7 @@ type OpenMeadowProps = {
  * and in the desktop app, so is each checkout it runs.
  */
 const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
-  const { cribId, purse, larder } = crib;
+  const { cribId, purse, larder, clock, tanks } = crib;
   const { uid } = account;
   const computer = useThisComputer();
 
@@ -107,7 +107,9 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       placeFurniture: (piece) => {
         const id = isTreasure(piece.kind) ? piece.kind : crypto.randomUUID();
 
-        cribs.placeFurniture(cribId, uid, { id, ...piece }, purse).catch(reportFailedWrite);
+        cribs
+          .placeFurniture(cribId, uid, { id, ...piece }, purse, minuteAt(clock, Date.now()))
+          .catch(reportFailedWrite);
       },
       moveFurniture: (id, setting) => {
         cribs.moveFurniture(cribId, id, setting).catch(reportFailedWrite);
@@ -118,8 +120,17 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       orderGroceries: (basket) => cribs.orderGroceries(cribId, uid, basket, purse, larder),
       sendCritter: (critterId, furnitureId, errand) =>
         cribs.sendCritter(cribId, uid, critterId, furnitureId, errand),
+      keepTank: (furnitureId, care) =>
+        cribs.keepTank(
+          cribId,
+          uid,
+          furnitureId,
+          care,
+          minuteAt(clock, Date.now()),
+          tankOf(tanks, furnitureId),
+        ),
     }),
-    [cribs, cribId, uid, purse, larder],
+    [cribs, cribId, uid, purse, larder, clock, tanks],
   );
   // A new task goes to the back of the critter's queue as this player last saw it.
   const queueTask = useCallback(

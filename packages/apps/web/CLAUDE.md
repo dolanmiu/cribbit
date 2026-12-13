@@ -283,7 +283,15 @@ butterflies with nothing built. The television's cartoon and the pool table's
 rolling balls run only while someone's there, and hold still for less motion
 (`FurnitureModel/heldStill`). `MeadowCritters/PlayTime` draws a swimmer's
 ripples and splashes on the water (`swimMotion`), shown once it's there, as
-a wash is (`MeadowCritters/ArrivedAt`).
+a wash is (`MeadowCritters/ArrivedAt`). At a fish tank or terrarium a critter
+gazes in (the `gaze` pose). `FurnitureModel/TankPieces` draws the tanks: fish
+that swim in `useFrame` (`Swimmers`), a snail, gecko or ladybird
+(`Crawlers`), and how kept each looks (`tankLook`): banded, so the meadow
+works out every tank's look once a tick (`furniture/tankLooks`) and only
+redraws one that looks different. A tank's card (`PieceCard/TankFace`) draws
+it as an SVG with a meter and a button for each care, which `keepTank`
+writes (`cribs/{cribId}/tanks/{furnitureId}`); buying a tank writes it
+freshly kept in the same batch as the piece.
 
 A piece's card can send a critter to it (`PieceCard/Errands`): who goes, the
 critter picked last unless another is, then a button for each errand

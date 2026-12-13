@@ -161,7 +161,8 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
       });
     },
     async removePiece(cribId, furnitureId, uid) {
-      // Clearing a hook that was never wired up is harmless, and saves reading which were.
+      // Clearing a hook that was never wired up, or a tank's upkeep that was
+      // never kept, is harmless, and saves reading which were.
       const batch = writeBatch(db);
       const pieceRef = doc(db, cribChildPath(cribId, "furniture", furnitureId));
       const inside = (kept: "cards" | "sheets") =>
@@ -192,6 +193,7 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
 
       batch.delete(pieceRef);
       batch.delete(doc(db, cribChildPath(cribId, "boards", furnitureId)));
+      batch.delete(doc(db, cribChildPath(cribId, "tanks", furnitureId)));
       [...cards.docs, ...sheets.docs].forEach((kept) => batch.delete(kept.ref));
 
       for (const key of everyHookKey) {

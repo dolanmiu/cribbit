@@ -35,6 +35,7 @@ import type { RootFunctions } from "./rootFunctions";
 import { createRunnersRules } from "./runners";
 import { createBoardsRules, createCardsRules, createSheetsRules } from "./storage";
 import { createTalliesRules } from "./tallies";
+import { createTanksRules } from "./tanks";
 import { createTasksRules } from "./tasks";
 
 /**
@@ -171,6 +172,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get orders(): void {
       return this.defineModel(createOrdersRules(root));
+    }
+
+    get tanks(): void {
+      return this.defineModel(createTanksRules(root));
     }
 
     get hooks(): void {

@@ -8,7 +8,15 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import type { Boards, RunningCrib, Sheet, StoredChat, Tallies } from "@cribbit/crib";
+import {
+  type Boards,
+  furnitureSpecs,
+  type RunningCrib,
+  type Sheet,
+  type StoredChat,
+  type StoredTank,
+  type Tallies,
+} from "@cribbit/crib";
 import {
   answerQuestion,
   createBoardStore,
@@ -19,7 +27,9 @@ import {
   createPluginStore,
   createRunnerWrites,
   createSheetStore,
+  createTankStore,
   createTaskWrites,
+  freshTank,
   homeCrib,
   listMemberships,
   moveIn,
@@ -33,6 +43,7 @@ import {
   type StoredPlugin,
   talliesOf,
   talliesRef,
+  tankRef,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
 import {
@@ -84,6 +95,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   const boardStore = createBoardStore(db);
   const sheetStore = createSheetStore(db);
   const larderStore = createLarderStore(db);
+  const tankStore = createTankStore(db);
   const planWrites = createPlanWrites(db);
 
   return {
@@ -130,8 +142,8 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
     // so the meadow never opens half-loaded, buys from a purse it hasn't
     // heard, takes the tallies it first hears for treasures just found, or
     // orders into a larder it thinks is empty; hooks, boards, sheets,
-    // keepsakes, chats, plugins and members only add to it, so they follow
-    // when heard.
+    // keepsakes, chats, plugins, members and tanks only add to it, so they
+    // follow when heard: a tank not heard yet shows freshly kept.
     watch(cribId, onChange, onError) {
       let running: RunningCrib | undefined;
       let plan: BuildPlan | undefined;
@@ -143,6 +155,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       let boards: Boards = { layouts: [], cards: [] };
       let sheets: readonly Sheet[] = [];
       let members: readonly CribMember[] = [];
+      let tanks: readonly StoredTank[] = [];
       let purse: Purse | undefined;
       let tallies: Tallies | undefined;
       const report = () => {
@@ -166,6 +179,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
             members,
             purse,
             tallies,
+            tanks,
           });
         }
       };
@@ -236,6 +250,14 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
           },
           onError,
         ),
+        tankStore.watch(
+          cribId,
+          (kept) => {
+            tanks = kept;
+            report();
+          },
+          onError,
+        ),
         watchMembers(
           db,
           cribId,
@@ -299,8 +321,9 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
     // A batch, not a transaction, so the piece shows at once: the purse moves
     // by the price on the server, and the rules refuse the whole write if the
     // crib can't cover it by then. A treasure costs nothing, so leaves the
-    // purse be.
-    async placeFurniture(cribId, uid, { id, kind, at, rotation }, purse) {
+    // purse be. A tank is set up fresh in the same write, so it's never
+    // without its upkeep.
+    async placeFurniture(cribId, uid, { id, kind, at, rotation }, purse, minute) {
       const piece: Record<keyof FurnitureDocument, unknown> = {
         kind,
         at,
@@ -320,6 +343,10 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
         );
       }
 
+      if (furnitureSpecs[kind].habitat !== undefined) {
+        batch.set(tankRef(db, cribId, id), freshTank(uid, minute));
+      }
+
       await batch.commit();
     },
 
@@ -336,6 +363,9 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     sendCritter: (cribId, uid, critterId, furnitureId, errand) =>
       sendCritter(db, cribId, critterId, furnitureId, errand, uid),
+
+    keepTank: (cribId, uid, furnitureId, care, minute, known) =>
+      tankStore.keep(cribId, uid, furnitureId, care, minute, known),
 
     ...createRunnerWrites(db),
     ...createTaskWrites(db),

@@ -6,6 +6,7 @@ import type { StoredHook } from "@cribbit/crib/firestore";
 
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
+import type { TankLook } from "../../FurnitureModel/TankPieces/tankLook";
 import { sceneLevels } from "../../sceneLevels";
 import { ChosenRing } from "./ChosenRing";
 
@@ -28,6 +29,8 @@ type FurnishingsProps = {
   readonly boards: Boards;
   /** The sheets agents keep, whose diagrams whiteboards show. */
   readonly sheets: readonly Sheet[];
+  /** How well kept each tank looks, by piece. */
+  readonly tanks: ReadonlyMap<string, TankLook>;
 };
 
 /** What `piece`'s hooks show, by hook. */
@@ -42,11 +45,22 @@ const showsOn = (piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<s
 /**
  * Every piece of furniture standing in the crib, drawn in every mode on top
  * of any floor beneath it, each showing when a critter is using it and
- * whatever agents have wired its hooks up to or keep on it. Clicking a piece picks it up
+ * whatever agents have wired its hooks up to or keep on it, and each tank
+ * how well it has been kept. Clicking a piece picks it up
  * in Buy mode, or opens its card in Live.
  */
 export const Furnishings = memo(
-  ({ furniture, lifted, onPiece, chosen, busy, hooks, boards, sheets }: FurnishingsProps) => {
+  ({
+    furniture,
+    lifted,
+    onPiece,
+    chosen,
+    busy,
+    hooks,
+    boards,
+    sheets,
+    tanks,
+  }: FurnishingsProps) => {
     return (
       <group name="furnishings" position-y={sceneLevels.furniture}>
         {furniture
@@ -82,6 +96,7 @@ export const Furnishings = memo(
                 }
                 kind={piece.kind}
                 shows={showsOn(piece, hooks)}
+                tank={tanks.get(piece.id) ?? null}
               />
             </group>
           ))}

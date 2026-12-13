@@ -65,6 +65,7 @@ const meadowOf = (
       furniture={furniture}
       boards={{ layouts: [], cards: [] }}
       sheets={[]}
+      tanks={[]}
       hooks={[]}
       chats={[]}
       bubbles={new Map()}

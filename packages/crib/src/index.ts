@@ -52,6 +52,7 @@ export { diagramProblem, mermaidKinds } from "./furniture/diagrams";
 export {
   type FurnitureBlocks,
   type FurnitureHolds,
+  type Habitat,
   type FurnitureKeeps,
   type FurnitureSeat,
   type FurnitureSpec,
@@ -127,6 +128,21 @@ export {
   shortestErrand,
   type StoredOrder,
 } from "./orders/order";
+export {
+  justTended,
+  type StoredTank,
+  type TankBand,
+  tankBandOf,
+  type TankCare,
+  tankCareLasts,
+  tankCares,
+  tankCareWords,
+  type TankCareWords,
+  type TankLevels,
+  tankLevelsAt,
+  tankOf,
+  tendingShowsFor,
+} from "./tanks/upkeep";
 export {
   foundTreasures,
   hasFound,

@@ -9,8 +9,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
-    // Every hook is a round trip to the emulator, and loading the rules into a
-    // fresh project is the slowest of them, so hooks get the tests' allowance.
+    // Every hook is a round trip to the emulator, so hooks get the tests'
+    // allowance; loading the rules sets a longer one of its own.
     testTimeout: 20_000,
     hookTimeout: 20_000,
   },

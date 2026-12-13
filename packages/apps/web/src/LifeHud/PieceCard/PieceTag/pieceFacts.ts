@@ -29,6 +29,12 @@ const forFun: Partial<Readonly<Record<FurnitureKind, string>>> = {
   tv: "a cartoon from the sofa, when a critter's bored",
   "pool-table": "a game of pool, when a critter's bored",
   "swimming-pool": "a swim, when a critter's bored",
+  fishbowl: "watching the goldfish, when a critter's bored",
+  "fish-tank": "watching the fish, when a critter's bored",
+  aquarium: "watching the fish, when a critter's bored",
+  "moss-jar": "spotting the ladybird, when a critter's bored",
+  terrarium: "watching the snail, when a critter's bored",
+  vivarium: "watching the gecko, when a critter's bored",
 };
 
 /** What a critter does at a piece while its agent takes a step. */

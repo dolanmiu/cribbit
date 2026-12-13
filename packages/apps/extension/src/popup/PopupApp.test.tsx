@@ -124,7 +124,9 @@ describe("PopupApp", () => {
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(backend.signIn).toHaveBeenCalledOnce();
-    expect(screen.getByRole("status")).toHaveTextContent("Finish signing in on the page");
+    await vi.waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Finish signing in on the page"),
+    );
   });
 
   it("shows each critter with what it's doing and its task, and counts who's waiting", async () => {
