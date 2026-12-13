@@ -96,4 +96,15 @@ describe("breaksOf", () => {
     expect(breaksOf({ home: null })).toBe("anytime");
     expect(breaksOf({ home: "checkout" })).toBe("between tasks");
   });
+
+  it("sees to what someone sent it to do, whatever it was doing, from the minute it sets off", () => {
+    const napping = { levels: levelsAt(50, { energy: 10 }), tending: "energy" as const };
+    const sent = passMinute(napping, "complete", "anytime", null, "fun");
+
+    expect(sent.tending).toBe("fun");
+    expect(sent.levels.fun).toBeCloseTo(51.5);
+    expect(sent.levels.energy).toBeLessThan(10);
+    // A meal comes first: nobody is sent anywhere in the middle of one.
+    expect(passMinute(napping, "complete", "anytime", "eat", "fun").tending).toBe("hunger");
+  });
 });

@@ -38,6 +38,10 @@ export const shopKinds = [
   "shower",
   "basin",
   "towel-rail",
+  "sofa",
+  "tv",
+  "pool-table",
+  "swimming-pool",
 ] as const;
 
 export type ShopKind = (typeof shopKinds)[number];
@@ -52,7 +56,8 @@ export type FurnitureKind = ShopKind | TreasureKind;
  * `acornSettings`). Prices live beside the kinds, not in the catalogue, so the
  * rules can charge for a piece and give the same back when it's put away.
  * Small things for a corner cost little; pieces agents work at, the biggest
- * pieces to rest in, and the kitchen's big appliances cost most.
+ * pieces to rest in, the kitchen's big appliances, and a games table or a
+ * pool to play in cost most.
  */
 export const furniturePrices: Readonly<Record<ShopKind, number>> = {
   bookshelf: 30,
@@ -84,6 +89,10 @@ export const furniturePrices: Readonly<Record<ShopKind, number>> = {
   shower: 40,
   basin: 25,
   "towel-rail": 15,
+  sofa: 35,
+  tv: 40,
+  "pool-table": 50,
+  "swimming-pool": 60,
 };
 
 /** What putting a piece down costs: its price, or nothing for a treasure, which is found instead. */

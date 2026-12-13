@@ -344,8 +344,15 @@ writes at its desk and stops there to ponder while its agent thinks, unless the 
 an armchair to think in. Furniture the household builds comes first, a critter to a seat; then the
 station in the work yard, which has room for three; anyone else gets on with it at their own desk.
 A critter on a break uses built furniture the same way: a bed to nap in, a snack table, a toy
-chest, a tea table, or an armchair or beanbag to get cosy in, and the bathroom's shower or bath,
-towel rail and basin to wash.
+chest, television, pool table or swimming pool to play, a tea table, or an armchair, sofa or
+beanbag to get cosy in, and the bathroom's shower or bath, towel rail and basin to wash.
+
+Someone can also send a critter to a piece from its card, to watch the television or prepare food,
+say. The order waits in `cribs/{cribId}/orders/{critterId}` until the critter is free: for a
+critter with an agent, between its agent's tasks, so the next task waits while it's away. The
+runner holding the critter's lease sets the order off, writing the minute it started and how long
+it lasts with a snapshot of the critter's needs, in one transaction that checks the order hasn't
+changed since. From then on every player replays it, as they replay a meal.
 
 ### Hooks
 

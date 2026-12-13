@@ -31,6 +31,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     status: "working",
     runner: null,
     meal: null,
+    order: null,
     activity: null,
     question: null,
     needs: {
@@ -47,6 +48,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     status: "blocked",
     runner: null,
     meal: null,
+    order: null,
     activity: null,
     question: null,
     needs: {
@@ -63,6 +65,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     status: "complete",
     runner: null,
     meal: null,
+    order: null,
     activity: null,
     question: null,
     needs: {

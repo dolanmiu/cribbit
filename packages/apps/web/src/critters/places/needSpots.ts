@@ -80,6 +80,27 @@ export const needSpots: Readonly<Record<NeedKind, NeedSpot>> = {
 };
 
 /**
+ * Where critters swim in the pond for fun, wading in from the lawn's side,
+ * where the bank is low (`pondBeach`).
+ */
+const swimSpots: readonly NeedSeat[] = [
+  { at: { x: 2.8, z: -4.35 }, facing: Math.PI * 0.9 },
+  { at: { x: 2.1, z: -4.7 }, facing: Math.PI * 0.7 },
+  { at: { x: 3.5, z: -4.8 }, facing: -Math.PI * 0.75 },
+];
+
+/** Where the lawn slopes into the pond, the one place on its bank a critter can wade in. */
+export const pondBeach = { at: { x: 2.8, z: -3.6 }, reach: 0.65 } as const;
+
+/** The spot the `turn`th critter swimming in the pond at once takes, a crowd squeezing in further along. */
+export const swimSeat = (turn: number): NeedSeat => {
+  const seat = swimSpots[turn % swimSpots.length];
+  const lap = Math.floor(turn / swimSpots.length) * 0.3;
+
+  return { at: { x: seat.at.x + lap, z: seat.at.z - lap }, facing: seat.facing };
+};
+
+/**
  * The seat the `turn`th critter seeing to `need` at once takes. A crowd
  * bigger than the seats squeezes in a little further along.
  */

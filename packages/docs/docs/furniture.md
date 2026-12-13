@@ -37,7 +37,7 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 | Bed         |    40 | Nap, for **energy**                                        |
 | Snack table |    25 | Eat berries, for **hunger**                                |
 | Armchair    |    30 | Get cosy, for **comfort**, or think while their agent does |
-| Toy chest   |    25 | Play, for **fun**                                          |
+| Sofa        |    35 | Sit two side by side, for **comfort**, or watch television |
 | Tea table   |    30 | Gather round for a chat, for **social**                    |
 | Beanbag     |    20 | Sink in, for **comfort**                                   |
 
@@ -67,6 +67,17 @@ The fridge, freezer and pantry hold the groceries the household orders (see
 | Bathtub    |    45 | A long bubble bath, for **hygiene**           |
 | Towel rail |    15 | Dry off after a wash                          |
 | Basin      |    25 | Brush their teeth after a wash, at the mirror |
+
+## Play aisle
+
+| Piece         | Price | What critters do there, for **fun**                          |
+| ------------- | ----: | ------------------------------------------------------------ |
+| Toy chest     |    25 | Play with its toys                                           |
+| Television    |    40 | Watch a cartoon, from a sofa or chair facing it or the floor |
+| Pool table    |    50 | Play pool, three to a table, leaning in with a cue           |
+| Swimming pool |    60 | Swim, sunk into the lawn, three at a time                    |
+
+See [Playing](#playing) for how critters choose between them.
 
 ## Groceries
 
@@ -136,6 +147,50 @@ sparkles for a while after.
 Nothing is written as a critter washes: the step it's at follows from how clean it has got, since
 hygiene comes back at a steady pace, so every player sees the same step at the same moment.
 
+## Playing
+
+A bored critter plays at the pieces from the [Play aisle](#play-aisle). Each critter has its
+favourites, so a household with a television and a pool table doesn't all crowd round one of them;
+if its favourite is full it tries the next. Its card says what it's doing, such as "Watching the
+television" or "Playing pool".
+
+- **Television**: the screen comes on with a cartoon while someone watches. A watcher takes a
+  sofa, armchair or beanbag facing the screen, close enough to see it, and sits on the floor in
+  front of it otherwise.
+- **Pool table**: a critter leans over the table with a cue, lines up a shot, then looks up to
+  watch the balls roll round the baize.
+- **Swimming pool**: a critter steps in over the low front edge and sinks to its shoulders, with
+  ripples spreading out round it as it paddles.
+
+With nothing built for fun, a critter goes out into the meadow: some chase the butterflies over the
+flower bed, and some wade into the pond at its beach for a swim.
+
+## Sending a critter
+
+You can send a critter to a piece yourself. Click the piece in Live mode, pick who goes, then
+what they do there:
+
+| Piece                                           | Button        |
+| ----------------------------------------------- | ------------- |
+| Television                                      | Watch         |
+| Pool table, toy chest                           | Play          |
+| Swimming pool                                   | Swim          |
+| Bed                                             | Nap           |
+| Armchair, sofa                                  | Sit           |
+| Beanbag                                         | Flop          |
+| Shower, bathtub                                 | Shower, Bathe |
+| Fridge, freezer, pantry, stove, oven, microwave | Prepare food  |
+
+The critter picked last is ready to go, and you can pick another. It goes once it's free: after the
+meal it's making, or, for a critter with an agent, once its agent finishes the task it's on. It
+stays until the need is topped up, for twenty minutes at least, and a whole meal when it's sent to
+prepare food. Sent to wash, it dries off and brushes its teeth after, as it would anyway. Send it
+somewhere else and it goes there instead.
+
+The order is kept with the crib (`cribs/{cribId}/orders/{critterId}`). The critter's runner sets it
+off, writing the minute it started and how long it will take, so every player sees it go at once.
+If the piece has been put away, or there's nothing it can cook, the runner drops the order.
+
 ## Garden aisle
 
 | Piece        | Price | What it does                                                                        |
@@ -174,8 +229,9 @@ its desk, and ponders there while its agent thinks, unless the household has an 
 in. Furniture you've placed comes first, one critter to a seat; then the matching station in the
 work yard, which has room for three; anyone else gets on with it at their own desk.
 
-A critter on a break goes to furniture for the need it's seeing to: a bed to nap, a snack table, a
-toy chest, a tea table, or an armchair or beanbag to get cosy. Without one, it goes to the
+A critter on a break goes to furniture for the need it's seeing to: a bed to nap, a snack table,
+something to play with (see [Playing](#playing)), a tea table, or an armchair, sofa or beanbag to get
+cosy. Without one, it goes to the
 meadow's own place for that need: the picnic table, the nap mats, the butterflies over the flower
 bed, the bench, the edge of the pond or the cushions. A hungry critter that can cook goes round the
 kitchen instead (see [Cooking](#cooking)), and a grubby one round the bathroom (see

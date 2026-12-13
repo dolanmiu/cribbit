@@ -11,7 +11,7 @@ export {
   tendBelow,
   tendUntil,
 } from "./needs/needs";
-export { needsAt } from "./needs/needsAt";
+export { critterNeedsAt, type NeedyCritter, needsAt } from "./needs/needsAt";
 export {
   type Breaks,
   breaksOf,
@@ -101,10 +101,32 @@ export {
   type BathStage,
   bathStageMinutes,
   bathStageOf,
+  bathWords,
   washOrder,
   type WashPlace,
   washPlaceIn,
 } from "./needs/bathing";
+export {
+  funActivity,
+  funOrder,
+  outdoorPastime,
+  type Pastime,
+  pastimeAt,
+  pastimeIn,
+  pastimeWords,
+} from "./needs/fun";
+export { activityOf, type Doer, type PieceOfKind } from "./needs/doing";
+export {
+  bathStageAt,
+  type ErrandChoice,
+  errandMinutes,
+  errandsAt,
+  isWaiting,
+  orderedNeedAt,
+  orderedPieceAt,
+  shortestErrand,
+  type StoredOrder,
+} from "./orders/order";
 export {
   foundTreasures,
   hasFound,

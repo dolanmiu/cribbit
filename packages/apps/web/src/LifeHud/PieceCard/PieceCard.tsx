@@ -4,12 +4,14 @@ import { Button } from "@cribbit/core/ui/components/button";
 import { boardOf, furnitureSpecs, larderByPiece } from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
-import type { InhabitedCrib } from "../../crib/cribSnapshot";
+import type { InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
+import type { Household } from "../../critters/critter";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { CloseIcon } from "../HudIcon";
 import { BoardKeeping } from "./BoardKeeping/BoardKeeping";
 import { BoardView } from "./BoardView/BoardView";
 import { CalendarFace } from "./CalendarFace/CalendarFace";
+import { Errands } from "./Errands/Errands";
 import type { HookFaceProps } from "./faceProps";
 import { HookItem } from "./HookItem/HookItem";
 import { LarderFace } from "./LarderFace/LarderFace";
@@ -32,6 +34,12 @@ type PieceCardProps = {
   onQueue: (critterId: string, title: string) => Promise<void>;
   /** Opens the grocery shop, from a fridge, freezer or pantry. */
   onShop: () => void;
+  /** The household as the meadow lives it now, and the minute it's at, for who to send and whether they've come. */
+  household: Household;
+  minute: number;
+  /** Who goes to the piece unless another is picked: the critter picked last. */
+  sender: string;
+  onSend: OpenCrib["sendCritter"];
   onClose: () => void;
 };
 
@@ -67,7 +75,8 @@ const keepersLede = {
  *
  * A hook's face also says how an agent wired it and asks a critter's agent to
  * wire it up. Wiring a hook is work like any other, so it goes on the
- * critter's queue rather than happening here.
+ * critter's queue rather than happening here. A piece a critter can be sent
+ * to, such as a television or a fridge, has buttons to send one.
  */
 export const PieceCard = ({
   piece,
@@ -75,6 +84,10 @@ export const PieceCard = ({
   using = [],
   onQueue,
   onShop,
+  household,
+  minute,
+  sender,
+  onSend,
   onClose,
 }: PieceCardProps) => {
   const titleId = useId();
@@ -172,6 +185,16 @@ export const PieceCard = ({
           </p>
         </>
       )}
+
+      <Errands
+        household={household}
+        kind={piece.kind}
+        minute={minute}
+        onSend={onSend}
+        pieceId={piece.id}
+        sender={sender}
+        using={using}
+      />
 
       <PieceTag piece={piece} users={users} whole={!hasFace} />
     </section>

@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+
+import { funOrder, outdoorPastime } from "@cribbit/crib";
+
+import { emptyPlan } from "../../building/plan/buildPlan";
+import { p } from "../../building/planFixtures.test-utils";
+import type { PlacedFurniture } from "../../furniture/footprint";
+import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
+import { furnishedHome } from "./furnishedHome";
+import { needSeat, swimSeat } from "./needSpots";
+
+type Placing = readonly [PlacedFurniture["kind"], number, number, number?];
+
+const furnished = (...pieces: readonly Placing[]) => {
+  return furnishedHome(
+    pieces.map(([kind, x, z, rotation = 0], index) => ({
+      id: `f${index + 1}`,
+      kind,
+      at: p(x, z),
+      rotation,
+    })),
+    emptyPlan,
+  );
+};
+
+const bored = (id: string, sentTo: string | null = null): PlaceableCritter => {
+  return { id, status: "complete", activity: null, tending: "fun", sentTo };
+};
+
+/** A few critters, among whom some would rather swim in the pond and some chase butterflies. */
+const critterIds = ["pip", "clover", "bramble", "acorn", "fern", "moss", "hazel", "sorrel"];
+
+describe("critterPlaces for a critter having fun", () => {
+  it("watches the television from the sofa facing it, then from the floor in front of it", () => {
+    // The sofa stands across from the television, turned round to face it.
+    const home = furnished(["tv", 0, 5], ["sofa", 0, 7.5, Math.PI]);
+    const [first, second, third] = critterPlaces([bored("a"), bored("b"), bored("c")], 0, home);
+
+    expect(first).toMatchObject({
+      place: "furniture",
+      furnitureId: "f2",
+      watching: "f1",
+      pose: "watch",
+    });
+    expect(first.rise).toBeGreaterThan(0);
+    expect(second).toMatchObject({ furnitureId: "f2", watching: "f1", pose: "watch" });
+    expect(third).toMatchObject({ furnitureId: "f1", pose: "watch", rise: 0 });
+    expect(third.watching).toBeUndefined();
+  });
+
+  it("sits on the floor to watch when the sofa faces away from the screen", () => {
+    const [watcher] = critterPlaces([bored("a")], 0, furnished(["tv", 0, 5], ["sofa", 0, 7.5]));
+
+    expect(watcher).toMatchObject({ furnitureId: "f1", pose: "watch" });
+  });
+
+  it("plays pool with a cue, or swims in the pool, whichever it was sent to", () => {
+    const home = furnished(["pool-table", 0, 5], ["swimming-pool", 5, 5]);
+    const [playing, swimming] = critterPlaces([bored("pip", "f1"), bored("clover", "f2")], 0, home);
+
+    expect(playing).toMatchObject({ place: "furniture", furnitureId: "f1", pose: "cue" });
+    expect(swimming).toMatchObject({ place: "furniture", furnitureId: "f2", pose: "swim" });
+    expect(swimming.rise).toBeLessThan(0);
+  });
+
+  it("goes to the piece for fun it likes best, each critter its own", () => {
+    const home = furnished(["tv", 0, 5], ["pool-table", 5, 5]);
+    const kinds = home.pieces.map(({ kind }) => kind);
+
+    critterIds.forEach((id) => {
+      const [placed] = critterPlaces([bored(id)], 0, home);
+      const favourite = home.pieces.find(({ kind }) => kind === funOrder(id, kinds)[0]);
+
+      expect(placed.furnitureId).toBe(favourite?.id);
+    });
+    expect(new Set(critterIds.map((id) => funOrder(id, kinds)[0])).size).toBe(2);
+  });
+
+  it("swims in the pond or chases butterflies, with nothing built for fun", () => {
+    const swimmer = critterIds.find((id) => outdoorPastime(id) === "pond")!;
+    const chaser = critterIds.find((id) => outdoorPastime(id) === "butterflies")!;
+    const [swimming, chasing] = critterPlaces([bored(swimmer), bored(chaser)]);
+
+    expect(swimming).toMatchObject({ place: "need", pose: "swim", spot: swimSeat(0).at });
+    expect(chasing).toMatchObject({ place: "need", pose: "play", spot: needSeat("fun", 0).at });
+  });
+
+  it("goes where it was sent for another need too, such as a nap in bed", () => {
+    const home = furnished(["bed", 0, 5], ["sofa", 4, 5]);
+    const sent: PlaceableCritter = {
+      id: "pip",
+      status: "complete",
+      activity: null,
+      tending: "energy",
+      sentTo: "f1",
+    };
+    const [napping] = critterPlaces([sent], 0, home);
+
+    expect(napping).toMatchObject({ place: "furniture", furnitureId: "f1", pose: "nap" });
+  });
+});

@@ -71,18 +71,21 @@ export const mayStartBreak = (status: AgentStatus, breaks: Breaks): boolean => {
  * to see to its lowest need once that is nearly empty, if `breaks` lets it.
  *
  * A critter making a meal (at `meal`'s stage this minute) is seeing to its
- * hunger from the fridge to the sink, however full it is by the end.
+ * hunger from the fridge to the sink, however full it is by the end. One
+ * someone sent to see to a need (`ordered` this minute) sees to that one,
+ * whatever else it was doing, until its errand is over.
  */
 export const passMinute = (
   needs: CritterNeeds,
   status: AgentStatus,
   breaks: Breaks,
   meal: MealStage | null = null,
+  ordered: NeedKind | null = null,
 ): CritterNeeds => {
+  const tending = meal === null ? (ordered ?? needs.tending) : needs.tending;
   const levels = Object.fromEntries(
     needOrder.map((kind) => {
-      const next =
-        needs.levels[kind] + hourlyChange(kind, status, needs.tending, meal) / minutesPerHour;
+      const next = needs.levels[kind] + hourlyChange(kind, status, tending, meal) / minutesPerHour;
 
       return [kind, Math.min(100, Math.max(0, next))];
     }),
@@ -90,6 +93,10 @@ export const passMinute = (
 
   if (meal !== null) {
     return { levels, tending: "hunger" };
+  }
+
+  if (ordered !== null) {
+    return { levels, tending: ordered };
   }
 
   const stillTending =

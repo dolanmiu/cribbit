@@ -29,6 +29,7 @@ export const readAskingCrib = async (db: Firestore, cribId: string): Promise<Ask
       ...critterOf(snapshot),
       runner: holders.get(snapshot.id) ?? null,
       meal: null,
+      order: null,
     })),
     runners: runners.docs.map(runnerOf),
     tasks: unreviewed.docs.map(taskOf),

@@ -1,4 +1,4 @@
-import type { BathStage, FurnitureUse, KitchenStep, NeedKind } from "@cribbit/crib";
+import type { BathStage, KitchenStep, NeedKind } from "@cribbit/crib";
 import type { AgentActivity, AgentStatus } from "@cribbit/models";
 
 import type { Vec2 } from "../../building/geometry/vec2";
@@ -6,10 +6,16 @@ import { clampToLot } from "../../building/lot/lot";
 import { meadowLot } from "../../building/lot/meadowLot";
 import { phaseOf } from "../phaseOf";
 import type { Pose } from "../walking/poses";
-import { pondPoses, takeBathSeat } from "./bathPlaces";
-import { type FurnishedHome, isTaken, unfurnished, type WorldSeat } from "./furnishedHome";
-import { type Cooking, type Holding, stepsFor } from "./kitchenPlaces";
-import { needSeat, needSpots } from "./needSpots";
+import {
+  type FurnishedHome,
+  isTaken,
+  type TakeSeat,
+  unfurnished,
+  usedFor,
+  type WorldSeat,
+} from "./furnishedHome";
+import type { Cooking, Holding } from "./kitchenPlaces";
+import { needPlace } from "./needPlaces";
 import { type Station, stationFor } from "./stations";
 import { deskSpot, standAt } from "./workYard";
 
@@ -33,6 +39,11 @@ export type PlacedCritter = {
   readonly rise: number;
   /** The piece of the crib's furniture it is using, if any. */
   readonly furnitureId: string | null;
+  /**
+   * The television it watches from a seat at another piece, such as a sofa
+   * across the room, so the television comes on for it too; absent otherwise.
+   */
+  readonly watching?: string;
   /** What it carries on its way there, as it makes a meal; `null` for nothing. */
   readonly holding: Holding | null;
   /** The step of a meal it's there for, or `null` when it isn't making one. */
@@ -56,6 +67,8 @@ export type PlaceableCritter = {
   readonly cooking?: Cooking | null;
   /** The stage of its wash it's at, while it washes. */
   readonly bathing?: BathStage | null;
+  /** The piece someone sent it to, while it's there for them. */
+  readonly sentTo?: string | null;
 };
 
 /**
@@ -245,12 +258,11 @@ const restingSpot = (home: FurnishedHome, slot: number, household: number, round
  * yard's station or the need's spot, or getting on at its desk. Nobody rests
  * or waits on ground a piece covers.
  *
- * A critter making a meal goes to the piece for each step of it in turn: the
- * fridge, the counter, the stove, a seat at the table and the sink, or what
- * will do instead (`stepsFor`). With no piece free for a step, it has its
- * meal at the meadow's picnic table. A critter washing goes to the shower or
- * the bath, the towel rail and the basin in turn (`takeBathSeat`), or to the
- * pond.
+ * A critter seeing to a need goes where `needPlace` says: the piece for each
+ * step of a meal, or the meadow's picnic table; the shower or the bath, the
+ * towel rail and the basin, or the pond; wherever someone sent it; a piece
+ * for fun it likes, watching a television from a sofa that faces it; or the
+ * need's own spot in the meadow.
  */
 export const critterPlaces = (
   critters: readonly PlaceableCritter[],
@@ -258,13 +270,12 @@ export const critterPlaces = (
   home: FurnishedHome = unfurnished,
 ): PlacedCritter[] => {
   const meetings = meetingSpots(critters, home);
-  const onBreak = new Map<NeedKind, number>();
   const atStation = new Map<Station, number>();
   const seated = new Set<WorldSeat>();
 
-  /** The first free seat at a piece used for `use`, which it then takes. */
-  const takeSeat = (fits: (use: FurnitureUse) => boolean): WorldSeat | null => {
-    const seat = home.seats.find((free) => !seated.has(free) && free.uses.some(fits)) ?? null;
+  /** The first free seat `fits` allows, which it then takes. */
+  const takeSeat: TakeSeat = (fits) => {
+    const seat = home.seats.find((free) => !seated.has(free) && fits(free)) ?? null;
 
     if (seat !== null) {
       seated.add(seat);
@@ -272,19 +283,7 @@ export const critterPlaces = (
 
     return seat;
   };
-
-  /** The first free seat for a step of a meal, or for what will do instead. */
-  const takeKitchenSeat = ({ step }: Cooking): WorldSeat | null => {
-    for (const instead of stepsFor[step]) {
-      const seat = takeSeat((use) => "kitchen" in use && use.kitchen === instead);
-
-      if (seat !== null) {
-        return seat;
-      }
-    }
-
-    return null;
-  };
+  const placing = { takeSeat, pieces: home.pieces, outside: new Map() };
 
   return critters.map((critter, slot): PlacedCritter => {
     const { id, activity } = critter;
@@ -296,7 +295,7 @@ export const critterPlaces = (
       const seat =
         activity === null
           ? null
-          : takeSeat((use) => "activity" in use && use.activity === activity);
+          : takeSeat(usedFor((use) => "activity" in use && use.activity === activity));
 
       if (seat !== null) {
         return atSeat(id, "furniture", workPose(activity), seat);
@@ -336,33 +335,21 @@ export const critterPlaces = (
     }
 
     if (place === "need" && tending !== null) {
-      const cooking = tending === "hunger" ? (critter.cooking ?? null) : null;
-      const kitchen = cooking === null ? null : takeKitchenSeat(cooking);
+      const found = needPlace(critter, tending, placing);
 
-      if (cooking !== null && kitchen !== null) {
-        return atSeat(id, "furniture", cooking.pose, kitchen, cooking);
-      }
-
-      const bathing = tending === "hygiene" ? (critter.bathing ?? null) : null;
-      const bath = bathing === null ? null : takeBathSeat(takeSeat, id, bathing);
-
-      if (bath !== null) {
-        return atSeat(id, "furniture", bath.pose, bath.seat);
-      }
-
-      const pose = bathing === null ? needSpots[tending].pose : pondPoses[bathing];
-      const built = takeSeat((use) => "need" in use && use.need === tending);
-
-      if (built !== null) {
-        return atSeat(id, "furniture", pose, built);
-      }
-
-      const turn = onBreak.get(tending) ?? 0;
-      const seat = needSeat(tending, turn);
-
-      onBreak.set(tending, turn + 1);
-
-      return { id, place, pose, spot: seat.at, facing: seat.facing, ...standing };
+      return "seat" in found
+        ? {
+            ...atSeat(id, "furniture", found.pose, found.seat, found.cooking),
+            ...(found.watching === undefined ? {} : { watching: found.watching }),
+          }
+        : {
+            id,
+            place,
+            pose: found.pose,
+            spot: found.spot.at,
+            facing: found.spot.facing,
+            ...standing,
+          };
     }
 
     const round = nowMs === 0 ? 0 : wanderRound(id, nowMs);

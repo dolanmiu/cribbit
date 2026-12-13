@@ -1,8 +1,13 @@
-import { mealStageAt, passMinute } from "@cribbit/crib";
-import type { ClockSpeed, FurnitureKind } from "@cribbit/models";
+import {
+  activityOf,
+  mealStageAt,
+  orderedNeedAt,
+  passMinute,
+  type PieceOfKind,
+} from "@cribbit/crib";
+import type { ClockSpeed } from "@cribbit/models";
 
 import type { Critter, Household } from "../critters/critter";
-import { doingNow } from "../critters/doingNow";
 
 /** Whether the crib's life plays or is paused, which is all a visitor can choose of it. */
 export type { ClockSpeed };
@@ -28,35 +33,32 @@ export const openMeadow = (household: Household): MeadowLife => {
 
 /**
  * `critter` once it has lived through `minute`, through its meal if it's
- * making one, washing with what the crib has, `kinds`.
+ * making one and wherever it was sent, with the crib's `furniture`.
  */
 const liveThroughMinute =
-  (minute: number, kinds: readonly FurnitureKind[]) =>
+  (minute: number, furniture: readonly PieceOfKind[]) =>
   (critter: Critter): Critter => {
     const needs = passMinute(
       critter.needs,
       critter.status,
       critter.breaks,
       mealStageAt(critter.meal, minute),
+      orderedNeedAt(critter.order, minute),
     );
 
-    return {
-      ...critter,
-      needs,
-      doing: doingNow(critter.id, critter.meal, needs, minute + 1, kinds),
-    };
+    return { ...critter, needs, doing: activityOf(critter, needs, minute + 1, furniture) };
   };
 
 /**
  * One minute later: the clock moves on and every critter lives through it,
- * with the crib's furniture, `kinds`, to wash with.
+ * with the crib's `furniture` to wash in and play at.
  */
 export const passMeadowMinute = (
   life: MeadowLife,
-  kinds: readonly FurnitureKind[] = [],
+  furniture: readonly PieceOfKind[] = [],
 ): MeadowLife => {
   const [first, ...rest] = life.critters;
-  const live = liveThroughMinute(life.minute, kinds);
+  const live = liveThroughMinute(life.minute, furniture);
 
   return {
     minute: life.minute + 1,

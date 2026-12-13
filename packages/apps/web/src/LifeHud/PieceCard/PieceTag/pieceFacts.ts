@@ -6,7 +6,7 @@ import {
   type KitchenStep,
   type NeedKind,
 } from "@cribbit/crib";
-import { type AgentActivity, costOf, isTreasure } from "@cribbit/models";
+import { type AgentActivity, costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
 
 import type { PlacedFurniture } from "../../../furniture/footprint";
 import { milestoneOf } from "../../../furniture/treasureWords";
@@ -22,6 +22,13 @@ const forNeeds: Readonly<Record<NeedKind, string>> = {
   hygiene: "a wash, when a critter's grubby",
   fun: "play, when a critter's bored",
   social: "tea and a chat, when a critter's lonely",
+};
+
+/** What a critter does for fun at a piece for it, where it's more than play. */
+const forFun: Partial<Readonly<Record<FurnitureKind, string>>> = {
+  tv: "a cartoon from the sofa, when a critter's bored",
+  "pool-table": "a game of pool, when a critter's bored",
+  "swimming-pool": "a swim, when a critter's bored",
 };
 
 /** What a critter does at a piece while its agent takes a step. */
@@ -62,9 +69,9 @@ const keptHow: Readonly<Record<Keeping, string>> = {
   dry: "on its shelves",
 };
 
-const useWords = (use: FurnitureUse): string => {
+const useWords = (kind: FurnitureKind, use: FurnitureUse): string => {
   if ("need" in use) {
-    return forNeeds[use.need];
+    return (use.need === "fun" ? forFun[kind] : undefined) ?? forNeeds[use.need];
   }
 
   if ("bathroom" in use) {
@@ -90,7 +97,9 @@ export const pieceFacts = (piece: PlacedFurniture, users: readonly string[]): Pi
   const price = costOf(piece.kind);
 
   return [
-    ...(uses.length === 0 ? [] : [{ label: "Good for", value: uses.map(useWords).join("; ") }]),
+    ...(uses.length === 0
+      ? []
+      : [{ label: "Good for", value: uses.map((use) => useWords(piece.kind, use)).join("; ") }]),
     ...(holds === undefined
       ? []
       : [{ label: "Keeps", value: `Up to ${holds.room} groceries, ${keptHow[holds.keeping]}` }]),

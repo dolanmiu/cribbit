@@ -153,6 +153,44 @@ export const TeaTable = () => {
   );
 };
 
+/** A squashy sage sofa for two, a cushion each and a butter pillow, open at the front to sit on. */
+export const Sofa = () => {
+  const { width, depth } = furnitureSpecs.sofa;
+
+  return (
+    <group name="sofa">
+      <mesh castShadow position={[0, 0.09, 0.02]} receiveShadow>
+        <boxGeometry args={[width - 0.16, 0.14, depth - 0.08]} />
+        <Paint color={colours.sofa} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh castShadow key={side} position={[side * 0.33, 0.2, 0.06]}>
+          <boxGeometry args={[0.62, 0.09, depth - 0.24]} />
+          <Paint color={colours.cushion} />
+        </mesh>
+      ))}
+      <mesh castShadow position={[0, 0.34, -depth / 2 + 0.09]}>
+        <boxGeometry args={[width, 0.58, 0.18]} />
+        <Paint color={colours.sofa} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh castShadow key={side} position={[(side * (width - 0.1)) / 2, 0.22, 0]}>
+          <boxGeometry args={[0.1, 0.34, depth]} />
+          <Paint color={colours.sofa} />
+        </mesh>
+      ))}
+      <mesh
+        position={[-width / 2 + 0.2, 0.36, -depth / 2 + 0.24]}
+        rotation-z={0.3}
+        scale={[1, 0.9, 0.45]}
+      >
+        <sphereGeometry args={[0.13, 10, 8]} />
+        <Paint color={colours.butter} />
+      </mesh>
+    </group>
+  );
+};
+
 /** A squashy butter beanbag to sink into. */
 export const Beanbag = () => {
   const { width } = furnitureSpecs.beanbag;

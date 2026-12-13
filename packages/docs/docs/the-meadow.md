@@ -159,6 +159,12 @@ You can read the meadow without opening anything:
   with suds and steam about it, then dries off at the towel rail and brushes its teeth at the
   basin. A grubby critter trails stink, and a clean one sparkles. See
   [Washing](./furniture.md#washing).
+- **Playing**: a bored critter watches a cartoon on the television from the sofa, leans over the
+  pool table with a cue, or swims in the pool or the pond with ripples spreading round it. See
+  [Playing](./furniture.md#playing).
+- **Sent somewhere**: click a piece in Live mode, pick a critter, and press what it should do
+  there, such as **Watch** on the television or **Prepare food** on the fridge. It goes once it's
+  free. See [Sending a critter](./furniture.md#sending-a-critter).
 - **Chatting**: two critters on the bench, with each line over its speaker's head. Their agents
   are really talking, about the household's recent work (see the [CLI](./cli.md#chats)).
 
@@ -193,10 +199,10 @@ built over it since; if someone has, it says so rather than take their work away
 
 ## Buy mode
 
-Buy is for furniture, in four aisles: **Work**, **Home**, **Kitchen** and **Garden**. Each piece
-shows what it costs in acorns. See [Furniture](./furniture.md) for every piece, what it does and
-its price. A fifth aisle, **Treasures**, holds what the crib has found (see
-[Treasures](#treasures)).
+Buy is for furniture, in six aisles: **Work**, **Home**, **Kitchen**, **Bathroom**, **Play** and
+**Garden**. Each piece shows what it costs in acorns. See [Furniture](./furniture.md) for every
+piece, what it does and its price. A seventh aisle, **Treasures**, holds what the crib has found
+(see [Treasures](#treasures)).
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
    doesn't. It has to go on the meadow, clear of the meadow's own things (the tray says which is in

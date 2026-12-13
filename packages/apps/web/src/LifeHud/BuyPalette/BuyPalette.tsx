@@ -15,14 +15,15 @@ import "./buyPalette.css";
 
 /**
  * The catalogue's aisles, in the order a household fills its crib: work
- * first, then home, its kitchen and bathroom, then garden, then the
- * treasures it finds along the way.
+ * first, then home, its kitchen and bathroom, then things to play with, then
+ * garden, then the treasures it finds along the way.
  */
 const aisles: readonly { readonly value: CatalogueAisle; readonly label: string }[] = [
   { value: "work", label: "Work" },
   { value: "home", label: "Home" },
   { value: "kitchen", label: "Kitchen" },
   { value: "bathroom", label: "Bathroom" },
+  { value: "play", label: "Play" },
   { value: "garden", label: "Garden" },
   { value: "treasures", label: "Treasures" },
 ];

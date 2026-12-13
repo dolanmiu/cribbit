@@ -4,6 +4,7 @@ import type { Keeping } from "../food/groceries";
 import { bathroomSpecs } from "./bathroomSpecs";
 import type { HookSpec } from "./hooks";
 import { kitchenSpecs } from "./kitchenSpecs";
+import { playSpecs } from "./playSpecs";
 import { inFront, inside } from "./seats";
 import { treasureSpecs } from "./treasureSpecs";
 
@@ -58,7 +59,7 @@ export type FurnitureSeat = {
   readonly z: number;
   /** Which way the critter faces, in radians from +z: a half turn faces back into the piece. */
   readonly facing: number;
-  /** How high off the ground it sits, on a seat or in a bed. */
+  /** How high off the ground it sits, on a seat or in a bed, or how far below it, swimming in a sunken pool. */
   readonly rise: number;
 };
 
@@ -69,8 +70,15 @@ export type FurnitureSeat = {
  */
 export type FurnitureKeeps = "board" | "notes" | "diagrams";
 
-/** Where in the catalogue a piece is found: the shop's four aisles, or among the treasures. */
-export type CatalogueAisle = "work" | "home" | "kitchen" | "bathroom" | "garden" | "treasures";
+/** Where in the catalogue a piece is found: the shop's aisles, or among the treasures. */
+export type CatalogueAisle =
+  | "work"
+  | "home"
+  | "kitchen"
+  | "bathroom"
+  | "play"
+  | "garden"
+  | "treasures";
 
 /** The food a piece keeps for the household: which way, and how much it has room for. */
 export type FurnitureHolds = { readonly keeping: Keeping; readonly room: number };
@@ -231,17 +239,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     seats: inside(0.22),
     hooks: [],
   },
-  "toy-chest": {
-    name: "Toy chest",
-    blurb: "A chest of toys to play with",
-    aisle: "home",
-    width: 0.7,
-    depth: 0.45,
-    blocks: "all sides",
-    uses: [{ need: "fun" }],
-    seats: inFront(0.6, [-0.22, 0.22]),
-    hooks: [],
-  },
   "tea-table": {
     name: "Tea table",
     blurb: "A low table to gather round for a chat",
@@ -255,6 +252,17 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
       { x: 0.75, z: 0, facing: -Math.PI / 2, rise: 0 },
       { x: -0.75, z: 0, facing: Math.PI / 2, rise: 0 },
     ],
+    hooks: [],
+  },
+  sofa: {
+    name: "Sofa",
+    blurb: "A squashy sofa for two, to put your feet up or watch the television from",
+    aisle: "home",
+    width: 1.5,
+    depth: 0.75,
+    blocks: "back and sides",
+    uses: [{ need: "comfort" }],
+    seats: [-0.36, 0.36].map((x) => ({ x, z: 0.05, facing: 0, rise: 0.22 })),
     hooks: [],
   },
   beanbag: {
@@ -299,5 +307,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
   },
   ...kitchenSpecs,
   ...bathroomSpecs,
+  ...playSpecs,
   ...treasureSpecs,
 };

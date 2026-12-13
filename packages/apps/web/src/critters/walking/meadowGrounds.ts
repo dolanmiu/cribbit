@@ -5,7 +5,7 @@ import { meadowLot, walkedRound } from "../../building/lot/meadowLot";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { furnitureBlockers } from "../../furniture/furnitureBlockers";
-import { needSpots } from "../places/needSpots";
+import { needSpots, pondBeach } from "../places/needSpots";
 import { stations } from "../places/stations";
 import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/workYard";
 
@@ -42,11 +42,45 @@ const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
 };
 
 /**
+ * `blockers` with a gap cut out where they pass within `reach` of `at`, as a
+ * way in: each side keeps whatever of it lies outside the gap.
+ */
+const withGap = (blockers: readonly NavBlocker[], at: Vec2, reach: number): NavBlocker[] => {
+  return blockers.flatMap(({ from, to }) => {
+    const along = { x: to.x - from.x, z: to.z - from.z };
+    const off = { x: from.x - at.x, z: from.z - at.z };
+    // Where along the side it comes within `reach`, from |from + t·along - at| = reach.
+    const a = along.x ** 2 + along.z ** 2;
+    const b = 2 * (off.x * along.x + off.z * along.z);
+    const c = off.x ** 2 + off.z ** 2 - reach ** 2;
+    const discriminant = b ** 2 - 4 * a * c;
+
+    if (a === 0 || discriminant <= 0) {
+      return [{ from, to }];
+    }
+
+    const enters = (-b - Math.sqrt(discriminant)) / (2 * a);
+    const leaves = (-b + Math.sqrt(discriminant)) / (2 * a);
+    const point = (t: number): Vec2 => ({ x: from.x + along.x * t, z: from.z + along.z * t });
+
+    if (leaves <= 0 || enters >= 1) {
+      return [{ from, to }];
+    }
+
+    return [
+      ...(enters > 0 ? [{ from, to: point(enters) }] : []),
+      ...(leaves < 1 ? [{ from: point(leaves), to }] : []),
+    ];
+  });
+};
+
+/**
  * What stands in the meadow besides the walls the household builds: the task
  * board, the out-tray, the stations, the picnic table, a desk for each of
  * `household` critters, the furniture they've placed, and the meadow's own
  * scenery. Critters walk round these as they do round walls, and skirt the
- * pond closely, since they splash at its edge.
+ * pond closely, since they splash at its edge, wading in only at its beach
+ * for a swim.
  */
 export const groundBlockers = (
   household: number,
@@ -68,7 +102,9 @@ export const groundBlockers = (
     ...desks.flat(),
     ...furnitureBlockers(furniture, clearance),
     ...walkedRound.flatMap((fixture) =>
-      fixtureOutline(fixture, fixture.name === "the pond" ? pondClearance : clearance),
+      fixture.name === "the pond"
+        ? withGap(fixtureOutline(fixture, pondClearance), pondBeach.at, pondBeach.reach)
+        : fixtureOutline(fixture, clearance),
     ),
   ];
 };

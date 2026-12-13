@@ -118,6 +118,7 @@ describe("running a crib", () => {
       critterId: "bramble",
       meal: { ...meal, with: [...meal.with] },
       needs,
+      order: null,
     });
 
     const bramble = latest()?.critters.find(({ id }) => id === "bramble");
@@ -137,6 +138,7 @@ describe("running a crib", () => {
         critterId: "bramble",
         meal: { ...meal, with: [...meal.with], startedAt: 2100 },
         needs,
+        order: null,
       }),
     ).rejects.toThrow("The larder no longer has what bramble meant to cook with.");
     expect(latest()?.critters.find(({ id }) => id === "bramble")?.meal?.startedAt).toBe(2000);

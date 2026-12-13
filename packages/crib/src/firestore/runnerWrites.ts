@@ -20,10 +20,12 @@ import {
   type LarderDocument,
   type LeaseDocument,
   type MealDocument,
+  type OrderDocument,
   type RunnerDocument,
 } from "@cribbit/models";
 
 import { clockStopsAt, minuteAt } from "../clock";
+import type { StoredOrder } from "../orders/order";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
 import type { StatusChange } from "../runner/taskQueue";
 import { ownTimeZone } from "../timeZone";
@@ -89,6 +91,13 @@ class LarderShort extends Error {
   }
 }
 
+/** Raised when someone sent a critter somewhere else while its runner was setting it off. */
+class OrderChanged extends Error {
+  constructor(critterId: string) {
+    super(`Someone has since sent ${critterId} to do something else.`);
+  }
+}
+
 /**
  * The writes behind each runner duty. Anything that acts for a held critter
  * reads its lease in the same transaction first, so a runner that lost the
@@ -99,6 +108,32 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     doc(db, cribChildPath(cribId, "runners", runnerId));
   const leaseRef = (cribId: string, critterId: string) =>
     doc(db, cribChildPath(cribId, "leases", critterId));
+
+  /**
+   * Reads, in `transaction`, the order a critter waits on, and returns how to
+   * record that `order` set off: only while it's still the order it was, so
+   * one someone has since given in its place waits its turn. Reads come
+   * before writes in a transaction, so this reads now and writes when called.
+   */
+  const settleOrder = async (
+    transaction: Transaction,
+    cribId: string,
+    critterId: string,
+    order: StoredOrder,
+  ): Promise<() => void> => {
+    const ref = doc(db, cribChildPath(cribId, "orders", critterId));
+    const stored = (await transaction.get(ref)).data() as OrderDocument | undefined;
+
+    if (
+      stored?.startedAt !== null ||
+      stored.furnitureId !== order.furnitureId ||
+      stored.errand !== order.errand
+    ) {
+      throw new OrderChanged(critterId);
+    }
+
+    return () => transaction.update(ref, { startedAt: order.startedAt, minutes: order.minutes });
+  };
 
   /** Runs `act` only while `runner` still holds the critter's lease. */
   const whileHolding = (
@@ -219,8 +254,10 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     // with the critter's needs as they stand, so its last meal never has to
     // be replayed once this one writes over it. Food someone else's critter
     // took first leaves this one to choose again.
-    cook: (cribId, runner, { critterId, meal, needs }) =>
+    cook: (cribId, runner, { critterId, meal, needs, order }) =>
       updateHeld(cribId, runner, critterId, { needs }, async (transaction) => {
+        const setOff =
+          order === null ? null : await settleOrder(transaction, cribId, critterId, order);
         const groceries = meal.with.map((kind) => doc(db, cribChildPath(cribId, "larder", kind)));
         const counts = await Promise.all(
           groceries.map(
@@ -240,6 +277,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
         };
 
         transaction.set(doc(db, cribChildPath(cribId, "meals", critterId)), cooked);
+        setOff?.();
 
         for (const ref of groceries) {
           transaction.update(ref, {
@@ -249,6 +287,18 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
             changedAt: serverTimestamp(),
           });
         }
+      }),
+
+    // The order and the critter's needs as they stand go in one write, so its
+    // errand is never replayed from needs stored before it set off.
+    setOff: (cribId, runner, { critterId, order, needs }) =>
+      updateHeld(cribId, runner, critterId, { needs }, async (transaction) => {
+        (await settleOrder(transaction, cribId, critterId, order))();
+      }),
+
+    dropOrder: (cribId, runner, { critterId, order }) =>
+      whileHolding(cribId, runner, critterId, async (transaction) => {
+        (await settleOrder(transaction, cribId, critterId, order))();
       }),
 
     forget: (cribId, _runner, { runnerId }) => deleteDoc(runnerRef(cribId, runnerId)),

@@ -7,7 +7,9 @@
  * workbench, posts at the mailbox or ponders at its desk, by its agent's step.
  * Making a meal, it reaches into the fridge, chops, stirs, plates up, eats
  * and washes up. Washing itself, it scrubs under the shower or sinks into a
- * bath, rubs itself dry with a towel and brushes its teeth.
+ * bath, rubs itself dry with a towel and brushes its teeth. For fun, it sits
+ * back to watch the television, leans over the pool table to take a shot, or
+ * swims.
  */
 export type Pose =
   | "desk"
@@ -36,7 +38,10 @@ export type Pose =
   | "shower"
   | "soak"
   | "dry"
-  | "brush";
+  | "brush"
+  | "watch"
+  | "cue"
+  | "swim";
 
 /**
  * How a critter holds itself at a moment: how high it is off the ground, how
@@ -61,6 +66,16 @@ export const restingPosture: Posture = {
 const bump = (seconds: number, duration: number): number => {
   return seconds >= 0 && seconds <= duration ? Math.sin((seconds / duration) * Math.PI) : 0;
 };
+
+/** How long a critter at the pool table takes over each shot: lining it up, then watching the balls roll. */
+const shotEvery = 4;
+const aimFor = 1.8;
+
+/** How far a critter leans in over the pool table to line up a shot, which its cue is held for. */
+export const aimingLean = 0.15;
+
+/** How often something on the television makes a critter watching it laugh. */
+const laughEvery = 6.5;
 
 /** How long a critter takes between hops to catch your eye. */
 const beckonEvery = 1.8;
@@ -245,6 +260,36 @@ const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
     pitch: 0.08,
     turn: 0.08 * Math.sin(seconds * 14),
     lift: 0.008 * Math.abs(Math.sin(seconds * 14)),
+  }),
+  // Sat back on the sofa, giggling now and then at something on.
+  watch: (seconds) => {
+    const into = seconds % laughEvery;
+
+    return {
+      ...restingPosture,
+      pitch: -0.06,
+      lift: into < 1 ? 0.04 * Math.abs(Math.sin(into * 3 * Math.PI)) : 0,
+      turn: 0.06 * Math.sin(seconds * 0.5),
+    };
+  },
+  // Bent low over the table lining up a shot, then up to watch where the balls go.
+  cue: (seconds) => {
+    const into = seconds % shotEvery;
+    const aiming = into < aimFor;
+
+    return {
+      ...restingPosture,
+      pitch: aiming ? aimingLean : 0.04,
+      turn: aiming ? 0.04 * Math.sin(seconds * 6) : 0.35 * Math.sin((into - aimFor) * 1.4),
+      stretch: aiming ? -0.04 : 0.05 * bump(into - aimFor, 0.4),
+    };
+  },
+  // Bobbing in the water, paddling along with a lean into each stroke.
+  swim: (seconds) => ({
+    ...restingPosture,
+    lift: -0.06 + 0.03 * Math.sin(seconds * 2.2),
+    pitch: 0.18 + 0.05 * Math.sin(seconds * 4.4),
+    turn: 0.25 * Math.sin(seconds * 1.1),
   }),
 };
 

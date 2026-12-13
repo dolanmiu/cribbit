@@ -29,6 +29,7 @@ import { createLarderRules } from "./larder";
 import { createLeasesRules } from "./leases";
 import { createMealsRules } from "./meals";
 import { createMembersRules } from "./members";
+import { createOrdersRules } from "./orders";
 import { createPursesRules } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
 import { createRunnersRules } from "./runners";
@@ -166,6 +167,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get meals(): void {
       return this.defineModel(createMealsRules(root));
+    }
+
+    get orders(): void {
+      return this.defineModel(createOrdersRules(root));
     }
 
     get hooks(): void {

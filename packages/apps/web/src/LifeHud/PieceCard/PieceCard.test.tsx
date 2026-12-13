@@ -14,6 +14,7 @@ import type { StoredHook } from "@cribbit/crib/firestore";
 import { costOf } from "@cribbit/models";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
+import { householdAt } from "../../crib/householdAt";
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { PieceCard } from "./PieceCard";
@@ -76,6 +77,10 @@ const Harness = ({
       onClose={() => setClosed(true)}
       onQueue={onQueue ?? meadow.queueTask}
       onShop={onShop ?? vi.fn()}
+      household={householdAt(crib, crib.clock.minute)}
+      minute={crib.clock.minute}
+      onSend={meadow.sendCritter}
+      sender={crib.critters[0].id}
       piece={piece}
       using={using}
     />

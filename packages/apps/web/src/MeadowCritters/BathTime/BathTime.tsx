@@ -1,20 +1,16 @@
-import { useFrame } from "@react-three/fiber";
-import { type ReactNode, useRef } from "react";
-import type { Group } from "three";
+import type { ReactNode } from "react";
 
 import { furnitureSpecs } from "@cribbit/crib";
 import type { CritterSpecies } from "@cribbit/models";
 
-import { distance, type Vec2 } from "../../building/geometry/vec2";
+import type { Vec2 } from "../../building/geometry/vec2";
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { showerHead, waterLine } from "../../FurnitureModel/BathroomPieces/Washing";
+import { ArrivedAt } from "../ArrivedAt/ArrivedAt";
 import { figureParts } from "../WalkingCritter/CritterFigure/figureParts";
 import { ShowerSpray } from "./ShowerSpray";
 import { Steam } from "./Steam";
 import { Suds } from "./Suds";
-
-/** How near where it's going a critter has to be for its wash to start showing. */
-const arrivedWithin = 0.15;
 
 /** The moment a still meadow holds its suds and steam at, for people who ask for less motion. */
 const stillMoment = 1.7;
@@ -79,27 +75,12 @@ type WashingAtProps = {
 
 /** One critter's wash, which shows only once it has got where it washes. */
 const WashingAt = ({ placed, species, whereabouts, still }: WashingAtProps) => {
-  const group = useRef<Group>(null);
   const Wash = washes[placed.pose];
 
-  useFrame(() => {
-    const at = whereabouts.get(placed.id);
-
-    if (group.current !== null) {
-      group.current.visible = at !== undefined && distance(at, placed.spot) < arrivedWithin;
-    }
-  });
-
   return (
-    <group
-      name={`washing ${placed.id}`}
-      position={[placed.spot.x, 0, placed.spot.z]}
-      ref={group}
-      rotation-y={placed.facing}
-      visible={false}
-    >
+    <ArrivedAt name={`washing ${placed.id}`} placed={placed} whereabouts={whereabouts}>
       <Wash heldAt={still ? stillMoment : null} rise={placed.rise} species={species} />
-    </group>
+    </ArrivedAt>
   );
 };
 

@@ -27,10 +27,19 @@ and on Web Crypto, which both have too.
   tasks, and one without whenever it likes; every replay passes it. A
   critter's meal is replayed with it: hunger holds while it's being made and
   fills as it's eaten, and the critter sees to hunger until it's washed up.
+  So is its order (`orders/order.ts`): while it's under way it sees to the
+  need it was sent for, a meal first (`orderedNeedAt`). `critterNeedsAt`
+  replays a critter with everything it carries. `needs/fun.ts` says what a
+  critter does for fun (`Pastime`): its favourite of the pieces for fun
+  (`funOrder`, from its id), or swimming in the pond or chasing butterflies
+  with none (`outdoorPastime`). `needs/doing.ts` says what a critter is doing
+  in words (`activityOf`): a meal's step, its wash, its pastime, or what it
+  was sent to do, for the web app and the terminal alike.
 - `runner/` shares the work out. `assignCritters` says which live runner runs
   each critter, and `runnerDuties` turns the crib into data duties for one
   runner, among them `cook`, which starts a hungry critter's meal when the
-  larder and the kitchen allow one. `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
+  larder and the kitchen allow one, and `setOff`, which starts what someone
+  sent a critter to do once it's free (`dropOrder` when it can't be done). `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
   `nextOrder`) and works out a `statusChange`, which starts a break the moment
   a task ends if a need is low; `onBreak` says whether that break still holds
   up the next task. `openQuestion` is what a critter asks while an answer can
@@ -56,10 +65,18 @@ and on Web Crypto, which both have too.
   rest are steps of making a meal (`{ kitchen: KitchenStep }` uses).
   `furniture/bathroomSpecs.ts` lists the bathroom aisle: the shower and the
   bath to wash in, the towel rail and the basin (`{ bathroom: BathroomStep }`
-  uses). `needs/bathing.ts` says which step of its wash a critter seeing to
+  uses). `furniture/playSpecs.ts` lists the play aisle: the toy chest,
+  television, pool table and swimming pool, all for fun; the pool's seats sit
+  below the lawn, since it's sunk into it. `needs/bathing.ts` says which step of its wash a critter seeing to
   its hygiene is at (`bathStageOf`), worked out from its hygiene alone, so
   nothing is stored; whether it would rather a shower or a bath
   (`washOrder`, from its id); and what it's doing in words (`bathActivity`).
+- `orders/order.ts` is what someone sends a critter to a piece to do: the
+  buttons each piece offers (`errandsAt`), how long it keeps at it
+  (`errandMinutes`, filling the need, `shortestErrand` at least), whether
+  it's still waiting to set off (`isWaiting`), the piece it's at
+  (`orderedPieceAt`) and, sent to wash, its wash's stage by the time left
+  (`bathStageAt`).
 - `food/groceries.ts` is the grocery shop's catalogue (`grocerySpecs`): each
   grocery's name, aisle, pack and whether it's kept chilled, frozen or dry.
   `food/larder.ts` reads the crib's larder: how much room its pieces have
@@ -112,7 +129,10 @@ and on Web Crypto, which both have too.
   whenever it acts for a critter (as `setStatus` and `setActivity` do too).
   Its `cook` writes the meal, takes a grocery of each kind it names from the
   larder and checkpoints the critter's needs in one transaction, and gives up
-  with `LarderShort` if another critter took one first. `createTaskWrites`
+  with `LarderShort` if another critter took one first. Its `setOff` and
+  `dropOrder` set a critter's order going (or drop it, with no minutes) only if
+  it's unchanged, giving up with `OrderChanged` otherwise; `sendCritter` is
+  the write any member makes to give the order. `createTaskWrites`
   queues tasks and moves them along, which any member may do; only its `end`
   finishes one, writing its agent's report and, when done, earning the crib its
   acorns in the same transaction. `review` looks finished work over once, and

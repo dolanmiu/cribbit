@@ -4,7 +4,7 @@ import type { Vec2 } from "../../building/geometry/vec2";
 import { findPath } from "../../building/navigation/findPath";
 import { isStepBlocked } from "../../building/navigation/navNeighbours";
 import { critterPlaces, wanderEvery } from "../places/critterPlaces";
-import { needSeat } from "../places/needSpots";
+import { needSeat, swimSeat } from "../places/needSpots";
 import { stations } from "../places/stations";
 import { outTray, standAt, taskBoard } from "../places/workYard";
 import { groundBlockers, meadowGrounds } from "./meadowGrounds";
@@ -22,8 +22,8 @@ const crowd = (status: "working" | "blocked" | "complete") =>
 
 /**
  * Every spot a household of five can be sent to: each desk, the waiting line,
- * everywhere on the lawn they wander, the task board and out-tray, and every
- * seat for a break.
+ * everywhere on the lawn they wander, the task board and out-tray, every
+ * seat for a break, and in the pond, wading in at its beach for a swim.
  */
 const spots = [
   ...(["working", "blocked"] as const).flatMap((status) =>
@@ -38,6 +38,7 @@ const spots = [
   ...(["hunger", "energy", "fun", "social", "hygiene", "comfort"] as const).flatMap((need) =>
     [0, 1, 2].map((turn) => needSeat(need, turn).at),
   ),
+  ...[0, 1, 2].map((turn) => swimSeat(turn).at),
 ];
 
 const crossesAnything = (path: readonly Vec2[]): boolean => {

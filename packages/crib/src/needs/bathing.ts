@@ -81,10 +81,26 @@ const washWords: Readonly<Record<WashPlace, string>> = {
 };
 
 /**
+ * What a critter at `stage` of its wash, washing at `place`, is doing in a
+ * crib of `kinds`, in the HUD's words. With no basin or sink it dries off a
+ * little longer instead of brushing its teeth.
+ */
+export const bathWords = (
+  stage: BathStage,
+  place: WashPlace,
+  kinds: readonly FurnitureKind[],
+): string => {
+  if (stage === "wash") {
+    return washWords[place];
+  }
+
+  return stage === "teeth" && hasBasin(kinds) ? "Brushing its teeth" : "Drying off with a towel";
+};
+
+/**
  * What a critter seeing to its hygiene in a crib of `kinds` is doing, in the
  * HUD's words, or `null` when it isn't, so the web app and the terminal say
- * alike that it's in the bath rather than in the pond. With no basin or sink
- * it dries off a little longer instead of brushing its teeth.
+ * alike that it's in the bath rather than in the pond.
  */
 export const bathActivity = (
   critterId: string,
@@ -93,13 +109,5 @@ export const bathActivity = (
 ): string | null => {
   const stage = bathStageOf(needs);
 
-  if (stage === null) {
-    return null;
-  }
-
-  if (stage === "wash") {
-    return washWords[washPlaceIn(critterId, kinds)];
-  }
-
-  return stage === "teeth" && hasBasin(kinds) ? "Brushing its teeth" : "Drying off with a towel";
+  return stage === null ? null : bathWords(stage, washPlaceIn(critterId, kinds), kinds);
 };

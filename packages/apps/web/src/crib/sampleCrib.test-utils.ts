@@ -49,6 +49,7 @@ export const sampleCrib = (): InhabitedCrib => {
     needs: { ...critter.needs, minute: openingMinute },
     runner: null,
     meal: null,
+    order: null,
   }));
 
   return {
@@ -124,6 +125,7 @@ export const useSampleCrib = (
   | "addPlugin"
   | "removePlugin"
   | "orderGroceries"
+  | "sendCritter"
 > => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
@@ -177,6 +179,17 @@ export const useSampleCrib = (
                   },
                 ],
         };
+      }),
+    // Waiting for the critter's runner to set it off, as a sent critter waits until it's free.
+    sendCritter: async (critterId, furnitureId, errand) =>
+      setCrib((current) => {
+        const sent = (critter: StoredCritter): StoredCritter =>
+          critter.id === critterId
+            ? { ...critter, order: { furnitureId, errand, startedAt: null, minutes: null } }
+            : critter;
+        const [first, ...rest] = current.critters;
+
+        return { ...current, critters: [sent(first), ...rest.map(sent)] };
       }),
     // Delivered whole and at once, as the rules let an order through with the acorns to pay.
     orderGroceries: async (basket) => {
