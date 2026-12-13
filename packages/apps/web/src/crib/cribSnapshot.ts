@@ -46,10 +46,11 @@ export type CribMember = {
  * the plugins they're given, the people who share it, the acorns it holds,
  * the tallies that turn up its treasures and the groceries in its larder.
  */
-export type CribSnapshot = RunningCrib & {
+export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   /** The owner first, then everyone else in the order they joined. */
   readonly members: readonly CribMember[];
   readonly plan: BuildPlan;
+  /** The furniture standing in the crib, with where it stands, which running it doesn't need. */
   readonly furniture: readonly PlacedFurniture[];
   readonly hooks: readonly StoredHook[];
   readonly boards: Boards;
@@ -61,8 +62,6 @@ export type CribSnapshot = RunningCrib & {
   readonly purse: Purse;
   /** The work done and looked over that turns up the crib's treasures. */
   readonly tallies: Tallies;
-  /** The groceries the household has ordered, kept in its fridges, freezers and pantries. */
-  readonly larder: Larder;
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */

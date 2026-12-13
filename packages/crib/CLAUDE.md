@@ -24,10 +24,13 @@ and on Web Crypto, which both have too.
   needs to any minute. It is deterministic, so every player replaying the same
   snapshot sees the same needs. `Breaks` says when a critter may go off to see
   to a need: a critter with an agent (`breaksOf`, by its home) only between
-  tasks, and one without whenever it likes; every replay passes it.
+  tasks, and one without whenever it likes; every replay passes it. A
+  critter's meal is replayed with it: hunger holds while it's being made and
+  fills as it's eaten, and the critter sees to hunger until it's washed up.
 - `runner/` shares the work out. `assignCritters` says which live runner runs
   each critter, and `runnerDuties` turns the crib into data duties for one
-  runner. `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
+  runner, among them `cook`, which starts a hungry critter's meal when the
+  larder and the kitchen allow one. `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
   `nextOrder`) and works out a `statusChange`, which starts a break the moment
   a task ends if a need is low; `onBreak` says whether that break still holds
   up the next task. `openQuestion` is what a critter asks while an answer can
@@ -57,6 +60,16 @@ and on Web Crypto, which both have too.
   (`larderRoom`), what's kept each way (`larderKept`), what a basket costs and
   why it can't be delivered (`orderHitches`), and which piece each grocery
   sits in (`larderByPiece`). All are pure.
+  `food/dishes.ts` is the cookbook (`dishSpecs`): what goes in each dish (a
+  slot of groceries that will each do), how it's got ready (`chop`, `mix`)
+  and what it cooks on. `food/meal.ts` is a meal as it goes: its stages
+  (fetch, prep, cook, plate, eat, wash, skipping any the dish doesn't need),
+  the stage at a minute (`mealStageAt`), the kitchen step each is done at
+  (`stepOf`), and the dish a hungry critter makes (`chooseMeal`), chosen
+  from what the larder and the kitchen allow by a hash of the critter and the
+  minute, so every runner chooses alike. `food/mealWords.ts` says what a
+  critter is doing at each stage (`mealActivity`), for the web app and the
+  terminal alike.
 - `treasures/treasures.ts` says which treasures a crib has found from its
   tallies (`hasFound`, `foundTreasures`), how far it has got towards one
   (`treasureProgress`), and which just turned up (`newlyFound`).
@@ -84,12 +97,16 @@ and on Web Crypto, which both have too.
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
   asks its Rust side to.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
-  `watchRunningCrib` listens to the crib, and `runCrib` makes a Node runner
+  `watchRunningCrib` listens to the crib (its meals, furniture and larder too,
+  which cooking needs), and `runCrib` makes a Node runner
   (the terminal, the server) do its duties on every change and on a steady
   tick, until stopped; a browser tab does the same through React.
   `createRunnerWrites` is the table
   of writes behind each duty, checking the lease in the same transaction
-  whenever it acts for a critter (as `setStatus` and `setActivity` do too). `createTaskWrites`
+  whenever it acts for a critter (as `setStatus` and `setActivity` do too).
+  Its `cook` writes the meal, takes a grocery of each kind it names from the
+  larder and checkpoints the critter's needs in one transaction, and gives up
+  with `LarderShort` if another critter took one first. `createTaskWrites`
   queues tasks and moves them along, which any member may do; only its `end`
   finishes one, writing its agent's report and, when done, earning the crib its
   acorns in the same transaction. `review` looks finished work over once, and

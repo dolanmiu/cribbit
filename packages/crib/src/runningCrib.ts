@@ -5,11 +5,15 @@ import type {
   ClockSpeed,
   CribHosting,
   CritterSpecies,
+  FurnitureKind,
   ReviewVerdict,
   RunnerKind,
   StoredNeeds,
   TaskState,
 } from "@cribbit/models";
+
+import type { Larder } from "./food/larder";
+import type { StoredMeal } from "./food/meal";
 
 /**
  * How long the crib has lived, as it shares it: the minute the clock read when
@@ -38,6 +42,8 @@ export type StoredCritter = {
   /** What its agent is waiting on someone to allow, while it is blocked; `null` otherwise. */
   readonly question: AgentQuestion | null;
   readonly needs: StoredNeeds;
+  /** The meal it last made, which it may still be making or eating; `null` if it never has. */
+  readonly meal: StoredMeal | null;
   /** The runner holding its lease, which may since have stopped beating; `null` if none. */
   readonly runner: string | null;
 };
@@ -100,4 +106,11 @@ export type RunningCrib = {
   readonly runners: readonly StoredRunner[];
   readonly critters: readonly StoredCritter[];
   readonly tasks: readonly QueuedTask[];
+  /** The pieces standing in the crib, which say what its critters can cook with. */
+  readonly furniture: readonly StandingPiece[];
+  /** The groceries the crib has, which its critters cook with. */
+  readonly larder: Larder;
 };
+
+/** A piece of furniture standing in the crib, as running it needs it. */
+export type StandingPiece = { readonly id: string; readonly kind: FurnitureKind };

@@ -78,7 +78,7 @@ to it, between tasks if it has an agent, and keeps at it until it's topped up.
 
 | Need    | Seeing to it              | Running low     |
 | ------- | ------------------------- | --------------- |
-| Hunger  | Having a snack            | Getting peckish |
+| Hunger  | Having a snack, or a meal | Getting peckish |
 | Energy  | Taking a nap              | Getting sleepy  |
 | Fun     | Chasing butterflies       | Getting bored   |
 | Social  | Chatting with a neighbour | Getting lonely  |
@@ -152,6 +152,9 @@ You can read the meadow without opening anything:
 - **Done**: it wanders the lawn.
 - **On a break**: it goes to the picnic table, the nap mats, the butterflies over the flower bed,
   the bench, the edge of the pond or the cushions, or to furniture you've placed for that need.
+- **Cooking**: a hungry critter with a kitchen and groceries makes a meal, going from the fridge
+  to the counter, the stove and the table, then the sink. Critters eating at the same table chat.
+  See [Cooking](./furniture.md#cooking).
 - **Chatting**: two critters on the bench, with each line over its speaker's head. Their agents
   are really talking, about the household's recent work (see the [CLI](./cli.md#chats)).
 

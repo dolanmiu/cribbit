@@ -1,4 +1,4 @@
-import type { FurnitureUse, NeedKind } from "@cribbit/crib";
+import type { FurnitureUse, KitchenStep, NeedKind } from "@cribbit/crib";
 import type { AgentActivity, AgentStatus } from "@cribbit/models";
 
 import type { Vec2 } from "../../building/geometry/vec2";
@@ -7,6 +7,7 @@ import { meadowLot } from "../../building/lot/meadowLot";
 import { phaseOf } from "../phaseOf";
 import type { Pose } from "../walking/poses";
 import { type FurnishedHome, isTaken, unfurnished, type WorldSeat } from "./furnishedHome";
+import { type Cooking, type Holding, stepsFor } from "./kitchenPlaces";
 import { needSeat, needSpots } from "./needSpots";
 import { type Station, stationFor } from "./stations";
 import { deskSpot, standAt } from "./workYard";
@@ -31,6 +32,10 @@ export type PlacedCritter = {
   readonly rise: number;
   /** The piece of the crib's furniture it is using, if any. */
   readonly furnitureId: string | null;
+  /** What it carries on its way there, as it makes a meal; `null` for nothing. */
+  readonly holding: Holding | null;
+  /** The step of a meal it's there for, or `null` when it isn't making one. */
+  readonly step: KitchenStep | null;
 };
 
 /**
@@ -46,6 +51,8 @@ export type PlaceableCritter = {
   readonly chatting?: boolean;
   /** Whether finished work of its waits for someone to look it over. */
   readonly toLookOver?: boolean;
+  /** The step of a meal it's making, while it is. */
+  readonly cooking?: Cooking | null;
 };
 
 /**
@@ -158,8 +165,14 @@ const workPose = (activity: PlaceableCritter["activity"]): Pose => {
   return stationFor(activity)?.pose ?? "ponder";
 };
 
-/** A critter using a seat at a piece of the crib's furniture. */
-const atSeat = (id: string, place: CritterPlace, pose: Pose, seat: WorldSeat): PlacedCritter => {
+/** A critter using a seat at a piece of the crib's furniture, for a step of a meal if `cooking`. */
+const atSeat = (
+  id: string,
+  place: CritterPlace,
+  pose: Pose,
+  seat: WorldSeat,
+  cooking: Cooking | null = null,
+): PlacedCritter => {
   return {
     id,
     place,
@@ -168,6 +181,8 @@ const atSeat = (id: string, place: CritterPlace, pose: Pose, seat: WorldSeat): P
     facing: seat.facing,
     rise: seat.rise,
     furnitureId: seat.furnitureId,
+    holding: cooking?.holding ?? null,
+    step: cooking?.step ?? null,
   };
 };
 
@@ -226,6 +241,11 @@ const restingSpot = (home: FurnishedHome, slot: number, household: number, round
  * bookshelf or naps in a built bed, one to a seat, before going out to the
  * yard's station or the need's spot, or getting on at its desk. Nobody rests
  * or waits on ground a piece covers.
+ *
+ * A critter making a meal goes to the piece for each step of it in turn: the
+ * fridge, the counter, the stove, a seat at the table and the sink, or what
+ * will do instead (`stepsFor`). With no piece free for a step, it has its
+ * meal at the meadow's picnic table.
  */
 export const critterPlaces = (
   critters: readonly PlaceableCritter[],
@@ -248,11 +268,24 @@ export const critterPlaces = (
     return seat;
   };
 
+  /** The first free seat for a step of a meal, or for what will do instead. */
+  const takeKitchenSeat = ({ step }: Cooking): WorldSeat | null => {
+    for (const instead of stepsFor[step]) {
+      const seat = takeSeat((use) => "kitchen" in use && use.kitchen === instead);
+
+      if (seat !== null) {
+        return seat;
+      }
+    }
+
+    return null;
+  };
+
   return critters.map((critter, slot): PlacedCritter => {
     const { id, activity } = critter;
     const place = placeOf(critter);
     const tending = needOf(critter);
-    const standing = { rise: 0, furnitureId: null };
+    const standing = { rise: 0, furnitureId: null, holding: null, step: null };
 
     if (place === "desk") {
       const seat =
@@ -298,6 +331,13 @@ export const critterPlaces = (
     }
 
     if (place === "need" && tending !== null) {
+      const cooking = tending === "hunger" ? (critter.cooking ?? null) : null;
+      const kitchen = cooking === null ? null : takeKitchenSeat(cooking);
+
+      if (cooking !== null && kitchen !== null) {
+        return atSeat(id, "furniture", cooking.pose, kitchen, cooking);
+      }
+
       const pose = needSpots[tending].pose;
       const built = takeSeat((use) => "need" in use && use.need === tending);
 

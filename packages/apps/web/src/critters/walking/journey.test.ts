@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { journeyAt, planJourney, standingAt, type Target, targetsAhead } from "./journey";
+import {
+  endNotReached,
+  journeyAt,
+  planJourney,
+  standingAt,
+  type Target,
+  targetsAhead,
+} from "./journey";
 import { walkSpeed } from "./walking";
 
 const target = (x: number, z: number, linger: number): Target => ({
@@ -55,5 +62,13 @@ describe("targetsAhead", () => {
   it("keeps the stop a critter is walking to, but not one it has reached", () => {
     expect(targetsAhead(journey, journeyAt(journey, 0.5))).toEqual([target(1.6, 0, 1)]);
     expect(targetsAhead(journey, journeyAt(journey, 1.5))).toEqual([]);
+  });
+});
+
+describe("endNotReached", () => {
+  it("keeps where a critter was going as a call, until it gets there", () => {
+    expect(endNotReached(journey, journeyAt(journey, 0.5), 1.2)).toEqual([target(3.2, 0, 1.2)]);
+    expect(endNotReached(journey, journeyAt(journey, 2.5), 1.2)).toEqual([target(3.2, 0, 1.2)]);
+    expect(endNotReached(journey, journeyAt(journey, 4), 1.2)).toEqual([]);
   });
 });

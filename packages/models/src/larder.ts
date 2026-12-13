@@ -4,8 +4,11 @@ import type { DocumentSchema, Timestamp } from "./schema";
 /** How much of one grocery a crib can keep, which is only a bound on the stored number. */
 export const mostOfOneGrocery = 999;
 
-/** What last changed how much of a grocery the crib has: an order delivered. */
-export const larderChangeKinds = ["delivered"] as const;
+/**
+ * What last changed how much of a grocery the crib has: an order delivered,
+ * or one taken out by a critter making a meal.
+ */
+export const larderChangeKinds = ["delivered", "taken"] as const;
 
 export type LarderChangeKind = (typeof larderChangeKinds)[number];
 
@@ -22,7 +25,7 @@ export type LarderDocument = {
   readonly count: number;
   readonly change: {
     readonly kind: LarderChangeKind;
-    /** Who or what changed it: the person whose order it was. */
+    /** Who or what changed it: the person whose order it was, or the critter that took it. */
     readonly id: string;
   };
   readonly changedBy: string;

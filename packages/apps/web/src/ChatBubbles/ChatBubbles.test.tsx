@@ -6,8 +6,8 @@ import type { StoredChat } from "@cribbit/crib";
 import { ChatBubbles } from "./ChatBubbles";
 
 const critters = [
-  { id: "pip", name: "Pip" },
-  { id: "clover", name: "Clover" },
+  { id: "pip", name: "Pip", meal: null },
+  { id: "clover", name: "Clover", meal: null },
 ];
 
 const chat = (lines: readonly string[]): StoredChat => {
@@ -38,6 +38,21 @@ describe("ChatBubbles", () => {
     expect(said.getByText("Pip is thinking what to say")).toBeInTheDocument();
     expect(said.queryByText("Morning!")).not.toBeInTheDocument();
     expect([...bubbles.keys()].sort()).toEqual(["clover", "pip"]);
+  });
+
+  it("has critters sat at a table together talk over their meal", () => {
+    render(
+      <ChatBubbles
+        bubbles={new Map()}
+        chats={[]}
+        critters={critters}
+        tables={new Map([["table-1", ["pip", "clover"]]])}
+      />,
+    );
+
+    expect(screen.getByRole("list", { name: "What the critters are saying" })).toHaveTextContent(
+      /^(Pip|Clover): ./,
+    );
   });
 
   it("lets the meadow go of a bubble once it comes down", () => {

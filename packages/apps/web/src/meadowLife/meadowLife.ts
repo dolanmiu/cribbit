@@ -1,4 +1,4 @@
-import { passMinute } from "@cribbit/crib";
+import { mealActivity, mealStageAt, passMinute } from "@cribbit/crib";
 import type { ClockSpeed } from "@cribbit/models";
 
 import type { Critter, Household } from "../critters/critter";
@@ -25,16 +25,29 @@ export const openMeadow = (household: Household): MeadowLife => {
   return { minute: openingMinute, critters: household };
 };
 
-const liveThroughMinute = (critter: Critter): Critter => {
-  return { ...critter, needs: passMinute(critter.needs, critter.status, critter.breaks) };
-};
+/** `critter` once it has lived through `minute`, through its meal if it's making one. */
+const liveThroughMinute =
+  (minute: number) =>
+  (critter: Critter): Critter => {
+    return {
+      ...critter,
+      needs: passMinute(
+        critter.needs,
+        critter.status,
+        critter.breaks,
+        mealStageAt(critter.meal, minute),
+      ),
+      cooking: mealActivity(critter.meal, minute + 1),
+    };
+  };
 
 /** One minute later: the clock moves on and every critter lives through it. */
 export const passMeadowMinute = (life: MeadowLife): MeadowLife => {
   const [first, ...rest] = life.critters;
+  const live = liveThroughMinute(life.minute);
 
   return {
     minute: life.minute + 1,
-    critters: [liveThroughMinute(first), ...rest.map(liveThroughMinute)],
+    critters: [live(first), ...rest.map(live)],
   };
 };

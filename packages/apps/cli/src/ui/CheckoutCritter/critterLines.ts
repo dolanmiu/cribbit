@@ -1,6 +1,7 @@
 import {
   breaksOf,
   isLive,
+  mealActivity,
   minuteAt,
   needOrder,
   needsAt,
@@ -74,18 +75,22 @@ export const critterLines = (
     return null;
   }
 
+  const minute = minuteAt(crib.clock, nowMs);
   const { levels, tending } = needsAt(
     critter.needs,
     critter.status,
-    minuteAt(crib.clock, nowMs),
+    minute,
     breaksOf(critter),
+    critter.meal,
   );
+  const cooking = mealActivity(critter.meal, minute);
 
   return {
     name: critter.name,
     species: critter.species,
     place: placeOf(crib, runnerId, critter.runner, nowMs),
-    status: tending === null ? statusWords[critter.status] : needSpecs[tending].activity,
+    status:
+      cooking ?? (tending === null ? statusWords[critter.status] : needSpecs[tending].activity),
     needs: needOrder.map((need) => {
       const level = Math.round(levels[need]);
 

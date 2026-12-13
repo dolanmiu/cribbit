@@ -7,6 +7,7 @@ import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { BuyLayer } from "./BuyLayer/BuyLayer";
 import { CameraRig } from "./CameraRig/CameraRig";
 import { ChatBubbles } from "./ChatBubbles/ChatBubbles";
+import { diningTables } from "./chats/tableTalk";
 import type { OpenCrib } from "./crib/cribSnapshot";
 import type { PlacedFurniture } from "./furniture/footprint";
 import { useBuyMode } from "./furniture/useBuyMode";
@@ -190,7 +191,12 @@ export const IsometricRtsDemo = ({
           )}
           <CameraRig {...pan.rigRefs} />
         </Canvas>
-        <ChatBubbles bubbles={bubbles} chats={crib.chats} critters={crib.critters} />
+        <ChatBubbles
+          bubbles={bubbles}
+          chats={crib.chats}
+          critters={crib.critters}
+          tables={diningTables(crib.furniture, users)}
+        />
       </section>
 
       <LifeHud

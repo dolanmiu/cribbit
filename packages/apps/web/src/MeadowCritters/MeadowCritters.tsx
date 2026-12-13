@@ -20,6 +20,7 @@ import type { BuildPlan } from "../building/plan/buildPlan";
 import { chattingAt } from "../chats/speech";
 import { critterPlaces } from "../critters/places/critterPlaces";
 import { furnishedHome } from "../critters/places/furnishedHome";
+import { cookingAt } from "../critters/places/kitchenPlaces";
 import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
 import type { PlacedFurniture } from "../furniture/footprint";
@@ -136,7 +137,9 @@ export const MeadowCritters = memo(
     const places = critterPlaces(
       critters.map((critter) => ({
         ...critter,
-        tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter)).tending,
+        tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter), critter.meal)
+          .tending,
+        cooking: cookingAt(critter.meal, minute),
         chatting: chatting.has(critter.id),
         toLookOver: workToReview(tasks, critter.id).length > 0,
       })),

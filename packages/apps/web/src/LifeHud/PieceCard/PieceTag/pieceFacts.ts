@@ -35,6 +35,7 @@ const forSteps: Readonly<Record<AgentActivity, string>> = {
 
 /** What a critter does at a piece as it makes a meal. */
 const forKitchen: Readonly<Record<KitchenStep, string>> = {
+  fetch: "taking out what goes in a meal",
   chop: "chopping, as a critter makes a meal",
   mix: "mixing batters and doughs, and blending",
   hob: "frying, boiling and simmering",

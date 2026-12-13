@@ -117,3 +117,18 @@ export const targetsAhead = (journey: Journey, point: JourneyPoint): Target[] =>
 
   return ahead.map(({ target }) => target);
 };
+
+/**
+ * Where a critter was finally going, if it hasn't got there by `point`, so
+ * one turned elsewhere can still call there on the way, `linger` seconds.
+ * A critter making a meal does: the meadow's clock moves it on from the
+ * fridge to the counter in a few seconds, sooner than it may walk to the
+ * fridge, and it shouldn't skip the fridge.
+ */
+export const endNotReached = (journey: Journey, point: JourneyPoint, linger: number): Target[] => {
+  const last = journey.legs.length - 1;
+
+  return point.leg === last && point.since !== null
+    ? []
+    : [{ ...journey.legs[last].target, linger }];
+};

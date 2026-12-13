@@ -245,11 +245,25 @@ is the crib's grocery shop on a tablet, an aisle at a time (`grocerySpecs` in
 `@cribbit/crib`), with the basket as a till receipt (`Receipt`) that only
 checks out with room for everything and the acorns to pay (`orderHitches`).
 `shopWords` says what it says. The larder (`cribs/{cribId}/larder`, one
-document per grocery) comes with the snapshot as `larder`, held back like the
-purse, and `orderGroceries` delivers it a grocery at a time, each paid for by
+document per grocery) comes with the running crib as `larder`, since runners
+cook from it, and `orderGroceries` delivers it a grocery at a time, each paid for by
 its own write. A fridge, freezer or pantry's card opens it up
 (`PieceCard/LarderFace`) to show what's on its shelves (`larderByPiece`), with
 a button into the shop.
+
+Critters cook for themselves: a runner starts a hungry critter's meal
+(`cribs/{cribId}/meals`, with its critter), and every player replays it from
+the clock. `critters/places/kitchenPlaces` says which step a critter is at
+(`cookingAt`), the pose it does it in and what it carries there; `critterPlaces`
+sends it to a free piece for that step, or what will do instead (`stepsFor`:
+the counter to eat standing up or wash up), and to the picnic table when the
+crib has none. `WalkingCritter/HeldFood` is what it carries on its way, and
+a step the clock moves it on from before it gets there it still calls at on
+the way to the next (`endNotReached`), since a step lasts only a few seconds.
+`chats/tableTalk` has critters sat at the same dining table talk over their
+meal, a line at a time from the real clock, shown with the agents' chats in
+`ChatBubbles`. The card's lede says the step (`mealActivity` in
+`@cribbit/crib`).
 
 - `src/furniture` is browser-free: `footprint` works out the square-cornered
   ground a piece covers (pieces turn a quarter at a time), `furnitureFit`

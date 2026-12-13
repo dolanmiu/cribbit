@@ -1,17 +1,24 @@
-import type {
-  ClockSpeed,
-  CribDocument,
-  CritterDocument,
-  LeaseDocument,
-  MeadowClock,
-  RunnerDocument,
-  TaskDocument,
+import {
+  type ClockSpeed,
+  type CribDocument,
+  type CritterDocument,
+  type FurnitureDocument,
+  isGrocery,
+  type LarderDocument,
+  type LeaseDocument,
+  type MeadowClock,
+  type MealDocument,
+  type RunnerDocument,
+  type TaskDocument,
 } from "@cribbit/models";
 
+import type { Larder } from "../food/larder";
+import type { StoredMeal } from "../food/meal";
 import type {
   QueuedTask,
   RunningCrib,
   SharedClock,
+  StandingPiece,
   StoredCritter,
   StoredRunner,
 } from "../runningCrib";
@@ -85,8 +92,8 @@ type Homeless<Document extends { readonly home: string | null }> = Omit<Document
 type OlderCritter = Omit<Homeless<CritterDocument>, "activity" | "question"> &
   Partial<Pick<CritterDocument, "activity" | "question">>;
 
-/** A critter without its runner, which comes from its lease. */
-export const critterOf = (snapshot: StoredSnapshot): Omit<StoredCritter, "runner"> => {
+/** A critter without its runner, which comes from its lease, or its meal, which is kept apart. */
+export const critterOf = (snapshot: StoredSnapshot): Omit<StoredCritter, "runner" | "meal"> => {
   const { name, species, home, status, activity, question, needs } =
     snapshot.data() as OlderCritter;
 
@@ -147,4 +154,28 @@ export const runnerOf = (snapshot: StoredSnapshot): StoredRunner => {
 /** The runner holding each critter's lease, by the critter's id. */
 export const holderOf = (snapshot: StoredSnapshot): [string, string] => {
   return [snapshot.id, (snapshot.data() as LeaseDocument).runner];
+};
+
+/** A piece of furniture, as running the crib needs it: what it is. */
+export const pieceOf = (snapshot: StoredSnapshot): StandingPiece => {
+  return { id: snapshot.id, kind: (snapshot.data() as FurnitureDocument).kind };
+};
+
+/** The meal a critter last made, under the critter's id. */
+export const mealOf = (snapshot: StoredSnapshot): [string, StoredMeal] => {
+  const { dish, with: groceries, startedAt } = snapshot.data() as MealDocument;
+
+  return [snapshot.id, { dish, with: groceries, startedAt }];
+};
+
+/**
+ * How much of each grocery the crib has. A grocery this build doesn't sell,
+ * ordered from a newer one, is left out rather than kept as something it isn't.
+ */
+export const larderOf = (docs: readonly StoredSnapshot[]): Larder => {
+  return Object.fromEntries(
+    docs
+      .filter(({ id }) => isGrocery(id))
+      .map((snapshot) => [snapshot.id, (snapshot.data() as LarderDocument).count]),
+  ) as Larder;
 };

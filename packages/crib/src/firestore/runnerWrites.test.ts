@@ -105,6 +105,43 @@ describe("running a crib", () => {
     expect(latest()?.critters[2].runner).toBeNull();
   });
 
+  it("starts a held critter on a meal, taking one of each grocery that goes in it", async () => {
+    const { latest, perform, cribId } = await openAndRun();
+    const needs = { ...latest()!.critters[0].needs, tending: "hunger" as const, minute: 2000 };
+    const meal = { dish: "omelette" as const, with: ["eggs", "cheese"] as const, startedAt: 2000 };
+
+    firestore.docs.set(`cribs/${cribId}/larder/eggs`, { count: 2 });
+    firestore.docs.set(`cribs/${cribId}/larder/cheese`, { count: 1 });
+    await perform({ type: "claim", critterId: "bramble" });
+    await perform({
+      type: "cook",
+      critterId: "bramble",
+      meal: { ...meal, with: [...meal.with] },
+      needs,
+    });
+
+    const bramble = latest()?.critters.find(({ id }) => id === "bramble");
+
+    expect(bramble?.meal).toEqual(meal);
+    expect(bramble?.needs).toEqual(needs);
+    expect(latest()?.larder).toEqual({ eggs: 1, cheese: 0 });
+    expect(firestore.docs.get(`cribs/${cribId}/larder/eggs`)).toMatchObject({
+      change: { kind: "taken", id: "bramble" },
+      changedBy: owner.uid,
+    });
+
+    // The cheese has gone, so the next omelette can't be made.
+    await expect(
+      perform({
+        type: "cook",
+        critterId: "bramble",
+        meal: { ...meal, with: [...meal.with], startedAt: 2100 },
+        needs,
+      }),
+    ).rejects.toThrow("The larder no longer has what bramble meant to cook with.");
+    expect(latest()?.critters.find(({ id }) => id === "bramble")?.meal?.startedAt).toBe(2000);
+  });
+
   it("gives a critter stored before homes none when it records its needs, and keeps any it has", async () => {
     const { latest, perform, cribId } = await openAndRun();
     const needs = { ...latest()!.critters[2].needs, minute: 2000 };

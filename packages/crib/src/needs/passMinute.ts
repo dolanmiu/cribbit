@@ -1,5 +1,6 @@
 import type { AgentStatus } from "@cribbit/models";
 
+import { eatenPerMinute, type MealStage } from "../food/meal";
 import {
   type CritterNeeds,
   findLowestNeed,
@@ -14,9 +15,22 @@ import {
 
 const minutesPerHour = 60;
 
-/** Change per meadow hour: up while the critter tends the need, down otherwise. */
-const hourlyChange = (kind: NeedKind, status: AgentStatus, tending: NeedKind | null): number => {
+/**
+ * Change per meadow hour: up while the critter tends the need, down
+ * otherwise. Hunger, while a meal's under way, holds as it's made and comes
+ * back as it's eaten.
+ */
+const hourlyChange = (
+  kind: NeedKind,
+  status: AgentStatus,
+  tending: NeedKind | null,
+  meal: MealStage | null,
+): number => {
   const spec = needSpecs[kind];
+
+  if (kind === "hunger" && meal !== null) {
+    return meal === "eat" ? eatenPerMinute * minutesPerHour : 0;
+  }
 
   return kind === tending
     ? spec.refillPerHour
@@ -55,19 +69,28 @@ export const mayStartBreak = (status: AgentStatus, breaks: Breaks): boolean => {
  * set by the agent's status, except the one being tended, which refills until
  * topped up. Then, like a life-sim resident, a critter with nothing in hand goes
  * to see to its lowest need once that is nearly empty, if `breaks` lets it.
+ *
+ * A critter making a meal (at `meal`'s stage this minute) is seeing to its
+ * hunger from the fridge to the sink, however full it is by the end.
  */
 export const passMinute = (
   needs: CritterNeeds,
   status: AgentStatus,
   breaks: Breaks,
+  meal: MealStage | null = null,
 ): CritterNeeds => {
   const levels = Object.fromEntries(
     needOrder.map((kind) => {
-      const next = needs.levels[kind] + hourlyChange(kind, status, needs.tending) / minutesPerHour;
+      const next =
+        needs.levels[kind] + hourlyChange(kind, status, needs.tending, meal) / minutesPerHour;
 
       return [kind, Math.min(100, Math.max(0, next))];
     }),
   ) as NeedLevels;
+
+  if (meal !== null) {
+    return { levels, tending: "hunger" };
+  }
 
   const stillTending =
     needs.tending !== null && levels[needs.tending] < tendUntil ? needs.tending : null;

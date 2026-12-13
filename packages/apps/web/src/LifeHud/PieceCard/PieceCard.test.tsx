@@ -193,7 +193,7 @@ describe("PieceCard", () => {
       "3 of 30 groceries kept cold.",
     );
     expect(factOf("Keeps")).toBe("Up to 30 groceries, kept cold");
-    expect(screen.queryByText("Room for")).not.toBeInTheDocument();
+    expect(factOf("Good for")).toBe("taking out what goes in a meal");
 
     fireEvent.click(screen.getByRole("button", { name: "Order groceries" }));
 

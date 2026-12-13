@@ -15,6 +15,8 @@ export const sampleCritters: Household = [
     task: "Tidying up the README",
     breaks: "anytime",
     activity: null,
+    meal: null,
+    cooking: null,
     needs: {
       tending: null,
       levels: { hunger: 64, energy: 41, fun: 72, social: 58, hygiene: 80, comfort: 66 },
@@ -28,6 +30,8 @@ export const sampleCritters: Household = [
     task: "Waiting on your review",
     breaks: "anytime",
     activity: null,
+    meal: null,
+    cooking: null,
     needs: {
       tending: null,
       levels: { hunger: 77, energy: 69, fun: 46, social: 33, hygiene: 88, comfort: 61 },
@@ -41,6 +45,8 @@ export const sampleCritters: Household = [
     task: "Finished the test sweep",
     breaks: "anytime",
     activity: null,
+    meal: null,
+    cooking: null,
     needs: {
       tending: "hunger",
       levels: { hunger: 27, energy: 84, fun: 79, social: 70, hygiene: 52, comfort: 90 },
