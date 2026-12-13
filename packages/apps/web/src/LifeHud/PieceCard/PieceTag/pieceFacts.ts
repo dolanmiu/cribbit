@@ -1,4 +1,10 @@
-import { furnitureSpecs, type FurnitureUse, type NeedKind } from "@cribbit/crib";
+import {
+  furnitureSpecs,
+  type FurnitureUse,
+  type Keeping,
+  type KitchenStep,
+  type NeedKind,
+} from "@cribbit/crib";
 import { type AgentActivity, costOf, isTreasure } from "@cribbit/models";
 
 import type { PlacedFurniture } from "../../../furniture/footprint";
@@ -27,8 +33,32 @@ const forSteps: Readonly<Record<AgentActivity, string>> = {
   thinking: "pondering, while its agent thinks",
 };
 
-const useWords = (use: FurnitureUse): string =>
-  "need" in use ? forNeeds[use.need] : forSteps[use.activity];
+/** What a critter does at a piece as it makes a meal. */
+const forKitchen: Readonly<Record<KitchenStep, string>> = {
+  chop: "chopping, as a critter makes a meal",
+  mix: "mixing batters and doughs, and blending",
+  hob: "frying, boiling and simmering",
+  oven: "baking and roasting",
+  microwave: "warming things up quickly",
+  serve: "plating up, and eating standing up",
+  dine: "a meal sat down together, and a chat",
+  wash: "washing up after a meal",
+};
+
+/** How a piece that keeps groceries keeps them. */
+const keptHow: Readonly<Record<Keeping, string>> = {
+  chilled: "kept cold",
+  frozen: "kept frozen",
+  dry: "on its shelves",
+};
+
+const useWords = (use: FurnitureUse): string => {
+  if ("need" in use) {
+    return forNeeds[use.need];
+  }
+
+  return "kitchen" in use ? forKitchen[use.kitchen] : forSteps[use.activity];
+};
 
 /** "Pip", "Pip and Clover", "Pip, Clover and Bramble". */
 const listed = (names: readonly string[]): string =>
@@ -36,16 +66,21 @@ const listed = (names: readonly string[]): string =>
 
 /**
  * What a piece's tag says of it, as a shop's tag would: what critters use it
- * for, how many it seats and who's in it now, and what it's worth, or for a
- * treasure, what turned it up. A line with nothing to say is left off.
+ * for, how many it seats and who's in it now, how much food it keeps, and
+ * what it's worth, or for a treasure, what turned it up. A line with nothing
+ * to say is left off, and so is room for critters at a piece they only take
+ * food out of.
  */
 export const pieceFacts = (piece: PlacedFurniture, users: readonly string[]): PieceFact[] => {
-  const { uses, seats } = furnitureSpecs[piece.kind];
+  const { uses, seats, holds } = furnitureSpecs[piece.kind];
   const price = costOf(piece.kind);
 
   return [
     ...(uses.length === 0 ? [] : [{ label: "Good for", value: uses.map(useWords).join("; ") }]),
-    ...(seats.length === 0
+    ...(holds === undefined
+      ? []
+      : [{ label: "Keeps", value: `Up to ${holds.room} groceries, ${keptHow[holds.keeping]}` }]),
+    ...(uses.length === 0 || seats.length === 0
       ? []
       : [
           {

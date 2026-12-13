@@ -42,6 +42,43 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 | Tea table   |    30 | Gather round for a chat, for **social**                    |
 | Beanbag     |    20 | Sink in, for **comfort**                                   |
 
+## Kitchen aisle
+
+| Piece        | Price | What it's for                                                  |
+| ------------ | ----: | -------------------------------------------------------------- |
+| Fridge       |    45 | Keeps up to 30 **chilled** groceries                           |
+| Freezer      |    35 | A chest freezer that keeps up to 24 **frozen** groceries       |
+| Pantry       |    30 | A tall cupboard that keeps up to 40 **dry** groceries and tins |
+| Counter      |    25 | Chopping, plating up, and eating standing up                   |
+| Stand mixer  |    30 | Mixing batters and doughs, and blending                        |
+| Stove        |    40 | Frying, boiling and simmering on the hob                       |
+| Oven         |    40 | Baking and roasting                                            |
+| Microwave    |    25 | Warming things up quickly                                      |
+| Sink         |    30 | Washing up after a meal                                        |
+| Dining table |    45 | Eating sat down, four to a table                               |
+
+The fridge, freezer and pantry hold the groceries the household orders (see
+[Groceries](#groceries)). Click one in Live mode to open it and see what's on its shelves.
+
+## Groceries
+
+Groceries come from **Mossbell Market**, the crib's online grocery shop: press the basket button
+beside the camera's recentre button. It sells over sixty groceries in six aisles (fruit and veg,
+dairy and eggs, meat and fish, bakery, cupboard and frozen), each in a pack enough for one dish,
+for an acorn to four. Fill the basket, then check out: the acorns come out of the crib's purse and
+the groceries are put away at once.
+
+Each grocery is kept one way: **chilled** in a fridge, **frozen** in a freezer, or **dry** in a
+pantry. The basket only goes through with room for everything, so the shop shows how full the
+fridge, freezer and pantry would be with it put away, and says if the crib has nothing to keep
+something in yet. Two fridges share the chilled food between them, filling the first before the
+next. Putting a fridge away keeps its food in the crib's larder, out of sight until there's a
+fridge to keep it in again.
+
+The larder is `cribs/{cribId}/larder`, one document per grocery under its own name, with how many
+the crib has. An order pays for a grocery at a time, so the rules can hold each payment to that
+grocery's price (`groceryPrices` in `@cribbit/models`) for each one more there is.
+
 ## Garden aisle
 
 | Piece        | Price | What it does                                                                        |

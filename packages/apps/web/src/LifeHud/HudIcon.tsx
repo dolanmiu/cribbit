@@ -131,6 +131,16 @@ export const BuyIcon = () => {
   );
 };
 
+export const GroceriesIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M3.8 9.8h16.4l-1.7 8.4a1.6 1.6 0 0 1-1.6 1.3H7.1a1.6 1.6 0 0 1-1.6-1.3L3.8 9.8Z" />
+      <path d="M8 9.8l3.2-5.3M16 9.8l-3.2-5.3" />
+      <path d="M9.4 13v3.6M14.6 13v3.6" />
+    </HudIcon>
+  );
+};
+
 export const OptionsIcon = () => {
   return (
     <HudIcon>

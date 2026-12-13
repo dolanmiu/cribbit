@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { Button } from "@cribbit/core/ui/components/button";
 import {
   Tooltip,
@@ -17,7 +19,8 @@ import { BuyPalette } from "./BuyPalette/BuyPalette";
 import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
 import { FlowerCard } from "./FlowerCard/FlowerCard";
-import { RecentreIcon } from "./HudIcon";
+import { GroceryShop } from "./GroceryShop/GroceryShop";
+import { GroceriesIcon, RecentreIcon } from "./HudIcon";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
 import { PieceCard } from "./PieceCard/PieceCard";
@@ -69,6 +72,7 @@ export type HudMeadow = Pick<
   | "answerQuestion"
   | "addPlugin"
   | "removePlugin"
+  | "orderGroceries"
 >;
 
 /**
@@ -135,6 +139,7 @@ export const LifeHud = ({
   const modeNote = getModeNote(mode, build, buy);
   const found = useFoundTreasure(meadow.crib);
   const statusMessage = panMessages[panStatus] ?? modeNote ?? found;
+  const [shopping, setShopping] = useState(false);
 
   return (
     <TooltipProvider delay={250}>
@@ -174,6 +179,28 @@ export const LifeHud = ({
               </TooltipTrigger>
               <TooltipContent>Recentre camera</TooltipContent>
             </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label="Order groceries"
+                    className="life-hud__round-button"
+                    onClick={() => setShopping(true)}
+                    size="icon-lg"
+                    variant="outline"
+                  />
+                }
+              >
+                <GroceriesIcon />
+              </TooltipTrigger>
+              <TooltipContent>Order groceries</TooltipContent>
+            </Tooltip>
+            <GroceryShop
+              crib={meadow.crib}
+              onOpenChange={setShopping}
+              open={shopping}
+              orderGroceries={meadow.orderGroceries}
+            />
             <OptionsDialog
               addPlugin={meadow.addPlugin}
               crib={meadow.crib}
@@ -190,6 +217,7 @@ export const LifeHud = ({
             key={chosen.piece.id}
             onClose={chosen.close}
             onQueue={meadow.queueTask}
+            onShop={() => setShopping(true)}
             piece={chosen.piece}
             using={chosen.using}
           />

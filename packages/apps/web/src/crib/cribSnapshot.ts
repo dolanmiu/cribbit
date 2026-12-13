@@ -1,6 +1,8 @@
 import type {
+  Basket,
   Boards,
   CheckoutCritter,
+  Larder,
   RunningCrib,
   SharedClock,
   Sheet,
@@ -9,6 +11,7 @@ import type {
   Tallies,
 } from "@cribbit/crib";
 import type {
+  Delivery,
   NewPlugin,
   Purse,
   RunnerWrites,
@@ -40,8 +43,8 @@ export type CribMember = {
  * the crib as every runner sees it, plus the walls and furniture it draws,
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
- * the plugins they're given, the people who share it, the acorns it holds and
- * the tallies that turn up its treasures.
+ * the plugins they're given, the people who share it, the acorns it holds,
+ * the tallies that turn up its treasures and the groceries in its larder.
  */
 export type CribSnapshot = RunningCrib & {
   /** The owner first, then everyone else in the order they joined. */
@@ -58,6 +61,8 @@ export type CribSnapshot = RunningCrib & {
   readonly purse: Purse;
   /** The work done and looked over that turns up the crib's treasures. */
   readonly tallies: Tallies;
+  /** The groceries the household has ordered, kept in its fridges, freezers and pantries. */
+  readonly larder: Larder;
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */
@@ -112,6 +117,11 @@ export type OpenCrib = {
   readonly moveFurniture: (id: string, setting: FurnitureSetting) => void;
   /** Takes a piece away, giving the crib back what it cost. */
   readonly removeFurniture: (id: string) => void;
+  /**
+   * Orders groceries as the signed-in player, paid for from the crib's
+   * acorns as they last saw them, and says what was delivered.
+   */
+  readonly orderGroceries: (basket: Basket) => Promise<Delivery>;
   /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   /**
@@ -200,4 +210,17 @@ export type CribStore = RunnerWrites &
     moveFurniture(cribId: string, id: string, setting: FurnitureSetting): Promise<void>;
     /** Takes a piece away, giving its price back to the crib, as `uid`. */
     removeFurniture(cribId: string, id: string, uid: string): Promise<void>;
+    /**
+     * Delivers `basket` to the crib's larder as `uid`, paying for each
+     * grocery from `purse` in the write that delivers it, given the `larder`
+     * last heard. The rules refuse a grocery the purse can't cover, and the
+     * rest of the basket with it.
+     */
+    orderGroceries(
+      cribId: string,
+      uid: string,
+      basket: Basket,
+      purse: Purse,
+      larder: Larder,
+    ): Promise<Delivery>;
   };

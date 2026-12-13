@@ -51,13 +51,38 @@ export {
 export { diagramProblem, mermaidKinds } from "./furniture/diagrams";
 export {
   type FurnitureBlocks,
+  type FurnitureHolds,
   type FurnitureKeeps,
   type FurnitureSeat,
   type FurnitureSpec,
   type FurnitureUse,
   furnitureSpecs,
   type CatalogueAisle,
+  type KitchenStep,
 } from "./furniture/catalogue";
+export {
+  type GroceryAisle,
+  groceryAisles,
+  type GrocerySpec,
+  grocerySpecs,
+  type Keeping,
+} from "./food/groceries";
+export {
+  type Basket,
+  basketCost,
+  basketLines,
+  canDeliver,
+  countOf,
+  emptyLarder,
+  type Kept,
+  type Larder,
+  larderByPiece,
+  larderKept,
+  larderRoom,
+  mostToAdd,
+  type OrderHitches,
+  orderHitches,
+} from "./food/larder";
 export {
   foundTreasures,
   hasFound,

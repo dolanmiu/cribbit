@@ -15,6 +15,11 @@ import {
   ToyChest,
 } from "./HomePieces/HomePieces";
 import { KanbanBoard } from "./KanbanBoard/KanbanBoard";
+import { Freezer, Fridge } from "./KitchenPieces/ColdStorage";
+import { Microwave, Oven, Stove } from "./KitchenPieces/Cookers";
+import { DiningTable, Sink } from "./KitchenPieces/Dining";
+import { Pantry } from "./KitchenPieces/Pantry";
+import { KitchenCounter, StandMixer } from "./KitchenPieces/Worktops";
 import {
   BirdBath,
   GardenGnome,
@@ -62,6 +67,16 @@ const models: Readonly<Record<FurnitureKind, ComponentType<PieceProps>>> = {
   spyglass: Spyglass,
   "bird-bath": BirdBath,
   "stone-lantern": StoneLantern,
+  fridge: Fridge,
+  freezer: Freezer,
+  pantry: Pantry,
+  "kitchen-counter": KitchenCounter,
+  mixer: StandMixer,
+  stove: Stove,
+  oven: Oven,
+  microwave: Microwave,
+  sink: Sink,
+  "dining-table": DiningTable,
 };
 
 type FurnitureModelProps = {

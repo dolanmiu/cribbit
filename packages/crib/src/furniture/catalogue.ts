@@ -1,13 +1,27 @@
 import type { AgentActivity, FurnitureKind, NeedKind } from "@cribbit/models";
 
+import type { Keeping } from "../food/groceries";
 import type { HookSpec } from "./hooks";
+import { kitchenSpecs } from "./kitchenSpecs";
+import { inFront, inside } from "./seats";
 import { treasureSpecs } from "./treasureSpecs";
 
 /**
- * What a critter can do at a piece: an agent's step, such as reading at a
- * bookshelf, or seeing to a need, such as napping in a bed.
+ * What a piece does as a critter makes a meal at it: chopping or mixing, cooking on the hob, in the
+ * oven or the microwave, plating up and eating standing at a counter, eating
+ * sat at a table, or washing up after.
  */
-export type FurnitureUse = { readonly activity: AgentActivity } | { readonly need: NeedKind };
+export type KitchenStep = "chop" | "mix" | "hob" | "oven" | "microwave" | "serve" | "dine" | "wash";
+
+/**
+ * What a critter can do at a piece: an agent's step, such as reading at a
+ * bookshelf, seeing to a need, such as napping in a bed, or a step of making
+ * a meal, such as cooking on the stove.
+ */
+export type FurnitureUse =
+  | { readonly activity: AgentActivity }
+  | { readonly need: NeedKind }
+  | { readonly kitchen: KitchenStep };
 
 /**
  * Which sides of a piece critters walk round. Most they walk all the way
@@ -37,8 +51,11 @@ export type FurnitureSeat = {
  */
 export type FurnitureKeeps = "board" | "notes" | "diagrams";
 
-/** Where in the catalogue a piece is found: the shop's three aisles, or among the treasures. */
-export type CatalogueAisle = "work" | "home" | "garden" | "treasures";
+/** Where in the catalogue a piece is found: the shop's four aisles, or among the treasures. */
+export type CatalogueAisle = "work" | "home" | "kitchen" | "garden" | "treasures";
+
+/** The food a piece keeps for the household: which way, and how much it has room for. */
+export type FurnitureHolds = { readonly keeping: Keeping; readonly room: number };
 
 /** One piece in the catalogue: what it is, the ground it takes, and what critters do there. */
 export type FurnitureSpec = {
@@ -58,20 +75,8 @@ export type FurnitureSpec = {
   readonly hooks: readonly HookSpec[];
   /** What it keeps for agents, through the crib's tools, if anything. */
   readonly keeps?: FurnitureKeeps;
-};
-
-/**
- * Standing in a row in front of a piece, `reach` from its middle, facing it.
- * A solid piece's reach clears its front edge by more than a critter's
- * walking room, so a critter can get there.
- */
-const inFront = (reach: number, across: readonly number[] = [0]): FurnitureSeat[] => {
-  return across.map((x) => ({ x, z: reach, facing: Math.PI, rise: 0 }));
-};
-
-/** Sitting or lying in the middle of a piece, `rise` off the ground, facing out of its front. */
-const inside = (rise: number): FurnitureSeat[] => {
-  return [{ x: 0, z: 0.05, facing: 0, rise }];
+  /** The groceries it keeps for the household, if any: a fridge's, a freezer's or a pantry's. */
+  readonly holds?: FurnitureHolds;
 };
 
 /**
@@ -285,5 +290,6 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     seats: [],
     hooks: [],
   },
+  ...kitchenSpecs,
   ...treasureSpecs,
 };
