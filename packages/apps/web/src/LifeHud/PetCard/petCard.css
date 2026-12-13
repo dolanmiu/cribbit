@@ -1,0 +1,76 @@
+/*
+ * A pet's card: its face on a swatch of its coat beside its name, a line on
+ * what it's up to, its two needs as the critters' bars, and a slip saying
+ * what the crib has in for it.
+ */
+.pet-card {
+  display: grid;
+  width: 19rem;
+  gap: 0.55rem;
+}
+
+.pet-card .hud-card__header {
+  justify-content: flex-start;
+}
+
+.pet-card__face {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  place-items: center;
+}
+
+.pet-card__face .hud-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.pet-card__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.pet-card__doing {
+  margin: 0;
+  color: var(--hud-ink);
+  font-size: 0.9rem;
+}
+
+.pet-card__needs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.pet-card__larder {
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+}
+
+.pet-card__larder p {
+  margin: 0;
+}
+
+.pet-card__shop.pet-card__shop {
+  justify-self: start;
+  margin-top: 0.2rem;
+}
+
+.pet-card__rename.pet-card__rename {
+  justify-self: start;
+  color: var(--hud-muted);
+}
+
+.pet-card__rename-form {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* A pet has only two needs, one to a row, so its bars run to the card's edge. */
+.pet-card .need-meter {
+  grid-template-columns: 1.1rem 3.3rem 0.9rem minmax(0, 1fr);
+}

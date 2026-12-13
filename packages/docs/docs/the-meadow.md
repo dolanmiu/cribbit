@@ -50,8 +50,9 @@ The tray along the bottom holds everything else:
   supplies. When the count goes up, how much floats up beside it. See [Acorns](#acorns).
 - **Groceries**, the basket button, which opens the crib's online grocery shop. See
   [Groceries](./furniture.md#groceries).
-- **Pet shop**, the paw button, which opens the crib's pet shop, for plants to grow in the
-  aquariums. See [The pet shop](./furniture.md#the-pet-shop).
+- **Pet shop**, the paw button, which opens the crib's pet shop, for cats and dogs to adopt, their
+  food and toys, and plants to grow in the aquariums. See
+  [The pet shop](./furniture.md#the-pet-shop).
 - **Options**, and the **mode switch**: **Live**, **Build** and **Buy**.
 
 ## Day and night
@@ -67,8 +68,8 @@ There's no clock or day count to read, and nothing to set: the time is the owner
 
 ## Live mode
 
-Live is for watching and looking closer. Click a critter, a piece of furniture or a flower to open
-its card. **Escape** closes a card.
+Live is for watching and looking closer. Click a critter, a piece of furniture, a flower or a pet
+to open its card. **Escape** closes a card.
 
 ### A critter's card
 
@@ -144,6 +145,12 @@ to 24 of them. A flower's card says what the work was, who finished it and when,
 **keepsake** its agent left: a page or pull request opens in a new tab, and a file's path can be
 copied. A flower with a paper tag has one.
 
+### A pet's card
+
+A pet's card has its name and coat, what it's up to, its two needs (**Fed** and **Play**) as bars,
+and what the crib has in for it, with a button to the pet shop. **Rename** gives it a new name for
+everyone. See [Pets](./furniture.md#pets).
+
 ## What the critters are doing
 
 You can read the meadow without opening anything:
@@ -174,6 +181,10 @@ You can read the meadow without opening anything:
   free. See [Sending a critter](./furniture.md#sending-a-critter).
 - **Chatting**: two critters on the bench, with each line over its speaker's head. Their agents
   are really talking, about the household's recent work (see the [CLI](./cli.md#chats)).
+
+The crib's cats and dogs go about among them on their own: pottering, napping, playing with their
+toys, and eating from a bowl when they're hungry, or sitting by an empty one when there's no food
+in. See [Pets](./furniture.md#pets).
 
 The work yard shows the queue too. Each waiting task is a card on the board at the yard's far end and a
 sheet of paper on its critter's desk. A critter takes the card down as it starts the task, and hands
@@ -324,7 +335,7 @@ of its own on the **Crib** page.
 
 The needs are labelled meters, the roster and modes are labelled groups, and the line under
 **Pause** and **Play** announces what's happening. With reduced motion turned on in your system's settings, critters
-stop walking about and the meadow keeps still. Choosing critters works from the keyboard through the
+and pets stop walking about and the meadow keeps still. Choosing critters works from the keyboard through the
 roster; building, placing furniture and opening cards still need a pointer.
 
 On narrower screens the tray folds into three compact rows, and on a phone cards take the full

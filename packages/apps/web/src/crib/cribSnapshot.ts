@@ -4,7 +4,6 @@ import type {
   CheckoutCritter,
   Larder,
   PetBasket,
-  PetStock,
   RunningCrib,
   SharedClock,
   Sheet,
@@ -17,6 +16,7 @@ import type {
 } from "@cribbit/crib";
 import type {
   Delivery,
+  NewPet,
   NewPlugin,
   Purse,
   RunnerWrites,
@@ -31,6 +31,8 @@ import type {
   Errand,
   MemberRole,
   PermissionAnswer,
+  PetCoat,
+  PetSpecies,
   ReviewVerdict,
 } from "@cribbit/models";
 
@@ -78,8 +80,6 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly tallies: Tallies;
   /** How each fish tank and terrarium has been kept, by the piece it keeps. */
   readonly tanks: readonly StoredTank[];
-  /** What the crib has from the pet shop and hasn't used yet, such as plants still to plant. */
-  readonly petStock: PetStock;
   /** What grows in each aquarium, by the piece. */
   readonly plantings: readonly StoredPlanting[];
 };
@@ -163,6 +163,13 @@ export type OpenCrib = {
    */
   readonly plant: (furnitureId: string, plant: AquaticPlantKind) => Promise<void>;
   readonly takeOutPlant: (furnitureId: string, plant: AquaticPlantKind) => Promise<void>;
+  /**
+   * Brings home a `species` in `coat` called `name` from the pet shop, as the
+   * signed-in player, paid for from the crib's acorns as they last saw them.
+   */
+  readonly adoptPet: (species: PetSpecies, coat: PetCoat, name: string) => Promise<void>;
+  /** Calls the pet `petId` `name` from now on, as the signed-in player. */
+  readonly renamePet: (petId: string, name: string) => Promise<void>;
   /** Chooses where the crib runs, which only its owner may, and hosting only on a subscription. */
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   /**
@@ -298,4 +305,8 @@ export type CribStore = RunnerWrites &
       furnitureId: string,
       plant: AquaticPlantKind,
     ): Promise<void>;
+    /** Brings `pet` home as `uid` at the meadow `minute`, paid for from `purse` in the same write. */
+    adoptPet(cribId: string, uid: string, pet: NewPet, minute: number, purse: Purse): Promise<void>;
+    /** Calls the pet `petId` `name`, as `uid`. */
+    renamePet(cribId: string, uid: string, petId: string, name: string): Promise<void>;
   };

@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { acornSettings, petSupplyKinds } from "@cribbit/models";
+import { acornSettings, petPrices, petSupplyKinds } from "@cribbit/models";
 
+import type { StoredPlanting } from "../pets/plantings";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { createFurnishingsStore } from "./furnitureStore";
-import { createPetStore, type PetGoods } from "./petStore";
+import { createPetStore } from "./petStore";
 
 vi.mock(
   "firebase/firestore",
@@ -59,23 +60,49 @@ describe("createPetStore", () => {
     });
   });
 
-  it("follows what's at home and what's planted where, once both are heard", async () => {
+  it("follows what's planted where", async () => {
     const store = createPetStore(db);
-    const seen: PetGoods[] = [];
+    const seen: (readonly StoredPlanting[])[] = [];
 
     firestore.docs.set(suppliesPath, { stock: every({ eelgrass: 1 }) });
-    const stop = store.watch(
+    const stop = store.watchPlantings(
       "crib-1",
-      (goods) => seen.push(goods),
+      (plantings) => seen.push(plantings),
       () => {},
     );
 
     await store.plant("crib-1", "uid-1", "tank-1", "eelgrass");
     stop();
 
-    expect(seen.at(-1)).toEqual({
-      stock: {},
-      plantings: [{ furnitureId: "tank-1", plants: { eelgrass: 1 } }],
+    expect(seen.at(-1)).toEqual([{ furnitureId: "tank-1", plants: { eelgrass: 1 } }]);
+    expect(firestore.docs.get(suppliesPath)).toMatchObject({ stock: every({}) });
+  });
+
+  it("brings a pet home fed, paid for from the purse in the same write, and renames it", async () => {
+    const store = createPetStore(db);
+
+    await store.adopt(
+      "crib-1",
+      "uid-1",
+      { id: "pet-1", name: "Mochi", species: "cat", coat: "ginger" },
+      600,
+      { acorns: acornSettings.starting, stored: false },
+    );
+    await store.rename("crib-1", "uid-2", "pet-1", "Tofu");
+
+    expect(firestore.docs.get("cribs/crib-1/pets/pet-1")).toMatchObject({
+      name: "Tofu",
+      species: "cat",
+      coat: "ginger",
+      adoptedAt: 600,
+      fedAt: 600,
+      ate: null,
+      adoptedBy: "uid-1",
+      changedBy: "uid-2",
+    });
+    expect(firestore.docs.get(pursePath)).toMatchObject({
+      acorns: acornSettings.starting - petPrices.cat,
+      change: { kind: "adopted", id: "pet-1" },
     });
   });
 

@@ -16,6 +16,7 @@ import {
   mealSchema,
   memberSchema,
   orderSchema,
+  petSchema,
   petSuppliesSchema,
   planSchema,
   plantingSchema,
@@ -199,6 +200,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isPlanting(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), plantingSchema)));
+  }
+
+  get isPet(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), petSchema)));
   }
 
   get isHook(): BooleanFunction {

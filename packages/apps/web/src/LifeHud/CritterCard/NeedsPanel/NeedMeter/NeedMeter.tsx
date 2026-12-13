@@ -6,6 +6,8 @@ import { bandOf } from "../../../../critters/needs/needViews";
 import { RefillIcon } from "../../../HudIcon";
 import { NeedIcon } from "../../../NeedIcon";
 
+import "../../../needMeter.css";
+
 type NeedMeterProps = {
   kind: NeedKind;
   /** How full the need is, from 0 to 100. */

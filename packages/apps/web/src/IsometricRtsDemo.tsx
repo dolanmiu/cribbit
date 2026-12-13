@@ -47,7 +47,8 @@ const buildKey = (event: KeyboardEvent<HTMLElement>): "undo" | "redo" | null => 
 /** What a click in the meadow chose, whose card the tray raises in Live. */
 type Chosen =
   | { readonly kind: "piece"; readonly id: string }
-  | { readonly kind: "flower"; readonly taskId: string };
+  | { readonly kind: "flower"; readonly taskId: string }
+  | { readonly kind: "pet"; readonly petId: string };
 
 /**
  * The full-screen meadow and its one floating tray, showing an open crib. It
@@ -75,6 +76,8 @@ export const IsometricRtsDemo = ({
   buyPetSupplies,
   plant,
   takeOutPlant,
+  adoptPet,
+  renamePet,
 }: OpenCrib) => {
   const pan = useCameraPan();
   const [mode, setMode] = useState<HudMode>("live");
@@ -89,13 +92,14 @@ export const IsometricRtsDemo = ({
     removeFurniture,
   });
 
-  // The piece or flower whose card is open, in Live; it closes if the thing goes.
+  // The piece, flower or pet whose card is open, in Live; it closes if the thing goes.
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const choosePiece = useCallback(
     (piece: PlacedFurniture) => setChosen({ kind: "piece", id: piece.id }),
     [],
   );
   const chooseFlower = useCallback((taskId: string) => setChosen({ kind: "flower", taskId }), []);
+  const choosePet = useCallback((petId: string) => setChosen({ kind: "pet", petId }), []);
   // The critter whose card shows when no piece's or flower's does.
   const [critter, setCritter] = useState<string | null>(null);
   const chooseCritter = useCallback((critterId: string) => {
@@ -117,6 +121,10 @@ export const IsometricRtsDemo = ({
   const flower =
     live && chosen?.kind === "flower" && crib.tasks.some(({ id }) => id === chosen.taskId)
       ? chosen.taskId
+      : null;
+  const pet =
+    live && chosen?.kind === "pet" && crib.pets.some(({ id }) => id === chosen.petId)
+      ? chosen.petId
       : null;
 
   const handleModeChange = (nextMode: HudMode) => {
@@ -187,6 +195,9 @@ export const IsometricRtsDemo = ({
             plan={crib.plan}
             tasks={crib.tasks}
             onUsers={setUsers}
+            pets={crib.pets}
+            petStock={crib.petStock}
+            onPet={live ? choosePet : null}
           />
           <TaskGarden
             chosen={flower}
@@ -238,6 +249,8 @@ export const IsometricRtsDemo = ({
           buyPetSupplies,
           plant,
           takeOutPlant,
+          adoptPet,
+          renamePet,
         }}
         mode={mode}
         onModeChange={handleModeChange}
@@ -246,6 +259,7 @@ export const IsometricRtsDemo = ({
           piece,
           using: piece === null ? [] : (users.get(piece.id) ?? []),
           flower,
+          pet,
           critter,
           chooseCritter,
           close: closeCard,

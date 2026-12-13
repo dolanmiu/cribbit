@@ -43,20 +43,28 @@ export type { TankDocument } from "./tank";
 export { tankSchema } from "./tank";
 export type {
   AquaticPlantKind,
+  PetFoodKind,
   PetSuppliesDocument,
   PetSupplyChangeKind,
   PetSupplyKind,
+  PetToyKind,
 } from "./petSupply";
 export {
   aquaticPlantKinds,
+  isPetFood,
   isPetSupply,
   mostOfOneSupply,
+  petFoodKinds,
   petSuppliesId,
   petSuppliesSchema,
   petSupplyChangeKinds,
+  petSupplyFor,
   petSupplyKinds,
   petSupplyPrices,
+  petToyKinds,
 } from "./petSupply";
+export type { PetCoat, PetDocument, PetSpecies } from "./pet";
+export { petCoatKinds, petCoats, petPrices, petSchema, petSpecies } from "./pet";
 export type { PlantingDocument } from "./planting";
 export { mostPlants, plantingSchema, plantRoom } from "./planting";
 export { keepsakePlaces, keepsakeSchema } from "./keepsake";

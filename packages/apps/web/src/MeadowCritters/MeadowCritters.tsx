@@ -6,11 +6,13 @@ import {
   critterNeedsAt,
   minuteAt,
   orderedPieceAt,
+  type PetStock,
   type QueuedTask,
   type SharedClock,
   type Sheet,
   type StoredChat,
   type StoredCritter,
+  type StoredPet,
   type StoredPlanting,
   type StoredTank,
   workToReview,
@@ -30,12 +32,14 @@ import { groundBlockers } from "../critters/walking/meadowGrounds";
 import type { PlacedFurniture } from "../furniture/footprint";
 import { tankLooksAt, tankLooksFrom } from "../furniture/tankLooks";
 import { HeldStill } from "../FurnitureModel/heldStill";
+import { petHaunts } from "../pets/petPlaces";
 import { useWallClock } from "../useWallClock";
 import { BathTime } from "./BathTime/BathTime";
 import { BlurAnchors } from "./BlurAnchors/BlurAnchors";
 import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { Furnishings } from "./Furnishings/Furnishings";
+import { MeadowPets } from "./MeadowPets/MeadowPets";
 import { OutTray } from "./OutTray/OutTray";
 import { PlayTime } from "./PlayTime/PlayTime";
 import { SpeechAnchors } from "./SpeechAnchors/SpeechAnchors";
@@ -81,7 +85,17 @@ type MeadowCrittersProps = {
   readonly blurs?: ReadonlyMap<string, HTMLElement>;
   /** Told who is using which piece whenever that changes, for the piece's card to say. */
   readonly onUsers?: (users: PieceUsers) => void;
+  /** The crib's cats and dogs, who go about the home on their own. */
+  readonly pets?: readonly StoredPet[];
+  /** What the crib has in for its pets: their food and toys. */
+  readonly petStock?: PetStock;
+  /** What clicking a pet does in this mode, if anything: in Live, it opens its card. */
+  readonly onPet?: ((petId: string) => void) | null;
 };
+
+/** No pets, nor anything for them, in a crib that has none yet. */
+const noPets: readonly StoredPet[] = [];
+const noPetStock: PetStock = {};
 
 /** The critters using each piece now, by the piece's id. */
 export type PieceUsers = ReadonlyMap<string, readonly string[]>;
@@ -116,6 +130,7 @@ const lookAgainMs = 1000;
  * basin, with suds and steam about it (`BathTime`) and a blur over it while
  * it's in the water (`BlurAnchors`); a grubby one trails stink, and a clean
  * one sparkles.
+ * The crib's cats and dogs go about the home among them (`MeadowPets`).
  * The furniture is drawn here, since it shows who is using it. When a task begins or
  * ends it calls at the board or the tray on the way (`useTrips`). So every
  * player sees the same meadow, and nothing is written as a critter walks.
@@ -140,6 +155,9 @@ export const MeadowCritters = memo(
     bubbles,
     blurs = noBlurs,
     onUsers,
+    pets = noPets,
+    petStock = noPetStock,
+    onPet = null,
   }: MeadowCrittersProps) => {
     const household = critters.length;
     const blockers = useMemo(
@@ -155,6 +173,7 @@ export const MeadowCritters = memo(
         ),
       [furniture, lifted, plan],
     );
+    const haunts = useMemo(() => petHaunts(home, blockers), [home, blockers]);
     const still = usePrefersReducedMotion();
     const nowMs = useWallClock(lookAgainMs);
     const minute = minuteAt(clock, nowMs);
@@ -244,6 +263,15 @@ export const MeadowCritters = memo(
             whereabouts={whereabouts}
           />
         ))}
+        <MeadowPets
+          blockers={blockers}
+          haunts={haunts}
+          minute={minute}
+          onPet={onPet}
+          petStock={petStock}
+          pets={pets}
+          still={still}
+        />
         <BathTime critters={critters} places={places} still={still} whereabouts={whereabouts} />
         <PlayTime places={places} still={still} whereabouts={whereabouts} />
         <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />

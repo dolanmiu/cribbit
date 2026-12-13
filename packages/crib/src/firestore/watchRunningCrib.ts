@@ -12,6 +12,7 @@ import { cribChildPath, cribPath } from "@cribbit/models";
 import type { StoredMeal } from "../food/meal";
 import type { StoredOrder } from "../orders/order";
 import type { RunningCrib, StoredCritter } from "../runningCrib";
+import { petsOf, stockFrom, suppliesRef } from "./petStore";
 import {
   cribOf,
   critterOf,
@@ -37,11 +38,14 @@ type CribParts = {
   tasks?: RunningCrib["tasks"];
   furniture?: RunningCrib["furniture"];
   larder?: RunningCrib["larder"];
+  pets?: RunningCrib["pets"];
+  petStock?: RunningCrib["petStock"];
 };
 
 /** The whole crib, once every listener has reported. */
 const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => {
   const { crib, runners, critters, holders, meals, orders, tasks, furniture, larder } = parts;
+  const { pets, petStock } = parts;
 
   if (
     !crib ||
@@ -52,7 +56,9 @@ const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => 
     !orders ||
     !tasks ||
     !furniture ||
-    !larder
+    !larder ||
+    !pets ||
+    !petStock
   ) {
     return null;
   }
@@ -70,12 +76,14 @@ const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => 
     tasks,
     furniture,
     larder,
+    pets,
+    petStock,
   };
 };
 
 /**
  * Calls back with the crib as a runner needs it whenever any part of it
- * changes, and returns how to stop. Nine listeners feed one crib, which is
+ * changes, and returns how to stop. Eleven listeners feed one crib, which is
  * held back until each has reported once, so nobody acts on a crib half-loaded.
  * The documents' shapes come from `@cribbit/models`, and the rules refuse any
  * write that strays from them, so what is read back is trusted to have that
@@ -107,7 +115,16 @@ export const watchRunningCrib = (
     report({ crib: cribOf(stored) });
   };
   const children = (
-    name: "runners" | "critters" | "leases" | "meals" | "orders" | "tasks" | "furniture" | "larder",
+    name:
+      | "runners"
+      | "critters"
+      | "leases"
+      | "meals"
+      | "orders"
+      | "tasks"
+      | "furniture"
+      | "larder"
+      | "pets",
   ) => collection(db, cribChildPath(cribId, name));
   const listeners = [
     onSnapshot(doc(db, cribPath(cribId)), onCrib, onError),
@@ -152,6 +169,16 @@ export const watchRunningCrib = (
     onSnapshot(
       children("larder"),
       (snapshot: QuerySnapshot) => report({ larder: larderOf(snapshot.docs) }),
+      onError,
+    ),
+    onSnapshot(
+      children("pets"),
+      (snapshot: QuerySnapshot) => report({ pets: petsOf(snapshot.docs) }),
+      onError,
+    ),
+    onSnapshot(
+      suppliesRef(db, cribId),
+      (snapshot: DocumentSnapshot) => report({ petStock: stockFrom(snapshot) }),
       onError,
     ),
   ];

@@ -21,14 +21,17 @@ import {
   type LeaseDocument,
   type MealDocument,
   type OrderDocument,
+  type PetDocument,
   type RunnerDocument,
 } from "@cribbit/models";
 
 import { clockStopsAt, minuteAt } from "../clock";
 import type { StoredOrder } from "../orders/order";
+import { stockOf } from "../pets/petSupplies";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
 import type { StatusChange } from "../runner/taskQueue";
 import { ownTimeZone } from "../timeZone";
+import { petRef, stockFrom, suppliesChange, suppliesRef } from "./petStore";
 import { clockOf, type StoredCrib } from "./readCrib";
 
 type DutyOf<Type extends RunnerDuty["type"]> = Extract<RunnerDuty, { type: Type }>;
@@ -302,6 +305,30 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
       }),
 
     forget: (cribId, _runner, { runnerId }) => deleteDoc(runnerRef(cribId, runnerId)),
+
+    // A pet's meal and the food it eats go in one write, as the rules ask. A
+    // pet someone fed since this runner looked, or food gone since, it leaves be.
+    feedPet: (cribId, runner, { petId, food, minute, fedAt }) =>
+      runTransaction(db, async (transaction) => {
+        const pet = petRef(db, cribId, petId);
+        const supplies = suppliesRef(db, cribId);
+        const stored = (await transaction.get(pet)).data() as PetDocument | undefined;
+        const stock = stockFrom(await transaction.get(supplies));
+
+        if (stored === undefined || stored.fedAt !== fedAt || stockOf(stock, food) < 1) {
+          return;
+        }
+
+        transaction.update(pet, {
+          fedAt: minute,
+          ate: food,
+          changedBy: runner.uid,
+          changedAt: serverTimestamp(),
+        });
+        transaction.set(supplies, suppliesChange({ [food]: -1 }, "eaten", petId, runner.uid), {
+          merge: true,
+        });
+      }),
 
     ask: (cribId, runner, { critterId, question }) =>
       updateHeld(cribId, runner, critterId, { question }),

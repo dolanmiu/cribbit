@@ -1,5 +1,6 @@
 import {
   type AgentQuestion,
+  type PetFoodKind,
   type RunnerKind,
   runnerSettings,
   type StoredNeeds,
@@ -11,6 +12,8 @@ import type { CritterNeeds } from "../needs/needs";
 import { critterNeedsAt } from "../needs/needsAt";
 import { breaksOf, mayStartBreak } from "../needs/passMinute";
 import { errandMinutes, isWaiting, type StoredOrder } from "../orders/order";
+import { eatsBelow, petLevelsAt } from "../pets/petNeeds";
+import { mealFor, toysOwned } from "../pets/pets";
 import type { RunningCrib, SharedClock, StoredCritter, StoredRunner } from "../runningCrib";
 import { assignCritters, byArrival } from "./assignCritters";
 import { sampleAgentDuties } from "./sampleAgent";
@@ -74,6 +77,17 @@ export type RunnerDuty =
   | { readonly type: "dropOrder"; readonly critterId: string; readonly order: StoredOrder }
   /** Clear away the record of a runner long gone. */
   | { readonly type: "forget"; readonly runnerId: string }
+  /**
+   * Give a hungry pet a meal of what the crib has in for it, as it goes to
+   * eat on its own, unless someone fed it since `fedAt`.
+   */
+  | {
+      readonly type: "feedPet";
+      readonly petId: string;
+      readonly food: PetFoodKind;
+      readonly minute: number;
+      readonly fedAt: number;
+    }
   /** Ask, for a held critter with no agent, what the sample household asks of you. */
   | { readonly type: "ask"; readonly critterId: string; readonly question: AgentQuestion }
   /** Let a held critter with no agent stop waiting, now someone has answered it. */
@@ -235,6 +249,20 @@ const critterDuties = (
   });
 };
 
+/** A meal for each pet hungry enough to eat, of what the crib has in for it. */
+const petDuties = (crib: RunningCrib, nowMs: number): RunnerDuty[] => {
+  const minute = minuteAt(crib.clock, nowMs);
+
+  return crib.pets.flatMap((pet): RunnerDuty[] => {
+    const toys = toysOwned(crib.petStock, pet.species).length;
+    const food = mealFor(pet, crib.petStock, minute);
+
+    return petLevelsAt(pet, toys, minute).fed >= eatsBelow || food === null
+      ? []
+      : [{ type: "feedPet", petId: pet.id, food, minute, fedAt: pet.fedAt }];
+  });
+};
+
 const forgetDuties = (runners: readonly StoredRunner[], nowMs: number): RunnerDuty[] => {
   return runners
     .filter((runner) => nowMs - runner.heartbeatAtMs >= ms(runnerSettings.forgetAfterSeconds))
@@ -249,7 +277,8 @@ const forgetDuties = (runners: readonly StoredRunner[], nowMs: number): RunnerDu
  * each runner claims and hands back only its own, and the rules refuse any
  * claim on a critter whose runner is still beating. Two runners that briefly
  * see the crib differently can leave a critter waiting a moment, but never
- * run it twice.
+ * run it twice. The pets, which nobody holds, the first runner to arrive
+ * feeds, as it forgets runners long gone.
  */
 export const runnerDuties = (crib: RunningCrib, runnerId: string, nowMs: number): RunnerDuty[] => {
   const me = crib.runners.find((runner) => runner.id === runnerId);
@@ -273,7 +302,7 @@ export const runnerDuties = (crib: RunningCrib, runnerId: string, nowMs: number)
     ...heartbeat,
     ...clockDuties(crib.clock, rank, nowMs),
     ...critterDuties(crib, runnerId, live, nowMs),
-    ...(rank === 0 ? forgetDuties(crib.runners, nowMs) : []),
+    ...(rank === 0 ? [...petDuties(crib, nowMs), ...forgetDuties(crib.runners, nowMs)] : []),
   ];
 };
 
@@ -294,6 +323,9 @@ export const dutyKey = (duty: RunnerDuty): string => {
     }
     case "forget": {
       return `${duty.type}:${duty.runnerId}`;
+    }
+    case "feedPet": {
+      return `${duty.type}:${duty.petId}`;
     }
     default: {
       return duty.type;

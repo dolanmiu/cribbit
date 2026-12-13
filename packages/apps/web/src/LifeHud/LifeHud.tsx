@@ -22,6 +22,7 @@ import { FlowerCard } from "./FlowerCard/FlowerCard";
 import { RecentreIcon } from "./HudIcon";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
+import { PetCard } from "./PetCard/PetCard";
 import { PieceCard } from "./PieceCard/PieceCard";
 import { PlayPause } from "./PlayPause/PlayPause";
 import { Purse } from "./Purse/Purse";
@@ -78,12 +79,14 @@ export type HudMeadow = Pick<
   | "buyPetSupplies"
   | "plant"
   | "takeOutPlant"
+  | "adoptPet"
+  | "renamePet"
 >;
 
 /**
  * What was clicked in the meadow, whose card shows in Live: a piece of
- * furniture, or the flower a finished task left, in place of the critter's;
- * otherwise the critter picked in the meadow or the roster.
+ * furniture, the flower a finished task left, or a pet, in place of the
+ * critter's; otherwise the critter picked in the meadow or the roster.
  */
 export type HudChosen = {
   readonly piece: PlacedFurniture | null;
@@ -91,6 +94,8 @@ export type HudChosen = {
   readonly using: readonly string[];
   /** The finished task whose flower was clicked. */
   readonly flower: string | null;
+  /** The pet clicked. */
+  readonly pet: string | null;
   /** The critter picked last, or `null` before anyone is, for the first in the household. */
   readonly critter: string | null;
   /** Picks a critter, closing any piece's or flower's card for its own. */
@@ -145,6 +150,8 @@ export const LifeHud = ({
   const found = useFoundTreasure(meadow.crib);
   const statusMessage = panMessages[panStatus] ?? modeNote ?? found;
   const [shop, setShop] = useState<ShopName | null>(null);
+  const pet = meadow.crib.pets.find(({ id }) => id === chosen.pet) ?? null;
+  const showsCritter = chosen.piece === null && chosen.flower === null && pet === null;
 
   return (
     <TooltipProvider delay={250}>
@@ -217,7 +224,18 @@ export const LifeHud = ({
         {mode === "live" && chosen.piece === null && chosen.flower !== null && (
           <FlowerCard crib={meadow.crib} onClose={chosen.close} taskId={chosen.flower} />
         )}
-        {mode === "live" && chosen.piece === null && chosen.flower === null && (
+        {mode === "live" && chosen.piece === null && chosen.flower === null && pet !== null && (
+          <PetCard
+            key={pet.id}
+            minute={life.minute}
+            onClose={chosen.close}
+            onPetShop={() => setShop("pets")}
+            onRename={meadow.renamePet}
+            pet={pet}
+            petStock={meadow.crib.petStock}
+          />
+        )}
+        {mode === "live" && showsCritter && (
           <CritterCard
             crib={meadow.crib}
             critter={selected}

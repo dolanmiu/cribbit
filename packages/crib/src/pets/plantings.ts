@@ -5,7 +5,7 @@ import {
   plantRoom,
 } from "@cribbit/models";
 
-import { type PetStock, petSupplySpecs, type PlantPlace, stockOf } from "./petSupplies";
+import { type PetStock, plantGrows, type PlantPlace, stockOf } from "./petSupplies";
 
 /** What grows in one aquarium, by the id of its piece, as its planting stores it. */
 export type StoredPlanting = {
@@ -55,7 +55,7 @@ export const placedPlants = (plants: readonly AquaticPlantKind[]): readonly Plac
   const taken = new Map<PlantPlace, number>();
 
   return plants.map((kind) => {
-    const place = petSupplySpecs[kind].grows;
+    const place = plantGrows[kind];
     const nth = taken.get(place) ?? 0;
 
     taken.set(place, nth + 1);

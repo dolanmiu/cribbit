@@ -12,7 +12,7 @@ import { PetShop } from "../PetShop/PetShop";
 export type ShopName = "market" | "pets";
 
 type ShopButtonsProps = {
-  readonly meadow: Pick<OpenCrib, "crib" | "orderGroceries" | "buyPetSupplies">;
+  readonly meadow: Pick<OpenCrib, "crib" | "orderGroceries" | "buyPetSupplies" | "adoptPet">;
   /** The shop open on the tablet, if one is. */
   readonly shop: ShopName | null;
   readonly onShopChange: (shop: ShopName | null) => void;
@@ -71,6 +71,7 @@ export const ShopButtons = ({ meadow, shop, onShopChange }: ShopButtonsProps) =>
         orderGroceries={meadow.orderGroceries}
       />
       <PetShop
+        adoptPet={meadow.adoptPet}
         buyPetSupplies={meadow.buyPetSupplies}
         crib={meadow.crib}
         onOpenChange={openChange("pets")}

@@ -102,7 +102,8 @@ listeners, for every player in the crib at once.
 - A local crib is run by the computers of everyone in it (see
   `packages/docs/docs/running-a-crib.md`). How a crib runs lives in
   `@cribbit/crib`, shared with every other kind of runner: `CribSnapshot` is
-  its `RunningCrib` plus the plan and the pet shop's goods, and
+  its `RunningCrib` (with its pets and pet supplies) plus the plan and what's
+  planted in the aquariums, and
   `firestoreCribStore` builds on its `watchRunningCrib` and
   `createRunnerWrites`, following it all in `followCrib`. `src/crib/runner` holds only
   what is the web app's own: `useCribRunner` makes each open tab a runner (with no
@@ -257,9 +258,23 @@ its own write. A fridge, freezer or pantry's card opens it up
 a button into the shop.
 
 The pet shop, behind the tray's paw button, is `LifeHud/PetShop`: Pondweed &
-Paws, the same tablet selling aquatic plants (`petSupplySpecs`), with room for
-cats, dogs and other pets' aisles later. `buyPetSupplies` brings a basket home
-(`cribs/{cribId}/petSupplies/main`) paid for in the same write. An aquarium's
+Paws, the same tablet with cats and dogs to adopt, their food and toys, and
+aquatic plants (`petSupplySpecs`). Its Cats & dogs aisle has a tile for each
+coat (`AdoptTile`) and the adoption form in the receipt's place (`Adoption`);
+`adoptPet` brings the pet home (`cribs/{cribId}/pets`), paid for in the same
+write. `buyPetSupplies` brings a basket home
+(`cribs/{cribId}/petSupplies/main`) paid for in the same write.
+`PetSupplyIcon` draws every supply, and `PetIcon` a cat's or dog's face.
+
+The crib's pets go about the home on their own (`MeadowCritters/MeadowPets`):
+`pets/petPlaces` picks the spots they haunt near the middle of the furniture,
+off the meadow's fixtures and clear of furniture and walls (`petHaunts`), and
+where each goes for what `petDoingAt` says it's doing (`petPlaces`).
+`WalkingPet` trots there round the same blockers as the critters and holds a
+pose (`petPosture`): sitting, eating over its bowl, waiting by an empty one,
+pouncing about its toy, or napping on its side. Clicking one in Live opens
+`LifeHud/PetCard`: its needs as the critters' bars (`needMeter.css`, shared),
+what the crib has in for it, and a rename. An aquarium's
 card plants them (`PieceCard/Planting`): what grows in it, each with a button
 to take it out, and what's at home, each with one to plant it, as many as it
 has room for (`plantRoomOf`), with a button to the pet shop. `plant` and

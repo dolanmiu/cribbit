@@ -1,9 +1,18 @@
 /*
- * Pondweed & Paws' own touches on the shop: a pond-teal awning, and its
- * aisle of aquatic plants tinted like clear water.
+ * Pondweed & Paws' own touches on the shop: a pond-teal awning, its aisles
+ * tinted for what's on them (warm for pets and their things, clear water for
+ * the plants), and the adoption form standing in for the receipt.
  */
 .shop[data-shop="pets"] {
   --awning: #7dbcc5;
+}
+
+.shop__shelf[data-aisle="pet-food"] {
+  --aisle-tint: #f6e5c8;
+}
+
+.shop__shelf[data-aisle="pet-toys"] {
+  --aisle-tint: #f3dbe0;
 }
 
 .shop__shelf[data-aisle="aquatic-plants"] {
@@ -13,4 +22,25 @@
 .pet-shop__note {
   color: var(--muted-foreground);
   font-size: 0.85rem;
+}
+
+/* The pet picked out to take home stands out on its shelf. */
+.adopt-tile[data-chosen="true"] {
+  border-color: var(--deep-leaf);
+  box-shadow:
+    0 0 0 2px var(--deep-leaf),
+    0 2px 5px rgb(83 105 93 / 8%);
+}
+
+.adoption__who {
+  color: var(--deep-leaf);
+  font-weight: 700;
+  text-align: center;
+}
+
+.adoption__name {
+  display: grid;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  gap: 0.25rem;
 }

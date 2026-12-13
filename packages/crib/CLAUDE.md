@@ -91,12 +91,20 @@ and on Web Crypto, which both have too.
   why it can't be delivered (`orderHitches`), and which piece each grocery
   sits in (`larderByPiece`). All are pure.
 - `pets/petSupplies.ts` is the pet shop's catalogue (`petSupplySpecs`): each
-  supply's name, aisle, pack and, for an aquatic plant, where in a tank it
-  grows; and what a basket costs (`petBasketCost`). `pets/plantings.ts` reads
-  what grows in an aquarium: how many it has room for (`plantRoomOf`), its
-  plants back to front (`plantsIn`), the spot each takes (`placedPlants`, the
-  same in the meadow and on the card) and the lines a count lists
-  (`plantLines`). Cats, dogs and other pets will join them under `pets/`.
+  supply's name, aisle and pack, where in a tank each aquatic plant grows
+  (`plantGrows`), and what a basket costs (`petBasketCost`).
+  `pets/plantings.ts` reads what grows in an aquarium: how many it has room
+  for (`plantRoomOf`), its plants back to front (`plantsIn`), the spot each
+  takes (`placedPlants`, the same in the meadow and on the card) and the lines
+  a count lists (`plantLines`). `pets/pets.ts` is the crib's cats and dogs
+  (`StoredPet`): their coats' names, the name the shop suggests
+  (`suggestedPetName`), and the food and toys each kind has in (`mealFor`
+  picks the next meal by a hash, so every runner picks the same).
+  `pets/petNeeds.ts` works out a pet's two needs, Fed and Play, from the
+  clock (`petLevelsAt`), and `pets/petDay.ts` what it's doing
+  (`petDoingAt`: eating, playing, napping, waiting by an empty bowl or
+  pottering between haunts). Nothing is written as a pet goes about: only its
+  meals are, by the first runner (`feedPet`), from the crib's supplies.
   `food/dishes.ts` is the cookbook (`dishSpecs`): what goes in each dish (a
   slot of groceries that will each do), how it's got ready (`chop`, `mix`)
   and what it cooks on. `food/meal.ts` is a meal as it goes: its stages
@@ -168,11 +176,14 @@ and on Web Crypto, which both have too.
   a time, each paid for in the write that delivers it. `createTankStore`
   follows every tank's upkeep and writes the minute of a care, as whoever did
   it; `freshTank` is a tank's upkeep as it's bought, and putting a piece away
-  clears its tank's. `createPetStore` follows the crib's pet supplies and
-  every aquarium's plants, brings a basket home paid for in the same write,
-  and moves a plant between home and a tank, the supplies and the planting
-  in one batch so the rules can check every plant is accounted for. Putting
-  an aquarium away gives its plants back.
+  clears its tank's. `createPetStore` follows every aquarium's plants,
+  brings a basket home paid for in the same write, moves a plant between home
+  and a tank, the supplies and the planting in one batch so the rules can
+  check every plant is accounted for, and adopts a pet (paid for in the same
+  write) or renames one. A plant or a meal writes only the counts it moves,
+  so the rules check only those. Putting an aquarium away gives its plants
+  back. `watchRunningCrib` follows the pets and the supplies with the rest,
+  since the first runner feeds hungry pets from them.
   `moveIn` writes a checkout's critter the first time it's run.
   `answerQuestion` answers what a critter's agent asks, earning for a sample
   critter's task. `readCrib.ts` turns stored documents into the crib's shapes

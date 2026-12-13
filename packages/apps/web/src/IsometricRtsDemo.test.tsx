@@ -38,6 +38,8 @@ const renderStage = () => {
         buyPetSupplies={vi.fn(async () => {})}
         plant={vi.fn(async () => {})}
         takeOutPlant={vi.fn(async () => {})}
+        adoptPet={vi.fn(async () => {})}
+        renamePet={vi.fn(async () => {})}
         setClock={vi.fn()}
         addPlugin={vi.fn(async () => {})}
         answerQuestion={vi.fn(async () => {})}

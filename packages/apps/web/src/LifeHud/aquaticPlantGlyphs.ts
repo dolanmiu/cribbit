@@ -1,14 +1,10 @@
-import type { PetSupplyKind } from "@cribbit/models";
-
-import { HudIcon } from "./HudIcon";
+import type { AquaticPlantKind } from "@cribbit/models";
 
 /**
- * Each pet supply's glyph, as paths on the HUD's 24-unit square. Typing the
- * whole as a record of every kind means a supply added to the shop without a
- * glyph fails the build rather than showing an empty tile. Each plant is drawn
- * as it grows, so ribbons, whorls and a floating pad tell them apart.
+ * Each aquatic plant's glyph, as paths on the HUD's 24-unit square. Each is
+ * drawn as it grows, so ribbons, whorls and a floating pad tell them apart.
  */
-const glyphs: Readonly<Record<PetSupplyKind, readonly string[]>> = {
+export const aquaticPlantGlyphs: Readonly<Record<AquaticPlantKind, readonly string[]>> = {
   eelgrass: [
     "M6.5 20h11",
     "M9 20c-.6-4.6.9-9.4-1.6-15",
@@ -47,15 +43,4 @@ const glyphs: Readonly<Record<PetSupplyKind, readonly string[]>> = {
     "M12 13c-1.6-1.6-1.6-4.3 0-6.5 1.6 2.2 1.6 4.9 0 6.5Z",
     "M12 13c-2.3-.2-3.9-2-3.9-4.2 2.1.2 3.7 1.9 3.9 4.2Zm0 0c2.3-.2 3.9-2 3.9-4.2-2.1.2-3.7 1.9-3.9 4.2Z",
   ],
-};
-
-/** The glyph for something from the pet shop, in the HUD's one stroke recipe. */
-export const PlantIcon = ({ kind }: { readonly kind: PetSupplyKind }) => {
-  return (
-    <HudIcon>
-      {glyphs[kind].map((path) => (
-        <path d={path} key={path} />
-      ))}
-    </HudIcon>
-  );
 };

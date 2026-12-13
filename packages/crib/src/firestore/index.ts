@@ -35,7 +35,9 @@ export { createLarderStore, type Delivery, type LarderStore } from "./larderStor
 export { createTankStore, freshTank, tankRef, tanksOf, type TankStore } from "./tankStore";
 export {
   createPetStore,
-  type PetGoods,
+  type NewPet,
+  petRef,
+  petsOf,
   type PetStore,
   plantingRef,
   plantingsOf,

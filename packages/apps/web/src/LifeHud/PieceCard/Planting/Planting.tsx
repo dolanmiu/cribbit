@@ -11,7 +11,7 @@ import {
 import type { AquaticPlantKind, FurnitureKind } from "@cribbit/models";
 
 import type { OpenCrib } from "../../../crib/cribSnapshot";
-import { PlantIcon } from "../../PlantIcon";
+import { PetSupplyIcon } from "../../PetSupplyIcon";
 
 import "./planting.css";
 
@@ -53,7 +53,7 @@ const PlantRow = ({
   return (
     <li className="planting__item" data-count={count}>
       <span className="planting__glyph">
-        <PlantIcon kind={plant} />
+        <PetSupplyIcon kind={plant} />
       </span>
       <span className="planting__name">{name}</span>
       <span className="planting__count">{counted}</span>

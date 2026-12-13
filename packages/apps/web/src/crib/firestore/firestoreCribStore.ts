@@ -190,6 +190,8 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     takeOutPlant: (cribId, uid, furnitureId, plant) =>
       petStore.takeOut(cribId, uid, furnitureId, plant),
+    adoptPet: (cribId, uid, pet, minute, purse) => petStore.adopt(cribId, uid, pet, minute, purse),
+    renamePet: (cribId, uid, petId, name) => petStore.rename(cribId, uid, petId, name),
 
     ...createRunnerWrites(db),
     ...createTaskWrites(db),

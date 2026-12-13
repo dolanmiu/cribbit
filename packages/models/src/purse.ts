@@ -23,7 +23,14 @@ export const mainPurseId = "main";
  * What last changed a crib's acorns: a task done, a piece bought, one put
  * away for what it cost, groceries ordered, or a basket from the pet shop.
  */
-export const purseChangeKinds = ["earned", "bought", "sold", "groceries", "pet-supplies"] as const;
+export const purseChangeKinds = [
+  "earned",
+  "bought",
+  "sold",
+  "groceries",
+  "pet-supplies",
+  "adopted",
+] as const;
 
 export type PurseChangeKind = (typeof purseChangeKinds)[number];
 
@@ -36,9 +43,9 @@ export type PurseChangeKind = (typeof purseChangeKinds)[number];
  * Each write names what changed the count, so the rules can hold it to that
  * change: a task moving to done in the same write earns `perTask`, a piece
  * appearing costs its price, one disappearing gives its price back, more
- * of a grocery in the larder costs its price for each, and more of a pet
- * supply costs its price for each. Every
- * writer moves the count by its own change alone, so two players buying at
+ * of a grocery in the larder costs its price for each, more of a pet
+ * supply costs its price for each, and a pet coming home costs its price.
+ * Every writer moves the count by its own change alone, so two players buying at
  * once both pay, and the second is refused if the first left too little.
  */
 export type PurseDocument = {

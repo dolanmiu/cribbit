@@ -15,6 +15,8 @@ import type {
 import type { Larder } from "./food/larder";
 import type { StoredMeal } from "./food/meal";
 import type { StoredOrder } from "./orders/order";
+import type { StoredPet } from "./pets/pets";
+import type { PetStock } from "./pets/petSupplies";
 
 /**
  * How long the crib has lived, as it shares it: the minute the clock read when
@@ -113,6 +115,10 @@ export type RunningCrib = {
   readonly furniture: readonly StandingPiece[];
   /** The groceries the crib has, which its critters cook with. */
   readonly larder: Larder;
+  /** The crib's cats and dogs, which eat on their own from `petStock`. */
+  readonly pets: readonly StoredPet[];
+  /** What the crib has from the pet shop: plants to plant, and its pets' food and toys. */
+  readonly petStock: PetStock;
 };
 
 /** A piece of furniture standing in the crib, as running it needs it. */
