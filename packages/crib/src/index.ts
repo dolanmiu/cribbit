@@ -58,6 +58,7 @@ export {
   type FurnitureUse,
   furnitureSpecs,
   type CatalogueAisle,
+  type BathroomStep,
   type KitchenStep,
 } from "./furniture/catalogue";
 export {
@@ -95,6 +96,15 @@ export {
   type StoredMeal,
 } from "./food/meal";
 export { mealActivity } from "./food/mealWords";
+export {
+  bathActivity,
+  type BathStage,
+  bathStageMinutes,
+  bathStageOf,
+  washOrder,
+  type WashPlace,
+  washPlaceIn,
+} from "./needs/bathing";
 export {
   foundTreasures,
   hasFound,

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { millisecondsPerMinute, minuteAt } from "@cribbit/crib";
+import type { FurnitureKind } from "@cribbit/models";
 
 import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
 import { householdAt } from "../crib/householdAt";
@@ -19,12 +20,15 @@ const lifeAt = (crib: InhabitedCrib, nowMs: number): MeadowLife => {
   return { minute, critters: householdAt(crib, minute) };
 };
 
-/** Lives through every minute up to `target`, which may be several after a slow tick. */
-const catchUp = (life: MeadowLife, target: number): MeadowLife => {
+/**
+ * Lives through every minute up to `target`, which may be several after a
+ * slow tick, washing with the crib's furniture, `kinds`.
+ */
+const catchUp = (life: MeadowLife, target: number, kinds: readonly FurnitureKind[]): MeadowLife => {
   let caughtUp = life;
 
   while (caughtUp.minute < target) {
-    caughtUp = passMeadowMinute(caughtUp);
+    caughtUp = passMeadowMinute(caughtUp, kinds);
   }
 
   return caughtUp;
@@ -49,9 +53,10 @@ export const useMeadowLife = (crib: InhabitedCrib, setClock: SetClock): MeadowLi
     setTracked({ crib, life });
   }
 
-  const { clock } = crib;
+  const { clock, furniture } = crib;
 
   useEffect(() => {
+    const kinds = furniture.map(({ kind }) => kind);
     const interval = millisecondsPerMinute[clock.speed];
 
     if (interval === null) {
@@ -61,12 +66,12 @@ export const useMeadowLife = (crib: InhabitedCrib, setClock: SetClock): MeadowLi
     const timer = window.setInterval(() => {
       setTracked((current) => ({
         ...current,
-        life: catchUp(current.life, minuteAt(clock, Date.now())),
+        life: catchUp(current.life, minuteAt(clock, Date.now()), kinds),
       }));
     }, interval);
 
     return () => window.clearInterval(timer);
-  }, [clock]);
+  }, [clock, furniture]);
 
   return {
     ...life,

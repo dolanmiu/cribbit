@@ -35,6 +35,9 @@ export const shopKinds = [
   "microwave",
   "sink",
   "dining-table",
+  "shower",
+  "basin",
+  "towel-rail",
 ] as const;
 
 export type ShopKind = (typeof shopKinds)[number];
@@ -78,6 +81,9 @@ export const furniturePrices: Readonly<Record<ShopKind, number>> = {
   microwave: 25,
   sink: 30,
   "dining-table": 45,
+  shower: 40,
+  basin: 25,
+  "towel-rail": 15,
 };
 
 /** What putting a piece down costs: its price, or nothing for a treasure, which is found instead. */

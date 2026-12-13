@@ -1,8 +1,8 @@
 import { furnitureSpecs } from "@cribbit/crib";
 
+import { type BusyProps, type Morsel, Morsels } from "../Morsels";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
-import { type BusyProps, type Morsel, Morsels } from "./KitchenParts";
 
 /** How tall the fridge's body stands under its rounded top, so it's the tallest thing in a kitchen. */
 const fridgeTall = 1.1;

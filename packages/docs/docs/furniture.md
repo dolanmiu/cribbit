@@ -37,7 +37,6 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 | Bed         |    40 | Nap, for **energy**                                        |
 | Snack table |    25 | Eat berries, for **hunger**                                |
 | Armchair    |    30 | Get cosy, for **comfort**, or think while their agent does |
-| Bathtub     |    45 | Splash, for **hygiene**                                    |
 | Toy chest   |    25 | Play, for **fun**                                          |
 | Tea table   |    30 | Gather round for a chat, for **social**                    |
 | Beanbag     |    20 | Sink in, for **comfort**                                   |
@@ -59,6 +58,15 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 
 The fridge, freezer and pantry hold the groceries the household orders (see
 [Groceries](#groceries)). Click one in Live mode to open it and see what's on its shelves.
+
+## Bathroom aisle
+
+| Piece      | Price | What critters do there                        |
+| ---------- | ----: | --------------------------------------------- |
+| Shower     |    40 | A quick hot shower, for **hygiene**           |
+| Bathtub    |    45 | A long bubble bath, for **hygiene**           |
+| Towel rail |    15 | Dry off after a wash                          |
+| Basin      |    25 | Brush their teeth after a wash, at the mirror |
 
 ## Groceries
 
@@ -106,6 +114,28 @@ same write that takes the groceries from the larder, so two critters never cook 
 The rules only let a grocery be taken for a meal started in that write, and only one of each
 grocery it names.
 
+## Washing
+
+A grubby critter washes in the crib's bathroom rather than splashing in the pond. Each critter
+would rather a shower or a bath, and keeps to it, so a household with both has some that shower and
+some that soak. Then, step by step:
+
+1. **Wash**: under the shower, with the water running and the glass misting over, or sat in the
+   bath to its middle, with the foam heaped up and a rubber duck bobbing about. Soap bubbles float
+   off it and steam rises, and a soft blur covers it while it's in the water, for its modesty. If
+   its favourite is taken it uses the other; with neither, it splashes in the pond.
+2. **Dry off** at the towel rail, rubbing its head with the towel it takes off it. Without a towel
+   rail it dries off where it washed.
+3. **Brush its teeth** at the basin, frothing at the mouth, or at the kitchen sink without one.
+   With neither, it dries off a little longer instead.
+
+Its card says what it's doing, such as "Having a bubble bath" or "Brushing its teeth". A grubby
+critter trails wisps of stink, with a fly buzzing round its head, and one fresh from a wash
+sparkles for a while after.
+
+Nothing is written as a critter washes: the step it's at follows from how clean it has got, since
+hygiene comes back at a steady pace, so every player sees the same step at the same moment.
+
 ## Garden aisle
 
 | Piece        | Price | What it does                                                                        |
@@ -145,10 +175,11 @@ in. Furniture you've placed comes first, one critter to a seat; then the matchin
 work yard, which has room for three; anyone else gets on with it at their own desk.
 
 A critter on a break goes to furniture for the need it's seeing to: a bed to nap, a snack table, a
-bathtub, a toy chest, a tea table, or an armchair or beanbag to get cosy. Without one, it goes to
-the meadow's own place for that need: the picnic table, the nap mats, the butterflies over the
-flower bed, the bench, the edge of the pond or the cushions. A hungry critter that can cook goes
-round the kitchen instead (see [Cooking](#cooking)).
+toy chest, a tea table, or an armchair or beanbag to get cosy. Without one, it goes to the
+meadow's own place for that need: the picnic table, the nap mats, the butterflies over the flower
+bed, the bench, the edge of the pond or the cushions. A hungry critter that can cook goes round the
+kitchen instead (see [Cooking](#cooking)), and a grubby one round the bathroom (see
+[Washing](#washing)).
 
 The needs are **hunger**, **energy**, **fun**, **social**, **hygiene** and **comfort**. Each runs
 from empty to topped up, falls as meadow time passes, and is seen to between tasks, never in the

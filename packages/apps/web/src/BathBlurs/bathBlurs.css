@@ -1,0 +1,47 @@
+/*
+ * A soft, frosted oval over a critter in the shower or the bath. It blurs
+ * the meadow behind it rather than painting over it, so the critter's colours
+ * and the suds round it still show through, softly. The meadow moves and sizes
+ * each one every frame, through its transform and `--blur-size`.
+ */
+.bath-blurs {
+  position: absolute;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  inset: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.bath-blur {
+  --blur-size: 0px;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--blur-size);
+  height: calc(var(--blur-size) * 1.2);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 45%),
+    rgb(253 228 238 / 25%) 65%,
+    transparent
+  );
+  opacity: 0;
+  translate: -50% -50%;
+  backdrop-filter: blur(calc(var(--blur-size) * 0.12)) saturate(1.15);
+  mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  transition: opacity 450ms ease;
+}
+
+.bath-blur[data-shown="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bath-blur {
+    transition: none;
+  }
+}

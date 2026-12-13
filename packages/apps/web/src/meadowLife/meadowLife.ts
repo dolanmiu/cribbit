@@ -1,7 +1,8 @@
-import { mealActivity, mealStageAt, passMinute } from "@cribbit/crib";
-import type { ClockSpeed } from "@cribbit/models";
+import { mealStageAt, passMinute } from "@cribbit/crib";
+import type { ClockSpeed, FurnitureKind } from "@cribbit/models";
 
 import type { Critter, Household } from "../critters/critter";
+import { doingNow } from "../critters/doingNow";
 
 /** Whether the crib's life plays or is paused, which is all a visitor can choose of it. */
 export type { ClockSpeed };
@@ -25,26 +26,37 @@ export const openMeadow = (household: Household): MeadowLife => {
   return { minute: openingMinute, critters: household };
 };
 
-/** `critter` once it has lived through `minute`, through its meal if it's making one. */
+/**
+ * `critter` once it has lived through `minute`, through its meal if it's
+ * making one, washing with what the crib has, `kinds`.
+ */
 const liveThroughMinute =
-  (minute: number) =>
+  (minute: number, kinds: readonly FurnitureKind[]) =>
   (critter: Critter): Critter => {
+    const needs = passMinute(
+      critter.needs,
+      critter.status,
+      critter.breaks,
+      mealStageAt(critter.meal, minute),
+    );
+
     return {
       ...critter,
-      needs: passMinute(
-        critter.needs,
-        critter.status,
-        critter.breaks,
-        mealStageAt(critter.meal, minute),
-      ),
-      cooking: mealActivity(critter.meal, minute + 1),
+      needs,
+      doing: doingNow(critter.id, critter.meal, needs, minute + 1, kinds),
     };
   };
 
-/** One minute later: the clock moves on and every critter lives through it. */
-export const passMeadowMinute = (life: MeadowLife): MeadowLife => {
+/**
+ * One minute later: the clock moves on and every critter lives through it,
+ * with the crib's furniture, `kinds`, to wash with.
+ */
+export const passMeadowMinute = (
+  life: MeadowLife,
+  kinds: readonly FurnitureKind[] = [],
+): MeadowLife => {
   const [first, ...rest] = life.critters;
-  const live = liveThroughMinute(life.minute);
+  const live = liveThroughMinute(life.minute, kinds);
 
   return {
     minute: life.minute + 1,

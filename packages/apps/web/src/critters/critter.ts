@@ -19,8 +19,12 @@ export type Critter = AgentSummary & {
   activity: AgentActivity | null;
   /** The meal it last made, which it may still be making or eating; `null` if it never has. */
   meal: StoredMeal | null;
-  /** What it's doing about its meal right now, in the HUD's words; `null` while it isn't making one. */
-  cooking: string | null;
+  /**
+   * What it's doing about a meal or its wash right now, in the HUD's words
+   * ("Cooking an omelette on the hob", "Having a bubble bath"); `null` while
+   * it's doing neither.
+   */
+  doing: string | null;
   /** Whether finished work of its waits for someone to look it over; absent for none. */
   toLookOver?: boolean;
 };

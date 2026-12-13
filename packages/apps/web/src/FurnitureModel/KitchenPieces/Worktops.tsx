@@ -1,8 +1,9 @@
 import { furnitureSpecs } from "@cribbit/crib";
 
+import { type BusyProps, type Morsel, Morsels } from "../Morsels";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
-import { type BusyProps, Cupboard, type Morsel, Morsels, worktop } from "./KitchenParts";
+import { Cupboard, worktop } from "./KitchenParts";
 
 /** The top of the counter's chopping board, which the knife and carrot lie on. */
 const boardTop = worktop + 0.025;

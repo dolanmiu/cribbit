@@ -260,6 +260,20 @@ the counter to eat standing up or wash up), and to the picnic table when the
 crib has none. `WalkingCritter/HeldFood` is what it carries on its way, and
 a step the clock moves it on from before it gets there it still calls at on
 the way to the next (`endNotReached`), since a step lasts only a few seconds.
+
+Critters wash the same way, with nothing stored: `bathStageOf` (in
+`@cribbit/crib`) says from a critter's hygiene whether it's washing, drying
+off or brushing its teeth, and `critters/places/bathPlaces` sends it to the
+shower or the bath it would rather, the towel rail and the basin, or what
+will do instead, and to the pond with nothing free. `MeadowCritters/BathTime`
+draws the spray, suds and steam about a critter washing, from the moment alone
+(`bathMotion`). The blur over a critter in the water is on the page
+(`BathBlurs`), since only the page can blur what's behind it, one ready for
+each critter; `MeadowCritters/BlurAnchors` shows and sizes it each frame, as
+`SpeechAnchors` does a bubble. `WalkingCritter/BathKit` is the towel or
+toothbrush it takes up once there, and `WalkingCritter/Freshness` the stink
+or sparkles of how clean it is (`auraOf`). A critter's card and the terminal
+say what it's doing about a meal or its wash alike (`doingNow`).
 `chats/tableTalk` has critters sat at the same dining table talk over their
 meal, a line at a time from the real clock, shown with the agents' chats in
 `ChatBubbles`. The card's lede says the step (`mealActivity` in

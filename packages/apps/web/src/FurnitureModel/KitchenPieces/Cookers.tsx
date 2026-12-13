@@ -1,8 +1,9 @@
 import { furnitureSpecs } from "@cribbit/crib";
 
+import { type BusyProps, type Morsel, Morsels } from "../Morsels";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
-import { type BusyProps, Cupboard, type Morsel, Morsels, worktop } from "./KitchenParts";
+import { Cupboard, worktop } from "./KitchenParts";
 
 /** How high a cooker's knobs sit: on the band between its doors and its top. */
 const knobHeight = 0.48;

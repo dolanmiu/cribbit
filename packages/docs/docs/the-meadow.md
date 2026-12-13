@@ -76,14 +76,14 @@ The chosen critter's card has two tabs.
 little frazzled_ or _Worn out_. When a need falls below about a fifth, the critter goes off to see
 to it, between tasks if it has an agent, and keeps at it until it's topped up.
 
-| Need    | Seeing to it              | Running low     |
-| ------- | ------------------------- | --------------- |
-| Hunger  | Having a snack, or a meal | Getting peckish |
-| Energy  | Taking a nap              | Getting sleepy  |
-| Fun     | Chasing butterflies       | Getting bored   |
-| Social  | Chatting with a neighbour | Getting lonely  |
-| Hygiene | Splashing in the pond     | Feeling grubby  |
-| Comfort | Resting somewhere cosy    | Getting fidgety |
+| Need    | Seeing to it                                 | Running low     |
+| ------- | -------------------------------------------- | --------------- |
+| Hunger  | Having a snack, or a meal                    | Getting peckish |
+| Energy  | Taking a nap                                 | Getting sleepy  |
+| Fun     | Chasing butterflies                          | Getting bored   |
+| Social  | Chatting with a neighbour                    | Getting lonely  |
+| Hygiene | Splashing in the pond, or a shower or a bath | Feeling grubby  |
+| Comfort | Resting somewhere cosy                       | Getting fidgety |
 
 **Tasks** shows where the critter runs (on your computer, in someone's terminal, on Cribbit's
 servers, or waiting for one), the last task it finished, and what's queued. Type a task in **Give
@@ -155,6 +155,10 @@ You can read the meadow without opening anything:
 - **Cooking**: a hungry critter with a kitchen and groceries makes a meal, going from the fridge
   to the counter, the stove and the table, then the sink. Critters eating at the same table chat.
   See [Cooking](./furniture.md#cooking).
+- **Washing**: a grubby critter with a bathroom showers or soaks in the bath, under a soft blur
+  with suds and steam about it, then dries off at the towel rail and brushes its teeth at the
+  basin. A grubby critter trails stink, and a clean one sparkles. See
+  [Washing](./furniture.md#washing).
 - **Chatting**: two critters on the bench, with each line over its speaker's head. Their agents
   are really talking, about the household's recent work (see the [CLI](./cli.md#chats)).
 

@@ -1,8 +1,8 @@
 import { furnitureSpecs } from "@cribbit/crib";
 
+import { type BusyProps, type Morsel, Morsels } from "../Morsels";
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";
-import { type BusyProps, type Morsel, Morsels } from "./KitchenParts";
 
 /**
  * How far forward of the shelves' middle the pantry's stock stands, so the

@@ -1,4 +1,4 @@
-import type { FurnitureUse, KitchenStep, NeedKind } from "@cribbit/crib";
+import type { BathStage, FurnitureUse, KitchenStep, NeedKind } from "@cribbit/crib";
 import type { AgentActivity, AgentStatus } from "@cribbit/models";
 
 import type { Vec2 } from "../../building/geometry/vec2";
@@ -6,6 +6,7 @@ import { clampToLot } from "../../building/lot/lot";
 import { meadowLot } from "../../building/lot/meadowLot";
 import { phaseOf } from "../phaseOf";
 import type { Pose } from "../walking/poses";
+import { pondPoses, takeBathSeat } from "./bathPlaces";
 import { type FurnishedHome, isTaken, unfurnished, type WorldSeat } from "./furnishedHome";
 import { type Cooking, type Holding, stepsFor } from "./kitchenPlaces";
 import { needSeat, needSpots } from "./needSpots";
@@ -53,6 +54,8 @@ export type PlaceableCritter = {
   readonly toLookOver?: boolean;
   /** The step of a meal it's making, while it is. */
   readonly cooking?: Cooking | null;
+  /** The stage of its wash it's at, while it washes. */
+  readonly bathing?: BathStage | null;
 };
 
 /**
@@ -245,7 +248,9 @@ const restingSpot = (home: FurnishedHome, slot: number, household: number, round
  * A critter making a meal goes to the piece for each step of it in turn: the
  * fridge, the counter, the stove, a seat at the table and the sink, or what
  * will do instead (`stepsFor`). With no piece free for a step, it has its
- * meal at the meadow's picnic table.
+ * meal at the meadow's picnic table. A critter washing goes to the shower or
+ * the bath, the towel rail and the basin in turn (`takeBathSeat`), or to the
+ * pond.
  */
 export const critterPlaces = (
   critters: readonly PlaceableCritter[],
@@ -338,7 +343,14 @@ export const critterPlaces = (
         return atSeat(id, "furniture", cooking.pose, kitchen, cooking);
       }
 
-      const pose = needSpots[tending].pose;
+      const bathing = tending === "hygiene" ? (critter.bathing ?? null) : null;
+      const bath = bathing === null ? null : takeBathSeat(takeSeat, id, bathing);
+
+      if (bath !== null) {
+        return atSeat(id, "furniture", bath.pose, bath.seat);
+      }
+
+      const pose = bathing === null ? needSpots[tending].pose : pondPoses[bathing];
       const built = takeSeat((use) => "need" in use && use.need === tending);
 
       if (built !== null) {

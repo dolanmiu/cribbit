@@ -1,4 +1,5 @@
 import {
+  type BathroomStep,
   furnitureSpecs,
   type FurnitureUse,
   type Keeping,
@@ -18,7 +19,7 @@ const forNeeds: Readonly<Record<NeedKind, string>> = {
   energy: "a nap, when a critter's tired",
   hunger: "a snack, when a critter's hungry",
   comfort: "curling up, when a critter wants comfort",
-  hygiene: "a bath, when a critter needs a wash",
+  hygiene: "a wash, when a critter's grubby",
   fun: "play, when a critter's bored",
   social: "tea and a chat, when a critter's lonely",
 };
@@ -46,6 +47,14 @@ const forKitchen: Readonly<Record<KitchenStep, string>> = {
   wash: "washing up after a meal",
 };
 
+/** What a critter does at a piece as it washes. */
+const forBathroom: Readonly<Record<BathroomStep, string>> = {
+  shower: "a quick hot shower, when a critter's grubby",
+  bath: "a long bubble bath, when a critter's grubby",
+  dry: "drying off after a wash",
+  teeth: "brushing teeth after a wash",
+};
+
 /** How a piece that keeps groceries keeps them. */
 const keptHow: Readonly<Record<Keeping, string>> = {
   chilled: "kept cold",
@@ -56,6 +65,10 @@ const keptHow: Readonly<Record<Keeping, string>> = {
 const useWords = (use: FurnitureUse): string => {
   if ("need" in use) {
     return forNeeds[use.need];
+  }
+
+  if ("bathroom" in use) {
+    return forBathroom[use.bathroom];
   }
 
   return "kitchen" in use ? forKitchen[use.kitchen] : forSteps[use.activity];

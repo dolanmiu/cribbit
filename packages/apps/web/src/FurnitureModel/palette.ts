@@ -24,4 +24,9 @@ export const furnitureColours = {
   frost: "#d9edf2",
   ember: "#f2a072",
   emberGlow: "#ff8a4c",
+  porcelain: "#fdfaf2",
+  tile: "#cfe5de",
+  grout: "#a9cbc2",
+  water: "#a9d6dc",
+  foam: "#ffffff",
 } as const;

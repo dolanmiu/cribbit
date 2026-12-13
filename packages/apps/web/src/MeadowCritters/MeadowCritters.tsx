@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo } from "react";
 
 import {
+  bathStageOf,
   type Boards,
   breaksOf,
   minuteAt,
@@ -18,6 +19,7 @@ import type { Vec2 } from "../building/geometry/vec2";
 import { navBlockers } from "../building/navigation/navBlockers";
 import type { BuildPlan } from "../building/plan/buildPlan";
 import { chattingAt } from "../chats/speech";
+import { auraOf } from "../critters/needs/aura";
 import { critterPlaces } from "../critters/places/critterPlaces";
 import { furnishedHome } from "../critters/places/furnishedHome";
 import { cookingAt } from "../critters/places/kitchenPlaces";
@@ -25,6 +27,8 @@ import { stationKindOf } from "../critters/places/stations";
 import { groundBlockers } from "../critters/walking/meadowGrounds";
 import type { PlacedFurniture } from "../furniture/footprint";
 import { useWallClock } from "../useWallClock";
+import { BathTime } from "./BathTime/BathTime";
+import { BlurAnchors } from "./BlurAnchors/BlurAnchors";
 import { BreakSpots } from "./BreakSpots/BreakSpots";
 import { Desk } from "./Desk/Desk";
 import { Furnishings } from "./Furnishings/Furnishings";
@@ -64,6 +68,8 @@ type MeadowCrittersProps = {
   readonly chats: readonly StoredChat[];
   /** Each speech bubble showing, by the critter it's over, which this keeps over its head. */
   readonly bubbles: ReadonlyMap<string, HTMLElement>;
+  /** The blur ready over each critter, which this shows over one in the shower or the bath. */
+  readonly blurs?: ReadonlyMap<string, HTMLElement>;
   /** Told who is using which piece whenever that changes, for the piece's card to say. */
   readonly onUsers?: (users: PieceUsers) => void;
 };
@@ -78,6 +84,9 @@ const usersFrom = (pairs: string): PieceUsers =>
       users.set(furnitureId, [...(users.get(furnitureId) ?? []), critterId]),
     new Map<string, string[]>(),
   );
+
+/** No blurs, where nothing on the page has any to show. */
+const noBlurs: ReadonlyMap<string, HTMLElement> = new Map();
 
 /** How often the critters are looked at again, to see if a break has begun or it's time to wander. */
 const lookAgainMs = 1000;
@@ -94,6 +103,10 @@ const lookAgainMs = 1000;
  * goes to a piece for that need, or the need's own spot, unless it needs you.
  * A critter whose agent is chatting with another's meets it at the bench, if
  * it has nothing else to do, with what's said over their heads (`SpeechAnchors`).
+ * A critter washing goes to the shower or the bath, the towel rail and the
+ * basin, with suds and steam about it (`BathTime`) and a blur over it while
+ * it's in the water (`BlurAnchors`); a grubby one trails stink, and a clean
+ * one sparkles.
  * The furniture is drawn here, since it shows who is using it. When a task begins or
  * ends it calls at the board or the tray on the way (`useTrips`). So every
  * player sees the same meadow, and nothing is written as a critter walks.
@@ -114,6 +127,7 @@ export const MeadowCritters = memo(
     chosen,
     chats,
     bubbles,
+    blurs = noBlurs,
     onUsers,
   }: MeadowCrittersProps) => {
     const household = critters.length;
@@ -134,12 +148,15 @@ export const MeadowCritters = memo(
     const nowMs = useWallClock(lookAgainMs);
     const minute = minuteAt(clock, nowMs);
     const chatting = chattingAt(chats, nowMs);
+    const needs = critters.map((critter) =>
+      needsAt(critter.needs, critter.status, minute, breaksOf(critter), critter.meal),
+    );
     const places = critterPlaces(
-      critters.map((critter) => ({
+      critters.map((critter, slot) => ({
         ...critter,
-        tending: needsAt(critter.needs, critter.status, minute, breaksOf(critter), critter.meal)
-          .tending,
+        tending: needs[slot].tending,
         cooking: cookingAt(critter.meal, minute),
+        bathing: bathStageOf(needs[slot]),
         chatting: chatting.has(critter.id),
         toLookOver: workToReview(tasks, critter.id).length > 0,
       })),
@@ -199,6 +216,7 @@ export const MeadowCritters = memo(
         ))}
         {critters.map((critter, slot) => (
           <WalkingCritter
+            aura={auraOf(needs[slot])}
             blockers={blockers}
             key={critter.id}
             onChoose={onCritter}
@@ -210,7 +228,9 @@ export const MeadowCritters = memo(
             whereabouts={whereabouts}
           />
         ))}
+        <BathTime critters={critters} places={places} still={still} whereabouts={whereabouts} />
         <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
+        <BlurAnchors blurs={blurs} critters={critters} places={places} whereabouts={whereabouts} />
       </group>
     );
   },

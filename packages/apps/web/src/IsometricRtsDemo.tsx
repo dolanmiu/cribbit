@@ -1,6 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 
+import { BathBlurs } from "./BathBlurs/BathBlurs";
 import { meadowLot } from "./building/lot/meadowLot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
@@ -101,6 +102,8 @@ export const IsometricRtsDemo = ({
   const [users, setUsers] = useState<PieceUsers>(() => new Map());
   // The speech bubbles up over the meadow, which keeps each over its critter's head.
   const bubbles = useMemo(() => new Map<string, HTMLElement>(), []);
+  // The blurs over critters in the shower or the bath, which the meadow keeps over each.
+  const blurs = useMemo(() => new Map<string, HTMLElement>(), []);
   const live = mode === "live";
   const piece =
     live && chosen?.kind === "piece"
@@ -169,6 +172,7 @@ export const IsometricRtsDemo = ({
             sheets={crib.sheets}
             chats={crib.chats}
             bubbles={bubbles}
+            blurs={blurs}
             lifted={buy.lifted}
             chosen={piece?.id ?? null}
             onPiece={live ? choosePiece : buy.onPickUp}
@@ -191,6 +195,7 @@ export const IsometricRtsDemo = ({
           )}
           <CameraRig {...pan.rigRefs} />
         </Canvas>
+        <BathBlurs blurs={blurs} critters={crib.critters} />
         <ChatBubbles
           bubbles={bubbles}
           chats={crib.chats}

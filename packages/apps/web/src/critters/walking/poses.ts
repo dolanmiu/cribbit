@@ -6,7 +6,8 @@
  * it reads at the bookshelf, rummages in the filing cabinet, hammers at the
  * workbench, posts at the mailbox or ponders at its desk, by its agent's step.
  * Making a meal, it reaches into the fridge, chops, stirs, plates up, eats
- * and washes up.
+ * and washes up. Washing itself, it scrubs under the shower or sinks into a
+ * bath, rubs itself dry with a towel and brushes its teeth.
  */
 export type Pose =
   | "desk"
@@ -31,7 +32,11 @@ export type Pose =
   | "stir"
   | "serve"
   | "eat"
-  | "wash";
+  | "wash"
+  | "shower"
+  | "soak"
+  | "dry"
+  | "brush";
 
 /**
  * How a critter holds itself at a moment: how high it is off the ground, how
@@ -212,6 +217,34 @@ const postures: Readonly<Record<Pose, (seconds: number) => Posture>> = {
     pitch: 0.22,
     turn: 0.22 * Math.sin(seconds * 7),
     lift: 0.01 * Math.abs(Math.sin(seconds * 7)),
+  }),
+  // Face up into the water, scrubbing side to side, with a happy wiggle now and then.
+  shower: (seconds) => ({
+    ...restingPosture,
+    pitch: -0.14,
+    turn: 0.35 * Math.sin(seconds * 3.2),
+    stretch: 0.05 * bump(seconds % 3.5, 0.6),
+  }),
+  // Sunk in to its middle, swaying in the warm water.
+  soak: (seconds) => ({
+    ...restingPosture,
+    lift: -0.16,
+    pitch: -0.12,
+    turn: 0.18 * Math.sin(seconds * 0.7),
+    stretch: -0.05 + 0.02 * Math.sin(seconds * 1.4),
+  }),
+  // Rubbing its head with a towel, quick and fluffy.
+  dry: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.12,
+    turn: 0.3 * Math.sin(seconds * 9),
+    stretch: 0.04 * Math.abs(Math.sin(seconds * 4.5)),
+  }),
+  brush: (seconds) => ({
+    ...restingPosture,
+    pitch: 0.08,
+    turn: 0.08 * Math.sin(seconds * 14),
+    lift: 0.008 * Math.abs(Math.sin(seconds * 14)),
   }),
 };
 
