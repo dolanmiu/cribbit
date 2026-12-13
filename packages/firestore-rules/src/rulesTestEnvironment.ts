@@ -20,6 +20,15 @@ const rules = readFileSync(
 );
 
 /**
+ * How long a file may wait for its rules to load. Every file loads them into
+ * its own project at once, and the emulator compiles them in turn, so the
+ * last file waits on all the others: that wait grows with the rules and the
+ * number of files, and on CI's smaller runners it outgrew the 20 seconds the
+ * other hooks get.
+ */
+const rulesLoadTimeout = 90_000;
+
+/**
  * One emulator project per test file, cleared between tests. A `demo-` project
  * needs no real Firebase project or login, and the random suffix keeps files
  * that run in parallel from clearing each other's data.
@@ -32,7 +41,7 @@ export const useRulesTestEnvironment = (): (() => RulesTestEnvironment) => {
       projectId: `demo-cribbit-${randomUUID().slice(0, 8)}`,
       firestore: { rules },
     });
-  });
+  }, rulesLoadTimeout);
 
   afterEach(async () => {
     await environment.clearFirestore();
