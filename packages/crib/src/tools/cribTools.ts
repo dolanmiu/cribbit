@@ -172,6 +172,7 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
       }
 
       await store.setHook(cribId, uid, hook);
+      context.visit?.(hook.furnitureId);
 
       const piece = furniture.find(({ id }) => id === hook.furnitureId);
 

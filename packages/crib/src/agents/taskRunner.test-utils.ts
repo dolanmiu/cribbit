@@ -108,6 +108,7 @@ export const startRunner = (
   const statuses = () => setStatus.mock.calls.map(([, , change]) => change.status);
 
   const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
+  const visits = () => setActivity.mock.calls.map(([, , , , workingAt]) => workingAt);
   const questions = () => setQuestion.mock.calls.map(([, , , question]) => question);
 
   return {
@@ -117,6 +118,7 @@ export const startRunner = (
     states,
     statuses,
     activities,
+    visits,
     questions,
     end,
   };

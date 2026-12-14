@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
-import type { CribToolsFor, HostedTools } from "@cribbit/crib/tools";
+import type { HostCribTools } from "@cribbit/crib/tools";
 
 /**
  * What the desktop app can do on the computer it runs on, which a browser tab
@@ -20,11 +20,8 @@ export type ThisComputer = {
   readonly chooseCheckout: () => Promise<string | null>;
   /** Runs one task with the agent `launch` starts, in the task's checkout. */
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  /**
-   * Hosts the crib's tools here for the agent working for `who.critterId`,
-   * as the terminal does for its own, and says how the agent reaches them.
-   */
-  readonly hostCribTools: (who: CribToolsFor) => Promise<HostedTools>;
+  /** Hosts the crib's tools here for a checkout's agent, as the terminal does for its own. */
+  readonly hostCribTools: HostCribTools;
 };
 
 /** This computer, in the desktop app; `null` in a browser tab. */

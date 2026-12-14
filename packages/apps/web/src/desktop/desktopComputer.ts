@@ -19,13 +19,13 @@ export const createDesktopComputer = (db: Firestore): ThisComputer => {
 
       return runAgentProcess(launch, task);
     },
-    hostCribTools: async (who) => {
+    hostCribTools: async (who, visit) => {
       const [{ hostCribTools }, { cribToolsOn }] = await Promise.all([
         import("./cribToolsHost"),
         import("@cribbit/crib/tools"),
       ]);
 
-      return hostCribTools(cribToolsOn(db, who));
+      return hostCribTools(cribToolsOn(db, who, visit));
     },
   };
 };

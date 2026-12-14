@@ -157,6 +157,7 @@ describe("Cribbit's server", () => {
     await assertFails(updateDoc(doc(server, critter), { activity: null }));
     await assertSucceeds(setDoc(doc(server, lease), newLease("server-1", serverUid)));
     await assertSucceeds(updateDoc(doc(server, critter), { activity: null, status: "complete" }));
+    await assertSucceeds(updateDoc(doc(server, critter), { workingAt: "kanban-1" }));
     await assertFails(updateDoc(doc(server, critter), { status: "napping" }));
     await assertFails(updateDoc(doc(server, critter), { name: "Renamed" }));
     await assertFails(

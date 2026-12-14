@@ -186,19 +186,25 @@ describe("running a crib", () => {
     ).rejects.toThrow("Another runner now runs clover.");
   });
 
-  it("says what a held critter's agent is doing, and forgets it when its status changes", async () => {
+  it("says what a held critter's agent is doing, and where, and forgets it when its status changes", async () => {
     const { latest, perform, store, cribId } = await openAndRun();
     const needs = { ...latest()!.critters[2].needs, minute: 2100 };
 
     await perform({ type: "claim", critterId: "pip" });
-    await store.setActivity(cribId, runner, "pip", "reading");
+    await store.setActivity(cribId, runner, "pip", "reading", "kanban-1");
 
-    expect(latest()?.critters.find(({ id }) => id === "pip")?.activity).toBe("reading");
+    expect(latest()?.critters.find(({ id }) => id === "pip")).toMatchObject({
+      activity: "reading",
+      workingAt: "kanban-1",
+    });
 
     await store.setStatus(cribId, runner, { critterId: "pip", status: "complete", needs });
 
-    expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({ activity: null });
-    await expect(store.setActivity(cribId, runner, "clover", "running")).rejects.toThrow(
+    expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({
+      activity: null,
+      workingAt: null,
+    });
+    await expect(store.setActivity(cribId, runner, "clover", "running", null)).rejects.toThrow(
       "Another runner now runs clover.",
     );
   });
@@ -247,13 +253,16 @@ describe("running a crib", () => {
     firestore.docs.set(
       `cribs/${cribId}/critters/pip`,
       Object.fromEntries(
-        Object.entries(stored).filter(([key]) => key !== "activity" && key !== "question"),
+        Object.entries(stored).filter(
+          ([key]) => key !== "activity" && key !== "question" && key !== "workingAt",
+        ),
       ),
     );
     await perform({ type: "claim", critterId: "pip" });
 
     expect(latest()?.critters.find(({ id }) => id === "pip")?.activity).toBeNull();
     expect(latest()?.critters.find(({ id }) => id === "pip")?.question).toBeNull();
+    expect(latest()?.critters.find(({ id }) => id === "pip")?.workingAt).toBeNull();
 
     await perform({
       type: "checkpoint",
@@ -264,6 +273,7 @@ describe("running a crib", () => {
     expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({
       activity: null,
       question: null,
+      workingAt: null,
     });
   });
 

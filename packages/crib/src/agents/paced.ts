@@ -11,11 +11,15 @@ export type Paced<Value> = {
 
 /**
  * Sends the latest of the values offered, at most once every `everyMs`, and
- * never the same value twice running. A value offered too soon waits until
- * the time is up, and is replaced by any offered after it, so a flurry of
- * changes costs one send at the end of it rather than one each.
+ * never the same value twice running, by `same`. A value offered too soon
+ * waits until the time is up, and is replaced by any offered after it, so a
+ * flurry of changes costs one send at the end of it rather than one each.
  */
-export const paced = <Value>(everyMs: number, send: (value: Value) => void): Paced<Value> => {
+export const paced = <Value>(
+  everyMs: number,
+  send: (value: Value) => void,
+  same: (one: Value, other: Value) => boolean = Object.is,
+): Paced<Value> => {
   let sent: { readonly value: Value } | null = null;
   let sentAtMs = -Infinity;
   let waiting: { readonly value: Value } | null = null;
@@ -30,7 +34,7 @@ export const paced = <Value>(everyMs: number, send: (value: Value) => void): Pac
   const flush = (): void => {
     timer = null;
 
-    if (waiting !== null && (sent === null || waiting.value !== sent.value)) {
+    if (waiting !== null && (sent === null || !same(waiting.value, sent.value))) {
       sendNow(waiting.value);
     }
 
@@ -44,7 +48,7 @@ export const paced = <Value>(everyMs: number, send: (value: Value) => void): Pac
         return;
       }
 
-      if (sent !== null && sent.value === value) {
+      if (sent !== null && same(sent.value, value)) {
         return;
       }
 

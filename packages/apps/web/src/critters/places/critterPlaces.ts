@@ -7,6 +7,7 @@ import { meadowLot } from "../../building/lot/meadowLot";
 import { phaseOf } from "../phaseOf";
 import type { Pose } from "../walking/poses";
 import {
+  atPiece,
   type FurnishedHome,
   isTaken,
   type TakeSeat,
@@ -16,7 +17,7 @@ import {
 } from "./furnishedHome";
 import type { Cooking, Holding } from "./kitchenPlaces";
 import { needPlace } from "./needPlaces";
-import { type Station, stationFor } from "./stations";
+import { poseAtPiece, type Station, stationFor } from "./stations";
 import { deskSpot, standAt } from "./workYard";
 
 /**
@@ -69,6 +70,8 @@ export type PlaceableCritter = {
   readonly bathing?: BathStage | null;
   /** The piece someone sent it to, while it's there for them. */
   readonly sentTo?: string | null;
+  /** The piece its agent is working at through the crib's tools, while it is. */
+  readonly workingAt?: string | null;
 };
 
 /**
@@ -253,10 +256,11 @@ const restingSpot = (home: FurnishedHome, slot: number, household: number, round
  * crib's order of critters, which is the same for everyone. Leave out `nowMs`
  * and resting critters stay put.
  *
- * Furniture the household has built comes first: a critter reads at a built
- * bookshelf or naps in a built bed, one to a seat, before going out to the
- * yard's station or the need's spot, or getting on at its desk. Nobody rests
- * or waits on ground a piece covers.
+ * Furniture the household has built comes first: a critter works at the
+ * piece its agent is using through the crib's tools, such as the kanban
+ * board, reads at a built bookshelf or naps in a built bed, one to a seat,
+ * before going out to the yard's station or the need's spot, or getting on at
+ * its desk. Nobody rests or waits on ground a piece covers.
  *
  * A critter seeing to a need goes where `needPlace` says: the piece for each
  * step of a meal, or the meadow's picnic table; the shower or the bath, the
@@ -292,6 +296,12 @@ export const critterPlaces = (
     const standing = { rise: 0, furnitureId: null, holding: null, step: null };
 
     if (place === "desk") {
+      const tool = critter.workingAt == null ? null : takeSeat(atPiece(critter.workingAt));
+
+      if (tool !== null) {
+        return atSeat(id, "furniture", poseAtPiece(tool.kind), tool);
+      }
+
       const seat =
         activity === null
           ? null

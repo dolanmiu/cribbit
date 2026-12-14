@@ -34,6 +34,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     order: null,
     activity: null,
     question: null,
+    workingAt: null,
     needs: {
       tending: null,
       minute: sampleMinute,
@@ -51,6 +52,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     order: null,
     activity: null,
     question: null,
+    workingAt: null,
     needs: {
       tending: null,
       minute: sampleMinute,
@@ -68,6 +70,7 @@ const critters: readonly [StoredCritter, ...StoredCritter[]] = [
     order: null,
     activity: null,
     question: null,
+    workingAt: null,
     needs: {
       tending: "hunger",
       minute: sampleMinute,

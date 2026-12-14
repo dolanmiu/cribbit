@@ -4,92 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
 import { createPluginStore } from "@cribbit/crib/firestore";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
 
-import type { BrowserSignIn } from "./account/browserSignIn";
-import type { TerminalAccounts } from "./account/terminalAccounts";
-import type { Checkout } from "./home/checkout";
+import type { TerminalServices, TerminalStep } from "./terminalSession";
 import {
-  startTerminal,
-  type TerminalServices,
-  type TerminalSession,
-  type TerminalStep,
-} from "./terminalSession";
+  account,
+  checkout,
+  fakeServices,
+  joinSampleCrib,
+  settle,
+  signInUrl,
+  start,
+  stopStarted,
+} from "./terminalSession.test-utils";
 
 vi.mock(
   "firebase/firestore",
   async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
 );
-
-const account = { uid: "sam-uid", displayName: "Sam" };
-const checkout: Checkout = {
-  path: "/work/burrow",
-  home: "burrow-home",
-  name: "burrow",
-  species: "rabbit",
-};
-const signInUrl = "https://cribbit.example/connect?port=5123&state=abc";
-const running: TerminalSession[] = [];
-
-const fakeServices = (
-  restored: typeof account | null = account,
-  extra: Partial<TerminalServices> = {},
-) => {
-  const accounts: TerminalAccounts = {
-    restore: vi.fn(async () => restored),
-    signInWithGoogle: vi.fn(async () => account),
-  };
-  const signIn: BrowserSignIn = {
-    url: signInUrl,
-    idToken: Promise.resolve("google-id-token"),
-    close: vi.fn(),
-  };
-  const services: TerminalServices = {
-    accounts,
-    db,
-    webUrl: "https://cribbit.example",
-    checkout,
-    startSignIn: vi.fn(async () => signIn),
-    openInBrowser: vi.fn(),
-    agent: { kind: "none", reason: "No agent is set up to run tasks." },
-    runAgent: vi.fn(),
-    hostCribTools: async () => ({ servers: [], stop: async () => {} }),
-    refresh: false,
-    chats: false,
-    chatFolder: "/tmp/chat",
-    ...extra,
-  };
-
-  return { services, accounts, signIn };
-};
-
-/** Starts the terminal, remembering every step it reports. */
-const start = (services: TerminalServices) => {
-  const steps: TerminalStep[] = [];
-  const session = startTerminal(services, (step) => steps.push(step));
-
-  running.push(session);
-
-  return { steps, stop: session.stop, last: () => steps.at(-1) };
-};
-
-/** Lets every write and the reads they set off run. */
-const settle = async (): Promise<void> => {
-  for (let round = 0; round < 20; round += 1) {
-    await new Promise((resolve) => setTimeout(resolve));
-  }
-};
-
-/** Puts `account` in a sample crib, as an invite would, joining it at `joinedMs`. */
-const joinSampleCrib = (cribId = "crib-1", joinedMs = 1_000): void => {
-  seedCrib(cribId);
-  firestore.docs.set(`cribs/${cribId}/members/${account.uid}`, {
-    uid: account.uid,
-    role: "player",
-    displayName: account.displayName,
-    joinedAt: storedAt(joinedMs),
-  });
-};
 
 // The fake server stamps every write at one moment, so the runner counts as
 // beating only just after it.
@@ -99,7 +30,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await Promise.all(running.splice(0).map((session) => session.stop()));
+  await stopStarted();
   resetFirestore();
   vi.useRealTimers();
 });
@@ -267,10 +198,16 @@ describe("startTerminal", () => {
     });
     const cribTools = { name: "cribbit", command: "node", args: [], env: [] };
     const tools = { servers: [cribTools], stop: vi.fn(async () => {}) };
-    const host = vi.fn(async () => tools);
+    const host = vi.fn<TerminalServices["hostCribTools"]>(async () => tools);
+    const critter = `cribs/crib-1/critters/${checkout.home}`;
+    let workedAt: unknown = null;
     const runAgent = vi.fn(
       async (_launch: readonly string[], task: AgentTask): Promise<AgentOutcome> => {
         task.report("Run npm test");
+        // The agent works at the kanban board through the crib's tools.
+        host.mock.calls[0][1]("kanban-1");
+        await settle();
+        workedAt = firestore.docs.get(critter)?.workingAt;
         return { ok: true, summary: "Fixed the race." };
       },
     );
@@ -283,6 +220,7 @@ describe("startTerminal", () => {
       }).services,
     );
 
+    await vi.waitFor(() => expect(runAgent).toHaveResolved());
     await settle();
     const [taskPath] = [...firestore.docs.keys()].filter(
       (path) =>
@@ -302,13 +240,15 @@ describe("startTerminal", () => {
       }),
     );
     expect(firestore.docs.get(taskPath)).toMatchObject({ state: "done" });
-    expect(firestore.docs.get("cribs/crib-1/critters/burrow-home")).toMatchObject({
-      status: "complete",
-    });
+    expect(workedAt).toBe("kanban-1");
+    expect(firestore.docs.get(critter)).toMatchObject({ status: "complete", workingAt: null });
     expect((last() as Extract<TerminalStep, { kind: "running" }>).work.activity).toContain(
       "Done: Fixed the race.",
     );
-    expect(host).toHaveBeenCalledWith(expect.objectContaining({ critterId: checkout.home }));
+    expect(host).toHaveBeenCalledWith(
+      expect.objectContaining({ critterId: checkout.home }),
+      expect.any(Function),
+    );
 
     await stop();
     expect(tools.stop).toHaveBeenCalled();

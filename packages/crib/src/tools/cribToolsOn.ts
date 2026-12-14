@@ -8,6 +8,8 @@ import {
   createSheetStore,
 } from "../firestore";
 import { createCribTools } from "./cribTools";
+import type { VisitPiece } from "./pieceKeeping";
+import type { HostedTools } from "./toolsBridge";
 
 /** Who the crib's tools act for: the crib, the critter whose agent uses them, and who runs it. */
 export type CribToolsFor = {
@@ -18,12 +20,24 @@ export type CribToolsFor = {
 };
 
 /**
+ * Hosts the crib's tools on this computer for the agent working for
+ * `who.critterId`, and says how the agent reaches them. The terminal and the
+ * desktop app each host them their own way, and hear through `visit` which
+ * piece each tool works at, to send the critter there.
+ */
+export type HostCribTools = (who: CribToolsFor, visit: VisitPiece) => Promise<HostedTools>;
+
+/**
  * Makes the crib's tools afresh for each agent that connects, reading and
  * writing the crib in `db` as `who.uid`. The terminal and the desktop app
  * both host them this way, over the connection to the crib they already
- * have.
+ * have, and hear through `visit` which piece each tool works at.
  */
-export const cribToolsOn = (db: Firestore, who: CribToolsFor): (() => McpServer) => {
+export const cribToolsOn = (
+  db: Firestore,
+  who: CribToolsFor,
+  visit?: VisitPiece,
+): (() => McpServer) => {
   const store = createFurnishingsStore(db);
   const keepsakes = createKeepsakeStore(db);
   const boards = createBoardStore(db);
@@ -37,5 +51,6 @@ export const cribToolsOn = (db: Firestore, who: CribToolsFor): (() => McpServer)
       boards,
       sheets,
       newId: () => crypto.randomUUID(),
+      visit,
     });
 };

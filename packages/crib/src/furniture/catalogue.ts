@@ -183,7 +183,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.3,
     blocks: "all sides",
     uses: [],
-    seats: [],
+    seats: inFront(0.5),
     hooks: [
       {
         key: "today",
@@ -201,7 +201,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.3,
     blocks: "all sides",
     uses: [],
-    seats: [],
+    seats: inFront(0.5, [-0.3, 0.3]),
     hooks: [],
     keeps: "board",
   },
@@ -213,7 +213,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.3,
     blocks: "all sides",
     uses: [],
-    seats: [],
+    seats: inFront(0.5, [-0.3, 0.3]),
     hooks: [],
     keeps: "diagrams",
   },
@@ -295,7 +295,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     depth: 0.4,
     blocks: "all sides",
     uses: [],
-    seats: [],
+    seats: inFront(0.55),
     hooks: [
       {
         key: "health",

@@ -225,6 +225,25 @@ describe("critterPlaces in a furnished crib", () => {
     expect(readers[2].spot).toEqual(standAt(stations.reading, 0));
   });
 
+  it("works at the piece its agent uses through the crib's tools, while there's room", () => {
+    const [first, second, third, planner] = critterPlaces(
+      [
+        { ...working("a", "reading"), workingAt: "f1" },
+        { ...working("b", "thinking"), workingAt: "f1" },
+        { ...working("c", "reading"), workingAt: "f1" },
+        { ...working("d", "writing"), workingAt: "f2" },
+      ],
+      0,
+      furnished(["kanban-board", 0, 5], ["calendar", 3, 5]),
+    );
+
+    expect(first).toMatchObject({ place: "furniture", pose: "post", furnitureId: "f1" });
+    expect(second).toMatchObject({ place: "furniture", pose: "post", furnitureId: "f1" });
+    // The board has room for two; anyone else gets on with its agent's step.
+    expect(third).toMatchObject({ place: "station", pose: "read", furnitureId: null });
+    expect(planner).toMatchObject({ place: "furniture", pose: "read", furnitureId: "f2" });
+  });
+
   it("naps in a built bed, up off the ground, and sends anyone else to the nap mats", () => {
     const [first, second] = critterPlaces(
       [onBreak("a", "energy"), onBreak("b", "energy")],

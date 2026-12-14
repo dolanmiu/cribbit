@@ -57,6 +57,13 @@ export type TaskRunnerOptions = {
 export type TaskRunner = {
   /** Looks at the crib as it now stands, taking up the critter's next task if it can. */
   readonly look: (crib: RunningCrib) => void;
+  /**
+   * Sends the critter to the piece its agent is working at through the
+   * crib's tools, such as the kanban board, while a task is under way. It
+   * stays there while the agent thinks, and goes back to its own work with
+   * the agent's next step.
+   */
+  readonly visit: (furnitureId: string) => void;
   /** Answers the question the agent is waiting on, here in the terminal. */
   readonly answer: (answer: PermissionAnswer) => void;
   /** Adds a line to what the person sees of the agent, for work done beside its tasks. */
@@ -74,6 +81,15 @@ const shownActivity = 6;
  * would wake the runner.
  */
 const breakCheckMs = 2000;
+
+/** What the agent is doing, and the piece it's doing it at through the crib's tools, if any. */
+type Doing = { readonly activity: AgentActivity | null; readonly workingAt: string | null };
+
+/** Doing nothing in particular anywhere, as every change of status leaves a critter. */
+const nothingDoing: Doing = { activity: null, workingAt: null };
+
+const sameDoing = (one: Doing, other: Doing): boolean =>
+  one.activity === other.activity && one.workingAt === other.workingAt;
 
 /** A write the rules refused was overtaken, as when the critter passed to another runner. */
 const overtaken = (): void => {};
@@ -145,13 +161,27 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
       return change === null ? undefined : options.writes.setStatus(cribId, runner, change);
     });
-  // What the agent is doing goes to the meadow no more often than the crib allows.
-  const activity = paced<AgentActivity>(runnerSettings.activityEverySeconds * 1000, (doing) =>
-    write(() => options.writes.setActivity(cribId, runner, critterId, doing)),
+  // What the agent is doing, and where, goes to the meadow no more often than the crib allows.
+  let doing = nothingDoing;
+  const doings = paced<Doing>(
+    runnerSettings.activityEverySeconds * 1000,
+    (next) =>
+      write(() =>
+        options.writes.setActivity(cribId, runner, critterId, next.activity, next.workingAt),
+      ),
+    sameDoing,
   );
+  const offer = (next: Doing): void => {
+    doing = next;
+    doings.offer(next);
+  };
+  // A step of the agent's own takes the critter from the piece it was at; thinking keeps it there.
+  const act = (activity: AgentActivity): void =>
+    offer({ activity, workingAt: activity === "thinking" ? doing.workingAt : null });
   // A status change clears what the agent was doing, so the next step is news again.
   const move = (taskId: string, step: TaskStep, status: AgentStatus): void => {
-    activity.reset();
+    doings.reset();
+    doing = nothingDoing;
     setState(taskId, step);
     setStatus(status);
   };
@@ -220,7 +250,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         signal,
         ask: (question) => ask(task.id, signal, question),
         report: say,
-        act: activity.offer,
+        act,
       });
     // The agent starts at once when the tools are to hand, waiting only on a sign-in to refresh.
     const servers = options.mcpServers();
@@ -306,11 +336,16 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
   return {
     look,
+    visit: (furnitureId) => {
+      if (running !== null && !stopped) {
+        offer({ ...doing, workingAt: furnitureId });
+      }
+    },
     answer: (answer) => answering?.resolve(answer),
     note: say,
     stop: async () => {
       stopped = true;
-      activity.reset();
+      doings.reset();
 
       if (breakCheck !== null) {
         clearTimeout(breakCheck);

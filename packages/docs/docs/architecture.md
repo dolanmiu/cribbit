@@ -88,7 +88,7 @@ and the rules are generated from those schemas.
 | `cribs/{cribId}`     | A household: its name, owner, whether it's hosted, its clock and owner's time zone |
 | `members/{uid}`      | One person's place in the crib, as its `owner` or a `player`                       |
 | `plans/main`         | Everything built, in one document, so each gesture is one transaction              |
-| `critters/{id}`      | An agent as it lives in the meadow: needs, status, home and question               |
+| `critters/{id}`      | An agent in the meadow: needs, status, home, question and the piece it works at    |
 | `tasks/{id}`         | One piece of work in a critter's queue, what its agent said of it, and its review  |
 | `furniture/{id}`     | One placed piece of furniture, paid for in the same write                          |
 | `purses/main`        | The crib's acorns, and what last changed them, which the rules check them against  |

@@ -57,6 +57,7 @@ export const sampleCrib = (): InhabitedCrib => {
     status: critter.status,
     activity: null,
     question: null,
+    workingAt: null,
     needs: { ...critter.needs, minute: openingMinute },
     runner: null,
     meal: null,

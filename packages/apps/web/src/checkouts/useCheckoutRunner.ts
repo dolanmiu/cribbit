@@ -85,7 +85,10 @@ export const useCheckoutRunner = ({
       capacity: runnerSettings.terminalCapacity,
     };
     const performDuties = createDutyPerformer(cribs, cribId, runner);
-    const hosting = hostCribTools({ cribId, critterId: checkout.home, uid });
+    // Each piece the agent works at through them sends its critter there.
+    const hosting = hostCribTools({ cribId, critterId: checkout.home, uid }, (furnitureId) =>
+      work.visit(furnitureId),
+    );
     // Tools that couldn't be hosted leave the agent without them, and say so once.
     const cribTools = hosting.then(
       ({ servers }) => servers,

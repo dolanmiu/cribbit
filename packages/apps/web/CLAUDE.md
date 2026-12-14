@@ -197,7 +197,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 - Critters walk the meadow by their status, their needs and the clock, so
   every player sees the same and nothing is written as they walk.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while
-  working, or a piece for what its agent is doing; the front of the garden
+  working, or the piece its agent works at through the crib's tools
+  (`workingAt`, posed by `poseAtPiece`), or a piece for what its agent is
+  doing; the front of the garden
   when it needs you, or, behind those, when done with work to look over, with
   `NeedsYouCue` over it in terracotta or a still pond teal; a piece or the spot
   for the need it's seeing to on a break; wandering the lawn when done). Built furniture comes first:

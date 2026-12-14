@@ -62,6 +62,29 @@ export const stations: Readonly<Record<StationKind, Station>> = {
 /** Every station, in the order the yard lists them. */
 export const stationKinds: readonly StationKind[] = ["reading", "searching", "running", "fetching"];
 
+/**
+ * What a critter does at a piece its agent works at through the crib's
+ * tools: pins cards on a kanban board, draws on a whiteboard, reads the
+ * calendar or looks the potted plant over. At a station's piece, such as a
+ * filing cabinet, it does what it would at the station.
+ */
+const piecePoses: Partial<Readonly<Record<FurnitureKind, Pose>>> = {
+  "kanban-board": "post",
+  whiteboard: "post",
+  calendar: "read",
+  "potted-plant": "gaze",
+};
+
+/** What a critter does at a piece of `kind` its agent is working at. */
+export const poseAtPiece = (kind: FurnitureKind): Pose => {
+  return (
+    piecePoses[kind] ??
+    stationKinds.map((station) => stations[station]).find((station) => station.kind === kind)
+      ?.pose ??
+    "read"
+  );
+};
+
 /** Which station `activity` sends a working critter to, or `null` for its own desk. */
 export const stationKindOf = (activity: AgentActivity | null): StationKind | null => {
   return activity === null || activity === "writing" || activity === "thinking" ? null : activity;

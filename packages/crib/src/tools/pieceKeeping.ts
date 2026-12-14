@@ -3,6 +3,16 @@ import { type FurnitureKeeps, furnitureSpecs } from "../furniture/catalogue";
 
 type Store = Pick<FurnishingsStore, "read">;
 
+/**
+ * Hears the piece a crib tool settles on, such as the kanban board it reads
+ * or the calendar it shows something on, so the runner can send the critter
+ * there while its agent works at it. Tools that fail visit nothing.
+ */
+export type VisitPiece = (furnitureId: string) => void;
+
+/** How the crib's tools say which piece they work at. */
+export type PieceVisits = { readonly visit?: VisitPiece };
+
 /** The ids of the pieces standing in crib `cribId` that keep `keeps`, such as every filing cabinet. */
 export const piecesKeeping = async (
   store: Store,
@@ -12,6 +22,18 @@ export const piecesKeeping = async (
   const { furniture } = await store.read(cribId);
 
   return furniture.filter(({ kind }) => furnitureSpecs[kind].keeps === keeps).map(({ id }) => id);
+};
+
+/** `found`, after telling `visit` of it, if it's a piece rather than why there's none. */
+export const visited = <Found extends string | { error: string }>(
+  found: Found,
+  visit: PieceVisits["visit"],
+): Found => {
+  if (typeof found === "string") {
+    visit?.(found);
+  }
+
+  return found;
 };
 
 /**

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { limits } from "@cribbit/models";
+import { limits, runnerSettings } from "@cribbit/models";
 
 import { cutShortReport } from "../runner/reviews";
 import { sampleMinute } from "../sampleCrib.test-utils";
@@ -116,6 +116,27 @@ describe("createTaskRunner", () => {
 
     // The step offered too soon is dropped once the task is over.
     expect(activities()).toEqual(["reading"]);
+  });
+
+  it("sends the critter to the piece its agent works at, until it steps away", async () => {
+    vi.useFakeTimers();
+    const { taskRunner, runs, activities, visits } = startRunner();
+    const pace = runnerSettings.activityEverySeconds * 1000;
+
+    // With no task under way, there's nothing to go and work at.
+    taskRunner.visit("kanban-1");
+    taskRunner.look(cribWith([{ id: "t", title: "Plan the week", state: "queued", order: 0 }]));
+    runs[0].task.act("reading");
+    taskRunner.visit("kanban-1");
+    await vi.advanceTimersByTimeAsync(pace);
+    runs[0].task.act("thinking");
+    await vi.advanceTimersByTimeAsync(pace);
+    runs[0].task.act("writing");
+    await vi.advanceTimersByTimeAsync(pace);
+    vi.useRealTimers();
+
+    expect(activities()).toEqual(["reading", "reading", "thinking", "writing"]);
+    expect(visits()).toEqual([null, "kanban-1", "kanban-1", null]);
   });
 
   it("asks the person when the agent wants to act, showing the critter waiting on them", async () => {
