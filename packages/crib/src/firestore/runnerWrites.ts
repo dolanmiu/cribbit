@@ -60,12 +60,16 @@ export type RunnerWrites = {
    * transaction, as for every write that acts for a critter.
    */
   setStatus(cribId: string, runner: RunnerIdentity, change: StatusChange): Promise<void>;
-  /** Says what a held critter's agent is doing now, checking the lease first. */
+  /**
+   * Says what a held critter's agent is doing now, and the piece it's doing
+   * it at through the crib's tools, if any, checking the lease first.
+   */
   setActivity(
     cribId: string,
     runner: RunnerIdentity,
     critterId: string,
     activity: AgentActivity | null,
+    workingAt: string | null,
   ): Promise<void>;
   /**
    * Puts what a held critter's agent is waiting on someone to allow where the
@@ -158,9 +162,9 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     });
 
   /**
-   * Updates a held critter. One stored before homes, activities or questions
-   * existed lacks them, and gets `null` written with the change so it matches
-   * its schema again.
+   * Updates a held critter. One stored before homes, activities, questions or
+   * the pieces agents work at existed lacks them, and gets `null` written
+   * with the change so it matches its schema again.
    */
   const updateHeld = (
     cribId: string,
@@ -178,19 +182,27 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
       transaction.update(ref, {
         activity: stored?.activity ?? null,
         question: stored?.question ?? null,
+        workingAt: stored?.workingAt ?? null,
         ...change,
         home: stored?.home ?? null,
       });
     });
   };
 
-  // A new status starts a new step, so what the agent was last doing, or
-  // last asked, no longer stands.
+  // A new status starts a new step, so what the agent was last doing, where,
+  // or what it last asked, no longer stands.
   const changeStatus = (
     cribId: string,
     runner: RunnerIdentity,
     { critterId, status, needs }: StatusChange,
-  ) => updateHeld(cribId, runner, critterId, { status, needs, activity: null, question: null });
+  ) =>
+    updateHeld(cribId, runner, critterId, {
+      status,
+      needs,
+      activity: null,
+      question: null,
+      workingAt: null,
+    });
 
   const writes: DutyWrites = {
     join: (cribId, runner) => {
@@ -354,8 +366,8 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
 
     setStatus: changeStatus,
 
-    setActivity: (cribId, runner, critterId, activity) =>
-      updateHeld(cribId, runner, critterId, { activity }),
+    setActivity: (cribId, runner, critterId, activity, workingAt) =>
+      updateHeld(cribId, runner, critterId, { activity, workingAt }),
 
     setQuestion: (cribId, runner, critterId, question) =>
       updateHeld(cribId, runner, critterId, { question }),

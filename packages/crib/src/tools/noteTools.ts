@@ -6,11 +6,11 @@ import { hookMinutes, sheetSettings } from "@cribbit/models";
 import type { FurnishingsStore, SheetStore } from "../firestore";
 import { type Sheet, sheetProblem, sheetsIn } from "../furniture/sheets";
 import { keptProblem } from "./keptProblem";
-import { pieceKeeping, piecesKeeping } from "./pieceKeeping";
+import { pieceKeeping, piecesKeeping, type PieceVisits, visited } from "./pieceKeeping";
 import { said } from "./said";
 
 /** Who the note tools act for, and where they read and write the crib's notes. */
-export type NoteToolsContext = {
+export type NoteToolsContext = PieceVisits & {
   readonly cribId: string;
   readonly critterId: string;
   readonly uid: string;
@@ -44,16 +44,20 @@ const furnitureId = z
  * tools, since Cribbit never reaches Notion itself.
  */
 export const registerNoteTools = (server: McpServer, context: NoteToolsContext): void => {
-  const { cribId, critterId, uid, store, sheets, newId } = context;
+  const { cribId, critterId, uid, store, sheets, newId, visit } = context;
 
   const cabinets = () => piecesKeeping(store, cribId, "notes");
-  const cabinetFor = (furnitureId: string | undefined) =>
-    pieceKeeping(store, cribId, "notes", furnitureId, "filing cabinet");
+  const cabinetFor = async (furnitureId: string | undefined) =>
+    visited(await pieceKeeping(store, cribId, "notes", furnitureId, "filing cabinet"), visit);
 
   /** The note `id`, in a cabinet still standing, or why there's no such note. */
   const noteAt = async (id: string): Promise<Sheet | { error: string }> => {
     const [standing, all] = await Promise.all([cabinets(), sheets.read(cribId)]);
     const found = all.find((sheet) => sheet.id === id && standing.includes(sheet.furnitureId));
+
+    if (found !== undefined) {
+      visit?.(found.furnitureId);
+    }
 
     return found ?? { error: `No note has the id ${id}: list_notes lists each note's id.` };
   };
@@ -123,6 +127,11 @@ export const registerNoteTools = (server: McpServer, context: NoteToolsContext):
       const standing = await cabinets();
       const all = await sheets.read(cribId);
       const shown = standing.filter((id) => furniture_id === undefined || id === furniture_id);
+
+      // Looking through one cabinet is a visit to it; through several, to none of them.
+      if (shown.length === 1) {
+        visit?.(shown[0]);
+      }
 
       return said(
         JSON.stringify(

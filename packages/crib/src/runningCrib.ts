@@ -44,6 +44,8 @@ export type StoredCritter = {
   readonly activity: AgentActivity | null;
   /** What its agent is waiting on someone to allow, while it is blocked; `null` otherwise. */
   readonly question: AgentQuestion | null;
+  /** The piece its agent is working at through the crib's tools, while it works there; `null` otherwise. */
+  readonly workingAt: string | null;
   readonly needs: StoredNeeds;
   /** The meal it last made, which it may still be making or eating; `null` if it never has. */
   readonly meal: StoredMeal | null;

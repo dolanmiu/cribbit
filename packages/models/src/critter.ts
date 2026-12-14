@@ -104,6 +104,13 @@ export type CritterDocument = {
    * `null`. Its runner writes it, and every change of status clears it.
    */
   readonly question: AgentQuestion | null;
+  /**
+   * The piece of furniture its agent is working at through the crib's tools,
+   * such as the kanban board it moves cards on, or `null`. The meadow sends
+   * the critter there. Its runner writes it with the activity, and clears it
+   * with every change of status and every step the agent takes away from it.
+   */
+  readonly workingAt: string | null;
   readonly position: GroundPoint;
   readonly needs: StoredNeeds;
   readonly createdAt: Timestamp;
@@ -127,6 +134,7 @@ export const critterSchema: DocumentSchema<CritterDocument> = {
       answer: { kind: "oneOf", values: permissionAnswers, nullable: true },
     },
   },
+  workingAt: { kind: "string", maxLength: limits.id, nullable: true },
   position: groundPointSpec,
   needs: {
     kind: "shape",

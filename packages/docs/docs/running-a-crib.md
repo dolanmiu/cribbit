@@ -339,8 +339,16 @@ latest at most every `activityEverySeconds` (8) and only when it changes, which 
 writes a minute while the agent works and gives the critter time to get somewhere. A new status
 clears it.
 
-In the meadow, a working critter goes where its agent's step calls for: a bookshelf to read, a
-filing cabinet to search, a workbench to run a command, or a letterbox to fetch from the web. It
+When the agent works at a piece through the [crib's tools](./crib-tools.md), such as the kanban
+board, the runner hosting them hears which, and writes it beside the activity as the critter's
+`workingAt`, at the same pace. It stays while the agent thinks, and the agent's next step of its
+own, or a new status, clears it. Only the piece's id is stored, never what the agent did there.
+
+In the meadow, a working critter goes to the piece its agent is working at through the crib's
+tools, if there's room in front of it: it pins cards on the kanban board, draws on the whiteboard,
+reads the calendar or looks the potted plant over. Otherwise it goes where its agent's step calls
+for: a bookshelf to read, a filing cabinet to search, a workbench to run a command, or a letterbox
+to fetch from the web. It
 writes at its desk and stops there to ponder while its agent thinks, unless the household has built
 an armchair to think in. Furniture the household builds comes first, a critter to a seat; then the
 station in the work yard, which has room for three; anyone else gets on with it at their own desk.

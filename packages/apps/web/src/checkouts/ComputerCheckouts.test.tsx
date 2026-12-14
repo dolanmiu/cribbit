@@ -130,12 +130,23 @@ describe("ComputerCheckouts", () => {
         }),
       ),
     );
-    expect(computer.hostCribTools).toHaveBeenCalledWith({
-      cribId: "crib-1",
-      critterId: home,
-      uid: pip.uid,
-    });
+    expect(computer.hostCribTools).toHaveBeenCalledWith(
+      { cribId: "crib-1", critterId: home, uid: pip.uid },
+      expect.any(Function),
+    );
     expect(await screen.findByText("Working on: Fix the flaky clock test")).toBeInTheDocument();
+
+    // A piece its agent works at through the crib's tools sends its critter there.
+    computer.hostCribTools.mock.calls[0][1]("kanban-1");
+    await waitFor(() =>
+      expect(cribs.setActivity).toHaveBeenCalledWith(
+        "crib-1",
+        expect.objectContaining({ kind: "desktop" }),
+        home,
+        null,
+        "kanban-1",
+      ),
+    );
     expect(screen.getByText("In your desktop app")).toBeInTheDocument();
     // A task under way keeps its agent.
     expect(screen.getByRole("button", { name: "Claude" })).toBeDisabled();

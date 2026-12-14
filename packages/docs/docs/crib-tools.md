@@ -21,6 +21,12 @@ only one piece of that kind, it can be left out.
 
 Like any tool, the agent asks you before it calls one, unless you've told it it may.
 
+A tool that works at a piece sends the critter there in the meadow: to the kanban board it reads or
+moves cards on, the filing cabinet it files a note in, the whiteboard it draws on, or the calendar
+or potted plant it shows something on. The critter stays while its agent thinks, and goes back to
+its own work with the agent's next step. A tool that fails, or looks across several pieces at
+once, sends it nowhere.
+
 ## Furniture and hooks
 
 Some furniture shows things from outside the crib, on its **hooks**. See

@@ -30,8 +30,12 @@ describe("furnitureSpecs", () => {
   });
 
   it("seats someone at every piece that's for something, out of the way of a solid piece's edges", () => {
-    for (const [kind, { uses, seats, blocks, width, depth }] of Object.entries(furnitureSpecs)) {
-      expect(seats.length > 0, kind).toBe(uses.length > 0);
+    for (const [kind, spec] of Object.entries(furnitureSpecs)) {
+      const { uses, seats, blocks, width, depth, hooks, keeps } = spec;
+      // A piece an agent works at through the crib's tools is for something too.
+      const workedAt = hooks.length > 0 || keeps !== undefined;
+
+      expect(seats.length > 0, kind).toBe(uses.length > 0 || workedAt);
 
       if (blocks === "all sides") {
         const clear = seats.every(

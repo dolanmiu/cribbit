@@ -367,8 +367,11 @@ rules can check a treasure was found before it goes down.
 
 ## Where critters go
 
-A working critter goes where its agent's latest step calls for: a bookshelf to read, a filing
-cabinet to search, a workbench to run a command, or a letterbox to fetch from the web. It writes at
+A working critter whose agent is using a piece through the [crib's tools](./crib-tools.md) goes to
+that piece: the kanban board or whiteboard (two at a time), or the calendar, potted plant, filing
+cabinet or letterbox. Otherwise it goes where its agent's latest step calls for: a bookshelf to
+read, a filing cabinet to search, a workbench to run a command, or a letterbox to fetch from the
+web. It writes at
 its desk, and ponders there while its agent thinks, unless the household has an armchair to think
 in. Furniture you've placed comes first, one critter to a seat; then the matching station in the
 work yard, which has room for three; anyone else gets on with it at their own desk.

@@ -148,7 +148,9 @@ Crypto, which both have too.
   one (`set_hook`, checked by `hookFrom` so a wrong value goes back to the
   agent with a reason), keeps boards, notes and whiteboards, and leaves
   keepsakes. `cribToolsOn` makes them afresh for each agent, on a Firestore
-  connection, as whoever runs the critter. The runner hosts them itself:
+  connection, as whoever runs the critter, and each tool that settles on a
+  piece says so through `visit`, which the runner passes to its task
+  runner's `visit` so the critter goes and works there (`workingAt`). The runner hosts them itself:
   the terminal and the desktop app each listen on `127.0.0.1` and hand the
   agent `toolsBridge`, a few lines of Node it starts over stdio (which every
   ACP agent can) that says a one-off token and then pipes MCP to the runner

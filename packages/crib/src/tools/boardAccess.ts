@@ -1,9 +1,10 @@
 import type { BoardStore, FurnishingsStore, StandingPiece } from "../firestore";
 import { type Board, type BoardCard, boardOf } from "../furniture/board";
 import { furnitureSpecs } from "../furniture/catalogue";
+import type { PieceVisits } from "./pieceKeeping";
 
 /** Who the board tools act for, and where they read and write the crib's boards. */
-export type BoardToolsContext = {
+export type BoardToolsContext = PieceVisits & {
   readonly cribId: string;
   readonly critterId: string;
   readonly uid: string;
@@ -66,7 +67,7 @@ export const placeOn = (
  * there's none. A board copied from elsewhere is changed where it's kept, so
  * the ways to change one here turn it back, saying so.
  */
-export const createBoardAccess = ({ cribId, store, boards }: BoardToolsContext) => {
+export const createBoardAccess = ({ cribId, store, boards, visit }: BoardToolsContext) => {
   /** The board on `furnitureId`, or the crib's only board when none is named, or why there's none. */
   const boardAt = async (furnitureId: string | undefined): Promise<Board | string> => {
     const { furniture } = await store.read(cribId);
@@ -83,6 +84,8 @@ export const createBoardAccess = ({ cribId, store, boards }: BoardToolsContext) 
         ? "No kanban board stands in the crib: the household buys one in the meadow, in Buy mode."
         : `Name which board with furniture_id: ${standing.map(({ id }) => id).join(", ")}.`;
     }
+
+    visit?.(piece.id);
 
     return boardOf(piece.id, await boards.read(cribId));
   };

@@ -96,8 +96,8 @@ const run = async (args: readonly string[]): Promise<number> => {
       agent: chooseAgent(process.env, command.agent),
       runAgent: runLaunchedAgent,
       // The agent's bridge to them runs on the same Node as the terminal.
-      hostCribTools: async (who) => {
-        const listener = await listenForTools(cribToolsOn(firebase.db, who));
+      hostCribTools: async (who, visit) => {
+        const listener = await listenForTools(cribToolsOn(firebase.db, who, visit));
 
         return { servers: [toolsBridge(process.execPath, listener)], stop: listener.stop };
       },

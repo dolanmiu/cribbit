@@ -6,7 +6,7 @@ import { sheetSettings } from "@cribbit/models";
 import { diagramProblem } from "../furniture/diagrams";
 import { type Sheet, sheetsIn } from "../furniture/sheets";
 import type { NoteToolsContext } from "./noteTools";
-import { pieceKeeping, piecesKeeping } from "./pieceKeeping";
+import { pieceKeeping, piecesKeeping, visited } from "./pieceKeeping";
 import { said } from "./said";
 
 const furnitureId = z
@@ -22,9 +22,9 @@ const furnitureId = z
  * the whiteboard rather than a filing cabinet.
  */
 export const registerWhiteboardTools = (server: McpServer, context: NoteToolsContext): void => {
-  const { cribId, critterId, uid, store, sheets, newId } = context;
-  const whiteboardFor = (id: string | undefined) =>
-    pieceKeeping(store, cribId, "diagrams", id, "whiteboard");
+  const { cribId, critterId, uid, store, sheets, newId, visit } = context;
+  const whiteboardFor = async (id: string | undefined) =>
+    visited(await pieceKeeping(store, cribId, "diagrams", id, "whiteboard"), visit);
 
   /** The diagram `id`, on a whiteboard still standing, or why there's no such diagram. */
   const diagramAt = async (id: string): Promise<Sheet | { error: string }> => {
@@ -33,6 +33,10 @@ export const registerWhiteboardTools = (server: McpServer, context: NoteToolsCon
       sheets.read(cribId),
     ]);
     const found = all.find((sheet) => sheet.id === id && standing.includes(sheet.furnitureId));
+
+    if (found !== undefined) {
+      visit?.(found.furnitureId);
+    }
 
     return (
       found ?? { error: `No diagram has the id ${id}: read_whiteboard lists each diagram's id.` }

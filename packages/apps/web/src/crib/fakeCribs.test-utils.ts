@@ -146,7 +146,16 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       const [first] = current.critters;
       const critter: StoredCritter = {
         ...first,
-        ...{ id: home, name, species, home, activity: null, question: null, runner: null },
+        ...{
+          id: home,
+          name,
+          species,
+          home,
+          activity: null,
+          question: null,
+          workingAt: null,
+          runner: null,
+        },
         status: "complete",
       };
 

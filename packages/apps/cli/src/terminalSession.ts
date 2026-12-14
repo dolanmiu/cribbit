@@ -25,7 +25,7 @@ import {
   runCrib,
   type StoredPlugin,
 } from "@cribbit/crib/firestore";
-import type { CribToolsFor, HostedTools } from "@cribbit/crib/tools";
+import type { HostCribTools } from "@cribbit/crib/tools";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
@@ -69,11 +69,8 @@ export type TerminalServices = {
   /** The agent that works through the critter's tasks, or why there is none. */
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  /**
-   * Hosts the crib's tools here, for the agent working for `who.critterId`,
-   * and says how its agent reaches them.
-   */
-  readonly hostCribTools: (who: CribToolsFor) => Promise<HostedTools>;
+  /** Hosts the crib's tools here for the critter's agent, as `HostCribTools` says. */
+  readonly hostCribTools: HostCribTools;
   /**
    * The crib's plugins with this computer's sign-ins to them, and those
    * left out until someone signs in. Leave it out to hand them on as they are.
@@ -184,11 +181,11 @@ export const startTerminal = (
         onStep({ kind: "running", account, checkout, crib: latest, runnerId: runner.id, work });
       }
     };
-    const hosting = services.hostCribTools({
-      cribId,
-      critterId: checkout.home,
-      uid: account.uid,
-    });
+    // Each piece the agent works at through them sends its critter there.
+    const hosting = services.hostCribTools(
+      { cribId, critterId: checkout.home, uid: account.uid },
+      (furnitureId) => taskRunner.visit(furnitureId),
+    );
     // Tools that couldn't be hosted leave the agent with its plugins, and say so once.
     const cribTools = hosting.then(
       ({ servers }) => servers,
