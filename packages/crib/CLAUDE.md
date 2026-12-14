@@ -8,8 +8,9 @@ from the same crib, so this logic lives once, here. See
 
 It must stay free of browser APIs, React and Three.js, so the CLI and a
 server can import it. It depends only on `@cribbit/models`, Firebase's
-JavaScript SDK and the ACP SDK, which all run in Node as well as the browser,
-and on Web Crypto, which both have too.
+JavaScript SDK, the ACP SDK and the MCP server SDK (with `zod` for its
+tools' inputs), which all run in Node as well as the browser, and on Web
+Crypto, which both have too.
 
 ## Layout
 
@@ -141,6 +142,19 @@ and on Web Crypto, which both have too.
   crib's plugins into servers an agent can use. Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
   asks its Rust side to.
+- `tools/` (imported as `@cribbit/crib/tools`) is the crib's own tools for
+  an agent, as an MCP server (`@modelcontextprotocol/server`):
+  `createCribTools` lists the furniture and its hooks and shows a value on
+  one (`set_hook`, checked by `hookFrom` so a wrong value goes back to the
+  agent with a reason), keeps boards, notes and whiteboards, and leaves
+  keepsakes. `cribToolsOn` makes them afresh for each agent, on a Firestore
+  connection, as whoever runs the critter. The runner hosts them itself:
+  the terminal and the desktop app each listen on `127.0.0.1` and hand the
+  agent `toolsBridge`, a few lines of Node it starts over stdio (which every
+  ACP agent can) that says a one-off token and then pipes MCP to the runner
+  and back. `lineTransport` is the tools' end of that pipe, one message a
+  line, whichever runner reads the lines off it. Test the tools over a real
+  MCP exchange with the server SDK's `InMemoryTransport`.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib (its meals, furniture and larder too,
   which cooking needs), and `runCrib` makes a Node runner

@@ -53,7 +53,7 @@ const fakeServices = (
     openInBrowser: vi.fn(),
     agent: { kind: "none", reason: "No agent is set up to run tasks." },
     runAgent: vi.fn(),
-    cribTools: () => [],
+    hostCribTools: async () => ({ servers: [], stop: async () => {} }),
     refresh: false,
     chats: false,
     chatFolder: "/tmp/chat",
@@ -266,18 +266,20 @@ describe("startTerminal", () => {
       url: "https://mcp.linear.app/mcp",
     });
     const cribTools = { name: "cribbit", command: "node", args: [], env: [] };
+    const tools = { servers: [cribTools], stop: vi.fn(async () => {}) };
+    const host = vi.fn(async () => tools);
     const runAgent = vi.fn(
       async (_launch: readonly string[], task: AgentTask): Promise<AgentOutcome> => {
         task.report("Run npm test");
         return { ok: true, summary: "Fixed the race." };
       },
     );
-    const { last } = start(
+    const { last, stop } = start(
       fakeServices(account, {
         queue: "Fix the flaky test",
         agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
         runAgent,
-        cribTools: () => [cribTools],
+        hostCribTools: host,
       }).services,
     );
 
@@ -306,6 +308,10 @@ describe("startTerminal", () => {
     expect((last() as Extract<TerminalStep, { kind: "running" }>).work.activity).toContain(
       "Done: Fixed the race.",
     );
+    expect(host).toHaveBeenCalledWith(expect.objectContaining({ critterId: checkout.home }));
+
+    await stop();
+    expect(tools.stop).toHaveBeenCalled();
   });
 
   it("hands the agent the plugins it's signed in to, and says which need signing in", async () => {
@@ -324,7 +330,6 @@ describe("startTerminal", () => {
         queue: "Copy the roadmap",
         agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
         runAgent,
-        cribTools: () => [],
       }).services,
       signIntoPlugins: async (servers) => ({ servers: [], needSignIn: [...servers] }),
     });

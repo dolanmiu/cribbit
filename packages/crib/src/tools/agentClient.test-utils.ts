@@ -1,6 +1,7 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 
-import type { BoardCard, BoardLayout, NewLayout, NewSheet, Sheet } from "@cribbit/crib";
+import type { BoardCard, BoardLayout, NewLayout } from "../furniture/board";
+import type { NewSheet, Sheet } from "../furniture/sheets";
 
 /** A reply from the crib's tools, as an agent reads it. */
 export type Reply = {

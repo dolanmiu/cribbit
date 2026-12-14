@@ -4,14 +4,15 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { PermissionAnswer } from "@cribbit/crib/agents";
+import { cribToolsOn, toolsBridge } from "@cribbit/crib/tools";
 
 import { startBrowserSignIn } from "./account/browserSignIn";
 import { forgetSession } from "./account/fileSession";
 import { openInBrowser } from "./account/openInBrowser";
 import { createTerminalAccounts } from "./account/terminalAccounts";
 import { chooseAgent } from "./agents/agentChoice";
-import { cribToolsServer } from "./agents/cribToolsServer";
 import { runLaunchedAgent } from "./agents/launchAgent";
+import { listenForTools } from "./agents/toolsListener";
 import { readCommand, usage } from "./command";
 import { findCheckout, machineId } from "./home/checkout";
 import { serveCribTools } from "./mcp/serveCribTools";
@@ -94,18 +95,12 @@ const run = async (args: readonly string[]): Promise<number> => {
       openInBrowser,
       agent: chooseAgent(process.env, command.agent),
       runAgent: runLaunchedAgent,
-      cribTools: (cribId, critterId) => [
-        cribToolsServer(
-          { cribId, critterId, configDir: settings.configDir },
-          {
-            execPath: process.execPath,
-            execArgv: process.execArgv,
-            script: process.argv[1],
-            resolve: (specifier) => import.meta.resolve(specifier),
-          },
-          process.env,
-        ),
-      ],
+      // The agent's bridge to them runs on the same Node as the terminal.
+      hostCribTools: async (who) => {
+        const listener = await listenForTools(cribToolsOn(firebase.db, who));
+
+        return { servers: [toolsBridge(process.execPath, listener)], stop: listener.stop };
+      },
       signIntoPlugins: signIns.attach,
       queue: command.task,
       refresh: command.refresh,

@@ -8,8 +8,7 @@ import type {
   StoredHook,
   StoredKeepsake,
   TaskInHand,
-} from "@cribbit/crib/firestore";
-
+} from "../firestore";
 import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 

@@ -1,5 +1,6 @@
-import { type Board, type BoardCard, boardOf, furnitureSpecs } from "@cribbit/crib";
-import type { BoardStore, FurnishingsStore, StandingPiece } from "@cribbit/crib/firestore";
+import type { BoardStore, FurnishingsStore, StandingPiece } from "../firestore";
+import { type Board, type BoardCard, boardOf } from "../furniture/board";
+import { furnitureSpecs } from "../furniture/catalogue";
 
 /** Who the board tools act for, and where they read and write the crib's boards. */
 export type BoardToolsContext = {

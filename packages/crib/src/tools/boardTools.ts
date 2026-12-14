@@ -1,9 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { bottomOf, cardProblem, namesProblem } from "@cribbit/crib";
 import { boardSettings } from "@cribbit/models";
 
+import { bottomOf, cardProblem, namesProblem } from "../furniture/board";
 import { type BoardToolsContext, createBoardAccess, describeBoard, placeOn } from "./boardAccess";
 import { said } from "./said";
 

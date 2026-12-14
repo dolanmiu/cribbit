@@ -1,9 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { keepsakePlace, keepsakeProblem } from "@cribbit/crib";
-import type { KeepsakeStore } from "@cribbit/crib/firestore";
-
+import type { KeepsakeStore } from "../firestore";
+import { keepsakePlace, keepsakeProblem } from "../keepsakes/keepsakes";
 import { said } from "./said";
 
 /** Who the keepsake tools act for, and where they keep what's left. */

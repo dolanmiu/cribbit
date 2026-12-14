@@ -1,10 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { furnitureSpecs, hookValueProblem } from "@cribbit/crib";
-import type { FurnishingsStore, NewHook, StandingPiece } from "@cribbit/crib/firestore";
 import { hookMinutes, limits } from "@cribbit/models";
 
+import type { FurnishingsStore, NewHook, StandingPiece } from "../firestore";
+import { furnitureSpecs } from "../furniture/catalogue";
+import { hookValueProblem } from "../furniture/hooks";
 import type { BoardToolsContext } from "./boardAccess";
 import { registerBoardCopyTools } from "./boardCopyTools";
 import { registerBoardTools } from "./boardTools";

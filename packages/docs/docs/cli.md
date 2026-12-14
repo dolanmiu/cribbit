@@ -133,8 +133,9 @@ task carries into the next.
 ## The crib's tools
 
 Every task gives the agent Cribbit's own tools, as an [MCP](https://modelcontextprotocol.io)
-server named `cribbit`. The agent starts it itself, as `cribbit mcp`, and it acts as whoever the
-terminal is signed in as, so the agent needs no Cribbit credentials of its own. See [Crib tools](./crib-tools.md) for each tool's inputs.
+server named `cribbit`. The terminal hosts it, and the agent reaches it through a small bridge it
+starts for itself, so the tools act as whoever the terminal is signed in as and the agent needs no
+Cribbit credentials of its own. See [Crib tools](./crib-tools.md) for each tool's inputs.
 
 - **`list_furniture`** lists the furniture in the crib, with each piece's hooks: what it can show
   from outside the crib, and what it shows now.
@@ -239,7 +240,7 @@ another critter starts with it then ends straight away, without its agent being 
 | `cribbit plugins`                 | Lists your cribs' plugins, and which need signing in            |
 | `cribbit plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser             |
 | `cribbit plugins sign-out <name>` | Forgets this computer's sign-in to a plugin                     |
-| `cribbit mcp …`                   | Serves the crib's tools to an agent (agents start it)           |
+| `cribbit mcp …`                   | Serves the crib's tools to an agent you wire up by hand         |
 | `cribbit --help`                  | Shows how to use it                                             |
 
 ## Settings

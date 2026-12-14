@@ -1,9 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { diagramProblem, type Sheet, sheetsIn } from "@cribbit/crib";
 import { sheetSettings } from "@cribbit/models";
 
+import { diagramProblem } from "../furniture/diagrams";
+import { type Sheet, sheetsIn } from "../furniture/sheets";
 import type { NoteToolsContext } from "./noteTools";
 import { pieceKeeping, piecesKeeping } from "./pieceKeeping";
 import { said } from "./said";

@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import type { StandingPiece } from "@cribbit/crib/firestore";
-
+import type { StandingPiece } from "../firestore";
 import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 

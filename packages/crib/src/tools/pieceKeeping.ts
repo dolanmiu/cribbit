@@ -1,5 +1,5 @@
-import { type FurnitureKeeps, furnitureSpecs } from "@cribbit/crib";
-import type { FurnishingsStore } from "@cribbit/crib/firestore";
+import type { FurnishingsStore } from "../firestore";
+import { type FurnitureKeeps, furnitureSpecs } from "../furniture/catalogue";
 
 type Store = Pick<FurnishingsStore, "read">;
 

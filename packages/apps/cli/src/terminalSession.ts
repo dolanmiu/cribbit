@@ -25,6 +25,7 @@ import {
   runCrib,
   type StoredPlugin,
 } from "@cribbit/crib/firestore";
+import type { CribToolsFor, HostedTools } from "@cribbit/crib/tools";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
@@ -68,8 +69,11 @@ export type TerminalServices = {
   /** The agent that works through the critter's tasks, or why there is none. */
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  /** The crib's tools for the agent working for `critterId` in `cribId`. */
-  readonly cribTools: (cribId: string, critterId: string) => readonly McpServer[];
+  /**
+   * Hosts the crib's tools here, for the agent working for `who.critterId`,
+   * and says how its agent reaches them.
+   */
+  readonly hostCribTools: (who: CribToolsFor) => Promise<HostedTools>;
   /**
    * The crib's plugins with this computer's sign-ins to them, and those
    * left out until someone signs in. Leave it out to hand them on as they are.
@@ -131,6 +135,7 @@ export const startTerminal = (
   let stopRefreshing: (() => void) | null = null;
   let stopChatting: (() => Promise<void>) | null = null;
   let stopPlugins: (() => void) | null = null;
+  let stopTools: (() => Promise<void>) | null = null;
   let answer: (answer: PermissionAnswer) => void = () => {};
   const fail = (error: unknown): void => {
     if (!stopped) {
@@ -179,7 +184,19 @@ export const startTerminal = (
         onStep({ kind: "running", account, checkout, crib: latest, runnerId: runner.id, work });
       }
     };
-    const cribTools = services.cribTools(cribId, checkout.home);
+    const hosting = services.hostCribTools({
+      cribId,
+      critterId: checkout.home,
+      uid: account.uid,
+    });
+    // Tools that couldn't be hosted leave the agent with its plugins, and say so once.
+    const cribTools = hosting.then(
+      ({ servers }) => servers,
+      (error: unknown) => {
+        taskRunner.note(`The crib's tools couldn't start: ${messageOf(error)}`);
+        return [];
+      },
+    );
     let plugins: readonly StoredPlugin[] = [];
     // Each plugin needing a sign-in is said once, not before every task.
     const toldToSignIn = new Set<string>();
@@ -198,7 +215,8 @@ export const startTerminal = (
       cwd: checkout.path,
       agent: services.agent,
       mcpServers: async () => {
-        const servers = pluginServers(plugins, cribTools);
+        const own = await cribTools;
+        const servers = pluginServers(plugins, own);
         const signedIn = (await services.signIntoPlugins?.(servers)) ?? {
           servers,
           needSignIn: [],
@@ -213,7 +231,7 @@ export const startTerminal = (
             );
           });
 
-        return [...cribTools, ...signedIn.servers];
+        return [...own, ...signedIn.servers];
       },
       runAgent: services.runAgent,
       writes,
@@ -257,6 +275,7 @@ export const startTerminal = (
     });
 
     answer = taskRunner.answer;
+    stopTools = () => hosting.then(({ stop }) => stop()).catch(() => {});
     stopChatting = chatter.stop;
     stopWorking = taskRunner.stop;
     stopRefreshing = refresher?.stop ?? null;
@@ -306,6 +325,7 @@ export const startTerminal = (
       stopPlugins?.();
       await stopChatting?.();
       await stopWorking?.();
+      await stopTools?.();
       await stopRunning?.();
     },
   };

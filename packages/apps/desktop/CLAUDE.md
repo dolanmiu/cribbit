@@ -35,6 +35,15 @@ The window's own side of running checkouts lives in the web app
   `login_env.rs` asks the person's login shell for its environment once,
   since an app opened from the Dock has no `PATH` to `npx` and none of the API
   keys in their profile.
+- `src-tauri/src/crib_tools` lets those agents reach the crib's tools,
+  which the window hosts as the terminal does. Each agent starts a small
+  bridge over stdio (`toolsBridge` in `@cribbit/crib/tools`, run by the
+  person's `node`, found on their login shell's `PATH` in `node.rs`), and
+  the bridge connects to the door `open_crib_tools` opened on `127.0.0.1`
+  (`door.rs`). A connection is let in only once it says the door's one-off
+  token; each line it sends goes to the window on a `Channel`,
+  `send_to_crib_tools` writes the window's replies back, and
+  `close_crib_tools` (or closing the app) hangs up on every agent at once.
 - `src-tauri/src/checkouts.rs` gives the window this computer's id, read from
   the terminal's own `machine-id` file (or made there for it), so a checkout
   has one critter whichever runs it, and asks for a checkout with the native

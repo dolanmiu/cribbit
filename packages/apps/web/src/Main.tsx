@@ -23,7 +23,7 @@ const backend =
         ),
         cribs: createFirestoreCribStore(firebase.db),
         people: createFirestorePeople(firebase.db),
-        computer: inDesktopApp() ? createDesktopComputer() : null,
+        computer: inDesktopApp() ? createDesktopComputer(firebase.db) : null,
       };
 
 const rootElement = document.getElementById("root");

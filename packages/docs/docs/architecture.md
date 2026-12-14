@@ -65,13 +65,15 @@ web app  ──┐
 terminal ──┼── Firestore, guarded by the rules
 server   ──┘
 
-terminal ── agent, over ACP ──┬── cribbit mcp, the crib's tools ── Firestore
+terminal ── agent, over ACP ──┬── bridge ── the crib's tools, in the terminal ── Firestore
                               └── plugins, remote MCP servers
 ```
 
 The terminal starts each task's agent over the [Agent Client Protocol](https://agentclientprotocol.com),
-and the agent starts `cribbit mcp`, the [crib's tools](./crib-tools.md), for itself. Those tools act
-as whoever the terminal is signed in as, so the agent needs no credentials of its own.
+and hosts the [crib's tools](./crib-tools.md) itself. The agent reaches them through a small
+bridge it starts over stdio, which connects back to the terminal on `127.0.0.1`. Those tools act as
+whoever the terminal is signed in as, so the agent needs no credentials of its own. The desktop app
+does the same for its checkouts, with the tools in its window.
 
 ## Data
 

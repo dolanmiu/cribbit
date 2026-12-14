@@ -149,6 +149,7 @@ export const ComputerCheckouts = ({
           checkout={checkout}
           crib={crib}
           cribs={cribs}
+          hostCribTools={computer.hostCribTools}
           key={checkout.home}
           onWork={(state) => setWork((before) => ({ ...before, [checkout.home]: state }))}
           runAgent={computer.runAgent}

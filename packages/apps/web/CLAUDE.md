@@ -125,21 +125,27 @@ The desktop app runs the critters of checkouts on its computer, as the
 terminal does (see `packages/docs/docs/running-a-crib.md`).
 
 - `src/checkouts/thisComputer.ts` is the seam: `ThisComputer` finds the
-  computer's id, asks for a checkout and runs an agent's task.
+  computer's id, asks for a checkout, runs an agent's task and hosts the
+  crib's tools for it.
   `src/desktop/desktopComputer.ts` implements it over the Rust side, and
   `Main.tsx` hands it in as the backend's `computer` only in the desktop
   window; a browser tab has none, so nothing here runs. Tests use a fake.
   `src/desktop/agentProcess.ts` runs a task over ACP with the agent the Rust
   side started, and is loaded only when a task first runs, so the ACP client
-  never reaches a browser tab's bundle.
+  never reaches a browser tab's bundle. `src/desktop/cribToolsHost.ts` hosts
+  the crib's tools (`@cribbit/crib/tools`) in the window, as the terminal
+  hosts them: the Rust side opens a door for the bridge each agent starts and
+  passes its lines here, and each agent that connects gets its own MCP
+  server over a `lineTransport`. It too loads only when a checkout runs.
 - `ComputerCheckouts` wraps the meadow in `CribGate` when there is a
   computer. It keeps the checkouts' folders on this computer for each person
   and crib (`rememberedCheckouts`, with the agent chosen), works out each
   checkout's critter with `checkoutCritter` from `@cribbit/crib`, and runs
   each through `useCheckoutRunner`: a `desktop` runner offering the
   checkout's home, which moves the critter in (`CribStore.moveIn`), does its
-  duties and works through its tasks with `createTaskRunner`. A folder is
-  never written to the crib.
+  duties and works through its tasks with `createTaskRunner`, with the
+  crib's tools hosted for its agent while it runs. A folder is never written
+  to the crib.
 - `CheckoutsContext` hands the list, what each agent is doing and the agent
   choice to the Crib page's `HereCheckouts`, which a browser tab leaves out.
 
