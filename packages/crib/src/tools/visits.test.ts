@@ -48,8 +48,8 @@ describe("the crib's tools' visits", () => {
     await call("set_hook", {
       furniture_id: "cal",
       hook: "today",
-      value: "Standup",
-      wiring: "gcal",
+      value: "Team lunch",
+      wiring: "Google Calendar",
     });
 
     expect(visits).toEqual(["cal"]);
