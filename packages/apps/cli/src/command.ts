@@ -44,8 +44,9 @@ export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task f
   cribbit plugins sign-out <name>
                           Forget this computer's sign-in to a plugin
   cribbit mcp --crib <id> --critter <id>
-                          Serve the crib's tools to an agent over MCP (the
-                          terminal starts this for its critter's agent)
+                          Serve the crib's tools to an agent over MCP, for
+                          wiring one up by hand (the terminal hosts them for
+                          its own critter's agent)
 
 An agent needs its API key set (ANTHROPIC_API_KEY, OPENAI_API_KEY or
 GEMINI_API_KEY). CRIBBIT_AGENT_COMMAND runs any agent that speaks the Agent

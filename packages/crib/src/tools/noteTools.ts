@@ -1,10 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { type Sheet, sheetProblem, sheetsIn } from "@cribbit/crib";
-import type { FurnishingsStore, SheetStore } from "@cribbit/crib/firestore";
 import { hookMinutes, sheetSettings } from "@cribbit/models";
 
+import type { FurnishingsStore, SheetStore } from "../firestore";
+import { type Sheet, sheetProblem, sheetsIn } from "../furniture/sheets";
 import { keptProblem } from "./keptProblem";
 import { pieceKeeping, piecesKeeping } from "./pieceKeeping";
 import { said } from "./said";

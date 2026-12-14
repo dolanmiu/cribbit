@@ -18,12 +18,19 @@ import type { ThisComputer } from "./thisComputer";
 
 const burrow = "/Users/pip/git/burrow";
 
+/** How an agent reaches the crib's tools, as this computer hosts them. */
+const bridge = { name: "cribbit", command: "/usr/local/bin/node", args: [], env: [] };
+
 /** A computer whose folder picker hands over `folders` in turn, then nothing. */
 const fakeComputer = (folders: string[] = [burrow]) => {
   return {
     machineId: vi.fn(async () => "machine-a"),
     chooseCheckout: vi.fn(async () => folders.shift() ?? null),
     runAgent: vi.fn<ThisComputer["runAgent"]>(async () => ({ ok: true, summary: "Fixed it." })),
+    hostCribTools: vi.fn<ThisComputer["hostCribTools"]>(async () => ({
+      servers: [bridge],
+      stop: async () => {},
+    })),
   } satisfies ThisComputer;
 };
 
@@ -116,9 +123,18 @@ describe("ComputerCheckouts", () => {
     await waitFor(() =>
       expect(computer.runAgent).toHaveBeenCalledWith(
         knownAgents.find(({ id }) => id === "codex")?.launch,
-        expect.objectContaining({ prompt: "Fix the flaky clock test", cwd: burrow }),
+        expect.objectContaining({
+          prompt: "Fix the flaky clock test",
+          cwd: burrow,
+          mcpServers: [bridge],
+        }),
       ),
     );
+    expect(computer.hostCribTools).toHaveBeenCalledWith({
+      cribId: "crib-1",
+      critterId: home,
+      uid: pip.uid,
+    });
     expect(await screen.findByText("Working on: Fix the flaky clock test")).toBeInTheDocument();
     expect(screen.getByText("In your desktop app")).toBeInTheDocument();
     // A task under way keeps its agent.
@@ -149,7 +165,12 @@ describe("ComputerCheckouts", () => {
   });
 
   it("stops running a checkout, freeing its critter for its terminal", async () => {
-    const { cribs, user } = renderCheckouts();
+    const computer = fakeComputer();
+    const stopTools = vi.fn(async () => {});
+
+    computer.hostCribTools.mockResolvedValue({ servers: [bridge], stop: stopTools });
+
+    const { cribs, user } = renderCheckouts(computer);
     const { home } = await checkoutCritter("machine-a", burrow);
 
     await user.click(await screen.findByRole("button", { name: "Add a checkout…" }));
@@ -160,6 +181,8 @@ describe("ComputerCheckouts", () => {
     await waitFor(() =>
       expect(cribs.stopRunner).toHaveBeenCalledWith("crib-1", desktopRunner(cribs, home)?.id),
     );
+    // Its agent's bridge to the crib's tools is hung up on too.
+    expect(stopTools).toHaveBeenCalled();
   });
 
   it("says when the folder chosen already runs here, and does nothing if none is", async () => {

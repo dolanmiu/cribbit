@@ -1,10 +1,12 @@
 import { createContext, useContext } from "react";
 
 import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
+import type { CribToolsFor, HostedTools } from "@cribbit/crib/tools";
 
 /**
  * What the desktop app can do on the computer it runs on, which a browser tab
- * can't: find a checkout, and start an agent in it. It is how the desktop app
+ * can't: find a checkout, start an agent in it, and let that agent reach the
+ * crib's tools. It is how the desktop app
  * runs the critters that live in this computer's checkouts, as the terminal
  * does. A browser tab has none of it, so it only runs critters with no home.
  */
@@ -18,6 +20,11 @@ export type ThisComputer = {
   readonly chooseCheckout: () => Promise<string | null>;
   /** Runs one task with the agent `launch` starts, in the task's checkout. */
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  /**
+   * Hosts the crib's tools here for the agent working for `who.critterId`,
+   * as the terminal does for its own, and says how the agent reaches them.
+   */
+  readonly hostCribTools: (who: CribToolsFor) => Promise<HostedTools>;
 };
 
 /** This computer, in the desktop app; `null` in a browser tab. */

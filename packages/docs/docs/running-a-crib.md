@@ -274,9 +274,10 @@ written to the crib: only their critters' homes are. **Stop** stops running a ch
 its critter waits for its terminal or the desktop app, like any critter whose computer has gone.
 Closing the app stops every agent it started, along with anything they started.
 
-For now the desktop app's agents work without the crib's own tools and plugins, which reach agents
-through the terminal (`cribbit mcp`), and don't chat on the bench or look hooks up again. Run
-`cribbit` in a checkout for those.
+The desktop app's agents get the crib's own tools, as the terminal's do (see
+[Crib tools](./crib-tools.md)). For now they work without the crib's plugins, which reach agents
+through the terminal, and don't chat on the bench or look hooks up again. Run `cribbit` in a
+checkout for those.
 
 ### Answering from the meadow
 
@@ -358,7 +359,7 @@ changed since. From then on every player replays it, as they replay a meal.
 
 Some furniture shows things from outside the crib: a calendar what's on today, a letterbox how
 many letters wait, a potted plant how well something is going. Each is a hook, and an agent wires
-it up through the crib's tools (`cribbit mcp`), finding the value with whatever else it can reach
+it up through the [crib's tools](./crib-tools.md), finding the value with whatever else it can reach
 and writing it to the crib's `hooks` collection. It records how it wired the hook up and how often
 it should be looked up again (`everyMinutes`, at least hourly), as whoever runs it. Every player
 sees the hook at once, and taking the piece away clears it.

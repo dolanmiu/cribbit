@@ -6,10 +6,13 @@ title: Crib tools
 # Crib tools
 
 Every task's agent gets Cribbit's own tools, as an [MCP](https://modelcontextprotocol.io) server
-named `cribbit`. The agent starts it itself, as `cribbit mcp --crib <id> --critter <id>`, and it
-acts as whoever the terminal is signed in as, so the agent needs no Cribbit credentials of its
-own. The terminal starts the agent with it already set up; this page is for anyone curious what the
-agent sees, or wiring Cribbit into an agent by hand.
+named `cribbit`. Whatever runs the critter, the terminal or the desktop app, hosts the tools
+itself, and the agent reaches them through a few lines of Node it starts over stdio, which connect
+to the runner on `127.0.0.1` with a one-off token. The tools act as whoever runs the critter, so
+the agent needs no Cribbit credentials of its own. The runner starts the agent with them already
+set up; this page is for anyone curious what the agent sees, or wiring Cribbit into an agent by
+hand, which `cribbit mcp --crib <id> --critter <id>` serves the same tools for, as whoever the
+terminal is signed in as.
 
 Every tool answers in a line of text, or JSON for what it reads. When something can't be done, the
 answer is marked as an error and says why in a sentence the agent can act on, such as "Name which

@@ -2,6 +2,7 @@
 
 mod agents;
 mod checkouts;
+mod crib_tools;
 mod outside_links;
 mod sign_in;
 
@@ -12,12 +13,16 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(sign_in::SignIns::default())
         .manage(agents::Agents::default())
+        .manage(crib_tools::CribTools::default())
         .invoke_handler(tauri::generate_handler![
             sign_in::sign_in_through_browser,
             sign_in::reopen_browser_sign_in,
             agents::start_agent,
             agents::send_to_agent,
             agents::stop_agent,
+            crib_tools::open_crib_tools,
+            crib_tools::send_to_crib_tools,
+            crib_tools::close_crib_tools,
             checkouts::this_machine,
             checkouts::choose_checkout,
         ])
@@ -50,6 +55,7 @@ fn main() {
         // An agent leads a process group of its own, so it wouldn't end with the app.
         if let RunEvent::Exit = event {
             app.state::<agents::Agents>().stop_all();
+            app.state::<crib_tools::CribTools>().close_all();
         }
     });
 }

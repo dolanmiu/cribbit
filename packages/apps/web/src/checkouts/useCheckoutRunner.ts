@@ -21,6 +21,7 @@ export type CheckoutRunnerOptions = {
   readonly checkout: HereCheckout;
   readonly agent: AgentChoice;
   readonly runAgent: ThisComputer["runAgent"];
+  readonly hostCribTools: ThisComputer["hostCribTools"];
   /** Hears what the checkout's agent is up to, for the Crib page to show. */
   readonly onWork: (work: WorkState) => void;
 };
@@ -40,8 +41,9 @@ const messageOf = (error: unknown): string => {
  * the checkout would be: a `desktop` runner offering only the checkout's home.
  * It moves the critter in the first time, takes it when the sharing-out gives
  * it this computer, and works through its tasks with `agent` in the checkout,
- * through the same task runner the terminal uses. With no terminal to answer
- * in, the agent's questions are answered in the meadow.
+ * through the same task runner the terminal uses, with the crib's tools
+ * hosted here as the terminal hosts them. With no terminal to answer in, the
+ * agent's questions are answered in the meadow.
  *
  * Stopping lets the task under way make its last writes while the runner
  * still holds the critter, and only then takes the runner out, freeing the
@@ -54,6 +56,7 @@ export const useCheckoutRunner = ({
   checkout,
   agent,
   runAgent,
+  hostCribTools,
   onWork,
 }: CheckoutRunnerOptions): void => {
   const latest = useRef(crib);
@@ -82,14 +85,23 @@ export const useCheckoutRunner = ({
       capacity: runnerSettings.terminalCapacity,
     };
     const performDuties = createDutyPerformer(cribs, cribId, runner);
+    const hosting = hostCribTools({ cribId, critterId: checkout.home, uid });
+    // Tools that couldn't be hosted leave the agent without them, and say so once.
+    const cribTools = hosting.then(
+      ({ servers }) => servers,
+      (error: unknown) => {
+        work.note(`The crib's tools couldn't start: ${messageOf(error)}`);
+        return [];
+      },
+    );
     const work = createTaskRunner({
       cribId,
       critterId: checkout.home,
       runner,
       cwd: checkout.path,
       agent,
-      // The crib's own tools and its plugins reach agents through the terminal for now.
-      mcpServers: () => [],
+      // The crib's plugins reach agents through the terminal for now.
+      mcpServers: () => cribTools,
       runAgent,
       writes: cribs,
       tasks: cribs,
@@ -121,7 +133,10 @@ export const useCheckoutRunner = ({
     return () => {
       look.current = null;
       window.clearInterval(timer);
-      void work.stop().finally(() => cribs.stopRunner(cribId, runner.id).catch(overtaken));
+      void work.stop().finally(() => {
+        hosting.then(({ stop }) => stop()).catch(overtaken);
+        cribs.stopRunner(cribId, runner.id).catch(overtaken);
+      });
     };
-  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent]);
+  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent, hostCribTools]);
 };

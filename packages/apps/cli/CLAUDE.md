@@ -28,15 +28,16 @@ Three.js into the CLI.
   from the environment and `--agent`, and `launchAgent` starts it in the
   checkout and talks ACP over its stdio. `AgentTask` is the seam the rest of
   the CLI sees.
-- `mcp/` is the crib's own tools for an agent, as an MCP server
-  (`@modelcontextprotocol/server`): `createCribTools` lists the furniture
-  and its hooks and shows a value on one (`set_hook`, checked by `hookFrom`
-  so a wrong value goes back to the agent with a reason). `keepsakeTools`
-  leaves a keepsake of the task in hand and lists what earlier tasks left.
-  `serveCribTools` runs it over stdio as `cribbit mcp`, signed in from the
-  terminal's own session. `agents/cribToolsServer` describes that command to
-  ACP so each task's agent starts it for itself, from wherever it runs, even
-  in development under `tsx`; `terminalSession` hands it to every task.
+- The crib's own tools for an agent live in `@cribbit/crib/tools`, shared
+  with the desktop app, and the terminal hosts them itself, over its own
+  connection to the crib. `agents/toolsListener` listens on `127.0.0.1` for
+  the bridge each task's agent starts (`toolsBridge`, run by the terminal's
+  own Node), lets in only a connection that says its one-off token, and
+  serves each one its own MCP server over a `lineTransport`;
+  `terminalSession` hands the bridge to every task and stops listening as
+  it stops. `mcp/serveCribTools` serves the same tools over stdio as
+  `cribbit mcp`, signed in from the terminal's own session, for anyone
+  wiring Cribbit into an agent by hand.
 - `account/` signs the terminal in. `startBrowserSignIn` listens on
   `127.0.0.1` for the web app's `/connect` page to post back Google's ID token,
   and `TerminalAccounts` signs in to Firebase with it. `fileSession` is the
@@ -89,8 +90,8 @@ Test the Ink screen with `ink-testing-library`, and the session against the
 fake Firestore from `@cribbit/crib/testing/fakeFirestore`. Test the ACP
 client against an in-process agent made with the SDK's `agent()` builder, so
 it speaks the real protocol without starting a model; tests never run a real
-agent or spend an API key. Test the crib's tools over a real MCP exchange
-with the server SDK's `InMemoryTransport`. CLI tests run in the
+agent or spend an API key. The crib's tools are tested in `@cribbit/crib`;
+test the terminal's listener through the real bridge. CLI tests run in the
 `node` environment (`// @vitest-environment node`), since they use real
 sockets and files.
 

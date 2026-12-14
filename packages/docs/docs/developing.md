@@ -79,9 +79,8 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
    ```
 
    npm runs it from the CLI's own folder, so its checkout is this repository, and the critter that
-   moves in is the repository's. The agent it starts runs the same development build as
-   `cribbit mcp`, with the same settings, so the crib's tools work too. To run a critter for another
-   checkout, use a build (below).
+   moves in is the repository's. The terminal hosts the crib's tools itself, so they work in
+   development too. To run a critter for another checkout, use a build (below).
 
 3. **The desktop app.** `npm run dev --workspace @cribbit/desktop` reads the same `.env.local`.
    **Continue with Google** opens your browser at the desktop's own dev server, on port 1420, and

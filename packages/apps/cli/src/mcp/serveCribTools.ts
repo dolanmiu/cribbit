@@ -1,23 +1,18 @@
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { randomUUID } from "node:crypto";
 
-import {
-  createBoardStore,
-  createFurnishingsStore,
-  createKeepsakeStore,
-  createSheetStore,
-} from "@cribbit/crib/firestore";
+import { cribToolsOn } from "@cribbit/crib/tools";
 
 import { createTerminalAccounts } from "../account/terminalAccounts";
 import type { FirebaseServices } from "../services/firebase";
-import { createCribTools } from "./cribTools";
 
 /**
  * Serves the crib's tools over this process's stdio, as `cribbit mcp`, until
- * the agent that started it lets go. It acts as whoever the terminal is
- * signed in as, from the session the terminal keeps, so an agent needs no
- * credentials of its own to show things in the meadow. Its stdout belongs to
- * the protocol, so anything it says to a person goes to stderr.
+ * the agent that started it lets go, for someone wiring Cribbit into an agent
+ * by hand. (The terminal hosts the tools itself for its own agents.) It acts
+ * as whoever the terminal is signed in as, from the session the terminal
+ * keeps, so an agent needs no credentials of its own to show things in the
+ * meadow. Its stdout belongs to the protocol, so anything it says to a person
+ * goes to stderr.
  */
 export const serveCribTools = async (
   firebase: FirebaseServices,
@@ -30,16 +25,7 @@ export const serveCribTools = async (
     return 1;
   }
 
-  const server = createCribTools({
-    cribId,
-    critterId,
-    uid: account.uid,
-    store: createFurnishingsStore(firebase.db),
-    keepsakes: createKeepsakeStore(firebase.db),
-    boards: createBoardStore(firebase.db),
-    sheets: createSheetStore(firebase.db),
-    newId: randomUUID,
-  });
+  const server = cribToolsOn(firebase.db, { cribId, critterId, uid: account.uid })();
   const transport = new StdioServerTransport();
   const closed = new Promise<void>((resolve) => {
     process.stdin.once("end", resolve);

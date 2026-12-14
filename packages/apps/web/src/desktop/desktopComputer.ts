@@ -1,13 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { Firestore } from "firebase/firestore";
 
 import type { ThisComputer } from "../checkouts/thisComputer";
 
 /**
  * The computer the desktop app runs on, reached through its Rust side. The
- * agent's half (ACP and everything it pulls in) loads only when a task first
- * needs it, so a browser tab never downloads it.
+ * agent's half (ACP and everything it pulls in) and the crib's tools (MCP)
+ * load only when a checkout first needs them, so a browser tab never
+ * downloads them. The tools read and write the crib in `db`, as the window
+ * does.
  */
-export const createDesktopComputer = (): ThisComputer => {
+export const createDesktopComputer = (db: Firestore): ThisComputer => {
   return {
     machineId: () => invoke<string>("this_machine"),
     chooseCheckout: () => invoke<string | null>("choose_checkout"),
@@ -15,6 +18,14 @@ export const createDesktopComputer = (): ThisComputer => {
       const { runAgentProcess } = await import("./agentProcess");
 
       return runAgentProcess(launch, task);
+    },
+    hostCribTools: async (who) => {
+      const [{ hostCribTools }, { cribToolsOn }] = await Promise.all([
+        import("./cribToolsHost"),
+        import("@cribbit/crib/tools"),
+      ]);
+
+      return hostCribTools(cribToolsOn(db, who));
     },
   };
 };
