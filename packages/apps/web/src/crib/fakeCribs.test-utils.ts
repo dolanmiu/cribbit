@@ -254,6 +254,13 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     withdraw: vi.fn<CribStore["withdraw"]>(async (_cribId, taskId) =>
       changeTasks((tasks) => tasks.filter((task) => task.id !== taskId || task.state !== "queued")),
     ),
+    tell: vi.fn<CribStore["tell"]>(async () => true),
+    heard: vi.fn<CribStore["heard"]>(async () => {}),
+    askToStop: vi.fn<CribStore["askToStop"]>(async (_cribId, taskId, uid) =>
+      changeTasks((tasks) =>
+        tasks.map((task) => (task.id === taskId ? { ...task, stop: { by: uid, atMs: 0 } } : task)),
+      ),
+    ),
   } satisfies CribStore;
 
   return {

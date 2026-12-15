@@ -9,7 +9,8 @@ import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentChoice } from "./knownAgents";
-import { createTaskRunner, type TaskRunner, type WorkState } from "./taskRunner";
+import { createTaskRunner, type TaskRunner } from "./taskRunner";
+import type { WorkState } from "./workState";
 
 export const runner: RunnerIdentity = {
   id: "terminal-1",
@@ -82,6 +83,7 @@ export const startRunner = (
   const end = vi.fn<TaskWrites["end"]>(async (_cribId, taskId, { state }) => {
     moves.push(`${taskId}:${state}`);
   });
+  const heard = vi.fn<TaskWrites["heard"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
     critterId: "burrow",
@@ -98,7 +100,7 @@ export const startRunner = (
         );
       }),
     writes: { setStatus, setActivity, setQuestion },
-    tasks: { setState, end },
+    tasks: { setState, end, heard },
     onWork: (state) => work.push(state),
   });
 
@@ -121,6 +123,7 @@ export const startRunner = (
     visits,
     questions,
     end,
+    heard,
   };
 };
 

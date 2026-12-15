@@ -14,9 +14,15 @@ import { describe, expect, it, vi } from "vitest";
 
 import { runAcpTask } from "./acpTask";
 import type { AgentTask, PermissionAnswer } from "./agentTask";
+import { createInbox } from "./inbox";
 
 /** What the fake agent does with a prompt, talking back to the client as it goes. */
-type Script = (client: AgentContext, sessionId: string, signal: AbortSignal) => Promise<StopReason>;
+type Script = (
+  client: AgentContext,
+  sessionId: string,
+  signal: AbortSignal,
+  prompt: string,
+) => Promise<StopReason>;
 
 /** An ACP agent in the same process, so the client is tested over the real protocol. */
 const fakeAgent = (script: Script, onCancel = vi.fn()) => {
@@ -27,7 +33,12 @@ const fakeAgent = (script: Script, onCancel = vi.fn()) => {
     }))
     .onRequest(methods.agent.session.new, () => ({ sessionId: "session-1" }))
     .onRequest(methods.agent.session.prompt, ({ client, params, signal }) =>
-      script(client, params.sessionId, signal).then((stopReason) => ({ stopReason })),
+      script(
+        client,
+        params.sessionId,
+        signal,
+        params.prompt.map((block) => (block.type === "text" ? block.text : "")).join(""),
+      ).then((stopReason) => ({ stopReason })),
     )
     .onNotification(methods.agent.session.cancel, onCancel);
 };
@@ -194,7 +205,83 @@ describe("runAcpTask", () => {
       given,
     );
 
-    expect(outcome).toEqual({ ok: false, summary: "Stopped before it finished." });
+    expect(outcome).toEqual({ ok: false, summary: "Stopped before it finished.", said: "" });
+  });
+
+  it("cuts the agent's turn short for a message, which it gets as its next prompt", async () => {
+    const { given } = task();
+    const messages = createInbox();
+    const onCancel = vi.fn();
+    const prompts: string[] = [];
+    const outcome = await runAcpTask(
+      fakeAgent(async (client, sessionId, _signal, prompt) => {
+        prompts.push(prompt);
+
+        if (prompts.length > 1) {
+          await say(client, sessionId, "Used the fake clock.");
+          return "end_turn";
+        }
+
+        await say(client, sessionId, "Reading the clock…");
+        messages.send("Use the fake clock");
+        await vi.waitFor(() => expect(onCancel).toHaveBeenCalled());
+        return "cancelled";
+      }, onCancel),
+      { ...given, messages },
+    );
+
+    expect(prompts[0]).toBe("Fix the flaky test");
+    expect(prompts[1]).toContain("watching you work, says:\n\nUse the fake clock");
+    expect(outcome).toEqual({
+      ok: true,
+      summary: "Used the fake clock.",
+      said: "Used the fake clock.",
+    });
+  });
+
+  it("holds a message that comes while the agent asks until the person answers", async () => {
+    const { given } = task();
+    const messages = createInbox();
+    const onCancel = vi.fn();
+    let answer: (given: PermissionAnswer) => void = () => {};
+    const ask = vi.fn<AgentTask["ask"]>(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const prompts: string[] = [];
+    let chosen: unknown;
+
+    await runAcpTask(
+      fakeAgent(async (client, sessionId, _signal, prompt) => {
+        prompts.push(prompt);
+
+        if (prompts.length > 1) {
+          return "end_turn";
+        }
+
+        const asking = requestPermission(client, {
+          sessionId,
+          toolCall: { toolCallId: "t1", title: "Edit src/clock.ts", kind: "edit" },
+          options: permissionOptions,
+        });
+
+        await vi.waitFor(() => expect(ask).toHaveBeenCalled());
+        messages.send("Leave the tests alone");
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        expect(onCancel).not.toHaveBeenCalled();
+
+        answer("once");
+        chosen = (await asking).outcome;
+        await vi.waitFor(() => expect(onCancel).toHaveBeenCalled());
+        return "cancelled";
+      }, onCancel),
+      { ...given, ask, messages },
+    );
+
+    expect(chosen).toEqual({ outcome: "selected", optionId: "yes" });
+    expect(prompts[1]).toContain("Leave the tests alone");
   });
 
   it("gives the agent the crib's tools for the task", async () => {

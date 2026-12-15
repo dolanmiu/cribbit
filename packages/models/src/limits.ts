@@ -9,6 +9,8 @@ export const limits = {
   name: 40,
   /** A task, said in a line, as someone asks a critter to do it. */
   title: 200,
+  /** What someone tells an agent while it works, to change its course: a few sentences. */
+  message: 500,
   /** What an agent asks to be allowed to do, in a line, as the agent put it. */
   action: 300,
   /** A display name copied from a sign-in provider, which may run longer than one chosen here. */

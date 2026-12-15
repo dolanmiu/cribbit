@@ -88,6 +88,22 @@ export type QueuedTask = {
   readonly followUpOf: string | null;
   /** The critter whose agent queued it through the crib's tools; `null` when a person did. */
   readonly queuedBy: string | null;
+  /** A message for its agent, waiting for its runner to hand it over; `null` when none waits. */
+  readonly message: StoredMessage | null;
+  /** Who asked for the work to stop, and when; `null` unless someone did. */
+  readonly stop: StoredStop | null;
+};
+
+export type StoredMessage = {
+  readonly id: string;
+  readonly text: string;
+  readonly by: string;
+  readonly atMs: number;
+};
+
+export type StoredStop = {
+  readonly by: string;
+  readonly atMs: number;
 };
 
 /** Someone looking finished work over, as stored. */

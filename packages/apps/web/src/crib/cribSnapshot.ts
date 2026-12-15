@@ -121,6 +121,14 @@ export type OpenCrib = {
   /** Takes a task back out of its queue, if no agent has started on it. */
   readonly withdrawTask: (taskId: string) => void;
   /**
+   * Tells the agent of work under way something as it works, as the
+   * signed-in player; says whether it was left for the agent, which it
+   * isn't while an earlier message waits or once the work is over.
+   */
+  readonly tellTask: (taskId: string, text: string) => Promise<boolean>;
+  /** Asks for work under way to stop, as the signed-in player. */
+  readonly stopTask: (taskId: string) => void;
+  /**
    * Looks finished work over as the signed-in player: it stands, or goes back
    * to its critter with `followUp` as the follow-up's title, first in its
    * queue. Someone else may have got there first, which leaves it as they left it.

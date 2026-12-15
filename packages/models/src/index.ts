@@ -100,7 +100,14 @@ export type { LeaseDocument, RunnerDocument, RunnerKind, RunnerSettings } from "
 export type { TalliesDocument, TallyKind } from "./tally";
 export { mainTalliesId, talliesSchema, tallyKinds } from "./tally";
 export { leaseSchema, runnerKinds, runnerSchema, runnerSettings, serverClaim } from "./runner";
-export type { ReviewVerdict, TaskDocument, TaskReview, TaskState } from "./task";
+export type {
+  ReviewVerdict,
+  TaskDocument,
+  TaskMessage,
+  TaskReview,
+  TaskState,
+  TaskStop,
+} from "./task";
 export type { TreasureFind, TreasureKind } from "./treasure";
 export { isTreasure, treasureFinds, treasureKinds } from "./treasure";
 export {

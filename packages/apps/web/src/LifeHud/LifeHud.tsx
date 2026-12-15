@@ -68,6 +68,8 @@ export type HudMeadow = Pick<
   | "setClock"
   | "queueTask"
   | "withdrawTask"
+  | "tellTask"
+  | "stopTask"
   | "reviewTask"
   | "setHosting"
   | "answerQuestion"
@@ -242,6 +244,8 @@ export const LifeHud = ({
             onAnswer={meadow.answerQuestion}
             onQueue={meadow.queueTask}
             onReview={meadow.reviewTask}
+            onStop={meadow.stopTask}
+            onTell={meadow.tellTask}
             onWithdraw={meadow.withdrawTask}
           />
         )}

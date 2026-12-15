@@ -1,12 +1,14 @@
 export { runAcpTask } from "./acpTask";
-export type { AgentOutcome, AgentTask, PermissionAnswer, PermissionQuestion } from "./agentTask";
+export type {
+  AgentOutcome,
+  AgentTask,
+  Inbox,
+  PermissionAnswer,
+  PermissionQuestion,
+} from "./agentTask";
+export { createInbox, type SentInbox } from "./inbox";
 export { type AgentChoice, type KnownAgent, knownAgents } from "./knownAgents";
 export { type Paced, paced } from "./paced";
 export { isRemote, pluginServers, type RemoteSupport, usableServers } from "./pluginServers";
-export {
-  createTaskRunner,
-  idleWork,
-  type TaskRunner,
-  type TaskRunnerOptions,
-  type WorkState,
-} from "./taskRunner";
+export { createTaskRunner, type TaskRunner, type TaskRunnerOptions } from "./taskRunner";
+export { idleWork, type WorkState } from "./workState";

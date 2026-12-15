@@ -50,6 +50,11 @@ const stopped: Readonly<Record<Exclude<StopReason, "end_turn">, string>> = {
   max_turn_requests: "The agent took too many steps without finishing.",
 };
 
+/** What an agent hears of the messages people sent it while it worked, as its next prompt. */
+const toldWhileWorking = (messages: readonly string[]): string =>
+  `Someone in this Cribbit household, watching you work, says:\n\n${messages.join("\n\n")}\n\n` +
+  "Take that into account, and carry on with the task.";
+
 /** JSON-RPC's code for a request an agent refuses until someone signs in to it. */
 const authRequired = -32000;
 
@@ -82,18 +87,38 @@ const summaryOf = (said: string): string => {
  * each with its own model provider and keys. The terminal offers no file or
  * shell access of its own, so the agent works on the checkout directly and
  * asks before it acts, and the person answers in the terminal.
+ *
+ * A message someone sends the agent as it works cuts its turn short, and
+ * goes to it as the next prompt in the same session, so it keeps everything
+ * it has done and learned. One sent while the agent waits on a question
+ * waits for the answer, so no question is left hanging.
  */
 export const runAcpTask = async (
   agent: Stream | AgentApp,
   task: AgentTask,
 ): Promise<AgentOutcome> => {
   let said = "";
+  const steering = { asking: 0, told: [] as string[], cancel: (): void => {} };
+  const cutShort = (): void => {
+    if (steering.asking === 0 && steering.told.length > 0) {
+      steering.cancel();
+    }
+  };
   const app = client({ name: "cribbit" })
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
-      const answer = await task.ask({
-        action: params.toolCall.title ?? params.toolCall.kind ?? "do something",
-        canAlways: params.options.some(({ kind }) => kind === "allow_always"),
-      });
+      steering.asking += 1;
+
+      const answer = await task
+        .ask({
+          action: params.toolCall.title ?? params.toolCall.kind ?? "do something",
+          canAlways: params.options.some(({ kind }) => kind === "allow_always"),
+        })
+        .finally(() => {
+          steering.asking -= 1;
+        });
+
+      // A message that came while the agent asked cuts its turn short once the answer has gone.
+      setTimeout(cutShort, 0);
 
       return { outcome: chosenOption(params.options, answer) };
     })
@@ -139,19 +164,34 @@ export const runAcpTask = async (
       const cancel = (): void => {
         void connection.notify(methods.agent.session.cancel, { sessionId });
       };
+      const stopListening = task.messages?.listen((message) => {
+        steering.told.push(message);
+        cutShort();
+      });
 
+      steering.cancel = cancel;
       task.signal.addEventListener("abort", cancel, { once: true });
 
       try {
-        const { stopReason } = await connection.request(methods.agent.session.prompt, {
-          sessionId,
-          prompt: [{ type: "text", text: task.prompt }],
-        });
+        let prompt = task.prompt;
 
-        return stopReason === "end_turn"
-          ? { ok: true, summary: summaryOf(said), said: said.trim() }
-          : { ok: false, summary: stopped[stopReason] };
+        for (;;) {
+          const { stopReason } = await connection.request(methods.agent.session.prompt, {
+            sessionId,
+            prompt: [{ type: "text", text: prompt }],
+          });
+
+          if (task.signal.aborted || steering.told.length === 0) {
+            return stopReason === "end_turn"
+              ? { ok: true, summary: summaryOf(said), said: said.trim() }
+              : { ok: false, summary: stopped[stopReason], said: said.trim() };
+          }
+
+          prompt = toldWhileWorking(steering.told.splice(0));
+          said = "";
+        }
       } finally {
+        stopListening?.();
         task.signal.removeEventListener("abort", cancel);
       }
     });

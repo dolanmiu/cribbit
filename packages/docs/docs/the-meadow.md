@@ -94,6 +94,17 @@ Pip a task…** and press **Queue**, and it goes to the back of the critter's qu
 removes a task that's still waiting. A task is up to 200 characters, and it's the agent's whole
 prompt, so say it the way you'd ask a colleague.
 
+While the critter is at work, you have three choices for what you type:
+
+- **Queue** it, so it waits its turn behind the work in hand.
+- **Tell now** sends it to the agent straight away, to change the course of the work in hand
+  ("use the v2 API instead"). The agent stops the step it's on and carries on with your message in
+  mind, keeping everything it has done so far. If it's waiting for an answer to a question, your
+  message waits for the answer. One message waits at a time, until the agent has it.
+- **Stop** (the square beside the work in hand) ends the work. The task says **Stopping** until
+  the agent has stopped, then **Stopped**. The work doesn't ask to be looked over: you already
+  decided. Its changes may be half made, so check the checkout before you queue something new.
+
 When a critter's agent wants to do something that needs your say-so, such as editing a file or
 running a command, its card says **Pip needs you** and what the agent wants to do, above either
 tab: **Allow once**, **Always allow** (for the rest of the task, when the agent offers it) or

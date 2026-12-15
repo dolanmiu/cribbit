@@ -13,6 +13,15 @@ export type PermissionQuestion = {
 export type { PermissionAnswer } from "@cribbit/models";
 
 /**
+ * Messages people send an agent while it works, to change its course
+ * without stopping it, such as "use the v2 API instead".
+ */
+export type Inbox = {
+  /** Hears each message, from the first, until the function it returns is called. */
+  readonly listen: (hear: (message: string) => void) => () => void;
+};
+
+/**
  * One task for an agent to work through in a checkout. Any kind of agent runs
  * it the same way, so the rest of the terminal never knows which one it is.
  */
@@ -29,6 +38,8 @@ export type AgentTask = {
   readonly report: (line: string) => void;
   /** Tells the meadow what kind of step the agent is taking, so its critter can show it. */
   readonly act: (activity: AgentActivity) => void;
+  /** What people tell the agent as it works, for a task someone can steer. */
+  readonly messages?: Inbox;
 };
 
 /** How a task ended, said the way the terminal shows it. */
@@ -37,8 +48,8 @@ export type AgentOutcome = {
   readonly summary: string;
   /**
    * Everything the agent said after its last step, as it said it, when it
-   * finished: a chat line is all of it, where a task's summary is cut short
-   * and says "Done." for silence.
+   * finished, or as far as it got when it stopped: a chat line is all of it,
+   * where a task's summary is cut short and says "Done." for silence.
    */
   readonly said?: string;
 };

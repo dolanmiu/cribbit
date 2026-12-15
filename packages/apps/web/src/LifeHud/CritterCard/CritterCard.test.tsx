@@ -18,6 +18,7 @@ type HarnessProps = {
   queueTask?: OpenCrib["queueTask"];
   answerQuestion?: OpenCrib["answerQuestion"];
   reviewTask?: OpenCrib["reviewTask"];
+  tellTask?: OpenCrib["tellTask"];
 };
 
 /** The card over a sample crib whose task writes land at once, as Firestore's listener brings them. */
@@ -27,6 +28,7 @@ const Harness = ({
   queueTask,
   answerQuestion,
   reviewTask,
+  tellTask,
 }: HarnessProps) => {
   const meadow = useSampleCrib();
 
@@ -38,6 +40,8 @@ const Harness = ({
         onAnswer={answerQuestion ?? meadow.answerQuestion}
         onQueue={queueTask ?? meadow.queueTask}
         onReview={reviewTask ?? meadow.reviewTask}
+        onStop={meadow.stopTask}
+        onTell={tellTask ?? meadow.tellTask}
         onWithdraw={meadow.withdrawTask}
       />
     </AccountProvider>
@@ -143,6 +147,43 @@ describe("CritterCard", () => {
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Tidying up the READMEWorking",
     ]);
+  });
+
+  it("stops work under way, which says so until it has", () => {
+    render(<Harness />);
+    openTasks();
+
+    fireEvent.click(screen.getByRole("button", { name: 'Stop "Tidying up the README"' }));
+
+    expect(screen.getByRole("listitem")).toHaveTextContent("Tidying up the READMEStopping");
+    expect(screen.queryByRole("button", { name: 'Stop "Tidying up the README"' })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tell now" })).toBeNull();
+  });
+
+  it("tells the agent of the work in hand something now, instead of queueing it", async () => {
+    const tellTask = vi.fn<OpenCrib["tellTask"]>(async () => true);
+    const inHand = sampleCrib().tasks.find(({ title }) => title === "Tidying up the README");
+    const field = () => screen.getByRole("textbox", { name: "New task for Pip" });
+    const tell = (text: string) => {
+      fireEvent.change(field(), { target: { value: text } });
+      fireEvent.click(screen.getByRole("button", { name: "Tell now" }));
+    };
+
+    render(<Harness tellTask={tellTask} />);
+    openTasks();
+    tell("Use the fake clock");
+
+    expect(tellTask).toHaveBeenCalledWith(inHand?.id, "Use the fake clock");
+    expect(await screen.findByText("Told Pip's agent.")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+
+    tellTask.mockResolvedValueOnce(false);
+    tell("Leave the tests alone");
+
+    expect(
+      await screen.findByText("It's still hearing your last message, or the work just ended."),
+    ).toBeInTheDocument();
+    expect(field()).toHaveValue("Leave the tests alone");
   });
 
   it("says where a checkout critter's agent runs", () => {
@@ -279,5 +320,6 @@ describe("CritterCard", () => {
 
     expect(screen.getByRole("tab", { name: "Tasks" })).toBeInTheDocument();
     expect(openTasks()).toHaveTextContent("Nothing queued yet.");
+    expect(screen.queryByRole("button", { name: "Tell now" })).toBeNull();
   });
 });

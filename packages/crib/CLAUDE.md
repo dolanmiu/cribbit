@@ -135,9 +135,12 @@ Crypto, which both have too.
   the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.
   `knownAgents` lists the agents Cribbit starts with `npx`; `runAcpTask` runs
   one task over any ACP `Stream`, turning permission requests into
-  `PermissionQuestion`s; `createTaskRunner` takes up the critter's tasks one
-  at a time, moving each task and the critter's status along together and
-  asking in the crib as well as wherever it runs, with `paced` keeping its
+  `PermissionQuestion`s and handing an agent each message from its
+  `Inbox` as the next prompt of the same session; `createTaskRunner` takes
+  up the critter's tasks one at a time, moving each task and the critter's
+  status along together, asking in the crib as well as wherever it runs,
+  and following what people ask of the task in hand (`steering`: a message
+  goes to its agent once, by id, and a stop aborts it), with `paced` keeping its
   `activity` writes to every `activityEverySeconds`; `pluginServers` turns the
   crib's plugins into servers an agent can use. Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app

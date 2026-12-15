@@ -52,6 +52,16 @@ export type TaskReviewing = {
   } | null;
 };
 
+/** Something someone tells the agent of work under way, as the signed-in person. */
+export type TaskTelling = {
+  readonly text: string;
+  readonly uid: string;
+};
+
+/** Whether work is in its agent's hands, when it can be told something or stopped. */
+const isUnderWay = (state: TaskState | undefined): boolean =>
+  state === "active" || state === "blocked";
+
 /**
  * Writing the crib's task queue. Anyone in the crib may queue work or move a
  * task on, so these need no lease; the runner running a critter moves its
@@ -81,6 +91,19 @@ export type TaskWrites = {
    * and the task stays to say how it went.
    */
   withdraw(cribId: string, taskId: string): Promise<void>;
+  /**
+   * Leaves a message for the agent of work under way, for its runner to
+   * hand over, and says whether it was left. One waits at a time, so a
+   * message isn't left while another waits, or once the work is over.
+   */
+  tell(cribId: string, taskId: string, telling: TaskTelling): Promise<boolean>;
+  /**
+   * Clears the message its runner just handed over, unless another has
+   * taken its place, so only a message the agent heard is cleared.
+   */
+  heard(cribId: string, taskId: string, messageId: string): Promise<void>;
+  /** Asks for work under way to stop, as `uid`, unless it's over or someone already did. */
+  askToStop(cribId: string, taskId: string, uid: string): Promise<void>;
 };
 
 /**
@@ -216,6 +239,57 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
 
         if (task?.state === "queued") {
           transaction.delete(ref);
+        }
+      }),
+    tell: (cribId, taskId, { text, uid }) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+
+        if (
+          stored === undefined ||
+          !isUnderWay(stored.state) ||
+          (stored.message ?? null) !== null
+        ) {
+          return false;
+        }
+
+        const now = serverTimestamp();
+
+        transaction.update(ref, {
+          ...lackedByOlderTask(stored),
+          message: { id: crypto.randomUUID(), text, by: uid, at: now },
+          updatedAt: now,
+        });
+
+        return true;
+      }),
+    heard: (cribId, taskId, messageId) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+
+        if (stored?.message != null && stored.message.id === messageId) {
+          transaction.update(ref, {
+            ...lackedByOlderTask(stored),
+            message: null,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }),
+    askToStop: (cribId, taskId, uid) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+
+        if (stored !== undefined && isUnderWay(stored.state) && (stored.stop ?? null) === null) {
+          const now = serverTimestamp();
+
+          transaction.update(ref, {
+            ...lackedByOlderTask(stored),
+            stop: { by: uid, at: now },
+            updatedAt: now,
+          });
         }
       }),
   };

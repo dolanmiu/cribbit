@@ -65,6 +65,8 @@ describe("waitingCount", () => {
       review,
       followUpOf: null,
       queuedBy: null,
+      message: null,
+      stop: null,
     });
     const crib = cloverAsks(null);
 

@@ -187,6 +187,20 @@ says who asked. A task can be taken back while it still waits. That happens in a
 transaction which deletes it only if it is still `queued`, so a task an agent has already started
 stays, to say how it went.
 
+Anyone in the crib can also steer work under way (`active` or `blocked`):
+
+- **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One
+  waits at a time: the rules refuse a message while another waits. The runner hands it to the agent
+  and clears it (`heard`), matching it by id, so it is handed over once.
+  - Over ACP, the runner cancels the agent's turn (`session/cancel`) and sends the message as the
+    next prompt in the same session, so the agent keeps what it has done and learned.
+  - A message that comes while the agent waits on a permission question waits for the answer, so
+    the question is never left hanging.
+- **A stop** goes in `stop`, with who asked and when, and stays there. The runner aborts the agent
+  and ends the task `failed`, with a report that says it was stopped and what the agent had said so
+  far. Stopped work doesn't wait to be looked over. If the agent finished just as the stop came,
+  the finished work stands.
+
 | What happens                  | Task      | Critter    |
 | ----------------------------- | --------- | ---------- |
 | The agent starts on it        | `active`  | `working`  |
