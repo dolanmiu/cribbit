@@ -18,6 +18,6 @@
     "@firestore-rules/core": "^0.1.14",
     "@firestore-rules/formatter": "^0.1.14",
     "@firestore-rules/model": "^0.1.16",
-    "firebase-tools": "^15.38.1"
+    "firebase-tools": "^15.39.0"
   }
 }
