@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { render } from "ink";
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -14,6 +15,7 @@ import { chooseAgent } from "./agents/agentChoice";
 import { runLaunchedAgent } from "./agents/launchAgent";
 import { listenForTools } from "./agents/toolsListener";
 import { readCommand, usage } from "./command";
+import { worktreesOf } from "./crew/worktrees";
 import { findCheckout, machineId } from "./home/checkout";
 import { serveCribTools } from "./mcp/serveCribTools";
 import { cribPlugins } from "./plugins/cribPlugins";
@@ -76,13 +78,22 @@ const run = async (args: readonly string[]): Promise<number> => {
   const chatFolder = join(settings.configDir, "chat");
 
   await mkdir(chatFolder, { recursive: true });
+
+  if (command.crew > 1 && !existsSync(join(checkout.path, ".git"))) {
+    console.error(
+      "A crew works in git worktrees of the checkout, so run --crew in a git checkout.",
+    );
+    return 1;
+  }
+
   // The session reports its first step before it is returned, so the screen
   // reaches it through here once it is.
   const latest: { step: TerminalStep; session: TerminalSession | null } = {
     step: { kind: "starting" },
     session: null,
   };
-  const onAnswer = (answer: PermissionAnswer): void => latest.session?.answer(answer);
+  const onAnswer = (critterId: string, answer: PermissionAnswer): void =>
+    latest.session?.answer(critterId, answer);
   const app = render(<TerminalScreen step={latest.step} />);
   const session = startTerminal(
     {
@@ -102,6 +113,11 @@ const run = async (args: readonly string[]): Promise<number> => {
         return { servers: [toolsBridge(process.execPath, listener)], stop: listener.stop };
       },
       signIntoPlugins: signIns.attach,
+      // Crewmates' worktrees are this computer's own, beside its other settings.
+      crew: {
+        size: command.crew,
+        workplace: worktreesOf(checkout.path, join(settings.configDir, "worktrees", checkout.home)),
+      },
       queue: command.task,
       refresh: command.refresh,
       chats: command.chats,

@@ -11,14 +11,28 @@ type WorkPanelProps = {
   /** How many more of the critter's tasks are waiting. */
   waiting: number;
   onAnswer: (answer: PermissionAnswer) => void;
+  /**
+   * Whether the keys answer this critter's question. Only one crewmate's
+   * question takes keys at a time; another's waits its turn.
+   */
+  answersHere?: boolean;
+  /** Whether to say whose work it is, for a checkout with a crew. */
+  named?: boolean;
 };
 
 /**
- * What the checkout's agent is doing: the task under way, its latest steps,
- * and the question it is waiting on. Without an agent set up, it says how to
- * set one up instead.
+ * What one of the checkout's agents is doing: the task under way, its latest
+ * steps, and the question it is waiting on. Without an agent set up, it says
+ * how to set one up instead.
  */
-export const WorkPanel = ({ critterName, work, waiting, onAnswer }: WorkPanelProps) => {
+export const WorkPanel = ({
+  critterName,
+  work,
+  waiting,
+  onAnswer,
+  answersHere = true,
+  named = false,
+}: WorkPanelProps) => {
   if (work.agent.kind === "none") {
     return <Text color="yellow">{work.agent.reason}</Text>;
   }
@@ -26,7 +40,7 @@ export const WorkPanel = ({ critterName, work, waiting, onAnswer }: WorkPanelPro
   return (
     <Box flexDirection="column">
       <Text dimColor wrap="truncate-middle">
-        Agent: {work.agent.label}
+        {named ? `${critterName} · ` : ""}Agent: {work.agent.label}
         {waiting > 0 ? ` · ${waiting} more ${waiting === 1 ? "task" : "tasks"} waiting` : ""}
       </Text>
       {work.task === null && work.onBreak !== null ? (
@@ -48,8 +62,12 @@ export const WorkPanel = ({ critterName, work, waiting, onAnswer }: WorkPanelPro
           {line}
         </Text>
       ))}
-      {work.question === null ? null : (
+      {work.question === null ? null : answersHere ? (
         <PermissionPrompt critterName={critterName} onAnswer={onAnswer} question={work.question} />
+      ) : (
+        <Text color="yellow" wrap="truncate-end">
+          {critterName} wants to: {work.question.action} (asks here next, or answer in the meadow)
+        </Text>
       )}
     </Box>
   );

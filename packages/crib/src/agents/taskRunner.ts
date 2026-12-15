@@ -4,7 +4,7 @@ import { type AgentActivity, type AgentStatus, limits, runnerSettings } from "@c
 
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
-import { cutShortReport, promptFor, reportOf, stoppedReport } from "../runner/reviews";
+import { cutShortReport, promptFor, taskEnding } from "../runner/reviews";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
@@ -12,6 +12,7 @@ import type { AgentOutcome, AgentTask, PermissionAnswer, PermissionQuestion } fr
 import type { AgentChoice } from "./knownAgents";
 import { paced } from "./paced";
 import { createSteering, type Steering } from "./steering";
+import type { Workplace, Workplaces } from "./workplace";
 import { idleWork, type WorkState } from "./workState";
 
 /** Everything the task runner reaches outside itself, so tests can stand in for each. */
@@ -20,6 +21,11 @@ export type TaskRunnerOptions = {
   readonly critterId: string;
   readonly runner: RunnerIdentity;
   readonly cwd: string;
+  /**
+   * Where each task is done instead of `cwd`, for a crewmate, which works
+   * apart from the checkout so it can work alongside its crew.
+   */
+  readonly workplace?: Workplaces;
   readonly agent: AgentChoice;
   /**
    * Tools the agent gets for a task: the crib's own, and its plugins as they
@@ -230,10 +236,11 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     say(`Started: ${task.title}`);
     move(task.id, { state: "active" }, "working");
 
-    const start = (mcpServers: readonly McpServer[]) =>
+    const prompt = promptFor(task, latest ?? { tasks: [], critters: [] });
+    const start = (mcpServers: readonly McpServer[], place: Workplace | null) =>
       options.runAgent(launch, {
-        prompt: promptFor(task, latest ?? { tasks: [], critters: [] }),
-        cwd,
+        prompt: place === null ? prompt : `${place.brief}\n\n${prompt}`,
+        cwd: place?.cwd ?? cwd,
         mcpServers,
         signal,
         ask: (question) => ask(task.id, signal, question),
@@ -241,26 +248,35 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         act,
         messages: steering.inbox,
       });
-    // The agent starts at once when the tools are to hand, waiting only on a sign-in to refresh.
+    // The agent starts at once when the tools are to hand and it works in
+    // the checkout, waiting only on a sign-in to refresh or a place to work.
     const servers = options.mcpServers();
-    const outcome = await (servers instanceof Promise ? servers.then(start) : start(servers)).catch(
-      (error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }),
-    );
-
-    const stopped = !outcome.ok && steering.stopped();
+    const place = options.workplace?.(task) ?? null;
+    const outcome = await (
+      servers instanceof Promise || place !== null
+        ? Promise.all([servers, place]).then(([given, at]) => start(given, at))
+        : start(servers, null)
+    ).catch((error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }));
+    // A place that couldn't be made already failed the task, and leaves nothing behind.
+    const left =
+      place === null
+        ? null
+        : await place.then(
+            (at) =>
+              at
+                .leave()
+                .catch((error: unknown) => `Its workplace wasn't tidied away: ${messageOf(error)}`),
+            (): null => null,
+          );
+    const ending = taskEnding(task.title, outcome, steering.stopped(), left);
 
     settling = true;
-    move(
-      task.id,
-      {
-        state: outcome.ok ? "done" : "failed",
-        report: stopped ? stoppedReport(outcome.said) : reportOf(outcome),
-      },
-      "complete",
-    );
-    say(
-      stopped ? `Stopped: ${task.title}` : `${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`,
-    );
+    move(task.id, { state: ending.state, report: ending.report }, "complete");
+    say(ending.line);
+
+    if (left !== null) {
+      say(left);
+    }
     show({ task: null, question: null });
   };
 

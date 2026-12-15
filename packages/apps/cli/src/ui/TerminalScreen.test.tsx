@@ -44,7 +44,7 @@ const runningStep = (holder: string | null, critterHere = true, work = idle): Te
     account,
     checkout,
     runnerId: "me",
-    work,
+    crew: [{ critterId: checkout.home, work }],
     crib: {
       ...crib,
       runners: [
@@ -128,6 +128,36 @@ describe("TerminalScreen", () => {
     expect(frameOf(runningStep("other"))).toContain("Running in another terminal in this checkout");
     expect(frameOf(runningStep(null))).toContain("Waiting to start");
     expect(frameOf(runningStep(null, false))).toContain("burrow is moving in…");
+  });
+
+  it("shows each of a crew's work, taking keys for one question at a time", () => {
+    const step = runningStep("me") as Extract<TerminalStep, { kind: "running" }>;
+    const asking = (action: string): WorkState => ({
+      ...idle,
+      task: { id: action, title: action },
+      question: { action, canAlways: false },
+    });
+    const frame = frameOf({
+      ...step,
+      crew: [
+        { critterId: checkout.home, work: asking("Edit README.md") },
+        { critterId: `${checkout.home}-2`, work: asking("Run npm test") },
+      ],
+      crib: {
+        ...step.crib,
+        critters: [
+          ...step.crib.critters,
+          { ...step.crib.critters.at(-1)!, id: `${checkout.home}-2`, name: "Bun 2" },
+        ],
+      },
+    });
+
+    expect(frame).toContain("Bun · Agent: Claude");
+    expect(frame).toContain("Bun 2 · Agent: Claude");
+    expect(frame).toMatch(/Bun wants to: Edit README\.md[\s│]*\[y\] Allow/);
+    expect(frame).toContain(
+      "Bun 2 wants to: Run npm test (asks here next, or answer in the meadow)",
+    );
   });
 
   it("says what went wrong", () => {

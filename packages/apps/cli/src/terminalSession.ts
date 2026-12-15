@@ -2,15 +2,14 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 import type { Firestore } from "firebase/firestore";
 import { randomUUID } from "node:crypto";
 
-import { nextOrder, type RunningCrib } from "@cribbit/crib";
+import { crewOf, leastBusy, nextOrder, type RunningCrib } from "@cribbit/crib";
 import {
   type AgentChoice,
   type AgentOutcome,
   type AgentTask,
-  createTaskRunner,
   idleWork,
   type PermissionAnswer,
-  pluginServers,
+  type Workplaces,
   type WorkState,
 } from "@cribbit/crib/agents";
 import {
@@ -29,6 +28,7 @@ import type { HostCribTools } from "@cribbit/crib/tools";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
+import { startCrewmate } from "./crew/crewmate";
 import { startChatter } from "./crib/chatter";
 import { chooseCrib, type CribChoice } from "./crib/chooseCrib";
 import { startHookRefresher } from "./crib/hookRefresher";
@@ -52,9 +52,16 @@ export type TerminalStep =
       readonly checkout: Checkout;
       readonly crib: RunningCrib;
       readonly runnerId: string;
-      readonly work: WorkState;
+      /** What each of the checkout's crew is up to, its own critter first. */
+      readonly crew: readonly CrewWork[];
     }
   | { readonly kind: "failed"; readonly message: string };
+
+/** What one of the checkout's crew is up to. */
+export type CrewWork = {
+  readonly critterId: string;
+  readonly work: WorkState;
+};
 
 /** Everything the terminal reaches outside itself, so tests can stand in for each. */
 export type TerminalServices = {
@@ -76,7 +83,13 @@ export type TerminalServices = {
    * left out until someone signs in. Leave it out to hand them on as they are.
    */
   readonly signIntoPlugins?: (servers: readonly McpServer[]) => Promise<SignedIn>;
-  /** A task to add to the critter's queue once the terminal is in the crib. */
+  /**
+   * How many critters live in the checkout, each an agent at work at once,
+   * and where the crewmates past its own critter do each task, apart from
+   * the checkout. Left out, the checkout's own critter works alone.
+   */
+  readonly crew?: { readonly size: number; readonly workplace: Workplaces };
+  /** A task to add to the least busy crewmate's queue once the terminal is in the crib. */
   readonly queue?: string;
   /**
    * Whether to queue the critter's agent a task to look each hook it wired up
@@ -98,10 +111,10 @@ const lookForHooksEveryMs = 60_000;
 /** How often the terminal sees whether its critter has gone off for a chat, for the same reason. */
 const lookForChatsEveryMs = 5000;
 
-/** The running terminal: stopped to leave, and answered when its agent asks. */
+/** The running terminal: stopped to leave, and answered when one of its crew's agents asks. */
 export type TerminalSession = {
   readonly stop: () => Promise<void>;
-  readonly answer: (answer: PermissionAnswer) => void;
+  readonly answer: (critterId: string, answer: PermissionAnswer) => void;
 };
 
 const messageOf = (error: unknown): string => {
@@ -110,9 +123,9 @@ const messageOf = (error: unknown): string => {
 
 /**
  * Runs the terminal from start to finish: signs in (through the browser if no
- * session was kept), opens the person's crib, moves the checkout's critter in
- * the first time, queues any task it was given, and runs the critter, with its
- * agent working through its tasks, until stopped. Each step goes to `onStep`.
+ * session was kept), opens the person's crib, moves the checkout's crew in
+ * the first time, queues any task it was given, and runs the crew, each with
+ * its agent working through its tasks, until stopped. Each step goes to `onStep`.
  *
  * A crib is founded by the web app, which also builds its meadow, so someone
  * with none yet is sent there first. Someone in more than one crib says which
@@ -132,8 +145,7 @@ export const startTerminal = (
   let stopRefreshing: (() => void) | null = null;
   let stopChatting: (() => Promise<void>) | null = null;
   let stopPlugins: (() => void) | null = null;
-  let stopTools: (() => Promise<void>) | null = null;
-  let answer: (answer: PermissionAnswer) => void = () => {};
+  let answer: (critterId: string, answer: PermissionAnswer) => void = () => {};
   const fail = (error: unknown): void => {
     if (!stopped) {
       onStep({ kind: "failed", message: messageOf(error) });
@@ -171,73 +183,60 @@ export const startTerminal = (
 
     const { cribId } = choice.crib;
 
-    const runner = terminalRunner(account, checkout.home);
+    const crew = crewOf(checkout, services.crew?.size ?? 1);
+    const runner = terminalRunner(account, checkout.home, crew.length);
     let latest: RunningCrib | null = null;
-    let movingIn = false;
+    const movingIn = new Set<string>();
     let toQueue = services.queue;
-    let latestWork: WorkState = idleWork(services.agent);
-    const show = (work: WorkState): void => {
+    const works = new Map(crew.map(({ id }) => [id, idleWork(services.agent)]));
+    const show = (): void => {
       if (latest !== null && !stopped) {
-        onStep({ kind: "running", account, checkout, crib: latest, runnerId: runner.id, work });
+        onStep({
+          kind: "running",
+          account,
+          checkout,
+          crib: latest,
+          runnerId: runner.id,
+          crew: crew.map(({ id }) => ({
+            critterId: id,
+            work: works.get(id) ?? idleWork(services.agent),
+          })),
+        });
       }
     };
-    // Each piece the agent works at through them sends its critter there.
-    const hosting = services.hostCribTools(
-      { cribId, critterId: checkout.home, uid: account.uid },
-      (furnitureId) => taskRunner.visit(furnitureId),
-    );
-    // Tools that couldn't be hosted leave the agent with its plugins, and say so once.
-    const cribTools = hosting.then(
-      ({ servers }) => servers,
-      (error: unknown) => {
-        taskRunner.note(`The crib's tools couldn't start: ${messageOf(error)}`);
-        return [];
-      },
-    );
     let plugins: readonly StoredPlugin[] = [];
-    // Each plugin needing a sign-in is said once, not before every task.
-    const toldToSignIn = new Set<string>();
 
-    // A plugin that can't be read leaves the agent with the crib's own tools.
+    // A plugin that can't be read leaves the agents with the crib's own tools.
     stopPlugins = createPluginStore(db).watch(
       cribId,
       (added) => (plugins = added),
       () => (plugins = []),
     );
 
-    const taskRunner = createTaskRunner({
-      cribId,
-      critterId: checkout.home,
-      runner,
-      cwd: checkout.path,
-      agent: services.agent,
-      mcpServers: async () => {
-        const own = await cribTools;
-        const servers = pluginServers(plugins, own);
-        const signedIn = (await services.signIntoPlugins?.(servers)) ?? {
-          servers,
-          needSignIn: [],
-        };
-
-        signedIn.needSignIn
-          .filter(({ name }) => !toldToSignIn.has(name))
-          .forEach(({ name }) => {
-            toldToSignIn.add(name);
-            taskRunner.note(
-              `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,
-            );
-          });
-
-        return [...own, ...signedIn.servers];
-      },
-      runAgent: services.runAgent,
-      writes,
-      tasks,
-      onWork: (work) => {
-        latestWork = work;
-        show(work);
-      },
-    });
+    const toldToSignIn = new Set<string>();
+    const atWork = crew.map((crewmate) =>
+      startCrewmate({
+        cribId,
+        uid: account.uid,
+        runner,
+        crewmate,
+        checkout: checkout.path,
+        workplace: services.crew?.workplace,
+        agent: services.agent,
+        runAgent: services.runAgent,
+        hostCribTools: services.hostCribTools,
+        plugins: () => plugins,
+        signIntoPlugins: services.signIntoPlugins,
+        toldToSignIn,
+        writes,
+        tasks,
+        onWork: (work) => {
+          works.set(crewmate.id, work);
+          show();
+        },
+      }),
+    );
+    const [own] = atWork;
 
     const refresher = services.refresh
       ? startHookRefresher({
@@ -268,42 +267,45 @@ export const startTerminal = (
       willChat: services.chats,
       now: Date.now,
       lookEveryMs: lookForChatsEveryMs,
-      onNote: taskRunner.note,
+      onNote: own.note,
     });
 
-    answer = taskRunner.answer;
-    stopTools = () => hosting.then(({ stop }) => stop()).catch(() => {});
+    answer = (critterId, given) =>
+      atWork[crew.findIndex(({ id }) => id === critterId)]?.answer(given);
     stopChatting = chatter.stop;
-    stopWorking = taskRunner.stop;
+    stopWorking = async () => {
+      await Promise.all(atWork.map((crewmate) => crewmate.stop()));
+    };
     stopRefreshing = refresher?.stop ?? null;
     stopRunning = runCrib(db, writes, cribId, runner, {
       onCrib: (crib) => {
-        const movedIn = crib.critters.some(({ id }) => id === checkout.home);
+        const away = crew.filter(({ id }) => !crib.critters.some((critter) => critter.id === id));
 
         latest = crib;
 
-        if (!movedIn && !movingIn) {
-          movingIn = true;
-          moveIn(db, cribId, checkout, crib.clock).catch(fail);
+        for (const crewmate of away.filter(({ id }) => !movingIn.has(id))) {
+          movingIn.add(crewmate.id);
+          moveIn(db, cribId, crewmate, crib.clock).catch(fail);
         }
 
-        if (movedIn && toQueue !== undefined) {
+        if (away.length === 0 && toQueue !== undefined) {
           const title = toQueue;
+          const { id: critterId } = leastBusy(crib, crew);
 
           toQueue = undefined;
           tasks
             .queue(cribId, {
               id: randomUUID(),
-              critterId: checkout.home,
+              critterId,
               title,
-              order: nextOrder(crib, checkout.home),
+              order: nextOrder(crib, critterId),
               createdBy: account.uid,
             })
             .catch(fail);
         }
 
-        show(latestWork);
-        taskRunner.look(crib);
+        show();
+        atWork.forEach((crewmate) => crewmate.look(crib));
         refresher?.look(crib);
         chatter.look(crib);
       },
@@ -314,7 +316,7 @@ export const startTerminal = (
   run().catch(fail);
 
   return {
-    answer: (given) => answer(given),
+    answer: (critterId, given) => answer(critterId, given),
     stop: async () => {
       stopped = true;
       signIn?.close();
@@ -322,7 +324,6 @@ export const startTerminal = (
       stopPlugins?.();
       await stopChatting?.();
       await stopWorking?.();
-      await stopTools?.();
       await stopRunning?.();
     },
   };
