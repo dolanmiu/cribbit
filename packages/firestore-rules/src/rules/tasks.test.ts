@@ -2,9 +2,17 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, taskReviewDefaults } from "@cribbit/models";
+import { cribChildPath, olderTaskDefaults } from "@cribbit/models";
 
-import { cribId, newTask, seed, seedCrib, storedTask, withoutReviews } from "../fixtures";
+import {
+  cribId,
+  newCritter,
+  newTask,
+  seed,
+  seedCrib,
+  storedTask,
+  withoutReviews,
+} from "../fixtures";
 import {
   ownerUid,
   playerUid,
@@ -104,6 +112,34 @@ describe("tasks and their reviews", () => {
     await assertFails(setDoc(doc(db, taskPath("t2")), newTask(playerUid, { followUpOf: "gone" })));
   });
 
+  it("names the critter whose agent queued a task, which must be in the crib and never moves", async () => {
+    await seedCrib(environment());
+    await seed(environment(), { [cribChildPath(cribId, "critters", "pip")]: newCritter() });
+    const db = signedInAs(environment(), playerUid).firestore();
+
+    await assertFails(setDoc(doc(db, taskPath("t1")), newTask(playerUid, { queuedBy: "nobody" })));
+    await assertSucceeds(setDoc(doc(db, taskPath("t1")), newTask(playerUid, { queuedBy: "pip" })));
+    await assertFails(
+      updateDoc(doc(db, taskPath("t1")), { queuedBy: null, updatedAt: serverTimestamp() }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(db, taskPath("t1")), { state: "active", updatedAt: serverTimestamp() }),
+    );
+  });
+
+  it("looks over finished work stored before agents could queue tasks, filling in who asked", async () => {
+    await seedCrib(environment());
+    const older = Object.entries(storedTask("done", { report })).filter(
+      ([key]) => key !== "queuedBy",
+    );
+    await seed(environment(), { [taskPath("t1")]: Object.fromEntries(older) });
+    const ref = doc(signedInAs(environment(), playerUid).firestore(), taskPath("t1"));
+
+    await assertFails(updateDoc(ref, reviewBy(playerUid, "accepted")));
+    await assertFails(updateDoc(ref, { ...reviewBy(playerUid, "accepted"), queuedBy: "pip" }));
+    await assertSucceeds(updateDoc(ref, { ...reviewBy(playerUid, "accepted"), queuedBy: null }));
+  });
+
   it("moves a task stored before reviews along once the write fills in what it lacks", async () => {
     await seedCrib(environment());
     await seed(environment(), { [taskPath("t1")]: withoutReviews(storedTask("queued")) });
@@ -112,7 +148,7 @@ describe("tasks and their reviews", () => {
 
     await assertFails(updateDoc(ref, { state: "active", updatedAt: serverTimestamp() }));
     await assertSucceeds(
-      updateDoc(ref, { state: "active", updatedAt: serverTimestamp(), ...taskReviewDefaults }),
+      updateDoc(ref, { state: "active", updatedAt: serverTimestamp(), ...olderTaskDefaults }),
     );
   });
 });

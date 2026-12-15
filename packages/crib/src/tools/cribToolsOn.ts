@@ -4,8 +4,10 @@ import type { Firestore } from "firebase/firestore";
 import {
   createBoardStore,
   createFurnishingsStore,
+  createHouseholdStore,
   createKeepsakeStore,
   createSheetStore,
+  createTaskWrites,
 } from "../firestore";
 import { createCribTools } from "./cribTools";
 import type { VisitPiece } from "./pieceKeeping";
@@ -42,6 +44,8 @@ export const cribToolsOn = (
   const keepsakes = createKeepsakeStore(db);
   const boards = createBoardStore(db);
   const sheets = createSheetStore(db);
+  const household = createHouseholdStore(db);
+  const tasks = createTaskWrites(db);
 
   return () =>
     createCribTools({
@@ -50,6 +54,8 @@ export const cribToolsOn = (
       keepsakes,
       boards,
       sheets,
+      household,
+      tasks,
       newId: () => crypto.randomUUID(),
       visit,
     });

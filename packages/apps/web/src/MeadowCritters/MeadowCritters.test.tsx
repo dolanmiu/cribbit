@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
-import { type AgentActivity, type AgentStatus, taskReviewDefaults } from "@cribbit/models";
+import { type AgentActivity, type AgentStatus, olderTaskDefaults } from "@cribbit/models";
 
 import { distance, type Vec2 } from "../building/geometry/vec2";
 import { meadowLot } from "../building/lot/meadowLot";
@@ -46,7 +46,7 @@ const pipTask = (
     state,
     order,
     updatedAtMs: 0,
-    ...taskReviewDefaults,
+    ...olderTaskDefaults,
     report,
   };
 };

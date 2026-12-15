@@ -1,6 +1,12 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, finishedTaskStates, type TaskDocument, taskStates } from "@cribbit/models";
+import {
+  collections,
+  finishedTaskStates,
+  olderTaskDefaults,
+  type TaskDocument,
+  taskStates,
+} from "@cribbit/models";
 
 import {
   allOf,
@@ -23,12 +29,22 @@ const openStates = taskStates.filter(
   (state) => !(finishedTaskStates as readonly string[]).includes(state),
 );
 
-/** A field of the stored task as it was, or `null` for one stored before the field existed. */
-const storedOrNull = (name: "report" | "review" | "followUpOf"): string =>
-  fieldOr<TaskDocument>(stored, name, "null");
+/** A field added after the first tasks were stored, which an older task lacks. */
+type AddedField = keyof typeof olderTaskDefaults;
 
-/** The write leaves a field reviews added as it was, counting one never stored as `null`. */
-const keeps = (name: "report" | "review" | "followUpOf"): string =>
+/**
+ * The added fields a write may fill in beside the one it means to change,
+ * when the task it changes was stored before them. Each is held to what it
+ * was, or to `null`, by a rule of its own.
+ */
+const filledIn = (changing: AddedField): AddedField[] =>
+  (Object.keys(olderTaskDefaults) as AddedField[]).filter((name) => name !== changing);
+
+/** A field of the stored task as it was, or `null` for one stored before the field existed. */
+const storedOrNull = (name: AddedField): string => fieldOr<TaskDocument>(stored, name, "null");
+
+/** The write leaves a field added since as it was, counting one never stored as `null`. */
+const keeps = (name: AddedField): string =>
   `${field<TaskDocument>(incoming, name)} == ${storedOrNull(name)}`;
 
 /**
@@ -52,7 +68,7 @@ const reviewsWork = (): string => {
   const review = field<TaskDocument>(incoming, "review");
 
   return allOf(
-    changesOnly<TaskDocument>("review", "updatedAt"),
+    changesOnly<TaskDocument>("review", "updatedAt", ...filledIn("review")),
     `${field<TaskDocument>(stored, "state")} in ${listOf(finishedTaskStates)}`,
     `${storedOrNull("report")} != null`,
     `${storedOrNull("review")} == null`,
@@ -70,9 +86,14 @@ const reviewsWork = (): string => {
  * What an agent said it did is written by the write that ends its task, and
  * stays. Anyone in the crib may look finished work over, once; a task sent
  * back is followed up by a new one that names it, and the name never moves.
+ * A task an agent queued names a critter of the crib as its asker, which
+ * never moves either.
  */
 export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const followed = field<TaskDocument>(incoming, "followUpOf");
+  const asker = field<TaskDocument>(incoming, "queuedBy");
+  const inCrib = (child: string, id: string) =>
+    `exists(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${child}/$(${id}))`;
 
   return createContentRules(root, {
     path: `/${collections.tasks}/{taskId}`,
@@ -82,10 +103,8 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       stampedNow<TaskDocument>("createdAt"),
       stampedNow<TaskDocument>("updatedAt"),
       `${field<TaskDocument>(incoming, "review")} == null`,
-      anyOf(
-        `${followed} == null`,
-        `exists(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.tasks}/$(${followed}))`,
-      ),
+      anyOf(`${followed} == null`, inCrib(collections.tasks, followed)),
+      anyOf(`${asker} == null`, inCrib(collections.critters, asker)),
     ],
     onUpdate: [
       unchanged<TaskDocument>("createdBy"),
@@ -93,6 +112,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       stampedNow<TaskDocument>("updatedAt"),
       anyOf(`${field<TaskDocument>(stored, "state")} != 'done'`, unchanged<TaskDocument>("state")),
       keeps("followUpOf"),
+      keeps("queuedBy"),
       anyOf(keeps("report"), endsTask()),
       anyOf(keeps("review"), reviewsWork()),
     ],

@@ -86,6 +86,8 @@ export type QueuedTask = {
   readonly review: StoredReview | null;
   /** The task it takes up again, when finished work was sent back; `null` for new work. */
   readonly followUpOf: string | null;
+  /** The critter whose agent queued it through the crib's tools; `null` when a person did. */
+  readonly queuedBy: string | null;
 };
 
 /** Someone looking finished work over, as stored. */

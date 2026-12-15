@@ -25,6 +25,8 @@ const connect = async (furniture: readonly StandingPiece[]) => {
       keepsakes: { read: vi.fn(), leave: vi.fn(), taskInHand: vi.fn() },
       boards,
       sheets: sheetsInMemory(),
+      household: { read: vi.fn() },
+      tasks: { queue: vi.fn() },
       newId: () => `c${(made += 1)}`,
     }),
   );

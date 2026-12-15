@@ -45,6 +45,8 @@ const connect = async (
       keepsakes,
       boards: boardsInMemory(),
       sheets: sheetsInMemory(),
+      household: { read: vi.fn() },
+      tasks: { queue: vi.fn() },
       newId: () => `k${left.length + 1}`,
     }),
   );
@@ -78,6 +80,8 @@ describe("createCribTools", () => {
       "read_whiteboard",
       "draw_diagram",
       "erase_diagram",
+      "list_critters",
+      "queue_task",
     ]);
   });
 

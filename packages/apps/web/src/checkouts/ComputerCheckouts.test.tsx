@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkoutCritter } from "@cribbit/crib";
 import { type AgentOutcome, knownAgents } from "@cribbit/crib/agents";
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
@@ -115,7 +115,7 @@ describe("ComputerCheckouts", () => {
           state: "queued",
           order: 0,
           updatedAtMs: 0,
-          ...taskReviewDefaults,
+          ...olderTaskDefaults,
         },
       ],
     });

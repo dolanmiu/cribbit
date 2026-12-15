@@ -36,7 +36,13 @@ export const TasksPanel = ({ critter, list, place, onQueue, onWithdraw }: TasksP
           {list.rows.map((row) => (
             <li className="task-row" data-state={row.state} key={row.id}>
               <span aria-hidden="true" className="task-row__dot" />
-              <span className="task-row__title" title={row.title}>
+              <span
+                className="task-row__title"
+                title={row.from === null ? row.title : `${row.from} asked: ${row.title}`}
+              >
+                {row.from === null ? null : (
+                  <span className="task-row__from">{`${row.from} asked`}</span>
+                )}
                 {row.title}
               </span>
               <span className="task-row__state">{row.label}</span>

@@ -1,0 +1,165 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from "vitest";
+
+import type { Household, HouseholdCritter, NewTask } from "../firestore";
+import type { QueuedTask, StoredRunner } from "../runningCrib";
+import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
+import { createCribTools } from "./cribTools";
+import { sharingLimits } from "./taskTools";
+
+const nowMs = Date.now();
+
+const critter = (id: string, home: string | null = `${id}-home`): HouseholdCritter => ({
+  id,
+  name: id,
+  species: "frog",
+  home,
+  status: "complete",
+});
+
+const fernsRunner: StoredRunner = {
+  id: "ferns-runner",
+  uid: "sam",
+  displayName: "Sam",
+  kind: "cli",
+  home: "fern-home",
+  capacity: 1,
+  startedAtMs: nowMs - 60_000,
+  heartbeatAtMs: nowMs - 5_000,
+};
+
+const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
+  id,
+  critterId,
+  title: `Task ${id}`,
+  state: "queued",
+  order,
+  updatedAtMs: nowMs,
+  report: null,
+  review: null,
+  followUpOf: null,
+  queuedBy: null,
+});
+
+/** The crib's tools for pip's agent, on a household kept in memory whose queue grows as they add to it. */
+const connect = async (start: Partial<Household> = {}) => {
+  let tasks: QueuedTask[] = [...(start.tasks ?? [])];
+  const queued: NewTask[] = [];
+  let made = 0;
+  const { call } = await connectAgent(
+    createCribTools({
+      cribId: "crib-1",
+      critterId: "pip",
+      uid: "uid-1",
+      store: { read: vi.fn(async () => ({ furniture: [], hooks: [] })), setHook: vi.fn() },
+      keepsakes: { read: vi.fn(), leave: vi.fn(), taskInHand: vi.fn() },
+      boards: boardsInMemory(),
+      sheets: sheetsInMemory(),
+      household: {
+        read: async () => ({
+          critters: [critter("pip"), critter("fern"), critter("sample", null)],
+          runners: [fernsRunner],
+          holders: new Map([["fern", fernsRunner.id]]),
+          ...start,
+          tasks,
+        }),
+      },
+      tasks: {
+        queue: async (_cribId, task) => {
+          queued.push(task);
+          tasks = [...tasks, { ...waiting(task.id, task.critterId, task.order), ...task }];
+        },
+      },
+      newId: () => `t${(made += 1)}`,
+    }),
+  );
+  const text = async (name: string, args: Record<string, unknown> = {}) =>
+    (await call(name, args)).content[0].text;
+
+  return { call, text, queued };
+};
+
+describe("the task tools", () => {
+  it("lists the household's critters, who runs them and what each has on", async () => {
+    const { text } = await connect({ tasks: [waiting("a", "fern", 2), waiting("b", "fern", 1)] });
+    const critters = JSON.parse(await text("list_critters")) as Record<string, unknown>[];
+
+    expect(critters).toEqual([
+      expect.objectContaining({ critter_id: "pip", you: true, takes_tasks: true, run_by: null }),
+      expect.objectContaining({
+        critter_id: "fern",
+        you: false,
+        run_by: "Sam",
+        working_on: null,
+        waiting: ["Task b", "Task a"],
+      }),
+      expect.objectContaining({ critter_id: "sample", takes_tasks: false }),
+    ]);
+  });
+
+  it("queues a task at the back of another critter's queue, as its agent's", async () => {
+    const { text, queued } = await connect({ tasks: [waiting("a", "fern", 4)] });
+
+    expect(
+      JSON.parse(await text("queue_task", { critter_id: "fern", title: "  Add the API route " })),
+    ).toEqual({ task_id: "t1", critter_id: "fern" });
+    expect(queued).toEqual([
+      {
+        id: "t1",
+        critterId: "fern",
+        title: "Add the API route",
+        order: 5,
+        createdBy: "uid-1",
+        queuedBy: "pip",
+      },
+    ]);
+  });
+
+  it("refuses work nobody would take up, or that says nothing", async () => {
+    const { call, queued } = await connect();
+
+    const answers = await Promise.all([
+      call("queue_task", { critter_id: "nobody", title: "Hello" }),
+      call("queue_task", { critter_id: "sample", title: "Hello" }),
+      call("queue_task", { critter_id: "fern", title: "   " }),
+    ]);
+
+    expect(answers.map((answer) => answer.isError)).toEqual([true, true, true]);
+    expect(answers[0].content[0].text).toContain("list_critters");
+    expect(answers[1].content[0].text).toBe(
+      "sample has no agent, so nobody would take the task up.",
+    );
+    expect(queued).toEqual([]);
+  });
+
+  it("stops one agent burying the household in work", async () => {
+    const { call, queued } = await connect();
+
+    for (let task = 0; task < sharingLimits.queuedByOneAgent; task += 1) {
+      await call("queue_task", {
+        critter_id: task % 2 === 0 ? "fern" : "pip",
+        title: `Step ${task}`,
+      });
+    }
+
+    const more = await call("queue_task", { critter_id: "fern", title: "One more" });
+
+    expect(queued).toHaveLength(sharingLimits.queuedByOneAgent);
+    expect(more.isError).toBe(true);
+    expect(more.content[0].text).toContain("ask the person");
+  });
+
+  it("leaves a long queue to catch up", async () => {
+    const full = Array.from({ length: sharingLimits.waitingAtMost }, (_, order) =>
+      waiting(`w${order}`, "fern", order),
+    );
+    const { call, queued } = await connect({ tasks: full });
+    const more = await call("queue_task", { critter_id: "fern", title: "One more" });
+
+    expect(more.isError).toBe(true);
+    expect(more.content[0].text).toBe(
+      `fern already has ${sharingLimits.waitingAtMost} tasks waiting: let it catch up first.`,
+    );
+    expect(queued).toEqual([]);
+  });
+});

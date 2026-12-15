@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { copySheetAgainTitle, fileCopyTitle, type Sheet } from "@cribbit/crib";
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import { sampleCrib } from "../../../crib/sampleCrib.test-utils";
 import { NotesView } from "./NotesView";
@@ -104,7 +104,7 @@ describe("NotesView", () => {
           state: "queued",
           order: 1,
           updatedAtMs: 1,
-          ...taskReviewDefaults,
+          ...olderTaskDefaults,
         },
       ],
     );

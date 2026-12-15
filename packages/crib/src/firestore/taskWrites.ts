@@ -11,9 +11,9 @@ import {
 import {
   acornSettings,
   cribChildPath,
+  olderTaskDefaults,
   type ReviewVerdict,
   type TaskDocument,
-  taskReviewDefaults,
   type TaskState,
 } from "@cribbit/models";
 
@@ -27,6 +27,8 @@ export type NewTask = {
   readonly title: string;
   readonly order: number;
   readonly createdBy: string;
+  /** The critter whose agent queued it through the crib's tools; left out when a person does. */
+  readonly queuedBy?: string;
 };
 
 /** How a task ended, as its runner writes it. */
@@ -82,12 +84,13 @@ export type TaskWrites = {
 };
 
 /**
- * The fields reviews added that a task stored before them lacks, as `null`,
- * so a write that changes it leaves it whole for the rules' shape check.
+ * The fields added since the first tasks that a task stored before them
+ * lacks, as `null`, so a write that changes it leaves it whole for the
+ * rules' shape check.
  */
 export const lackedByOlderTask = (stored: DocumentData | undefined): Partial<TaskDocument> => {
   return Object.fromEntries(
-    Object.entries(taskReviewDefaults).filter(([key]) => !(key in (stored ?? {}))),
+    Object.entries(olderTaskDefaults).filter(([key]) => !(key in (stored ?? {}))),
   );
 };
 
@@ -101,11 +104,11 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
     queue: (cribId, { id, ...task }) => {
       const now = serverTimestamp();
       const queued: WithFieldValue<TaskDocument> = {
+        ...olderTaskDefaults,
         ...task,
         state: "queued",
         createdAt: now,
         updatedAt: now,
-        ...taskReviewDefaults,
       };
 
       return setDoc(taskRef(cribId, id), queued);
@@ -177,7 +180,11 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
 
         const now = serverTimestamp();
 
-        transaction.update(ref, { review: { verdict, by: uid, at: now }, updatedAt: now });
+        transaction.update(ref, {
+          ...lackedByOlderTask(stored),
+          review: { verdict, by: uid, at: now },
+          updatedAt: now,
+        });
         transaction.set(
           talliesRef(db, cribId),
           tallyChange(talliesOf(tallies), "lookedOver", taskId, uid),
@@ -193,7 +200,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
             createdBy: uid,
             createdAt: now,
             updatedAt: now,
-            ...taskReviewDefaults,
+            ...olderTaskDefaults,
             followUpOf: taskId,
           };
 

@@ -68,6 +68,12 @@ export {
   startingPurse,
 } from "./purse";
 export { tallyChange, talliesOf, talliesRef, type TalliesWrite } from "./tallies";
+export {
+  createHouseholdStore,
+  type Household,
+  type HouseholdCritter,
+  type HouseholdStore,
+} from "./householdStore";
 export { moveIn } from "./moveIn";
 export { type CribListener, runCrib } from "./runCrib";
 export { createRunnerWrites, type RunnerWrites } from "./runnerWrites";

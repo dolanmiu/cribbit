@@ -244,7 +244,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     const start = (mcpServers: readonly McpServer[]) =>
       options.runAgent(launch, {
-        prompt: promptFor(task, latest?.tasks ?? []),
+        prompt: promptFor(task, latest ?? { tasks: [], critters: [] }),
         cwd,
         mcpServers,
         signal,

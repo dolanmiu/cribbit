@@ -1,4 +1,4 @@
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import { owner, sampleCrib, sampleMinute } from "../sampleCrib.test-utils";
 import { firestore } from "./fakeFirestore.test-utils";
@@ -51,6 +51,6 @@ export const seedCrib = (cribId = "crib-1"): void => {
     createdBy: owner.uid,
     createdAt: stamp,
     updatedAt: stamp,
-    ...taskReviewDefaults,
+    ...olderTaskDefaults,
   });
 };

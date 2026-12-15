@@ -146,8 +146,10 @@ Crypto, which both have too.
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on
   one (`set_hook`, checked by `hookFrom` so a wrong value goes back to the
-  agent with a reason), keeps boards, notes and whiteboards, and leaves
-  keepsakes. `cribToolsOn` makes them afresh for each agent, on a Firestore
+  agent with a reason), keeps boards, notes and whiteboards, leaves
+  keepsakes, and shares work out (`taskTools`: `list_critters` reads the
+  household through `householdStore`, and `queue_task` queues a task for
+  another critter, marked `queuedBy`, within `sharingLimits`). `cribToolsOn` makes them afresh for each agent, on a Firestore
   connection, as whoever runs the critter, and each tool that settles on a
   piece says so through `visit`, which the runner passes to its task
   runner's `visit` so the critter goes and works there (`workingAt`). The runner hosts them itself:

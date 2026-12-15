@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runnerSettings, taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults, runnerSettings } from "@cribbit/models";
 
 import { needsAt } from "../needs/needsAt";
 import type { RunningCrib, StoredRunner } from "../runningCrib";
@@ -106,7 +106,7 @@ describe("runnerDuties", () => {
             state,
             order: 0,
             updatedAtMs: now,
-            ...taskReviewDefaults,
+            ...olderTaskDefaults,
           },
         ],
       });

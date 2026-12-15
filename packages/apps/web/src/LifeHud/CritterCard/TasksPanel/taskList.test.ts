@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import { taskList } from "./taskList";
 
@@ -12,10 +12,24 @@ const task = (id: string, state: QueuedTask["state"], order: number, critterId =
   state,
   order,
   updatedAtMs: 0,
-  ...taskReviewDefaults,
+  ...olderTaskDefaults,
 });
 
 describe("taskList", () => {
+  it("names the critter whose agent asked for work", () => {
+    const list = taskList(
+      [
+        { ...task("a", "queued", 0), queuedBy: "clover" },
+        { ...task("b", "queued", 1), queuedBy: "gone" },
+        task("c", "queued", 2),
+      ],
+      "pip",
+      [{ id: "clover", name: "Clover" }],
+    );
+
+    expect(list.rows.map(({ from }) => from)).toEqual(["Clover", "Another critter", null]);
+  });
+
   it("lists the last finished task, the one in hand, then what waits", () => {
     const list = taskList(
       [

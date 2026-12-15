@@ -64,15 +64,29 @@ export const cutShortReport =
   "Its agent was cut short before it finished, so its changes may be half made.";
 
 /**
- * What a task's agent is asked to do. New work is its title as it was asked;
- * work sent back tells the agent, which starts with no memory of the earlier
- * task, what that task was, what its agent said it did, and what's left.
+ * Who asked for work another critter's agent queued, for the agent taking it
+ * up, so it knows the request came from an agent rather than a person.
  */
-export const promptFor = (task: QueuedTask, tasks: readonly QueuedTask[]): string => {
-  const earlier = tasks.find(({ id }) => id === task.followUpOf);
+const askedBy = (task: QueuedTask, crib: Pick<RunningCrib, "critters">): string => {
+  const asker = crib.critters.find(({ id }) => id === task.queuedBy)?.name ?? "Another critter";
+
+  return `${asker}, another critter's agent in this Cribbit household, queued this task for you: ${task.title}`;
+};
+
+/**
+ * What a task's agent is asked to do. New work is its title as it was asked,
+ * saying who asked when another critter's agent queued it; work sent back
+ * tells the agent, which starts with no memory of the earlier task, what
+ * that task was, what its agent said it did, and what's left.
+ */
+export const promptFor = (
+  task: QueuedTask,
+  crib: Pick<RunningCrib, "tasks" | "critters">,
+): string => {
+  const earlier = crib.tasks.find(({ id }) => id === task.followUpOf);
 
   if (earlier === undefined) {
-    return task.title;
+    return task.queuedBy === null ? task.title : askedBy(task, crib);
   }
 
   return [

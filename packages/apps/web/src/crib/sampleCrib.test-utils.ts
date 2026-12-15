@@ -21,9 +21,9 @@ import {
 import { startingPurse } from "@cribbit/crib/firestore";
 import {
   type AquaticPlantKind,
+  olderTaskDefaults,
   petPrices,
   petSupplyKinds,
-  taskReviewDefaults,
 } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
@@ -80,7 +80,7 @@ export const sampleCrib = (): InhabitedCrib => {
       state: critter.status === "complete" ? "done" : "active",
       order,
       updatedAtMs: Date.now(),
-      ...taskReviewDefaults,
+      ...olderTaskDefaults,
     })),
     plan: emptyPlan,
     furniture: [],
@@ -198,7 +198,7 @@ export const useSampleCrib = (
             state: "queued",
             order: nextOrder(current, critterId),
             updatedAtMs: Date.now(),
-            ...taskReviewDefaults,
+            ...olderTaskDefaults,
           },
         ],
       }));
@@ -226,7 +226,7 @@ export const useSampleCrib = (
                     state: "queued" as const,
                     order: firstOrder(current, critterId),
                     updatedAtMs: Date.now(),
-                    ...taskReviewDefaults,
+                    ...olderTaskDefaults,
                     followUpOf: taskId,
                   },
                 ],

@@ -6,8 +6,8 @@ import {
   costOf,
   type CribHosting,
   groceryKinds,
+  olderTaskDefaults,
   type TallyKind,
-  taskReviewDefaults,
 } from "@cribbit/models";
 
 import { restoredOver, samePlan } from "../building/plan/planHistory";
@@ -201,7 +201,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
           order,
           state: "queued",
           updatedAtMs: Date.now(),
-          ...taskReviewDefaults,
+          ...olderTaskDefaults,
         },
       ]),
     ),
@@ -243,7 +243,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
                 critterId: reviewed.critterId,
                 state: "queued" as const,
                 updatedAtMs: Date.now(),
-                ...taskReviewDefaults,
+                ...olderTaskDefaults,
                 followUpOf: taskId,
               },
             ]),

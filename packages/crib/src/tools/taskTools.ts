@@ -1,0 +1,165 @@
+import type { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
+
+import { limits } from "@cribbit/models";
+
+import type { TaskWrites } from "../firestore";
+import type { Household, HouseholdCritter, HouseholdStore } from "../firestore/householdStore";
+import { isLive } from "../runner/runnerDuties";
+import { said } from "./said";
+
+/** Who the task tools act for, and where they read the household and queue its work. */
+export type TaskToolsContext = {
+  readonly cribId: string;
+  /** The critter whose agent is using them, named on every task it queues. */
+  readonly critterId: string;
+  /** Whoever runs that critter, who queues the work. */
+  readonly uid: string;
+  readonly household: Pick<HouseholdStore, "read">;
+  readonly tasks: Pick<TaskWrites, "queue">;
+  readonly newId: () => string;
+};
+
+/**
+ * How far an agent may go in sharing work out. Each agent queues only so
+ * many tasks, and stops adding to a queue already long, so an agent that
+ * gets carried away, or two that keep handing work back and forth, can't
+ * bury the household's critters in it.
+ */
+export const sharingLimits = {
+  /** The most tasks one agent queues, across everything it does with one set of tools. */
+  queuedByOneAgent: 10,
+  /** How many tasks may wait for a critter before agents stop adding to its queue. */
+  waitingAtMost: 20,
+} as const;
+
+/** How a critter stands for work, as an agent reads it. */
+const critterLine = (
+  household: Household,
+  critter: HouseholdCritter,
+  own: string,
+  nowMs: number,
+) => {
+  const holder = household.holders.get(critter.id);
+  const runner = household.runners.find(({ id }) => id === holder);
+  const mine = household.tasks
+    .filter((task) => task.critterId === critter.id)
+    .sort((a, b) => a.order - b.order);
+
+  return {
+    critter_id: critter.id,
+    name: critter.name,
+    you: critter.id === own,
+    takes_tasks: critter.home !== null,
+    run_by: runner !== undefined && isLive(runner, nowMs) ? runner.displayName : null,
+    status: critter.status,
+    working_on: mine.find(({ state }) => state === "active" || state === "blocked")?.title ?? null,
+    waiting: mine.filter(({ state }) => state === "queued").map(({ title }) => title),
+  };
+};
+
+/**
+ * The tools for sharing work out among the household's critters. An agent
+ * can see who is in the household and what each has on, and give one a
+ * task, which joins the back of its queue like any other: the critter's own
+ * runner takes it up in turn, wherever the critter runs. The agent suggests
+ * the work; the queue, the leases and the rules still decide what runs.
+ */
+export const registerTaskTools = (server: McpServer, context: TaskToolsContext): void => {
+  const { cribId, critterId, uid, household, tasks, newId } = context;
+  let queued = 0;
+
+  server.registerTool(
+    "list_critters",
+    {
+      title: "List the household's critters",
+      description:
+        "Lists the critters in the household's Cribbit crib, each the agent of one checkout: its " +
+        "id, its name (usually its checkout's folder), whether it takes tasks, whose computer " +
+        "runs it now (null when nobody's does, so its tasks wait), its status, what it's " +
+        "working on, and the tasks waiting in its queue. `you` marks your own critter.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      const read = await household.read(cribId);
+      const nowMs = Date.now();
+
+      return said(
+        JSON.stringify(
+          read.critters.map((critter) => critterLine(read, critter, critterId, nowMs)),
+          null,
+          2,
+        ),
+      );
+    },
+  );
+
+  server.registerTool(
+    "queue_task",
+    {
+      title: "Give a critter a task",
+      description:
+        "Gives one of the household's critters a task, at the back of its queue. Its own agent " +
+        "takes it up in turn, in its own checkout, starting with no memory of this conversation, " +
+        "so the title must say everything needed in one line. Put longer instructions in a note " +
+        "with write_note and name the note in the title. Share work out only when the person " +
+        "asked you to, or it plainly belongs in another critter's checkout. The household " +
+        "sees every task you queue, marked as yours, and can take it back before it starts.",
+      inputSchema: z.object({
+        critter_id: z.string().describe("Which critter, from list_critters"),
+        title: z
+          .string()
+          .describe(`The task, as its agent will read it, in up to ${limits.title} characters`),
+      }),
+    },
+    async ({ critter_id, title }) => {
+      const words = title.trim();
+
+      if (words.length === 0 || words.length > limits.title) {
+        return said(`Say what to do in 1 to ${limits.title} characters.`, true);
+      }
+
+      if (queued >= sharingLimits.queuedByOneAgent) {
+        return said(
+          `You've queued ${sharingLimits.queuedByOneAgent} tasks already: ask the person before sharing out more.`,
+          true,
+        );
+      }
+
+      const read = await household.read(cribId);
+      const critter = read.critters.find(({ id }) => id === critter_id);
+
+      if (critter === undefined) {
+        return said(`No critter has the id ${critter_id}: list_critters lists them.`, true);
+      }
+
+      if (critter.home === null) {
+        return said(`${critter.name} has no agent, so nobody would take the task up.`, true);
+      }
+
+      const theirs = read.tasks.filter((task) => task.critterId === critter.id);
+
+      if (theirs.filter(({ state }) => state === "queued").length >= sharingLimits.waitingAtMost) {
+        return said(
+          `${critter.name} already has ${sharingLimits.waitingAtMost} tasks waiting: let it catch up first.`,
+          true,
+        );
+      }
+
+      const id = newId();
+
+      await tasks.queue(cribId, {
+        id,
+        critterId: critter.id,
+        title: words,
+        order: Math.max(-1, ...theirs.map(({ order }) => order)) + 1,
+        createdBy: uid,
+        queuedBy: critterId,
+      });
+      queued += 1;
+
+      return said(JSON.stringify({ task_id: id, critter_id: critter.id }));
+    },
+  );
+};
