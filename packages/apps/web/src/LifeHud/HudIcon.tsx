@@ -173,6 +173,14 @@ export const CloseIcon = () => {
   );
 };
 
+export const StopIcon = () => {
+  return (
+    <HudIcon>
+      <rect height="10" rx="2" width="10" x="7" y="7" />
+    </HudIcon>
+  );
+};
+
 export const PluginIcon = () => {
   return (
     <HudIcon>

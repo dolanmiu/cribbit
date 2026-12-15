@@ -4,7 +4,14 @@ import { limits, olderTaskDefaults } from "@cribbit/models";
 
 import type { QueuedTask } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
-import { awaitsReview, firstOrder, promptFor, reportOf, workToReview } from "./reviews";
+import {
+  awaitsReview,
+  firstOrder,
+  promptFor,
+  reportOf,
+  stoppedReport,
+  workToReview,
+} from "./reviews";
 
 const task = (id: string, more: Partial<QueuedTask> = {}): QueuedTask => ({
   id,
@@ -32,6 +39,19 @@ describe("awaitsReview", () => {
     expect(
       awaitsReview(finished("c", { review: { verdict: "accepted", by: "sam", atMs: 1 } })),
     ).toBe(false);
+  });
+
+  it("doesn't ask about work someone stopped, since they've already decided", () => {
+    const stopped = finished("a", {
+      state: "failed",
+      report: stoppedReport("Halfway through the clock."),
+      stop: { by: "sam", atMs: 1 },
+    });
+
+    expect(awaitsReview(stopped)).toBe(false);
+    expect(stopped.report).toBe(
+      "Stopped before it finished, so its changes may be half made. Its agent had said:\n\nHalfway through the clock.",
+    );
   });
 });
 

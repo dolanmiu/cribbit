@@ -9,6 +9,8 @@ export type TaskRow = {
   readonly label: string;
   /** Only a task no agent has started can be taken back. */
   readonly canWithdraw: boolean;
+  /** Work under way can be stopped, once. */
+  readonly canStop: boolean;
   /** The critter whose agent queued it, by name; `null` when a person did. */
   readonly from: string | null;
 };
@@ -20,6 +22,8 @@ export type TaskList = {
   readonly open: number;
   /** Waiting tasks past the end of the list. */
   readonly unlisted: number;
+  /** The task its agent is at work on, which it can be told something about; `null` for none. */
+  readonly inHand: string | null;
 };
 
 /** How many tasks in hand or waiting the card lists before it just counts the rest. */
@@ -43,6 +47,15 @@ const labels: Readonly<Record<TaskState, string>> = {
   queued: "Waiting",
 };
 
+/** What work someone asked to stop says, while it stops and once it has. */
+const stopping: Readonly<Partial<Record<TaskState, string>>> = {
+  active: "Stopping",
+  blocked: "Stopping",
+  failed: "Stopped",
+};
+
+const isUnderWay = (state: TaskState): boolean => placeOf[state] === 1;
+
 /**
  * A critter's tasks as a short timeline: the last one it finished, the one in
  * hand, then what waits, in queue order. Older finished work drops off, and a
@@ -59,12 +72,13 @@ export const taskList = (
     .sort((a, b) => placeOf[a.state] - placeOf[b.state] || a.order - b.order);
   const finished = mine.filter((task) => placeOf[task.state] === 0).slice(-1);
   const open = mine.filter((task) => placeOf[task.state] > 0);
-  const row = ({ id, title, state, queuedBy }: QueuedTask): TaskRow => ({
+  const row = ({ id, title, state, queuedBy, stop }: QueuedTask): TaskRow => ({
     id,
     title,
     state,
-    label: labels[state],
+    label: (stop === null ? undefined : stopping[state]) ?? labels[state],
     canWithdraw: state === "queued",
+    canStop: isUnderWay(state) && stop === null,
     from:
       queuedBy === null
         ? null
@@ -75,5 +89,6 @@ export const taskList = (
     rows: [...finished, ...open.slice(0, listedOpenTasks)].map(row),
     open: open.length,
     unlisted: Math.max(0, open.length - listedOpenTasks),
+    inHand: open.find((task) => isUnderWay(task.state) && task.stop === null)?.id ?? null,
   };
 };

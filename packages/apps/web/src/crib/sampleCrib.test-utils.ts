@@ -165,6 +165,8 @@ export const useSampleCrib = (
   | "setClock"
   | "queueTask"
   | "withdrawTask"
+  | "tellTask"
+  | "stopTask"
   | "reviewTask"
   | "setHosting"
   | "answerQuestion"
@@ -319,6 +321,15 @@ export const useSampleCrib = (
       setCrib((current) => ({
         ...current,
         tasks: current.tasks.filter(({ id, state }) => id !== taskId || state !== "queued"),
+      })),
+    // Nobody runs the sample's critters, so a message is heard at once.
+    tellTask: async (taskId) => crib.tasks.some(({ id }) => id === taskId),
+    stopTask: (taskId) =>
+      setCrib((current) => ({
+        ...current,
+        tasks: current.tasks.map((task) =>
+          task.id === taskId ? { ...task, stop: { by: "sample", atMs: Date.now() } } : task,
+        ),
       })),
     addPlugin: async (plugin) =>
       setCrib((current) => ({

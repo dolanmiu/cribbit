@@ -29,6 +29,8 @@ const renderStage = () => {
         editPlan={vi.fn(async () => ({ before: emptyPlan, after: emptyPlan }))}
         restorePlan={vi.fn(async () => true)}
         queueTask={vi.fn(async () => {})}
+        stopTask={vi.fn()}
+        tellTask={vi.fn(async () => true)}
         moveFurniture={vi.fn()}
         placeFurniture={vi.fn()}
         removeFurniture={vi.fn()}

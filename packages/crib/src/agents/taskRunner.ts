@@ -1,39 +1,18 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import {
-  type AgentActivity,
-  type AgentStatus,
-  limits,
-  type NeedKind,
-  runnerSettings,
-} from "@cribbit/models";
+import { type AgentActivity, type AgentStatus, limits, runnerSettings } from "@cribbit/models";
 
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
-import { cutShortReport, promptFor, reportOf } from "../runner/reviews";
+import { cutShortReport, promptFor, reportOf, stoppedReport } from "../runner/reviews";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask, PermissionAnswer, PermissionQuestion } from "./agentTask";
 import type { AgentChoice } from "./knownAgents";
 import { paced } from "./paced";
-
-/** What the checkout's agent is up to, which the terminal shows under its critter. */
-export type WorkState = {
-  readonly agent: AgentChoice;
-  readonly task: { readonly id: string; readonly title: string } | null;
-  /** The last few things the agent did, oldest first. */
-  readonly activity: readonly string[];
-  /** What the agent is waiting for the person to allow, if anything. */
-  readonly question: PermissionQuestion | null;
-  /** The need the critter is away seeing to before it takes up its next task, if any. */
-  readonly onBreak: NeedKind | null;
-};
-
-/** A runner with nothing yet to show. */
-export const idleWork = (agent: AgentChoice): WorkState => {
-  return { agent, task: null, activity: [], question: null, onBreak: null };
-};
+import { createSteering, type Steering } from "./steering";
+import { idleWork, type WorkState } from "./workState";
 
 /** Everything the task runner reaches outside itself, so tests can stand in for each. */
 export type TaskRunnerOptions = {
@@ -50,7 +29,7 @@ export type TaskRunnerOptions = {
   readonly mcpServers: () => readonly McpServer[] | Promise<readonly McpServer[]>;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion">;
-  readonly tasks: Pick<TaskWrites, "setState" | "end">;
+  readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard">;
   readonly onWork: (work: WorkState) => void;
 };
 
@@ -113,6 +92,9 @@ const messageOf = (error: unknown): string => {
  * its runner may say what the critter is doing. Tasks some earlier run left
  * under way are marked failed rather than run again over half-made changes.
  *
+ * Anyone in the meadow may tell the agent something as it works, which goes
+ * to it in the same session, or stop the work, which ends the task as failed.
+ *
  * Between tasks the critter may go off to see to a need it let run low while
  * it worked (`statusChange` starts the break as the task ends), and its next
  * task waits until it's back. So the runner waits for the crib to show the
@@ -122,7 +104,12 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   const { cribId, critterId, runner, cwd, agent } = options;
   let latest: RunningCrib | null = null;
   let work: WorkState = idleWork(agent);
-  let running: { readonly controller: AbortController; readonly done: Promise<void> } | null = null;
+  let running: {
+    readonly taskId: string;
+    readonly controller: AbortController;
+    readonly steering: Steering;
+    readonly done: Promise<void>;
+  } | null = null;
   // The question the agent waits on, and how to hand it the first answer, from wherever.
   let answering: {
     readonly id: string;
@@ -236,6 +223,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     task: QueuedTask,
     launch: readonly string[],
     signal: AbortSignal,
+    steering: Steering,
   ): Promise<void> => {
     handled.add(task.id);
     show({ task: { id: task.id, title: task.title }, question: null });
@@ -251,6 +239,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         ask: (question) => ask(task.id, signal, question),
         report: say,
         act,
+        messages: steering.inbox,
       });
     // The agent starts at once when the tools are to hand, waiting only on a sign-in to refresh.
     const servers = options.mcpServers();
@@ -258,9 +247,20 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       (error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }),
     );
 
+    const stopped = !outcome.ok && steering.stopped();
+
     settling = true;
-    move(task.id, { state: outcome.ok ? "done" : "failed", report: reportOf(outcome) }, "complete");
-    say(`${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`);
+    move(
+      task.id,
+      {
+        state: outcome.ok ? "done" : "failed",
+        report: stopped ? stoppedReport(outcome.said) : reportOf(outcome),
+      },
+      "complete",
+    );
+    say(
+      stopped ? `Stopped: ${task.title}` : `${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`,
+    );
     show({ task: null, question: null });
   };
 
@@ -300,6 +300,8 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       answering.resolve(critter.question.answer, true);
     }
 
+    running?.steering.look(crib.tasks.find(({ id }) => id === running?.taskId));
+
     if (stopped || running !== null || agent.kind !== "chosen") {
       return;
     }
@@ -322,7 +324,14 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     if (next !== null) {
       const controller = new AbortController();
-      const done = take(next, agent.launch, controller.signal).finally(() => {
+      const steering = createSteering({
+        heard: (message) => {
+          say(`Told: ${message.text}`);
+          write(() => options.tasks.heard(cribId, next.id, message.id));
+        },
+        stop: () => controller.abort(),
+      });
+      const done = take(next, agent.launch, controller.signal, steering).finally(() => {
         running = null;
 
         if (latest !== null) {
@@ -330,7 +339,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         }
       });
 
-      running = { controller, done };
+      running = { taskId: next.id, controller, steering, done };
     }
   };
 

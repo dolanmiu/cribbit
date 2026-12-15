@@ -16,6 +16,26 @@ const task = (id: string, state: QueuedTask["state"], order: number, critterId =
 });
 
 describe("taskList", () => {
+  it("says when work under way is stopping, and once it has stopped", () => {
+    const stop = { by: "sam", atMs: 1 };
+    const list = taskList(
+      [
+        { ...task("a", "failed", 0), stop },
+        { ...task("b", "active", 1), stop },
+        task("c", "queued", 2),
+      ],
+      "pip",
+    );
+
+    expect(list.rows.map(({ label, canStop }) => `${label}:${canStop}`)).toEqual([
+      "Stopped:false",
+      "Stopping:false",
+      "Waiting:false",
+    ]);
+    expect(list.inHand).toBeNull();
+    expect(taskList([task("d", "blocked", 0)], "pip").inHand).toBe("d");
+  });
+
   it("names the critter whose agent asked for work", () => {
     const list = taskList(
       [
@@ -71,6 +91,7 @@ describe("taskList", () => {
       rows: [],
       open: 0,
       unlisted: 0,
+      inHand: null,
     });
   });
 });

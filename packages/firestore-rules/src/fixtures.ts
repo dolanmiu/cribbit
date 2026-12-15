@@ -14,6 +14,7 @@ import {
   invitePath,
   type MemberRole,
   type NeedLevels,
+  olderTaskDefaults,
   type PurseChangeKind,
 } from "@cribbit/models";
 
@@ -126,10 +127,7 @@ export const newTask = (createdBy: string, more: DocumentData = {}): DocumentDat
     createdBy,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
-    report: null,
-    review: null,
-    followUpOf: null,
-    queuedBy: null,
+    ...olderTaskDefaults,
     ...more,
   };
 };
@@ -149,7 +147,7 @@ export const storedTask = (state: string, more: DocumentData = {}): DocumentData
 export const withoutReviews = (data: DocumentData): DocumentData => {
   return Object.fromEntries(
     Object.entries(data).filter(
-      ([key]) => !["report", "review", "followUpOf", "queuedBy"].includes(key),
+      ([key]) => !(Object.keys(olderTaskDefaults) as string[]).includes(key),
     ),
   );
 };

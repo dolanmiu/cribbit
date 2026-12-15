@@ -28,14 +28,33 @@ export type TaskReview = {
 };
 
 /**
+ * Something someone in the crib told a task's agent while it worked, to
+ * change its course without stopping it, such as "use the v2 API instead".
+ */
+export type TaskMessage = {
+  /** Tells one message from the next, so its runner hands each over once. */
+  readonly id: string;
+  readonly text: string;
+  readonly by: string;
+  readonly at: Timestamp;
+};
+
+/** Someone in the crib asking for work under way to stop. */
+export type TaskStop = {
+  readonly by: string;
+  readonly at: Timestamp;
+};
+
+/**
  * One piece of work, under `cribs/{cribId}/tasks/{taskId}`. Tasks live beside
  * the critters rather than inside them, so the whole crib's queue is one
  * listener, two players can queue work at once without rewriting a shared
  * list, and a task can wait unassigned or move to another critter.
  *
  * Tasks stored before reviews existed lack `report`, `review` and
- * `followUpOf`, and those stored before agents could queue work lack
- * `queuedBy`. Every write that changes a task fills in whichever it lacks
+ * `followUpOf`, those stored before agents could queue work lack
+ * `queuedBy`, and those stored before work could be steered lack `message`
+ * and `stop`. Every write that changes a task fills in whichever it lacks
  * (`olderTaskDefaults`), so the rules' shape check holds for them too.
  */
 export type TaskDocument = {
@@ -70,6 +89,17 @@ export type TaskDocument = {
    * knows who asked; `null` when a person queued it.
    */
   readonly queuedBy: string | null;
+  /**
+   * A message for its agent, waiting for its runner to hand it over. One
+   * waits at a time, so nothing said is written over before the agent hears
+   * it; the runner clears it as it hands it over. `null` when none waits.
+   */
+  readonly message: TaskMessage | null;
+  /**
+   * Someone asked for the work to stop. Its runner stops the agent and ends
+   * the task, which keeps this to say who stopped it. `null` otherwise.
+   */
+  readonly stop: TaskStop | null;
 };
 
 export const taskSchema: DocumentSchema<TaskDocument> = {
@@ -92,15 +122,38 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
   },
   followUpOf: { kind: "string", maxLength: limits.id, nullable: true },
   queuedBy: { kind: "string", maxLength: limits.id, nullable: true },
+  message: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      id: { kind: "string", maxLength: limits.id },
+      text: { kind: "string", maxLength: limits.message },
+      by: { kind: "string", maxLength: limits.id },
+      at: { kind: "timestamp" },
+    },
+  },
+  stop: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      by: { kind: "string", maxLength: limits.id },
+      at: { kind: "timestamp" },
+    },
+  },
 };
 
 /**
- * What a task stored before reviews, or before agents could queue work,
- * stands for in the fields those added.
+ * What a task stored before reviews, before agents could queue work, or
+ * before work could be steered, stands for in the fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
   review: null,
   followUpOf: null,
   queuedBy: null,
-} as const satisfies Pick<TaskDocument, "report" | "review" | "followUpOf" | "queuedBy">;
+  message: null,
+  stop: null,
+} as const satisfies Pick<
+  TaskDocument,
+  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop"
+>;

@@ -9,10 +9,13 @@ const isFinished = (state: TaskState): boolean =>
 /**
  * Whether finished work waits for someone to look it over: its agent said
  * what it did as it finished, and nobody has reviewed it yet. Work no agent
- * did, such as the sample household's, has nothing to read, so it never asks.
+ * did, such as the sample household's, has nothing to read, so it never asks,
+ * and nor does work someone stopped, since whoever stopped it has decided.
  */
 export const awaitsReview = (task: QueuedTask): boolean => {
-  return isFinished(task.state) && task.report !== null && task.review === null;
+  return (
+    isFinished(task.state) && task.report !== null && task.review === null && task.stop === null
+  );
 };
 
 /**
@@ -57,6 +60,19 @@ export const reportOf = (outcome: {
   const said = outcome.ok ? (outcome.said ?? "") : "";
 
   return cutTo(said.length > 0 ? said : outcome.summary, limits.report);
+};
+
+/**
+ * What work someone stopped says of itself: that it was stopped, then how
+ * far its agent had got, as it last said, for whoever reads it later.
+ */
+export const stoppedReport = (said: string | undefined): string => {
+  const stopped = "Stopped before it finished, so its changes may be half made.";
+
+  return cutTo(
+    said === undefined || said.length === 0 ? stopped : `${stopped} Its agent had said:\n\n${said}`,
+    limits.report,
+  );
 };
 
 /** What a task its runner cut short says of itself, for whoever looks it over. */

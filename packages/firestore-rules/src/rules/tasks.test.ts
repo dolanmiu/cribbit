@@ -127,6 +127,90 @@ describe("tasks and their reviews", () => {
     );
   });
 
+  it("lets anyone in the crib tell work under way something, one message at a time", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [taskPath("t1")]: storedTask("active"),
+      [taskPath("t2")]: storedTask("queued"),
+    });
+    const player = signedInAs(environment(), playerUid).firestore();
+    const stranger = signedInAs(environment(), strangerUid).firestore();
+    const tell = (by: string) => ({
+      message: {
+        id: crypto.randomUUID(),
+        text: "Use the v2 API instead",
+        by,
+        at: serverTimestamp(),
+      },
+      updatedAt: serverTimestamp(),
+    });
+
+    await assertFails(updateDoc(doc(player, taskPath("t2")), tell(playerUid)));
+    await assertFails(updateDoc(doc(player, taskPath("t1")), tell(ownerUid)));
+    await assertFails(updateDoc(doc(stranger, taskPath("t1")), tell(strangerUid)));
+    await assertFails(
+      updateDoc(doc(player, taskPath("t1")), { ...tell(playerUid), state: "done" }),
+    );
+    await assertSucceeds(updateDoc(doc(player, taskPath("t1")), tell(playerUid)));
+    // Its runner hands it over before another can follow.
+    await assertFails(updateDoc(doc(player, taskPath("t1")), tell(playerUid)));
+
+    const owner = signedInAs(environment(), ownerUid).firestore();
+
+    await assertSucceeds(
+      updateDoc(doc(owner, taskPath("t1")), { message: null, updatedAt: serverTimestamp() }),
+    );
+    await assertSucceeds(updateDoc(doc(owner, taskPath("t1")), tell(ownerUid)));
+  });
+
+  it("stops work under way once, and keeps who stopped it", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [taskPath("t1")]: storedTask("blocked"),
+      [taskPath("t2")]: storedTask("done", { report }),
+    });
+    const db = signedInAs(environment(), playerUid).firestore();
+    const stopBy = (by: string) => ({
+      stop: { by, at: serverTimestamp() },
+      updatedAt: serverTimestamp(),
+    });
+
+    await assertFails(updateDoc(doc(db, taskPath("t2")), stopBy(playerUid)));
+    await assertFails(updateDoc(doc(db, taskPath("t1")), stopBy(ownerUid)));
+    await assertSucceeds(updateDoc(doc(db, taskPath("t1")), stopBy(playerUid)));
+    await assertFails(updateDoc(doc(db, taskPath("t1")), stopBy(playerUid)));
+    await assertFails(
+      updateDoc(doc(db, taskPath("t1")), { stop: null, updatedAt: serverTimestamp() }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(db, taskPath("t1")), {
+        state: "failed",
+        report: "Stopped.",
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it("starts a task with nothing told and nothing stopped", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+
+    await assertFails(
+      setDoc(
+        doc(db, taskPath("t1")),
+        newTask(playerUid, { stop: { by: playerUid, at: serverTimestamp() } }),
+      ),
+    );
+    await assertFails(
+      setDoc(
+        doc(db, taskPath("t2")),
+        newTask(playerUid, {
+          message: { id: "m1", text: "Hi", by: playerUid, at: serverTimestamp() },
+        }),
+      ),
+    );
+  });
+
   it("looks over finished work stored before agents could queue tasks, filling in who asked", async () => {
     await seedCrib(environment());
     const older = Object.entries(storedTask("done", { report })).filter(

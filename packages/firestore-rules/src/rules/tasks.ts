@@ -58,6 +58,28 @@ const endsTask = (): string =>
     `${field<TaskDocument>(incoming, "state")} in ${listOf(finishedTaskStates)}`,
   );
 
+/** The states a task's agent is at work in, when it can be told something or stopped. */
+const underWay = listOf(["active", "blocked"]);
+
+/**
+ * The write asks something of work under way and does nothing else: it
+ * sets `name`, which nothing has set yet, to the signed-in person's request,
+ * stamped with the server's time. So a message waits until its runner hands
+ * it over before another can follow, and a task is stopped once.
+ */
+const asksOfWork = (name: "message" | "stop"): string => {
+  const request = field<TaskDocument>(incoming, name);
+
+  return allOf(
+    changesOnly<TaskDocument>(name, "updatedAt", ...filledIn(name)),
+    `${field<TaskDocument>(stored, "state")} in ${underWay}`,
+    `${storedOrNull(name)} == null`,
+    `${request} != null`,
+    `${request}.by == ${signedInUid}`,
+    `${request}.at == request.time`,
+  );
+};
+
 /**
  * The write looks finished work over and does nothing else: the task ended
  * with a report to read, nobody has reviewed it yet, and the review is the
@@ -88,6 +110,10 @@ const reviewsWork = (): string => {
  * back is followed up by a new one that names it, and the name never moves.
  * A task an agent queued names a critter of the crib as its asker, which
  * never moves either.
+ *
+ * Anyone in the crib may tell the agent of work under way something, or ask
+ * for the work to stop. A message waits for its runner to hand it over,
+ * which clears it; a stop stays, to say who stopped the work.
  */
 export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const followed = field<TaskDocument>(incoming, "followUpOf");
@@ -103,6 +129,8 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       stampedNow<TaskDocument>("createdAt"),
       stampedNow<TaskDocument>("updatedAt"),
       `${field<TaskDocument>(incoming, "review")} == null`,
+      `${field<TaskDocument>(incoming, "message")} == null`,
+      `${field<TaskDocument>(incoming, "stop")} == null`,
       anyOf(`${followed} == null`, inCrib(collections.tasks, followed)),
       anyOf(`${asker} == null`, inCrib(collections.critters, asker)),
     ],
@@ -115,6 +143,12 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       keeps("queuedBy"),
       anyOf(keeps("report"), endsTask()),
       anyOf(keeps("review"), reviewsWork()),
+      anyOf(
+        keeps("message"),
+        asksOfWork("message"),
+        `${field<TaskDocument>(incoming, "message")} == null`,
+      ),
+      anyOf(keeps("stop"), asksOfWork("stop")),
     ],
     // A hosted crib's runner reads the queue to see what each critter has to do.
     server: {},

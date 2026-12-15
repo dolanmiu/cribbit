@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/compon
 import { TaskForm } from "@cribbit/core/ui/critters/TaskForm";
 
 import type { Critter } from "../../../critters/critter";
-import { CloseIcon } from "../../HudIcon";
+import { CloseIcon, StopIcon } from "../../HudIcon";
 import type { TaskList } from "./taskList";
 
 import "./tasksPanel.css";
@@ -15,14 +15,28 @@ type TasksPanelProps = {
   place: string | null;
   onQueue: (title: string) => Promise<void>;
   onWithdraw: (taskId: string) => void;
+  /** Tells the agent of the task in hand something, and says whether it was left for it. */
+  onTell: (taskId: string, text: string) => Promise<boolean>;
+  onStop: (taskId: string) => void;
 };
 
 /**
  * The selected critter's queue, and where to add to it. Anyone in the crib
  * can give any critter work; its agent picks it up in turn, wherever it runs.
- * A task no agent has started can be taken back.
+ * A task no agent has started can be taken back; one under way can be
+ * stopped, or its agent told something as it works, to change its course.
  */
-export const TasksPanel = ({ critter, list, place, onQueue, onWithdraw }: TasksPanelProps) => {
+export const TasksPanel = ({
+  critter,
+  list,
+  place,
+  onQueue,
+  onWithdraw,
+  onTell,
+  onStop,
+}: TasksPanelProps) => {
+  const { inHand } = list;
+
   return (
     <div className="tasks-panel">
       <p className="critter-card__lede">
@@ -64,6 +78,24 @@ export const TasksPanel = ({ critter, list, place, onQueue, onWithdraw }: TasksP
                   <TooltipContent>Take back</TooltipContent>
                 </Tooltip>
               ) : null}
+              {row.canStop ? (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        aria-label={`Stop "${row.title}"`}
+                        className="task-row__withdraw"
+                        onClick={() => onStop(row.id)}
+                        size="icon-xs"
+                        variant="ghost"
+                      />
+                    }
+                  >
+                    <StopIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Stop</TooltipContent>
+                </Tooltip>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -72,7 +104,12 @@ export const TasksPanel = ({ critter, list, place, onQueue, onWithdraw }: TasksP
         <p className="tasks-panel__more">{`And ${list.unlisted} more waiting`}</p>
       )}
 
-      <TaskForm critterName={critter.name} key={critter.id} onQueue={onQueue} />
+      <TaskForm
+        critterName={critter.name}
+        key={critter.id}
+        onQueue={onQueue}
+        onTell={inHand === null ? undefined : (text) => onTell(inHand, text)}
+      />
     </div>
   );
 };

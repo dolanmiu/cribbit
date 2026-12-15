@@ -8,6 +8,7 @@ import {
   type LeaseDocument,
   type MeadowClock,
   type MealDocument,
+  type olderTaskDefaults,
   type OrderDocument,
   type RunnerDocument,
   type TaskDocument,
@@ -118,12 +119,24 @@ export const critterOf = (
  * A task as stored, which lacks what reviews added if it was stored before
  * them, and who queued it if it was stored before agents could.
  */
-type StoredTask = Omit<TaskDocument, "report" | "review" | "followUpOf" | "queuedBy"> &
-  Partial<Pick<TaskDocument, "report" | "review" | "followUpOf" | "queuedBy">>;
+type AddedTaskField = keyof typeof olderTaskDefaults;
+
+type StoredTask = Omit<TaskDocument, AddedTaskField> & Partial<Pick<TaskDocument, AddedTaskField>>;
 
 export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
-  const { critterId, title, state, order, updatedAt, report, review, followUpOf, queuedBy } =
-    snapshot.data(estimate) as StoredTask;
+  const {
+    critterId,
+    title,
+    state,
+    order,
+    updatedAt,
+    report,
+    review,
+    followUpOf,
+    queuedBy,
+    message,
+    stop,
+  } = snapshot.data(estimate) as StoredTask;
 
   return {
     id: snapshot.id,
@@ -139,6 +152,11 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
         : { verdict: review.verdict, by: review.by, atMs: review.at.toMillis() },
     followUpOf: followUpOf ?? null,
     queuedBy: queuedBy ?? null,
+    message:
+      message == null
+        ? null
+        : { id: message.id, text: message.text, by: message.by, atMs: message.at.toMillis() },
+    stop: stop == null ? null : { by: stop.by, atMs: stop.at.toMillis() },
   };
 };
 

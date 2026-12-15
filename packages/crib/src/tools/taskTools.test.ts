@@ -39,6 +39,8 @@ const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
   review: null,
   followUpOf: null,
   queuedBy: null,
+  message: null,
+  stop: null,
 });
 
 /** The crib's tools for pip's agent, on a household kept in memory whose queue grows as they add to it. */
