@@ -127,6 +127,19 @@ describe("tasks and their reviews", () => {
     );
   });
 
+  it("looks over finished work stored before agents could queue tasks, filling in who asked", async () => {
+    await seedCrib(environment());
+    const older = Object.entries(storedTask("done", { report })).filter(
+      ([key]) => key !== "queuedBy",
+    );
+    await seed(environment(), { [taskPath("t1")]: Object.fromEntries(older) });
+    const ref = doc(signedInAs(environment(), playerUid).firestore(), taskPath("t1"));
+
+    await assertFails(updateDoc(ref, reviewBy(playerUid, "accepted")));
+    await assertFails(updateDoc(ref, { ...reviewBy(playerUid, "accepted"), queuedBy: "pip" }));
+    await assertSucceeds(updateDoc(ref, { ...reviewBy(playerUid, "accepted"), queuedBy: null }));
+  });
+
   it("moves a task stored before reviews along once the write fills in what it lacks", async () => {
     await seedCrib(environment());
     await seed(environment(), { [taskPath("t1")]: withoutReviews(storedTask("queued")) });

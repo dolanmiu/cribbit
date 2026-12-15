@@ -141,6 +141,29 @@ describe("createTaskWrites", () => {
     });
   });
 
+  it("fills in what finished work stored before agents could queue tasks lacks as it looks it over", async () => {
+    const tasks = createTaskWrites(db);
+
+    firestore.docs.set("cribs/crib-1/tasks/t1", {
+      critterId: "fern",
+      title: "Fix the flaky test",
+      state: "done",
+      order: 0,
+      createdBy: "pip-uid",
+      report: "Fixed it.",
+      review: null,
+      followUpOf: null,
+    });
+
+    expect(
+      await tasks.review("crib-1", "t1", { verdict: "accepted", uid: "sam-uid", followUp: null }),
+    ).toBe(true);
+    expect(firestore.docs.get("cribs/crib-1/tasks/t1")).toMatchObject({
+      queuedBy: null,
+      review: { verdict: "accepted", by: "sam-uid" },
+    });
+  });
+
   it("looks finished work over once, sending it back with a follow-up for the same critter", async () => {
     const tasks = createTaskWrites(db);
     const queue = (id: string) =>

@@ -1,6 +1,12 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, finishedTaskStates, type TaskDocument, taskStates } from "@cribbit/models";
+import {
+  collections,
+  finishedTaskStates,
+  olderTaskDefaults,
+  type TaskDocument,
+  taskStates,
+} from "@cribbit/models";
 
 import {
   allOf,
@@ -24,7 +30,15 @@ const openStates = taskStates.filter(
 );
 
 /** A field added after the first tasks were stored, which an older task lacks. */
-type AddedField = "report" | "review" | "followUpOf" | "queuedBy";
+type AddedField = keyof typeof olderTaskDefaults;
+
+/**
+ * The added fields a write may fill in beside the one it means to change,
+ * when the task it changes was stored before them. Each is held to what it
+ * was, or to `null`, by a rule of its own.
+ */
+const filledIn = (changing: AddedField): AddedField[] =>
+  (Object.keys(olderTaskDefaults) as AddedField[]).filter((name) => name !== changing);
 
 /** A field of the stored task as it was, or `null` for one stored before the field existed. */
 const storedOrNull = (name: AddedField): string => fieldOr<TaskDocument>(stored, name, "null");
@@ -54,7 +68,7 @@ const reviewsWork = (): string => {
   const review = field<TaskDocument>(incoming, "review");
 
   return allOf(
-    changesOnly<TaskDocument>("review", "updatedAt"),
+    changesOnly<TaskDocument>("review", "updatedAt", ...filledIn("review")),
     `${field<TaskDocument>(stored, "state")} in ${listOf(finishedTaskStates)}`,
     `${storedOrNull("report")} != null`,
     `${storedOrNull("review")} == null`,

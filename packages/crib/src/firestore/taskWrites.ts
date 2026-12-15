@@ -84,8 +84,9 @@ export type TaskWrites = {
 };
 
 /**
- * The fields reviews added that a task stored before them lacks, as `null`,
- * so a write that changes it leaves it whole for the rules' shape check.
+ * The fields added since the first tasks that a task stored before them
+ * lacks, as `null`, so a write that changes it leaves it whole for the
+ * rules' shape check.
  */
 export const lackedByOlderTask = (stored: DocumentData | undefined): Partial<TaskDocument> => {
   return Object.fromEntries(
@@ -179,7 +180,11 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
 
         const now = serverTimestamp();
 
-        transaction.update(ref, { review: { verdict, by: uid, at: now }, updatedAt: now });
+        transaction.update(ref, {
+          ...lackedByOlderTask(stored),
+          review: { verdict, by: uid, at: now },
+          updatedAt: now,
+        });
         transaction.set(
           talliesRef(db, cribId),
           tallyChange(talliesOf(tallies), "lookedOver", taskId, uid),
