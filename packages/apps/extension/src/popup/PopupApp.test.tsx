@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RunningCrib } from "@cribbit/crib";
 import type { CribListing } from "@cribbit/crib/firestore";
 import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import { PopupApp } from "./PopupApp";
 import type { Account, PopupBackend } from "./popupBackend";
@@ -47,7 +47,7 @@ const askingCrib = (): RunningCrib => {
         state: "active",
         order: 0,
         updatedAtMs: 0,
-        ...taskReviewDefaults,
+        ...olderTaskDefaults,
       },
     ],
   };

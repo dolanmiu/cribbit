@@ -258,3 +258,33 @@ Erases a diagram for good.
 | Input        | Type   | What it is                               |
 | ------------ | ------ | ---------------------------------------- |
 | `diagram_id` | string | The diagram's id, from `read_whiteboard` |
+
+## Sharing work out
+
+An agent can see who else is in the household and give one of them a task. The task joins the back
+of that critter's queue, like any task a person queues, and the critter's own runner takes it up in
+turn, in its own checkout. The agent only suggests the work: the queue, the leases and the rules
+still decide what runs, and anyone in the crib can take the task back before it starts. The
+critter's card shows who asked for it ("Pip asked"), and the agent taking it up is told which
+critter's agent queued it.
+
+One agent queues at most 10 tasks, and stops adding to a queue that already has 20 waiting, so an
+agent that gets carried away, or two that keep handing work back and forth, can't bury the
+household in it.
+
+### `list_critters`
+
+Lists the household's critters: each one's id, name (usually its checkout's folder), whether it
+takes tasks, whose computer runs it now, its status, what it's working on and what waits in its
+queue. `you` marks the agent's own critter. Read-only.
+
+### `queue_task`
+
+Gives a critter a task, at the back of its queue. Its agent starts with no memory of the
+conversation, so the title says everything needed in one line; longer instructions go in a note
+(`write_note`), which the title names.
+
+| Input        | Type   | What it is                                                |
+| ------------ | ------ | --------------------------------------------------------- |
+| `critter_id` | string | Which critter, from `list_critters`                       |
+| `title`      | string | The task, as its agent will read it, in up to 200 letters |

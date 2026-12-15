@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import { gardenBed, gardenFlowers, mostFlowers } from "./garden";
 
@@ -21,7 +21,7 @@ const done = (
     state,
     order: 1,
     updatedAtMs: now - finishedDaysAgo * day,
-    ...taskReviewDefaults,
+    ...olderTaskDefaults,
   };
 };
 

@@ -106,7 +106,7 @@ export { isTreasure, treasureFinds, treasureKinds } from "./treasure";
 export {
   finishedTaskStates,
   reviewVerdicts,
-  taskReviewDefaults,
+  olderTaskDefaults,
   taskSchema,
   taskStates,
 } from "./task";

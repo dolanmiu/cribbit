@@ -114,14 +114,16 @@ export const critterOf = (
   };
 };
 
-/** A task as stored, which lacks what reviews added if it was stored before them. */
-type StoredTask = Omit<TaskDocument, "report" | "review" | "followUpOf"> &
-  Partial<Pick<TaskDocument, "report" | "review" | "followUpOf">>;
+/**
+ * A task as stored, which lacks what reviews added if it was stored before
+ * them, and who queued it if it was stored before agents could.
+ */
+type StoredTask = Omit<TaskDocument, "report" | "review" | "followUpOf" | "queuedBy"> &
+  Partial<Pick<TaskDocument, "report" | "review" | "followUpOf" | "queuedBy">>;
 
 export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
-  const { critterId, title, state, order, updatedAt, report, review, followUpOf } = snapshot.data(
-    estimate,
-  ) as StoredTask;
+  const { critterId, title, state, order, updatedAt, report, review, followUpOf, queuedBy } =
+    snapshot.data(estimate) as StoredTask;
 
   return {
     id: snapshot.id,
@@ -136,6 +138,7 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
         ? null
         : { verdict: review.verdict, by: review.by, atMs: review.at.toMillis() },
     followUpOf: followUpOf ?? null,
+    queuedBy: queuedBy ?? null,
   };
 };
 

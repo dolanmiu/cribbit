@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { limits, taskReviewDefaults } from "@cribbit/models";
+import { limits, olderTaskDefaults } from "@cribbit/models";
 
 import type { QueuedTask } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
@@ -13,7 +13,7 @@ const task = (id: string, more: Partial<QueuedTask> = {}): QueuedTask => ({
   state: "queued",
   order: 0,
   updatedAtMs: 0,
-  ...taskReviewDefaults,
+  ...olderTaskDefaults,
   ...more,
 });
 
@@ -83,7 +83,19 @@ describe("reportOf", () => {
 
 describe("promptFor", () => {
   it("asks for new work in its own words", () => {
-    expect(promptFor(task("a", { title: "Fix the flaky test" }), [])).toBe("Fix the flaky test");
+    expect(promptFor(task("a", { title: "Fix the flaky test" }), { tasks: [], critters: [] })).toBe(
+      "Fix the flaky test",
+    );
+  });
+
+  it("tells the agent which critter's agent queued work for it", () => {
+    const crib = sampleCrib();
+    const [pip] = crib.critters;
+    const asked = task("a", { title: "Add the API route", queuedBy: pip.id });
+
+    expect(promptFor(asked, crib)).toBe(
+      `${pip.name}, another critter's agent in this Cribbit household, queued this task for you: Add the API route`,
+    );
   });
 
   it("tells a follow-up's agent what the earlier work was, what came of it, and what's left", () => {
@@ -92,7 +104,10 @@ describe("promptFor", () => {
       state: "failed",
       report: "Ran out of room.",
     });
-    const prompt = promptFor(task("b", { title: "Try a smaller fix", followUpOf: "a" }), [earlier]);
+    const prompt = promptFor(task("b", { title: "Try a smaller fix", followUpOf: "a" }), {
+      tasks: [earlier],
+      critters: [],
+    });
 
     expect(prompt).toContain("The earlier task was: Fix the flaky test");
     expect(prompt).toContain("It didn't finish:\n\nRan out of room.");

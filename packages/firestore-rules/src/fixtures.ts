@@ -129,6 +129,7 @@ export const newTask = (createdBy: string, more: DocumentData = {}): DocumentDat
     report: null,
     review: null,
     followUpOf: null,
+    queuedBy: null,
     ...more,
   };
 };
@@ -144,10 +145,12 @@ export const storedTask = (state: string, more: DocumentData = {}): DocumentData
   };
 };
 
-/** A task as it was stored before reviews existed. */
+/** A task as it was stored before reviews existed, and so before agents could queue work. */
 export const withoutReviews = (data: DocumentData): DocumentData => {
   return Object.fromEntries(
-    Object.entries(data).filter(([key]) => !["report", "review", "followUpOf"].includes(key)),
+    Object.entries(data).filter(
+      ([key]) => !["report", "review", "followUpOf", "queuedBy"].includes(key),
+    ),
   );
 };
 

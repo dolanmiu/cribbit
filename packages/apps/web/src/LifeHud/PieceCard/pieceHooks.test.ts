@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { furnitureSpecs, lookAgainTitle, type QueuedTask, wireUpTitle } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import { sampleCrib } from "../../crib/sampleCrib.test-utils";
 import type { PlacedFurniture } from "../../furniture/footprint";
@@ -45,7 +45,7 @@ const task = (title: string, state: QueuedTask["state"]): QueuedTask => {
     state,
     order: 1,
     updatedAtMs: 0,
-    ...taskReviewDefaults,
+    ...olderTaskDefaults,
   };
 };
 

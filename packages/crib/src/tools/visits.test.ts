@@ -33,6 +33,8 @@ const connect = async () => {
       keepsakes: { read: vi.fn(async () => []), leave: vi.fn(), taskInHand: vi.fn() },
       boards: boardsInMemory(),
       sheets: sheetsInMemory(),
+      household: { read: vi.fn() },
+      tasks: { queue: vi.fn() },
       newId: () => `id-${(made += 1)}`,
       visit: (furnitureId) => visits.push(furnitureId),
     }),

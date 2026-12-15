@@ -34,8 +34,9 @@ export type TaskReview = {
  * list, and a task can wait unassigned or move to another critter.
  *
  * Tasks stored before reviews existed lack `report`, `review` and
- * `followUpOf`. Every write that changes a task fills in whichever it lacks
- * (`taskReviewDefaults`), so the rules' shape check holds for them too.
+ * `followUpOf`, and those stored before agents could queue work lack
+ * `queuedBy`. Every write that changes a task fills in whichever it lacks
+ * (`olderTaskDefaults`), so the rules' shape check holds for them too.
  */
 export type TaskDocument = {
   /** The critter doing it, or `null` while it waits for someone free. */
@@ -63,6 +64,12 @@ export type TaskDocument = {
    * its agent hears what the earlier one did and said. `null` for new work.
    */
   readonly followUpOf: string | null;
+  /**
+   * The critter whose agent queued it through the crib's tools, so the
+   * household can see work an agent shared out, and the agent taking it up
+   * knows who asked; `null` when a person queued it.
+   */
+  readonly queuedBy: string | null;
 };
 
 export const taskSchema: DocumentSchema<TaskDocument> = {
@@ -84,11 +91,16 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
     },
   },
   followUpOf: { kind: "string", maxLength: limits.id, nullable: true },
+  queuedBy: { kind: "string", maxLength: limits.id, nullable: true },
 };
 
-/** What a task stored before reviews existed stands for in the fields they added. */
-export const taskReviewDefaults = {
+/**
+ * What a task stored before reviews, or before agents could queue work,
+ * stands for in the fields those added.
+ */
+export const olderTaskDefaults = {
   report: null,
   review: null,
   followUpOf: null,
-} as const satisfies Pick<TaskDocument, "report" | "review" | "followUpOf">;
+  queuedBy: null,
+} as const satisfies Pick<TaskDocument, "report" | "review" | "followUpOf" | "queuedBy">;

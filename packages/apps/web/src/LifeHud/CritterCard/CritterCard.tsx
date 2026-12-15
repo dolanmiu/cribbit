@@ -70,7 +70,7 @@ export const CritterCard = ({
   const titleId = useId();
   const { account } = useSignedIn();
   const [view, setView] = useState<CritterView>("needs");
-  const tasks = taskList(crib.tasks, critter.id);
+  const tasks = taskList(crib.tasks, critter.id, crib.critters);
   const question = openQuestion(crib, critter.id, Date.now());
   const [looking, ...afterwards] = workToReview(crib.tasks, critter.id);
 

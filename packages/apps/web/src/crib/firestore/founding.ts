@@ -5,9 +5,9 @@ import {
   type CribDocument,
   type CritterDocument,
   type MemberDocument,
+  olderTaskDefaults,
   type PlanDocument,
   type TaskDocument,
-  taskReviewDefaults,
   type TaskState,
 } from "@cribbit/models";
 
@@ -111,7 +111,7 @@ export const foundCrib = (account: Account): Founding => {
           createdBy: account.uid,
           createdAt: stamp,
           updatedAt: stamp,
-          ...taskReviewDefaults,
+          ...olderTaskDefaults,
           report: sampleReports[critter.id] ?? null,
         },
       ]),

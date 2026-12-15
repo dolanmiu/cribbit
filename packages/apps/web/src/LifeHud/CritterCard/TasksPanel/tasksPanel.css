@@ -59,6 +59,13 @@
   white-space: nowrap;
 }
 
+/* Work another critter's agent asked for says so, quietly, before the task. */
+.task-row__from {
+  margin-right: 0.4rem;
+  color: var(--hud-muted);
+  font-size: 0.8rem;
+}
+
 /* Finished work recedes, so the eye lands on what is under way. */
 .task-row:is([data-state="done"], [data-state="failed"]) .task-row__title {
   color: var(--hud-muted);

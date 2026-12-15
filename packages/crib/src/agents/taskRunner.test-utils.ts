@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import { taskReviewDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
@@ -28,9 +28,9 @@ export const toppedUp = { hunger: 80, energy: 80, fun: 80, social: 80, hygiene: 
 /** A task for the checkout's critter, as a test gives it: new work unless it says otherwise. */
 export type GivenTask = Omit<
   QueuedTask,
-  "critterId" | "updatedAtMs" | keyof typeof taskReviewDefaults
+  "critterId" | "updatedAtMs" | keyof typeof olderTaskDefaults
 > &
-  Partial<Pick<QueuedTask, keyof typeof taskReviewDefaults>>;
+  Partial<Pick<QueuedTask, keyof typeof olderTaskDefaults>>;
 
 /**
  * The sample crib with the checkout's critter, held by `holder`, and `tasks`
@@ -57,7 +57,7 @@ export const cribWith = (
     ...crib,
     critters: [...crib.critters, burrow],
     tasks: tasks.map((task) => ({
-      ...taskReviewDefaults,
+      ...olderTaskDefaults,
       ...task,
       critterId: "burrow",
       updatedAtMs: 0,

@@ -180,7 +180,10 @@ for a critter.
 
 A task is queued from the terminal (`cribbit "…"`) or from the meadow, where the selected critter's
 card has a Tasks view: anyone in the crib can give any critter work there, and it goes to the back
-of that critter's queue. A task can be taken back while it still waits. That happens in a
+of that critter's queue. An agent can queue work too, through the
+[crib's tools](./crib-tools.md#sharing-work-out): the task names the critter whose agent asked for
+it in `queuedBy`, which the rules check is a critter of the crib and never let change, and its card
+says who asked. A task can be taken back while it still waits. That happens in a
 transaction which deletes it only if it is still `queued`, so a task an agent has already started
 stays, to say how it went.
 

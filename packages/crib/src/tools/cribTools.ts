@@ -12,12 +12,14 @@ import { registerBoardTools } from "./boardTools";
 import { type KeepsakeToolsContext, registerKeepsakeTools } from "./keepsakeTools";
 import { type NoteToolsContext, registerNoteTools } from "./noteTools";
 import { said } from "./said";
+import { registerTaskTools, type TaskToolsContext } from "./taskTools";
 import { registerWhiteboardTools } from "./whiteboardTools";
 
 /** Who the tools act for, and where they read and write the crib. */
 export type CribToolsContext = KeepsakeToolsContext &
   BoardToolsContext &
-  NoteToolsContext & {
+  NoteToolsContext &
+  TaskToolsContext & {
     /** The critter whose agent is using them, which looks its hooks up again. */
     readonly critterId: string;
     /** Whoever the terminal is signed in as, who the writes are made as. */
@@ -187,6 +189,7 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
   registerBoardCopyTools(server, context);
   registerNoteTools(server, context);
   registerWhiteboardTools(server, context);
+  registerTaskTools(server, context);
 
   return server;
 };
