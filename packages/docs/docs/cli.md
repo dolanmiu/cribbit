@@ -101,6 +101,39 @@ critter's card shows what the agent wants to do, with the same three answers. Wh
 first is the one the agent gets, and the terminal says when it came from the meadow. Leaving with Ctrl+C stops the task under way. Its changes stay
 in the checkout, and the task is marked failed rather than run again over them.
 
+## Run a crew
+
+One critter works through one task at a time. To have several tasks worked at once in the same
+checkout, run a crew:
+
+```bash
+cribbit --crew 3
+```
+
+The checkout's own critter (say, **burrow**) is joined by **burrow 2** and **burrow 3**. Each is a
+critter of its own in the meadow, with its own queue and its own agent, and they all work at once.
+A crew can be up to 8 critters.
+
+- **Where each one works:** the checkout's own critter works in the checkout itself, as always.
+  The rest each do every task in a git worktree of its own, on a new branch from the checkout's
+  latest commit (so not your uncommitted changes), named after the task
+  (such as `cribbit/fix-the-flaky-test-1a2b3c4d`). So no two agents edit the same files, and none
+  edits yours. Each agent is told to commit its work on its branch.
+- **When a task ends:** the worktree is removed if everything in it was committed, and the branch
+  keeps the work. The task's report starts by naming the branch. A task that committed nothing
+  leaves no branch. A worktree with uncommitted changes stays where it is, and the report says
+  where.
+- **Where worktrees live:** in Cribbit's settings folder (see [Settings](#settings)), under
+  `worktrees`, never in the checkout.
+- **Giving the crew work:** `cribbit --crew 3 "…"` gives the task to whichever crewmate has the
+  least to do. In the meadow, give each crewmate work as you would any critter.
+- **Questions:** when several agents ask at once, the terminal takes keys for the first one; the
+  rest say what they want and wait their turn, and anyone can answer them in the meadow.
+
+A crew needs a git checkout with at least one commit. Run with a smaller crew later, and the
+crewmates past it wait in the meadow, with their queues, until a crew that large runs again. The
+desktop app runs one critter per checkout for now.
+
 ## Agents
 
 Cribbit doesn't talk to a model itself. It runs an agent that speaks the
@@ -238,6 +271,7 @@ another critter starts with it then ends straight away, without its agent being 
 | `cribbit --crib <name> …`         | Runs the critter in that crib, for someone in more than one     |
 | `cribbit --no-refresh …`          | Never looks wired-up furniture up again                         |
 | `cribbit --no-chats …`            | Keeps the critter's agent out of chats on its breaks            |
+| `cribbit --crew <n> …`            | Runs a crew of up to 8 critters at once, in git worktrees       |
 | `cribbit sign-out`                | Signs this computer's terminal out of Cribbit, and every plugin |
 | `cribbit plugins`                 | Lists your cribs' plugins, and which need signing in            |
 | `cribbit plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser             |

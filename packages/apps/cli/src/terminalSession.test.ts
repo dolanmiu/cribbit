@@ -186,7 +186,9 @@ describe("startTerminal", () => {
         createdBy: "sam-uid",
       }),
     );
-    expect((last() as Extract<TerminalStep, { kind: "running" }>).work.agent.kind).toBe("none");
+    expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.agent.kind).toBe(
+      "none",
+    );
   });
 
   it("runs the critter's tasks with its agent, in the checkout, with the crib's plugins", async () => {
@@ -242,7 +244,7 @@ describe("startTerminal", () => {
     expect(firestore.docs.get(taskPath)).toMatchObject({ state: "done" });
     expect(workedAt).toBe("kanban-1");
     expect(firestore.docs.get(critter)).toMatchObject({ status: "complete", workingAt: null });
-    expect((last() as Extract<TerminalStep, { kind: "running" }>).work.activity).toContain(
+    expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.activity).toContain(
       "Done: Fixed the race.",
     );
     expect(host).toHaveBeenCalledWith(
@@ -280,7 +282,7 @@ describe("startTerminal", () => {
       ["claude-acp"],
       expect.objectContaining({ mcpServers: [] }),
     );
-    expect((last() as Extract<TerminalStep, { kind: "running" }>).work.activity).toContain(
+    expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.activity).toContain(
       'Notion needs you to sign in before agents can use it: run cribbit plugins sign-in "Notion".',
     );
   });

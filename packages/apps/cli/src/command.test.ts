@@ -12,6 +12,7 @@ describe("readCommand", () => {
       task: undefined,
       refresh: true,
       chats: true,
+      crew: 1,
     });
     expect(readCommand(["fix", "the", "flaky", "test"])).toEqual({
       kind: "run",
@@ -20,6 +21,7 @@ describe("readCommand", () => {
       task: "fix the flaky test",
       refresh: true,
       chats: true,
+      crew: 1,
     });
     expect(readCommand(["--agent", "codex", "tidy the README"])).toEqual({
       kind: "run",
@@ -28,6 +30,7 @@ describe("readCommand", () => {
       task: "tidy the README",
       refresh: true,
       chats: true,
+      crew: 1,
     });
   });
 
@@ -39,6 +42,7 @@ describe("readCommand", () => {
       task: "sweep up",
       refresh: true,
       chats: true,
+      crew: 1,
     });
     expect(readCommand(["sweep", "--crib"])).toEqual({
       kind: "wrong",
@@ -55,6 +59,7 @@ describe("readCommand", () => {
       task: "tidy up",
       refresh: false,
       chats: true,
+      crew: 1,
     });
   });
 
@@ -66,6 +71,24 @@ describe("readCommand", () => {
       task: "tidy up",
       refresh: false,
       chats: false,
+      crew: 1,
+    });
+  });
+
+  it("runs a crew of critters in the checkout, of a size it can run", () => {
+    expect(readCommand(["--crew", "3", "fix the test"])).toMatchObject({
+      kind: "run",
+      task: "fix the test",
+      crew: 3,
+    });
+    expect(readCommand(["--crew", "0"])).toEqual({
+      kind: "wrong",
+      message: "A crew is 1 to 8 critters.",
+    });
+    expect(readCommand(["--crew", "two"])).toMatchObject({ kind: "wrong" });
+    expect(readCommand(["--crew"])).toEqual({
+      kind: "wrong",
+      message: "Say how many critters after --crew, such as --crew 3.",
     });
   });
 

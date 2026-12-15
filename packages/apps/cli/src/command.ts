@@ -1,3 +1,4 @@
+import { largestCrew } from "@cribbit/crib";
 import { limits } from "@cribbit/models";
 
 /** What someone asked the terminal app to do, read from its arguments. */
@@ -12,6 +13,8 @@ export type Command =
       readonly refresh: boolean;
       /** Whether the critter's agent chats with its neighbours' on a break. */
       readonly chats: boolean;
+      /** How many critters live in the checkout, each an agent at work at once. */
+      readonly crew: number;
     }
   | { readonly kind: "signOut" }
   | { readonly kind: "plugins"; readonly action: "list" }
@@ -35,6 +38,9 @@ export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task f
                           than one: its name, or its id if two share a name
   --no-refresh            Don't queue tasks to look wired-up furniture up again
   --no-chats              Don't let the critter's agent chat on its breaks
+  --crew <n>              Run a crew of up to ${largestCrew} critters in this git checkout,
+                          each an agent at work at once; crewmates work in
+                          git worktrees of their own, on a branch per task
   cribbit sign-out        Sign this computer's terminal out of Cribbit, and of
                           every plugin
   cribbit plugins         List your cribs' plugins, and which need signing in
@@ -60,6 +66,7 @@ const switches = ["--no-refresh", "--no-chats"];
 const valued = {
   "--agent": "Say which agent after --agent, such as --agent claude.",
   "--crib": 'Say which crib after --crib, such as --crib "Mossbell Meadow".',
+  "--crew": "Say how many critters after --crew, such as --crew 3.",
 } as const;
 
 type ValuedOption = keyof typeof valued;
@@ -171,6 +178,12 @@ export const readCommand = (args: readonly string[]): Command => {
     return { kind: "wrong", message: `Keep the task to ${limits.title} characters.` };
   }
 
+  const crew = Number(read.values["--crew"] ?? 1);
+
+  if (!Number.isInteger(crew) || crew < 1 || crew > largestCrew) {
+    return { kind: "wrong", message: `A crew is 1 to ${largestCrew} critters.` };
+  }
+
   return {
     kind: "run",
     agent: read.values["--agent"],
@@ -178,5 +191,6 @@ export const readCommand = (args: readonly string[]): Command => {
     task: task.length > 0 ? task : undefined,
     refresh: !args.includes("--no-refresh"),
     chats: !args.includes("--no-chats"),
+    crew,
   };
 };

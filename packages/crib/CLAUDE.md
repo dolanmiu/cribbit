@@ -130,6 +130,8 @@ Crypto, which both have too.
   checkout on one computer: its home, a hash of the computer's id and the
   checkout's top folder, and the name and species that follow from them. The
   terminal and the desktop app both use it, so a checkout has one critter.
+  `crew.ts` adds crewmates to it (`crewOf`), under the same home and a
+  number, for a terminal running several tasks at once in one checkout.
 - `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
   checkout works through its critter's tasks with an AI agent, as a client of
   the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.
@@ -137,7 +139,8 @@ Crypto, which both have too.
   one task over any ACP `Stream`, turning permission requests into
   `PermissionQuestion`s and handing an agent each message from its
   `Inbox` as the next prompt of the same session; `createTaskRunner` takes
-  up the critter's tasks one at a time, moving each task and the critter's
+  up the critter's tasks one at a time, each in a `Workplace` of its own
+  when given one (a crewmate's git worktree), moving each task and the critter's
   status along together, asking in the crib as well as wherever it runs,
   and following what people ask of the task in hand (`steering`: a message
   goes to its agent once, by id, and a stop aborts it), with `paced` keeping its

@@ -225,6 +225,7 @@ export {
 export { hookKey, hooksDue, lookAgainTitle, wireUpTitle } from "./furniture/hookTasks";
 export { keepsakePlace, keepsakeProblem } from "./keepsakes/keepsakes";
 export { type CheckoutCritter, checkoutCritter } from "./checkouts/checkoutCritter";
+export { type Crewmate, crewOf, largestCrew, leastBusy } from "./checkouts/crew";
 export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCritters";
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export { type AskingCrib, openQuestion, waitingCount } from "./runner/openQuestion";

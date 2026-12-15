@@ -21,6 +21,13 @@ Three.js into the CLI.
   than guess. `cribbit plugins` reads the plugins of every crib they're in,
   since a sign-in belongs to a plugin's address, not to a crib. Everything it reaches outside itself comes in as
   `TerminalServices`, so tests use fakes.
+- `crew/` runs the checkout's crew (`--crew`, `crewOf` in `@cribbit/crib`):
+  `crewmate` hosts the crib's tools for one critter and runs its task
+  runner, and `worktrees` gives a crewmate's each task a git worktree under
+  `configDir/worktrees/<home>`, on a branch of its own, removing it after if
+  everything was committed. The checkout's own critter works in the
+  checkout itself. `terminalSession` starts one crewmate per critter, on one
+  runner with room for the whole crew.
 - `agents/` is how the terminal starts an AI agent. Running a task with it is
   shared with the desktop app, in `@cribbit/crib/agents` (`runAcpTask`,
   `createTaskRunner`, `knownAgents`), as a client of the Agent Client

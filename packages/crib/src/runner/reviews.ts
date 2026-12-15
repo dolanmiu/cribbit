@@ -75,6 +75,30 @@ export const stoppedReport = (said: string | undefined): string => {
   );
 };
 
+/**
+ * How a task ends, from how its agent's work went: its state, the report
+ * kept on it, and the line its runner shows. Work someone stopped says so,
+ * unless it finished first. Work left somewhere apart from the checkout says
+ * where first, so whoever looks it over knows where to look.
+ */
+export const taskEnding = (
+  title: string,
+  outcome: { readonly ok: boolean; readonly summary: string; readonly said?: string },
+  stopped: boolean,
+  left: string | null,
+): { readonly state: "done" | "failed"; readonly report: string; readonly line: string } => {
+  const stoppedFirst = stopped && !outcome.ok;
+  const report = stoppedFirst ? stoppedReport(outcome.said) : reportOf(outcome);
+
+  return {
+    state: outcome.ok ? "done" : "failed",
+    report: left === null ? report : cutTo(`${left}\n\n${report}`, limits.report),
+    line: stoppedFirst
+      ? `Stopped: ${title}`
+      : `${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`,
+  };
+};
+
 /** What a task its runner cut short says of itself, for whoever looks it over. */
 export const cutShortReport =
   "Its agent was cut short before it finished, so its changes may be half made.";

@@ -1,0 +1,81 @@
+// @vitest-environment node
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { cribWith, startRunner, stopStarted } from "./taskRunner.test-utils";
+import type { Workplaces } from "./workplace";
+
+afterEach(stopStarted);
+
+const fixing = { id: "t1", title: "Fix the flaky test", order: 1, state: "queued" } as const;
+
+/** A workplace for each task, which says where it left the work. */
+const worktrees = (left: string | null = "Its work is on the branch cribbit/fix-t1.") => {
+  const leave = vi.fn(async () => left);
+  const workplace = vi.fn<Workplaces>(async ({ id }) => ({
+    cwd: `/worktrees/${id}`,
+    brief: "You're in a worktree of your own.",
+    leave,
+  }));
+
+  return { workplace, leave };
+};
+
+describe("a task done apart from the checkout", () => {
+  it("is done in its own place, told where it is, and says where the work was left", async () => {
+    const { workplace, leave } = worktrees();
+    const { taskRunner, runs, end, latest } = startRunner(undefined, undefined, workplace);
+
+    taskRunner.look(cribWith([fixing]));
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
+
+    expect(workplace).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }));
+    expect(runs[0].task.cwd).toBe("/worktrees/t1");
+    expect(runs[0].task.prompt).toBe("You're in a worktree of your own.\n\nFix the flaky test");
+
+    runs[0].finish({ ok: true, summary: "Fixed it.", said: "Fixed it." });
+    await vi.waitFor(() => expect(end).toHaveBeenCalled());
+
+    expect(leave).toHaveBeenCalledOnce();
+    expect(end).toHaveBeenCalledWith("crib-1", "t1", {
+      state: "done",
+      report: "Its work is on the branch cribbit/fix-t1.\n\nFixed it.",
+      uid: "sam-uid",
+    });
+    expect(latest()?.activity.slice(-2)).toEqual([
+      "Done: Fixed it.",
+      "Its work is on the branch cribbit/fix-t1.",
+    ]);
+  });
+
+  it("fails the task, saying why, when its place can't be made", async () => {
+    const workplace = vi.fn<Workplaces>(async () =>
+      Promise.reject(new Error("not a git checkout")),
+    );
+    const { taskRunner, runs, end } = startRunner(undefined, undefined, workplace);
+
+    taskRunner.look(cribWith([fixing]));
+    await vi.waitFor(() => expect(end).toHaveBeenCalled());
+
+    expect(runs).toHaveLength(0);
+    expect(end).toHaveBeenCalledWith("crib-1", "t1", {
+      state: "failed",
+      report: "not a git checkout",
+      uid: "sam-uid",
+    });
+  });
+
+  it("says when its place couldn't be tidied away", async () => {
+    const { workplace, leave } = worktrees();
+    const { taskRunner, runs, end } = startRunner(undefined, undefined, workplace);
+
+    leave.mockRejectedValueOnce(new Error("worktree is locked"));
+    taskRunner.look(cribWith([fixing]));
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
+    runs[0].finish({ ok: true, summary: "Fixed it.", said: "Fixed it." });
+    await vi.waitFor(() => expect(end).toHaveBeenCalled());
+
+    expect(end.mock.calls[0][2].report).toBe(
+      "Its workplace wasn't tidied away: worktree is locked\n\nFixed it.",
+    );
+  });
+});

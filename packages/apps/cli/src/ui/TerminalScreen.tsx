@@ -20,19 +20,26 @@ const runnersLine = ({ crib }: StepOf<"running">): string => {
     : `${live} computers are running your crib.`;
 };
 
-/** The checkout critter's name, as the crib now has it. */
-const critterName = ({ crib, checkout }: StepOf<"running">): string => {
-  return crib.critters.find(({ id }) => id === checkout.home)?.name ?? checkout.name;
+/** A crewmate's name, as the crib now has it. */
+const critterName = ({ crib, checkout }: StepOf<"running">, critterId: string): string => {
+  return crib.critters.find(({ id }) => id === critterId)?.name ?? checkout.name;
 };
 
-/** How many of the critter's tasks wait behind the one under way. */
-const waiting = ({ crib, checkout }: StepOf<"running">): number => {
-  return crib.tasks.filter(
-    ({ critterId, state }) => critterId === checkout.home && state === "queued",
-  ).length;
+/** How many of a crewmate's tasks wait behind the one under way. */
+const waiting = ({ crib }: StepOf<"running">, critter: string): number => {
+  return crib.tasks.filter(({ critterId, state }) => critterId === critter && state === "queued")
+    .length;
 };
 
-type Answer = (answer: PermissionAnswer) => void;
+/**
+ * The crewmate whose question the keys answer: the first of the crew that
+ * asks. The rest wait their turn here, and can be answered in the meadow.
+ */
+const answeredHere = ({ crew }: StepOf<"running">): string | null => {
+  return crew.find(({ work }) => work.question !== null)?.critterId ?? null;
+};
+
+type Answer = (critterId: string, answer: PermissionAnswer) => void;
 
 /** What the terminal shows at each step. */
 const screens: {
@@ -57,12 +64,17 @@ const screens: {
     <Box flexDirection="column" gap={1}>
       <Text dimColor>Signed in as {step.account.displayName}</Text>
       <CheckoutCritter checkout={step.checkout} crib={step.crib} runnerId={step.runnerId} />
-      <WorkPanel
-        critterName={critterName(step)}
-        onAnswer={onAnswer}
-        waiting={waiting(step)}
-        work={step.work}
-      />
+      {step.crew.map(({ critterId, work }) => (
+        <WorkPanel
+          answersHere={critterId === answeredHere(step)}
+          critterName={critterName(step, critterId)}
+          key={critterId}
+          named={step.crew.length > 1}
+          onAnswer={(answer) => onAnswer(critterId, answer)}
+          waiting={waiting(step, critterId)}
+          work={work}
+        />
+      ))}
       <Box flexDirection="column">
         <Text dimColor>{runnersLine(step)}</Text>
         <Text dimColor>
@@ -84,7 +96,7 @@ export const TerminalScreen = ({
   onAnswer = () => {},
 }: {
   step: TerminalStep;
-  /** Answers the question the agent is waiting on. */
+  /** Answers the question a crewmate's agent is waiting on. */
   onAnswer?: Answer;
 }) => {
   const screen = screens[step.kind] as (step: TerminalStep, onAnswer: Answer) => ReactNode;

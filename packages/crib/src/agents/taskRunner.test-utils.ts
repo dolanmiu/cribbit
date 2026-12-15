@@ -10,6 +10,7 @@ import { sampleCrib } from "../sampleCrib.test-utils";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentChoice } from "./knownAgents";
 import { createTaskRunner, type TaskRunner } from "./taskRunner";
+import type { Workplaces } from "./workplace";
 import type { WorkState } from "./workState";
 
 export const runner: RunnerIdentity = {
@@ -70,6 +71,7 @@ export const cribWith = (
 export const startRunner = (
   agent: AgentChoice = claude,
   writeStatus: RunnerWrites["setStatus"] = async () => {},
+  workplace?: Workplaces,
 ) => {
   const runs: { task: AgentTask; finish: (outcome: AgentOutcome) => void }[] = [];
   const work: WorkState[] = [];
@@ -89,6 +91,7 @@ export const startRunner = (
     critterId: "burrow",
     runner,
     cwd: "/work/burrow",
+    workplace,
     agent,
     mcpServers: () => [],
     // Like a real agent, it stops when told to.

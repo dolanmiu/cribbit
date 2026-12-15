@@ -69,7 +69,9 @@
     "unplanted",
     "mochi",
     "miso",
-    "shiba"
+    "shiba",
+    "crewmate",
+    "crewmates"
   ],
   "ignorePaths": [
     "**/dist/**",
