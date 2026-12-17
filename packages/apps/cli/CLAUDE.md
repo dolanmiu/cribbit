@@ -121,6 +121,16 @@ test the terminal's listener through the real bridge. CLI tests run in the
 `node` environment (`// @vitest-environment node`), since they use real
 sockets and files.
 
+`e2e/` runs the terminal as people do, built, in a real git checkout,
+against the Firebase emulators, with `e2e/scriptedAgent.ts` as its agent: an
+ACP agent with a fixed plan, so no AI and no API key. The scripted agent asks
+before it acts, commits, and starts programs that outlive it unless the
+terminal stops them, and the tests check the checkout, its worktrees and every
+process afterwards. `npm run test:e2e --workspace cribbit` builds the
+terminal into `e2e/dist` for the emulators' `demo-cribbit` project, starts
+the emulators, and runs them; it needs Java, and ports 8080 and 9099 free.
+Add a test there for anything that only shows in a real process or real git.
+
 ## Publishing
 
 The package is published to npm as `cribbit`, so its workspace name is
