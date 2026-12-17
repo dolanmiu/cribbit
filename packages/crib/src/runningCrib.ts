@@ -9,6 +9,7 @@ import type {
   ReviewVerdict,
   RunnerKind,
   StoredNeeds,
+  TaskSession,
   TaskSpend,
   TaskState,
 } from "@cribbit/models";
@@ -103,6 +104,8 @@ export type QueuedTask = {
   readonly agent: string | null;
   /** Whether it's a question to look into, which its agent answers changing nothing. */
   readonly scout: boolean;
+  /** The conversation its agent opened, for another try to pick up; `null` before then. */
+  readonly session: TaskSession | null;
 };
 
 export type StoredMessage = {

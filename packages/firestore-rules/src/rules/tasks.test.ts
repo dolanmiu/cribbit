@@ -228,6 +228,33 @@ describe("tasks and their reviews", () => {
     );
   });
 
+  it("keeps the conversation of work under way once, and only that", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [taskPath("t1")]: storedTask("queued"),
+      [taskPath("t2")]: storedTask("active"),
+    });
+    const db = signedInAs(environment(), playerUid).firestore();
+    const waiting = doc(db, taskPath("t1"));
+    const working = doc(db, taskPath("t2"));
+    const session = { id: "session-1", agent: "npx -y @zed-industries/codex-acp@0.16" };
+
+    await assertFails(updateDoc(waiting, { session, updatedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(working, { session, title: "Something else", updatedAt: serverTimestamp() }),
+    );
+    await assertSucceeds(updateDoc(working, { session, updatedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(working, {
+        session: { ...session, id: "session-2" },
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(working, { state: "done", report, updatedAt: serverTimestamp() }),
+    );
+  });
+
   it("fills in that a task stored before tasks could wait for others waits for none", async () => {
     await seedCrib(environment());
     const older = Object.entries(storedTask("queued")).filter(([key]) => key !== "after");

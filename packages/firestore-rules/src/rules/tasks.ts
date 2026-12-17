@@ -85,6 +85,18 @@ const asksOfWork = (name: "message" | "stop"): string => {
 };
 
 /**
+ * The write keeps the conversation the agent of work under way opened, and
+ * does nothing else: once, so a later try picks up the one the work had.
+ */
+const opensSession = (): string =>
+  allOf(
+    changesOnly<TaskDocument>("session", "updatedAt", ...filledIn("session")),
+    `${field<TaskDocument>(stored, "state")} in ${underWay}`,
+    `${storedOrDefault("session")} == null`,
+    `${field<TaskDocument>(incoming, "session")} != null`,
+  );
+
+/**
  * The write looks finished work over and does nothing else: the task ended
  * with a report to read, nobody has reviewed it yet, and the review is the
  * signed-in person's own, stamped with the server's time. So a task is
@@ -149,6 +161,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       keeps("after"),
       keeps("agent"),
       keeps("scout"),
+      anyOf(keeps("session"), opensSession()),
       anyOf(keeps("report"), endsTask()),
       anyOf(keeps("spent"), endsTask()),
       anyOf(keeps("review"), reviewsWork()),

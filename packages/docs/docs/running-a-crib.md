@@ -401,8 +401,8 @@ The same write keeps what the work cost, in `spent`: how long the agent worked, 
 seconds, and where the agent says so over ACP, the tokens its model used and what the work cost.
 Each turn's tokens come once, with the agent's answer to that turn's prompt (`usage`), so they add
 up. The cost comes as the session's running total in its `usage_update`s, so the last one stands.
-Each try at some work is a task of its own, with a session of its own, so work sent back or tried
-again never counts an earlier try's spend. `spendWords` and `spendOf` word it for the meadow, the
+Work sent back or tried again never counts an earlier try's spend: a try that picks the earlier
+try's session up (see below) counts the running total less what the session had cost by then. `spendWords` and `spendOf` word it for the meadow, the
 extension and the terminal. A task some earlier run left under way has no `spent`, since nobody saw
 how long it ran.
 
@@ -424,6 +424,20 @@ passes on a `message` the earlier agent never heard. A follow-up is done where i
 (`firstTryOf`, back along `followUpOf`): a crewmate carries on on that try's branch, in its worktree
 if it was kept, rather than starting a branch of its own. Nothing is tried again unless someone
 reviews it so.
+
+A follow-up also picks up the conversation the earlier try's agent had, so the agent keeps what it
+read, tried and ruled out, rather than spending the time and tokens to learn it again. As an agent
+opens its session, its runner keeps it on the task (`session`: its id, and the command that started
+the agent), in a write the rules allow once, while the work is under way (`TaskWrites.keepSession`).
+A critter's home ties its work to one computer and checkout, so whoever runs the follow-up is where
+the session was made. Its runner picks it up (`pickUp`) when the same agent does the follow-up:
+by ACP's `session/resume` where the agent offers it, or else `session/load`, which replays the
+conversation, none of which counts as the new try's work (`openSession`). The agent is then told
+only what's new: that its work was sent back and what's left, or that it stopped before it finished
+and should look at what it left. An agent that can do neither, or can't find the session any more,
+starts a new one with the whole story, as before, and the person is told. What a picked-up session
+cost before comes off what this try cost: what the agent said while it replayed, or else what the
+earlier tries in it cost between them.
 
 Tasks stored before reviews existed lack `report`, `review` and `followUpOf`. Each write that
 changes a task reads it first and fills in whichever it lacks as `null`, so the rules' shape check,

@@ -13,12 +13,15 @@ type TurnAnswer = { readonly usage?: { readonly totalTokens?: unknown } | null }
  * Keeps what an agent says its work cost as it goes. Each turn's tokens come
  * once, with the agent's answer to that turn's prompt, so they add up; the
  * session's cost comes as a running total in its `usage_update`s, so the
- * last one stands. Each task is a session of its own, so neither counts
- * another task's work, even a try at the same work.
+ * last one stands. A try that picks an earlier try's session up counts the
+ * total less what the session had cost `since` then, so no work is counted
+ * twice; an agent that counts its picked-up session afresh, or in another
+ * currency, is taken at its word.
  */
 export const keepSpending = () => {
   let tokens: number | null = null;
   let cost: SpendCost | null = null;
+  let before: SpendCost | null = null;
 
   return {
     answered: (answer: unknown): void => {
@@ -33,6 +36,18 @@ export const keepSpending = () => {
         cost = { amount: running.amount, currency: running.currency };
       }
     },
-    spent: (): AgentSpend => ({ tokens, cost }),
+    since: (earlier: SpendCost | null | undefined): void => {
+      before = earlier ?? null;
+    },
+    spent: (): AgentSpend => ({
+      tokens,
+      cost:
+        cost !== null &&
+        before !== null &&
+        cost.currency === before.currency &&
+        cost.amount >= before.amount
+          ? { amount: cost.amount - before.amount, currency: cost.currency }
+          : cost,
+    }),
   };
 };

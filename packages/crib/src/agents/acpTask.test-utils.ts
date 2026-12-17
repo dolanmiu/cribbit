@@ -1,5 +1,6 @@
 import {
   agent,
+  type AgentCapabilities,
   type AgentContext,
   methods,
   PROTOCOL_VERSION,
@@ -31,17 +32,36 @@ export type Script = (
   prompt: string,
 ) => Promise<StopReason | TurnEnded>;
 
+/** What else the fake agent offers beyond prompts: modes, and picking a session up. */
+export type FakeSetup = {
+  readonly modes?: { readonly offered: SessionModeState; readonly onSet: (modeId: string) => void };
+  readonly capabilities?: AgentCapabilities;
+  /** Picks the session `sessionId` up, by `session/resume` or `session/load`, failing if it throws. */
+  readonly pickUp?: (
+    by: "resume" | "load",
+    sessionId: string,
+    client: AgentContext,
+  ) => void | Promise<void>;
+};
+
 /** An ACP agent in the same process, so the client is tested over the real protocol. */
-export const fakeAgent = (
-  script: Script,
-  onCancel = vi.fn(),
-  modes?: { readonly offered: SessionModeState; readonly onSet: (modeId: string) => void },
-) => {
+export const fakeAgent = (script: Script, onCancel = vi.fn(), setup: FakeSetup = {}) => {
+  const { modes, capabilities, pickUp } = setup;
+
   return agent({ name: "fake" })
     .onRequest(methods.agent.initialize, () => ({
       protocolVersion: PROTOCOL_VERSION,
       authMethods: [],
+      agentCapabilities: capabilities,
     }))
+    .onRequest(methods.agent.session.resume, async ({ client, params }) => {
+      await pickUp?.("resume", params.sessionId, client);
+      return {};
+    })
+    .onRequest(methods.agent.session.load, async ({ client, params }) => {
+      await pickUp?.("load", params.sessionId, client);
+      return {};
+    })
     .onRequest(methods.agent.session.new, () => ({
       sessionId: "session-1",
       modes: modes?.offered ?? null,

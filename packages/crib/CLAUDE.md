@@ -141,6 +141,8 @@ Crypto, which both have too.
   `knownAgents` lists the agents Cribbit starts with `npx`, and `agentFor`
   picks the one a task asks for by name over its checkout's; a task that only
   looks (`scout`) has its agent kept from changing anything (`onlyLooking`);
+  another try at some work picks up the earlier try's session where the same
+  agent can (`pickUp`, `openSession`);
   `runAcpTask` runs
   one task over any ACP `Stream`, turning permission requests into
   `PermissionQuestion`s and handing an agent each message from its

@@ -1,5 +1,6 @@
-import { finishedTaskStates, limits, type TaskState } from "@cribbit/models";
+import { finishedTaskStates, limits, type SpendCost, type TaskState } from "@cribbit/models";
 
+import type { AgentTask } from "../agents/agentTask";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import { nextOrder } from "./taskQueue";
 
@@ -157,6 +158,76 @@ export const firstTryOf = (task: QueuedTask, crib: Pick<RunningCrib, "tasks">): 
   };
 
   return back(task, new Set([task.id]));
+};
+
+/** The agent a session belongs to, as a task keeps it: the command that started it. */
+export const launchKey = (launch: readonly string[]): string =>
+  launch.join(" ").slice(0, limits.launch);
+
+/**
+ * What the tries at some work that worked in `session`, back from `latest`,
+ * cost between them, in the currency the first says, for another try that
+ * picks it up to count only its own work. A try nobody measured adds nothing.
+ */
+const costSoFar = (
+  latest: QueuedTask,
+  session: string,
+  tasks: readonly QueuedTask[],
+): SpendCost | null => {
+  const back = (from: QueuedTask | undefined, tries: QueuedTask[]): QueuedTask[] =>
+    from === undefined || from.session?.id !== session || tries.includes(from)
+      ? tries
+      : back(
+          tasks.find(({ id }) => id === from.followUpOf),
+          [...tries, from],
+        );
+  const costs = back(latest, []).flatMap(({ spent }) => (spent?.cost == null ? [] : [spent.cost]));
+  const currency = costs[0]?.currency;
+
+  return currency === undefined
+    ? null
+    : {
+        amount: costs
+          .filter((cost) => cost.currency === currency)
+          .reduce((sum, { amount }) => sum + amount, 0),
+        currency,
+      };
+};
+
+/**
+ * The conversation another try at some work picks up: the one the earlier
+ * try's agent had, where the same agent does this try, since a session means
+ * nothing to another. The agent then needs telling only what's new: that its
+ * work was sent back and what's left, or that it stopped before it finished.
+ * Its runner only ever picks one up for a try someone asked for.
+ */
+export const pickUp = (
+  task: QueuedTask,
+  crib: Pick<RunningCrib, "tasks">,
+  launch: readonly string[],
+): AgentTask["resume"] => {
+  const earlier = crib.tasks.find(({ id }) => id === task.followUpOf);
+  const session = earlier?.session ?? null;
+
+  if (earlier === undefined || session === null || session.agent !== launchKey(launch)) {
+    return undefined;
+  }
+
+  return {
+    sessionId: session.id,
+    prompt: [
+      ...(earlier.message === null
+        ? []
+        : [
+            `Someone also told you this before you stopped, which you never heard: ${earlier.message.text}`,
+          ]),
+      earlier.state === "done"
+        ? `Someone looked your work over and sent it back. What's left to do: ${task.title}`
+        : "Your work stopped before it finished, so look at what you left first, since you may " +
+          `have stopped partway through a change. Then carry on: ${task.title}`,
+    ].join("\n\n"),
+    spentBefore: costSoFar(earlier, session.id, crib.tasks),
+  };
 };
 
 /** What a task that only looks into something tells its agent first. */
