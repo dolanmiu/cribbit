@@ -82,11 +82,11 @@ export const renderCheckouts = (computer = fakeComputer()) => {
 
 type FakeCribs = ReturnType<typeof createFakeCribs>["cribs"];
 
-/** The desktop runner this computer started for the checkout with `home`. */
+/** The desktop runner this computer started last for the checkout with `home`. */
 export const desktopRunner = (cribs: FakeCribs, home: string) => {
-  const call = cribs.perform.mock.calls.find(
-    ([, runner]) => runner.kind === "desktop" && runner.home === home,
-  );
+  const call = [...cribs.perform.mock.calls]
+    .reverse()
+    .find(([, runner]) => runner.kind === "desktop" && runner.home === home);
 
   return call?.[1];
 };

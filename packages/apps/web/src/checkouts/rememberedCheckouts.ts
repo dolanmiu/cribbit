@@ -1,3 +1,4 @@
+import { largestCrew } from "@cribbit/crib";
 import { type KnownAgent, knownAgents } from "@cribbit/crib/agents";
 
 /** Where this computer keeps the checkouts someone runs in a crib. */
@@ -6,20 +7,47 @@ const checkoutsKey = (uid: string, cribId: string): string => `cribbit:checkouts
 /** Where this computer keeps the agent its checkouts' tasks run with. */
 const agentKey = "cribbit:agent";
 
+/** A checkout someone runs here: its top folder, and how many critters its crew has. */
+export type RememberedCheckout = { readonly path: string; readonly crew: number };
+
+/** One stored checkout, kept as only its folder before crews, so as a crew of one. */
+const checkoutIn = (stored: unknown): RememberedCheckout | null => {
+  if (typeof stored === "string") {
+    return { path: stored, crew: 1 };
+  }
+
+  if (typeof stored !== "object" || stored === null) {
+    return null;
+  }
+
+  const { path, crew } = stored as Record<string, unknown>;
+
+  return typeof path === "string"
+    ? {
+        path,
+        crew:
+          typeof crew === "number" && Number.isInteger(crew) && crew >= 1 && crew <= largestCrew
+            ? crew
+            : 1,
+      }
+    : null;
+};
+
 /**
  * The checkouts this person runs critters for in `cribId` on this computer,
- * by their top folders. A critter's home is a hash that can't be turned back
- * into a folder, so the folders themselves are kept here, and only here.
- * Storage can be turned off or full, so a failure only means none are run.
+ * by their top folders, with each one's crew. A critter's home is a hash that
+ * can't be turned back into a folder, so the folders themselves are kept
+ * here, and only here. Storage can be turned off or full, so a failure only
+ * means none are run.
  */
-export const rememberedCheckouts = (uid: string, cribId: string): string[] => {
+export const rememberedCheckouts = (uid: string, cribId: string): RememberedCheckout[] => {
   try {
     const stored: unknown = JSON.parse(
       window.localStorage.getItem(checkoutsKey(uid, cribId)) ?? "[]",
     );
 
     return Array.isArray(stored)
-      ? stored.filter((path): path is string => typeof path === "string")
+      ? stored.map(checkoutIn).filter((checkout) => checkout !== null)
       : [];
   } catch {
     return [];
@@ -27,12 +55,16 @@ export const rememberedCheckouts = (uid: string, cribId: string): string[] => {
 };
 
 /** Remembers the checkouts they run in `cribId`, for the next time the crib opens here. */
-export const rememberCheckouts = (uid: string, cribId: string, paths: readonly string[]): void => {
+export const rememberCheckouts = (
+  uid: string,
+  cribId: string,
+  checkouts: readonly RememberedCheckout[],
+): void => {
   try {
-    if (paths.length === 0) {
+    if (checkouts.length === 0) {
       window.localStorage.removeItem(checkoutsKey(uid, cribId));
     } else {
-      window.localStorage.setItem(checkoutsKey(uid, cribId), JSON.stringify(paths));
+      window.localStorage.setItem(checkoutsKey(uid, cribId), JSON.stringify(checkouts));
     }
   } catch {
     // Nothing is lost but the list, which only means adding them again.

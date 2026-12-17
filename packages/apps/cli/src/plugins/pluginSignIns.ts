@@ -1,6 +1,8 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 import { auth, type FetchLike } from "@modelcontextprotocol/client";
 
+import type { SignedIn } from "@cribbit/crib/agents";
+
 import { loginProvider } from "./loginProvider";
 import type { PluginLogin, PluginLogins } from "./pluginLogins";
 
@@ -9,12 +11,6 @@ const refreshAheadMs = 5 * 60_000;
 
 /** How long a plugin gets to say whether it needs signing in. */
 const askMs = 10_000;
-
-/** The servers an agent gets, and the plugins left out until someone signs in to them. */
-export type SignedIn = {
-  readonly servers: McpServer[];
-  readonly needSignIn: McpServer[];
-};
 
 /** The access token in `login`, if there's one that won't run out soon. */
 const freshToken = (login: PluginLogin, nowMs: number): string | null => {

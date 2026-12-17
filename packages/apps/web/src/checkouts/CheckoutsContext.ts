@@ -14,7 +14,7 @@ export type AddedCheckout = "added" | "already" | "cancelled";
 export type Checkouts = {
   /** Each checkout, once its critter is worked out. */
   readonly list: readonly HereCheckout[];
-  /** What each checkout's agent is up to, by its critter's home. */
+  /** What each critter's agent is up to, by its id: a checkout's own critter's is its home. */
   readonly work: Readonly<Record<string, WorkState>>;
   /** Why no checkout can run here, if none can. */
   readonly problem: string | null;
@@ -25,6 +25,11 @@ export type Checkouts = {
   readonly add: () => Promise<AddedCheckout>;
   /** Stops running the checkout at `path`. Its critter stays, waiting for its terminal. */
   readonly remove: (path: string) => void;
+  /**
+   * Sets how many critters the checkout at `path` houses, each an agent at
+   * work at once, as the terminal's `--crew` does. Its crew starts again.
+   */
+  readonly setCrew: (path: string, crew: number) => void;
   /**
    * How many agents may work at once on this computer, `null` for any
    * number, as the terminal keeps it; `undefined` until it's read.

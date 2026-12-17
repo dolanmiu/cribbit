@@ -1,13 +1,17 @@
 import { useEffect, useRef } from "react";
 
-import { type CheckoutCritter, createDutyPerformer, type RunnerIdentity } from "@cribbit/crib";
+import {
+  type CheckoutCritter,
+  createDutyPerformer,
+  crewOf,
+  type RunnerIdentity,
+} from "@cribbit/crib";
 import {
   type AgentChoice,
   checkoutPlaceOf,
   createHookAsker,
-  createTaskRunner,
-  ownPlace,
   startChatter,
+  startCrewmate,
   type Workplaces,
   type WorkState,
   worktreesOf,
@@ -22,6 +26,8 @@ import type { ThisComputer } from "./thisComputer";
 export type HereCheckout = CheckoutCritter & {
   /** Its top folder, kept on this computer and never in the crib. */
   readonly path: string;
+  /** How many critters it houses, its own first, each an agent at work at once. */
+  readonly crew: number;
 };
 
 export type CheckoutRunnerOptions = {
@@ -39,8 +45,8 @@ export type CheckoutRunnerOptions = {
   readonly chatFolder: ThisComputer["chatFolder"];
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: ThisComputer["turns"];
-  /** Hears what the checkout's agent is up to, for the Crib page to show. */
-  readonly onWork: (work: WorkState) => void;
+  /** Hears what each of the checkout's crew's agents is up to, by critter, for the Crib page to show. */
+  readonly onWork: (critterId: string, work: WorkState) => void;
 };
 
 /**
@@ -54,17 +60,20 @@ const messageOf = (error: unknown): string => {
 };
 
 /**
- * Makes the desktop app the runner for a checkout's critter, as a terminal in
- * the checkout would be: a `desktop` runner offering only the checkout's home.
- * It moves the critter in the first time, takes it when the sharing-out gives
- * it this computer, and works through its tasks with `agent` in the checkout,
+ * Makes the desktop app the runner for a checkout's crew, as a terminal in the
+ * checkout would be: a `desktop` runner offering only the checkout's home, with
+ * room for its whole crew (`crewOf`, its own critter first). It moves each
+ * critter in the first time, takes it when the sharing-out gives it this
+ * computer, and works through its tasks with `agent` (`startCrewmate`, as the
+ * terminal does): in the checkout for its own critter, and in a worktree of
+ * each task's own for the rest of the crew, beside the terminal's. Each works
  * through the same task runner the terminal uses, with the crib's tools
  * hosted here as the terminal hosts them, and each task measured with git as
  * the terminal measures it, so its report says what git shows it did. With no
  * terminal to answer in, the agent's questions are answered in the meadow.
- * Work asking for a pull request is done in a worktree of its own, beside the
- * terminal's, and opened as one with `gh`, left as the task's keepsake.
- * As the terminal's does, its agent chats on the bench on the critter's
+ * Work asking for a pull request is done in a worktree of its own too, and
+ * opened as one with `gh`, left as the task's keepsake. As the terminal's
+ * does, the checkout's own critter's agent chats on the bench on its
  * social breaks, and asks for the hooks it wired, and the boards and notes it
  * copies, to be looked up again when they come due.
  *
@@ -103,53 +112,46 @@ export const useCheckoutRunner = ({
   }, [crib]);
 
   useEffect(() => {
+    const crew = crewOf(checkout, checkout.crew);
     const runner: RunnerIdentity = {
       id: crypto.randomUUID(),
       uid,
       displayName,
       kind: "desktop",
       home: checkout.home,
-      capacity: runnerSettings.terminalCapacity,
+      capacity: crew.length,
     };
     const performDuties = createDutyPerformer(cribs, cribId, runner);
-    // Each piece the agent works at through them sends its critter there.
-    const hosting = hostCribTools({ cribId, critterId: checkout.home, uid }, (furnitureId) =>
-      work.visit(furnitureId),
-    );
-    // Tools that couldn't be hosted leave the agent without them, and say so once.
-    const cribTools = hosting.then(
-      ({ servers }) => servers,
-      (error: unknown) => {
-        work.note(`The crib's tools couldn't start: ${messageOf(error)}`);
-        return [];
-      },
-    );
-    // Work asking for a pull request is done in a worktree, where the terminal keeps its own.
+    // Work apart from the checkout is done in worktrees, where the terminal keeps its own.
     const worktrees = worktreesFolder(checkout.home).then((folder) =>
       worktreesOf(checkout.path, folder, machine),
     );
-    // Without a folder for them, a task asking for a pull request fails, saying why.
+    // Without a folder for them, a task to be done apart fails, saying why.
     worktrees.catch(overtaken);
     const apart: Workplaces = async (task) => (await worktrees)(task);
-    const work = createTaskRunner({
-      cribId,
-      critterId: checkout.home,
-      runner,
-      cwd: checkout.path,
-      // Taking a task back needs checkpoints the window can't keep yet, so it keeps none.
-      workplace: ownPlace(checkout.path, checkoutPlaceOf(checkout.path, machine.git), apart),
-      keepsakes: cribs.keepsakes,
-      agent,
-      // The crib's plugins reach agents through the terminal for now.
-      mcpServers: () => cribTools,
-      runAgent,
-      turns,
-      writes: cribs,
-      tasks: cribs,
-      onWork: (state) => report.current(state),
-    });
-    // The folder stays on this computer; the crib only ever hears of the critter.
-    const { home, name, species } = checkout;
+    const atWork = crew.map((crewmate) =>
+      startCrewmate({
+        cribId,
+        uid,
+        runner,
+        crewmate,
+        checkout: checkout.path,
+        workplace: apart,
+        // Taking a task back needs checkpoints the window can't keep yet, so it keeps none.
+        checkoutPlace: checkoutPlaceOf(checkout.path, machine.git),
+        agent,
+        runAgent,
+        turns,
+        // The crib's plugins reach agents through the terminal for now.
+        hostCribTools,
+        writes: cribs,
+        tasks: cribs,
+        keepsakes: cribs.keepsakes,
+        onWork: (state) => report.current(crewmate.id, state),
+      }),
+    );
+    const [own] = atWork;
+    const { home } = checkout;
     const chatter = startChatter({
       cribId,
       critterId: home,
@@ -162,7 +164,7 @@ export const useCheckoutRunner = ({
       willChat: true,
       now: Date.now,
       lookEveryMs: runnerSettings.dutyTickSeconds * 1000,
-      onNote: (line) => work.note(line),
+      onNote: (line) => own.note(line),
     });
     const askForRefreshes = createHookAsker({
       cribId,
@@ -172,7 +174,7 @@ export const useCheckoutRunner = ({
       queue: (...args) => cribs.queue(...args),
       newId: () => crypto.randomUUID(),
       now: Date.now,
-      onError: (error) => work.note(`Couldn't ask for a refresh: ${messageOf(error)}`),
+      onError: (error) => own.note(`Couldn't ask for a refresh: ${messageOf(error)}`),
     });
     const refresh = (now: CribSnapshot): void =>
       askForRefreshes({
@@ -181,18 +183,23 @@ export const useCheckoutRunner = ({
         boards: now.boards,
         sheets: now.sheets,
       });
-    let movingIn = false;
+    // The folder stays on this computer; the crib only ever hears of the critters.
+    const movingIn = new Set<string>();
 
     look.current = (now) => {
-      if (!movingIn && !now.critters.some(({ id }) => id === home)) {
-        movingIn = true;
-        cribs
-          .moveIn(cribId, { home, name, species }, now.clock)
-          .catch((error: unknown) => work.note(`Couldn't move in: ${messageOf(error)}`));
-      }
+      crew.forEach(({ id, name, species }, index) => {
+        if (!movingIn.has(id) && !now.critters.some((critter) => critter.id === id)) {
+          movingIn.add(id);
+          cribs
+            .moveIn(cribId, { id, home, name, species }, now.clock)
+            .catch((error: unknown) =>
+              atWork[index]?.note(`Couldn't move in: ${messageOf(error)}`),
+            );
+        }
+      });
 
       performDuties(now, Date.now());
-      work.look(now);
+      atWork.forEach((crewmate) => crewmate.look(now));
       chatter.look(now);
       refresh(now);
     };
@@ -207,10 +214,11 @@ export const useCheckoutRunner = ({
     return () => {
       look.current = null;
       window.clearInterval(timer);
-      void Promise.all([work.stop(), chatter.stop()]).finally(() => {
-        hosting.then(({ stop }) => stop()).catch(overtaken);
-        cribs.stopRunner(cribId, runner.id).catch(overtaken);
-      });
+      void Promise.all([...atWork.map((crewmate) => crewmate.stop()), chatter.stop()]).finally(
+        () => {
+          cribs.stopRunner(cribId, runner.id).catch(overtaken);
+        },
+      );
     };
   }, [
     cribs,

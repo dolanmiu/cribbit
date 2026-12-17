@@ -365,9 +365,16 @@ for which agents it can run. The desktop app runs tasks the same way, with the s
 The desktop app runs the critters of checkouts on its computer, as a terminal in each would. On the
 Crib page, under **Checkouts on this computer**, **Add a checkout…** asks for a folder; choosing
 one inside a checkout finds its top, as running `cribbit` there would. The checkout's critter moves
-in, and the app becomes its runner: a `desktop` runner offering the checkout's home and room for one
-critter, beside the window's own runner for the critters with no home. Each checkout is a runner of
-its own, so several run at once and each takes its own critter.
+in, and the app becomes its runner: a `desktop` runner offering the checkout's home and room for its
+crew, beside the window's own runner for the critters with no home. Each checkout is a runner of
+its own, so several run at once and each takes its own critters.
+
+Each checkout houses one critter until its row's **−** and **+** set a crew, up to eight, as
+`cribbit --crew` does in a terminal (`crewOf`). The crew is remembered with the checkout, and
+changing it starts the crew again, so it waits while any of them has work in hand. Each crewmate
+moves in and works as the terminal's do, with the same `startCrewmate` from `@cribbit/crib/agents`:
+the checkout's own critter in the checkout, and the rest in a git worktree of each task's own
+(`worktreesOf`), in the folder beside the terminal's files where the terminal keeps its crew's.
 
 Its agent is the one chosen above the list, for every checkout on this computer: Claude, Codex,
 Gemini or Qwen Code, each started with `npx` as the terminal starts them. It changes only between

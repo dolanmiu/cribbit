@@ -10,7 +10,9 @@ import {
   type AgentTurns,
   idleWork,
   type PermissionAnswer,
+  type SignedIn,
   startChatter,
+  startCrewmate,
   type UndoWork,
   type Workplaces,
   type WorkState,
@@ -32,12 +34,10 @@ import type { HostCribTools } from "@cribbit/crib/tools";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
-import { startCrewmate } from "./crew/crewmate";
 import { chooseCrib, type CribChoice } from "./crib/chooseCrib";
 import { startHookRefresher } from "./crib/hookRefresher";
 import { terminalRunner } from "./crib/terminalRunner";
 import type { Checkout } from "./home/checkout";
-import type { SignedIn } from "./plugins/pluginSignIns";
 
 /** How far the terminal has got, which is all its screen shows. */
 export type TerminalStep =
@@ -264,6 +264,8 @@ export const startTerminal = (
         hostCribTools: services.hostCribTools,
         plugins: () => plugins,
         signIntoPlugins: services.signIntoPlugins,
+        signInNote: (name) =>
+          `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,
         toldToSignIn,
         writes,
         tasks,

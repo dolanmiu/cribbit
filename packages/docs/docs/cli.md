@@ -215,7 +215,8 @@ A crew can be up to 8 critters.
 
 A crew needs a git checkout with at least one commit. Run with a smaller crew later, and the
 crewmates past it wait in the meadow, with their queues, until a crew that large runs again. The
-desktop app runs one critter per checkout for now.
+desktop app runs crews too: set each checkout's crew on its Crib page, under **Checkouts on this
+computer**, and its crewmates keep their worktrees in the same folder as the terminal's.
 
 ## Agents
 
