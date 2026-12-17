@@ -63,11 +63,36 @@ export const reportOf = (outcome: {
 };
 
 /**
- * What work someone stopped says of itself: that it was stopped, then how
- * far its agent had got, as it last said, for whoever reads it later.
+ * Why work ended before its agent finished: someone in the crib stopped it,
+ * or it ran out of the time the crib's owner allows a task, in minutes.
  */
-export const stoppedReport = (said: string | undefined): string => {
-  const stopped = "Stopped before it finished, so its changes may be half made.";
+export type CutShort =
+  | { readonly by: "person" }
+  | { readonly by: "limit"; readonly minutes: number };
+
+/** A limit in minutes as people say it: "30 minutes", "an hour", "2 hours". */
+export const durationOf = (minutes: number): string => {
+  if (minutes === 60) {
+    return "an hour";
+  }
+
+  return minutes % 60 === 0
+    ? `${minutes / 60} hours`
+    : `${minutes} minute${minutes === 1 ? "" : "s"}`;
+};
+
+/**
+ * What work cut short says of itself: why it stopped, then how far its agent
+ * had got, as it last said, for whoever reads it later.
+ */
+export const stoppedReport = (
+  said: string | undefined,
+  cutShort: CutShort = { by: "person" },
+): string => {
+  const stopped =
+    cutShort.by === "person"
+      ? "Stopped before it finished, so its changes may be half made."
+      : `Stopped after ${durationOf(cutShort.minutes)}, the longest this crib lets a task run, so its changes may be half made.`;
 
   return cutTo(
     said === undefined || said.length === 0 ? stopped : `${stopped} Its agent had said:\n\n${said}`,
@@ -77,25 +102,28 @@ export const stoppedReport = (said: string | undefined): string => {
 
 /**
  * How a task ends, from how its agent's work went: its state, the report
- * kept on it, and the line its runner shows. Work someone stopped says so,
- * unless it finished first. Work left somewhere apart from the checkout says
- * where first, so whoever looks it over knows where to look.
+ * kept on it, and the line its runner shows. Work cut short says why, unless
+ * it finished first. Work left somewhere apart from the checkout says where
+ * first, so whoever looks it over knows where to look.
  */
 export const taskEnding = (
   title: string,
   outcome: { readonly ok: boolean; readonly summary: string; readonly said?: string },
-  stopped: boolean,
+  cutShort: CutShort | null,
   left: string | null,
 ): { readonly state: "done" | "failed"; readonly report: string; readonly line: string } => {
-  const stoppedFirst = stopped && !outcome.ok;
-  const report = stoppedFirst ? stoppedReport(outcome.said) : reportOf(outcome);
+  const stoppedFirst = cutShort !== null && !outcome.ok;
+  const report = stoppedFirst ? stoppedReport(outcome.said, cutShort) : reportOf(outcome);
+  const line = !stoppedFirst
+    ? `${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`
+    : cutShort.by === "person"
+      ? `Stopped: ${title}`
+      : `Out of time after ${durationOf(cutShort.minutes)}: ${title}`;
 
   return {
     state: outcome.ok ? "done" : "failed",
     report: left === null ? report : cutTo(`${left}\n\n${report}`, limits.report),
-    line: stoppedFirst
-      ? `Stopped: ${title}`
-      : `${outcome.ok ? "Done" : "Failed"}: ${outcome.summary}`,
+    line,
   };
 };
 

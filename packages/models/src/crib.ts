@@ -66,7 +66,20 @@ export type CribDocument = {
    * owner sets it, and their meadow keeps it up to date as they travel.
    */
   readonly timeZone: string;
+  /**
+   * How many minutes a task may run before its runner stops it as failed,
+   * or `null` for no limit. An agent that loops, or waits on something it
+   * can't show, would otherwise hold its critter all day. Only the owner
+   * sets it, for the whole household.
+   */
+  readonly taskLimitMinutes: number | null;
 };
+
+/**
+ * The limits a crib's owner chooses between for a task, in minutes: half an
+ * hour up to a working day.
+ */
+export const taskLimitChoices = [30, 60, 120, 240, 480] as const;
 
 export const cribSchema: DocumentSchema<CribDocument> = {
   name: { kind: "string", maxLength: limits.name },
@@ -74,6 +87,7 @@ export const cribSchema: DocumentSchema<CribDocument> = {
   createdAt: { kind: "timestamp" },
   hosting: { kind: "oneOf", values: hostingKinds },
   timeZone: { kind: "string", maxLength: limits.timeZone },
+  taskLimitMinutes: { kind: "int", min: 1, max: 24 * 60, nullable: true },
   clock: {
     kind: "shape",
     fields: {

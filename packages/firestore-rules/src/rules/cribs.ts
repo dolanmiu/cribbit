@@ -44,7 +44,7 @@ import { createTasksRules } from "./tasks";
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
  * sets and keeps the shared clock; only the owner renames it, chooses where it
- * runs, says whose daylight it follows or deletes it. Cribbit's server finds the cribs chosen to be hosted and
+ * runs, says whose daylight it follows, limits how long a task may run or deletes it. Cribbit's server finds the cribs chosen to be hosted and
  * keeps their clocks running, and may do nothing else to them.
  */
 export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
@@ -62,11 +62,23 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
     `${clock}.setAt == ${storedClock}.setAt`,
   );
   const isHosted = `${field<CribDocument>(stored, "hosting")} == 'hosted'`;
+  // Cribs made before tasks had a time limit lack one. Whoever keeps the
+  // clock fills it in as no limit, so a crib keeps running however long its
+  // owner is away; only the owner ever sets a limit.
+  const limit: keyof CribDocument = "taskLimitMinutes";
+  const keepsOnly = anyOf(
+    changesOnly<CribDocument>("clock"),
+    allOf(
+      changesOnly<CribDocument>("clock", limit),
+      `!('${limit}' in ${stored})`,
+      `${field<CribDocument>(incoming, limit)} == null`,
+    ),
+  );
   // The server keeps the clock as any runner does, but never sets it: the
   // minute and speed are the players' to choose.
   const serverKeepsClock = allOf(
     call(root.isHostingServer, "cribId"),
-    changesOnly<CribDocument>("clock"),
+    keepsOnly,
     anyOf(clockKept, allOf(clockSet, `${clock}.speed == ${storedClock}.speed`)),
   );
   // Running on Cribbit's servers costs money, so only a subscriber chooses it.
@@ -107,7 +119,8 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
     // A changed clock is stamped with the server's time, which is what every
     // player counts the crib's minutes on from. Cribs made before `hosting` or
     // `timeZone` existed lack them, so the owner may add them, `hosting` as `local`.
-    // The time zone is the owner's own, so only they set it.
+    // The time zone is the owner's own, so only they set it, as they do how
+    // long a task may run, for the whole household.
     override update(): Condition {
       return rule(
         allOf(
@@ -119,10 +132,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
               call(root.isCribMember, "cribId"),
               anyOf(unchanged<CribDocument>("clock"), clockSet, clockKept),
               anyOf(
-                changesOnly<CribDocument>("clock"),
+                keepsOnly,
                 allOf(
                   call(root.isCribOwner, "cribId"),
-                  changesOnly<CribDocument>("name", "clock", "hosting", "timeZone"),
+                  changesOnly<CribDocument>("name", "clock", "hosting", "timeZone", limit),
                   anyOf(unchanged<CribDocument>("hosting"), mayHost),
                 ),
               ),

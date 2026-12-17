@@ -28,6 +28,7 @@ const StoredCrib = ({ setHosting }: { setHosting: (hosting: CribHosting) => void
         setHosting(hosting);
         await meadow.setHosting(hosting);
       }}
+      setTaskLimit={meadow.setTaskLimit}
     />
   );
 };
@@ -46,6 +47,7 @@ const openOptions = async (
         crib={crib}
         removePlugin={vi.fn()}
         setHosting={setHosting}
+        setTaskLimit={vi.fn(async () => {})}
       />
     </InMeadow>,
   );
@@ -119,7 +121,7 @@ describe("OptionsDialog", () => {
 
     expect(within(dialog).getByRole("radio", { name: /On your computers/ })).toBeDisabled();
     expect(within(dialog).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
-    expect(within(dialog).getByText("Only the crib's owner can change this.")).toBeInTheDocument();
+    expect(within(dialog).getAllByText("Only the crib's owner can change this.")).toHaveLength(2);
     expect(within(dialog).queryByText("Needs a subscription")).not.toBeInTheDocument();
     expect(mayHost).not.toHaveBeenCalled();
   });
@@ -176,6 +178,45 @@ describe("OptionsDialog", () => {
     await user.click(local);
     await waitFor(() => expect(local).toBeChecked());
     expect(chosen.mock.calls).toEqual([["hosted"], ["local"]]);
+  });
+
+  it("lets the owner limit how long a task may run, for everyone in the crib", async () => {
+    const user = userEvent.setup();
+    render(
+      <InMeadow>
+        <StoredCrib setHosting={vi.fn()} />
+      </InMeadow>,
+    );
+    await user.click(screen.getByRole("button", { name: "Options" }));
+    const dialog = await screen.findByRole("dialog", { name: "Options" });
+    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    const limits = within(dialog).getByRole("group", { name: "How long a task may run" });
+
+    expect(within(limits).getByRole("button", { name: "No limit" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(dialog).toHaveTextContent("A task runs until its agent finishes, or someone stops it.");
+
+    await user.click(within(limits).getByRole("button", { name: "1 hour" }));
+
+    await waitFor(() =>
+      expect(within(limits).getByRole("button", { name: "1 hour" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
+    expect(dialog).toHaveTextContent(
+      "A task still running after an hour stops, and fails saying why. Time its agent spends waiting on someone's answer doesn't count.",
+    );
+
+    // Pressing the limit already chosen leaves it chosen.
+    await user.click(within(limits).getByRole("button", { name: "1 hour" }));
+
+    expect(within(limits).getByRole("button", { name: "1 hour" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("says when where the crib runs couldn't be changed", async () => {

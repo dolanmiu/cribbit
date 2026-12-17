@@ -47,6 +47,7 @@ const renderStage = () => {
         answerQuestion={vi.fn(async () => {})}
         removePlugin={vi.fn()}
         setHosting={vi.fn(async () => {})}
+        setTaskLimit={vi.fn(async () => {})}
         withdrawTask={vi.fn()}
         reviewTask={vi.fn(async () => {})}
       />

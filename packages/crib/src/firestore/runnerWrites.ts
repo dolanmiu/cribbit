@@ -243,6 +243,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
           clock: kept,
           hosting: stored.hosting ?? "local",
           timeZone: stored.timeZone ?? ownTimeZone(),
+          taskLimitMinutes: stored.taskLimitMinutes ?? null,
         });
       });
     },

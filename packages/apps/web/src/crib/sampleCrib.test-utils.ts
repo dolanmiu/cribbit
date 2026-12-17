@@ -71,6 +71,7 @@ export const sampleCrib = (): InhabitedCrib => {
     hosting: "local",
     clock: { minute: openingMinute, speed: "play", setAtMs: Date.now(), keptAtMs: Date.now() },
     timeZone: ownTimeZone(),
+    taskLimitMinutes: null,
     runners: [],
     critters: [first, ...rest],
     tasks: sampleCritters.map((critter, order) => ({
@@ -169,6 +170,7 @@ export const useSampleCrib = (
   | "stopTask"
   | "reviewTask"
   | "setHosting"
+  | "setTaskLimit"
   | "answerQuestion"
   | "addPlugin"
   | "removePlugin"
@@ -188,6 +190,8 @@ export const useSampleCrib = (
     crib,
     setClock: (clock) => setCrib((current) => keep(applyClock(current, clock))),
     setHosting: async (hosting) => setCrib((current) => ({ ...current, hosting })),
+    setTaskLimit: async (taskLimitMinutes) =>
+      setCrib((current) => ({ ...current, taskLimitMinutes })),
     queueTask: async (critterId, title) => {
       setCrib((current) => ({
         ...current,

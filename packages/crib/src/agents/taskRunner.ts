@@ -12,7 +12,8 @@ import type { AgentOutcome, AgentTask, PermissionAnswer, PermissionQuestion } fr
 import type { AgentChoice } from "./knownAgents";
 import { paced } from "./paced";
 import { createSteering, type Steering } from "./steering";
-import type { Workplace, Workplaces } from "./workplace";
+import { createTimeLimit, type TimeLimit } from "./timeLimit";
+import { workIn, type Workplace, type Workplaces } from "./workplace";
 import { idleWork, type WorkState } from "./workState";
 
 /** Everything the task runner reaches outside itself, so tests can stand in for each. */
@@ -84,10 +85,6 @@ type TaskStep =
   | { readonly state: "active" | "blocked" }
   | { readonly state: "done" | "failed"; readonly report: string };
 
-const messageOf = (error: unknown): string => {
-  return error instanceof Error ? error.message : String(error);
-};
-
 /**
  * Works through the checkout critter's tasks with its agent, one at a time,
  * for as long as this terminal runs the critter. Each task's state and the
@@ -100,6 +97,7 @@ const messageOf = (error: unknown): string => {
  *
  * Anyone in the meadow may tell the agent something as it works, which goes
  * to it in the same session, or stop the work, which ends the task as failed.
+ * So does running past the crib's time limit for a task.
  *
  * Between tasks the critter may go off to see to a need it let run low while
  * it worked (`statusChange` starts the break as the task ends), and its next
@@ -114,6 +112,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     readonly taskId: string;
     readonly controller: AbortController;
     readonly steering: Steering;
+    readonly limit: TimeLimit;
     readonly done: Promise<void>;
   } | null = null;
   // The question the agent waits on, and how to hand it the first answer, from wherever.
@@ -236,6 +235,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     launch: readonly string[],
     signal: AbortSignal,
     steering: Steering,
+    limit: TimeLimit,
   ): Promise<void> => {
     handled.add(task.id);
     show({ task: { id: task.id, title: task.title }, question: null });
@@ -249,32 +249,24 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         cwd: place?.cwd ?? cwd,
         mcpServers,
         signal,
-        ask: (question) => ask(task.id, signal, question),
+        // Waiting on someone's answer doesn't count against the crib's time limit.
+        ask: (question) => {
+          limit.pause();
+          return ask(task.id, signal, question).finally(limit.resume);
+        },
         report: say,
         act,
         messages: steering.inbox,
       });
-    // The agent starts at once when the tools are to hand and it works in
-    // the checkout, waiting only on a sign-in to refresh or a place to work.
-    const servers = options.mcpServers();
-    const place = options.workplace?.(task) ?? null;
-    const outcome = await (
-      servers instanceof Promise || place !== null
-        ? Promise.all([servers, place]).then(([given, at]) => start(given, at))
-        : start(servers, null)
-    ).catch((error: unknown): AgentOutcome => ({ ok: false, summary: messageOf(error) }));
-    // A place that couldn't be made already failed the task, and leaves nothing behind.
-    const left =
-      place === null
-        ? null
-        : await place.then(
-            (at) =>
-              at
-                .leave()
-                .catch((error: unknown) => `Its workplace wasn't tidied away: ${messageOf(error)}`),
-            (): null => null,
-          );
-    const ending = taskEnding(task.title, outcome, steering.stopped(), left);
+    const { outcome, left } = await workIn(
+      options.workplace?.(task) ?? null,
+      options.mcpServers(),
+      start,
+    );
+
+    limit.end();
+    const cutShort = steering.stopped() ? ({ by: "person" } as const) : limit.ranOut();
+    const ending = taskEnding(task.title, outcome, cutShort, left);
 
     settling = true;
     move(task.id, { state: ending.state, report: ending.report }, "complete");
@@ -323,6 +315,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     }
 
     running?.steering.look(crib.tasks.find(({ id }) => id === running?.taskId));
+    running?.limit.look(crib.taskLimitMinutes);
 
     if (stopped || running !== null || agent.kind !== "chosen") {
       return;
@@ -353,7 +346,9 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         },
         stop: () => controller.abort(),
       });
-      const done = take(next, agent.launch, controller.signal, steering).finally(() => {
+      const limit = createTimeLimit(() => controller.abort());
+      limit.look(crib.taskLimitMinutes);
+      const done = take(next, agent.launch, controller.signal, steering, limit).finally(() => {
         running = null;
 
         if (latest !== null) {
@@ -361,7 +356,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         }
       });
 
-      running = { taskId: next.id, controller, steering, done };
+      running = { taskId: next.id, controller, steering, limit, done };
     }
   };
 

@@ -223,6 +223,40 @@ describe("cribs", () => {
     await assertSucceeds(updateDoc(owner, { hosting: "local", timeZone, clock }));
   });
 
+  it("lets only the owner limit how long a task may run, in whole minutes up to a day", async () => {
+    await seedCrib(environment());
+    const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
+
+    await assertFails(updateDoc(player, { taskLimitMinutes: 60 }));
+    await assertSucceeds(updateDoc(owner, { taskLimitMinutes: 60 }));
+    await assertFails(updateDoc(player, { taskLimitMinutes: null }));
+    await assertSucceeds(updateDoc(owner, { taskLimitMinutes: null }));
+    await assertFails(updateDoc(owner, { taskLimitMinutes: 0 }));
+    await assertFails(updateDoc(owner, { taskLimitMinutes: 1.5 }));
+    await assertFails(updateDoc(owner, { taskLimitMinutes: 24 * 60 + 1 }));
+    await assertFails(updateDoc(owner, { taskLimitMinutes: "60" }));
+  });
+
+  it("lets whoever keeps the clock give a crib from before task limits none", async () => {
+    const legacy = newCrib(ownerUid);
+    delete legacy.taskLimitMinutes;
+    await seedCrib(environment());
+    await seed(environment(), {
+      [cribPath(cribId)]: {
+        ...legacy,
+        createdAt: yesterday,
+        clock: { minute: 580, speed: "play", setAt: yesterday, keptAt: yesterday },
+      },
+    });
+    const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const kept = { minute: 580, speed: "play", setAt: yesterday, keptAt: serverTimestamp() };
+
+    await assertFails(updateDoc(player, { clock: kept }));
+    await assertFails(updateDoc(player, { clock: kept, taskLimitMinutes: 60 }));
+    await assertSucceeds(updateDoc(player, { clock: kept, taskLimitMinutes: null }));
+  });
+
   it("leaves renaming and deleting to the owner", async () => {
     await seedCrib(environment());
     const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));

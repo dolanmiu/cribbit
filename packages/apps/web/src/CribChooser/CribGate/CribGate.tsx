@@ -94,6 +94,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       editPlan: (action) => cribs.editPlan(cribId, uid, action),
       restorePlan: (from, to) => cribs.restorePlan(cribId, uid, from, to),
       setHosting: (hosting) => cribs.setHosting(cribId, hosting),
+      setTaskLimit: (minutes) => cribs.setTaskLimit(cribId, minutes),
       answerQuestion: (critterId, questionId, answer) =>
         cribs.answerQuestion(cribId, critterId, questionId, answer, uid),
       addPlugin: (plugin) => cribs.addPlugin(cribId, uid, { id: crypto.randomUUID(), ...plugin }),

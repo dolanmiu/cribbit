@@ -78,6 +78,10 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       current = { ...current, hosting };
       watcher?.(current);
     }),
+    setTaskLimit: vi.fn(async (_cribId: string, taskLimitMinutes: number | null) => {
+      current = { ...current, taskLimitMinutes };
+      watcher?.(current);
+    }),
     setTimeZone: vi.fn(async (_cribId: string, timeZone: string) => {
       current = { ...current, timeZone };
       watcher?.(current);

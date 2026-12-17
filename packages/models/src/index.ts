@@ -1,5 +1,5 @@
 export type { ClockSpeed, CribDocument, CribHosting, MeadowClock } from "./crib";
-export { clockSpeeds, hostingKinds, cribSchema, hostedClaim } from "./crib";
+export { clockSpeeds, hostingKinds, cribSchema, hostedClaim, taskLimitChoices } from "./crib";
 export type {
   AgentActivity,
   AgentQuestion,

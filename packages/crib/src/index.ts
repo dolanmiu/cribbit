@@ -231,8 +231,10 @@ export { createDutyPerformer } from "./runner/dutyPerformer";
 export { type AskingCrib, openQuestion, waitingCount } from "./runner/openQuestion";
 export {
   awaitsReview,
+  type CutShort,
   cutShortReport,
   cutTo,
+  durationOf,
   firstOrder,
   promptFor,
   reportOf,

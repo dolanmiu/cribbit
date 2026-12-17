@@ -102,6 +102,26 @@ describe("Cribbit's server", () => {
     await assertFails(updateDoc(crib, { name: "Renamed by the server" }));
     await assertFails(updateDoc(crib, { timeZone: "UTC" }));
     await assertFails(updateDoc(crib, { hosting: "local" }));
+    await assertFails(updateDoc(crib, { taskLimitMinutes: 60 }));
+  });
+
+  it("keeps a hosted crib from before task limits running, giving it none", async () => {
+    await seedHosted(environment());
+    const legacy = newCrib(ownerUid);
+    delete legacy.taskLimitMinutes;
+    await seed(environment(), {
+      [cribPath(cribId)]: {
+        ...legacy,
+        hosting: "hosted",
+        createdAt: yesterday,
+        clock: { minute: 580, speed: "play", setAt: yesterday, keptAt: yesterday },
+      },
+    });
+    const crib = doc(signedInAsServer(environment()).firestore(), cribPath(cribId));
+    const kept = { minute: 580, speed: "play", setAt: yesterday, keptAt: serverTimestamp() };
+
+    await assertFails(updateDoc(crib, { clock: kept, taskLimitMinutes: 60 }));
+    await assertSucceeds(updateDoc(crib, { clock: kept, taskLimitMinutes: null }));
   });
 
   it("leaves a local crib's clock alone", async () => {
