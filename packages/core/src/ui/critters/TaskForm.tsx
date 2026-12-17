@@ -15,6 +15,8 @@ export type TaskAsks = {
   readonly agent: string | null;
   /** Whether it's a question to look into, which its agent answers changing nothing. */
   readonly scout: boolean;
+  /** Whether its work is pushed and opened as a pull request once it's done. */
+  readonly pullRequest: boolean;
 };
 
 type TaskFormProps = {
@@ -46,13 +48,16 @@ type Note = { readonly tone: "queued" | "failed"; readonly text: string };
  * instead, to change the course of the work in hand rather than wait its turn.
  *
  * The agent chosen stays chosen, and in sight, for the next task, so a run of
- * small tasks can go to the same cheaper agent. A question to look into is
- * one task's, so that choice goes once the task is queued.
+ * small tasks can go to the same cheaper agent, and so does asking for pull
+ * requests, which is how someone wants work handed to them. A question to
+ * look into is one task's, so that choice goes once the task is queued, and
+ * while it's chosen there's nothing to open a pull request for.
  */
 export const TaskForm = ({ critterName, onQueue, agents = [], onTell }: TaskFormProps) => {
   const [title, setTitle] = useState("");
   const [agent, setAgent] = useState<string | null>(null);
   const [scout, setScout] = useState(false);
+  const [pullRequest, setPullRequest] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
   const agentField = useId();
   const task = title.trim();
@@ -77,7 +82,7 @@ export const TaskForm = ({ critterName, onQueue, agents = [], onTell }: TaskForm
 
     if (task !== "") {
       send(
-        onQueue(task, { agent, scout }).then(() => {
+        onQueue(task, { agent, scout, pullRequest: pullRequest && !scout }).then(() => {
           setScout(false);
           return { tone: "queued", text: `Added to ${critterName}'s queue.` };
         }),
@@ -149,6 +154,15 @@ export const TaskForm = ({ critterName, onQueue, agents = [], onTell }: TaskForm
             type="checkbox"
           />
           Just look into it, changing nothing
+        </label>
+        <label className="task-form__scout">
+          <input
+            checked={pullRequest && !scout}
+            disabled={scout}
+            onChange={(event) => setPullRequest(event.target.checked)}
+            type="checkbox"
+          />
+          Open a pull request when it's done
         </label>
       </div>
       <p aria-live="polite" className="task-form__note" data-tone={note?.tone}>

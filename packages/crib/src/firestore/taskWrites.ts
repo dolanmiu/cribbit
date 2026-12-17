@@ -37,6 +37,8 @@ export type NewTask = {
   readonly agent?: string | null;
   /** Whether it's a question to look into, changing nothing; left out for a change. */
   readonly scout?: boolean;
+  /** Whether its work is delivered as a pull request; left out to leave it where it's done. */
+  readonly pullRequest?: boolean;
 };
 
 /** How a task ended, as its runner writes it. */
@@ -139,13 +141,14 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
     doc(db, cribChildPath(cribId, "tasks", taskId));
 
   return {
-    queue: (cribId, { id, agent = null, scout = false, ...task }) => {
+    queue: (cribId, { id, agent = null, scout = false, pullRequest = false, ...task }) => {
       const now = serverTimestamp();
       const queued: WithFieldValue<TaskDocument> = {
         ...olderTaskDefaults,
         ...task,
         agent,
         scout,
+        pullRequest,
         state: "queued",
         createdAt: now,
         updatedAt: now,
@@ -243,9 +246,10 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
             updatedAt: now,
             ...olderTaskDefaults,
             followUpOf: taskId,
-            // Another try asks for the agent the work asked for, and still only looks if it did.
+            // Another try asks for the agent the work asked for, and is delivered as it was.
             agent: stored.agent ?? null,
             scout: stored.scout ?? false,
+            pullRequest: stored.pullRequest ?? false,
           };
 
           transaction.set(taskRef(cribId, followUp.id), next);

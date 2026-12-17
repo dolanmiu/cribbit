@@ -228,6 +228,16 @@ without asking, which a refusal can't stop. A planning mode isn't used, since ag
 asking to start changing things. Work sent back or tried again still only looks. Tasks stored before
 this lack `scout`, which reads as `false`, and each write fills it in.
 
+A task may ask for its work to be delivered as a pull request (`pullRequest`), set as it's queued
+and kept by the rules, and carried over to work sent back or tried again. Its runner does it on a
+branch of its own, and once the agent has finished, asks the place it worked to deliver it
+(`Workplace.deliver`, from `workIn`): the terminal pushes the branch and opens a pull request with
+`gh`, or finds the one an earlier try opened. The report says what came of it, and the pull
+request's address is left as the task's keepsake (`pullRequestKeepsake`), written by the runner as
+the person running it. Work that failed is never delivered. A runner with nowhere apart to work,
+which so far is the desktop app, leaves the work in the checkout and says so. Tasks stored before
+this lack `pullRequest`, which reads as `false`, and each write fills it in.
+
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 
 - **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One

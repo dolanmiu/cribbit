@@ -149,6 +149,7 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
     spent,
     agent,
     scout,
+    pullRequest,
     session,
   } = snapshot.data(estimate) as StoredTask;
 
@@ -175,6 +176,7 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
     spent: spent ?? null,
     agent: agent ?? null,
     scout: scout ?? false,
+    pullRequest: pullRequest ?? false,
     session: session ?? null,
   };
 };

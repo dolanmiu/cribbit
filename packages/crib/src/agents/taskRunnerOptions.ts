@@ -1,5 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
+import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
 import type { RunnerIdentity } from "../runner/runnerDuties";
@@ -36,6 +37,11 @@ export type TaskRunnerOptions = {
   readonly turns?: AgentTurns;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion" | "setQuiet">;
   readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard" | "keepSession">;
+  /**
+   * Where a pull request the work was delivered in is left, as the task's
+   * keepsake, so the meadow links to it. Left out, the report alone says.
+   */
+  readonly keepsakes?: Pick<KeepsakeStore, "leave">;
   readonly onWork: (work: WorkState) => void;
 };
 

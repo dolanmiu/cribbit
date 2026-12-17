@@ -42,11 +42,29 @@ export type CrewmateOptions = {
   readonly toldToSignIn: Set<string>;
   readonly writes: TaskRunnerOptions["writes"];
   readonly tasks: TaskRunnerOptions["tasks"];
+  readonly keepsakes?: TaskRunnerOptions["keepsakes"];
   readonly onWork: (work: WorkState) => void;
 };
 
 /** A crewmate at work: its task runner, with the crib's tools hosted for its agent. */
 export type CrewmateAtWork = Pick<TaskRunner, "look" | "answer" | "note" | "stop">;
+
+/**
+ * Where the checkout's own critter does a task: in the checkout, but for
+ * work delivered as a pull request, which needs a branch of its own, so it's
+ * done apart as a crewmate's is, leaving the person's checkout be.
+ */
+const ownPlace = (
+  checkout: string,
+  inCheckout: Workplaces | undefined,
+  apart: Workplaces | undefined,
+): Workplaces | undefined =>
+  apart === undefined
+    ? inCheckout
+    : async (task) =>
+        task.pullRequest === true
+          ? apart(task)
+          : (inCheckout?.(task) ?? { cwd: checkout, brief: "", leave: async () => null });
 
 const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
@@ -78,7 +96,9 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     critterId: crewmate.id,
     runner: options.runner,
     cwd: options.checkout,
-    workplace: crewmate.inCheckout ? options.checkoutPlace : options.workplace,
+    workplace: crewmate.inCheckout
+      ? ownPlace(options.checkout, options.checkoutPlace, options.workplace)
+      : options.workplace,
     agent: options.agent,
     mcpServers: async () => {
       const own = await cribTools;
@@ -103,6 +123,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     turns: options.turns,
     writes: options.writes,
     tasks: options.tasks,
+    keepsakes: options.keepsakes,
     onWork: options.onWork,
   });
 

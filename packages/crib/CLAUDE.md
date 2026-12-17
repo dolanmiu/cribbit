@@ -142,7 +142,9 @@ Crypto, which both have too.
   picks the one a task asks for by name over its checkout's; a task that only
   looks (`scout`) has its agent kept from changing anything (`onlyLooking`);
   another try at some work picks up the earlier try's session where the same
-  agent can (`pickUp`, `openSession`);
+  agent can (`pickUp`, `openSession`); finished work that asks for a pull
+  request is handed to its place's `deliver` (`workIn`), and the pull
+  request left as the task's keepsake (`pullRequestKeepsake`);
   `runAcpTask` runs
   one task over any ACP `Stream`, turning permission requests into
   `PermissionQuestion`s and handing an agent each message from its

@@ -161,6 +161,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       keeps("after"),
       keeps("agent"),
       keeps("scout"),
+      keeps("pullRequest"),
       anyOf(keeps("session"), opensSession()),
       anyOf(keeps("report"), endsTask()),
       anyOf(keeps("spent"), endsTask()),

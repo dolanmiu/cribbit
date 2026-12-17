@@ -148,6 +148,14 @@ export type TaskDocument = {
    */
   readonly scout: boolean;
   /**
+   * Whether the work is to be delivered as a pull request, for someone to
+   * look over and land where they look over everything else. It's done on a
+   * branch of its own, which its runner pushes once it's done, opening a
+   * pull request left as the task's keepsake. Set as it's queued, and never
+   * changed.
+   */
+  readonly pullRequest: boolean;
+  /**
    * The conversation its agent had, so another try at the work can pick it
    * up rather than start afresh. Set once while the work is under way, as
    * the agent opens it; `null` before then, and for work no agent did.
@@ -227,6 +235,7 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
   },
   agent: { kind: "string", maxLength: limits.agent, nullable: true },
   scout: { kind: "bool" },
+  pullRequest: { kind: "bool" },
   session: {
     kind: "shape",
     nullable: true,
@@ -255,6 +264,7 @@ export const olderTaskDefaults = {
   spent: null,
   agent: null,
   scout: false,
+  pullRequest: false,
   session: null,
 } as const satisfies Pick<
   TaskDocument,
@@ -268,5 +278,6 @@ export const olderTaskDefaults = {
   | "spent"
   | "agent"
   | "scout"
+  | "pullRequest"
   | "session"
 >;

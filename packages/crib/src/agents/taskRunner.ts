@@ -22,7 +22,7 @@ import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
 import { createTimeLimit, type TimeLimit } from "./timeLimit";
-import { workIn, type Workplace } from "./workplace";
+import { pullRequestKeepsake, workIn, type Workplace } from "./workplace";
 import { idleWork, type WorkState } from "./workState";
 
 export type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
@@ -242,11 +242,23 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
             ),
         })
         .finally(watches.end);
-    const { outcome, left } = await workIn(
+    const { outcome, left, pullRequest } = await workIn(
       options.workplace?.(firstTryOf(task, latest ?? { tasks: [] })) ?? null,
       options.mcpServers(),
       start,
+      task.pullRequest ? { title: task.title } : undefined,
     );
+    const { keepsakes } = options;
+
+    if (pullRequest !== null && keepsakes !== undefined) {
+      write(() =>
+        keepsakes.leave(
+          cribId,
+          runner.uid,
+          pullRequestKeepsake({ ...task, critterId }, pullRequest),
+        ),
+      );
+    }
 
     watches.end();
     const cutShort = steering.stopped() ? ({ by: "person" } as const) : limit.ranOut();

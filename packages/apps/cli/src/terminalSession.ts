@@ -17,6 +17,7 @@ import {
   createBoardStore,
   createChatStore,
   createFurnishingsStore,
+  createKeepsakeStore,
   createPluginStore,
   createRunnerWrites,
   createSheetStore,
@@ -166,6 +167,7 @@ export const startTerminal = (
   const { accounts, db, webUrl, checkout } = services;
   const writes = createRunnerWrites(db);
   const tasks = createTaskWrites(db);
+  const keepsakes = createKeepsakeStore(db);
   let stopped = false;
   let signIn: BrowserSignIn | null = null;
   let stopRunning: (() => Promise<void>) | null = null;
@@ -261,6 +263,7 @@ export const startTerminal = (
         toldToSignIn,
         writes,
         tasks,
+        keepsakes,
         onWork: (work) => {
           works.set(crewmate.id, work);
           show();

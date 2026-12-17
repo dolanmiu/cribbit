@@ -2,6 +2,7 @@ import { vi } from "vitest";
 
 import { olderTaskDefaults } from "@cribbit/models";
 
+import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
 import type { RunnerIdentity } from "../runner/runnerDuties";
@@ -94,6 +95,7 @@ export const startRunner = (
   });
   const heard = vi.fn<TaskWrites["heard"]>(async () => {});
   const keepSession = vi.fn<TaskWrites["keepSession"]>(async () => {});
+  const leaveKeepsake = vi.fn<KeepsakeStore["leave"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
     critterId: "burrow",
@@ -113,6 +115,7 @@ export const startRunner = (
       }),
     writes: { setStatus, setActivity, setQuestion, setQuiet },
     tasks: { setState, end, heard, keepSession },
+    keepsakes: { leave: leaveKeepsake },
     onWork: (state) => work.push(state),
   });
 
@@ -138,6 +141,7 @@ export const startRunner = (
     end,
     heard,
     keepSession,
+    leaveKeepsake,
   };
 };
 

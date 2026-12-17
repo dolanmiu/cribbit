@@ -107,6 +107,15 @@ it needs but isn't allowed to edit a file or run a command, and it files what it
 a filing cabinet, where the household reads it. Its row says **Just looking, changing nothing**.
 The tick goes once the task is queued, since the next task is usually a change.
 
+Tick **Open a pull request when it's done** to have the work handed to you as a pull request,
+rather than left in the checkout. It's done on a branch of its own, apart from the checkout, even
+for the checkout's own critter. Once it's done, the computer running Pip pushes the branch and opens
+a pull request with what Pip's agent said it did, using GitHub's command line, `gh`, signed in as
+you. The pull request is the task's keepsake, so its flower links to it, and work sent back or
+tried again goes on the same pull request. Its row says **Opens a pull request when it's done**,
+and the tick stays for the next task until you clear it. For now only the terminal opens pull
+requests: the desktop app leaves the work in the checkout and says so.
+
 A task an agent queued as one step of a bigger job may wait for other work first. It says
 **Held up**, and what it's after, such as **After “Write the migration” (Fern)**, and the critter
 gets on with the rest of its queue meanwhile. If that work didn't finish or was taken back, the

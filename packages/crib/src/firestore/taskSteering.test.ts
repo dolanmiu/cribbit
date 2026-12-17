@@ -46,6 +46,7 @@ describe("steering work under way", () => {
       spent: null,
       agent: null,
       scout: false,
+      pullRequest: false,
       session: null,
     });
 

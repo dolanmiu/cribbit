@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { TaskForm } from "./TaskForm";
+import { type TaskAsks, TaskForm } from "./TaskForm";
 
 import "@testing-library/jest-dom/vitest";
 
@@ -17,7 +17,11 @@ describe("TaskForm", () => {
     await user.type(screen.getByRole("textbox", { name: "New task for Bramble" }), "  Tidy up ");
     await user.click(screen.getByRole("button", { name: "Queue" }));
 
-    expect(onQueue).toHaveBeenCalledWith("Tidy up", { agent: null, scout: false });
+    expect(onQueue).toHaveBeenCalledWith("Tidy up", {
+      agent: null,
+      scout: false,
+      pullRequest: false,
+    });
     expect(screen.getByRole("textbox", { name: "New task for Bramble" })).toHaveValue("");
     expect(await screen.findByText("Added to Bramble's queue.")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Agent" })).toBeNull();
@@ -46,9 +50,9 @@ describe("TaskForm", () => {
     await user.click(screen.getByRole("button", { name: "Queue" }));
 
     expect(onQueue.mock.calls).toEqual([
-      ["Rename a variable", { agent: "qwen", scout: false }],
-      ["Rename another", { agent: "qwen", scout: false }],
-      ["Redesign the schema", { agent: null, scout: false }],
+      ["Rename a variable", { agent: "qwen", scout: false, pullRequest: false }],
+      ["Rename another", { agent: "qwen", scout: false, pullRequest: false }],
+      ["Redesign the schema", { agent: null, scout: false, pullRequest: false }],
     ]);
   });
 
@@ -76,7 +80,40 @@ describe("TaskForm", () => {
     expect(onQueue).toHaveBeenLastCalledWith("Why is the build slow?", {
       agent: null,
       scout: true,
+      pullRequest: false,
     });
+  });
+
+  it("asks for pull requests until told otherwise, but never for a question to look into", async () => {
+    const onQueue = vi.fn<(title: string, asks: TaskAsks) => Promise<void>>(async () => {});
+    const user = userEvent.setup();
+    render(<TaskForm critterName="Bramble" onQueue={onQueue} />);
+    const pullRequest = screen.getByRole("checkbox", {
+      name: "Open a pull request when it's done",
+    });
+    const looking = screen.getByRole("checkbox", { name: "Just look into it, changing nothing" });
+    const field = screen.getByRole("textbox", { name: "New task for Bramble" });
+    const queue = async (title: string) => {
+      await user.type(field, title);
+      await user.click(screen.getByRole("button", { name: "Queue" }));
+      await screen.findByText("Added to Bramble's queue.");
+    };
+
+    await user.click(pullRequest);
+    await queue("Tidy the README");
+    await user.click(looking);
+
+    expect(pullRequest).toBeDisabled();
+    expect(pullRequest).not.toBeChecked();
+
+    await queue("Why is the build slow?");
+    await queue("Fix the typo");
+
+    expect(onQueue.mock.calls.map(([title, asks]) => [title, asks.pullRequest])).toEqual([
+      ["Tidy the README", true],
+      ["Why is the build slow?", false],
+      ["Fix the typo", true],
+    ]);
   });
 
   it("offers to tell the critter's agent now only while it's at work", async () => {

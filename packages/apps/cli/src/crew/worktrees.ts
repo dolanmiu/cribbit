@@ -9,6 +9,7 @@ import { withoutRepository } from "../home/gitEnvironment";
 import { commitsSince } from "./gitFacts";
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
 import { oneAtATime } from "./oneAtATime";
+import { type Gh, gh, openPullRequest } from "./pullRequests";
 import { copiedAsIs, readWorktreeSetup, setUpWorktree, type WorktreeSetup } from "./worktreeSetup";
 
 const run = promisify(execFile);
@@ -36,8 +37,13 @@ const slugOf = (title: string): string => {
   return slug.length > 0 ? slug : "task";
 };
 
+/** What the agent of work delivered as a pull request is told of it, at the end of its brief. */
+const pullRequestBrief =
+  "\n\nOnce you finish, your branch is pushed and opened as a pull request, with what you say " +
+  "last as its description, so end by saying what you changed and why.";
+
 /** What the agent is told of where it works, ahead of the task. */
-const briefOf = (branch: string, again: boolean): string =>
+const briefOf = (branch: string, again: boolean, pullRequest: boolean): string =>
   "You're working in a git worktree of your own, on " +
   (again
     ? `the branch ${branch}, where an earlier try at this task left its work`
@@ -49,7 +55,8 @@ const briefOf = (branch: string, again: boolean): string =>
   "and branches, its stash, and any servers or watchers running on this computer, with the " +
   "ports they use. Leave all of those as they are. Don't remove, reset, switch or stop them, " +
   "and don't `cd` out of this worktree to run git anywhere else. If one of them seems to be " +
-  "in your way, or seems broken, ask the person rather than fixing it yourself.";
+  "in your way, or seems broken, ask the person rather than fixing it yourself." +
+  (pullRequest ? pullRequestBrief : "");
 
 /**
  * The commit the remote's default branch is at, fetched first, for a
@@ -108,19 +115,30 @@ const placeOf = (head: string): string =>
  * branch goes too if the agent committed nothing. A worktree with anything
  * else in it stays, such as changes left uncommitted, an `.env` or commits on
  * a detached HEAD, and the report says why, and which branches hold the work.
+ *
+ * Work to be delivered as a pull request starts from the remote's default
+ * branch, whatever the setup says, so the pull request holds only the task's
+ * own commits, and its branch is pushed and opened as one once it's done
+ * (`openPullRequest`).
  */
-export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = git): Workplaces => {
+export const worktreesOf = (
+  checkout: string,
+  worktrees: string,
+  gitAt: Git = git,
+  ghAt: Gh = gh,
+): Workplaces => {
   const runGit = oneAtATime(gitAt);
   const inTurn = oneSetupAtATime();
 
-  return async ({ id, title }): Promise<Workplace> => {
+  return async ({ id, title, pullRequest = false }): Promise<Workplace> => {
     const setup: WorktreeSetup = await readWorktreeSetup(checkout);
     const branch = `cribbit/${slugOf(title)}-${id.slice(0, 8)}`;
     const cwd = join(worktrees, id);
     const exists = async (name: string) =>
       (await runGit(checkout, ["branch", "--list", name])).length > 0;
+    // A pull request goes into the remote's default branch, so it starts there too.
     const head =
-      setup.startFrom === "remote"
+      setup.startFrom === "remote" || pullRequest
         ? await remoteHead(checkout, runGit)
         : await runGit(checkout, ["rev-parse", "HEAD"]);
     const hasBranch = await exists(branch);
@@ -154,7 +172,7 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
 
     return {
       cwd,
-      brief: briefOf(branch, hasBranch || kept),
+      brief: briefOf(branch, hasBranch || kept, pullRequest),
       leave: async () => {
         // The agent may have deleted a branch, even its own.
         const commitsOn = async (name: string) =>
@@ -215,6 +233,15 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
           notes: [moved],
         });
       },
+      // Only what the agent committed on its own branch goes in the pull request.
+      deliver: async (words) =>
+        (await exists(branch)) &&
+        (await commitsSince(checkout, runGit, base, `refs/heads/${branch}`)) !== null
+          ? openPullRequest(checkout, branch, words, runGit, ghAt)
+          : {
+              line: `It committed nothing on the branch ${branch}, so there's no pull request to open.`,
+              pullRequest: null,
+            },
     };
   };
 };

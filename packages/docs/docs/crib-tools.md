@@ -315,12 +315,15 @@ with the rest of its queue.
 A task that suits a cheaper, faster or stronger agent than the critter's own can name one in
 `agent`. An agent Cribbit doesn't know is refused. A question to look into rather than a change,
 such as why the build is slow, is a `scout` task: its agent changes nothing, and files what it
-found as a note.
+found as a note. Work someone wants to look over before it lands can ask for a `pull_request`: it's
+done on a branch of its own, pushed, and opened as a pull request once it's done. A `scout` task
+can't, since it changes nothing.
 
-| Input        | Type     | What it is                                                             |
-| ------------ | -------- | ---------------------------------------------------------------------- |
-| `critter_id` | string   | Which critter, from `list_critters`                                    |
-| `title`      | string   | The task, as its agent will read it, in up to 200 letters              |
-| `after`      | string[] | Optional: up to 5 tasks it waits for, by the `task_id` queue_task gave |
-| `agent`      | string   | Optional: the agent that does it: `claude`, `codex`, `gemini`, `qwen`  |
-| `scout`      | boolean  | Optional: `true` for a question to look into, changing nothing         |
+| Input          | Type     | What it is                                                                |
+| -------------- | -------- | ------------------------------------------------------------------------- |
+| `critter_id`   | string   | Which critter, from `list_critters`                                       |
+| `title`        | string   | The task, as its agent will read it, in up to 200 letters                 |
+| `after`        | string[] | Optional: up to 5 tasks it waits for, by the `task_id` queue_task gave    |
+| `agent`        | string   | Optional: the agent that does it: `claude`, `codex`, `gemini`, `qwen`     |
+| `scout`        | boolean  | Optional: `true` for a question to look into, changing nothing            |
+| `pull_request` | boolean  | Optional: `true` to have the work opened as a pull request once it's done |

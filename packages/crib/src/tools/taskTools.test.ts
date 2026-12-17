@@ -45,6 +45,7 @@ const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
   spent: null,
   agent: null,
   scout: false,
+  pullRequest: false,
   session: null,
 });
 
@@ -120,6 +121,7 @@ describe("the task tools", () => {
         queuedBy: "pip",
         after: [],
         scout: false,
+        pullRequest: false,
       },
     ]);
   });
@@ -192,6 +194,26 @@ describe("the task tools", () => {
     expect(queued.map(({ title, scout }) => [title, scout])).toEqual([
       ["Why is the build slow?", true],
     ]);
+  });
+
+  it("hands out work to open as a pull request, but never a question that changes nothing", async () => {
+    const { call, queued } = await connect();
+
+    await call("queue_task", { critter_id: "fern", title: "Tidy the README", pull_request: true });
+    const both = await call("queue_task", {
+      critter_id: "fern",
+      title: "Why is the build slow?",
+      scout: true,
+      pull_request: true,
+    });
+
+    expect(queued.map(({ title, pullRequest }) => [title, pullRequest])).toEqual([
+      ["Tidy the README", true],
+    ]);
+    expect(both.isError).toBe(true);
+    expect(both.content[0].text).toBe(
+      "A scout task changes nothing, so it has no pull request to open.",
+    );
   });
 
   it("refuses work nobody would take up, or that says nothing", async () => {

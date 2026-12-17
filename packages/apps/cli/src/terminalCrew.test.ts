@@ -107,4 +107,25 @@ describe("a terminal running a crew", () => {
       report: "Its work is on the branch cribbit/task.\n\nDone it.",
     });
   });
+
+  it("works the checkout's own pull requests apart too, leaving the person's checkout be", async () => {
+    joinSampleCrib();
+    const { runAgent, workplace } = startCrew();
+
+    await settle();
+    await createTaskWrites(db).queue("crib-1", {
+      id: "t3",
+      critterId: checkout.home,
+      title: "Tidy the README",
+      order: 0,
+      createdBy: account.uid,
+      pullRequest: true,
+    });
+    await vi.waitFor(() => expect(runAgent).toHaveBeenCalledOnce());
+
+    expect(workplace).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "t3", pullRequest: true }),
+    );
+    expect(runAgent.mock.calls[0][1]).toMatchObject({ cwd: "/worktrees/t3" });
+  });
 });
