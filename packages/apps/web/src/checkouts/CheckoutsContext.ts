@@ -25,6 +25,13 @@ export type Checkouts = {
   readonly add: () => Promise<AddedCheckout>;
   /** Stops running the checkout at `path`. Its critter stays, waiting for its terminal. */
   readonly remove: (path: string) => void;
+  /**
+   * How many agents may work at once on this computer, `null` for any
+   * number, as the terminal keeps it; `undefined` until it's read.
+   */
+  readonly atOnce: number | null | undefined;
+  /** Sets how many agents may work at once, for every runner here, the terminal's too. */
+  readonly limitAgents: (atOnce: number | null) => Promise<void>;
 };
 
 export const CheckoutsContext = createContext<Checkouts | null>(null);

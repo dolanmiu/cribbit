@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Firestore } from "firebase/firestore";
 
 import type { ThisComputer } from "../checkouts/thisComputer";
+import { desktopTurns } from "./desktopTurns";
 
 /**
  * The computer the desktop app runs on, reached through its Rust side. The
@@ -27,5 +28,8 @@ export const createDesktopComputer = (db: Firestore): ThisComputer => {
 
       return hostCribTools(cribToolsOn(db, who, visit));
     },
+    turns: desktopTurns(),
+    agentsAtOnce: () => invoke<number | null>("agents_at_once"),
+    setAgentsAtOnce: (atOnce) => invoke("set_agents_at_once", { atOnce }),
   };
 };

@@ -55,6 +55,7 @@ export const ComputerCheckouts = ({
   const [list, setList] = useState<readonly HereCheckout[]>([]);
   const [work, setWork] = useState<Readonly<Record<string, WorkState>>>({});
   const [agent, setAgent] = useState(rememberedAgent);
+  const [atOnce, setAtOnce] = useState<number | null | undefined>(undefined);
   const choice = useMemo(
     (): AgentChoice => ({ kind: "chosen", label: agent.label, launch: agent.launch }),
     [agent],
@@ -66,6 +67,11 @@ export const ComputerCheckouts = ({
     computer.machineId().then(
       (id) => current && setMachine(id),
       () => current && setProblem("This computer's id couldn't be read, so no checkout can run."),
+    );
+    // Unread, the limit isn't offered, rather than shown as something it may not be.
+    computer.agentsAtOnce().then(
+      (most) => current && setAtOnce(most),
+      () => {},
     );
 
     return () => {
@@ -120,6 +126,14 @@ export const ComputerCheckouts = ({
     return "added";
   }, [computer, paths]);
 
+  const limitAgents = useCallback(
+    async (most: number | null): Promise<void> => {
+      await computer.setAgentsAtOnce(most);
+      setAtOnce(most);
+    },
+    [computer],
+  );
+
   const value = useMemo(
     (): Checkouts => ({
       list,
@@ -136,8 +150,10 @@ export const ComputerCheckouts = ({
       },
       add,
       remove: (path) => setPaths((before) => before.filter((each) => each !== path)),
+      atOnce,
+      limitAgents,
     }),
-    [list, work, problem, agent, add],
+    [list, work, problem, agent, add, atOnce, limitAgents],
   );
 
   return (
@@ -153,6 +169,7 @@ export const ComputerCheckouts = ({
           key={checkout.home}
           onWork={(state) => setWork((before) => ({ ...before, [checkout.home]: state }))}
           runAgent={computer.runAgent}
+          turns={computer.turns}
         />
       ))}
       {children}

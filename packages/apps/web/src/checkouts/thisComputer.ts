@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
+import type { AgentOutcome, AgentTask, AgentTurns } from "@cribbit/crib/agents";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 /**
@@ -22,6 +22,15 @@ export type ThisComputer = {
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** Hosts the crib's tools here for a checkout's agent, as the terminal does for its own. */
   readonly hostCribTools: HostCribTools;
+  /**
+   * This computer's turns to run an agent, shared with every terminal on it,
+   * so the limit someone sets holds for them all. Each task waits for one.
+   */
+  readonly turns: AgentTurns;
+  /** How many agents may work at once on this computer, `null` for any number. */
+  readonly agentsAtOnce: () => Promise<number | null>;
+  /** Sets how many agents may work at once, for every runner here from its next task. */
+  readonly setAgentsAtOnce: (atOnce: number | null) => Promise<void>;
 };
 
 /** This computer, in the desktop app; `null` in a browser tab. */

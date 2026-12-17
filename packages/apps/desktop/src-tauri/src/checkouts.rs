@@ -17,7 +17,7 @@ use crate::agents::login_environment;
 
 /// Where the terminal keeps its files, worked out the way it does: its own
 /// setting, then the platform's place for a person's settings.
-fn config_dir(environment: &HashMap<String, String>) -> Option<PathBuf> {
+pub(crate) fn config_dir(environment: &HashMap<String, String>) -> Option<PathBuf> {
     let named = |name: &str| environment.get(name).map(PathBuf::from);
 
     if let Some(dir) = named("CRIBBIT_CONFIG_DIR") {
@@ -40,7 +40,7 @@ fn config_dir(environment: &HashMap<String, String>) -> Option<PathBuf> {
 }
 
 /// A random (version 4) UUID, written as the terminal writes one.
-fn new_id() -> Result<String, getrandom::Error> {
+pub(crate) fn new_id() -> Result<String, getrandom::Error> {
     let mut bytes = [0u8; 16];
 
     getrandom::fill(&mut bytes)?;

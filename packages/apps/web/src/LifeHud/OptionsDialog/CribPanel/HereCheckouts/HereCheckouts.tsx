@@ -6,6 +6,7 @@ import { knownAgents, type WorkState } from "@cribbit/crib/agents";
 
 import { type AddedCheckout, useCheckouts } from "../../../../checkouts/CheckoutsContext";
 import type { RunningPlace } from "../../../../crib/runner/whereCrittersRun";
+import { AgentsAtOnce } from "./AgentsAtOnce/AgentsAtOnce";
 
 import "./hereCheckouts.css";
 
@@ -102,6 +103,10 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
             : "It starts with npx, so it needs Node, and its API key set in your shell or a sign-in of its own."}
         </p>
       </div>
+
+      {checkouts.atOnce !== undefined && (
+        <AgentsAtOnce atOnce={checkouts.atOnce} onLimit={checkouts.limitAgents} />
+      )}
 
       {list.length > 0 && (
         <ul className="crib-panel__places">

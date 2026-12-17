@@ -36,6 +36,13 @@ The window's own side of running checkouts lives in the web app
   since an app opened from the Dock has no `PATH` to `npx` and none of the API
   keys in their profile, and leaves out what points git at one repository
   (`GIT_DIR` and the like), as the terminal does.
+- `src-tauri/src/agent_turns.rs` shares this computer's turns to run an
+  agent with the terminal, in the same `agent-turns` folder and by the same
+  rules (`agents/agentTurns` in the CLI), so one limit, `agents.json`'s
+  `atOnce`, holds for both. `take_agent_turn` takes a turn if one is free,
+  which the window asks again for while none is (`desktopTurns`),
+  `give_agent_turn` gives one back, and `agents_at_once` and
+  `set_agents_at_once` read and set the limit for the Crib page.
 - `src-tauri/src/crib_tools` lets those agents reach the crib's tools,
   which the window hosts as the terminal does. Each agent starts a small
   bridge over stdio (`toolsBridge` in `@cribbit/crib/tools`, run by the
