@@ -33,7 +33,11 @@ Three.js into the CLI.
   `createTaskRunner`, `knownAgents`), as a client of the Agent Client
   Protocol, so any ACP agent and provider works. `agentChoice` picks the agent
   from the environment and `--agent`, and `launchAgent` starts it in the
-  checkout and talks ACP over its stdio. `AgentTask` is the seam the rest of
+  checkout and talks ACP over its stdio. `agentProcess` starts each agent
+  leading a process group of its own, as the desktop app does, so stopping
+  it stops whatever it started too (`taskkill /T` on Windows, which has no
+  groups), and ends every agent still running as the terminal itself goes,
+  since its Ctrl+C or closing window no longer reaches them. `AgentTask` is the seam the rest of
   the CLI sees.
 - The crib's own tools for an agent live in `@cribbit/crib/tools`, shared
   with the desktop app, and the terminal hosts them itself, over its own
