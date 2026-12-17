@@ -1,12 +1,14 @@
 // @vitest-environment node
+import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AgentTask } from "@cribbit/crib/agents";
 
+import { graceMs } from "./agentProcess";
 import { runLaunchedAgent } from "./launchAgent";
 
 const task: AgentTask = {
@@ -133,5 +135,23 @@ describe.skipIf(process.platform === "win32")("stopping an agent", () => {
 
     expect(isRunning(pid)).toBe(true);
     expect(await ends(pid, 6000)).toBe(true);
+  }, 10_000);
+
+  it("ends what the agent started even when the terminal is killed outright", async () => {
+    const pidFile = join(folder, "pid");
+    // A terminal that starts an agent, whose agent starts a program and goes.
+    const starts = `import(${JSON.stringify(new URL("agentProcess.ts", import.meta.url).href)})
+      .then(({ startAgent }) => startAgent(${JSON.stringify(agentStarting(pidFile, false))}, ${JSON.stringify(folder)}));
+      setInterval(() => {}, 1000);`;
+    const terminal = spawn(process.execPath, ["--import", "tsx", "-e", starts], {
+      stdio: "ignore",
+    });
+
+    await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true), { timeout: 5000 });
+    started = Number(readFileSync(pidFile, "utf8"));
+    // Killed outright, the terminal runs none of its own code to end it.
+    terminal.kill("SIGKILL");
+
+    expect(await ends(started, graceMs + 2000)).toBe(true);
   }, 10_000);
 });

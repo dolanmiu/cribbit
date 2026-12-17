@@ -209,7 +209,8 @@ every time, set `CRIBBIT_AGENT` to its name instead.
   that message. Sign in to the agent once on its own, then run the task again.
 
 Each task starts a fresh agent in the checkout and stops it when the task ends, so nothing from one
-task carries into the next.
+task carries into the next. Stopping an agent stops whatever it started too, such as a dev server or
+a test watcher, even if the terminal itself is killed or crashes.
 
 ## The crib's tools
 

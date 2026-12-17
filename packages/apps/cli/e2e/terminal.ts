@@ -9,6 +9,8 @@ export type RunningTerminal = {
   readonly printed: () => string;
   /** Leaves as Ctrl+C does, and says how it exited. */
   readonly stop: () => Promise<number | null>;
+  /** Kills it outright, as a crash or running out of memory would, leaving it no say. */
+  readonly kill: () => Promise<void>;
 };
 
 const exitOf = (child: ChildProcess): Promise<number | null> =>
@@ -50,6 +52,10 @@ export const startTerminal = (
 
       clearTimeout(left);
       return code;
+    },
+    kill: async () => {
+      child.kill("SIGKILL");
+      await exitOf(child);
     },
   };
 };

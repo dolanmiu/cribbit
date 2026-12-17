@@ -25,6 +25,7 @@ const until = <T>(check: () => Promise<T>, timeout = 60_000): Promise<T> =>
 let folder = "";
 let checkout = "";
 let trail = "";
+let configDir = "";
 let person: Person;
 let cribId = "";
 let terminal: RunningTerminal | null = null;
@@ -97,7 +98,7 @@ beforeAll(async () => {
   await git(checkout, ["add", "."]);
   await git(checkout, ["commit", "-qm", "First"]);
 
-  const configDir = join(folder, "config");
+  configDir = join(folder, "config");
 
   person = await signUp(configDir);
   cribId = await foundCrib(person);
@@ -237,5 +238,18 @@ describe("the terminal, with a real agent", () => {
     terminal = null;
     expect(code).toBe(0);
     await allStopped();
+  });
+
+  it("leaves nothing running when it's killed outright, mid-task", async () => {
+    const running = await startedSoFar();
+    const before = await marked(trail, "waiting");
+
+    terminal = startTerminal(["--no-refresh", "--no-chats"], { checkout, configDir, trail });
+    await queue(own, "Keep watch until killed");
+    await atWork(before);
+    await terminal.kill();
+    terminal = null;
+
+    await allStopped(running);
   });
 });

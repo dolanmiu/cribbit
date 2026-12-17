@@ -52,8 +52,11 @@ Three.js into the CLI.
   leading a process group of its own, as the desktop app does, so stopping
   it stops whatever it started too (`taskkill /T` on Windows, which has no
   groups), and ends every agent still running as the terminal itself goes,
-  since its Ctrl+C or closing window no longer reaches them. `AgentTask` is the seam the rest of
-  the CLI sees.
+  since its Ctrl+C or closing window no longer reaches them. A terminal
+  killed outright runs none of that, so `agentKeeper` starts one small Node
+  process per terminal, in a session of its own, told of each group over a
+  pipe: when the pipe closes, however the terminal went, it ends every group
+  still listed. `AgentTask` is the seam the rest of the CLI sees.
 - The crib's own tools for an agent live in `@cribbit/crib/tools`, shared
   with the desktop app, and the terminal hosts them itself, over its own
   connection to the crib. `agents/toolsListener` listens on `127.0.0.1` for
