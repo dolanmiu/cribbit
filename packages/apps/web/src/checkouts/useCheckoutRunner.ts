@@ -9,9 +9,11 @@ import {
 import {
   type AgentChoice,
   checkoutPlaceOf,
+  checkpointsIn,
   createHookAsker,
   startChatter,
   startCrewmate,
+  undoIn,
   type Workplaces,
   type WorkState,
   worktreesOf,
@@ -150,8 +152,13 @@ export const useCheckoutRunner = ({
         crewmate,
         checkout: checkout.path,
         workplace: apart,
-        // Taking a task back needs checkpoints the window can't keep yet, so it keeps none.
-        checkoutPlace: checkoutPlaceOf(checkout.path, machine.git),
+        // Checkpoints around each task in the checkout itself, so it can be taken back.
+        checkoutPlace: checkoutPlaceOf(
+          checkout.path,
+          machine.git,
+          checkpointsIn(checkout.path, machine),
+        ),
+        undo: undoIn(checkout.path, machine),
         agent,
         runAgent,
         turns,

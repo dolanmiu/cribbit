@@ -182,6 +182,11 @@ Crypto, which both have too.
   `worktreeSetup`, `openPullRequest`), reaching the computer only through a
   `Machine` (git, `gh`, files and setup commands), which the terminal
   fills with Node and the desktop app with its Rust side.
+  `checkpoints.ts` keeps a checkpoint of the checkout itself around each
+  task there (`checkpointsIn`, for `checkoutPlaceOf`) and takes a task back
+  from them (`undoIn`), through the same `Machine`: the scratch index sits
+  beside the checkout's own in its git folder, so no temporary folder is
+  needed.
 - `tools/` (imported as `@cribbit/crib/tools`) is the crib's own tools for
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on

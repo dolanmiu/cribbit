@@ -43,6 +43,7 @@ fn main() {
             files::read_text,
             files::copy_path,
             files::same_file,
+            files::remove_file,
             git::run_gh,
             plugin_logins::read_plugin_logins,
             plugin_logins::write_plugin_logins,

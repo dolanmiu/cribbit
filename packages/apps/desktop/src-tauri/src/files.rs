@@ -3,8 +3,9 @@
 //! The window keeps a task's worktree as the terminal does, which reads the
 //! checkout's `.cribbit/worktrees.json`, copies files git ignores (such as an
 //! `.env`) into each new worktree, and sees afterwards whether a copy changed
-//! or git left an operation part-way through. A web view can't reach files,
-//! so it asks this side.
+//! or git left an operation part-way through. It also keeps checkpoints of
+//! a checkout around each task, and takes a task back, which removes the
+//! files it made. A web view can't reach files, so it asks this side.
 
 use std::fs;
 use std::io;
@@ -42,6 +43,19 @@ pub async fn copy_path(from: String, to: String) -> Result<(), String> {
 #[tauri::command]
 pub async fn same_file(copy: String, original: String) -> Result<bool, String> {
     blocking(move || unchanged(Path::new(&copy), Path::new(&original))).await
+}
+
+/// Removes the file at `path`, if there's one there; never a folder.
+#[tauri::command]
+pub async fn remove_file(path: String) -> Result<(), String> {
+    blocking(move || remove_if_there(Path::new(&path))).await
+}
+
+fn remove_if_there(path: &Path) -> io::Result<()> {
+    match fs::remove_file(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        done => done,
+    }
 }
 
 fn text_of(path: &Path) -> io::Result<Option<String>> {
@@ -151,6 +165,21 @@ mod tests {
             fs::read_to_string(worktree.0.join("config/tracked.json")).unwrap(),
             "as git checked it out"
         );
+    }
+
+    #[test]
+    fn removes_a_file_whether_or_not_it_is_there_but_never_a_folder() {
+        let here = Scratch::new("remove");
+
+        fs::write(here.0.join("made.ts"), "new").unwrap();
+        fs::create_dir_all(here.0.join("src")).unwrap();
+
+        remove_if_there(&here.0.join("made.ts")).unwrap();
+        remove_if_there(&here.0.join("never-made.ts")).unwrap();
+
+        assert!(!here.0.join("made.ts").exists());
+        assert!(remove_if_there(&here.0.join("src")).is_err());
+        assert!(here.0.join("src").is_dir());
     }
 
     #[test]

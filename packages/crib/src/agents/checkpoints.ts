@@ -1,8 +1,11 @@
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import type { Checkpoints } from "./checkoutPlace";
+import { filesOf } from "./gitFacts";
+import type { UndoWork } from "./undoing";
+import type { Machine } from "./worktrees/machine";
+import { isAbsolutePath, within } from "./worktrees/paths";
 
-import { filesOf, type Git, type UndoWork } from "@cribbit/crib/agents";
+/** What keeping checkpoints and taking work back reach on the runner's computer. */
+export type CheckpointMachine = Pick<Machine, "git" | "copy" | "remove">;
 
 /** How many of the checkout's latest tasks keep their checkpoints, to be taken back. */
 export const checkpointsKept = 20;
@@ -22,30 +25,40 @@ const checkpointAuthor = {
   GIT_COMMITTER_EMAIL: "cribbit@localhost",
 };
 
+/** A path git gives, which is the checkout's own unless it's absolute. */
+const inCheckout = (checkout: string, path: string): string =>
+  isAbsolutePath(path) ? path : within(checkout, path);
+
 /**
  * Everything in the checkout but what git ignores, as a commit on top of
  * HEAD: what's committed, staged, changed and new alike. It's made with a
- * scratch index, so the person's own staging is left as it is, starting from
- * a copy of theirs so git reads again only what changed.
+ * scratch index beside the person's own, so their staging is left as it is,
+ * starting from a copy of theirs so git reads again only what changed.
  */
-const snapshot = async (checkout: string, runGit: Git): Promise<string> => {
-  const scratch = await mkdtemp(join(tmpdir(), "cribbit-checkpoint-"));
-  const env = { ...checkpointAuthor, GIT_INDEX_FILE: join(scratch, "index") };
+const snapshot = async (checkout: string, machine: CheckpointMachine): Promise<string> => {
+  const { git } = machine;
+  const [own, scratch] = (
+    await Promise.all(
+      ["index", `cribbit-checkpoint-${crypto.randomUUID()}.index`].map((name) =>
+        git(checkout, ["rev-parse", "--git-path", name]),
+      ),
+    )
+  ).map((path) => inCheckout(checkout, path));
+  const env = { ...checkpointAuthor, GIT_INDEX_FILE: scratch };
 
   try {
-    const own = await runGit(checkout, ["rev-parse", "--git-path", "index"]);
+    // A checkout with nothing staged yet has no index to start from.
+    await machine.copy(own, scratch).catch(() => {});
+    await git(checkout, ["add", "--all"], env);
+    const tree = await git(checkout, ["write-tree"], env);
 
-    await copyFile(resolve(checkout, own), env.GIT_INDEX_FILE).catch(() => {});
-    await runGit(checkout, ["add", "--all"], env);
-    const tree = await runGit(checkout, ["write-tree"], env);
-
-    return await runGit(
+    return await git(
       checkout,
       ["commit-tree", tree, "-p", "HEAD", "-m", "Cribbit checkpoint"],
       env,
     );
   } finally {
-    await rm(scratch, { recursive: true, force: true });
+    await machine.remove(scratch);
   }
 };
 
@@ -58,9 +71,11 @@ export const keepCheckpoint = async (
   checkout: string,
   taskId: string,
   end: End,
-  runGit: Git,
+  machine: CheckpointMachine,
 ): Promise<void> => {
-  await runGit(checkout, ["update-ref", refOf(taskId, end), await snapshot(checkout, runGit)]);
+  const runGit = machine.git;
+
+  await runGit(checkout, ["update-ref", refOf(taskId, end), await snapshot(checkout, machine)]);
 
   const kept = await runGit(checkout, [
     "for-each-ref",
@@ -88,7 +103,7 @@ export const keepCheckpoint = async (
 /** The paths `from` and `to` differ in, as git lists them, which may hold any character. */
 const pathsBetween = async (
   checkout: string,
-  runGit: Git,
+  runGit: CheckpointMachine["git"],
   from: string,
   to: string,
 ): Promise<string[]> =>
@@ -116,8 +131,9 @@ const noCheckpoint =
  * The checkpoints go once they're used, so work is taken back once.
  */
 export const undoIn =
-  (checkout: string, runGit: Git): UndoWork =>
+  (checkout: string, machine: CheckpointMachine): UndoWork =>
   async ({ id }) => {
+    const runGit = machine.git;
     const pointAt = (end: End) =>
       runGit(checkout, ["rev-parse", "--verify", "--quiet", refOf(id, end)]).catch(() => "");
     const [before, after] = await Promise.all([pointAt("before"), pointAt("after")]);
@@ -139,7 +155,7 @@ export const undoIn =
 
     const changed = await pathsBetween(checkout, runGit, before, after);
     const since = new Set(
-      await pathsBetween(checkout, runGit, after, await snapshot(checkout, runGit)),
+      await pathsBetween(checkout, runGit, after, await snapshot(checkout, machine)),
     );
     const back = changed.filter((path) => !since.has(path));
     const left = changed.filter((path) => since.has(path));
@@ -170,7 +186,7 @@ export const undoIn =
       await runGit(checkout, ["restore", `--source=${before}`, "--worktree", "--", ...restored]);
     }
 
-    await Promise.all(made.map((path) => rm(join(checkout, path), { force: true })));
+    await Promise.all(made.map((path) => machine.remove(within(checkout, path))));
     await Promise.all(
       (["before", "after"] as const).map((end) =>
         runGit(checkout, ["update-ref", "-d", refOf(id, end)]),
@@ -198,3 +214,12 @@ export const undoIn =
       ? lines.join(" ")
       : "It changed nothing in the checkout, so there was nothing to take back.";
   };
+
+/**
+ * Keeps checkpoints of `checkout` around each task its own critter does
+ * there, for `checkoutPlaceOf`, so the task can be taken back with `undoIn`.
+ */
+export const checkpointsIn =
+  (checkout: string, machine: CheckpointMachine): Checkpoints =>
+  (taskId, end) =>
+    keepCheckpoint(checkout, taskId, end, machine);

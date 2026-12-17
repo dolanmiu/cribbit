@@ -73,10 +73,12 @@ The window's own side of running checkouts lives in the web app
   in the login shell's environment, so each task's report says what git
   shows it did, measured by `checkoutPlaceOf` from `@cribbit/crib/agents`
   as the terminal measures it. With `src-tauri/src/files.rs` (`path_exists`,
-  `read_text`, `copy_path`, `same_file`) they're the window's `Machine`
-  (`desktopMachine` in the web app), with which the shared `worktreesOf`
-  keeps a worktree for work asking for a pull request, under
-  `worktrees_folder` (`checkouts.rs`), beside the terminal's. A worktree's
+  `read_text`, `copy_path`, `same_file`, `remove_file`) they're the window's
+  `Machine` (`desktopMachine` in the web app), with which the shared
+  `worktreesOf` keeps a worktree for work asking for a pull request, under
+  `worktrees_folder` (`checkouts.rs`), beside the terminal's, and the shared
+  `checkpointsIn` and `undoIn` keep checkpoints around each task in the
+  checkout and take a task back, as the terminal does. A worktree's
   setup commands run through `start_agent`, so they lead a process group of
   their own and the keeper knows of them.
 - `src-tauri/src/checkouts.rs` gives the window this computer's id, read from
