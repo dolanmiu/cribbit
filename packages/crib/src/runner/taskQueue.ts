@@ -5,6 +5,7 @@ import type { NeedKind } from "../needs/needs";
 import { critterNeedsAt } from "../needs/needsAt";
 import { breaksOf, findNeglectedNeed, mayStartBreak } from "../needs/passMinute";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
+import { awaitedBy } from "./awaited";
 
 const byOrder = (a: QueuedTask, b: QueuedTask): number => a.order - b.order;
 
@@ -13,9 +14,17 @@ const tasksOf = (crib: RunningCrib, critterId: string): QueuedTask[] => {
   return crib.tasks.filter((task) => task.critterId === critterId).sort(byOrder);
 };
 
-/** The task a critter should take up next: its first one still waiting, if any. */
+/**
+ * The task a critter should take up next: its first one still waiting that
+ * waits for no other work, if any. One held up by another critter's work is
+ * passed over until that's done, so the rest of the queue keeps moving.
+ */
 export const nextTask = (crib: RunningCrib, critterId: string): QueuedTask | null => {
-  return tasksOf(crib, critterId).find(({ state }) => state === "queued") ?? null;
+  return (
+    tasksOf(crib, critterId).find(
+      (task) => task.state === "queued" && awaitedBy(task, crib).length === 0,
+    ) ?? null
+  );
 };
 
 /**

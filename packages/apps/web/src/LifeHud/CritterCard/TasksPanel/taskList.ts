@@ -1,4 +1,4 @@
-import type { QueuedTask } from "@cribbit/crib";
+import { type Awaited, awaitedBy, type QueuedTask } from "@cribbit/crib";
 import type { TaskState } from "@cribbit/models";
 
 /** One line of a critter's task list. */
@@ -13,6 +13,8 @@ export type TaskRow = {
   readonly canStop: boolean;
   /** The critter whose agent queued it, by name; `null` when a person did. */
   readonly from: string | null;
+  /** The work it waits for before it can start, in words; `null` when it waits for none. */
+  readonly after: string | null;
 };
 
 /** A critter's tasks as the card lists them. */
@@ -56,11 +58,17 @@ const stopping: Readonly<Partial<Record<TaskState, string>>> = {
 
 const isUnderWay = (state: TaskState): boolean => placeOf[state] === 1;
 
+/** What a waiting task says while other work holds it up, in place of "Waiting". */
+const heldUpLabel = "Held up";
+
+const inWords = new Intl.ListFormat("en", { type: "conjunction" });
+
 /**
  * A critter's tasks as a short timeline: the last one it finished, the one in
  * hand, then what waits, in queue order. Older finished work drops off, and a
  * long queue is cut short with a count, so the card stays small over the meadow.
- * Work another critter's agent queued names that critter, from `critters`.
+ * Work another critter's agent queued names that critter, from `critters`,
+ * and a task held up by other work (`awaitedBy`) says what it's after.
  */
 export const taskList = (
   tasks: readonly QueuedTask[],
@@ -72,18 +80,34 @@ export const taskList = (
     .sort((a, b) => placeOf[a.state] - placeOf[b.state] || a.order - b.order);
   const finished = mine.filter((task) => placeOf[task.state] === 0).slice(-1);
   const open = mine.filter((task) => placeOf[task.state] > 0);
-  const row = ({ id, title, state, queuedBy, stop }: QueuedTask): TaskRow => ({
-    id,
-    title,
-    state,
-    label: (stop === null ? undefined : stopping[state]) ?? labels[state],
-    canWithdraw: state === "queued",
-    canStop: isUnderWay(state) && stop === null,
-    from:
-      queuedBy === null
-        ? null
-        : (critters.find(({ id: asker }) => asker === queuedBy)?.name ?? "Another critter"),
-  });
+  const nameOf = (id: string | null, unknown: string) =>
+    critters.find((critter) => critter.id === id)?.name ?? unknown;
+  // Another critter's work names that critter, and work that won't come says so.
+  const awaitedWords = ({ latest }: Awaited): string =>
+    latest === null
+      ? "work that was taken back"
+      : `“${latest.title}”` +
+        (latest.critterId === critterId
+          ? ""
+          : ` (${nameOf(latest.critterId, "another critter")})`) +
+        (latest.state === "failed" ? ", which didn't finish" : "");
+  const row = (task: QueuedTask): TaskRow => {
+    const { id, title, state, queuedBy, stop } = task;
+    const awaited = state === "queued" ? awaitedBy(task, { tasks }) : [];
+
+    return {
+      id,
+      title,
+      state,
+      label:
+        (stop === null ? undefined : stopping[state]) ??
+        (awaited.length > 0 ? heldUpLabel : labels[state]),
+      canWithdraw: state === "queued",
+      canStop: isUnderWay(state) && stop === null,
+      from: queuedBy === null ? null : nameOf(queuedBy, "Another critter"),
+      after: awaited.length === 0 ? null : `After ${inWords.format(awaited.map(awaitedWords))}`,
+    };
+  };
 
   return {
     rows: [...finished, ...open.slice(0, listedOpenTasks)].map(row),

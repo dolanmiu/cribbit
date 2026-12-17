@@ -41,6 +41,7 @@ const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
   queuedBy: null,
   message: null,
   stop: null,
+  after: [],
 });
 
 /** The crib's tools for pip's agent, on a household kept in memory whose queue grows as they add to it. */
@@ -113,8 +114,49 @@ describe("the task tools", () => {
         order: 5,
         createdBy: "uid-1",
         queuedBy: "pip",
+        after: [],
       },
     ]);
+  });
+
+  it("queues the steps of a job, each waiting for the work it needs first", async () => {
+    const { text, queued } = await connect();
+    const migration = JSON.parse(
+      await text("queue_task", { critter_id: "fern", title: "Write the migration" }),
+    ) as { task_id: string };
+
+    await text("queue_task", {
+      critter_id: "pip",
+      title: "Update the API to use it",
+      after: [migration.task_id, migration.task_id],
+    });
+
+    expect(queued.map(({ title, after }) => [title, after])).toEqual([
+      ["Write the migration", []],
+      ["Update the API to use it", ["t1"]],
+    ]);
+  });
+
+  it("refuses to wait for work it can't name, or for too much", async () => {
+    const { call, queued } = await connect();
+
+    const unknown = await call("queue_task", {
+      critter_id: "fern",
+      title: "Update the API",
+      after: ["made-up"],
+    });
+    const many = await call("queue_task", {
+      critter_id: "fern",
+      title: "Update the API",
+      after: ["a", "b", "c", "d", "e", "f"],
+    });
+
+    expect(unknown.isError).toBe(true);
+    expect(unknown.content[0].text).toBe(
+      "No task has the id made-up: name tasks by the task_id you were given.",
+    );
+    expect(many.content[0].text).toBe("A task waits for at most 5 others.");
+    expect(queued).toEqual([]);
   });
 
   it("refuses work nobody would take up, or that says nothing", async () => {

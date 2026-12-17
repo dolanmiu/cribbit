@@ -52,11 +52,17 @@ export const TasksPanel = ({
               <span aria-hidden="true" className="task-row__dot" />
               <span
                 className="task-row__title"
-                title={row.from === null ? row.title : `${row.from} asked: ${row.title}`}
+                title={[
+                  row.from === null ? row.title : `${row.from} asked: ${row.title}`,
+                  row.after,
+                ]
+                  .filter((line) => line !== null)
+                  .join("\n")}
               >
                 {row.from === null ? null : (
                   <span className="task-row__from">{`${row.from} asked`}</span>
                 )}
+                {row.after === null ? null : <span className="task-row__from">{row.after}</span>}
                 {row.title}
               </span>
               <span className="task-row__state">{row.label}</span>

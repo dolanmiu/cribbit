@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { limits } from "@cribbit/models";
+import { limits, mostWaitedFor } from "@cribbit/models";
 
 import type { TaskWrites } from "../firestore";
 import type { Household, HouseholdCritter, HouseholdStore } from "../firestore/householdStore";
@@ -105,15 +105,24 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         "so the title must say everything needed in one line. Put longer instructions in a note " +
         "with write_note and name the note in the title. Share work out only when the person " +
         "asked you to, or it plainly belongs in another critter's checkout. The household " +
-        "sees every task you queue, marked as yours, and can take it back before it starts.",
+        "sees every task you queue, marked as yours, and can take it back before it starts. " +
+        "When a step needs another's work first, such as a migration before the API that uses " +
+        "it, name that work's task_id in `after`, and the step waits until it's done.",
       inputSchema: z.object({
         critter_id: z.string().describe("Which critter, from list_critters"),
         title: z
           .string()
           .describe(`The task, as its agent will read it, in up to ${limits.title} characters`),
+        after: z
+          .array(z.string())
+          .optional()
+          .describe(
+            `Up to ${mostWaitedFor} tasks it waits for, by the task_id queue_task gave back: ` +
+              "it isn't started until each is done, whichever critter does it",
+          ),
       }),
     },
-    async ({ critter_id, title }) => {
+    async ({ critter_id, title, after = [] }) => {
       const words = title.trim();
 
       if (words.length === 0 || words.length > limits.title) {
@@ -127,7 +136,22 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         );
       }
 
+      const waitsFor = [...new Set(after)];
+
+      if (waitsFor.length > mostWaitedFor) {
+        return said(`A task waits for at most ${mostWaitedFor} others.`, true);
+      }
+
       const read = await household.read(cribId);
+      const unknown = waitsFor.find((id) => !read.tasks.some((task) => task.id === id));
+
+      if (unknown !== undefined) {
+        return said(
+          `No task has the id ${unknown}: name tasks by the task_id you were given.`,
+          true,
+        );
+      }
+
       const critter = read.critters.find(({ id }) => id === critter_id);
 
       if (critter === undefined) {
@@ -156,6 +180,7 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         order: Math.max(-1, ...theirs.map(({ order }) => order)) + 1,
         createdBy: uid,
         queuedBy: critterId,
+        after: waitsFor,
       });
       queued += 1;
 

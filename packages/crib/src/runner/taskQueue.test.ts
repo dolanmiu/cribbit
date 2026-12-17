@@ -66,6 +66,15 @@ describe("the task queue", () => {
     expect(nextTask(crib, "bramble")).toBeNull();
   });
 
+  it("passes over a task until the work it waits for is done, and the queue keeps moving", () => {
+    const migration = task("migration", "active", 0, "clover");
+    const api = { ...task("api", "queued", 1), after: ["migration"] };
+    const docs = task("docs", "queued", 2);
+
+    expect(nextTask(withTasks(migration, api, docs), "pip")?.id).toBe("docs");
+    expect(nextTask(withTasks({ ...migration, state: "done" }, api, docs), "pip")?.id).toBe("api");
+  });
+
   it("finds tasks left under way by a runner that stopped, but not the one being worked", () => {
     const crib = withTasks(
       task("cut-short", "active", 0),

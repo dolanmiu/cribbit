@@ -40,7 +40,8 @@ Crypto, which both have too.
   each critter, and `runnerDuties` turns the crib into data duties for one
   runner, among them `cook`, which starts a hungry critter's meal when the
   larder and the kitchen allow one, and `setOff`, which starts what someone
-  sent a critter to do once it's free (`dropOrder` when it can't be done). `taskQueue` reads a critter's queue (`nextTask`, `strandedTasks`,
+  sent a critter to do once it's free (`dropOrder` when it can't be done). `taskQueue` reads a critter's queue (`nextTask`, which passes over a
+  task still waiting for others' work, by `awaitedBy`, `strandedTasks`,
   `nextOrder`) and works out a `statusChange`, which starts a break the moment
   a task ends if a need is low; `onBreak` says whether that break still holds
   up the next task. `openQuestion` is what a critter asks while an answer can
@@ -159,7 +160,8 @@ Crypto, which both have too.
   agent with a reason), keeps boards, notes and whiteboards, leaves
   keepsakes, and shares work out (`taskTools`: `list_critters` reads the
   household through `householdStore`, and `queue_task` queues a task for
-  another critter, marked `queuedBy`, within `sharingLimits`). `cribToolsOn` makes them afresh for each agent, on a Firestore
+  another critter, marked `queuedBy`, within `sharingLimits`, perhaps
+  waiting for other tasks it names in `after`). `cribToolsOn` makes them afresh for each agent, on a Firestore
   connection, as whoever runs the critter, and each tool that settles on a
   piece says so through `visit`, which the runner passes to its task
   runner's `visit` so the critter goes and works there (`workingAt`). The runner hosts them itself:

@@ -29,6 +29,8 @@ export type NewTask = {
   readonly createdBy: string;
   /** The critter whose agent queued it through the crib's tools; left out when a person does. */
   readonly queuedBy?: string;
+  /** Tasks it waits for, by id, when it's one step of a job that needs others' work first. */
+  readonly after?: readonly string[];
 };
 
 /** How a task ended, as its runner writes it. */

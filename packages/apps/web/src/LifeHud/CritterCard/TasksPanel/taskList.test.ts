@@ -16,6 +16,30 @@ const task = (id: string, state: QueuedTask["state"], order: number, critterId =
 });
 
 describe("taskList", () => {
+  it("says what a task held up by other work is waiting for", () => {
+    const list = taskList(
+      [
+        { ...task("migration", "failed", 0, "clover"), title: "Write the migration" },
+        { ...task("tests", "active", 1), title: "Cover it" },
+        { ...task("api", "queued", 2), after: ["migration", "tests", "gone"] },
+        { ...task("docs", "queued", 3), after: ["tests"] },
+        task("free", "queued", 4),
+      ],
+      "pip",
+      [{ id: "clover", name: "Clover" }],
+    );
+
+    expect(list.rows.map(({ id, label, after }) => [id, label, after])).toEqual([
+      ["tests", "Working", null],
+      [
+        "api",
+        "Held up",
+        "After “Write the migration” (Clover), which didn't finish, “Cover it”, and work that was taken back",
+      ],
+      ["docs", "Held up", "After “Cover it”"],
+    ]);
+  });
+
   it("says when work under way is stopping, and once it has stopped", () => {
     const stop = { by: "sam", atMs: 1 };
     const list = taskList(
