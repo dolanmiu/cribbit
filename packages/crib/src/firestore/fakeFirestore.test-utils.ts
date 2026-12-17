@@ -79,7 +79,14 @@ export const firestore = (() => {
   const remove = (path: string) => {
     docs.delete(path);
   };
-  const notifyAll = () => listeners.forEach((listener) => listener.notify());
+  /**
+   * Tells every listener of a write on a later turn, as Firestore raises its
+   * snapshot events for a local write from its own queue, never inside the
+   * write call: a listener that writes hears its own write after it returns.
+   * It still comes before the write's promise settles, as the real one does
+   * before the server has the write, so a test awaiting a write sees it heard.
+   */
+  const notifyAll = () => queueMicrotask(() => listeners.forEach((listener) => listener.notify()));
   /** A single write, refused as the rules would when `commits.before` throws. */
   const commit = async (apply: () => void) => {
     commits.before();
