@@ -5,6 +5,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { type PermissionAnswer, worktreesOf } from "@cribbit/crib/agents";
+import { createPluginSignIns } from "@cribbit/crib/plugins";
 import { cribToolsOn, toolsBridge } from "@cribbit/crib/tools";
 
 import { startBrowserSignIn } from "./account/browserSignIn";
@@ -30,7 +31,6 @@ import { serveCribTools } from "./mcp/serveCribTools";
 import { cribPlugins } from "./plugins/cribPlugins";
 import { pluginLogins, pluginLoginsFile } from "./plugins/pluginLogins";
 import { runPluginsCommand } from "./plugins/pluginsCommand";
-import { createPluginSignIns } from "./plugins/pluginSignIns";
 import { signInToPlugin } from "./plugins/signInToPlugin";
 import { connectFirebase, sessionFile } from "./services/firebase";
 import { readSettings } from "./settings";

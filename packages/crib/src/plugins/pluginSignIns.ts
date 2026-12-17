@@ -1,8 +1,7 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 import { auth, type FetchLike } from "@modelcontextprotocol/client";
 
-import type { SignedIn } from "@cribbit/crib/agents";
-
+import type { SignedIn } from "../agents/crewmate";
 import { loginProvider } from "./loginProvider";
 import type { PluginLogin, PluginLogins } from "./pluginLogins";
 
@@ -157,3 +156,6 @@ export const createPluginSignIns = (options: {
     },
   };
 };
+
+/** Hands agents the plugins this computer is signed in to: `createPluginSignIns`. */
+export type PluginSignIns = ReturnType<typeof createPluginSignIns>;

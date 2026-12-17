@@ -7,6 +7,7 @@ mod crib_tools;
 mod files;
 mod git;
 mod outside_links;
+mod plugin_logins;
 mod sign_in;
 
 use tauri::{Manager, RunEvent, WebviewWindowBuilder};
@@ -21,6 +22,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         // Lends the window the web's notifications, which the meadow tells of waiting critters with.
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_http::init())
         .manage(sign_in::SignIns::default())
         .manage(agents::Agents::default())
         .manage(crib_tools::CribTools::default())
@@ -42,6 +44,8 @@ fn main() {
             files::copy_path,
             files::same_file,
             git::run_gh,
+            plugin_logins::read_plugin_logins,
+            plugin_logins::write_plugin_logins,
             git::run_git,
             agent_turns::take_agent_turn,
             agent_turns::give_agent_turn,

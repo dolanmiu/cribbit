@@ -4,9 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { createPluginSignIns, type PluginLogins } from "@cribbit/crib/plugins";
+
 import { fakeSignInServer, pluginUrl } from "./fakeSignInServer.test-utils";
-import { type PluginLogins, pluginLogins } from "./pluginLogins";
-import { createPluginSignIns } from "./pluginSignIns";
+import { pluginLogins } from "./pluginLogins";
 import { signInToPlugin } from "./signInToPlugin";
 
 let folder: string;

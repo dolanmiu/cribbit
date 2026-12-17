@@ -10,6 +10,7 @@
     "./agents": "./src/agents/index.ts",
     "./firestore": "./src/firestore/index.ts",
     "./firestore/read": "./src/firestore/readCrib.ts",
+    "./plugins": "./src/plugins/index.ts",
     "./tools": "./src/tools/index.ts",
     "./testing/fakeFirestore": "./src/firestore/fakeFirestore.test-utils.ts",
     "./testing/seedCrib": "./src/firestore/seedCrib.test-utils.ts",

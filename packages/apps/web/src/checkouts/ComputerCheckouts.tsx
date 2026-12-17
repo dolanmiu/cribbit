@@ -174,6 +174,7 @@ export const ComputerCheckouts = ({
           cribs={cribs}
           machine={computer.machine}
           hostCribTools={computer.hostCribTools}
+          signIntoPlugins={computer.signIntoPlugins}
           worktreesFolder={computer.worktreesFolder}
           key={checkout.home}
           onWork={(critterId, state) => setWork((before) => ({ ...before, [critterId]: state }))}

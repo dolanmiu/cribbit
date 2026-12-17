@@ -416,9 +416,14 @@ commands as it runs agents, each leading a process group of its own.
 
 The desktop app's agents get the crib's own tools, as the terminal's do (see
 [Crib tools](./crib-tools.md)), and chat on the bench and look hooks up again as the terminal's do
-(see [Chats](#chats) and [Hooks](#hooks)). For now they work without the crib's
-plugins, which reach agents through the terminal; run `cribbit` in a checkout for those. Nothing in
-the app turns chats or refreshes off yet, as the terminal's `--no-chats` and `--no-refresh` do.
+(see [Chats](#chats) and [Hooks](#hooks)). They get the crib's plugins too (see
+[the CLI](./cli.md#plugins)), signed in to as the terminal's are: the app reads and refreshes the
+same `plugin-logins.json` (`read_plugin_logins`, `write_plugin_logins`), so a plugin signed in to
+with `cribbit plugins sign-in` works in the app as well, and one that needs signing in is left out
+and said so once. The app has no sign-in page of its own yet, so signing in to a plugin is done in a
+terminal on the same computer. A plugin's servers send no CORS a web view would need, so the
+window reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side. Nothing in the
+app turns chats or refreshes off yet, as the terminal's `--no-chats` and `--no-refresh` do.
 
 ### Answering from the meadow
 

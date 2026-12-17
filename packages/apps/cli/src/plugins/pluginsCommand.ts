@@ -2,8 +2,7 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 
 import { pluginServers } from "@cribbit/crib/agents";
 import type { StoredPlugin } from "@cribbit/crib/firestore";
-
-import type { PluginLogins } from "./pluginLogins";
+import type { PluginLogins } from "@cribbit/crib/plugins";
 
 /** What `cribbit plugins` was asked to do. */
 export type PluginsAction =
