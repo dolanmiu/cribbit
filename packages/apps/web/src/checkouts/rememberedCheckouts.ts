@@ -7,6 +7,39 @@ const checkoutsKey = (uid: string, cribId: string): string => `cribbit:checkouts
 /** Where this computer keeps the agent its checkouts' tasks run with. */
 const agentKey = "cribbit:agent";
 
+/** Where this computer keeps what its checkouts' agents do beyond their tasks. */
+const beyondTasksKey = "cribbit:beyondTasks";
+
+/**
+ * What this computer's checkouts' agents do beyond their tasks, each an
+ * agent's turn that costs tokens: chat on the bench on their social breaks,
+ * and look the hooks they wired up again when they come due, as a terminal
+ * does unless it's run with `--no-chats` or `--no-refresh`.
+ */
+export type BeyondTasks = { readonly chats: boolean; readonly refresh: boolean };
+
+/** What this computer's checkouts' agents do beyond their tasks: both, unless turned off here. */
+export const rememberedBeyondTasks = (): BeyondTasks => {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(beyondTasksKey) ?? "{}");
+    const { chats, refresh } = (
+      typeof stored === "object" && stored !== null ? stored : {}
+    ) as Record<string, unknown>;
+
+    return { chats: chats !== false, refresh: refresh !== false };
+  } catch {
+    return { chats: true, refresh: true };
+  }
+};
+
+export const rememberBeyondTasks = (beyond: BeyondTasks): void => {
+  try {
+    window.localStorage.setItem(beyondTasksKey, JSON.stringify(beyond));
+  } catch {
+    // Only the choice is lost, which falls back to doing both.
+  }
+};
+
 /** A checkout someone runs here: its top folder, and how many critters its crew has. */
 export type RememberedCheckout = { readonly path: string; readonly crew: number };
 

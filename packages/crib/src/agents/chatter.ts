@@ -33,8 +33,11 @@ export type ChatterOptions = {
    */
   readonly cwd: () => Promise<string>;
   readonly chats: Pick<ChatStore, "watch" | "start" | "say" | "end">;
-  /** Whether the agent may chat. Without it, the chatter ends any chat it's drawn into. */
-  readonly willChat: boolean;
+  /**
+   * Whether the agent may chat, asked afresh each time, so a runner can turn
+   * chats off while it runs. Without it, the chatter ends any chat it's drawn into.
+   */
+  readonly willChat: () => boolean;
   readonly now: () => number;
   /** How often to see whether a break has begun, since time passing writes nothing. */
   readonly lookEveryMs: number;
@@ -134,7 +137,7 @@ export const startChatter = (options: ChatterOptions): Chatter => {
 
     const nowMs = now();
     const mine = chatWith(chats, critterId, nowMs);
-    const launch = options.willChat ? options.launch : null;
+    const launch = options.willChat() ? options.launch : null;
 
     if (mine !== null) {
       if (whoseTurn(mine, nowMs) !== critterId) {

@@ -99,7 +99,7 @@ const start = (
         return () => {};
       },
     },
-    willChat,
+    willChat: () => willChat,
     now: () => Date.now(),
     lookEveryMs: 60_000,
     onNote: (line) => notes.push(line),

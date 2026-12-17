@@ -68,3 +68,14 @@
   grid-row: 1 / span 3;
   grid-column: 2;
 }
+
+.here-checkouts__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--deep-leaf);
+}
+
+.here-checkouts__choice input {
+  accent-color: #b4756b;
+}

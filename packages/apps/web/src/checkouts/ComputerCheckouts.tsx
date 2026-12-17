@@ -8,8 +8,10 @@ import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
 import { type AddedCheckout, type Checkouts, CheckoutsContext } from "./CheckoutsContext";
 import {
   rememberAgent,
+  rememberBeyondTasks,
   rememberCheckouts,
   rememberedAgent,
+  rememberedBeyondTasks,
   rememberedCheckouts,
 } from "./rememberedCheckouts";
 import type { ThisComputer } from "./thisComputer";
@@ -56,6 +58,7 @@ export const ComputerCheckouts = ({
   const [work, setWork] = useState<Readonly<Record<string, WorkState>>>({});
   const [agent, setAgent] = useState(rememberedAgent);
   const [atOnce, setAtOnce] = useState<number | null | undefined>(undefined);
+  const [beyondTasks, setBeyondTasks] = useState(rememberedBeyondTasks);
   const choice = useMemo(
     (): AgentChoice => ({ kind: "chosen", label: agent.label, launch: agent.launch }),
     [agent],
@@ -158,8 +161,13 @@ export const ComputerCheckouts = ({
         setKept((before) => before.map((each) => (each.path === path ? { path, crew } : each))),
       atOnce,
       limitAgents,
+      beyondTasks,
+      setBeyondTasks: (beyond) => {
+        rememberBeyondTasks(beyond);
+        setBeyondTasks(beyond);
+      },
     }),
-    [list, work, problem, agent, add, atOnce, limitAgents],
+    [list, work, problem, agent, add, atOnce, limitAgents, beyondTasks],
   );
 
   return (
@@ -168,6 +176,7 @@ export const ComputerCheckouts = ({
         <CheckoutRunner
           account={account}
           agent={choice}
+          beyondTasks={beyondTasks}
           checkout={checkout}
           crib={crib}
           chatFolder={computer.chatFolder}
