@@ -10,9 +10,9 @@ and keeps them running. See `packages/docs/docs/running-a-crib.md`
 
 ## Layout
 
-- `main.ts` is the entry point: it signs in, follows the hosted cribs and
-  runs each one until `SIGTERM` or `SIGINT`, when it leaves them all so their
-  critters are free at once.
+- `main.ts` is the entry point: it signs in, follows the hosted cribs and the
+  roster, and runs its share of the cribs until `SIGTERM` or `SIGINT`, when it
+  leaves them all, and the roster, so their critters are free at once.
 - `services/firebase.ts` signs in as Cribbit's own account. It mints a custom
   token carrying the `server` claim with the Admin SDK, then signs in to the
   client SDK every runner uses, so the rules hold the server to the same
@@ -22,6 +22,9 @@ and keeps them running. See `packages/docs/docs/running-a-crib.md`
 - `hostedCribs.ts` follows the ids of the cribs marked hosted.
 - `cribHost.ts` keeps exactly those cribs running, one runner each, leaving
   any that drop off the list and trying again after a crib whose watch fails.
+- `serverRoster.ts` puts the server on the roster of servers (`servers/`),
+  beating, and follows who else is running; `shareOut.ts` picks its share of
+  the hosted cribs by rendezvous hashing, so `main.ts` hosts only those.
 - `serverAccount.ts` is the account the server signs in as and the runner it
   runs each crib with: kind `server`, offering the critters with no home.
 - `grantHosting.ts` and `hostingClaim.ts` hand out the `hosted` claim by

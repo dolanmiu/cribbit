@@ -17,6 +17,7 @@ rules accept it.
 ```
 users/{uid}                          UserDocument
 invites/{code}                       InviteDocument
+servers/{serverId}                   ServerDocument (one of Cribbit's servers, while it runs)
 cribs/{cribId}                       CribDocument (name, owner, hosting, shared clock)
 cribs/{cribId}/members/{uid}         MemberDocument (id is the member's uid)
 cribs/{cribId}/plans/main            PlanDocument (every wall and fitting)

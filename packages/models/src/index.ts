@@ -76,7 +76,7 @@ export { limits } from "./limits";
 export type { MemberDocument, MemberRole } from "./member";
 export { memberRoles, memberSchema } from "./member";
 export type { CribCollection } from "./paths";
-export { collections, cribChildPath, cribPath, invitePath, userPath } from "./paths";
+export { collections, cribChildPath, cribPath, invitePath, serverPath, userPath } from "./paths";
 export type { OpeningKind, PlanDocument, StoredOpening, StoredWall, StoredWallNode } from "./plan";
 export { mainPlanId, openingKinds, planSchema } from "./plan";
 export type {
@@ -100,6 +100,8 @@ export type { LeaseDocument, RunnerDocument, RunnerKind, RunnerSettings } from "
 export type { TalliesDocument, TallyKind } from "./tally";
 export { mainTalliesId, talliesSchema, tallyKinds } from "./tally";
 export { leaseSchema, runnerKinds, runnerSchema, runnerSettings, serverClaim } from "./runner";
+export type { ServerDocument } from "./hostServer";
+export { serverSchema } from "./hostServer";
 export type {
   ReviewVerdict,
   TaskDocument,

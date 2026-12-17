@@ -85,6 +85,7 @@ and the rules are generated from those schemas.
 | -------------------- | ---------------------------------------------------------------------------------- |
 | `users/{uid}`        | Someone who has signed in. Only they read or write it                              |
 | `invites/{code}`     | An open invitation into a crib, under an unguessable code                          |
+| `servers/{id}`       | One of Cribbit's servers while it runs, which they share the hosted cribs out by   |
 | `cribs/{cribId}`     | A household: its name, owner, whether it's hosted, its clock and owner's time zone |
 | `members/{uid}`      | One person's place in the crib, as its `owner` or a `player`                       |
 | `plans/main`         | Everything built, in one document, so each gesture is one transaction              |

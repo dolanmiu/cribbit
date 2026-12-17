@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { cribChildPath, cribPath, invitePath, userPath } from "./paths";
+import { cribChildPath, cribPath, invitePath, serverPath, userPath } from "./paths";
 
 describe("paths", () => {
   it("builds top-level document paths", () => {
     expect(userPath("u1")).toBe("users/u1");
     expect(invitePath("c0de")).toBe("invites/c0de");
     expect(cribPath("crib1")).toBe("cribs/crib1");
+    expect(serverPath("s1")).toBe("servers/s1");
   });
 
   it("builds a crib's collections and the documents in them", () => {

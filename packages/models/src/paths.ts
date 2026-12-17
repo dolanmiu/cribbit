@@ -29,6 +29,7 @@ export const collections = {
   chats: "chats",
   runners: "runners",
   leases: "leases",
+  servers: "servers",
 } as const;
 
 /** The subcollections of a crib, which hold everything that happens inside it. */
@@ -67,6 +68,10 @@ export const invitePath = (code: string): string => {
 
 export const cribPath = (cribId: string): string => {
   return `${collections.cribs}/${cribId}`;
+};
+
+export const serverPath = (serverId: string): string => {
+  return `${collections.servers}/${serverId}`;
 };
 
 /** A collection inside a crib, or one document in it when `id` is given. */
