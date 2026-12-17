@@ -70,7 +70,8 @@ body {
   position: absolute;
   top: 1.5rem;
   left: 50%;
-  max-width: min(26rem, calc(100% - 2rem));
+  width: max-content;
+  max-width: min(32rem, calc(100% - 2rem));
   margin: 0;
   padding: 0.35rem 0.85rem;
   border-radius: 999px;
@@ -78,6 +79,7 @@ body {
   color: var(--muted-foreground);
   font-size: 0.9rem;
   text-align: center;
+  text-wrap: balance;
   transform: translateX(-50%);
 }
 
