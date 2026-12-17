@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { StoredPlugin } from "@cribbit/crib/firestore";
+import type { PluginLogin } from "@cribbit/crib/plugins";
 
-import type { PluginLogin } from "./pluginLogins";
 import { type PluginsCommandServices, runPluginsCommand } from "./pluginsCommand";
 
 const plugin = (id: string, name: string, url: string): StoredPlugin => ({

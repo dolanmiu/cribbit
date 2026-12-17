@@ -60,7 +60,7 @@ pub(crate) fn new_id() -> Result<String, getrandom::Error> {
 }
 
 /// Makes `dir` and the file at `path` for its owner alone, as the terminal does.
-fn create_private(dir: &Path, path: &Path) -> io::Result<fs::File> {
+pub(crate) fn create_private(dir: &Path, path: &Path) -> io::Result<fs::File> {
     let mut folder = fs::DirBuilder::new();
     let mut file = fs::OpenOptions::new();
 

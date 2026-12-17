@@ -357,7 +357,7 @@ Before each task, the terminal hands the agent each plugin it's signed in to wit
 rather than the agent, since an agent working through a task has no one to show a sign-in page to,
 and so every agent gets the same plugins. A plugin that needs signing in and isn't is left out, and
 the terminal says so once. `cribbit plugins sign-out Notion` forgets one sign-in, and `cribbit
-sign-out` forgets them all.
+sign-out` forgets them all. The desktop app hands its agents the same sign-ins, from the same file.
 
 ### Keeping hooks current
 

@@ -1,6 +1,7 @@
+import type { McpServer } from "@agentclientprotocol/sdk";
 import { createContext, useContext } from "react";
 
-import type { AgentOutcome, AgentTask, AgentTurns, Machine } from "@cribbit/crib/agents";
+import type { AgentOutcome, AgentTask, AgentTurns, Machine, SignedIn } from "@cribbit/crib/agents";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 /**
@@ -23,6 +24,12 @@ export type ThisComputer = {
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** Hosts the crib's tools here for a checkout's agent, as the terminal does for its own. */
   readonly hostCribTools: HostCribTools;
+  /**
+   * The crib's plugins as an agent gets them on this computer: those signed
+   * in to here, the terminal's sign-ins included, with their tokens, and
+   * those that need someone to sign in left out.
+   */
+  readonly signIntoPlugins: (servers: readonly McpServer[]) => Promise<SignedIn>;
   /**
    * Git, `gh`, files and setup commands, so a task's report says what git
    * shows it did, and work asking for a pull request is done in a worktree

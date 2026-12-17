@@ -38,6 +38,11 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
       servers: [bridge],
       stop: async () => {},
     })),
+    // Every plugin is handed over as it is, signed in to or needing none.
+    signIntoPlugins: vi.fn<ThisComputer["signIntoPlugins"]>(async (servers) => ({
+      servers: [...servers],
+      needSignIn: [],
+    })),
     machine: {
       // Each checkout is a folder git doesn't know, unless a test says otherwise.
       git: vi.fn<Machine["git"]>(async () => {

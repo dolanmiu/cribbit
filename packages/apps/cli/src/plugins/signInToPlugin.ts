@@ -3,9 +3,9 @@ import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
+import { loginProvider, type PluginLogins } from "@cribbit/crib/plugins";
+
 import { answer, sameCode } from "../account/loopback";
-import { loginProvider } from "./loginProvider";
-import type { PluginLogins } from "./pluginLogins";
 
 /** How long a sign-in waits for the browser to come back before giving up. */
 const waitMs = 5 * 60_000;

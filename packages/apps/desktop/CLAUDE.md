@@ -26,9 +26,16 @@ The window's own side of running checkouts lives in the web app
   since a new-window handler can only be set on a window built in code.
 - `tauri-plugin-notification` lends the window the web's `Notification`, which
   the meadow tells of waiting critters with (`src/notifications` in the web
-  app). `capabilities/main.json` lets the window use it, and is the window's
-  only capability: everything else it asks of the app is the app's own
-  commands, which every window may call.
+  app). `tauri-plugin-http` lends it a `fetch` that goes through Rust, so it
+  reaches the crib's plugins' servers and their sign-in servers, which send
+  no CORS a web view needs (`desktopPlugins` in the web app).
+  `capabilities/main.json` lets the window use both, any `http` or `https`
+  address for the second, and is the window's only capability: everything
+  else it asks of the app is the app's own commands, which every window may
+  call.
+- `src-tauri/src/plugin_logins.rs` reads and writes the terminal's
+  `plugin-logins.json`, privately and whole, so the window hands agents the
+  plugins this computer is signed in to, as the terminal does.
 - `src-tauri/src/agents` starts the agents behind the critters of this
   computer's checkouts. The window runs each task over ACP with the same
   `createTaskRunner` and `runAcpTask` the terminal uses (`@cribbit/crib/agents`),

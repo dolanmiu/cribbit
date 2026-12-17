@@ -38,6 +38,7 @@ export type CheckoutRunnerOptions = {
   readonly agent: AgentChoice;
   readonly runAgent: ThisComputer["runAgent"];
   readonly hostCribTools: ThisComputer["hostCribTools"];
+  readonly signIntoPlugins: ThisComputer["signIntoPlugins"];
   /** Git and the rest, to measure what each task did and keep worktrees for pull requests. */
   readonly machine: ThisComputer["machine"];
   readonly worktreesFolder: ThisComputer["worktreesFolder"];
@@ -89,6 +90,7 @@ export const useCheckoutRunner = ({
   agent,
   runAgent,
   hostCribTools,
+  signIntoPlugins,
   machine,
   worktreesFolder,
   chatFolder,
@@ -129,6 +131,8 @@ export const useCheckoutRunner = ({
     // Without a folder for them, a task to be done apart fails, saying why.
     worktrees.catch(overtaken);
     const apart: Workplaces = async (task) => (await worktrees)(task);
+    // The crew says each plugin that needs signing in once between them.
+    const toldToSignIn = new Set<string>();
     const atWork = crew.map((crewmate) =>
       startCrewmate({
         cribId,
@@ -142,8 +146,12 @@ export const useCheckoutRunner = ({
         agent,
         runAgent,
         turns,
-        // The crib's plugins reach agents through the terminal for now.
         hostCribTools,
+        plugins: () => latest.current.plugins,
+        signIntoPlugins,
+        signInNote: (name) =>
+          `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}" in a terminal on this computer.`,
+        toldToSignIn,
         writes: cribs,
         tasks: cribs,
         keepsakes: cribs.keepsakes,
@@ -229,6 +237,7 @@ export const useCheckoutRunner = ({
     agent,
     runAgent,
     hostCribTools,
+    signIntoPlugins,
     machine,
     worktreesFolder,
     chatFolder,
