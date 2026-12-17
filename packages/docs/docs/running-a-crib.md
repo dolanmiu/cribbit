@@ -170,6 +170,15 @@ starts it again at play.
 Duties are data, so the sharing logic is tested without Firestore, and each duty is one small
 write.
 
+A runner works its duties out by the server's time, not its computer's. The stamps it compares,
+such as each runner's last beat, are the server's, and so is the time the rules judge its writes
+by. A computer whose clock ran a few minutes ahead would otherwise count every other runner gone,
+and try claims the rules refuse, and count itself gone too, beating on every look and taking no
+other part. Each of its own beats (`join` and `heartbeat`) is stamped with the server's time, so it
+measures how far its clock is from the server's (`measureClockDrift`): the stamp less its own time
+halfway through the write. Firestore shows a stamp still on its way as the computer's own time, so a
+beat counts once its write lands, and one the rules refuse counts for nothing.
+
 ## Running tasks
 
 A task belongs to a critter and waits in its queue, in `order`, until the critter's runner takes it
@@ -658,9 +667,3 @@ done once by hand in the `cribbit-app` project:
   servers would share cribs out between themselves the same way runners share critters.
 - **Agents.** The server runs critters' lives but not their agents yet. That needs a checkout and a
   sandbox for each task on the server.
-
-## Still to come for local cribs
-
-- **Clock drift.** Liveness is judged by each computer's own clock, so one running far ahead keeps
-  trying claims the rules refuse until the others' beats catch up. Measuring the offset from the
-  runner's own heartbeat would remove that.

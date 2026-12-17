@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
@@ -24,6 +24,10 @@ const heldWrites = () => {
   return { perform, pending };
 };
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("createDutyPerformer", () => {
   it("starts each duty once while it is under way, and again once it settles", async () => {
     const writes = heldWrites();
@@ -46,6 +50,30 @@ describe("createDutyPerformer", () => {
     perform(alone, now);
 
     expect(writes.perform).toHaveBeenCalledTimes(5);
+  });
+
+  it("takes its part on a computer whose clock runs ahead, once its own beat shows how far", async () => {
+    const serverMs = Date.UTC(2026, 11, 17, 12);
+    vi.useFakeTimers();
+    vi.setSystemTime(serverMs + 5 * 60_000);
+    const perform = vi.fn<RunnerWrites["perform"]>(async () => {});
+    const performer = createDutyPerformer({ perform }, "crib-1", runner);
+    const beating = (heartbeatAtMs: number) => ({
+      ...sampleCrib(),
+      runners: [sampleRunner({ startedAtMs: serverMs - 60_000, heartbeatAtMs })],
+    });
+    const duties = () => perform.mock.calls.map(([, , duty]) => duty.type);
+
+    // By its own clock its last beat is five minutes old, so others would count it gone.
+    performer(beating(serverMs - 25_000), Date.now());
+
+    expect(duties()).toEqual(["heartbeat"]);
+
+    await vi.advanceTimersByTimeAsync(0);
+    perform.mockClear();
+    performer(beating(serverMs), Date.now());
+
+    expect(duties()).toEqual(["claim", "claim", "claim"]);
   });
 
   it("joins a crib it is not in yet, writing on behalf of its runner", () => {
