@@ -210,6 +210,42 @@ describe("createTaskWrites", () => {
     });
   });
 
+  it("asks to take an agent's finished work back until its runner answers, which it does once", async () => {
+    const tasks = createTaskWrites(db);
+    const undoOf = () =>
+      (firestore.docs.get("cribs/crib-1/tasks/t1") as { undo: unknown } | undefined)?.undo;
+
+    await tasks.queue("crib-1", {
+      id: "t1",
+      critterId: "fern",
+      title: "t1",
+      order: 0,
+      createdBy: "u",
+    });
+    await tasks.askToUndo("crib-1", "t1", "pip-uid");
+
+    expect(undoOf()).toBeNull();
+
+    await tasks.setState("crib-1", "t1", "active");
+    await tasks.end("crib-1", "t1", { state: "done", report: "Fixed it.", uid: "fern-uid" });
+    await tasks.askToUndo("crib-1", "t1", "pip-uid");
+    await tasks.askToUndo("crib-1", "t1", "sam-uid");
+
+    expect(undoOf()).toMatchObject({ by: "pip-uid", said: null });
+
+    await tasks.answerUndo("crib-1", "t1", "Put clock.ts back as it was before it.");
+    await tasks.answerUndo("crib-1", "t1", "Again.");
+
+    expect(undoOf()).toMatchObject({
+      by: "pip-uid",
+      said: "Put clock.ts back as it was before it.",
+    });
+
+    await tasks.askToUndo("crib-1", "t1", "sam-uid");
+
+    expect(undoOf()).toMatchObject({ by: "sam-uid", said: null });
+  });
+
   it("keeps the conversation of work under way, once", async () => {
     const tasks = createTaskWrites(db);
     const session = { id: "session-1", agent: "claude-acp" };

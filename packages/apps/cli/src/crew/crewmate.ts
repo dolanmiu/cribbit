@@ -43,6 +43,8 @@ export type CrewmateOptions = {
   readonly writes: TaskRunnerOptions["writes"];
   readonly tasks: TaskRunnerOptions["tasks"];
   readonly keepsakes?: TaskRunnerOptions["keepsakes"];
+  /** Takes a task's changes back in the checkout, from the checkpoints kept around it. */
+  readonly undo?: TaskRunnerOptions["undo"];
   readonly onWork: (work: WorkState) => void;
 };
 
@@ -124,6 +126,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     writes: options.writes,
     tasks: options.tasks,
     keepsakes: options.keepsakes,
+    undo: options.undo,
     onWork: options.onWork,
   });
 

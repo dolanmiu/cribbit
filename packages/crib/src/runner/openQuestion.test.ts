@@ -79,6 +79,7 @@ describe("waitingCount", () => {
       agent: null,
       scout: false,
       pullRequest: false,
+      undo: null,
       session: null,
     });
     const crib = cloverAsks(null);

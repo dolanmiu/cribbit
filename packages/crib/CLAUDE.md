@@ -144,7 +144,9 @@ Crypto, which both have too.
   another try at some work picks up the earlier try's session where the same
   agent can (`pickUp`, `openSession`); finished work that asks for a pull
   request is handed to its place's `deliver` (`workIn`), and the pull
-  request left as the task's keepsake (`pullRequestKeepsake`);
+  request left as the task's keepsake (`pullRequestKeepsake`); an ask to
+  take finished work back is answered once the critter has no work in hand,
+  by the runner's `undo` (`createUndoing`);
   `runAcpTask` runs
   one task over any ACP `Stream`, turning permission requests into
   `PermissionQuestion`s and handing an agent each message from its

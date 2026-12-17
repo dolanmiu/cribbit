@@ -80,7 +80,8 @@
     "firebaseapp",
     "appspot",
     "tasklist",
-    "EPERM"
+    "EPERM",
+    "committerdate"
   ],
   "ignorePaths": [
     "**/dist/**",

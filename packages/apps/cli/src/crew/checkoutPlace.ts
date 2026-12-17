@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import type { Workplaces } from "@cribbit/crib/agents";
 
+import { keepCheckpoint } from "./checkpoints";
 import { changedIn, type Commits, commitsSince, describeCommits, filesOf } from "./gitFacts";
 import { type Git, git } from "./worktrees";
 
@@ -31,10 +32,15 @@ export const checkoutReport = (
  * changed while the task ran count as the task's; one they had already
  * changed and the agent changed further goes unnamed. A folder that isn't a
  * git checkout says nothing.
+ *
+ * It keeps the checkout as it was before the task and after it, as
+ * checkpoints, so the task's changes can be taken back (`undoIn`). A
+ * checkpoint that couldn't be kept, such as in a checkout with no commits
+ * yet, leaves the task as it is, which then can't be taken back.
  */
 export const checkoutPlaceOf =
   (checkout: string, runGit: Git = git): Workplaces =>
-  async () => {
+  async ({ id }) => {
     if (!existsSync(join(checkout, ".git"))) {
       return { cwd: checkout, brief: "", leave: async () => null };
     }
@@ -42,11 +48,22 @@ export const checkoutPlaceOf =
     // A checkout with no commits yet has no start to count from.
     const start = await runGit(checkout, ["rev-parse", "--verify", "HEAD"]).catch(() => null);
     const before = await changedIn(checkout, runGit);
+    const kept =
+      start === null
+        ? false
+        : await keepCheckpoint(checkout, id, "before", runGit).then(
+            () => true,
+            () => false,
+          );
 
     return {
       cwd: checkout,
       brief: "",
       leave: async () => {
+        if (kept) {
+          await keepCheckpoint(checkout, id, "after", runGit).catch(() => {});
+        }
+
         const branch = await runGit(checkout, ["branch", "--show-current"]);
         const after = await changedIn(checkout, runGit);
         const commits = start === null ? null : await commitsSince(checkout, runGit, start, "HEAD");

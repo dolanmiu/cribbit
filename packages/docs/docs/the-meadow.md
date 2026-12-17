@@ -133,6 +133,11 @@ While the critter is at work, you have three choices for what you type:
 - **Stop** (the square beside the work in hand) ends the work. The task says **Stopping** until
   the agent has stopped, then **Stopped**. The work doesn't ask to be looked over: you already
   decided. Its changes may be half made, so check the checkout before you queue something new.
+- **Undo** (the arrow beside the work the critter last finished) takes its changes back, on the
+  computer that did it. The task says **Taking its changes back** until that computer has tried,
+  then what came of it, such as **Put clock.ts back as it was before it.** It never loses anything
+  done since: see [taking a task back](./cli.md#taking-a-task-back). For now only the terminal can;
+  the desktop app says so.
 
 When a critter's agent wants to do something that needs your say-so, such as editing a file or
 running a command, its card says **Pip needs you** and what the agent wants to do, with what would

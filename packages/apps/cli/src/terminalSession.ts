@@ -10,6 +10,7 @@ import {
   type AgentTurns,
   idleWork,
   type PermissionAnswer,
+  type UndoWork,
   type Workplaces,
   type WorkState,
 } from "@cribbit/crib/agents";
@@ -102,6 +103,8 @@ export type TerminalServices = {
    * what its agent said.
    */
   readonly checkoutPlace?: Workplaces;
+  /** Takes a task's changes back in the checkout, when someone in the meadow asks. */
+  readonly undo?: UndoWork;
   /** A task to add to the least busy crewmate's queue once the terminal is in the crib. */
   readonly queue?: string;
   /**
@@ -254,6 +257,7 @@ export const startTerminal = (
         checkout: checkout.path,
         workplace: services.crew?.workplace,
         checkoutPlace: services.checkoutPlace,
+        undo: services.undo,
         agent: services.agent,
         runAgent: services.runAgent,
         turns: services.turns,

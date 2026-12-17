@@ -46,6 +46,7 @@ const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
   agent: null,
   scout: false,
   pullRequest: false,
+  undo: null,
   session: null,
 });
 

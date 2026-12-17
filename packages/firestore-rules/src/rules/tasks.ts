@@ -85,6 +85,47 @@ const asksOfWork = (name: "message" | "stop"): string => {
 };
 
 /**
+ * The write asks for finished work's changes to be taken back, and does
+ * nothing else: work an agent did, which nobody has asked to undo, or whose
+ * last ask its runner has answered, as the signed-in person, stamped with
+ * the server's time, waiting for its runner.
+ */
+const asksToUndo = (): string => {
+  const undo = field<TaskDocument>(incoming, "undo");
+  const asked = storedOrDefault("undo");
+
+  return allOf(
+    changesOnly<TaskDocument>("undo", "updatedAt", ...filledIn("undo")),
+    `${field<TaskDocument>(stored, "state")} in ${listOf(finishedTaskStates)}`,
+    `${storedOrDefault("report")} != null`,
+    anyOf(`${asked} == null`, `${asked}.said != null`),
+    `${undo} != null`,
+    `${undo}.by == ${signedInUid}`,
+    `${undo}.at == request.time`,
+    `${undo}.said == null`,
+  );
+};
+
+/**
+ * The write answers the ask to undo some work, and does nothing else: once,
+ * keeping who asked and when.
+ */
+const answersUndo = (): string => {
+  const undo = field<TaskDocument>(incoming, "undo");
+  const asked = storedOrDefault("undo");
+
+  return allOf(
+    changesOnly<TaskDocument>("undo", "updatedAt", ...filledIn("undo")),
+    `${asked} != null`,
+    `${asked}.said == null`,
+    `${undo} != null`,
+    `${undo}.by == ${asked}.by`,
+    `${undo}.at == ${asked}.at`,
+    `${undo}.said != null`,
+  );
+};
+
+/**
  * The write keeps the conversation the agent of work under way opened, and
  * does nothing else: once, so a later try picks up the one the work had.
  */
@@ -130,7 +171,8 @@ const reviewsWork = (): string => {
  *
  * Anyone in the crib may tell the agent of work under way something, or ask
  * for the work to stop. A message waits for its runner to hand it over,
- * which clears it; a stop stays, to say who stopped the work.
+ * which clears it; a stop stays, to say who stopped the work. Anyone may ask
+ * for finished work's changes to be taken back, which its runner answers.
  */
 export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const followed = field<TaskDocument>(incoming, "followUpOf");
@@ -148,6 +190,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       `${field<TaskDocument>(incoming, "review")} == null`,
       `${field<TaskDocument>(incoming, "message")} == null`,
       `${field<TaskDocument>(incoming, "stop")} == null`,
+      `${field<TaskDocument>(incoming, "undo")} == null`,
       anyOf(`${followed} == null`, inCrib(collections.tasks, followed)),
       anyOf(`${asker} == null`, inCrib(collections.critters, asker)),
     ],
@@ -172,6 +215,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
         `${field<TaskDocument>(incoming, "message")} == null`,
       ),
       anyOf(keeps("stop"), asksOfWork("stop")),
+      anyOf(keeps("undo"), asksToUndo(), answersUndo()),
     ],
     // A hosted crib's runner reads the queue to see what each critter has to do.
     server: {},

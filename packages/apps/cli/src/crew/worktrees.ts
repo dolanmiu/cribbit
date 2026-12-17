@@ -18,10 +18,17 @@ const run = promisify(execFile);
  * Runs git in `cwd`, giving back what it printed, but for the line end. Only
  * the end is trimmed: `--porcelain` starts some entries with a space.
  */
-export type Git = (cwd: string, args: readonly string[]) => Promise<string>;
+export type Git = (
+  cwd: string,
+  args: readonly string[],
+  /** Variables to run it with beside the person's own, such as a scratch index. */
+  env?: Readonly<Record<string, string>>,
+) => Promise<string>;
 
-export const git: Git = async (cwd, args) =>
-  (await run("git", [...args], { cwd, env: withoutRepository(process.env) })).stdout.trimEnd();
+export const git: Git = async (cwd, args, env = {}) =>
+  (
+    await run("git", [...args], { cwd, env: { ...withoutRepository(process.env), ...env } })
+  ).stdout.trimEnd();
 
 /** How much of a task's title a branch keeps, so branch names stay readable. */
 const titleLength = 40;

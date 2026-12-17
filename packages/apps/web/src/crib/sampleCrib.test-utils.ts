@@ -169,6 +169,7 @@ export const useSampleCrib = (
   | "withdrawTask"
   | "tellTask"
   | "stopTask"
+  | "undoTask"
   | "reviewTask"
   | "setHosting"
   | "setTaskLimit"
@@ -329,6 +330,16 @@ export const useSampleCrib = (
       })),
     // Nobody runs the sample's critters, so a message is heard at once.
     tellTask: async (taskId) => crib.tasks.some(({ id }) => id === taskId),
+    // Nobody runs the sample's critters, so nothing answers.
+    undoTask: (taskId) =>
+      setCrib((current) => ({
+        ...current,
+        tasks: current.tasks.map((task) =>
+          task.id === taskId
+            ? { ...task, undo: { by: "sample", atMs: Date.now(), said: null } }
+            : task,
+        ),
+      })),
     stopTask: (taskId) =>
       setCrib((current) => ({
         ...current,

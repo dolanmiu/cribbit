@@ -44,6 +44,7 @@ const Harness = ({
         onQueue={queueTask ?? meadow.queueTask}
         onReview={reviewTask ?? meadow.reviewTask}
         onStop={meadow.stopTask}
+        onUndo={meadow.undoTask}
         onTell={tellTask ?? meadow.tellTask}
         onWithdraw={meadow.withdrawTask}
       />
