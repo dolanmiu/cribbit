@@ -33,7 +33,9 @@ describe("a task done apart from the checkout", () => {
 
     expect(workplace).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }));
     expect(runs[0].task.cwd).toBe("/worktrees/t1");
-    expect(runs[0].task.prompt).toBe("You're in a worktree of your own.\n\nFix the flaky test");
+    expect(runs[0].task.prompt).toMatch(
+      /^You're in a worktree of your own\.\n\nFix the flaky test\n\n/,
+    );
 
     runs[0].finish({ ok: true, summary: "Fixed it.", said: "Fixed it." });
     await vi.waitFor(() => expect(end).toHaveBeenCalled());
@@ -117,6 +119,6 @@ describe("a task done apart from the checkout", () => {
     taskRunner.look(cribWith([fixing]));
     await vi.waitFor(() => expect(runs).toHaveLength(1));
 
-    expect(runs[0].task.prompt).toBe("Fix the flaky test");
+    expect(runs[0].task.prompt).toMatch(/^Fix the flaky test\n\n/);
   });
 });

@@ -103,9 +103,11 @@ describe("reportOf", () => {
 });
 
 describe("promptFor", () => {
-  it("asks for new work in its own words", () => {
+  it("asks for new work in its own words, then to read and keep what its critter remembers", () => {
     expect(promptFor(task("a", { title: "Fix the flaky test" }), { tasks: [], critters: [] })).toBe(
-      "Fix the flaky test",
+      "Fix the flaky test\n\nBefore you start, read what you remember from earlier tasks with " +
+        "read_memory. Before you end, if you learned something a later task would want to know, " +
+        "keep it with write_memory.",
     );
   });
 
@@ -114,8 +116,10 @@ describe("promptFor", () => {
     const [pip] = crib.critters;
     const asked = task("a", { title: "Add the API route", queuedBy: pip.id });
 
-    expect(promptFor(asked, crib)).toBe(
-      `${pip.name}, another critter's agent in this Cribbit household, queued this task for you: Add the API route`,
+    expect(promptFor(asked, crib)).toMatch(
+      new RegExp(
+        `^${pip.name}, another critter's agent in this Cribbit household, queued this task for you: Add the API route\n\n`,
+      ),
     );
   });
 

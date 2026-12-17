@@ -237,6 +237,15 @@ const lookingBrief =
   "you found as a note with write_note, named after the question, where the crib has a " +
   "filing cabinet, then end with what you found in a few lines.";
 
+/**
+ * What every task tells its agent last. Each agent starts knowing nothing the
+ * earlier ones learned, so it reads what its critter remembers, and keeps
+ * what a later task would want to know (`registerMemoryTools`).
+ */
+const memoryBrief =
+  "Before you start, read what you remember from earlier tasks with read_memory. Before you " +
+  "end, if you learned something a later task would want to know, keep it with write_memory.";
+
 /** The work a task asks its agent for, new or taken up again. */
 const workFor = (task: QueuedTask, crib: Pick<RunningCrib, "tasks" | "critters">): string => {
   const earlier = crib.tasks.find(({ id }) => id === task.followUpOf);
@@ -273,8 +282,4 @@ const workFor = (task: QueuedTask, crib: Pick<RunningCrib, "tasks" | "critters">
 export const promptFor = (
   task: QueuedTask,
   crib: Pick<RunningCrib, "tasks" | "critters">,
-): string => {
-  const asked = workFor(task, crib);
-
-  return task.scout ? `${lookingBrief}\n\n${asked}` : asked;
-};
+): string => [...(task.scout ? [lookingBrief] : []), workFor(task, crib), memoryBrief].join("\n\n");

@@ -47,7 +47,7 @@ describe("taking turns with this computer's other agents", () => {
     asks[0].grant();
     await vi.waitFor(() => expect(runs).toHaveLength(1));
 
-    expect(runs[0].task.prompt).toBe("Fix the flaky test");
+    expect(runs[0].task.prompt).toMatch(/^Fix the flaky test\n\n/);
     expect(given).not.toHaveBeenCalled();
 
     runs[0].finish({ ok: true, summary: "Fixed it.", said: "Fixed it." });

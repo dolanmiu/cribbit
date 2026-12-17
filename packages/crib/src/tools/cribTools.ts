@@ -10,6 +10,7 @@ import type { BoardToolsContext } from "./boardAccess";
 import { registerBoardCopyTools } from "./boardCopyTools";
 import { registerBoardTools } from "./boardTools";
 import { type KeepsakeToolsContext, registerKeepsakeTools } from "./keepsakeTools";
+import { registerMemoryTools } from "./memoryTools";
 import { type NoteToolsContext, registerNoteTools } from "./noteTools";
 import { said } from "./said";
 import { registerTaskTools, type TaskToolsContext } from "./taskTools";
@@ -188,6 +189,7 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
   registerBoardTools(server, context);
   registerBoardCopyTools(server, context);
   registerNoteTools(server, context);
+  registerMemoryTools(server, context);
   registerWhiteboardTools(server, context);
   registerTaskTools(server, context);
 
