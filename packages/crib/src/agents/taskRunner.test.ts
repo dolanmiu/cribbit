@@ -30,7 +30,9 @@ describe("createTaskRunner", () => {
       ]),
     );
 
-    expect(runs.map(({ task }) => task.prompt)).toEqual(["Fix the flaky test"]);
+    expect(runs.map(({ task }) => task.prompt)).toEqual([
+      expect.stringMatching(/^Fix the flaky test\n\n/),
+    ]);
     expect(runs[0].task.cwd).toBe("/work/burrow");
     expect(latest()?.task).toEqual({ id: "first", title: "Fix the flaky test" });
 

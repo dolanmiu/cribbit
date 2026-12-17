@@ -233,7 +233,7 @@ describe("startTerminal", () => {
     expect(runAgent).toHaveBeenCalledWith(
       ["claude-acp"],
       expect.objectContaining({
-        prompt: "Fix the flaky test",
+        prompt: expect.stringMatching(/^Fix the flaky test\n\n/),
         cwd: "/work/burrow",
         mcpServers: [
           cribTools,

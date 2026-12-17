@@ -66,7 +66,7 @@ describe("createTaskRunner's reports", () => {
     expect(runs[0].task.onlyLooks).toBe(true);
     expect(runs[0].task.prompt).toMatch(/^This is a question to look into, not a change\./);
     expect(runs[0].task.prompt).toContain("File what you found as a note with write_note");
-    expect(runs[0].task.prompt.endsWith("\n\nWhy is the build slow?")).toBe(true);
+    expect(runs[0].task.prompt).toContain("\n\nWhy is the build slow?\n\n");
   });
 
   it("tells the agent of work sent back what the earlier task did and what's left", () => {

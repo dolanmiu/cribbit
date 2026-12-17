@@ -83,7 +83,7 @@ describe("a terminal running a crew", () => {
 
     await vi.waitFor(() => expect(runAgent).toHaveBeenCalledOnce());
     expect(runAgent.mock.calls[0][1]).toMatchObject({
-      prompt: "Fix the flaky test",
+      prompt: expect.stringMatching(/^Fix the flaky test\n\n/),
       cwd: checkout.path,
     });
 
@@ -99,7 +99,7 @@ describe("a terminal running a crew", () => {
 
     expect(workplace).toHaveBeenCalledOnce();
     expect(runAgent.mock.calls[1][1]).toMatchObject({
-      prompt: "You're in a worktree of your own.\n\nTidy the README",
+      prompt: expect.stringMatching(/^You're in a worktree of your own\.\n\nTidy the README\n\n/),
       cwd: "/worktrees/t2",
     });
     expect(firestore.docs.get("cribs/crib-1/tasks/t2")).toMatchObject({

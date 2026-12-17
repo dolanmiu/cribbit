@@ -131,7 +131,7 @@ describe("ComputerCheckouts", () => {
       expect(computer.runAgent).toHaveBeenCalledWith(
         knownAgents.find(({ id }) => id === "codex")?.launch,
         expect.objectContaining({
-          prompt: "Fix the flaky clock test",
+          prompt: expect.stringMatching(/^Fix the flaky clock test\n\n/),
           cwd: burrow,
           mcpServers: [bridge],
         }),

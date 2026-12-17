@@ -168,7 +168,9 @@ Crypto, which both have too.
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on
   one (`set_hook`, checked by `hookFrom` so a wrong value goes back to the
-  agent with a reason), keeps boards, notes and whiteboards, leaves
+  agent with a reason), keeps boards, notes and whiteboards, keeps each
+  critter's memory in a note of its own (`memoryTools`: `read_memory` and
+  `write_memory`, which every task's prompt asks its agent to use), leaves
   keepsakes, and shares work out (`taskTools`: `list_critters` reads the
   household through `householdStore`, and `queue_task` queues a task for
   another critter, marked `queuedBy`, within `sharingLimits`, perhaps

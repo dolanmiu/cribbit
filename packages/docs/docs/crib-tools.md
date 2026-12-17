@@ -224,6 +224,30 @@ Takes a note away for good.
 | --------- | ------ | ------------- |
 | `note_id` | string | The note's id |
 
+## Memory
+
+Each task starts a new agent, which knows nothing the earlier ones learned. So every task's prompt
+ends by asking its agent to read what its critter remembers as it starts, and to keep what a later
+task would want to know as it ends, such as how the checkout builds and tests, or what it tried and
+ruled out. A critter's memory is a note in one of the crib's filing cabinets, called after it, such
+as **Pip's memory**, so anyone in the crib can read it on the cabinet's card. It's the same note
+whichever cabinet it was filed in, and another agent can rewrite it with `write_note` too. Without
+a filing cabinet, a critter remembers nothing between tasks.
+
+### `read_memory`
+
+Reads what the critter remembers, or says it remembers nothing yet. It takes no input. Read-only.
+
+### `write_memory`
+
+Keeps what the critter remembers, replacing everything it remembered before. Its memory stays in
+the cabinet it was filed in, while that stands; a new memory goes in the first filing cabinet with
+room.
+
+| Input  | Type   | What it is                                             |
+| ------ | ------ | ------------------------------------------------------ |
+| `text` | string | All it remembers, up to 20,000 characters, in Markdown |
+
 ## Whiteboards
 
 A whiteboard holds up to 50 diagrams, each a title and its [Mermaid](https://mermaid.js.org/)
