@@ -36,7 +36,7 @@ Every test runs once in each browser, as a Playwright project named after it. Pa
 
 The meadow is drawn with WebGL, and the app can't start without it. On Linux, Firefox only creates
 a WebGL context with a display to draw through, even headless, so run the suite under
-`xvfb-run --auto-servernum` there, as CI does. macOS and Chromium need nothing.
+`xvfb-run -a` there, as CI does. macOS and Chromium need nothing.
 
 The emulators keep their state in memory, so restarting the stack empties them. The stack publishes
 every port on the IPv4 loopback only, on ports of Cribbit's own (the app on 5280, Auth on 9280,
