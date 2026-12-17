@@ -1,25 +1,12 @@
 import { commitsSince, type Git } from "../gitFacts";
 import type { Workplace, Workplaces } from "../workplace";
+import { branchOf } from "./branches";
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
 import type { Machine } from "./machine";
 import { oneAtATime } from "./oneAtATime";
 import { within } from "./paths";
 import { openPullRequest } from "./pullRequests";
 import { copiedAsIs, readWorktreeSetup, setUpWorktree, type WorktreeSetup } from "./worktreeSetup";
-
-/** How much of a task's title a branch keeps, so branch names stay readable. */
-const titleLength = 40;
-
-/** A task's title as a branch name: its words, lower-cased and joined by dashes. */
-const slugOf = (title: string): string => {
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .slice(0, titleLength)
-    .replace(/^-+|-+$/g, "");
-
-  return slug.length > 0 ? slug : "task";
-};
 
 /** What the agent of work delivered as a pull request is told of it, at the end of its brief. */
 const pullRequestBrief =
@@ -115,7 +102,7 @@ export const worktreesOf = (checkout: string, worktrees: string, machine: Machin
 
   return async ({ id, title, pullRequest = false }): Promise<Workplace> => {
     const setup: WorktreeSetup = await readWorktreeSetup(checkout, here);
-    const branch = `cribbit/${slugOf(title)}-${id.slice(0, 8)}`;
+    const branch = branchOf({ id, title });
     const cwd = within(worktrees, id);
     const hasGit = () => here.exists(within(cwd, ".git"));
     const exists = async (name: string) =>

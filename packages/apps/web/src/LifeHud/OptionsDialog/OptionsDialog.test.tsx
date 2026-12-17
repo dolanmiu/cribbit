@@ -29,6 +29,7 @@ const StoredCrib = ({ setHosting }: { setHosting: (hosting: CribHosting) => void
         await meadow.setHosting(hosting);
       }}
       setTaskLimit={meadow.setTaskLimit}
+      setMergeOnAccept={meadow.setMergeOnAccept}
     />
   );
 };
@@ -48,6 +49,7 @@ const openOptions = async (
         removePlugin={vi.fn()}
         setHosting={setHosting}
         setTaskLimit={vi.fn(async () => {})}
+        setMergeOnAccept={vi.fn(async () => {})}
       />
     </InMeadow>,
   );
@@ -121,7 +123,7 @@ describe("OptionsDialog", () => {
 
     expect(within(dialog).getByRole("radio", { name: /On your computers/ })).toBeDisabled();
     expect(within(dialog).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
-    expect(within(dialog).getAllByText("Only the crib's owner can change this.")).toHaveLength(2);
+    expect(within(dialog).getAllByText("Only the crib's owner can change this.")).toHaveLength(3);
     expect(within(dialog).queryByText("Needs a subscription")).not.toBeInTheDocument();
     expect(mayHost).not.toHaveBeenCalled();
   });

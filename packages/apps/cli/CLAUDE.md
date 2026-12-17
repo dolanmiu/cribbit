@@ -56,7 +56,8 @@ Three.js into the CLI.
   `@cribbit/crib/agents`: a commit of the whole working tree, made with a
   scratch index, under `refs/cribbit/tasks/`), and `undoIn` takes a task's
   changes back from them when someone asks, only where nothing since would be
-  lost. Both reach git and files through `terminalMachine`, and their tests
+  lost, and the shared `mergeIn` merges accepted work's pull request with
+  `gh`. They reach git and files through `terminalMachine`, and their tests
   live here, since they run real git.
 - `agents/` is how the terminal starts an AI agent. Running a task with it is
   shared with the desktop app, in `@cribbit/crib/agents` (`runAcpTask`,

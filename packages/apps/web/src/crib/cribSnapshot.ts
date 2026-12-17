@@ -194,6 +194,8 @@ export type OpenCrib = {
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   /** Limits how long a task may run, in minutes or `null` for no limit, which only its owner may. */
   readonly setTaskLimit: (minutes: number | null) => Promise<void>;
+  /** Chooses whether accepting a pull request's work merges it too, which only its owner may. */
+  readonly setMergeOnAccept: (on: boolean) => Promise<void>;
   /**
    * Answers what a critter's agent is waiting on someone to allow, so it can
    * be unblocked from the meadow and not only from the terminal running it.
@@ -261,6 +263,8 @@ export type CribStore = RunnerWrites &
     setHosting(cribId: string, hosting: CribHosting): Promise<void>;
     /** Limits how long its tasks may run before their runners stop them, which only its owner may. */
     setTaskLimit(cribId: string, minutes: number | null): Promise<void>;
+    /** Chooses whether accepting a pull request's work merges it too, which only its owner may. */
+    setMergeOnAccept(cribId: string, on: boolean): Promise<void>;
     /** Says which time zone the crib's daylight follows, which only its owner may. */
     setTimeZone(cribId: string, timeZone: string): Promise<void>;
     /**

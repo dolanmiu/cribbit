@@ -245,6 +245,7 @@ export {
   cutTo,
   durationOf,
   firstOrder,
+  mergesWhenAccepted,
   promptFor,
   reportOf,
   workToReview,

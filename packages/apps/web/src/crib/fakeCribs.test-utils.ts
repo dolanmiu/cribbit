@@ -82,6 +82,10 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       current = { ...current, taskLimitMinutes };
       watcher?.(current);
     }),
+    setMergeOnAccept: vi.fn(async (_cribId: string, mergeOnAccept: boolean) => {
+      current = { ...current, mergeOnAccept };
+      watcher?.(current);
+    }),
     setTimeZone: vi.fn(async (_cribId: string, timeZone: string) => {
       current = { ...current, timeZone };
       watcher?.(current);
@@ -278,6 +282,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       ),
     ),
     answerUndo: vi.fn<CribStore["answerUndo"]>(async () => {}),
+    answerMerge: vi.fn<CribStore["answerMerge"]>(async () => {}),
     keepsakes: { leave: vi.fn<CribStore["keepsakes"]["leave"]>(async () => {}) },
     // Nobody chats in a fake crib unless a test starts one.
     chats: {

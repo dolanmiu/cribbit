@@ -69,6 +69,7 @@ export const TasksPanel = ({
                   row.agent,
                   row.after,
                   row.undo,
+                  row.merge,
                 ]
                   .filter((line) => line !== null)
                   .join("\n")}
@@ -83,6 +84,7 @@ export const TasksPanel = ({
                 {row.agent === null ? null : <span className="task-row__from">{row.agent}</span>}
                 {row.after === null ? null : <span className="task-row__from">{row.after}</span>}
                 {row.undo === null ? null : <span className="task-row__from">{row.undo}</span>}
+                {row.merge === null ? null : <span className="task-row__from">{row.merge}</span>}
                 {row.title}
               </span>
               <span className="task-row__state">{row.label}</span>

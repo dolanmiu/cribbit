@@ -1,6 +1,5 @@
 import {
   doc,
-  type DocumentData,
   type Firestore,
   runTransaction,
   serverTimestamp,
@@ -14,15 +13,18 @@ import {
   finishedTaskStates,
   limits,
   olderTaskDefaults,
-  type ReviewVerdict,
   type TaskDocument,
   type TaskSession,
   type TaskSpend,
   type TaskState,
 } from "@cribbit/models";
 
+import { lackedByOlderTask } from "./olderTask";
 import { purseChange, purseOf, purseRef } from "./purse";
 import { talliesOf, talliesRef, tallyChange } from "./tallies";
+import { reviewTask, type TaskReviewing } from "./taskReview";
+
+export type { TaskReviewing } from "./taskReview";
 
 /** A task about to join a critter's queue. */
 export type NewTask = {
@@ -52,18 +54,6 @@ export type TaskEnding = {
   readonly uid: string;
   /** What its agent's work cost, where its runner could tell; left out for none. */
   readonly spent?: TaskSpend | null;
-};
-
-/** Someone's verdict on finished work, and the follow-up if they sent it back. */
-export type TaskReviewing = {
-  readonly verdict: ReviewVerdict;
-  readonly uid: string;
-  /** The task that takes the work up again, for work sent back; `null` otherwise. */
-  readonly followUp: {
-    readonly id: string;
-    readonly title: string;
-    readonly order: number;
-  } | null;
 };
 
 /** Something someone tells the agent of work under way, as the signed-in person. */
@@ -100,7 +90,8 @@ export type TaskWrites = {
    * Looks finished work over, once: whoever gets there first decides, and
    * says whether it was this review that landed. Work sent back gets its
    * follow-up in the same transaction, for the same critter, so it is never
-   * sent back without one, or followed up twice.
+   * sent back without one, or followed up twice. Accepting a pull request's
+   * work, in a crib that merges accepted work, asks for it to be merged.
    */
   review(cribId: string, taskId: string, reviewing: TaskReviewing): Promise<boolean>;
   /**
@@ -134,17 +125,8 @@ export type TaskWrites = {
   askToUndo(cribId: string, taskId: string, uid: string): Promise<void>;
   /** Says what came of the ask to undo some work, once, as its runner. */
   answerUndo(cribId: string, taskId: string, said: string): Promise<void>;
-};
-
-/**
- * The fields added since the first tasks that a task stored before them
- * lacks, as `null`, so a write that changes it leaves it whole for the
- * rules' shape check.
- */
-export const lackedByOlderTask = (stored: DocumentData | undefined): Partial<TaskDocument> => {
-  return Object.fromEntries(
-    Object.entries(olderTaskDefaults).filter(([key]) => !(key in (stored ?? {}))),
-  );
+  /** Says what came of the ask to merge accepted work's pull request, once, as its runner. */
+  answerMerge(cribId: string, taskId: string, said: string): Promise<void>;
 };
 
 const isOver = (state: TaskState | undefined): boolean => state === "done" || state === "failed";
@@ -152,6 +134,21 @@ const isOver = (state: TaskState | undefined): boolean => state === "done" || st
 export const createTaskWrites = (db: Firestore): TaskWrites => {
   const taskRef = (cribId: string, taskId: string) =>
     doc(db, cribChildPath(cribId, "tasks", taskId));
+  // Says once what came of an ask its runner took up, keeping who asked and when.
+  const answer = (cribId: string, taskId: string, ask: "undo" | "merge", said: string) =>
+    runTransaction(db, async (transaction) => {
+      const ref = taskRef(cribId, taskId);
+      const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+      const asked = stored?.[ask] ?? null;
+
+      if (stored !== undefined && asked !== null && asked.said === null) {
+        transaction.update(ref, {
+          ...lackedByOlderTask(stored),
+          [ask]: { ...asked, said: said.slice(0, limits.report) },
+          updatedAt: serverTimestamp(),
+        });
+      }
+    });
 
   return {
     queue: (cribId, { id, agent = null, scout = false, pullRequest = false, ...task }) => {
@@ -217,59 +214,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
           );
         }
       }),
-    review: (cribId, taskId, { verdict, uid, followUp }) =>
-      runTransaction(db, async (transaction) => {
-        const ref = taskRef(cribId, taskId);
-        const [task, tallies] = await Promise.all([
-          transaction.get(ref),
-          transaction.get(talliesRef(db, cribId)),
-        ]);
-        const stored = task.data() as Partial<TaskDocument> | undefined;
-
-        if (
-          stored === undefined ||
-          !isOver(stored.state) ||
-          (stored.report ?? null) === null ||
-          (stored.review ?? null) !== null
-        ) {
-          return false;
-        }
-
-        const now = serverTimestamp();
-
-        transaction.update(ref, {
-          ...lackedByOlderTask(stored),
-          review: { verdict, by: uid, at: now },
-          updatedAt: now,
-        });
-        transaction.set(
-          talliesRef(db, cribId),
-          tallyChange(talliesOf(tallies), "lookedOver", taskId, uid),
-          { merge: true },
-        );
-
-        if (verdict === "returned" && followUp !== null) {
-          const next: WithFieldValue<TaskDocument> = {
-            critterId: stored.critterId ?? null,
-            title: followUp.title,
-            state: "queued",
-            order: followUp.order,
-            createdBy: uid,
-            createdAt: now,
-            updatedAt: now,
-            ...olderTaskDefaults,
-            followUpOf: taskId,
-            // Another try asks for the agent the work asked for, and is delivered as it was.
-            agent: stored.agent ?? null,
-            scout: stored.scout ?? false,
-            pullRequest: stored.pullRequest ?? false,
-          };
-
-          transaction.set(taskRef(cribId, followUp.id), next);
-        }
-
-        return true;
-      }),
+    review: reviewTask(db),
     withdraw: (cribId, taskId) =>
       runTransaction(db, async (transaction) => {
         const ref = taskRef(cribId, taskId);
@@ -364,19 +309,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
           });
         }
       }),
-    answerUndo: (cribId, taskId, said) =>
-      runTransaction(db, async (transaction) => {
-        const ref = taskRef(cribId, taskId);
-        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
-        const asked = stored?.undo ?? null;
-
-        if (stored !== undefined && asked !== null && asked.said === null) {
-          transaction.update(ref, {
-            ...lackedByOlderTask(stored),
-            undo: { ...asked, said: said.slice(0, limits.report) },
-            updatedAt: serverTimestamp(),
-          });
-        }
-      }),
+    answerUndo: (cribId, taskId, said) => answer(cribId, taskId, "undo", said),
+    answerMerge: (cribId, taskId, said) => answer(cribId, taskId, "merge", said),
   };
 };

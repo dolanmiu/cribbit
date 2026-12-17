@@ -73,6 +73,7 @@ export const sampleCrib = (): InhabitedCrib => {
     clock: { minute: openingMinute, speed: "play", setAtMs: Date.now(), keptAtMs: Date.now() },
     timeZone: ownTimeZone(),
     taskLimitMinutes: null,
+    mergeOnAccept: false,
     runners: [],
     critters: [first, ...rest],
     tasks: sampleCritters.map((critter, order) => ({
@@ -173,6 +174,7 @@ export const useSampleCrib = (
   | "reviewTask"
   | "setHosting"
   | "setTaskLimit"
+  | "setMergeOnAccept"
   | "answerQuestion"
   | "addPlugin"
   | "removePlugin"
@@ -194,6 +196,8 @@ export const useSampleCrib = (
     setHosting: async (hosting) => setCrib((current) => ({ ...current, hosting })),
     setTaskLimit: async (taskLimitMinutes) =>
       setCrib((current) => ({ ...current, taskLimitMinutes })),
+    setMergeOnAccept: async (mergeOnAccept) =>
+      setCrib((current) => ({ ...current, mergeOnAccept })),
     queueTask: async (critterId, title) => {
       setCrib((current) => ({
         ...current,

@@ -44,7 +44,7 @@ import { createTasksRules } from "./tasks";
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
  * sets and keeps the shared clock; only the owner renames it, chooses where it
- * runs, says whose daylight it follows, limits how long a task may run or deletes it. Cribbit's server finds the cribs chosen to be hosted and
+ * runs, says whose daylight it follows, limits how long a task may run, chooses whether accepted work's pull request is merged, or deletes it. Cribbit's server finds the cribs chosen to be hosted and
  * keeps their clocks running, and may do nothing else to them.
  */
 export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
@@ -65,14 +65,20 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
   // Cribs made before tasks had a time limit lack one. Whoever keeps the
   // clock fills it in as no limit, so a crib keeps running however long its
   // owner is away; only the owner ever sets a limit.
+  // So do cribs made before accepted work could be merged, which they fill
+  // in as not merging; only the owner turns it on.
   const limit: keyof CribDocument = "taskLimitMinutes";
-  const keepsOnly = anyOf(
-    changesOnly<CribDocument>("clock"),
-    allOf(
-      changesOnly<CribDocument>("clock", limit),
-      `!('${limit}' in ${stored})`,
-      `${field<CribDocument>(incoming, limit)} == null`,
-    ),
+  const merges: keyof CribDocument = "mergeOnAccept";
+  const changed = `${incoming}.diff(${stored}).affectedKeys()`;
+  const leftOrFilledIn = (name: keyof CribDocument, value: string): string =>
+    anyOf(
+      `!${changed}.hasAny(['${name}'])`,
+      allOf(`!('${name}' in ${stored})`, `${field<CribDocument>(incoming, name)} == ${value}`),
+    );
+  const keepsOnly = allOf(
+    changesOnly<CribDocument>("clock", limit, merges),
+    leftOrFilledIn(limit, "null"),
+    leftOrFilledIn(merges, "false"),
   );
   // The server keeps the clock as any runner does, but never sets it: the
   // minute and speed are the players' to choose.
@@ -135,7 +141,7 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
                 keepsOnly,
                 allOf(
                   call(root.isCribOwner, "cribId"),
-                  changesOnly<CribDocument>("name", "clock", "hosting", "timeZone", limit),
+                  changesOnly<CribDocument>("name", "clock", "hosting", "timeZone", limit, merges),
                   anyOf(unchanged<CribDocument>("hosting"), mayHost),
                 ),
               ),

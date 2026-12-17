@@ -19,6 +19,7 @@ import { keepTurns } from "./agentTurns";
 import { watchBreaks } from "./breaks";
 import { keepDoings } from "./doings";
 import { agentFor, type TaskAgent } from "./knownAgents";
+import { createMerging } from "./merging";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
@@ -287,6 +288,15 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     },
     again: () => latest !== null && look(latest),
   });
+  const merging = createMerging({
+    critterId,
+    merge: options.merge,
+    answer: (task, said) => {
+      say(`Accepted: ${task.title}`);
+      say(said);
+      write(() => options.tasks.answerMerge(cribId, task.id, said));
+    },
+  });
 
   const look = (crib: RunningCrib): void => {
     latest = crib;
@@ -302,6 +312,10 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     // Someone answered in the meadow: only this question's answer counts.
     if (critter.question?.answer != null && critter.question.id === answering?.id) {
       answering.resolve(critter.question.answer, true);
+    }
+
+    if (!stopped) {
+      merging.look(crib);
     }
 
     running?.steering.look(crib.tasks.find(({ id }) => id === running?.taskId));

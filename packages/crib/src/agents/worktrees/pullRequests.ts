@@ -6,11 +6,11 @@ import type { Gh } from "./machine";
 const bodyLength = 60_000;
 
 /** Whether a program couldn't run at all because it isn't installed. */
-const isMissing = (error: unknown): boolean =>
+export const isMissing = (error: unknown): boolean =>
   typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 
 /** What a program said went wrong, in a line: its own complaint rather than the command run. */
-const complaintOf = (error: unknown): string => {
+export const complaintOf = (error: unknown): string => {
   const stderr =
     typeof error === "object" && error !== null && "stderr" in error ? String(error.stderr) : "";
   const said =

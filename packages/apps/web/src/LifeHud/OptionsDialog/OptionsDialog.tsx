@@ -74,6 +74,7 @@ type OptionsDialogProps = {
   readonly crib: CribSnapshot;
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   readonly setTaskLimit: OpenCrib["setTaskLimit"];
+  readonly setMergeOnAccept: OpenCrib["setMergeOnAccept"];
   readonly addPlugin: OpenCrib["addPlugin"];
   readonly removePlugin: OpenCrib["removePlugin"];
 };
@@ -82,6 +83,7 @@ export const OptionsDialog = ({
   crib,
   setHosting,
   setTaskLimit,
+  setMergeOnAccept,
   addPlugin,
   removePlugin,
 }: OptionsDialogProps) => {
@@ -166,7 +168,12 @@ export const OptionsDialog = ({
             />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="crib">
-            <CribPanel crib={crib} setHosting={setHosting} setTaskLimit={setTaskLimit} />
+            <CribPanel
+              crib={crib}
+              setHosting={setHosting}
+              setMergeOnAccept={setMergeOnAccept}
+              setTaskLimit={setTaskLimit}
+            />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="people">
             <PeoplePanel crib={crib} />

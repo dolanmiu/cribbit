@@ -156,7 +156,13 @@ uncommitted. Under it, the card says what the work cost: how long it took, and t
 its agent says it used, such as **It took 12 min, 48k tokens, and $0.84.** The Tasks tab adds up
 what all of the critter's work has cost so far, so an expensive critter stands out. Read it, then:
 
-- **Looks good** lets the work stand.
+- **Looks good** lets the work stand. In a crib that merges accepted work (see
+  [Options](#options)), the card says **“Looks good” merges its pull request too.** under a pull
+  request's work, and the computer that opened the pull request merges it once you accept. The
+  task says **Merging its pull request** until that computer has tried, then what came of it, such
+  as **Merged its pull request: https://github.com/…/pull/7**. If GitHub refuses, say for checks
+  still running or a conflict, the work stays accepted, and the task says why, in GitHub's words,
+  so you can merge it there.
 - **Send back** asks **What's left to do?** Say it, press **Send back**, and a follow-up goes first
   in Pip's queue. Its agent picks up the conversation the earlier task's agent had, where it can,
   and hears what you said is left. Where it can't, it starts afresh, so Cribbit tells it what the
@@ -369,7 +375,10 @@ of its own on the **Crib** page.
   crib's owner can choose it. **How long a task may run** stops a critter's work that runs past it,
   from 30 minutes to 8 hours, or **No limit**; only the owner sets it, and time an agent spends
   waiting on someone's answer doesn't count. Work that runs out of time fails, saying so, and asks
-  to be looked over like any other. Below that, **Running now** lists where each critter runs; in the
+  to be looked over like any other. **Merge a task's pull request when its work is accepted**, off
+  until the owner ticks it, has **Looks good** on a pull request's work merge it too, the
+  repository's usual way, from the computer that opened it. Below that, **Running now** lists where
+  each critter runs; in the
   desktop app, **Checkouts on this computer** lists the checkouts it runs critters for, each with
   its crew; and **Your
   cribs** lists every crib you're in. See [Running a crib](./running-a-crib.md).

@@ -126,6 +126,10 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { taskLimitMinutes });
     },
 
+    async setMergeOnAccept(cribId, mergeOnAccept) {
+      await updateDoc(doc(db, cribPath(cribId)), { mergeOnAccept });
+    },
+
     async setTimeZone(cribId, timeZone) {
       await updateDoc(doc(db, cribPath(cribId)), { timeZone });
     },

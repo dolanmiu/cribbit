@@ -82,7 +82,8 @@ The window's own side of running checkouts lives in the web app
   `worktreesOf` keeps a worktree for work asking for a pull request, under
   `worktrees_folder` (`checkouts.rs`), beside the terminal's, and the shared
   `checkpointsIn` and `undoIn` keep checkpoints around each task in the
-  checkout and take a task back, as the terminal does. A worktree's
+  checkout and take a task back, and `mergeIn` merges accepted work's pull
+  request, as the terminal does. A worktree's
   setup commands run through `start_agent`, so they lead a process group of
   their own and the keeper knows of them.
 - `src-tauri/src/checkouts.rs` gives the window this computer's id, read from

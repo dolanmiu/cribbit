@@ -15,6 +15,8 @@ export type ReviewedTask = {
   readonly report: string;
   /** What the work cost, in words, such as "12 min, 48k tokens, and $0.84"; left out if unknown. */
   readonly spent?: string | null;
+  /** Whether accepting it merges its pull request too; left out when it doesn't. */
+  readonly merges?: boolean;
 };
 
 type ReviewPromptProps = {
@@ -108,6 +110,9 @@ export const ReviewPrompt = ({
       </div>
       {task.spent != null && <p className="review-prompt__spent">{`It took ${task.spent}.`}</p>}
       {keepsakes}
+      {task.merges === true && !sendingBack && (
+        <p className="review-prompt__note">{`“${words.accept}” merges its pull request too.`}</p>
+      )}
       {sendingBack ? (
         <form
           aria-label={`${words.send}: ${task.title}`}

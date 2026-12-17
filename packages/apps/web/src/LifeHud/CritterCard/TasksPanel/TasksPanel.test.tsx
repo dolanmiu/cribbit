@@ -53,4 +53,11 @@ describe("TasksPanel", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent("Taking its changes back");
     expect(screen.queryByRole("button", { name: 'Undo "Fix the flaky test"' })).toBeNull();
   });
+
+  it("says what came of merging accepted work's pull request", () => {
+    const said = "Its pull request wasn't merged: Pull request #7 is not mergeable";
+    showPanel([{ ...finished, pullRequest: true, merge: { by: "pip-uid", atMs: 1, said } }]);
+
+    expect(screen.getByRole("listitem")).toHaveTextContent(said);
+  });
 });
