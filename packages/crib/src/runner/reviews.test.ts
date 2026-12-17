@@ -7,6 +7,7 @@ import { sampleCrib } from "../sampleCrib.test-utils";
 import {
   awaitsReview,
   firstOrder,
+  firstTryOf,
   promptFor,
   reportOf,
   stoppedReport,
@@ -131,6 +132,54 @@ describe("promptFor", () => {
 
     expect(prompt).toContain("The earlier task was: Fix the flaky test");
     expect(prompt).toContain("It didn't finish:\n\nRan out of room.");
+    expect(prompt).toContain("Look at what it left before you start");
     expect(prompt).toContain("What's left to do: Try a smaller fix");
+  });
+
+  it("asks a follow-up of finished work to carry on, with nothing to look for first", () => {
+    const prompt = promptFor(task("b", { title: "Cover the timer too", followUpOf: "a" }), {
+      tasks: [finished("a", { title: "Fix the flaky test", report: "Fixed the race." })],
+      critters: [],
+    });
+
+    expect(prompt).toContain("When it finished, its agent said:\n\nFixed the race.");
+    expect(prompt).not.toContain("Look at what it left");
+  });
+
+  it("passes on a message the earlier work's agent never heard", () => {
+    const earlier = finished("a", {
+      state: "failed",
+      report: "Cut short.",
+      message: { id: "m1", text: "Use the fake clock", by: "sam", atMs: 5 },
+    });
+    const prompt = promptFor(task("b", { title: "Fix the flaky test", followUpOf: "a" }), {
+      tasks: [earlier],
+      critters: [],
+    });
+
+    expect(prompt).toContain(
+      "Someone also told its agent this, which it never heard: Use the fake clock",
+    );
+  });
+});
+
+describe("firstTryOf", () => {
+  it("goes back along the work a follow-up takes up again to its first try", () => {
+    const tasks = [
+      finished("a", { state: "failed" }),
+      finished("b", { followUpOf: "a" }),
+      task("c", { followUpOf: "b" }),
+    ];
+
+    expect(firstTryOf(tasks[2], { tasks }).id).toBe("a");
+    expect(firstTryOf(tasks[0], { tasks }).id).toBe("a");
+  });
+
+  it("stops at the earliest try the crib still has, and never goes round in a loop", () => {
+    const gone = task("c", { followUpOf: "long-gone" });
+    const looped = [task("x", { followUpOf: "y" }), task("y", { followUpOf: "x" })];
+
+    expect(firstTryOf(gone, { tasks: [gone] }).id).toBe("c");
+    expect(firstTryOf(looped[0], { tasks: looped }).id).toBe("y");
   });
 });

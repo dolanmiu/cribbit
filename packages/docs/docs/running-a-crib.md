@@ -367,7 +367,12 @@ time. A review is `accepted` or `returned`. Work returned gets a follow-up in th
 (`TaskWrites.review`): a new task for the same critter whose title is what's left to do, first in
 its queue (`firstOrder`), naming the task it follows up in `followUpOf`, which the rules check
 exists and never let change. Each agent starts afresh, so when a runner takes up a follow-up it
-tells the agent what the earlier task was, what its agent said, and what's left (`promptFor`).
+tells the agent what the earlier task was, what its agent said, and what's left (`promptFor`). For
+work that didn't finish, it also tells the agent to look at what was left before it starts, and
+passes on a `message` the earlier agent never heard. A follow-up is done where its first try was
+(`firstTryOf`, back along `followUpOf`): a crewmate carries on on that try's branch, in its worktree
+if it was kept, rather than starting a branch of its own. Nothing is tried again unless someone
+reviews it so.
 
 Tasks stored before reviews existed lack `report`, `review` and `followUpOf`. Each write that
 changes a task reads it first and fills in whichever it lacks as `null`, so the rules' shape check,

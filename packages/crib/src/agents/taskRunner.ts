@@ -2,7 +2,7 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 
 import { type AgentActivity, type AgentStatus, limits, runnerSettings } from "@cribbit/models";
 
-import { cutShortReport, durationOf, promptFor, taskEnding } from "../runner/reviews";
+import { cutShortReport, durationOf, firstTryOf, promptFor, taskEnding } from "../runner/reviews";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
@@ -231,7 +231,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         })
         .finally(watches.end);
     const { outcome, left } = await workIn(
-      options.workplace?.(task) ?? null,
+      options.workplace?.(firstTryOf(task, latest ?? { tasks: [] })) ?? null,
       options.mcpServers(),
       start,
     );

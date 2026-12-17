@@ -128,7 +128,9 @@ uncommitted. Read it, then:
   agent said it did, and what you said is left.
 
 Work that stopped short says **Pip didn't finish**, with why: **Let it go**, or **Try again**, which
-queues it again as it was asked unless you add something. With more than one piece of work waiting,
+queues it again as it was asked unless you add something. Its agent is told the earlier try didn't
+finish, so it looks at what that try left before it starts, along with any message you sent that
+the earlier agent never heard. Nothing is ever tried again unless someone chooses to. With more than one piece of work waiting,
 the card shows the earliest first and says how many more there are. Anyone in the crib can look
 work over, and the first verdict to arrive decides.
 
