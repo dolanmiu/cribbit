@@ -384,7 +384,11 @@ it's waiting its turn, until another agent's task ends.
 The checkouts' folders are remembered on that computer, for each crib and each person, and never
 written to the crib: only their critters' homes are. **Stop** stops running a checkout here, and
 its critter waits for its terminal or the desktop app, like any critter whose computer has gone.
-Closing the app stops every agent it started, along with anything they started.
+Closing the app stops every agent it started, along with anything they started. So does an app that
+crashes or is force quit, which runs none of its own code: the first agent starts a keeper, the
+app's own program run with `--keep-agents`, told of each agent's process group as it starts and
+ends. Once the app has gone, however it went, the keeper asks every group still running to finish,
+and ends what's left a few seconds later, as the terminal's keeper does.
 
 Each task's report starts with what git shows it did, as the terminal's does (see
 [the CLI](./cli.md#give-it-a-task)): the commits it made and the files it left uncommitted. Both

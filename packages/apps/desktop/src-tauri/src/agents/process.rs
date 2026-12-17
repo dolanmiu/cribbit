@@ -11,11 +11,14 @@ use std::time::Duration;
 
 use serde::Serialize;
 
+use super::keeper::Keeper;
+use super::signal;
+
 /// How much of what the agent printed to stderr is kept, to say why it failed.
 const KEPT_ERRORS: usize = 1500;
 
 /// How long an agent told to stop gets to wind down before it is ended.
-const GRACE: Duration = Duration::from_secs(3);
+pub(super) const GRACE: Duration = Duration::from_secs(3);
 
 /// What the window hears from an agent it started.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -35,6 +38,8 @@ pub struct AgentProcess {
     /// Set once the agent and everything holding its output have gone, so a
     /// stop that comes later signals nobody (whose id may since be reused).
     gone: Arc<AtomicBool>,
+    /// Told of the agent's group, to end it if the app goes without ending it.
+    keeper: Option<Arc<Keeper>>,
 }
 
 /// The command that starts `launch`. Windows starts `npx` and the like
@@ -122,61 +127,15 @@ fn keep_last_errors(mut errors: impl Read) -> String {
         .collect()
 }
 
-mod signal {
-    /// Asks the agent and everything it started to finish.
-    #[cfg(unix)]
-    pub fn terminate(pid: u32) {
-        send(pid, libc::SIGTERM);
-    }
-
-    /// Ends the agent and everything it started, finished or not.
-    #[cfg(unix)]
-    pub fn kill(pid: u32) {
-        send(pid, libc::SIGKILL);
-    }
-
-    #[cfg(unix)]
-    fn send(pid: u32, signal: libc::c_int) {
-        if let Ok(group) = libc::pid_t::try_from(pid) {
-            // A negative id signals the whole group the agent leads.
-            // SAFETY: `kill` reads only its two integer arguments.
-            unsafe {
-                libc::kill(-group, signal);
-            }
-        }
-    }
-
-    #[cfg(windows)]
-    pub fn terminate(pid: u32) {
-        taskkill(pid, &[]);
-    }
-
-    #[cfg(windows)]
-    pub fn kill(pid: u32) {
-        taskkill(pid, &["/F"]);
-    }
-
-    /// `/T` takes the agent's own children with it.
-    #[cfg(windows)]
-    fn taskkill(pid: u32, extra: &[&str]) {
-        use std::os::windows::process::CommandExt;
-
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        let _ = std::process::Command::new("taskkill")
-            .args(["/PID", &pid.to_string(), "/T"])
-            .args(extra)
-            .creation_flags(CREATE_NO_WINDOW)
-            .status();
-    }
-}
-
 impl AgentProcess {
     /// Starts `launch` in `cwd` with `environment` and nothing else, calling
-    /// `on_event` with each line it writes and, last of all, its exit.
+    /// `on_event` with each line it writes and, last of all, its exit. The
+    /// `keeper` hears of its group until it's stopped.
     pub fn start(
         launch: &[String],
         cwd: &Path,
         environment: &HashMap<String, String>,
+        keeper: Option<Arc<Keeper>>,
         on_event: impl Fn(AgentEvent) + Send + 'static,
     ) -> io::Result<Self> {
         let mut child = command(launch)?
@@ -189,6 +148,11 @@ impl AgentProcess {
             .spawn()?;
         let pid = child.id();
         let stdin = child.stdin.take();
+
+        if let Some(keeper) = &keeper {
+            keeper.tell(&format!("+{pid}"));
+        }
+
         let (Some(stdout), Some(stderr)) = (child.stdout.take(), child.stderr.take()) else {
             let _ = child.kill();
             return Err(io::Error::other("The agent's output couldn't be read."));
@@ -213,6 +177,7 @@ impl AgentProcess {
             pid,
             stdin: Mutex::new(stdin),
             gone,
+            keeper,
         })
     }
 
@@ -238,13 +203,21 @@ impl AgentProcess {
             stdin.take();
         }
 
-        if self.gone.load(Ordering::SeqCst) {
+        let (pid, gone, keeper) = (self.pid, Arc::clone(&self.gone), self.keeper.clone());
+        // Once its group has ended, the keeper forgets it, so it never ends a
+        // group whose id something else has since been given.
+        let forget = move || {
+            if let Some(keeper) = keeper {
+                keeper.tell(&format!("-{pid}"));
+            }
+        };
+
+        if gone.load(Ordering::SeqCst) {
+            forget();
             return;
         }
 
-        signal::terminate(self.pid);
-
-        let (pid, gone) = (self.pid, Arc::clone(&self.gone));
+        signal::terminate(pid);
 
         std::thread::spawn(move || {
             std::thread::sleep(GRACE);
@@ -252,6 +225,8 @@ impl AgentProcess {
             if !gone.load(Ordering::SeqCst) {
                 signal::kill(pid);
             }
+
+            forget();
         });
     }
 }
@@ -269,7 +244,7 @@ mod tests {
     fn run(script: &str, cwd: &Path) -> (AgentProcess, mpsc::Receiver<AgentEvent>) {
         let (sender, events) = mpsc::channel();
         let environment = HashMap::from([("GREETING".to_owned(), "hello".to_owned())]);
-        let agent = AgentProcess::start(&launch(script), cwd, &environment, move |event| {
+        let agent = AgentProcess::start(&launch(script), cwd, &environment, None, move |event| {
             let _ = sender.send(event);
         })
         .expect("the agent starts");

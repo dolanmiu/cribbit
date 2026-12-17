@@ -36,7 +36,11 @@ The window's own side of running checkouts lives in the web app
   (`process.rs`) and passes each line it writes back on a `Channel`,
   `send_to_agent` writes the window's lines to it, and `stop_agent` stops it.
   An agent leads a process group of its own, so stopping it (and closing the
-  app) stops what it started too, such as the agent `npx` runs.
+  app) stops what it started too, such as the agent `npx` runs. An app that
+  crashes or is killed runs none of that, so the first agent also starts a
+  keeper (`keeper.rs`): the app's own binary, run with `--keep-agents`
+  before Tauri starts (`main.rs`), told on its stdin of each group, which
+  ends every group still listed once that stdin closes.
   `login_env.rs` asks the person's login shell for its environment once,
   since an app opened from the Dock has no `PATH` to `npx` and none of the API
   keys in their profile, and leaves out what points git at one repository

@@ -7,17 +7,21 @@
 //! about the task (what to ask, what to show, when it's done) stays in the
 //! window, which shares that with the terminal.
 
+mod keeper;
 mod login_env;
 mod process;
+mod signal;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use tauri::ipc::Channel;
 use tauri::State;
 
+use keeper::Keeper;
+pub use keeper::{run_as_keeper, KEEPER_FLAG};
 pub use login_env::login_environment;
 use process::{AgentEvent, AgentProcess};
 
@@ -26,6 +30,8 @@ use process::{AgentEvent, AgentProcess};
 pub struct Agents {
     running: Mutex<HashMap<u32, Arc<AgentProcess>>>,
     last: AtomicU32,
+    /// Started with the first agent, and `None` if it couldn't start.
+    keeper: OnceLock<Option<Arc<Keeper>>>,
 }
 
 impl Agents {
@@ -36,6 +42,13 @@ impl Agents {
             .get(&agent)
             .cloned()
             .ok_or_else(|| "That agent has already stopped.".into())
+    }
+
+    /// The keeper, which ends the agents' groups if the app goes without ending them.
+    fn keeper(&self) -> Option<Arc<Keeper>> {
+        self.keeper
+            .get_or_init(|| Keeper::start().ok().map(Arc::new))
+            .clone()
     }
 
     /// Stops every agent, as the app closes, so none outlives it.
@@ -62,9 +75,10 @@ pub async fn start_agent(
         return Err("The checkout isn't there any more.".into());
     }
 
+    let keeper = agents.keeper();
     // Asking the login shell the first time can take a moment.
     let process = tauri::async_runtime::spawn_blocking(move || {
-        AgentProcess::start(&launch, &cwd, login_environment(), move |event| {
+        AgentProcess::start(&launch, &cwd, login_environment(), keeper, move |event| {
             // The window has gone if this fails, and stops the agent as it goes.
             let _ = on_event.send(event);
         })
