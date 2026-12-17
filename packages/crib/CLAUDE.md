@@ -40,7 +40,9 @@ Crypto, which both have too.
   each critter, and `runnerDuties` turns the crib into data duties for one
   runner, among them `cook`, which starts a hungry critter's meal when the
   larder and the kitchen allow one, and `setOff`, which starts what someone
-  sent a critter to do once it's free (`dropOrder` when it can't be done). `taskQueue` reads a critter's queue (`nextTask`, which passes over a
+  sent a critter to do once it's free (`dropOrder` when it can't be done).
+  `createDutyPerformer` carries them out by the server's time, which
+  `measureClockDrift` measures from the runner's own beats. `taskQueue` reads a critter's queue (`nextTask`, which passes over a
   task still waiting for others' work, by `awaitedBy`, `strandedTasks`,
   `nextOrder`) and works out a `statusChange`, which starts a break the moment
   a task ends if a need is low; `onBreak` says whether that break still holds
