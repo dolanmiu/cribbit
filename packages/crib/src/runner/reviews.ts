@@ -142,10 +142,30 @@ const askedBy = (task: QueuedTask, crib: Pick<RunningCrib, "critters">): string 
 };
 
 /**
+ * The first try at the work `task` takes up again, back along `followUpOf`,
+ * or `task` itself for new work. Each try at a crewmate's work is done where
+ * the first was, on its branch, so work sent back or tried again carries on
+ * from what the last try left rather than starting afresh beside it.
+ */
+export const firstTryOf = (task: QueuedTask, crib: Pick<RunningCrib, "tasks">): QueuedTask => {
+  const back = (from: QueuedTask, seen: ReadonlySet<string>): QueuedTask => {
+    const earlier = crib.tasks.find(({ id }) => id === from.followUpOf);
+
+    return earlier === undefined || seen.has(earlier.id)
+      ? from
+      : back(earlier, new Set([...seen, earlier.id]));
+  };
+
+  return back(task, new Set([task.id]));
+};
+
+/**
  * What a task's agent is asked to do. New work is its title as it was asked,
  * saying who asked when another critter's agent queued it; work sent back
  * tells the agent, which starts with no memory of the earlier task, what
- * that task was, what its agent said it did, and what's left.
+ * that task was, what its agent said it did, and what's left. Work that
+ * didn't finish may have stopped partway through a change, so the agent
+ * looks first, and a message the earlier agent never heard goes along.
  */
 export const promptFor = (
   task: QueuedTask,
@@ -161,7 +181,11 @@ export const promptFor = (
     `This takes up earlier work in this checkout again. The earlier task was: ${earlier.title}`,
     earlier.state === "done"
       ? `When it finished, its agent said:\n\n${earlier.report ?? "Done."}`
-      : `It didn't finish:\n\n${earlier.report ?? "It stopped before it finished."}`,
+      : `It didn't finish:\n\n${earlier.report ?? "It stopped before it finished."}\n\n` +
+        "Look at what it left before you start, since it may have stopped partway through a change.",
+    ...(earlier.message === null
+      ? []
+      : [`Someone also told its agent this, which it never heard: ${earlier.message.text}`]),
     `Someone looked it over and sent it back. What's left to do: ${task.title}`,
   ].join("\n\n");
 };

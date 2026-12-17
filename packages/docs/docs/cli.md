@@ -146,7 +146,9 @@ A crew can be up to 8 critters.
   The rest each do every task in a git worktree of its own, on a new branch from the checkout's
   latest commit (so not your uncommitted changes), named after the task
   (such as `cribbit/fix-the-flaky-test-1a2b3c4d`). So no two agents edit the same files, and none
-  edits yours. Each agent is told to commit its work on its branch, and what it shares with
+  edits yours. Work sent back or tried again from the meadow carries on where its first try was
+  done: on that try's branch, and in its worktree if that was kept, so the agent picks up what the
+  last try left rather than starting beside it. Each agent is told to commit its work on its branch, and what it shares with
   the rest: the other worktrees and branches, the stash, and anything running on your computer,
   which it must leave alone, asking you instead. If your checkout changes branch while a crewmate
   works, or its worktree is removed from under it, its report says so.

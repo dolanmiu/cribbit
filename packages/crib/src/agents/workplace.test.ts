@@ -47,6 +47,27 @@ describe("a task done apart from the checkout", () => {
     ]);
   });
 
+  it("takes work sent back or tried again up where its first try was done", async () => {
+    const { workplace } = worktrees();
+    const { taskRunner, runs } = startRunner(undefined, undefined, workplace);
+
+    taskRunner.look(
+      cribWith([
+        { id: "t1", title: "Fix the flaky test", order: 1, state: "failed", report: "Cut short." },
+        { id: "t2", title: "Fix the flaky test", order: 2, state: "done", followUpOf: "t1" },
+        { id: "t3", title: "Cover the timer too", order: 3, state: "queued", followUpOf: "t2" },
+      ]),
+    );
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
+
+    expect(workplace).toHaveBeenCalledOnce();
+    expect(workplace).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "t1", title: "Fix the flaky test" }),
+    );
+    expect(runs[0].task.cwd).toBe("/worktrees/t1");
+    expect(runs[0].task.prompt).toContain("What's left to do: Cover the timer too");
+  });
+
   it("fails the task, saying why, when its place can't be made", async () => {
     const workplace = vi.fn<Workplaces>(async () =>
       Promise.reject(new Error("not a git checkout")),
