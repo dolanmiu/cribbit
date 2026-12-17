@@ -28,9 +28,10 @@ export default defineConfig({
   retries: onCi ? 2 : 0,
   /* Workers share one stack, which holds because every test signs in as
    * people of its own, made for it. Each browser draws the meadow in
-   * software, so more workers than this mostly wait on the CPU. CI also
-   * shards the suite across machines, each with a stack of its own. */
-  workers: 2,
+   * software, so more workers than this mostly wait on the CPU, and a CI
+   * runner has the CPU for one: there, the shards run the suite side by side
+   * instead, across machines, each with a stack of its own. */
+  workers: onCi ? 1 : 2,
   /* On CI each shard writes a blob of its results for a later job to merge
    * into the one HTML report, and lists each test as it runs so the job log
    * reads on its own. Locally the HTML report is written directly. */
@@ -46,10 +47,21 @@ export default defineConfig({
 
   /* The suite runs in both because a browser can report the same page
    * differently, and the app can depend on a report without anyone noticing.
-   * Every test runs in each unless it says why it cannot. */
+   * Every test runs in each unless it says why it cannot.
+   *
+   * The meadow is drawn with WebGL, which neither browser has a GPU for on a
+   * CI runner. Chromium draws it in software as it is (Playwright starts it
+   * allowing SwiftShader), but Firefox on Linux refuses WebGL in software
+   * unless forced to, and the app can't start without it. */
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true } },
+      },
+    },
   ],
 
   /* Starts the stack unless one is already up, attached, so it stops when the
