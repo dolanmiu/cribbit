@@ -151,10 +151,12 @@ export type WorkReport = {
   readonly cwd: string;
   /** Whether the agent stashed work, which every worktree of the checkout shares. */
   readonly stashed: boolean;
+  /** Anything else whoever looks the work over should know, such as the checkout moving. */
+  readonly notes: readonly (string | null)[];
 };
 
 /** Says where a task's work is, or `null` when it left nothing anywhere. */
-export const reportOf = ({ branches, kept, cwd, stashed }: WorkReport): string | null => {
+export const reportOf = ({ branches, kept, cwd, stashed, notes }: WorkReport): string | null => {
   const where =
     branches.length === 0
       ? null
@@ -168,7 +170,7 @@ export const reportOf = ({ branches, kept, cwd, stashed }: WorkReport): string |
         ? `${where}.`
         : `${where}, with ${listOf(kept)} left in ${cwd}.`;
   const stash = stashed ? "It stashed work too, which is in the checkout's stash list." : null;
-  const report = [sentence, stash].filter((part) => part !== null).join(" ");
+  const report = [sentence, stash, ...notes].filter((part) => part !== null).join(" ");
 
   return report.length > 0 ? report : null;
 };

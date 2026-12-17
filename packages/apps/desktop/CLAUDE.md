@@ -34,7 +34,8 @@ The window's own side of running checkouts lives in the web app
   app) stops what it started too, such as the agent `npx` runs.
   `login_env.rs` asks the person's login shell for its environment once,
   since an app opened from the Dock has no `PATH` to `npx` and none of the API
-  keys in their profile.
+  keys in their profile, and leaves out what points git at one repository
+  (`GIT_DIR` and the like), as the terminal does.
 - `src-tauri/src/crib_tools` lets those agents reach the crib's tools,
   which the window hosts as the terminal does. Each agent starts a small
   bridge over stdio (`toolsBridge` in `@cribbit/crib/tools`, run by the

@@ -1,5 +1,7 @@
 import { type ChildProcessWithoutNullStreams, spawn, spawnSync } from "node:child_process";
 
+import { withoutRepository } from "../home/gitEnvironment";
+
 /** How long an agent told to stop gets to wind down before it is ended. */
 export const graceMs = 3000;
 
@@ -83,6 +85,8 @@ export const startAgent = (
   const [command, ...args] = launch;
   const child = spawn(command, args, {
     cwd,
+    // Git finds the repository from the folder the agent works in, never from the terminal's.
+    env: withoutRepository(process.env),
     stdio: ["pipe", "pipe", "pipe"],
     shell: onWindows,
     detached: !onWindows,

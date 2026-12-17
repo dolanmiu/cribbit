@@ -245,4 +245,51 @@ describe("worktreesOf", () => {
     expect(second.cwd).toBe(first.cwd);
     expect(existsSync(join(second.cwd, "notes.md"))).toBe(true);
   });
+
+  it("tells the crewmate what it shares with the rest, and to leave it be", async () => {
+    const place = await worktreesOf(checkout, worktrees)({ id: "t16", title: "Share" });
+
+    expect(place.brief).toContain("its other worktrees and branches, its stash");
+    expect(place.brief).toContain("don't `cd` out of this worktree");
+    expect(place.brief).toContain("ask the person");
+  });
+
+  it("says so when the checkout itself moved while a crewmate worked", async () => {
+    const was = await git(checkout, ["branch", "--show-current"]);
+    const place = await worktreesOf(checkout, worktrees)({ id: "t17", title: "Moved" });
+
+    await git(checkout, ["switch", "-q", "-c", "elsewhere"]);
+
+    expect(await place.leave()).toBe(
+      `While it worked, the checkout itself moved from the branch ${was} to the branch elsewhere.`,
+    );
+  });
+
+  it("leaves be a worktree something else removed, and says so", async () => {
+    const place = await worktreesOf(checkout, worktrees)({ id: "t18", title: "Removed" });
+
+    await writeFile(join(place.cwd, "README.md"), "# Meadow, removed\n");
+    await commit(place.cwd, "Before it went");
+    await git(checkout, ["worktree", "remove", "--force", place.cwd]);
+
+    expect(await place.leave()).toBe(
+      `Its work is on the branch cribbit/removed-t18. Its worktree in ${place.cwd} was removed while it worked.`,
+    );
+    expect(await branches()).toContain("cribbit/removed-t18");
+  });
+
+  it("works in the checkout it was given, whatever repository the terminal's git points at", async () => {
+    await git(folder, ["init", "-q", "other"]);
+    process.env.GIT_DIR = join(folder, "other", ".git");
+
+    try {
+      const place = await worktreesOf(checkout, worktrees)({ id: "t19", title: "Here" });
+
+      expect(await git(place.cwd, ["branch", "--show-current"])).toBe("cribbit/here-t19");
+    } finally {
+      delete process.env.GIT_DIR;
+    }
+
+    expect(await branches()).toContain("cribbit/here-t19");
+  });
 });

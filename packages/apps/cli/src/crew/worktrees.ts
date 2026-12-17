@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 
 import type { Workplace, Workplaces } from "@cribbit/crib/agents";
 
+import { withoutRepository } from "../home/gitEnvironment";
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
 import { oneAtATime } from "./oneAtATime";
 
@@ -13,7 +14,8 @@ const run = promisify(execFile);
 /** Runs git in `cwd`, giving back what it printed. */
 export type Git = (cwd: string, args: readonly string[]) => Promise<string>;
 
-export const git: Git = async (cwd, args) => (await run("git", [...args], { cwd })).stdout.trim();
+export const git: Git = async (cwd, args) =>
+  (await run("git", [...args], { cwd, env: withoutRepository(process.env) })).stdout.trim();
 
 /** How much of a task's title a branch keeps, so branch names stay readable. */
 const titleLength = 40;
@@ -37,7 +39,16 @@ const briefOf = (branch: string, again: boolean): string =>
     : `the new branch ${branch}`) +
   ", so other agents can work in the same checkout at the same time. Stay on this branch and " +
   "commit your work on it before you finish: the worktree is tidied away afterwards, and the " +
-  "branch is what's kept.";
+  "branch is what's kept.\n\n" +
+  "You share the repository with the person and with those other agents: its other worktrees " +
+  "and branches, its stash, and any servers or watchers running on this computer, with the " +
+  "ports they use. Leave all of those as they are. Don't remove, reset, switch or stop them, " +
+  "and don't `cd` out of this worktree to run git anywhere else. If one of them seems to be " +
+  "in your way, or seems broken, ask the person rather than fixing it yourself.";
+
+/** Where a checkout's HEAD is, as a report says it. */
+const placeOf = (head: string): string =>
+  head === "HEAD" ? "a detached HEAD" : `the branch ${head}`;
 
 /**
  * Where a crewmate does each task: a git worktree of the checkout under
@@ -77,18 +88,46 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
 
     // Commits are counted from where the branch left the checkout, however long ago.
     const base = hasBranch ? await runGit(checkout, ["merge-base", head, branch]) : head;
+    // Where the checkout and the worktree are, to see afterwards that the agent left both be.
+    const checkoutAt = () => runGit(checkout, ["rev-parse", "--abbrev-ref", "HEAD"]);
+    const gitDirOf = () => runGit(cwd, ["rev-parse", "--absolute-git-dir"]);
+    const checkoutWas = await checkoutAt();
+    const gitDir = await gitDirOf();
 
     return {
       cwd,
       brief: briefOf(branch, hasBranch || kept),
       leave: async () => {
-        const left = await leftBehindIn(cwd, runGit);
-        const kept = reasonsToKeep(left);
         // The agent may have deleted a branch, even its own.
         const commitsOn = async (name: string) =>
           (await exists(name))
-            ? Number(await runGit(cwd, ["rev-list", "--count", `${base}..refs/heads/${name}`]))
+            ? Number(await runGit(checkout, ["rev-list", "--count", `${base}..refs/heads/${name}`]))
             : 0;
+        const checkoutIs = await checkoutAt();
+        const moved =
+          checkoutIs === checkoutWas
+            ? null
+            : `While it worked, the checkout itself moved from ${placeOf(checkoutWas)} to ` +
+              `${placeOf(checkoutIs)}.`;
+        // Something else took the worktree away, or pointed it at another repository: leave it be.
+        const strayed = !existsSync(join(cwd, ".git"))
+          ? `Its worktree in ${cwd} was removed while it worked.`
+          : (await gitDirOf()) === gitDir
+            ? null
+            : `Its worktree in ${cwd} no longer belongs to this checkout, so it was left as it is.`;
+
+        if (strayed !== null) {
+          return reportOf({
+            branches: (await commitsOn(branch)) > 0 ? [branch] : [],
+            kept: [],
+            cwd,
+            stashed: false,
+            notes: [strayed, moved],
+          });
+        }
+
+        const left = await leftBehindIn(cwd, runGit);
+        const kept = reasonsToKeep(left);
         const own = await commitsOn(branch);
         // The agent may have moved to a branch of its own: its work is there too.
         const other = left.current !== null && left.current !== branch ? left.current : null;
@@ -113,6 +152,7 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
           kept,
           cwd,
           stashed,
+          notes: [moved],
         });
       },
     };
