@@ -30,7 +30,11 @@ Three.js into the CLI.
   drops detached commits). The crew's git commands for the checkout run
   one at a time (`oneAtATime`), since worktrees made at once can fail, and
   a task taken up again carries on in the worktree or on the branch its
-  last try left. The checkout's own critter works in the
+  last try left. The brief names what a crewmate shares and must leave
+  alone, and its report says if the checkout moved, or its worktree went,
+  while it worked. Git runs, for the crew and for every agent, without the
+  variables that point it at one repository (`home/gitEnvironment`), so a
+  terminal started from a git hook can't send their work elsewhere. The checkout's own critter works in the
   checkout itself. `terminalSession` starts one crewmate per critter, on one
   runner with room for the whole crew.
 - `agents/` is how the terminal starts an AI agent. Running a task with it is

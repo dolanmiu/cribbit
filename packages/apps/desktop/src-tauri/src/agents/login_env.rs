@@ -21,8 +21,36 @@ pub fn login_environment() -> &'static HashMap<String, String> {
             environment.extend(read_shell_environment(&shell).unwrap_or_default());
         }
 
-        environment
+        without_repository(environment)
     })
+}
+
+/// The variables that point git at one particular repository, as
+/// `git rev-parse --local-env-vars` lists them.
+const REPOSITORY_VARIABLES: [&str; 15] = [
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_CONFIG",
+    "GIT_CONFIG_PARAMETERS",
+    "GIT_CONFIG_COUNT",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_IMPLICIT_WORK_TREE",
+    "GIT_GRAFT_FILE",
+    "GIT_INDEX_FILE",
+    "GIT_NO_REPLACE_OBJECTS",
+    "GIT_REPLACE_REF_BASE",
+    "GIT_PREFIX",
+    "GIT_SHALLOW_FILE",
+    "GIT_COMMON_DIR",
+];
+
+/// `environment` without anything that points git at a repository, so an
+/// agent's git finds the repository from the checkout it works in, as the
+/// terminal's does, even if a profile or the app's launcher set one.
+fn without_repository(mut environment: HashMap<String, String>) -> HashMap<String, String> {
+    environment.retain(|name, _| !REPOSITORY_VARIABLES.contains(&name.to_uppercase().as_str()));
+    environment
 }
 
 /// The person's shell, which Windows has no use for: its apps get the
@@ -128,6 +156,20 @@ mod tests {
         assert_eq!(environment["NOTE"], "two\nlines");
         assert_eq!(environment["EMPTY"], "");
         assert_eq!(environment.len(), 3);
+    }
+
+    #[test]
+    fn leaves_out_whatever_points_git_at_a_repository() {
+        let environment = without_repository(HashMap::from([
+            ("PATH".to_owned(), "/usr/bin".to_owned()),
+            ("GIT_DIR".to_owned(), "/elsewhere/.git".to_owned()),
+            ("GIT_WORK_TREE".to_owned(), "/elsewhere".to_owned()),
+            ("GIT_AUTHOR_NAME".to_owned(), "Sam".to_owned()),
+        ]));
+
+        assert_eq!(environment.len(), 2);
+        assert!(environment.contains_key("PATH"));
+        assert!(environment.contains_key("GIT_AUTHOR_NAME"));
     }
 
     #[test]

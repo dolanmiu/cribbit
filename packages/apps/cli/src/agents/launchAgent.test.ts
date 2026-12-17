@@ -27,6 +27,23 @@ describe("runLaunchedAgent", () => {
     });
   });
 
+  it("starts the agent without the terminal's git repository, so git finds its own", async () => {
+    const says = [
+      "node",
+      "-e",
+      "console.error(process.env.GIT_DIR ?? 'no GIT_DIR'); process.exit(3)",
+    ];
+    process.env.GIT_DIR = "/somewhere/else/.git";
+
+    try {
+      expect(await runLaunchedAgent(says, task)).toMatchObject({
+        summary: expect.stringContaining("no GIT_DIR"),
+      });
+    } finally {
+      delete process.env.GIT_DIR;
+    }
+  });
+
   it("says why an agent that dies early did, from what it printed", async () => {
     const dies = ["node", "-e", "console.error('ANTHROPIC_API_KEY is not set'); process.exit(3)"];
 
