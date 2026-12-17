@@ -100,18 +100,16 @@ Three.js into the CLI.
   critter's `activity`, at most every `activityEverySeconds`. Between tasks it
   waits for the crib to show the last one over, then for any break the critter
   took (`onBreak`), looking again every couple of seconds while it's away.
-  `hookRefresher` keeps the hooks the critter wired up current: when one is
-  due (`hooksDue`), it queues the agent a task to look it up again. Each is
-  an agent's turn and costs tokens, so it asks at most once per hook per
-  `everyMinutes`, only while this runner holds the critter, and not at all
-  with `--no-refresh`. `chatter` has the critter's agent chat with a
-  neighbour's on its social breaks: it starts a chat with another critter a
-  terminal runs (`chatPartner`), and on its critter's turn asks its agent for
-  a line (`chatPrompt`), from an empty folder, with no tools and every
-  permission refused. Each line is an agent's turn too, so chats are short,
-  start at most every `startEveryMinutes`, and `--no-chats` ends any it's
-  drawn into. Its lines show among the agent's work, through the task
-  runner's `note`.
+  `hookRefresher` follows the crib's furniture, boards and notes for the
+  crib's `createHookAsker` (`@cribbit/crib/agents`), which keeps the hooks
+  the critter wired up current: when one is due (`hooksDue`), it queues the
+  agent a task to look it up again. Each is an agent's turn and costs
+  tokens, so it asks at most once per hook per `everyMinutes`, only while
+  this runner holds the critter, and not at all with `--no-refresh`. The
+  crib's `startChatter` has the critter's agent chat with a neighbour's on
+  its social breaks, from the `chat` folder beside the terminal's files, and
+  `--no-chats` ends any it's drawn into. Its lines show among the agent's
+  work, through the task runner's `note`. The desktop app runs both too.
 - `ui/` is the Ink screen, a pure function of the current step, except
   `RunningScreen`, which keeps what the keys are doing to the work under
   way: telling an agent something or stopping its task (`steering.ts`, a

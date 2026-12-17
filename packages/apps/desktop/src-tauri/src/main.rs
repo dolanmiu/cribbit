@@ -34,6 +34,7 @@ fn main() {
             crib_tools::close_crib_tools,
             checkouts::this_machine,
             checkouts::choose_checkout,
+            checkouts::chat_folder,
             git::run_git,
             agent_turns::take_agent_turn,
             agent_turns::give_agent_turn,

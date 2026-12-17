@@ -128,6 +128,31 @@ fn checkout_root(folder: &Path) -> io::Result<PathBuf> {
     Ok(root.unwrap_or(folder))
 }
 
+/// The empty folder under `config` that agents chat from, made if it isn't
+/// there, the same one the terminal's agents chat from.
+fn chat_folder_in(config: &Path) -> io::Result<PathBuf> {
+    let folder = config.join("chat");
+
+    fs::create_dir_all(&folder)?;
+    Ok(folder)
+}
+
+/// The folder this computer's critters' agents chat from, so a chat on the
+/// bench has nothing in reach to look at.
+#[tauri::command]
+pub async fn chat_folder() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let config =
+            config_dir(login_environment()).ok_or("There's no home folder to chat from.")?;
+
+        chat_folder_in(&config)
+            .map(|folder| folder.to_string_lossy().into_owned())
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 /// This computer's id, which a checkout's critter is known by along with its folder.
 #[tauri::command]
 pub async fn this_machine() -> Result<String, String> {
@@ -207,6 +232,16 @@ mod tests {
         assert_eq!(config_dir(&xdg), Some(PathBuf::from("/cfg/cribbit")));
         assert_eq!(config_dir(&named), Some(PathBuf::from("/scratch")));
         assert_eq!(config_dir(&HashMap::new()), None);
+    }
+
+    #[test]
+    fn chats_from_an_empty_folder_of_its_own_beside_the_terminals_files() {
+        let scratch = Scratch::new("chat");
+        let folder = chat_folder_in(&scratch.0.join("config")).unwrap();
+
+        assert_eq!(folder, scratch.0.join("config").join("chat"));
+        assert!(folder.is_dir());
+        assert_eq!(chat_folder_in(&scratch.0.join("config")).unwrap(), folder);
     }
 
     #[test]

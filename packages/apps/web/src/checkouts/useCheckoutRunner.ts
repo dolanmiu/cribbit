@@ -4,7 +4,9 @@ import { type CheckoutCritter, createDutyPerformer, type RunnerIdentity } from "
 import {
   type AgentChoice,
   checkoutPlaceOf,
+  createHookAsker,
   createTaskRunner,
+  startChatter,
   type WorkState,
 } from "@cribbit/crib/agents";
 import { runnerSettings } from "@cribbit/models";
@@ -29,6 +31,8 @@ export type CheckoutRunnerOptions = {
   readonly hostCribTools: ThisComputer["hostCribTools"];
   /** Runs git in the checkout, to measure what each task did. */
   readonly git: ThisComputer["git"];
+  /** The empty folder the agent chats from on the bench. */
+  readonly chatFolder: ThisComputer["chatFolder"];
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: ThisComputer["turns"];
   /** Hears what the checkout's agent is up to, for the Crib page to show. */
@@ -52,8 +56,11 @@ const messageOf = (error: unknown): string => {
  * it this computer, and works through its tasks with `agent` in the checkout,
  * through the same task runner the terminal uses, with the crib's tools
  * hosted here as the terminal hosts them, and each task measured with git as
- * the terminal measures it, so its report says what git shows it did. With no terminal to answer in, the
- * agent's questions are answered in the meadow.
+ * the terminal measures it, so its report says what git shows it did. With no
+ * terminal to answer in, the agent's questions are answered in the meadow.
+ * As the terminal's does, its agent chats on the bench on the critter's
+ * social breaks, and asks for the hooks it wired, and the boards and notes it
+ * copies, to be looked up again when they come due.
  *
  * Stopping lets the task under way make its last writes while the runner
  * still holds the critter, and only then takes the runner out, freeing the
@@ -68,6 +75,7 @@ export const useCheckoutRunner = ({
   runAgent,
   hostCribTools,
   git,
+  chatFolder,
   turns,
   onWork,
 }: CheckoutRunnerOptions): void => {
@@ -127,6 +135,37 @@ export const useCheckoutRunner = ({
     });
     // The folder stays on this computer; the crib only ever hears of the critter.
     const { home, name, species } = checkout;
+    const chatter = startChatter({
+      cribId,
+      critterId: home,
+      uid,
+      runnerId: runner.id,
+      launch: agent.kind === "chosen" ? agent.launch : null,
+      runAgent,
+      cwd: chatFolder,
+      chats: cribs.chats,
+      willChat: true,
+      now: Date.now,
+      lookEveryMs: runnerSettings.dutyTickSeconds * 1000,
+      onNote: (line) => work.note(line),
+    });
+    const askForRefreshes = createHookAsker({
+      cribId,
+      critterId: home,
+      uid,
+      runnerId: runner.id,
+      queue: (...args) => cribs.queue(...args),
+      newId: () => crypto.randomUUID(),
+      now: Date.now,
+      onError: (error) => work.note(`Couldn't ask for a refresh: ${messageOf(error)}`),
+    });
+    const refresh = (now: CribSnapshot): void =>
+      askForRefreshes({
+        crib: now,
+        furnishings: { furniture: now.furniture, hooks: now.hooks },
+        boards: now.boards,
+        sheets: now.sheets,
+      });
     let movingIn = false;
 
     look.current = (now) => {
@@ -139,22 +178,36 @@ export const useCheckoutRunner = ({
 
       performDuties(now, Date.now());
       work.look(now);
+      chatter.look(now);
+      refresh(now);
     };
     look.current(latest.current);
 
     // Time passing is a change no listener hears, such as another runner going quiet.
-    const timer = window.setInterval(
-      () => performDuties(latest.current, Date.now()),
-      runnerSettings.dutyTickSeconds * 1000,
-    );
+    const timer = window.setInterval(() => {
+      performDuties(latest.current, Date.now());
+      refresh(latest.current);
+    }, runnerSettings.dutyTickSeconds * 1000);
 
     return () => {
       look.current = null;
       window.clearInterval(timer);
-      void work.stop().finally(() => {
+      void Promise.all([work.stop(), chatter.stop()]).finally(() => {
         hosting.then(({ stop }) => stop()).catch(overtaken);
         cribs.stopRunner(cribId, runner.id).catch(overtaken);
       });
     };
-  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent, hostCribTools, git, turns]);
+  }, [
+    cribs,
+    cribId,
+    uid,
+    displayName,
+    checkout,
+    agent,
+    runAgent,
+    hostCribTools,
+    git,
+    chatFolder,
+    turns,
+  ]);
 };

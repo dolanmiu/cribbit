@@ -167,7 +167,13 @@ Crypto, which both have too.
   `runAcpTask` heard of through `keepSpending`, worded by `runner/spend`); `pluginServers` turns the
   crib's plugins into servers an agent can use. Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
-  asks its Rust side to.
+  asks its Rust side to. Beyond its tasks, `startChatter` has the critter's
+  agent chat with a neighbour's on its social breaks (`chatPartner`, then a
+  line on its turn from `chatPrompt`), from an empty folder, with no tools
+  and every permission refused, and `createHookAsker` queues its agent a
+  task to look up a hook, or copy a board or note, again when it's due
+  (`hooksDue`, `boardsDue`, `sheetsDue`), asking only while this runner
+  holds the critter.
 - `tools/` (imported as `@cribbit/crib/tools`) is the crib's own tools for
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on

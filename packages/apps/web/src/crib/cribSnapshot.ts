@@ -16,6 +16,7 @@ import type {
   TankCare,
 } from "@cribbit/crib";
 import type {
+  ChatStore,
   Delivery,
   NewPet,
   NewPlugin,
@@ -212,6 +213,11 @@ export type OpenCrib = {
  */
 export type CribStore = RunnerWrites &
   TaskWrites & {
+    /**
+     * The critters' chats on the bench, which a checkout's agent takes part
+     * in when the desktop app runs it, as the terminal's does.
+     */
+    readonly chats: Pick<ChatStore, "watch" | "start" | "say" | "end">;
     /**
      * The crib to open for this person: `preferred` if they're still in it,
      * otherwise the one they own, or else the one they joined first. Someone
