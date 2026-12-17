@@ -1,6 +1,7 @@
 import { type ChildProcessWithoutNullStreams, spawn, spawnSync } from "node:child_process";
 
 import { withoutRepository } from "../home/gitEnvironment";
+import { startKeeper, type TellKeeper } from "./agentKeeper";
 
 /** How long an agent told to stop gets to wind down before it is ended. */
 export const graceMs = 3000;
@@ -9,6 +10,14 @@ const onWindows = process.platform === "win32";
 
 /** The agents this terminal started whose processes may still be running. */
 const running = new Set<number>();
+
+/** Tells the keeper of each agent's group, once there is an agent to keep. */
+let keeper: TellKeeper | null = null;
+
+const forget = (pid: number): boolean => {
+  keeper?.(`-${pid}`);
+  return running.delete(pid);
+};
 
 /**
  * Signals the agent `pid` and everything it started. Elsewhere it leads a
@@ -95,6 +104,8 @@ export const startAgent = (
 
   if (child.pid !== undefined) {
     watchExit();
+    keeper ??= startKeeper(graceMs);
+    keeper(`+${child.pid}`);
     running.add(child.pid);
   }
 
@@ -114,7 +125,7 @@ export const stopAgent = (child: ChildProcessWithoutNullStreams): void => {
 
   signal(pid, "finish");
   setTimeout(() => {
-    if (running.delete(pid)) {
+    if (forget(pid)) {
       signal(pid, "end");
     }
   }, graceMs).unref();
