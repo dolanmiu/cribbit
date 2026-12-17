@@ -33,6 +33,10 @@ afterEach(async () => {
   await rm(folder, { recursive: true, force: true });
 });
 
+/** What a report says of `branch`'s one commit, changing `file`. */
+const oneCommit = async (branch: string, file = "README.md") =>
+  `${branch} (1 commit, up to ${await git(checkout, ["rev-parse", "--short", branch])}, changing ${file})`;
+
 const branches = async () =>
   (await git(checkout, ["branch", "--format=%(refname:short)"])).split("\n");
 
@@ -52,9 +56,9 @@ describe("worktreesOf", () => {
     await writeFile(join(place.cwd, "README.md"), "# Meadow, fixed\n");
     await commit(place.cwd, "Fix it");
 
-    expect(await place.leave()).toBe(
-      "Its work is on the branch cribbit/fix-the-flaky-test-t1abcdef.",
-    );
+    const said = `Its work is on the branch ${await oneCommit("cribbit/fix-the-flaky-test-t1abcdef")}.`;
+
+    expect(await place.leave()).toBe(said);
     expect(existsSync(place.cwd)).toBe(false);
     expect(await branches()).toContain("cribbit/fix-the-flaky-test-t1abcdef");
   });
@@ -73,7 +77,7 @@ describe("worktreesOf", () => {
     await writeFile(join(place.cwd, "README.md"), "# Meadow, half fixed\n");
 
     expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/half-a-fix-t3, with changes it didn't commit left in ${place.cwd}.`,
+      `Its work is on the branch cribbit/half-a-fix-t3, with changes it didn't commit (README.md) left in ${place.cwd}.`,
     );
     expect(existsSync(place.cwd)).toBe(true);
   });
@@ -92,7 +96,7 @@ describe("worktreesOf", () => {
     await writeFile(join(place.cwd, "notes.md"), "Everything I found\n");
 
     expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/new-file-t5, with changes it didn't commit left in ${place.cwd}.`,
+      `Its work is on the branch cribbit/new-file-t5, with changes it didn't commit (notes.md) left in ${place.cwd}.`,
     );
     expect(existsSync(join(place.cwd, "notes.md"))).toBe(true);
   });
@@ -137,7 +141,9 @@ describe("worktreesOf", () => {
     await writeFile(join(place.cwd, "README.md"), "# Meadow, elsewhere\n");
     await commit(place.cwd, "Elsewhere");
 
-    expect(await place.leave()).toBe("Its work is on the branch my-own-branch.");
+    const said = `Its work is on the branch ${await oneCommit("my-own-branch")}.`;
+
+    expect(await place.leave()).toBe(said);
     expect(existsSync(place.cwd)).toBe(false);
     expect(await branches()).toContain("my-own-branch");
     expect(await branches()).not.toContain("cribbit/wander-t9");
@@ -230,7 +236,9 @@ describe("worktreesOf", () => {
 
     expect(second.brief).toContain("the branch cribbit/again-t14, where an earlier try");
     expect(await git(second.cwd, ["branch", "--show-current"])).toBe("cribbit/again-t14");
-    expect(await second.leave()).toBe("Its work is on the branch cribbit/again-t14.");
+    const said = `Its work is on the branch ${await oneCommit("cribbit/again-t14")}.`;
+
+    expect(await second.leave()).toBe(said);
   });
 
   it("carries on in the worktree an earlier try kept, with its work still there", async () => {
@@ -272,9 +280,11 @@ describe("worktreesOf", () => {
     await commit(place.cwd, "Before it went");
     await git(checkout, ["worktree", "remove", "--force", place.cwd]);
 
-    expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/removed-t18. Its worktree in ${place.cwd} was removed while it worked.`,
-    );
+    const said =
+      `Its work is on the branch ${await oneCommit("cribbit/removed-t18")}. ` +
+      `Its worktree in ${place.cwd} was removed while it worked.`;
+
+    expect(await place.leave()).toBe(said);
     expect(await branches()).toContain("cribbit/removed-t18");
   });
 

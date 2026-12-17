@@ -108,6 +108,11 @@ first is the one the agent gets, and the terminal says when it came from the mea
 in the checkout, and the task is marked failed rather than run again over them. A question left
 unanswered by the stop is withdrawn, not refused, and the terminal says it stopped while asking.
 
+An agent says it's done whether or not it is, so when a task ends the terminal also measures what
+it did with git, and the task's report starts with that: the commits it made (how many, the last
+of them, and the files they change), and the files it left changed but not committed. You may be
+working in the checkout too, so only files that changed while the task ran count as its own.
+
 ## Run a crew
 
 One critter works through one task at a time. To have several tasks worked at once in the same
@@ -131,7 +136,7 @@ A crew can be up to 8 critters.
   works, or its worktree is removed from under it, its report says so.
 - **When a task ends:** the worktree is removed only if git shows that nothing would be lost with
   it, and the branch keeps the work. The task's report starts by naming the branch, or the branch
-  the agent moved to if it switched. A task that committed nothing leaves no branch. A worktree
+  the agent moved to if it switched, with the commits the task made on it, as git shows them. A task that committed nothing leaves no branch. A worktree
   stays where it is, and the report says where and why, when it holds:
   - changes the agent didn't commit, including new files your git config hides from `git status`;
   - files git ignores, such as an `.env`, other than ones tools make again, such as

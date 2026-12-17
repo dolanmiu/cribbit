@@ -118,7 +118,9 @@ terminal, is the one the agent gets.
 
 When an agent finishes a task, its critter brings the work to you, and its card says **Pip
 finished**, above either tab: the task, what its agent said it did, in its own words, and any
-keepsake it left, such as a pull request. Read it, then:
+keepsake it left, such as a pull request. Work done in a checkout by the terminal starts with what
+git shows it did: the branch, the commits made and the files they change, and what was left
+uncommitted. Read it, then:
 
 - **Looks good** lets the work stand.
 - **Send back** asks **What's left to do?** Say it, press **Send back**, and a follow-up goes first

@@ -78,4 +78,18 @@ describe("a task done apart from the checkout", () => {
       "Its workplace wasn't tidied away: worktree is locked\n\nFixed it.",
     );
   });
+
+  it("tells the agent nothing extra for a place with nothing to say of itself, such as the checkout", async () => {
+    const workplace = vi.fn<Workplaces>(async () => ({
+      cwd: "/work/burrow",
+      brief: "",
+      leave: async () => "On the branch main, it made 1 commit.",
+    }));
+    const { taskRunner, runs } = startRunner(undefined, undefined, workplace);
+
+    taskRunner.look(cribWith([fixing]));
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
+
+    expect(runs[0].task.prompt).toBe("Fix the flaky test");
+  });
 });

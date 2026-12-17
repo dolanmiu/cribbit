@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { changedIn, type Commits, describeCommits } from "./gitFacts";
 import type { Git } from "./worktrees";
 
 /**
@@ -52,8 +53,8 @@ const underWayMarks = [
 export type LeftBehind = {
   /** The branch the worktree has checked out, or `null` on a detached HEAD. */
   readonly current: string | null;
-  /** Whether anything tracked changed, or a file git doesn't ignore is new. */
-  readonly changed: boolean;
+  /** The files changed, or new and not ignored, and not committed. */
+  readonly changed: readonly string[];
   /** Files git ignores that tools wouldn't make again, such as an `.env`. */
   readonly ignored: readonly string[];
   /** A merge, rebase or other operation git was left part-way through. */
@@ -85,7 +86,7 @@ export const leftBehindIn = async (
 
   const current = await runGit(cwd, ["branch", "--show-current"]);
   // Every untracked file, whatever the person's config hides from `git status`.
-  const status = await runGit(cwd, ["status", "--porcelain", "--untracked-files=all"]);
+  const changed = [...(await changedIn(cwd, runGit)).keys()];
   const ignored = pathsOf(
     await runGit(cwd, [
       "ls-files",
@@ -104,7 +105,7 @@ export const leftBehindIn = async (
 
   return {
     current: current.length > 0 ? current : null,
-    changed: status.length > 0,
+    changed,
     ignored: ignored.filter((path) => !isDisposable(path.replace(/\/$/, ""))),
     underWay: underWay?.[1] ?? null,
     loose,
@@ -142,12 +143,12 @@ const namedIgnored = 3;
  * when removing it loses nothing.
  */
 export const reasonsToKeep = (left: LeftBehind): string[] => {
-  const ignored = left.ignored.slice(0, namedIgnored);
-  const more = left.ignored.length > namedIgnored ? ", …" : "";
+  const named = (files: readonly string[]): string =>
+    `${files.slice(0, namedIgnored).join(", ")}${files.length > namedIgnored ? ", …" : ""}`;
 
   return [
-    left.changed ? "changes it didn't commit" : null,
-    left.ignored.length > 0 ? `files git ignores (${ignored.join(", ")}${more})` : null,
+    left.changed.length > 0 ? `changes it didn't commit (${named(left.changed)})` : null,
+    left.ignored.length > 0 ? `files git ignores (${named(left.ignored)})` : null,
     left.underWay === null ? null : `a ${left.underWay} under way`,
     left.loose > 0
       ? `${left.loose} ${left.loose === 1 ? "commit" : "commits"} no branch holds`
@@ -157,8 +158,11 @@ export const reasonsToKeep = (left: LeftBehind): string[] => {
 
 /** Where a task's work ended up, as whoever looks the task over reads it. */
 export type WorkReport = {
-  /** The branches holding the task's work, the worktree's own first. */
-  readonly branches: readonly string[];
+  /**
+   * The branches holding the task's work, the worktree's own first, each
+   * with the commits the task made on it, as git shows them.
+   */
+  readonly branches: readonly { readonly name: string; readonly commits: Commits | null }[];
   /** Why the worktree stayed, from `reasonsToKeep`. */
   readonly kept: readonly string[];
   readonly cwd: string;
@@ -168,12 +172,18 @@ export type WorkReport = {
   readonly notes: readonly (string | null)[];
 };
 
-/** Says where a task's work is, or `null` when it left nothing anywhere. */
+/**
+ * Says where a task's work is, and what git shows of it, or `null` when it
+ * left nothing anywhere.
+ */
 export const reportOf = ({ branches, kept, cwd, stashed, notes }: WorkReport): string | null => {
+  const named = branches.map(({ name, commits }) =>
+    commits === null ? name : `${name} (${describeCommits(commits)})`,
+  );
   const where =
-    branches.length === 0
+    named.length === 0
       ? null
-      : `Its work is on the ${branches.length === 1 ? "branch" : "branches"} ${listOf(branches)}`;
+      : `Its work is on the ${named.length === 1 ? "branch" : "branches"} ${listOf(named)}`;
   const sentence =
     where === null
       ? kept.length === 0

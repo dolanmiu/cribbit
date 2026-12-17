@@ -89,6 +89,12 @@ export type TerminalServices = {
    * the checkout. Left out, the checkout's own critter works alone.
    */
   readonly crew?: { readonly size: number; readonly workplace: Workplaces };
+  /**
+   * The checkout itself, as where its own critter does each task, measuring
+   * what each did with git for its report. Left out, its reports say only
+   * what its agent said.
+   */
+  readonly checkoutPlace?: Workplaces;
   /** A task to add to the least busy crewmate's queue once the terminal is in the crib. */
   readonly queue?: string;
   /**
@@ -222,6 +228,7 @@ export const startTerminal = (
         crewmate,
         checkout: checkout.path,
         workplace: services.crew?.workplace,
+        checkoutPlace: services.checkoutPlace,
         agent: services.agent,
         runAgent: services.runAgent,
         hostCribTools: services.hostCribTools,
