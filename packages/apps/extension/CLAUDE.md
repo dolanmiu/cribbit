@@ -4,7 +4,7 @@ The Manifest V3 extension: a popup onto someone's crib, and a toolbar badge
 counting the critters waiting on someone to answer them or look their work
 over. Keep extension-specific
 browser APIs and permissions here, and add only the permissions a concrete
-feature needs (today `alarms` and `storage`).
+feature needs (today `alarms`, `notifications` and `storage`).
 
 `vite.config.ts` builds the popup (`index.html`, `src/Main.tsx`) and the
 background service worker (`src/background/background.ts`, emitted as
@@ -26,7 +26,11 @@ APIs.
   keeps the session in IndexedDB, shared by the popup and the background.
 - **The background** (`startBackground`) also counts the waiting critters
   (`waitingCount` from `@cribbit/crib`) of the crib chosen last onto the badge:
-  on a one-minute alarm, when another crib is chosen, and after a sign-in. It
+  on a one-minute alarm, when another crib is chosen, and after a sign-in, one
+  look at a time. Each look also tells of what newly waits (`waitingOn`) with
+  a notification, taken away once it's over (`src/chrome/notifications.ts`),
+  keeping what it told in session storage; what waits when a crib is first
+  looked at is left to the badge. It
   reads only the tasks without a review, since finished work piles up, and
   reads with `firebase/firestore/lite` and `@cribbit/crib/firestore/read`,
   because a service worker can't hold the full SDK's live connection; keep the

@@ -8,7 +8,8 @@ const icons = Object.fromEntries(iconSizes.map((size) => [size, `icons/icon-${si
  * web app lives: the connect page there is the only site allowed to message
  * the extension, and only to hand it a sign-in. Its permissions are only what
  * a feature needs: `storage` for the sign-in under way and the crib chosen,
- * and `alarms` to check now and then whether a critter is waiting on someone.
+ * `alarms` to check now and then whether a critter is waiting on someone, and
+ * `notifications` to say so.
  */
 export const manifestFor = (webUrl: string): chrome.runtime.ManifestV3 => {
   return {
@@ -26,7 +27,7 @@ export const manifestFor = (webUrl: string): chrome.runtime.ManifestV3 => {
       service_worker: "background.js",
       type: "module",
     },
-    permissions: ["alarms", "storage"],
+    permissions: ["alarms", "notifications", "storage"],
     externally_connectable: {
       matches: [`${new URL(webUrl).origin}/*`],
     },

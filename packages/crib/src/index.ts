@@ -230,7 +230,13 @@ export { assignCritters, byArrival, type HeldCritter } from "./runner/assignCrit
 export { createDutyPerformer } from "./runner/dutyPerformer";
 export { type Awaited, awaitedBy } from "./runner/awaited";
 export { type SpendTotal, spendOf, spendWords, totalWords } from "./runner/spend";
-export { type AskingCrib, openQuestion, waitingCount } from "./runner/openQuestion";
+export {
+  type AskingCrib,
+  openQuestion,
+  type Waiting,
+  waitingCount,
+  waitingOn,
+} from "./runner/openQuestion";
 export {
   awaitsReview,
   type CutShort,
