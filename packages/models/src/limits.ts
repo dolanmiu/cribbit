@@ -27,6 +27,8 @@ export const limits = {
   ground: 1000,
   /** What one of a piece's hooks shows, such as what's on today, in a line. */
   hookValue: 120,
+  /** A coding agent Cribbit knows by name, such as `codex`. */
+  agent: 32,
   /** What an agent says it did when it finishes a task: a few short paragraphs. */
   report: 2000,
   /** How an agent wired a hook up, said in a sentence or two. */

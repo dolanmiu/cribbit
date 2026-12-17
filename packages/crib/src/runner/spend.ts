@@ -1,6 +1,17 @@
 import type { SpendCost, TaskSpend } from "@cribbit/models";
 
+import type { AgentSpend } from "../agents/spending";
 import type { QueuedTask } from "../runningCrib";
+
+/**
+ * What a task's work cost, as it ends: its time counted for every task, since
+ * its runner watched it, and its tokens and cost only where its agent said.
+ */
+export const spentSince = (startedMs: number, said: AgentSpend | undefined): TaskSpend => ({
+  seconds: Math.max(0, Math.round((Date.now() - startedMs) / 1000)),
+  tokens: said?.tokens ?? null,
+  cost: said?.cost ?? null,
+});
 
 /** How long an agent worked, briefly: "under a minute", "12 min", "1 h 30 min". */
 const timeWords = (seconds: number): string => {

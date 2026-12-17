@@ -136,7 +136,8 @@ Crypto, which both have too.
 - `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
   checkout works through its critter's tasks with an AI agent, as a client of
   the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.
-  `knownAgents` lists the agents Cribbit starts with `npx`; `runAcpTask` runs
+  `knownAgents` lists the agents Cribbit starts with `npx`, and `agentFor`
+  picks the one a task asks for by name over its checkout's; `runAcpTask` runs
   one task over any ACP `Stream`, turning permission requests into
   `PermissionQuestion`s and handing an agent each message from its
   `Inbox` as the next prompt of the same session; `createTaskRunner` takes

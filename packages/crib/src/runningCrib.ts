@@ -99,6 +99,8 @@ export type QueuedTask = {
   readonly after: readonly string[];
   /** What its agent's work cost, once it ended; `null` before then, or where nobody could tell. */
   readonly spent: TaskSpend | null;
+  /** The agent it asks for by name, such as `codex`; `null` leaves it to the checkout's. */
+  readonly agent: string | null;
 };
 
 export type StoredMessage = {

@@ -225,6 +225,10 @@ every time, set `CRIBBIT_AGENT` to its name instead.
   `goose acp`, and the terminal runs that instead of any in the table.
 - **Signing in instead of a key.** An agent that needs signing in says so, and the task fails with
   that message. Sign in to the agent once on its own, then run the task again.
+- **Another agent for one task.** A task given in the meadow, or queued by another critter's agent,
+  may ask for an agent by name. The terminal starts that one for it instead, from the table, and
+  says so: **Started with Qwen Code: Rename a variable**. It needs that agent's key too. A name it
+  doesn't know, perhaps from a newer Cribbit, is left to your agent.
 
 When a task ends, the terminal says what it cost: **It took 12 min, 48k tokens, and $0.84.**
 Tokens and money show only where the agent says them over ACP; time always shows.

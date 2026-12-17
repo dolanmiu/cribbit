@@ -175,6 +175,33 @@ describe("tasks and their reviews", () => {
     );
   });
 
+  it("keeps the agent a task asks for as it was queued asking for it", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, taskPath("t2"));
+
+    await assertFails(setDoc(ref, newTask(playerUid, { agent: "a".repeat(33) })));
+    await assertSucceeds(setDoc(ref, newTask(playerUid, { agent: "codex" })));
+    await assertFails(updateDoc(ref, { agent: "claude", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { agent: null, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref, { state: "active", updatedAt: serverTimestamp() }));
+  });
+
+  it("fills in that a task stored before it could ask for an agent leaves it to the checkout", async () => {
+    await seedCrib(environment());
+    const older = Object.entries(storedTask("queued")).filter(([key]) => key !== "agent");
+    await seed(environment(), { [taskPath("t1")]: Object.fromEntries(older) });
+    const ref = doc(signedInAs(environment(), playerUid).firestore(), taskPath("t1"));
+
+    await assertFails(updateDoc(ref, { state: "active", updatedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(ref, { state: "active", updatedAt: serverTimestamp(), agent: "codex" }),
+    );
+    await assertSucceeds(
+      updateDoc(ref, { state: "active", updatedAt: serverTimestamp(), agent: null }),
+    );
+  });
+
   it("fills in that a task stored before tasks could wait for others waits for none", async () => {
     await seedCrib(environment());
     const older = Object.entries(storedTask("queued")).filter(([key]) => key !== "after");

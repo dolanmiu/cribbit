@@ -44,6 +44,7 @@ describe("steering work under way", () => {
       stop: null,
       after: [],
       spent: null,
+      agent: null,
     });
 
     await tasks.heard("crib-1", "t1", "another");

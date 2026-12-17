@@ -134,6 +134,12 @@ export type TaskDocument = {
    * no agent did, or one cut short where nobody could measure it.
    */
   readonly spent: TaskSpend | null;
+  /**
+   * The agent the task asks for by name, such as `codex`, when it suits a
+   * cheaper, faster or stronger one than its checkout's. Set as it's queued,
+   * and never changed; `null` leaves it to the checkout.
+   */
+  readonly agent: string | null;
 };
 
 /** The most tasks one task waits for, enough for a few steps of a job without a long chain. */
@@ -194,12 +200,14 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
       },
     },
   },
+  agent: { kind: "string", maxLength: limits.agent, nullable: true },
 };
 
 /**
  * What a task stored before reviews, before agents could queue work, before
- * work could be steered, before tasks could wait for others, or before what
- * they cost was kept, stands for in the fields those added.
+ * work could be steered, before tasks could wait for others, before what
+ * they cost was kept, or before they could ask for an agent, stands for in
+ * the fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
@@ -210,7 +218,8 @@ export const olderTaskDefaults = {
   stop: null,
   after: [],
   spent: null,
+  agent: null,
 } as const satisfies Pick<
   TaskDocument,
-  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop" | "after" | "spent"
+  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop" | "after" | "spent" | "agent"
 >;

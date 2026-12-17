@@ -9,11 +9,12 @@ import {
 } from "@cribbit/models";
 
 import { cutShortReport, durationOf, firstTryOf, promptFor, taskEnding } from "../runner/reviews";
-import { spendWords } from "../runner/spend";
+import { spendWords, spentSince } from "../runner/spend";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
 import { keepTurns } from "./agentTurns";
+import { agentFor, type TaskAgent } from "./knownAgents";
 import { paced } from "./paced";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
@@ -219,14 +220,14 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
   const take = async (
     task: QueuedTask,
-    launch: readonly string[],
+    taskAgent: TaskAgent,
     signal: AbortSignal,
     steering: Steering,
     limit: TimeLimit,
   ): Promise<void> => {
     handled.add(task.id);
     show({ task: { id: task.id, title: task.title }, question: null });
-    say(`Started: ${task.title}`);
+    say(`${taskAgent.asked ? `Started with ${taskAgent.label}` : "Started"}: ${task.title}`);
     move(task.id, { state: "active" }, "working");
 
     const prompt = promptFor(task, latest ?? { tasks: [], critters: [] });
@@ -237,7 +238,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     const watches = watchingAll(limit, quiet);
     const start = (mcpServers: readonly McpServer[], place: Workplace | null) =>
       options
-        .runAgent(launch, {
+        .runAgent(taskAgent.launch, {
           prompt: place === null || place.brief === "" ? prompt : `${place.brief}\n\n${prompt}`,
           cwd: place?.cwd ?? cwd,
           mcpServers,
@@ -262,12 +263,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     watches.end();
     const cutShort = steering.stopped() ? ({ by: "person" } as const) : limit.ranOut();
     const ending = taskEnding(task.title, outcome, cutShort, left);
-    // Time is counted for every task; tokens and cost only where its agent said.
-    const spent: TaskSpend = {
-      seconds: Math.max(0, Math.round((Date.now() - startedMs) / 1000)),
-      tokens: outcome.spent?.tokens ?? null,
-      cost: outcome.spent?.cost ?? null,
-    };
+    const spent = spentSince(startedMs, outcome.spent);
 
     settling = true;
     move(task.id, { state: ending.state, report: ending.report, spent }, "complete");
@@ -359,7 +355,8 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       });
       const limit = createTimeLimit(() => controller.abort());
       limit.look(crib.taskLimitMinutes);
-      const done = take(next, agent.launch, controller.signal, steering, limit).finally(() => {
+      const using = agentFor(next, agent);
+      const done = take(next, using, controller.signal, steering, limit).finally(() => {
         giveBack();
         running = null;
 

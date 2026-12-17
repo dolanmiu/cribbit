@@ -32,6 +32,8 @@ export type NewTask = {
   readonly queuedBy?: string;
   /** Tasks it waits for, by id, when it's one step of a job that needs others' work first. */
   readonly after?: readonly string[];
+  /** The agent it asks for by name, such as `codex`; left out or `null` to leave it to the checkout. */
+  readonly agent?: string | null;
 };
 
 /** How a task ended, as its runner writes it. */
@@ -129,11 +131,12 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
     doc(db, cribChildPath(cribId, "tasks", taskId));
 
   return {
-    queue: (cribId, { id, ...task }) => {
+    queue: (cribId, { id, agent = null, ...task }) => {
       const now = serverTimestamp();
       const queued: WithFieldValue<TaskDocument> = {
         ...olderTaskDefaults,
         ...task,
+        agent,
         state: "queued",
         createdAt: now,
         updatedAt: now,

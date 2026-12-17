@@ -197,6 +197,12 @@ up, since a step shouldn't start on top of work that isn't there. The meadow say
 can try that work again or take the task back. Tasks stored before this lack `after`, which reads
 as `[]`, and each write fills it in.
 
+A task may ask for an agent by name, in `agent`, set as it's queued and kept by the rules, since
+some work suits a cheaper or faster agent than its checkout's and some a stronger one. Its runner
+starts that one for it from `knownAgents` (`agentFor`), and the checkout's own for a task that asks
+for none, or for one this runner doesn't know, rather than hold the work up. Tasks stored before
+this lack `agent`, which reads as `null`, and each write fills it in.
+
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 
 - **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One

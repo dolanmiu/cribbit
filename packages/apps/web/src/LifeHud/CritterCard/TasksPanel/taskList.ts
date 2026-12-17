@@ -1,4 +1,5 @@
 import { type Awaited, awaitedBy, type QueuedTask, spendOf, totalWords } from "@cribbit/crib";
+import { knownAgents } from "@cribbit/crib/agents";
 import type { TaskState } from "@cribbit/models";
 
 /** One line of a critter's task list. */
@@ -15,6 +16,8 @@ export type TaskRow = {
   readonly from: string | null;
   /** The work it waits for before it can start, in words; `null` when it waits for none. */
   readonly after: string | null;
+  /** The agent it asked for, in words, such as "With Codex"; `null` when it left it to the checkout. */
+  readonly agent: string | null;
 };
 
 /** A critter's tasks as the card lists them. */
@@ -70,7 +73,8 @@ const inWords = new Intl.ListFormat("en", { type: "conjunction" });
  * hand, then what waits, in queue order. Older finished work drops off, and a
  * long queue is cut short with a count, so the card stays small over the meadow.
  * Work another critter's agent queued names that critter, from `critters`,
- * and a task held up by other work (`awaitedBy`) says what it's after. What
+ * a task held up by other work (`awaitedBy`) says what it's after, and one
+ * that asked for an agent of its own says which. What
  * all its work has cost is added up, so an expensive critter stands out.
  */
 export const taskList = (
@@ -96,7 +100,7 @@ export const taskList = (
           : ` (${nameOf(latest.critterId, "another critter")})`) +
         (latest.state === "failed" ? ", which didn't finish" : "");
   const row = (task: QueuedTask): TaskRow => {
-    const { id, title, state, queuedBy, stop } = task;
+    const { id, title, state, queuedBy, stop, agent } = task;
     const awaited = state === "queued" ? awaitedBy(task, { tasks }) : [];
 
     return {
@@ -110,6 +114,10 @@ export const taskList = (
       canStop: isUnderWay(state) && stop === null,
       from: queuedBy === null ? null : nameOf(queuedBy, "Another critter"),
       after: awaited.length === 0 ? null : `After ${inWords.format(awaited.map(awaitedWords))}`,
+      agent:
+        agent === null
+          ? null
+          : `With ${knownAgents.find(({ id }) => id === agent)?.label ?? agent}`,
     };
   };
 

@@ -43,6 +43,7 @@ const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
   stop: null,
   after: [],
   spent: null,
+  agent: null,
 });
 
 /** The crib's tools for pip's agent, on a household kept in memory whose queue grows as they add to it. */
@@ -158,6 +159,25 @@ describe("the task tools", () => {
     );
     expect(many.content[0].text).toBe("A task waits for at most 5 others.");
     expect(queued).toEqual([]);
+  });
+
+  it("lets a task ask for an agent other than the critter's own, by a name it knows", async () => {
+    const { call, queued } = await connect();
+
+    await call("queue_task", { critter_id: "fern", title: "Rename a variable", agent: "qwen" });
+    const unknown = await call("queue_task", {
+      critter_id: "fern",
+      title: "Redesign the schema",
+      agent: "the-best-one",
+    });
+
+    expect(queued.map(({ title, agent }) => [title, agent])).toEqual([
+      ["Rename a variable", "qwen"],
+    ]);
+    expect(unknown.isError).toBe(true);
+    expect(unknown.content[0].text).toBe(
+      'There\'s no agent called "the-best-one". Name one of claude, codex, gemini, qwen.',
+    );
   });
 
   it("refuses work nobody would take up, or that says nothing", async () => {

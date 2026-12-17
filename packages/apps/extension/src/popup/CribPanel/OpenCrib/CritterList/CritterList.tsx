@@ -9,7 +9,7 @@ import { CritterRow } from "./CritterRow/CritterRow";
 type CritterListProps = {
   readonly crib: RunningCrib;
   readonly nowMs: number;
-  readonly onQueue: (critterId: string, title: string) => Promise<void>;
+  readonly onQueue: (critterId: string, title: string, agent: string | null) => Promise<void>;
   readonly onAnswer: (
     critterId: string,
     questionId: string,
@@ -48,7 +48,7 @@ export const CritterList = ({ crib, nowMs, onQueue, onAnswer, onReview }: Critte
             onAnswer={(answer) =>
               question === null ? Promise.resolve() : onAnswer(critter.id, question.id, answer)
             }
-            onQueue={(title) => onQueue(critter.id, title)}
+            onQueue={(title, agent) => onQueue(critter.id, title, agent)}
             onReview={(verdict, followUp) =>
               looking === undefined ? Promise.resolve() : onReview(looking, verdict, followUp)
             }
