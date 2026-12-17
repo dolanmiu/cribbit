@@ -6,8 +6,11 @@ import {
   checkoutPlaceOf,
   createHookAsker,
   createTaskRunner,
+  ownPlace,
   startChatter,
+  type Workplaces,
   type WorkState,
+  worktreesOf,
 } from "@cribbit/crib/agents";
 import { runnerSettings } from "@cribbit/models";
 
@@ -29,8 +32,9 @@ export type CheckoutRunnerOptions = {
   readonly agent: AgentChoice;
   readonly runAgent: ThisComputer["runAgent"];
   readonly hostCribTools: ThisComputer["hostCribTools"];
-  /** Runs git in the checkout, to measure what each task did. */
-  readonly git: ThisComputer["git"];
+  /** Git and the rest, to measure what each task did and keep worktrees for pull requests. */
+  readonly machine: ThisComputer["machine"];
+  readonly worktreesFolder: ThisComputer["worktreesFolder"];
   /** The empty folder the agent chats from on the bench. */
   readonly chatFolder: ThisComputer["chatFolder"];
   /** This computer's turns to run an agent, which each task waits for. */
@@ -58,6 +62,8 @@ const messageOf = (error: unknown): string => {
  * hosted here as the terminal hosts them, and each task measured with git as
  * the terminal measures it, so its report says what git shows it did. With no
  * terminal to answer in, the agent's questions are answered in the meadow.
+ * Work asking for a pull request is done in a worktree of its own, beside the
+ * terminal's, and opened as one with `gh`, left as the task's keepsake.
  * As the terminal's does, its agent chats on the bench on the critter's
  * social breaks, and asks for the hooks it wired, and the boards and notes it
  * copies, to be looked up again when they come due.
@@ -74,7 +80,8 @@ export const useCheckoutRunner = ({
   agent,
   runAgent,
   hostCribTools,
-  git,
+  machine,
+  worktreesFolder,
   chatFolder,
   turns,
   onWork,
@@ -117,13 +124,21 @@ export const useCheckoutRunner = ({
         return [];
       },
     );
+    // Work asking for a pull request is done in a worktree, where the terminal keeps its own.
+    const worktrees = worktreesFolder(checkout.home).then((folder) =>
+      worktreesOf(checkout.path, folder, machine),
+    );
+    // Without a folder for them, a task asking for a pull request fails, saying why.
+    worktrees.catch(overtaken);
+    const apart: Workplaces = async (task) => (await worktrees)(task);
     const work = createTaskRunner({
       cribId,
       critterId: checkout.home,
       runner,
       cwd: checkout.path,
       // Taking a task back needs checkpoints the window can't keep yet, so it keeps none.
-      workplace: checkoutPlaceOf(checkout.path, git),
+      workplace: ownPlace(checkout.path, checkoutPlaceOf(checkout.path, machine.git), apart),
+      keepsakes: cribs.keepsakes,
       agent,
       // The crib's plugins reach agents through the terminal for now.
       mcpServers: () => cribTools,
@@ -206,7 +221,8 @@ export const useCheckoutRunner = ({
     agent,
     runAgent,
     hostCribTools,
-    git,
+    machine,
+    worktreesFolder,
     chatFolder,
     turns,
   ]);

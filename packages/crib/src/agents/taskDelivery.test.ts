@@ -99,7 +99,7 @@ describe("work delivered as a pull request", () => {
       "Couldn't open a pull request: The remote hung up.",
     );
     expect(await finished(inCheckout, { ok: true, summary: "Tidied." })).toMatch(
-      /^Its work stays where it was done: only the terminal opens pull requests so far\./,
+      /^Its work stays where it was done, which had no branch of its own to open a pull request from\./,
     );
     expect(failing.leaveKeepsake).not.toHaveBeenCalled();
     expect(inCheckout.leaveKeepsake).not.toHaveBeenCalled();

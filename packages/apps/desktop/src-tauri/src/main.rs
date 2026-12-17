@@ -4,6 +4,7 @@ mod agent_turns;
 mod agents;
 mod checkouts;
 mod crib_tools;
+mod files;
 mod git;
 mod outside_links;
 mod sign_in;
@@ -35,6 +36,12 @@ fn main() {
             checkouts::this_machine,
             checkouts::choose_checkout,
             checkouts::chat_folder,
+            checkouts::worktrees_folder,
+            files::path_exists,
+            files::read_text,
+            files::copy_path,
+            files::same_file,
+            git::run_gh,
             git::run_git,
             agent_turns::take_agent_turn,
             agent_turns::give_agent_turn,

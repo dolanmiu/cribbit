@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useEffect, useState } from "react";
 import { vi } from "vitest";
 
-import type { AgentTurns } from "@cribbit/crib/agents";
+import type { AgentTurns, Machine } from "@cribbit/crib/agents";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
@@ -15,6 +15,9 @@ import { ComputerCheckouts } from "./ComputerCheckouts";
 import type { ThisComputer } from "./thisComputer";
 
 export const burrow = "/Users/pip/git/burrow";
+
+/** Where this computer keeps its checkouts' worktrees. */
+export const worktreesFolder = "/home/pip/.config/cribbit/worktrees";
 
 /** The folder this computer's agents chat from. */
 export const chatFolder = "/home/pip/.config/cribbit/chat";
@@ -35,10 +38,19 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
       servers: [bridge],
       stop: async () => {},
     })),
-    // Each checkout is a folder git doesn't know, unless a test says otherwise.
-    git: vi.fn<ThisComputer["git"]>(async () => {
-      throw new Error("fatal: not a git repository");
-    }),
+    machine: {
+      // Each checkout is a folder git doesn't know, unless a test says otherwise.
+      git: vi.fn<Machine["git"]>(async () => {
+        throw new Error("fatal: not a git repository");
+      }),
+      gh: vi.fn<Machine["gh"]>(async () => ""),
+      exists: vi.fn<Machine["exists"]>(async () => false),
+      readText: vi.fn<Machine["readText"]>(async () => null),
+      copy: vi.fn<Machine["copy"]>(async () => {}),
+      unchanged: vi.fn<Machine["unchanged"]>(async () => true),
+      run: vi.fn<Machine["run"]>(async () => ({ ended: "exited", code: 0, output: "" })),
+    },
+    worktreesFolder: vi.fn(async (home: string) => `${worktreesFolder}/${home}`),
     chatFolder: vi.fn(async () => chatFolder),
     turns: { take: vi.fn<AgentTurns["take"]>(async () => giveBack) },
     agentsAtOnce: vi.fn(async (): Promise<number | null> => 4),

@@ -61,10 +61,17 @@ The window's own side of running checkouts lives in the web app
   token; each line it sends goes to the window on a `Channel`,
   `send_to_crib_tools` writes the window's replies back, and
   `close_crib_tools` (or closing the app) hangs up on every agent at once.
-- `src-tauri/src/git.rs` runs git in a checkout for the window (`run_git`),
+- `src-tauri/src/git.rs` runs `gh` (`run_gh`, telling one that isn't
+  installed apart from what it said went wrong) and git in a checkout for the window (`run_git`),
   in the login shell's environment, so each task's report says what git
   shows it did, measured by `checkoutPlaceOf` from `@cribbit/crib/agents`
-  as the terminal measures it.
+  as the terminal measures it. With `src-tauri/src/files.rs` (`path_exists`,
+  `read_text`, `copy_path`, `same_file`) they're the window's `Machine`
+  (`desktopMachine` in the web app), with which the shared `worktreesOf`
+  keeps a worktree for work asking for a pull request, under
+  `worktrees_folder` (`checkouts.rs`), beside the terminal's. A worktree's
+  setup commands run through `start_agent`, so they lead a process group of
+  their own and the keeper knows of them.
 - `src-tauri/src/checkouts.rs` gives the window this computer's id, read from
   the terminal's own `machine-id` file (or made there for it), so a checkout
   has one critter whichever runs it, and asks for a checkout with the native

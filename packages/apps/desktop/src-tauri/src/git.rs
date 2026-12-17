@@ -1,13 +1,78 @@
-//! Git, run in a checkout for the window.
+//! Git and `gh`, run in a checkout for the window.
 //!
 //! The window measures what each of a checkout's tasks did with git, as the
 //! terminal does, so a report says what git shows and not only what the agent
-//! says. A web view can't start a program, so it asks this side to run git.
+//! says, keeps worktrees with it, and opens a task's pull request with `gh`,
+//! GitHub's command line, signed in as the person. A web view can't start a
+//! program, so it asks this side to run them.
 
 use std::collections::HashMap;
-use std::process::Command;
+use std::io;
+use std::process::{Command, Output};
+
+use serde::Serialize;
 
 use crate::agents::login_environment;
+
+/// Why `gh` gave nothing back: it isn't installed, or what it said went wrong.
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct GhFailure {
+    missing: bool,
+    said: String,
+}
+
+/// Runs `gh` in `cwd`, in the person's own environment, and gives back what
+/// it printed, trimmed, or why it couldn't.
+#[tauri::command]
+pub async fn run_gh(cwd: String, args: Vec<String>) -> Result<String, GhFailure> {
+    tauri::async_runtime::spawn_blocking(move || gh("gh", &cwd, &args, login_environment()))
+        .await
+        .map_err(|error| GhFailure {
+            missing: false,
+            said: error.to_string(),
+        })?
+}
+
+/// Runs `program` as `gh`, which tests name something else.
+fn gh(
+    program: &str,
+    cwd: &str,
+    args: &[String],
+    environment: &HashMap<String, String>,
+) -> Result<String, GhFailure> {
+    let output =
+        run(program, cwd, args, environment, &HashMap::new()).map_err(|error| GhFailure {
+            missing: error.kind() == io::ErrorKind::NotFound,
+            said: format!("Couldn't run gh: {error}"),
+        })?;
+
+    if output.status.success() {
+        Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+    } else {
+        Err(GhFailure {
+            missing: false,
+            said: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+        })
+    }
+}
+
+/// Runs `program` in `cwd` with exactly `environment`, and `env` over it.
+fn run(
+    program: &str,
+    cwd: &str,
+    args: &[String],
+    environment: &HashMap<String, String>,
+    env: &HashMap<String, String>,
+) -> io::Result<Output> {
+    Command::new(program)
+        .args(args)
+        .current_dir(cwd)
+        .env_clear()
+        .envs(environment)
+        .envs(env)
+        .output()
+}
 
 /// Runs git in `cwd`, in the person's own environment with `env` laid over
 /// it, and gives back what it printed but for the line end, or what it said
@@ -34,13 +99,7 @@ fn git(
     environment: &HashMap<String, String>,
     env: &HashMap<String, String>,
 ) -> Result<String, String> {
-    let output = Command::new("git")
-        .args(args)
-        .current_dir(cwd)
-        .env_clear()
-        .envs(environment)
-        .envs(env)
-        .output()
+    let output = run("git", cwd, args, environment, env)
         .map_err(|error| format!("Couldn't run git: {error}"))?;
 
     if output.status.success() {
@@ -112,6 +171,36 @@ mod tests {
             )
             .unwrap(),
             "kept"
+        );
+    }
+
+    #[test]
+    fn tells_a_missing_gh_from_what_gh_said_went_wrong() {
+        let here = Scratch::new("gh");
+        let environment: HashMap<String, String> = std::env::vars().collect();
+        let missing = gh("cribbit-no-such-gh", here.path(), &[], &environment).unwrap_err();
+        // Git stands in for gh, refusing as gh would, by what it prints on stderr.
+        let refused = gh(
+            "git",
+            here.path(),
+            &[
+                "rev-parse".to_owned(),
+                "--verify".to_owned(),
+                "HEAD".to_owned(),
+            ],
+            &environment,
+        )
+        .unwrap_err();
+
+        assert!(missing.missing);
+        assert!(!refused.missing);
+        assert!(!refused.said.is_empty());
+        assert_eq!(
+            gh("git", here.path(), &["--version".to_owned()], &environment)
+                .unwrap()
+                .split(' ')
+                .next(),
+            Some("git")
         );
     }
 

@@ -276,6 +276,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       ),
     ),
     answerUndo: vi.fn<CribStore["answerUndo"]>(async () => {}),
+    keepsakes: { leave: vi.fn<CribStore["keepsakes"]["leave"]>(async () => {}) },
     // Nobody chats in a fake crib unless a test starts one.
     chats: {
       watch: vi.fn<CribStore["chats"]["watch"]>(() => () => {}),

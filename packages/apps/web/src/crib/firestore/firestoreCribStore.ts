@@ -5,6 +5,7 @@ import {
   answerQuestion,
   createChatStore,
   createFurnishingsStore,
+  createKeepsakeStore,
   createLarderStore,
   createPetStore,
   createPluginStore,
@@ -67,6 +68,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
   return {
     chats: createChatStore(db),
+    keepsakes: createKeepsakeStore(db),
     async openCrib(account, preferred) {
       const memberships = await listMemberships(db, account.uid);
       const chosen =

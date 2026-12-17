@@ -153,6 +153,31 @@ pub async fn chat_folder() -> Result<String, String> {
     .map_err(|error| error.to_string())?
 }
 
+/// Where the worktrees of the checkout whose critter is `home` go, beside
+/// the terminal's own for it, so either runner carries on a task the other
+/// left in one.
+fn worktrees_folder_in(config: &Path, home: &str) -> Result<PathBuf, String> {
+    // A critter's home is a hash, so it never names a folder elsewhere.
+    if home.is_empty() || !home.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Err("That isn't a checkout's critter.".into());
+    }
+
+    Ok(config.join("worktrees").join(home))
+}
+
+/// The folder the worktrees of the checkout whose critter is `home` go in.
+#[tauri::command]
+pub async fn worktrees_folder(home: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let config =
+            config_dir(login_environment()).ok_or("There's no home folder for worktrees.")?;
+
+        worktrees_folder_in(&config, &home).map(|folder| folder.to_string_lossy().into_owned())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 /// This computer's id, which a checkout's critter is known by along with its folder.
 #[tauri::command]
 pub async fn this_machine() -> Result<String, String> {
@@ -242,6 +267,18 @@ mod tests {
         assert_eq!(folder, scratch.0.join("config").join("chat"));
         assert!(folder.is_dir());
         assert_eq!(chat_folder_in(&scratch.0.join("config")).unwrap(), folder);
+    }
+
+    #[test]
+    fn keeps_worktrees_where_the_terminal_keeps_them_and_nowhere_else() {
+        let config = Path::new("/home/sam/.config/cribbit");
+
+        assert_eq!(
+            worktrees_folder_in(config, "3fa2c1"),
+            Ok(config.join("worktrees").join("3fa2c1"))
+        );
+        assert!(worktrees_folder_in(config, "../elsewhere").is_err());
+        assert!(worktrees_folder_in(config, "").is_err());
     }
 
     #[test]

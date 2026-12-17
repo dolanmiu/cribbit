@@ -18,6 +18,7 @@ import type {
 import type {
   ChatStore,
   Delivery,
+  KeepsakeStore,
   NewPet,
   NewPlugin,
   Purse,
@@ -218,6 +219,11 @@ export type CribStore = RunnerWrites &
      * in when the desktop app runs it, as the terminal's does.
      */
     readonly chats: Pick<ChatStore, "watch" | "start" | "say" | "end">;
+    /**
+     * Where a checkout's agent leaves a keepsake of its work, such as the
+     * pull request it was delivered in, when the desktop app runs it.
+     */
+    readonly keepsakes: Pick<KeepsakeStore, "leave">;
     /**
      * The crib to open for this person: `preferred` if they're still in it,
      * otherwise the one they own, or else the one they joined first. Someone
