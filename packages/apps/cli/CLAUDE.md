@@ -30,7 +30,10 @@ Three.js into the CLI.
   drops detached commits). The crew's git commands for the checkout run
   one at a time (`oneAtATime`), since worktrees made at once can fail, and
   a task taken up again carries on in the worktree or on the branch its
-  last try left. The brief names what a crewmate shares and must leave
+  last try left. A checkout's `.cribbit/worktrees.json` (`worktreeSetup`)
+  sets each new worktree up first, one at a time: files to copy in,
+  commands to run, and whether the work starts from the checkout or the
+  remote's default branch. The brief names what a crewmate shares and must leave
   alone, and its report says if the checkout moved, or its worktree went,
   while it worked. Git runs, for the crew and for every agent, without the
   variables that point it at one repository (`home/gitEnvironment`), so a

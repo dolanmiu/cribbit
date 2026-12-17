@@ -142,6 +142,28 @@ A crew can be up to 8 critters.
   Work the agent stashed is in your checkout's stash list, since worktrees share it, and the report
   says so.
 
+- **Setting each worktree up:** a new worktree has none of your installed dependencies or the
+  config git ignores. A `.cribbit/worktrees.json` in the checkout sets each one up before its task,
+  one crewmate at a time, since installs share caches:
+
+  ```json
+  {
+    "copy": [".env", "apps/web/.env.local"],
+    "setup": ["npm ci"],
+    "startFrom": "remote"
+  }
+  ```
+
+  - `copy` lists files or folders, from the checkout's top, to copy in. A copied file the agent
+    leaves as it was doesn't keep the worktree from being tidied away.
+  - `setup` lists commands to run in the worktree, one after another. One that fails fails the
+    task with what it printed, and the worktree goes again. Each may take up to 20 minutes.
+  - `startFrom` is `checkout` (the default: whatever your checkout has checked out) or `remote`
+    (the default branch of `origin`, fetched first), so the work doesn't start from a half-done
+    branch of yours.
+
+  The file is read for each task, so a change applies to the next one. Commit it to share it.
+
 - **Taking a task up again:** a task tried before carries on where the last try left it: in the
   worktree it kept, or on the branch it committed to.
 - **Where worktrees live:** in Cribbit's settings folder (see [Settings](#settings)), under
