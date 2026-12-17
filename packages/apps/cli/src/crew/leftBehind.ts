@@ -69,7 +69,20 @@ const pathsOf = (output: string): string[] => output.split("\0").filter((path) =
  * isn't enough: it follows `status.showUntrackedFiles`, so new files can go
  * unseen, it deletes ignored files, and it drops commits on a detached HEAD.
  */
-export const leftBehindIn = async (cwd: string, runGit: Git): Promise<LeftBehind> => {
+export const leftBehindIn = async (
+  cwd: string,
+  runGit: Git,
+  /** Paths, from the worktree's top, that were put there to be thrown away, such as a copied `.env`. */
+  disposable: readonly string[] = [],
+): Promise<LeftBehind> => {
+  const isDisposable = (path: string): boolean =>
+    isRemade(path) ||
+    disposable.some((each) => {
+      const put = each.replace(/^\.\//, "").replace(/\/$/, "");
+
+      return path === put || path.startsWith(`${put}/`);
+    });
+
   const current = await runGit(cwd, ["branch", "--show-current"]);
   // Every untracked file, whatever the person's config hides from `git status`.
   const status = await runGit(cwd, ["status", "--porcelain", "--untracked-files=all"]);
@@ -92,7 +105,7 @@ export const leftBehindIn = async (cwd: string, runGit: Git): Promise<LeftBehind
   return {
     current: current.length > 0 ? current : null,
     changed: status.length > 0,
-    ignored: ignored.filter((path) => !isRemade(path.replace(/\/$/, ""))),
+    ignored: ignored.filter((path) => !isDisposable(path.replace(/\/$/, ""))),
     underWay: underWay?.[1] ?? null,
     loose,
   };

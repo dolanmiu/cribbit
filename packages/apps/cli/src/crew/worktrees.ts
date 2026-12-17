@@ -8,6 +8,7 @@ import type { Workplace, Workplaces } from "@cribbit/crib/agents";
 import { withoutRepository } from "../home/gitEnvironment";
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
 import { oneAtATime } from "./oneAtATime";
+import { copiedAsIs, readWorktreeSetup, setUpWorktree, type WorktreeSetup } from "./worktreeSetup";
 
 const run = promisify(execFile);
 
@@ -46,6 +47,38 @@ const briefOf = (branch: string, again: boolean): string =>
   "and don't `cd` out of this worktree to run git anywhere else. If one of them seems to be " +
   "in your way, or seems broken, ask the person rather than fixing it yourself.";
 
+/**
+ * The commit the remote's default branch is at, fetched first, for a
+ * crewmate's work to start from what everyone else has rather than from
+ * whatever the person has checked out, which may be half done or behind.
+ */
+const remoteHead = async (checkout: string, runGit: Git): Promise<string> => {
+  const head = () => runGit(checkout, ["rev-parse", "--verify", "refs/remotes/origin/HEAD"]);
+
+  await runGit(checkout, ["fetch", "--quiet", "origin"]);
+
+  // A clone knows the remote's default branch; a remote added by hand has to ask it.
+  return head().catch(async () => {
+    await runGit(checkout, ["remote", "set-head", "origin", "--auto"]);
+    return head();
+  });
+};
+
+/**
+ * Runs each worktree's setup after the last has finished. Installs share
+ * caches, so several crewmates installing at once can trip over each other.
+ */
+const oneSetupAtATime = () => {
+  let last: Promise<unknown> = Promise.resolve();
+
+  return (setUp: () => Promise<void>): Promise<void> => {
+    const next = last.then(setUp);
+
+    last = next.catch(() => {});
+    return next;
+  };
+};
+
 /** Where a checkout's HEAD is, as a report says it. */
 const placeOf = (head: string): string =>
   head === "HEAD" ? "a detached HEAD" : `the branch ${head}`;
@@ -60,6 +93,12 @@ const placeOf = (head: string): string =>
  * The whole crew's git commands for the checkout run one at a time, since a
  * crew starts together, and worktrees made at once can fail.
  *
+ * A checkout's `.cribbit/worktrees.json` sets each new worktree up before
+ * its task (`WorktreeSetup`), one crewmate at a time: files to copy in, such
+ * as an `.env`, commands to run, such as `npm ci`, and what the work starts
+ * from. A setup that fails fails the task with what it printed, and takes
+ * the worktree away again.
+ *
  * Once the task is over, the worktree is removed only if git shows that
  * nothing would be lost with it, so the branch is all that's kept, and the
  * branch goes too if the agent committed nothing. A worktree with anything
@@ -68,13 +107,18 @@ const placeOf = (head: string): string =>
  */
 export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = git): Workplaces => {
   const runGit = oneAtATime(gitAt);
+  const inTurn = oneSetupAtATime();
 
   return async ({ id, title }): Promise<Workplace> => {
+    const setup: WorktreeSetup = await readWorktreeSetup(checkout);
     const branch = `cribbit/${slugOf(title)}-${id.slice(0, 8)}`;
     const cwd = join(worktrees, id);
     const exists = async (name: string) =>
       (await runGit(checkout, ["branch", "--list", name])).length > 0;
-    const head = await runGit(checkout, ["rev-parse", "HEAD"]);
+    const head =
+      setup.startFrom === "remote"
+        ? await remoteHead(checkout, runGit)
+        : await runGit(checkout, ["rev-parse", "HEAD"]);
     const hasBranch = await exists(branch);
     // A worktree an earlier try kept, with its work in it, is where the task carries on.
     const kept = existsSync(join(cwd, ".git"));
@@ -84,6 +128,16 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
         checkout,
         hasBranch ? ["worktree", "add", cwd, branch] : ["worktree", "add", "-b", branch, cwd, head],
       );
+      // A worktree that couldn't be set up goes again: nothing has worked in it yet.
+      await inTurn(() => setUpWorktree(checkout, cwd, setup)).catch(async (error: unknown) => {
+        await runGit(checkout, ["worktree", "remove", "--force", cwd]);
+
+        if (!hasBranch) {
+          await runGit(checkout, ["branch", "-D", branch]);
+        }
+
+        throw error;
+      });
     }
 
     // Commits are counted from where the branch left the checkout, however long ago.
@@ -126,7 +180,7 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
           });
         }
 
-        const left = await leftBehindIn(cwd, runGit);
+        const left = await leftBehindIn(cwd, runGit, await copiedAsIs(checkout, cwd, setup));
         const kept = reasonsToKeep(left);
         const own = await commitsOn(branch);
         // The agent may have moved to a branch of its own: its work is there too.
