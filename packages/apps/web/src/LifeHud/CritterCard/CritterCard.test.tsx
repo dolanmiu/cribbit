@@ -19,6 +19,8 @@ type HarnessProps = {
   answerQuestion?: OpenCrib["answerQuestion"];
   reviewTask?: OpenCrib["reviewTask"];
   tellTask?: OpenCrib["tellTask"];
+  /** When the critter's agent went quiet, if it has. */
+  quietSinceMs?: number | null;
 };
 
 /** The card over a sample crib whose task writes land at once, as Firestore's listener brings them. */
@@ -29,6 +31,7 @@ const Harness = ({
   answerQuestion,
   reviewTask,
   tellTask,
+  quietSinceMs = null,
 }: HarnessProps) => {
   const meadow = useSampleCrib();
 
@@ -36,7 +39,7 @@ const Harness = ({
     <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <CritterCard
         crib={crib ?? meadow.crib}
-        critter={findCritter(sampleCritters, critterId)}
+        critter={{ ...findCritter(sampleCritters, critterId), quietSinceMs }}
         onAnswer={answerQuestion ?? meadow.answerQuestion}
         onQueue={queueTask ?? meadow.queueTask}
         onReview={reviewTask ?? meadow.reviewTask}
@@ -160,6 +163,30 @@ describe("CritterCard", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent("Tidying up the READMEStopping");
     expect(screen.queryByRole("button", { name: 'Stop "Tidying up the README"' })).toBeNull();
     expect(screen.queryByRole("button", { name: "Tell now" })).toBeNull();
+  });
+
+  it("says when the agent at work has gone quiet, and stops its work if asked", () => {
+    const quietSinceMs = new Date(2026, 11, 17, 14, 5).getTime();
+    const lastSpoke = new Date(quietSinceMs).toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    render(<Harness quietSinceMs={quietSinceMs} />);
+    const notice = screen.getByRole("region", { name: "Pip has gone quiet" });
+
+    expect(notice).toHaveTextContent(`Its agent hasn't said anything since ${lastSpoke}.`);
+
+    fireEvent.click(within(notice).getByRole("button", { name: "Stop the work" }));
+
+    expect(screen.queryByRole("region", { name: "Pip has gone quiet" })).toBeNull();
+    openTasks();
+    expect(screen.getByRole("listitem")).toHaveTextContent("Tidying up the READMEStopping");
+  });
+
+  it("says nothing of an agent that hasn't gone quiet", () => {
+    render(<Harness />);
+
+    expect(screen.queryByRole("region", { name: /gone quiet/ })).toBeNull();
   });
 
   it("tells the agent of the work in hand something now, instead of queueing it", async () => {

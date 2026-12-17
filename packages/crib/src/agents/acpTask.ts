@@ -211,6 +211,8 @@ export const runAcpTask = async (
       return { outcome: chosenOption(params.options, answer) };
     })
     .onNotification(methods.client.session.update, ({ params: { update } }) => {
+      task.heard?.();
+
       if (turnUpdates.has(update.sessionUpdate)) {
         turnStarted();
       }

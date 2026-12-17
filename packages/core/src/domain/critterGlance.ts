@@ -23,24 +23,35 @@ export const activityLabels: Readonly<Record<AgentActivity, string>> = {
 /** What a glance says of a critter done with its work while some of it waits to be looked over. */
 export const toLookOverLabel = "To look over";
 
+/** What a glance says of a working critter whose agent has said nothing for a long while. */
+export const goneQuietLabel = "Gone quiet";
+
 /**
  * What a critter is up to, said in a word or two: what its agent is doing
  * while it works, when the agent says, and otherwise its status. A critter
  * done with its work that has brought some for someone to look over says so,
- * since that work waits on a person as much as a question does.
+ * since that work waits on a person as much as a question does, and so does
+ * one whose agent has gone quiet, since it may be stuck and need someone.
  */
 export const statusLabelOf = ({
   status,
   activity,
   toLookOver = false,
+  quietSinceMs = null,
 }: {
   readonly status: AgentStatus;
   readonly activity: AgentActivity | null;
   /** Whether finished work of its waits for someone to look it over. */
   readonly toLookOver?: boolean;
+  /** When its runner last heard from its agent, once the agent has gone quiet; `null` otherwise. */
+  readonly quietSinceMs?: number | null;
 }): string => {
   if (status === "complete" && toLookOver) {
     return toLookOverLabel;
+  }
+
+  if (status === "working" && quietSinceMs !== null) {
+    return goneQuietLabel;
   }
 
   return status === "working" && activity !== null

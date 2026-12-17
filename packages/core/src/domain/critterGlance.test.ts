@@ -25,6 +25,18 @@ describe("statusLabelOf", () => {
   });
 });
 
+describe("statusLabelOf, for an agent gone quiet", () => {
+  it("says a working critter whose agent has gone quiet has, whatever it last did", () => {
+    expect(statusLabelOf({ status: "working", activity: "running", quietSinceMs: 5 })).toBe(
+      "Gone quiet",
+    );
+    expect(statusLabelOf({ status: "working", activity: "running", quietSinceMs: null })).toBe(
+      "Running a command",
+    );
+    expect(statusLabelOf({ status: "blocked", activity: null, quietSinceMs: 5 })).toBe("Needs you");
+  });
+});
+
 describe("currentTask", () => {
   it("names work in hand before work waiting, each in queue order", () => {
     const tasks = [

@@ -45,6 +45,11 @@ export type AgentTask = {
   readonly report: (line: string) => void;
   /** Tells the meadow what kind of step the agent is taking, so its critter can show it. */
   readonly act: (activity: AgentActivity) => void;
+  /**
+   * Called with everything the agent sends as it works, words and steps
+   * alike, so its runner can tell an agent at work from one gone quiet.
+   */
+  readonly heard?: () => void;
   /** What people tell the agent as it works, for a task someone can steer. */
   readonly messages?: Inbox;
 };

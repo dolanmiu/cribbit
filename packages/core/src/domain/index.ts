@@ -4,6 +4,7 @@ export {
   critterStatusLabels,
   currentTask,
   type GlancedTask,
+  goneQuietLabel,
   idleTask,
   statusLabelOf,
   toLookOverLabel,

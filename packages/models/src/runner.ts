@@ -114,6 +114,13 @@ export type RunnerSettings = {
    * time to walk somewhere and get on with it.
    */
   readonly activityEverySeconds: number;
+  /**
+   * How long an agent at work may say nothing before its runner calls it
+   * quiet, for the household to look in or stop it. Long enough that a slow
+   * build or a long think doesn't raise it, short enough that a hung agent
+   * doesn't hold its critter for the afternoon.
+   */
+  readonly quietAfterSeconds: number;
 };
 
 export const runnerSettings: RunnerSettings = {
@@ -129,6 +136,7 @@ export const runnerSettings: RunnerSettings = {
   terminalCapacity: 1,
   serverCapacity: 100,
   activityEverySeconds: 8,
+  quietAfterSeconds: 10 * 60,
 };
 
 /**

@@ -81,6 +81,7 @@ export const newCritter = (): DocumentData => {
     activity: "reading",
     question: null,
     workingAt: null,
+    quietSince: null,
     position: { x: 1.5, z: 4 },
     needs: { levels, tending: null, minute: 580 },
     createdAt: serverTimestamp(),

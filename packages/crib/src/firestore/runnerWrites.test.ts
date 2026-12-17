@@ -1,14 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
-
-import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
-import type { RunningCrib } from "../runningCrib";
 import { owner } from "../sampleCrib.test-utils";
-import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
-import { createRunnerWrites } from "./runnerWrites";
-import { seedCrib, storedAt, withoutHome } from "./seedCrib.test-utils";
-import { watchRunningCrib } from "./watchRunningCrib";
+import { firestore, resetFirestore } from "./fakeFirestore.test-utils";
+import { openAndRun, runner } from "./runnerWrites.test-utils";
+import { storedAt, withoutHome } from "./seedCrib.test-utils";
 
 vi.mock(
   "firebase/firestore",
@@ -18,34 +13,6 @@ vi.mock(
 afterEach(resetFirestore);
 
 describe("running a crib", () => {
-  const runner: RunnerIdentity = {
-    id: "tab-1",
-    uid: owner.uid,
-    displayName: owner.displayName,
-    kind: "browser",
-    home: null,
-    capacity: 8,
-  };
-
-  /** Seeds the sample crib and runs it as `runner`, watching what comes back. */
-  const openAndRun = async () => {
-    const cribId = "crib-1";
-    const store = createRunnerWrites(db);
-    const seen: RunningCrib[] = [];
-
-    seedCrib(cribId);
-    watchRunningCrib(
-      db,
-      cribId,
-      (crib) => seen.push(crib),
-      () => {},
-    );
-
-    const perform = (duty: RunnerDuty) => store.perform(cribId, runner, duty);
-
-    return { store, cribId, perform, latest: () => seen.at(-1) };
-  };
-
   it("joins the crib, beats, and says which critters it runs", async () => {
     const { latest, perform, store, cribId } = await openAndRun();
 
@@ -209,6 +176,29 @@ describe("running a crib", () => {
     );
   });
 
+  it("says a held critter's agent has gone quiet, and forgets it when it speaks or its status changes", async () => {
+    const { latest, perform, store, cribId } = await openAndRun();
+    const needs = { ...latest()!.critters[2].needs, minute: 2100 };
+    const pip = () => latest()?.critters.find(({ id }) => id === "pip");
+
+    await perform({ type: "claim", critterId: "pip" });
+    await store.setQuiet(cribId, runner, "pip", 42_000);
+
+    expect(pip()?.quietSinceMs).toBe(42_000);
+
+    await store.setQuiet(cribId, runner, "pip", null);
+
+    expect(pip()?.quietSinceMs).toBeNull();
+
+    await store.setQuiet(cribId, runner, "pip", 42_000);
+    await store.setStatus(cribId, runner, { critterId: "pip", status: "complete", needs });
+
+    expect(pip()?.quietSinceMs).toBeNull();
+    await expect(store.setQuiet(cribId, runner, "clover", 42_000)).rejects.toThrow(
+      "Another runner now runs clover.",
+    );
+  });
+
   it("asks what a held critter's agent is waiting on, and forgets it when its status changes", async () => {
     const { latest, perform, store, cribId } = await openAndRun();
     const needs = { ...latest()!.critters[2].needs, minute: 2100 };
@@ -268,7 +258,7 @@ describe("running a crib", () => {
       `cribs/${cribId}/critters/pip`,
       Object.fromEntries(
         Object.entries(stored).filter(
-          ([key]) => key !== "activity" && key !== "question" && key !== "workingAt",
+          ([key]) => !["activity", "question", "workingAt", "quietSince"].includes(key),
         ),
       ),
     );
@@ -277,6 +267,7 @@ describe("running a crib", () => {
     expect(latest()?.critters.find(({ id }) => id === "pip")?.activity).toBeNull();
     expect(latest()?.critters.find(({ id }) => id === "pip")?.question).toBeNull();
     expect(latest()?.critters.find(({ id }) => id === "pip")?.workingAt).toBeNull();
+    expect(latest()?.critters.find(({ id }) => id === "pip")?.quietSinceMs).toBeNull();
 
     await perform({
       type: "checkpoint",
@@ -288,6 +279,7 @@ describe("running a crib", () => {
       activity: null,
       question: null,
       workingAt: null,
+      quietSince: null,
     });
   });
 
@@ -302,92 +294,5 @@ describe("running a crib", () => {
     await perform({ type: "forget", runnerId: "old" });
 
     expect(latest()?.runners).toEqual([]);
-  });
-
-  it("moves the clock's stamp on while it runs, and starts it again where it stopped", async () => {
-    const { latest, perform, cribId } = await openAndRun();
-    const crib = `cribs/${cribId}`;
-    const lapse = runnerSettings.clockLapseSeconds * 1000;
-    const keptAt = Date.now() - 1_000;
-    const clock = (setAtMs: number, keptAtMs: number) => ({
-      minute: 600,
-      speed: "play",
-      setAt: { toMillis: () => setAtMs },
-      keptAt: { toMillis: () => keptAtMs },
-    });
-
-    firestore.docs.set(crib, {
-      ...firestore.docs.get(crib),
-      clock: clock(keptAt - 60_000, keptAt),
-    });
-    await perform({ type: "keepClock" });
-
-    expect(latest()?.clock).toEqual({
-      minute: 600,
-      speed: "play",
-      setAtMs: keptAt - 60_000,
-      keptAtMs: firestore.stampedAt,
-    });
-
-    const stoppedLongAgo = Date.now() - 86_400_000;
-
-    firestore.docs.set(crib, {
-      ...firestore.docs.get(crib),
-      clock: clock(stoppedLongAgo - 60_000, stoppedLongAgo),
-    });
-    await perform({ type: "keepClock" });
-
-    expect(latest()?.clock).toEqual({
-      minute: 600 + (60_000 + lapse) / 1000,
-      speed: "play",
-      setAtMs: firestore.stampedAt,
-      keptAtMs: firestore.stampedAt,
-    });
-  });
-
-  it("reads a crib from before hosting as local, and brings it up to date when keeping its clock", async () => {
-    const { latest, perform, cribId } = await openAndRun();
-    const crib = `cribs/${cribId}`;
-    const legacy = { ...firestore.docs.get(crib) };
-    delete legacy.hosting;
-    delete legacy.timeZone;
-    const setAt = storedAt(Date.now() - 10_000);
-
-    firestore.docs.set(crib, { ...legacy, clock: { minute: 600, speed: "play", setAt } });
-    await perform({ type: "join" });
-
-    expect(latest()).toMatchObject({
-      hosting: "local",
-      timeZone: null,
-      clock: { keptAtMs: setAt.toMillis() },
-    });
-
-    await perform({ type: "keepClock" });
-
-    expect(firestore.docs.get(crib)).toMatchObject({
-      hosting: "local",
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      clock: { keptAt: { toMillis: expect.any(Function) } },
-    });
-  });
-
-  it("plays a clock left on fast forward, starting it again from where it reads", async () => {
-    const { latest, perform, cribId } = await openAndRun();
-    const crib = `cribs/${cribId}`;
-    const setAt = storedAt(Date.now() - 10_000);
-
-    firestore.docs.set(crib, {
-      ...firestore.docs.get(crib),
-      clock: { minute: 600, speed: "fast", setAt, keptAt: storedAt(Date.now()) },
-    });
-    await perform({ type: "join" });
-
-    expect(latest()?.clock).toMatchObject({ speed: "play", minute: 600 });
-
-    await perform({ type: "keepClock" });
-
-    expect(firestore.docs.get(crib)).toMatchObject({
-      clock: { minute: 610, speed: "play", setAt: { toMillis: expect.any(Function) } },
-    });
   });
 });

@@ -93,18 +93,21 @@ type Homeless<Document extends { readonly home: string | null }> = Omit<Document
 
 /**
  * A critter as it may be stored: without a home, as above, or without an
- * activity, a question or a piece it works at, as critters stored before
- * those existed are. Those read as doing nothing in particular, asking
- * nothing and working at no piece. Drop this once no such critter is left.
+ * activity, a question, a piece it works at or a quiet spell, as critters
+ * stored before those existed are. Those read as doing nothing in
+ * particular, asking nothing, working at no piece and not gone quiet. Drop
+ * this once no such critter is left.
  */
-type OlderCritter = Omit<Homeless<CritterDocument>, "activity" | "question" | "workingAt"> &
-  Partial<Pick<CritterDocument, "activity" | "question" | "workingAt">>;
+type AddedCritterField = "activity" | "question" | "workingAt" | "quietSince";
+
+type OlderCritter = Omit<Homeless<CritterDocument>, AddedCritterField> &
+  Partial<Pick<CritterDocument, AddedCritterField>>;
 
 /** A critter without its runner, which comes from its lease, or its meal and order, which are kept apart. */
 export const critterOf = (
   snapshot: StoredSnapshot,
 ): Omit<StoredCritter, "runner" | "meal" | "order"> => {
-  const { name, species, home, status, activity, question, workingAt, needs } =
+  const { name, species, home, status, activity, question, workingAt, quietSince, needs } =
     snapshot.data() as OlderCritter;
 
   return {
@@ -116,6 +119,7 @@ export const critterOf = (
     activity: activity ?? null,
     question: question ?? null,
     workingAt: workingAt ?? null,
+    quietSinceMs: quietSince?.toMillis() ?? null,
     needs,
   };
 };

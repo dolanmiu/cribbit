@@ -121,6 +121,15 @@ export type CritterDocument = {
    * with every change of status and every step the agent takes away from it.
    */
   readonly workingAt: string | null;
+  /**
+   * When its runner last heard anything from its agent, once the agent has
+   * said nothing for `runnerSettings.quietAfterSeconds`, or `null`. An agent
+   * can hang on a dialog it can't show or a network call, or loop, and its
+   * critter would otherwise sit working at its desk forever. Its runner
+   * writes it, and clears it when the agent speaks again and with every
+   * change of status. Time waiting on someone's answer never counts.
+   */
+  readonly quietSince: Timestamp | null;
   readonly position: GroundPoint;
   readonly needs: StoredNeeds;
   readonly createdAt: Timestamp;
@@ -147,6 +156,7 @@ export const critterSchema: DocumentSchema<CritterDocument> = {
     },
   },
   workingAt: { kind: "string", maxLength: limits.id, nullable: true },
+  quietSince: { kind: "timestamp", nullable: true },
   position: groundPointSpec,
   needs: {
     kind: "shape",

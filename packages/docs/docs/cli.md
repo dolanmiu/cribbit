@@ -120,6 +120,10 @@ While a task is under way, you can steer it from the terminal as anyone can from
 - **Tab**, with a crew, moves to the next crewmate at work. The line under the crew's work says
   whose work the keys steer.
 
+If the agent says nothing for 10 minutes, the terminal says it may be stuck, and so does its critter
+in the meadow. Nothing is stopped: press `s` twice to stop it, or let it carry on if you know it's
+on a long build.
+
 An agent says it's done whether or not it is, so when a task ends the terminal also measures what
 it did with git, and the task's report starts with that: the commits it made (how many, the last
 of them, and the files they change), and the files it left changed but not committed. You may be

@@ -1,0 +1,52 @@
+import type { McpServer } from "@agentclientprotocol/sdk";
+
+import type { RunnerWrites } from "../firestore/runnerWrites";
+import type { TaskWrites } from "../firestore/taskWrites";
+import type { RunnerIdentity } from "../runner/runnerDuties";
+import type { RunningCrib } from "../runningCrib";
+import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
+import type { AgentChoice } from "./knownAgents";
+import type { Workplaces } from "./workplace";
+import type { WorkState } from "./workState";
+
+/** Everything the task runner reaches outside itself, so tests can stand in for each. */
+export type TaskRunnerOptions = {
+  readonly cribId: string;
+  readonly critterId: string;
+  readonly runner: RunnerIdentity;
+  readonly cwd: string;
+  /**
+   * Where each task is done instead of `cwd`, for a crewmate, which works
+   * apart from the checkout so it can work alongside its crew.
+   */
+  readonly workplace?: Workplaces;
+  readonly agent: AgentChoice;
+  /**
+   * Tools the agent gets for a task: the crib's own, and its plugins as they
+   * stand when the task starts, so one added while the agent works is there
+   * for its next. Signing in to the plugins can take a moment, so it may wait.
+   */
+  readonly mcpServers: () => readonly McpServer[] | Promise<readonly McpServer[]>;
+  readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion" | "setQuiet">;
+  readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard">;
+  readonly onWork: (work: WorkState) => void;
+};
+
+export type TaskRunner = {
+  /** Looks at the crib as it now stands, taking up the critter's next task if it can. */
+  readonly look: (crib: RunningCrib) => void;
+  /**
+   * Sends the critter to the piece its agent is working at through the
+   * crib's tools, such as the kanban board, while a task is under way. It
+   * stays there while the agent thinks, and goes back to its own work with
+   * the agent's next step.
+   */
+  readonly visit: (furnitureId: string) => void;
+  /** Answers the question the agent is waiting on, here in the terminal. */
+  readonly answer: (answer: PermissionAnswer) => void;
+  /** Adds a line to what the person sees of the agent, for work done beside its tasks. */
+  readonly note: (line: string) => void;
+  /** Stops the task under way, and resolves once its last writes are made. */
+  readonly stop: () => Promise<void>;
+};

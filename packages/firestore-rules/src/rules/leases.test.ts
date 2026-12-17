@@ -130,11 +130,15 @@ describe("leases", () => {
     await assertFails(updateDoc(player, { "needs.minute": 600 }));
     await assertFails(updateDoc(player, { activity: "running" }));
     await assertFails(updateDoc(player, { workingAt: "kanban-1" }));
+    await assertFails(updateDoc(player, { quietSince: yesterday }));
     await assertSucceeds(updateDoc(player, { name: "Little Pip" }));
     await assertSucceeds(updateDoc(owner, { status: "blocked", "needs.minute": 600 }));
     await assertSucceeds(updateDoc(owner, { activity: "running", workingAt: "kanban-1" }));
     await assertFails(updateDoc(owner, { activity: "dancing" }));
     await assertFails(updateDoc(owner, { workingAt: 7 }));
+    await assertSucceeds(updateDoc(owner, { quietSince: yesterday }));
+    await assertSucceeds(updateDoc(owner, { quietSince: null }));
+    await assertFails(updateDoc(owner, { quietSince: "a while" }));
   });
 
   it("lets anyone answer what a held critter's agent asks, once, as it was asked", async () => {
