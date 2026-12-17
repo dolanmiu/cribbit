@@ -38,7 +38,8 @@ Three.js into the CLI.
   while it worked. Git runs, for the crew and for every agent, without the
   variables that point it at one repository (`home/gitEnvironment`), so a
   terminal started from a git hook can't send their work elsewhere. Each
-  report starts with what git shows the task did (`gitFacts`): the commits
+  report starts with what git shows the task did (`gitFacts` in
+  `@cribbit/crib/agents`): the commits
   on each branch, and what was left uncommitted. The checkout's own critter
   has `checkoutPlace` for that, which measures the checkout and changes
   nothing, since it works in the checkout itself. `terminalSession` starts one crewmate per critter, on one
@@ -46,7 +47,8 @@ Three.js into the CLI.
   done in a worktree even for the checkout's own critter (`ownPlace` in
   `crewmate`), from the remote's default branch, and the worktree's
   `deliver` pushes its branch and opens one with `gh` (`pullRequests`), or
-  finds the one open already. `checkoutPlace` keeps a checkpoint of the
+  finds the one open already. `checkoutPlace` measures each task through the shared
+  `checkoutPlaceOf`, which the desktop app uses too, and keeps a checkpoint of the
   checkout before and after each task (`checkpoints`: a commit of the whole
   working tree, made with a scratch index, under `refs/cribbit/tasks/`),
   and `undoIn` takes a task's changes back from them when someone asks,

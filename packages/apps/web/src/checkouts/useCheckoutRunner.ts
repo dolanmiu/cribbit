@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react";
 
 import { type CheckoutCritter, createDutyPerformer, type RunnerIdentity } from "@cribbit/crib";
-import { type AgentChoice, createTaskRunner, type WorkState } from "@cribbit/crib/agents";
+import {
+  type AgentChoice,
+  checkoutPlaceOf,
+  createTaskRunner,
+  type WorkState,
+} from "@cribbit/crib/agents";
 import { runnerSettings } from "@cribbit/models";
 
 import type { Account } from "../account/account";
@@ -22,6 +27,8 @@ export type CheckoutRunnerOptions = {
   readonly agent: AgentChoice;
   readonly runAgent: ThisComputer["runAgent"];
   readonly hostCribTools: ThisComputer["hostCribTools"];
+  /** Runs git in the checkout, to measure what each task did. */
+  readonly git: ThisComputer["git"];
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: ThisComputer["turns"];
   /** Hears what the checkout's agent is up to, for the Crib page to show. */
@@ -44,7 +51,8 @@ const messageOf = (error: unknown): string => {
  * It moves the critter in the first time, takes it when the sharing-out gives
  * it this computer, and works through its tasks with `agent` in the checkout,
  * through the same task runner the terminal uses, with the crib's tools
- * hosted here as the terminal hosts them. With no terminal to answer in, the
+ * hosted here as the terminal hosts them, and each task measured with git as
+ * the terminal measures it, so its report says what git shows it did. With no terminal to answer in, the
  * agent's questions are answered in the meadow.
  *
  * Stopping lets the task under way make its last writes while the runner
@@ -59,6 +67,7 @@ export const useCheckoutRunner = ({
   agent,
   runAgent,
   hostCribTools,
+  git,
   turns,
   onWork,
 }: CheckoutRunnerOptions): void => {
@@ -105,6 +114,8 @@ export const useCheckoutRunner = ({
       critterId: checkout.home,
       runner,
       cwd: checkout.path,
+      // Taking a task back needs checkpoints the window can't keep yet, so it keeps none.
+      workplace: checkoutPlaceOf(checkout.path, git),
       agent,
       // The crib's plugins reach agents through the terminal for now.
       mcpServers: () => cribTools,
@@ -145,5 +156,5 @@ export const useCheckoutRunner = ({
         cribs.stopRunner(cribId, runner.id).catch(overtaken);
       });
     };
-  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent, hostCribTools, turns]);
+  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent, hostCribTools, git, turns]);
 };

@@ -386,6 +386,12 @@ written to the crib: only their critters' homes are. **Stop** stops running a ch
 its critter waits for its terminal or the desktop app, like any critter whose computer has gone.
 Closing the app stops every agent it started, along with anything they started.
 
+Each task's report starts with what git shows it did, as the terminal's does (see
+[the CLI](./cli.md#give-it-a-task)): the commits it made and the files it left uncommitted. Both
+measure it with the same `checkoutPlaceOf` from `@cribbit/crib/agents`, given git; the app runs git
+through its Rust side (`run_git`), in the person's login environment, without the variables that
+point git at one repository. It keeps no checkpoints around a task yet, so it can't take one back.
+
 The desktop app's agents get the crib's own tools, as the terminal's do (see
 [Crib tools](./crib-tools.md)). For now they work without the crib's plugins, which reach agents
 through the terminal, and don't chat on the bench or look hooks up again. Run `cribbit` in a

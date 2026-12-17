@@ -3,10 +3,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
-import type { Workplace, Workplaces } from "@cribbit/crib/agents";
+import { commitsSince, type Git, type Workplace, type Workplaces } from "@cribbit/crib/agents";
 
 import { withoutRepository } from "../home/gitEnvironment";
-import { commitsSince } from "./gitFacts";
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
 import { oneAtATime } from "./oneAtATime";
 import { type Gh, gh, openPullRequest } from "./pullRequests";
@@ -14,17 +13,7 @@ import { copiedAsIs, readWorktreeSetup, setUpWorktree, type WorktreeSetup } from
 
 const run = promisify(execFile);
 
-/**
- * Runs git in `cwd`, giving back what it printed, but for the line end. Only
- * the end is trimmed: `--porcelain` starts some entries with a space.
- */
-export type Git = (
-  cwd: string,
-  args: readonly string[],
-  /** Variables to run it with beside the person's own, such as a scratch index. */
-  env?: Readonly<Record<string, string>>,
-) => Promise<string>;
-
+/** Runs git as the terminal does, without the variables that point it at one repository. */
 export const git: Git = async (cwd, args, env = {}) =>
   (
     await run("git", [...args], { cwd, env: { ...withoutRepository(process.env), ...env } })

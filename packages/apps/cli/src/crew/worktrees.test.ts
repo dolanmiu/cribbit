@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { type Git, git, worktreesOf } from "./worktrees";
+import type { Git } from "@cribbit/crib/agents";
+
+import { git, worktreesOf } from "./worktrees";
 
 let folder = "";
 let checkout = "";

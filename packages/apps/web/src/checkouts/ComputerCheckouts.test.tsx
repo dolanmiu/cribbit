@@ -34,6 +34,10 @@ const fakeComputer = (folders: string[] = [burrow]) => {
       servers: [bridge],
       stop: async () => {},
     })),
+    // Each checkout is a folder git doesn't know, unless a test says otherwise.
+    git: vi.fn<ThisComputer["git"]>(async () => {
+      throw new Error("fatal: not a git repository");
+    }),
     turns: { take: vi.fn<AgentTurns["take"]>(async () => giveBack) },
     agentsAtOnce: vi.fn(async (): Promise<number | null> => 4),
     setAgentsAtOnce: vi.fn<ThisComputer["setAgentsAtOnce"]>(async () => {}),
@@ -91,9 +95,19 @@ describe("ComputerCheckouts", () => {
     expect(desktopRunner(cribs, critter.home)).toMatchObject({ uid: pip.uid, capacity: 1 });
   });
 
-  it("runs the critter's tasks with the chosen agent in its checkout", async () => {
+  it("runs the critter's tasks with the chosen agent in its checkout, measuring each with git", async () => {
     let finish: (outcome: AgentOutcome) => void = () => {};
     const computer = fakeComputer();
+    // The task makes one commit, as git shows it.
+    const shows: Readonly<Record<string, string>> = {
+      "rev-parse --verify HEAD": "a1b2c3d",
+      "branch --show-current": "main",
+      "rev-list --count a1b2c3d..HEAD": "1",
+      "rev-parse --short HEAD": "e4f5a6b",
+      "diff --name-only -z a1b2c3d...HEAD": "clock.test.ts\0",
+    };
+
+    computer.git.mockImplementation(async (_cwd, args) => shows[args.join(" ")] ?? "");
     const { cribs, change, user } = renderCheckouts(computer);
     const { home } = await checkoutCritter("machine-a", burrow);
 
@@ -166,11 +180,14 @@ describe("ComputerCheckouts", () => {
     expect(await screen.findByText("It took under a minute.")).toBeInTheDocument();
     expect(cribs.end).toHaveBeenCalledWith("crib-1", "flaky", {
       state: "done",
-      report: "Fixed the race in the clock test.",
+      report:
+        "On the branch main, it made 1 commit, up to e4f5a6b, changing clock.test.ts.\n\n" +
+        "Fixed the race in the clock test.",
       uid: pip.uid,
       spent: expect.objectContaining({ tokens: null, cost: null }),
     });
     expect(giveBack).toHaveBeenCalledOnce();
+    expect(computer.git).toHaveBeenCalledWith(burrow, ["branch", "--show-current"]);
   });
 
   it("remembers this computer's checkouts and agent for the next time the crib opens", async () => {

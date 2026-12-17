@@ -4,6 +4,7 @@ mod agent_turns;
 mod agents;
 mod checkouts;
 mod crib_tools;
+mod git;
 mod outside_links;
 mod sign_in;
 
@@ -28,6 +29,7 @@ fn main() {
             crib_tools::close_crib_tools,
             checkouts::this_machine,
             checkouts::choose_checkout,
+            git::run_git,
             agent_turns::take_agent_turn,
             agent_turns::give_agent_turn,
             agent_turns::agents_at_once,

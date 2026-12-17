@@ -1,8 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { changedIn, type Commits, describeCommits } from "./gitFacts";
-import type { Git } from "./worktrees";
+import { changedIn, type Commits, describeCommits, type Git } from "@cribbit/crib/agents";
 
 /**
  * Folders and files that tools make again from the source, so a worktree
