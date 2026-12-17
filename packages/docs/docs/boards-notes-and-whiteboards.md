@@ -81,7 +81,8 @@ copied again on a schedule.
    Your browser opens Notion's own sign-in page. Choose what Notion may share, and the terminal
    keeps the sign-in on that computer only. `cribbit plugins` shows which plugins this computer is
    signed in to. Until you sign in, agents on that computer go without Notion, and the terminal
-   says so.
+   says so. In the desktop app, press **Sign in** beside Notion on the Plugins page instead; the
+   sign-in is the same one, shared with that computer's terminals.
 
 ### Keep a board in a Notion database
 

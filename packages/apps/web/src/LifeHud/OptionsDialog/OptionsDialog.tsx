@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/compo
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import type { CribHosting } from "@cribbit/models";
 
+import { useCheckouts } from "../../checkouts/CheckoutsContext";
 import type { CribSnapshot, OpenCrib } from "../../crib/cribSnapshot";
 import {
   AccountIcon,
@@ -84,6 +85,9 @@ export const OptionsDialog = ({
   addPlugin,
   removePlugin,
 }: OptionsDialogProps) => {
+  // Only the desktop app signs this computer in to plugins.
+  const checkouts = useCheckouts();
+
   return (
     <Dialog>
       <Tooltip>
@@ -154,7 +158,12 @@ export const OptionsDialog = ({
           </TabsList>
 
           <TabsContent className="options-dialog__page" value="plugins">
-            <PluginsPanel onAdd={addPlugin} onRemove={removePlugin} servers={crib.plugins} />
+            <PluginsPanel
+              onAdd={addPlugin}
+              onRemove={removePlugin}
+              servers={crib.plugins}
+              signIns={checkouts?.plugins}
+            />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="crib">
             <CribPanel crib={crib} setHosting={setHosting} setTaskLimit={setTaskLimit} />

@@ -36,6 +36,10 @@ The window's own side of running checkouts lives in the web app
 - `src-tauri/src/plugin_logins.rs` reads and writes the terminal's
   `plugin-logins.json`, privately and whole, so the window hands agents the
   plugins this computer is signed in to, as the terminal does.
+  `plugin_sign_in.rs` lets the Plugins page sign in to one:
+  `listen_for_plugin_sign_in` listens on `127.0.0.1` for the browser to
+  come back from the plugin's sign-in page with the window's one-off state,
+  and hands what it brought back on a `Channel`.
 - `src-tauri/src/agents` starts the agents behind the critters of this
   computer's checkouts. The window runs each task over ACP with the same
   `createTaskRunner` and `runAcpTask` the terminal uses (`@cribbit/crib/agents`),
