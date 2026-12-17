@@ -1,6 +1,8 @@
 import { largestCrew } from "@cribbit/crib";
 import { limits } from "@cribbit/models";
 
+import { mostAgentsAtOnce } from "./agents/agentTurns";
+
 /** What someone asked the terminal app to do, read from its arguments. */
 export type Command =
   | {
@@ -25,6 +27,11 @@ export type Command =
       readonly plugin: string;
     }
   | { readonly kind: "mcp"; readonly cribId: string; readonly critterId: string }
+  | {
+      readonly kind: "agents";
+      /** How many agents this computer may run at once, `null` for any number; left out to say. */
+      readonly atOnce?: number | null;
+    }
   | { readonly kind: "help" }
   | { readonly kind: "wrong"; readonly message: string };
 
@@ -49,6 +56,11 @@ export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task f
                           in your browser, so its agents can use it
   cribbit plugins sign-out <name>
                           Forget this computer's sign-in to a plugin
+  cribbit agents          Say how many agents work at once on this computer
+  cribbit agents limit <n>
+                          Let at most n agents work at once on this computer,
+                          whichever checkouts and crews they're in; the rest
+                          wait their turn (cribbit agents limit off for any)
   cribbit mcp --crib <id> --critter <id>
                           Serve the crib's tools to an agent over MCP, for
                           wiring one up by hand (the terminal hosts them for
@@ -138,6 +150,24 @@ const pluginsCommand = (args: readonly string[]): Command => {
     : { kind: "plugins", action, plugin };
 };
 
+/** Reads `cribbit agents`' arguments: saying the limit, or setting it. */
+const agentsCommand = (args: readonly string[]): Command => {
+  if (args.length === 0) {
+    return { kind: "agents" };
+  }
+
+  const atOnce = args[1] === "off" ? null : Number(args[1]);
+
+  return args[0] !== "limit" ||
+    args.length !== 2 ||
+    (atOnce !== null && !(Number.isInteger(atOnce) && atOnce >= 1 && atOnce <= mostAgentsAtOnce))
+    ? {
+        kind: "wrong",
+        message: `Say how many, from 1 to ${mostAgentsAtOnce}: cribbit agents limit 4, or cribbit agents limit off.`,
+      }
+    : { kind: "agents", atOnce };
+};
+
 /**
  * Reads the terminal app's arguments. Anything that isn't an option is the
  * task, so `cribbit fix the flaky test` works without quotes.
@@ -153,6 +183,10 @@ export const readCommand = (args: readonly string[]): Command => {
 
   if (args[0] === "mcp") {
     return mcpCommand(args.slice(1));
+  }
+
+  if (args[0] === "agents") {
+    return agentsCommand(args.slice(1));
   }
 
   if (args.includes("--help") || args.includes("-h")) {

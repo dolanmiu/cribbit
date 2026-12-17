@@ -7,6 +7,7 @@ import {
   type AgentChoice,
   type AgentOutcome,
   type AgentTask,
+  type AgentTurns,
   idleWork,
   type PermissionAnswer,
   type Workplaces,
@@ -76,6 +77,11 @@ export type TerminalServices = {
   /** The agent that works through the critter's tasks, or why there is none. */
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  /**
+   * This computer's turns to run an agent, shared with every other runner on
+   * it, which each task waits for. Left out, every task starts when it's next.
+   */
+  readonly turns?: AgentTurns;
   /** Hosts the crib's tools here for the critter's agent, as `HostCribTools` says. */
   readonly hostCribTools: HostCribTools;
   /**
@@ -248,6 +254,7 @@ export const startTerminal = (
         checkoutPlace: services.checkoutPlace,
         agent: services.agent,
         runAgent: services.runAgent,
+        turns: services.turns,
         hostCribTools: services.hostCribTools,
         plugins: () => plugins,
         signIntoPlugins: services.signIntoPlugins,

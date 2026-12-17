@@ -12,6 +12,13 @@ import { forgetSession } from "./account/fileSession";
 import { openInBrowser } from "./account/openInBrowser";
 import { createTerminalAccounts } from "./account/terminalAccounts";
 import { chooseAgent } from "./agents/agentChoice";
+import { runAgentsCommand } from "./agents/agentsCommand";
+import {
+  agentsFile,
+  readAgentsSettings,
+  turnsFolder,
+  turnsOnThisComputer,
+} from "./agents/agentTurns";
 import { runLaunchedAgent } from "./agents/launchAgent";
 import { listenForTools } from "./agents/toolsListener";
 import { readCommand, usage } from "./command";
@@ -50,6 +57,14 @@ const run = async (args: readonly string[]): Promise<number> => {
     await logins.forgetAll();
     console.log("Signed out.");
     return 0;
+  }
+
+  if (command.kind === "agents") {
+    return runAgentsCommand(command, {
+      file: agentsFile(settings.configDir),
+      folder: turnsFolder(settings.configDir),
+      print: (line) => console.log(line),
+    });
   }
 
   if (command.kind === "help" || command.kind === "wrong") {
@@ -115,6 +130,11 @@ const run = async (args: readonly string[]): Promise<number> => {
       openInBrowser,
       agent: chooseAgent(process.env, command.agent),
       runAgent: runLaunchedAgent,
+      // Every runner on this computer, the desktop app's too, takes its turns from the same folder.
+      turns: turnsOnThisComputer({
+        settings: () => readAgentsSettings(agentsFile(settings.configDir)),
+        folder: turnsFolder(settings.configDir),
+      }),
       // The agent's bridge to them runs on the same Node as the terminal.
       hostCribTools: async (who, visit) => {
         const listener = await listenForTools(cribToolsOn(firebase.db, who, visit));
