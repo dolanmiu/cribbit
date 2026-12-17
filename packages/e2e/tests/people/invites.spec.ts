@@ -92,9 +92,8 @@ test.describe("Invites", () => {
 
     const guest = await pageAs(teammate);
 
-    await joinByInvite(owner, guest);
-
-    const link = await makeInviteLink(owner);
+    // They open the link they joined by again.
+    const link = await joinByInvite(owner, guest);
 
     await guest.goto(link);
     await expect(guest.getByRole("heading", { name: `You're in ${name}` })).toBeVisible();

@@ -95,25 +95,30 @@ export const inviteLinks = (dialog: Locator): Locator => {
 };
 
 /**
- * Makes an invite link into the open crib from the People page, as its owner,
- * and resolves to it, leaving the dialog open.
+ * Makes the crib's invite link from the People page, as its owner, and
+ * resolves to it, leaving the dialog open.
+ *
+ * It's the crib's only one: the page reads its invites a moment after it
+ * opens, so a count taken first can't be trusted, but a crib starts with none,
+ * so once there is one it's this.
  */
 export const makeInviteLink = async (page: Page): Promise<string> => {
   const dialog = await openOptions(page, "People");
-  const before = await inviteLinks(dialog).count();
 
   await dialog.getByRole("button", { name: "Make an invite link" }).click();
-  await expect(inviteLinks(dialog)).toHaveCount(before + 1);
+  await expect(inviteLinks(dialog)).toHaveCount(1);
 
-  return (await inviteLinks(dialog).first().getByText("/join/").textContent()) ?? "";
+  return (await inviteLinks(dialog).getByText("/join/").textContent()) ?? "";
 };
 
 /**
  * Brings `guest` into the crib `owner` has open, through an invite link, as
  * the person would: the owner makes a link, and the guest opens it and joins.
  * Both are left on the meadow of that crib.
+ *
+ * @returns The link the guest joined by, still open.
  */
-export const joinByInvite = async (owner: Page, guest: Page): Promise<void> => {
+export const joinByInvite = async (owner: Page, guest: Page): Promise<string> => {
   const name = (await cribName(owner).textContent()) ?? "";
   const link = await makeInviteLink(owner);
 
@@ -121,4 +126,6 @@ export const joinByInvite = async (owner: Page, guest: Page): Promise<void> => {
   await guest.goto(link);
   await guest.getByRole("button", { name: `Join ${name}` }).click();
   await expect(cribName(guest)).toHaveText(name, { timeout: meadowTimeout });
+
+  return link;
 };
