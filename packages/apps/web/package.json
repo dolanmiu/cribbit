@@ -13,8 +13,9 @@
     "dev": "vite",
     "test": "vitest run --config ../../vitest.config.ts packages/apps/web/src",
     "build": "tsc -p tsconfig.json && vite build",
+    "build:e2e": "vite build --mode e2e --outDir dist-e2e",
     "typecheck": "tsc -p tsconfig.json",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist dist-e2e"
   },
   "dependencies": {
     "@cribbit/models": "0.1.0",

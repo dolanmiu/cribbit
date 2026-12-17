@@ -113,4 +113,28 @@ describe("initializeFirebase", () => {
       8080,
     );
   });
+
+  it("talks to the emulators where the build says they listen", async () => {
+    for (const key of environmentKeys) {
+      vi.stubEnv(key, "configured");
+    }
+    vi.stubEnv("VITE_FIREBASE_EMULATORS", "true");
+    vi.stubEnv("VITE_FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9280");
+    vi.stubEnv("VITE_FIRESTORE_EMULATOR_HOST", "127.0.0.1:8280");
+    firebaseMocks.getApps.mockReturnValue([{ name: "existing-app" }]);
+
+    const { initializeFirebase } = await import("./firebase");
+    const services = initializeFirebase();
+
+    expect(authMocks.connectAuthEmulator).toHaveBeenCalledWith(
+      services?.auth,
+      "http://127.0.0.1:9280",
+      { disableWarnings: true },
+    );
+    expect(firestoreMocks.connectFirestoreEmulator).toHaveBeenCalledWith(
+      services?.db,
+      "127.0.0.1",
+      8280,
+    );
+  });
 });

@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true,
+    "moduleDetection": "force"
+  },
+  "include": ["tests", "emulator-healthcheck", "playwright.config.ts"]
+}

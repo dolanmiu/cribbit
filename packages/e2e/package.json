@@ -1,0 +1,25 @@
+{
+  "name": "@cribbit/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests for the web app, run with Playwright against the Firebase emulators in Docker",
+  "scripts": {
+    "format": "oxfmt --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "format:check": "oxfmt --check --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "stack:build": "npm run build --workspace @cribbit/firestore-rules && npm run build:e2e --workspace @cribbit/web && docker compose build",
+    "stack:start": "docker compose up",
+    "stack:stop": "docker compose down --volumes",
+    "test:ci": "CI=true playwright test",
+    "test:unix": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@cribbit/models": "0.1.0",
+    "@playwright/test": "^1.66.0"
+  }
+}

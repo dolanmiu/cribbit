@@ -1,0 +1,43 @@
+# The stack the suite runs against: Cribbit's Firebase emulators, serving the
+# e2e build of the web app through the Hosting emulator exactly as production
+# serves it.
+#
+# Every port is published on the IPv4 loopback only, and on a port of Cribbit's
+# own, so the stack can run beside `npm run emulators`, a dev server and other
+# projects' e2e stacks. The project is named for the same reason: left to the
+# folder's name, it would share theirs, and stopping one stack would stop the
+# other.
+
+name: cribbit-e2e
+
+services:
+  firebase-emulators:
+    build:
+      context: ../..
+      dockerfile: packages/e2e/Dockerfile
+    # The e2e build of the web app, served by the Hosting emulator. Mounted
+    # rather than copied, so a rebuild of the app shows on the next page load
+    # without rebuilding the image.
+    volumes:
+      - ../apps/web/dist-e2e:/app/packages/apps/web/dist-e2e:ro
+    ports:
+      - "127.0.0.1:4280:4280" # Emulator UI
+      - "127.0.0.1:5280:5280" # Hosting: the web app
+      - "127.0.0.1:8280:8280" # Firestore
+      - "127.0.0.1:9280:9280" # Auth
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    environment:
+      # The Firestore emulator's JVM otherwise sizes its heap from the memory
+      # limit above. It holds only the suite's data, a fraction of this.
+      - JAVA_TOOL_OPTIONS=-Xmx1g
+    # Healthy only once every emulator answers and the Hosting emulator serves
+    # the app, not merely once a port is open.
+    healthcheck:
+      test: ["CMD", "node", "/app/emulator-healthcheck/healthcheck.ts"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 20s

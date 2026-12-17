@@ -22,6 +22,8 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
   document that the rules are generated from.
 - `packages/firestore-rules` writes the Firestore rules in typed TypeScript and
   tests them against the emulator.
+- `packages/e2e` is the web app's end-to-end suite: Playwright in Chromium and
+  Firefox against the Firebase emulators in Docker, serving the app's e2e build.
 - `packages/docs` is the Docusaurus documentation site, deployed to GitHub Pages.
 - Root TypeScript, Vitest, and Turbo configuration is shared by every workspace.
 
@@ -61,5 +63,7 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 - `npm run test:coverage`
 - `npm run test:ui`
 - `npm run test:e2e --workspace cribbit`, the terminal end to end against the emulators
+- `npm run stack:build --workspace @cribbit/e2e`, then `npm run test:unix --workspace @cribbit/e2e`,
+  the web app end to end in Docker
 
 See each workspace's nested `CLAUDE.md` for implementation-specific guidance.

@@ -145,6 +145,29 @@ coverage, which must stay at 100% of branches, functions, lines and statements, 
 Run one workspace's tests with `npm test --workspace <name>`, or one file with
 `npx vitest run --config vitest.config.ts <path>` from the root.
 
+## End-to-end tests
+
+Two suites drive Cribbit as people use it, against the Firebase emulators. Neither runs in
+`npm test`.
+
+- **The web app**, in `packages/e2e`: [Playwright](https://playwright.dev/) drives Chromium and
+  Firefox through signing in with Google, sharing a crib by invite link, and signing the terminal
+  in, against a Docker stack in which the emulators' Hosting serves an e2e build of the web app.
+  It needs Docker:
+
+  ```bash
+  cd packages/e2e
+  npx playwright install chromium firefox  # once
+  npm run stack:build                      # the rules, the app's e2e build and the image
+  npm run test:unix                        # starts the stack if it isn't up
+  ```
+
+  The stack listens on ports of its own (the app on 5280), so it runs beside `npm run emulators`.
+  See `packages/e2e/README.md` for keeping it up between runs and for writing tests.
+
+- **The terminal**, in `packages/apps/cli/e2e`: the built terminal, with a scripted agent, in a
+  real git checkout. `npm run test:e2e --workspace cribbit` runs it.
+
 ## Conventions
 
 The repository's `CLAUDE.md` files hold its conventions, for people and agents alike. In short:
@@ -176,7 +199,8 @@ Merging to `master` deploys, through GitHub Actions:
 
 | Workflow            | When                                       | What it does                                                                                                                     |
 | ------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`            | Every pull request, and pushes to `master` | Lint, typecheck, tests, build and spellcheck                                                                                     |
+| `ci.yml`            | Every pull request, and pushes to `master` | Lint, typecheck, tests, the terminal's end-to-end test, build and spellcheck                                                     |
+| `e2e.yml`           | Every pull request, and pushes to `master` | The web app's end-to-end tests, in Chromium and Firefox, sharded; their report is kept as an artifact                            |
 | `deploy-web.yml`    | Pushes to `master`                         | Builds the web app and rules, and deploys hosting, rules and indexes to Firebase                                                 |
 | `docs.yml`          | Pushes to `master`                         | Builds this site and publishes it to GitHub Pages                                                                                |
 | `deploy-server.yml` | Changes to the server or what it uses      | Builds the server's image; deploys it only once turned on (see [Running a crib](./running-a-crib.md#running-it-on-google-cloud)) |
