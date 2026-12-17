@@ -146,7 +146,8 @@ Crypto, which both have too.
   request is handed to its place's `deliver` (`workIn`), and the pull
   request left as the task's keepsake (`pullRequestKeepsake`); an ask to
   take finished work back is answered once the critter has no work in hand,
-  by the runner's `undo` (`createUndoing`);
+  by the runner's `undo` (`createUndoing`), and an ask to merge accepted
+  work's pull request as it comes, by its `merge` (`createMerging`);
   `runAcpTask` runs
   one task over any ACP `Stream`, turning permission requests into
   `PermissionQuestion`s and handing an agent each message from its
@@ -178,10 +179,16 @@ Crypto, which both have too.
   the checkout for its own critter (`ownPlace`) and apart for the rest; the
   terminal and the desktop app both run their crews with it.
   `worktrees/` keeps a task's git worktree, on a branch
-  of its own, and opens its pull request (`worktreesOf`, `leftBehind`,
-  `worktreeSetup`, `openPullRequest`), reaching the computer only through a
+  of its own (`branchOf`), and opens its pull request, and merges it once
+  its work is accepted (`worktreesOf`, `leftBehind`, `worktreeSetup`,
+  `openPullRequest`, `mergeIn`), reaching the computer only through a
   `Machine` (git, `gh`, files and setup commands), which the terminal
   fills with Node and the desktop app with its Rust side.
+  `checkpoints.ts` keeps a checkpoint of the checkout itself around each
+  task there (`checkpointsIn`, for `checkoutPlaceOf`) and takes a task back
+  from them (`undoIn`), through the same `Machine`: the scratch index sits
+  beside the checkout's own in its git folder, so no temporary folder is
+  needed.
 - `tools/` (imported as `@cribbit/crib/tools`) is the crib's own tools for
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on

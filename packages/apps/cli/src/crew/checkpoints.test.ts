@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { checkpointsKept, keepCheckpoint, undoIn } from "@cribbit/crib/agents";
+
 import { checkoutPlaceOf } from "./checkoutPlace";
-import { checkpointsKept, keepCheckpoint, undoIn } from "./checkpoints";
-import { git } from "./terminalMachine";
+import { git, terminalMachine } from "./terminalMachine";
 
 let checkout = "";
 
@@ -53,7 +54,7 @@ describe("taking a task's changes back", () => {
       await write("notes.md", "Clocks are hard.\n");
     });
 
-    expect(await undoIn(checkout, git)(task)).toBe(
+    expect(await undoIn(checkout, terminalMachine)(task)).toBe(
       `Took back its commit, moving main back to ${start}. Put 3 files back as they were ` +
         "before it: README.md, clock.ts and notes.md.",
     );
@@ -73,7 +74,7 @@ describe("taking a task's changes back", () => {
     });
     await write("clock.ts", "export const now = () => 1;\n");
 
-    expect(await undoIn(checkout, git)(task)).toBe(
+    expect(await undoIn(checkout, terminalMachine)(task)).toBe(
       "Put README.md back as it was before it. Left clock.ts as it is, since it changed after " +
         "it finished.",
     );
@@ -86,16 +87,16 @@ describe("taking a task's changes back", () => {
     await doTask(() => write("README.md", "# Meadow, fixed\n"));
     await asTester(["commit", "-qam", "Keep the fix"]);
 
-    expect(await undoIn(checkout, git)(task)).toBe(
+    expect(await undoIn(checkout, terminalMachine)(task)).toBe(
       "The checkout has moved on since it finished, with commits or another branch, so its " +
         "changes are left as they are.",
     );
     expect(await read("README.md")).toBe("# Meadow, fixed\n");
 
     await doTask(() => write("README.md", "# Meadow, again\n"), { ...task, id: "t2abcdef" });
-    await undoIn(checkout, git)({ ...task, id: "t2abcdef" });
+    await undoIn(checkout, terminalMachine)({ ...task, id: "t2abcdef" });
 
-    expect(await undoIn(checkout, git)({ ...task, id: "t2abcdef" })).toMatch(
+    expect(await undoIn(checkout, terminalMachine)({ ...task, id: "t2abcdef" })).toMatch(
       /^No checkpoint of the checkout was kept from before it on this computer/,
     );
     expect(await read("README.md")).toBe("# Meadow, fixed\n");
@@ -103,7 +104,7 @@ describe("taking a task's changes back", () => {
 
   it("keeps only the latest tasks' checkpoints", async () => {
     for (let at = 0; at <= checkpointsKept; at += 1) {
-      await keepCheckpoint(checkout, `task-${at}`, "before", git);
+      await keepCheckpoint(checkout, `task-${at}`, "before", terminalMachine);
     }
 
     const refs = await git(checkout, ["for-each-ref", "--format=%(refname)", "refs/cribbit/"]);

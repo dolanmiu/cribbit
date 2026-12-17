@@ -257,6 +257,43 @@ describe("cribs", () => {
     await assertSucceeds(updateDoc(player, { clock: kept, taskLimitMinutes: null }));
   });
 
+  it("lets only the owner choose whether accepted work's pull request is merged", async () => {
+    await seedCrib(environment());
+    const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
+
+    await assertFails(updateDoc(player, { mergeOnAccept: true }));
+    await assertSucceeds(updateDoc(owner, { mergeOnAccept: true }));
+    await assertFails(updateDoc(player, { mergeOnAccept: false }));
+    await assertSucceeds(updateDoc(owner, { mergeOnAccept: false }));
+    await assertFails(updateDoc(owner, { mergeOnAccept: "yes" }));
+    await assertFails(updateDoc(owner, { mergeOnAccept: null }));
+  });
+
+  it("lets whoever keeps the clock give a crib from before merging accepted work none", async () => {
+    const legacy = newCrib(ownerUid);
+    delete legacy.mergeOnAccept;
+    delete legacy.taskLimitMinutes;
+    await seedCrib(environment());
+    await seed(environment(), {
+      [cribPath(cribId)]: {
+        ...legacy,
+        createdAt: yesterday,
+        clock: { minute: 580, speed: "play", setAt: yesterday, keptAt: yesterday },
+      },
+    });
+    const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
+    const kept = { minute: 580, speed: "play", setAt: yesterday, keptAt: serverTimestamp() };
+
+    await assertFails(updateDoc(player, { clock: kept, taskLimitMinutes: null }));
+    await assertFails(
+      updateDoc(player, { clock: kept, taskLimitMinutes: null, mergeOnAccept: true }),
+    );
+    await assertSucceeds(
+      updateDoc(player, { clock: kept, taskLimitMinutes: null, mergeOnAccept: false }),
+    );
+  });
+
   it("leaves renaming and deleting to the owner", async () => {
     await seedCrib(environment());
     const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));

@@ -108,6 +108,8 @@ export type QueuedTask = {
   readonly pullRequest: boolean;
   /** Someone's ask to take its finished work's changes back; `null` unless someone asked. */
   readonly undo: StoredUndo | null;
+  /** The ask to merge its pull request as its work was accepted; `null` unless one was made. */
+  readonly merge: StoredMerge | null;
   /** The conversation its agent opened, for another try to pick up; `null` before then. */
   readonly session: TaskSession | null;
 };
@@ -126,6 +128,9 @@ export type StoredUndo = {
   /** What its runner said came of it; `null` until it has tried. */
   readonly said: string | null;
 };
+
+/** Someone accepting work whose pull request is then to be merged, and its runner's answer. */
+export type StoredMerge = StoredUndo;
 
 export type StoredStop = {
   readonly by: string;
@@ -156,6 +161,8 @@ export type RunningCrib = {
   readonly timeZone: string | null;
   /** How many minutes a task may run before its runner stops it, or `null` for no limit. */
   readonly taskLimitMinutes: number | null;
+  /** Whether accepting work delivered as a pull request merges it too. */
+  readonly mergeOnAccept: boolean;
   readonly runners: readonly StoredRunner[];
   readonly critters: readonly StoredCritter[];
   readonly tasks: readonly QueuedTask[];

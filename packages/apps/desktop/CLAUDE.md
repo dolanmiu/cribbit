@@ -36,6 +36,10 @@ The window's own side of running checkouts lives in the web app
 - `src-tauri/src/plugin_logins.rs` reads and writes the terminal's
   `plugin-logins.json`, privately and whole, so the window hands agents the
   plugins this computer is signed in to, as the terminal does.
+  `plugin_sign_in.rs` lets the Plugins page sign in to one:
+  `listen_for_plugin_sign_in` listens on `127.0.0.1` for the browser to
+  come back from the plugin's sign-in page with the window's one-off state,
+  and hands what it brought back on a `Channel`.
 - `src-tauri/src/agents` starts the agents behind the critters of this
   computer's checkouts. The window runs each task over ACP with the same
   `createTaskRunner` and `runAcpTask` the terminal uses (`@cribbit/crib/agents`),
@@ -73,10 +77,13 @@ The window's own side of running checkouts lives in the web app
   in the login shell's environment, so each task's report says what git
   shows it did, measured by `checkoutPlaceOf` from `@cribbit/crib/agents`
   as the terminal measures it. With `src-tauri/src/files.rs` (`path_exists`,
-  `read_text`, `copy_path`, `same_file`) they're the window's `Machine`
-  (`desktopMachine` in the web app), with which the shared `worktreesOf`
-  keeps a worktree for work asking for a pull request, under
-  `worktrees_folder` (`checkouts.rs`), beside the terminal's. A worktree's
+  `read_text`, `copy_path`, `same_file`, `remove_file`) they're the window's
+  `Machine` (`desktopMachine` in the web app), with which the shared
+  `worktreesOf` keeps a worktree for work asking for a pull request, under
+  `worktrees_folder` (`checkouts.rs`), beside the terminal's, and the shared
+  `checkpointsIn` and `undoIn` keep checkpoints around each task in the
+  checkout and take a task back, and `mergeIn` merges accepted work's pull
+  request, as the terminal does. A worktree's
   setup commands run through `start_agent`, so they lead a process group of
   their own and the keeper knows of them.
 - `src-tauri/src/checkouts.rs` gives the window this computer's id, read from

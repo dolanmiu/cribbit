@@ -27,7 +27,9 @@ import {
 } from "@cribbit/core/ui/components/item";
 import type { StoredPlugin } from "@cribbit/crib/firestore";
 
+import type { PluginSignInsHere } from "../../../checkouts/thisComputer";
 import { PluginIcon } from "../../HudIcon";
+import { PluginSignIn } from "./PluginSignIn/PluginSignIn";
 
 /** A remote MCP server as a player adds it, by its address and what to call it. */
 export type NewServer = Pick<StoredPlugin, "name" | "url">;
@@ -37,6 +39,8 @@ type PluginsPanelProps = {
   servers: readonly StoredPlugin[];
   onAdd: (server: NewServer) => Promise<void>;
   onRemove: (pluginId: string) => void;
+  /** Signing this computer in to each plugin, in the desktop app; a browser has none. */
+  signIns?: PluginSignInsHere | undefined;
 };
 
 /** Loopback hosts may skip HTTPS so a server running on the player's own machine works. */
@@ -91,7 +95,7 @@ const readServer = (
  * to its critter's agent with each task. The agent connects to the server
  * itself, so nothing here talks to it.
  */
-export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) => {
+export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanelProps) => {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const urlId = useId();
@@ -179,8 +183,12 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
                 <ItemTitle>{server.name}</ItemTitle>
                 <ItemDescription className="truncate">{server.url}</ItemDescription>
               </ItemContent>
-              <ItemActions>
-                <Badge variant="outline">Given to agents</Badge>
+              <ItemActions className="flex-wrap justify-end">
+                {signIns === undefined ? (
+                  <Badge variant="outline">Given to agents</Badge>
+                ) : (
+                  <PluginSignIn plugin={server} signIns={signIns} />
+                )}
                 <Button
                   aria-label={`Remove ${server.name}`}
                   onClick={() => onRemove(server.id)}
@@ -195,12 +203,20 @@ export const PluginsPanel = ({ servers, onAdd, onRemove }: PluginsPanelProps) =>
         </ItemGroup>
       )}
 
-      <p className="options-panel__note">
-        Each critter's agent connects to these with its next task, if it can use remote servers. For
-        one that needs you to sign in, such as Notion, run{" "}
-        <code>cribbit plugins sign-in &lt;name&gt;</code> on each computer whose agents use it: the
-        sign-in stays on that computer.
-      </p>
+      {signIns === undefined ? (
+        <p className="options-panel__note">
+          Each critter's agent connects to these with its next task, if it can use remote servers.
+          For one that needs you to sign in, such as Notion, run{" "}
+          <code>cribbit plugins sign-in &lt;name&gt;</code> on each computer whose agents use it:
+          the sign-in stays on that computer.
+        </p>
+      ) : (
+        <p className="options-panel__note">
+          Each critter's agent connects to these with its next task, if it can use remote servers.
+          Sign in to one that needs it here, in your browser: the sign-in stays on this computer,
+          for this app's agents and its terminals'.
+        </p>
+      )}
     </div>
   );
 };

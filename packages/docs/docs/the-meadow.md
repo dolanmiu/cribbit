@@ -136,8 +136,8 @@ While the critter is at work, you have three choices for what you type:
 - **Undo** (the arrow beside the work the critter last finished) takes its changes back, on the
   computer that did it. The task says **Taking its changes back** until that computer has tried,
   then what came of it, such as **Put clock.ts back as it was before it.** It never loses anything
-  done since: see [taking a task back](./cli.md#taking-a-task-back). For now only the terminal can;
-  the desktop app says so.
+  done since: see [taking a task back](./cli.md#taking-a-task-back). The terminal and the desktop
+  app both can, on the computer that did the work.
 
 When a critter's agent wants to do something that needs your say-so, such as editing a file or
 running a command, its card says **Pip needs you** and what the agent wants to do, with what would
@@ -156,7 +156,13 @@ uncommitted. Under it, the card says what the work cost: how long it took, and t
 its agent says it used, such as **It took 12 min, 48k tokens, and $0.84.** The Tasks tab adds up
 what all of the critter's work has cost so far, so an expensive critter stands out. Read it, then:
 
-- **Looks good** lets the work stand.
+- **Looks good** lets the work stand. In a crib that merges accepted work (see
+  [Options](#options)), the card says **“Looks good” merges its pull request too.** under a pull
+  request's work, and the computer that opened the pull request merges it once you accept. The
+  task says **Merging its pull request** until that computer has tried, then what came of it, such
+  as **Merged its pull request: https://github.com/…/pull/7**. If GitHub refuses, say for checks
+  still running or a conflict, the work stays accepted, and the task says why, in GitHub's words,
+  so you can merge it there.
 - **Send back** asks **What's left to do?** Say it, press **Send back**, and a follow-up goes first
   in Pip's queue. Its agent picks up the conversation the earlier task's agent had, where it can,
   and hears what you said is left. Where it can't, it starts afresh, so Cribbit tells it what the
@@ -369,7 +375,10 @@ of its own on the **Crib** page.
   crib's owner can choose it. **How long a task may run** stops a critter's work that runs past it,
   from 30 minutes to 8 hours, or **No limit**; only the owner sets it, and time an agent spends
   waiting on someone's answer doesn't count. Work that runs out of time fails, saying so, and asks
-  to be looked over like any other. Below that, **Running now** lists where each critter runs; in the
+  to be looked over like any other. **Merge a task's pull request when its work is accepted**, off
+  until the owner ticks it, has **Looks good** on a pull request's work merge it too, the
+  repository's usual way, from the computer that opened it. Below that, **Running now** lists where
+  each critter runs; in the
   desktop app, **Checkouts on this computer** lists the checkouts it runs critters for, each with
   its crew; and **Your
   cribs** lists every crib you're in. See [Running a crib](./running-a-crib.md).
@@ -427,7 +436,10 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
   critters waiting on someone, to answer them or to look their work over, and checks again every
   minute, with the popup closed too. Each new thing a critter starts waiting on also comes as a
   notification, such as **Clover needs you: Run npm test**, which goes once it's answered,
-  wherever that was; click it to open the popup there. What already waited when you chose the crib
+  wherever that was; click it to open the popup there. A question from a critter with an agent
+  can be answered from the notification itself, with **Allow once** or **Don't allow**, as the
+  agent offers them; **Always allow** is left to the popup and the meadow, as a bigger yes than a
+  notification should give. What already waited when you chose the crib
   isn't news, so only the count says it. In several cribs? Pick another from the crib's name at
   the top; the count and the notifications follow the crib you chose. To sign in, press **Continue with
   Google**: the web app's connect page opens in a tab, and **Continue with Google** there signs the

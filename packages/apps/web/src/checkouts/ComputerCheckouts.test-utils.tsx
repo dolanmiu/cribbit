@@ -12,7 +12,7 @@ import { whereCrittersRun } from "../crib/runner/whereCrittersRun";
 import { sampleCrib, sampleRunner } from "../crib/sampleCrib.test-utils";
 import { HereCheckouts } from "../LifeHud/OptionsDialog/CribPanel/HereCheckouts/HereCheckouts";
 import { ComputerCheckouts } from "./ComputerCheckouts";
-import type { ThisComputer } from "./thisComputer";
+import type { PluginSignInsHere, ThisComputer } from "./thisComputer";
 
 export const burrow = "/Users/pip/git/burrow";
 
@@ -43,6 +43,11 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
       servers: [...servers],
       needSignIn: [],
     })),
+    pluginSignIns: {
+      standing: vi.fn<PluginSignInsHere["standing"]>(async () => "needsSignIn"),
+      signIn: vi.fn<PluginSignInsHere["signIn"]>(async () => {}),
+      signOut: vi.fn<PluginSignInsHere["signOut"]>(async () => {}),
+    },
     machine: {
       // Each checkout is a folder git doesn't know, unless a test says otherwise.
       git: vi.fn<Machine["git"]>(async () => {
@@ -53,6 +58,7 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
       readText: vi.fn<Machine["readText"]>(async () => null),
       copy: vi.fn<Machine["copy"]>(async () => {}),
       unchanged: vi.fn<Machine["unchanged"]>(async () => true),
+      remove: vi.fn<Machine["remove"]>(async () => {}),
       run: vi.fn<Machine["run"]>(async () => ({ ended: "exited", code: 0, output: "" })),
     },
     worktreesFolder: vi.fn(async (home: string) => `${worktreesFolder}/${home}`),

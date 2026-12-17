@@ -128,6 +128,18 @@ describe("taskList", () => {
     expect(taskList([{ ...task("c", "active", 0), report }], "pip").rows[0].canUndo).toBe(false);
   });
 
+  it("says accepted work's pull request is being merged, then what came of it", () => {
+    const accepted = (merge: QueuedTask["merge"]) =>
+      taskList([{ ...task("a", "done", 0), report: "Fixed it.", pullRequest: true, merge }], "pip")
+        .rows[0].merge;
+
+    expect(accepted(null)).toBeNull();
+    expect(accepted({ by: "pip-uid", atMs: 1, said: null })).toBe("Merging its pull request");
+    expect(accepted({ by: "pip-uid", atMs: 1, said: "Merged its pull request: https://x/1" })).toBe(
+      "Merged its pull request: https://x/1",
+    );
+  });
+
   it("names the critter whose agent asked for work", () => {
     const list = taskList(
       [

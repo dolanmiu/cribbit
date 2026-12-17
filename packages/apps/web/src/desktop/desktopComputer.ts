@@ -3,7 +3,7 @@ import type { Firestore } from "firebase/firestore";
 
 import type { ThisComputer } from "../checkouts/thisComputer";
 import { desktopMachine } from "./desktopMachine";
-import { desktopSignIntoPlugins } from "./desktopPlugins";
+import { desktopPlugins } from "./desktopPlugins";
 import { desktopTurns } from "./desktopTurns";
 
 /**
@@ -31,7 +31,7 @@ export const createDesktopComputer = (db: Firestore): ThisComputer => {
       return hostCribTools(cribToolsOn(db, who, visit));
     },
     machine: desktopMachine,
-    signIntoPlugins: desktopSignIntoPlugins(),
+    ...desktopPlugins(),
     worktreesFolder: (home) => invoke<string>("worktrees_folder", { home }),
     chatFolder: () => invoke<string>("chat_folder"),
     turns: desktopTurns(),

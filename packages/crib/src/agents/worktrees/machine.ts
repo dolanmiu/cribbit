@@ -10,7 +10,7 @@ export type Ran =
   | { readonly ended: "couldNotStart"; readonly why: string };
 
 /**
- * What keeping worktrees reaches on the runner's computer, which `@cribbit/crib`
+ * What keeping worktrees and checkpoints reaches on the runner's computer, which `@cribbit/crib`
  * can't touch itself, since it runs in a browser's window as well: the
  * terminal does each with Node, and the desktop app asks its Rust side.
  *
@@ -31,6 +31,8 @@ export type Machine = {
    * unchanged, and a file does while its bytes match.
    */
   readonly unchanged: (copy: string, original: string) => Promise<boolean>;
+  /** Removes the file at `path`, if there's one there. */
+  readonly remove: (path: string) => Promise<void>;
   /**
    * Runs `command` through the shell in `cwd`, as the leader of a process
    * group, ending it and anything it left running once it exits or has run

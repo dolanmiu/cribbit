@@ -8,6 +8,7 @@ import type { RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
 import type { AgentChoice } from "./knownAgents";
+import type { MergeWork } from "./merging";
 import type { UndoWork } from "./undoing";
 import type { Workplaces } from "./workplace";
 import type { WorkState } from "./workState";
@@ -37,12 +38,20 @@ export type TaskRunnerOptions = {
    */
   readonly turns?: AgentTurns;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion" | "setQuiet">;
-  readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard" | "keepSession" | "answerUndo">;
+  readonly tasks: Pick<
+    TaskWrites,
+    "setState" | "end" | "heard" | "keepSession" | "answerUndo" | "answerMerge"
+  >;
   /**
    * Takes a finished task's changes back where the critter works, when
    * someone asks. Left out, the runner answers that it can't.
    */
   readonly undo?: UndoWork;
+  /**
+   * Merges the pull request accepted work was delivered in, in a crib that
+   * merges accepted work. Left out, the runner answers that it can't.
+   */
+  readonly merge?: MergeWork;
   /**
    * Where a pull request the work was delivered in is left, as the task's
    * keepsake, so the meadow links to it. Left out, the report alone says.

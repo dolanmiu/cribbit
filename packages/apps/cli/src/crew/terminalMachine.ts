@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { cp, readFile, stat } from "node:fs/promises";
+import { cp, readFile, rm, stat } from "node:fs/promises";
 import { promisify } from "node:util";
 
 import type { Gh, Git, Machine, Ran } from "@cribbit/crib/agents";
@@ -65,7 +65,7 @@ const run: Machine["run"] = (command, cwd, { limitMs, keep }) =>
   });
 
 /**
- * The terminal's own computer, as keeping worktrees reaches it: git, `gh`,
+ * The terminal's own computer, as keeping worktrees and checkpoints reaches it: git, `gh`,
  * files and commands, each with Node.
  */
 export const terminalMachine: Machine = {
@@ -75,5 +75,6 @@ export const terminalMachine: Machine = {
   readText,
   copy: (from, to) => cp(from, to, { recursive: true, force: false, errorOnExist: false }),
   unchanged,
+  remove: (path) => rm(path, { force: true }),
   run,
 };

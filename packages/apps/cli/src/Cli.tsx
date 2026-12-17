@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { type PermissionAnswer, worktreesOf } from "@cribbit/crib/agents";
+import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
 import { createPluginSignIns } from "@cribbit/crib/plugins";
 import { cribToolsOn, toolsBridge } from "@cribbit/crib/tools";
 
@@ -24,8 +24,7 @@ import { runLaunchedAgent } from "./agents/launchAgent";
 import { listenForTools } from "./agents/toolsListener";
 import { readCommand, usage } from "./command";
 import { checkoutPlaceOf } from "./crew/checkoutPlace";
-import { undoIn } from "./crew/checkpoints";
-import { git, terminalMachine } from "./crew/terminalMachine";
+import { terminalMachine } from "./crew/terminalMachine";
 import { findCheckout, machineId } from "./home/checkout";
 import { serveCribTools } from "./mcp/serveCribTools";
 import { cribPlugins } from "./plugins/cribPlugins";
@@ -153,7 +152,8 @@ const run = async (args: readonly string[]): Promise<number> => {
         ),
       },
       checkoutPlace: checkoutPlaceOf(checkout.path),
-      undo: undoIn(checkout.path, git),
+      undo: undoIn(checkout.path, terminalMachine),
+      merge: mergeIn(checkout.path, terminalMachine),
       queue: command.task,
       refresh: command.refresh,
       chats: command.chats,

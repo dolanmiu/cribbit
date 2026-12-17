@@ -78,6 +78,44 @@ describe("ComputerCheckouts, beyond its tasks", () => {
     expect(await screen.findByText(`Said to ${neighbour.name}: Morning, Pip!`)).toBeInTheDocument();
   });
 
+  it("has its critter end a chat rather than answer, once chats are turned off here", async () => {
+    const computer = fakeComputer();
+    const view = renderCheckouts(computer);
+    let tell: (chats: readonly StoredChat[]) => void = () => {};
+
+    view.cribs.chats.watch.mockImplementation((_cribId, onChange) => {
+      tell = onChange;
+      return () => {};
+    });
+
+    const home = await addBurrow(view);
+    const neighbour = holding(view.cribs, home).critters[0];
+
+    await view.user.click(
+      screen.getByRole("checkbox", { name: "Chat on the bench on their breaks" }),
+    );
+    view.change(holding(view.cribs, home));
+    act(() =>
+      tell([
+        {
+          id: "chat-1",
+          critters: [neighbour.id, home],
+          lines: ["Morning, burrow!"],
+          over: false,
+          updatedAtMs: Date.now(),
+        },
+      ]),
+    );
+
+    await waitFor(() => expect(view.cribs.chats.end).toHaveBeenCalledWith("crib-1", "chat-1"));
+    expect(computer.runAgent).not.toHaveBeenCalled();
+    // Remembered for next time the app opens.
+    expect(JSON.parse(window.localStorage.getItem("cribbit:beyondTasks") ?? "")).toEqual({
+      chats: false,
+      refresh: true,
+    });
+  });
+
   it("asks its agent to look a hook up again once its time comes round", async () => {
     const view = renderCheckouts();
     const home = await addBurrow(view);
@@ -108,6 +146,44 @@ describe("ComputerCheckouts, beyond its tasks", () => {
           title: lookAgainTitle("calendar", furnitureSpecs.calendar.hooks[0], "cal-1"),
           createdBy: pip.uid,
         }),
+      ),
+    );
+  });
+
+  it("leaves a hook be while refreshes are turned off here, and looks it up once they're back on", async () => {
+    window.localStorage.setItem("cribbit:beyondTasks", JSON.stringify({ refresh: false }));
+    const view = renderCheckouts();
+    const home = await addBurrow(view);
+    const refreshes = screen.getByRole("checkbox", {
+      name: "Look hooks, boards and notes up again when they come due",
+    });
+    const dueHook = holding(view.cribs, home, () => ({
+      furniture: [{ id: "cal-1", kind: "calendar", at: { x: 0, z: 4 }, rotation: 0 }],
+      hooks: [
+        {
+          furnitureId: "cal-1",
+          hook: "today",
+          value: "Stand-up at 10",
+          wiring: "Google Calendar",
+          everyMinutes: 60,
+          critterId: home,
+          setAtMs: Date.now() - 24 * 60 * 60_000,
+        },
+      ],
+    }));
+
+    expect(refreshes).not.toBeChecked();
+    view.change(dueHook);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(view.cribs.queue).not.toHaveBeenCalled();
+
+    await view.user.click(refreshes);
+    view.change({ ...dueHook });
+
+    await waitFor(() =>
+      expect(view.cribs.queue).toHaveBeenCalledWith(
+        "crib-1",
+        expect.objectContaining({ critterId: home, createdBy: pip.uid }),
       ),
     );
   });

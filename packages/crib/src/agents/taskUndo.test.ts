@@ -88,7 +88,7 @@ describe("taking a critter's finished work back", () => {
     expect(cant.answerUndo).toHaveBeenCalledWith(
       "crib-1",
       "t1",
-      "Only the terminal takes a task's changes back so far, on the computer that did the work.",
+      "Only a terminal or the desktop app takes a task's changes back, on the computer that did the work.",
     );
     expect(broken.answerUndo).toHaveBeenCalledWith(
       "crib-1",

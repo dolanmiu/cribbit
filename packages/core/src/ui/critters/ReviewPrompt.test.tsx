@@ -40,6 +40,22 @@ describe("ReviewPrompt", () => {
     expect(onReview).toHaveBeenCalledWith("accepted", null);
   });
 
+  it("says when accepting the work merges its pull request too", async () => {
+    const { user } = renderPrompt({ ...finished, merges: true });
+
+    expect(screen.getByText("“Looks good” merges its pull request too.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Send back" }));
+
+    expect(screen.queryByText(/merges its pull request/)).not.toBeInTheDocument();
+  });
+
+  it("says nothing of merging where accepting merges nothing", () => {
+    renderPrompt();
+
+    expect(screen.queryByText(/merges its pull request/)).not.toBeInTheDocument();
+  });
+
   it("says what the work cost, where its runner could tell", () => {
     renderPrompt({ ...finished, spent: "12 min, 48k tokens, and $0.84" });
 

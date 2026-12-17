@@ -2,6 +2,7 @@ import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
 import {
   collections,
+  type CribDocument,
   finishedTaskStates,
   olderTaskDefaults,
   type TaskDocument,
@@ -126,6 +127,52 @@ const answersUndo = (): string => {
 };
 
 /**
+ * The write asks for accepted work's pull request to be merged, as it's
+ * accepted: the same write reviews the work as accepted, the work was done,
+ * not let go after it stopped short, and delivered as a pull request, the
+ * crib merges accepted work, and the ask is the reviewer's own, stamped with
+ * the server's time, waiting for its runner.
+ */
+const asksToMerge = (): string => {
+  const merge = field<TaskDocument>(incoming, "merge");
+  const crib = `get(/databases/$(database)/documents/${collections.cribs}/$(cribId)).data`;
+  const mergeOnAccept: keyof CribDocument = "mergeOnAccept";
+
+  return allOf(
+    `${storedOrDefault("merge")} == null`,
+    `${field<TaskDocument>(stored, "state")} == 'done'`,
+    `${storedOrDefault("review")} == null`,
+    `${field<TaskDocument>(incoming, "review")} != null`,
+    `${field<TaskDocument>(incoming, "review")}.verdict == 'accepted'`,
+    `${storedOrDefault("pullRequest")} == true`,
+    `${crib}.get('${mergeOnAccept}', false) == true`,
+    `${merge} != null`,
+    `${merge}.by == ${signedInUid}`,
+    `${merge}.at == request.time`,
+    `${merge}.said == null`,
+  );
+};
+
+/**
+ * The write says what came of merging accepted work's pull request, and does
+ * nothing else: once, keeping who asked and when.
+ */
+const answersMerge = (): string => {
+  const merge = field<TaskDocument>(incoming, "merge");
+  const asked = storedOrDefault("merge");
+
+  return allOf(
+    changesOnly<TaskDocument>("merge", "updatedAt", ...filledIn("merge")),
+    `${asked} != null`,
+    `${asked}.said == null`,
+    `${merge} != null`,
+    `${merge}.by == ${asked}.by`,
+    `${merge}.at == ${asked}.at`,
+    `${merge}.said != null`,
+  );
+};
+
+/**
  * The write keeps the conversation the agent of work under way opened, and
  * does nothing else: once, so a later try picks up the one the work had.
  */
@@ -173,6 +220,8 @@ const reviewsWork = (): string => {
  * for the work to stop. A message waits for its runner to hand it over,
  * which clears it; a stop stays, to say who stopped the work. Anyone may ask
  * for finished work's changes to be taken back, which its runner answers.
+ * In a crib that merges accepted work, accepting a pull request's work asks
+ * for it to be merged, in the same write, which its runner answers too.
  */
 export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const followed = field<TaskDocument>(incoming, "followUpOf");
@@ -191,6 +240,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       `${field<TaskDocument>(incoming, "message")} == null`,
       `${field<TaskDocument>(incoming, "stop")} == null`,
       `${field<TaskDocument>(incoming, "undo")} == null`,
+      `${field<TaskDocument>(incoming, "merge")} == null`,
       anyOf(`${followed} == null`, inCrib(collections.tasks, followed)),
       anyOf(`${asker} == null`, inCrib(collections.critters, asker)),
     ],
@@ -216,6 +266,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       ),
       anyOf(keeps("stop"), asksOfWork("stop")),
       anyOf(keeps("undo"), asksToUndo(), answersUndo()),
+      anyOf(keeps("merge"), asksToMerge(), answersMerge()),
     ],
     // A hosted crib's runner reads the queue to see what each critter has to do.
     server: {},

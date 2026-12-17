@@ -2,6 +2,8 @@ import { createContext, useContext } from "react";
 
 import type { KnownAgent, WorkState } from "@cribbit/crib/agents";
 
+import type { BeyondTasks } from "./rememberedCheckouts";
+import type { PluginSignInsHere } from "./thisComputer";
 import type { HereCheckout } from "./useCheckoutRunner";
 
 /** What came of asking the person for a checkout to run. */
@@ -37,6 +39,12 @@ export type Checkouts = {
   readonly atOnce: number | null | undefined;
   /** Sets how many agents may work at once, for every runner here, the terminal's too. */
   readonly limitAgents: (atOnce: number | null) => Promise<void>;
+  /** What the agents here do beyond their tasks. */
+  readonly beyondTasks: BeyondTasks;
+  /** Changes what the agents here do beyond their tasks, with no task cut short. */
+  readonly setBeyondTasks: (beyond: BeyondTasks) => void;
+  /** Signing this computer in to the crib's plugins, for the agents here. */
+  readonly plugins: PluginSignInsHere;
 };
 
 export const CheckoutsContext = createContext<Checkouts | null>(null);

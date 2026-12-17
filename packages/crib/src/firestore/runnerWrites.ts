@@ -258,6 +258,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
           hosting: stored.hosting ?? "local",
           timeZone: stored.timeZone ?? ownTimeZone(),
           taskLimitMinutes: stored.taskLimitMinutes ?? null,
+          mergeOnAccept: stored.mergeOnAccept ?? false,
         });
       });
     },

@@ -73,6 +73,13 @@ export type CribDocument = {
    * sets it, for the whole household.
    */
   readonly taskLimitMinutes: number | null;
+  /**
+   * Whether accepting work delivered as a pull request merges it too, so
+   * the household's one decision lands the work. Off unless the owner
+   * turns it on, since merging lands code where everyone works; cribs made
+   * before it existed lack it, which reads as off.
+   */
+  readonly mergeOnAccept: boolean;
 };
 
 /**
@@ -88,6 +95,7 @@ export const cribSchema: DocumentSchema<CribDocument> = {
   hosting: { kind: "oneOf", values: hostingKinds },
   timeZone: { kind: "string", maxLength: limits.timeZone },
   taskLimitMinutes: { kind: "int", min: 1, max: 24 * 60, nullable: true },
+  mergeOnAccept: { kind: "bool" },
   clock: {
     kind: "shape",
     fields: {

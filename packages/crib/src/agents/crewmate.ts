@@ -48,6 +48,8 @@ export type CrewmateOptions = {
   readonly keepsakes?: TaskRunnerOptions["keepsakes"];
   /** Takes a task's changes back in the checkout, from the checkpoints kept around it. */
   readonly undo?: TaskRunnerOptions["undo"];
+  /** Merges accepted work's pull request, from the computer that opened it. */
+  readonly merge?: TaskRunnerOptions["merge"];
   readonly onWork: (work: WorkState) => void;
 };
 
@@ -116,6 +118,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     tasks: options.tasks,
     keepsakes: options.keepsakes,
     undo: options.undo,
+    merge: options.merge,
     onWork: options.onWork,
   });
 

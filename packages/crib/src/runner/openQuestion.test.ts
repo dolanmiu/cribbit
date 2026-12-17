@@ -4,7 +4,13 @@ import { olderTaskDefaults, runnerSettings } from "@cribbit/models";
 
 import type { QueuedTask, StoredCritter } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
-import { type AskingCrib, openQuestion, waitingCount, waitingOn } from "./openQuestion";
+import {
+  type AskingCrib,
+  openQuestion,
+  questionOfKey,
+  waitingCount,
+  waitingOn,
+} from "./openQuestion";
 
 const nowMs = 1_000_000_000;
 const asked = {
@@ -80,6 +86,7 @@ describe("waitingCount", () => {
       scout: false,
       pullRequest: false,
       undo: null,
+      merge: null,
       session: null,
     });
     const crib = cloverAsks(null);
@@ -117,12 +124,35 @@ describe("waitingOn", () => {
           critterId: "clover",
           title: "Clover needs you",
           body: "Run npm test",
+          question: openQuestion(crib, "clover", nowMs),
         },
-        { key: "review:a", critterId: "pip", title: "Pip finished", body: "Task a" },
-        { key: "review:b", critterId: "pip", title: "Pip didn't finish", body: "Task b" },
+        {
+          key: "review:a",
+          critterId: "pip",
+          title: "Pip finished",
+          body: "Task a",
+          question: null,
+        },
+        {
+          key: "review:b",
+          critterId: "pip",
+          title: "Pip didn't finish",
+          body: "Task b",
+          question: null,
+        },
       ]),
     );
     expect(waitingOn(crib, nowMs + 1000)).toEqual(waiting);
     expect(waitingCount(crib, nowMs)).toBe(2);
+  });
+});
+
+describe("questionOfKey", () => {
+  it("says whose question a key is, and nothing for work to look over", () => {
+    expect(questionOfKey("question:clover:q1")).toEqual({ critterId: "clover", questionId: "q1" });
+    expect(questionOfKey("question:a:b:q1")).toEqual({ critterId: "a:b", questionId: "q1" });
+    expect(questionOfKey("review:tidy")).toBeNull();
+    expect(questionOfKey("question:clover:")).toBeNull();
+    expect(questionOfKey("question:q1")).toBeNull();
   });
 });

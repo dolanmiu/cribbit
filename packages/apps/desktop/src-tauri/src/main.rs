@@ -8,6 +8,7 @@ mod files;
 mod git;
 mod outside_links;
 mod plugin_logins;
+mod plugin_sign_in;
 mod sign_in;
 
 use tauri::{Manager, RunEvent, WebviewWindowBuilder};
@@ -43,9 +44,11 @@ fn main() {
             files::read_text,
             files::copy_path,
             files::same_file,
+            files::remove_file,
             git::run_gh,
             plugin_logins::read_plugin_logins,
             plugin_logins::write_plugin_logins,
+            plugin_sign_in::listen_for_plugin_sign_in,
             git::run_git,
             agent_turns::take_agent_turn,
             agent_turns::give_agent_turn,

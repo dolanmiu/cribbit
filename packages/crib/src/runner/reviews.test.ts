@@ -8,6 +8,7 @@ import {
   awaitsReview,
   firstOrder,
   firstTryOf,
+  mergesWhenAccepted,
   promptFor,
   reportOf,
   stoppedReport,
@@ -65,6 +66,21 @@ describe("workToReview", () => {
     ];
 
     expect(workToReview(tasks, "pip").map(({ id }) => id)).toEqual(["sooner", "later"]);
+  });
+});
+
+describe("mergesWhenAccepted", () => {
+  it("merges only a pull request's finished work, in a crib that merges accepted work", () => {
+    const merging = { mergeOnAccept: true };
+
+    expect(mergesWhenAccepted(merging, finished("pr", { pullRequest: true }))).toBe(true);
+    expect(
+      mergesWhenAccepted({ mergeOnAccept: false }, finished("pr", { pullRequest: true })),
+    ).toBe(false);
+    expect(mergesWhenAccepted(merging, finished("here"))).toBe(false);
+    expect(
+      mergesWhenAccepted(merging, finished("stopped", { state: "failed", pullRequest: true })),
+    ).toBe(false);
   });
 });
 

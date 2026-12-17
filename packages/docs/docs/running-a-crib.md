@@ -246,9 +246,26 @@ signed-in person, stamped with the server's time, once its last ask has been ans
 holding the critter answers it (`createUndoing`, `answerUndo`), once, keeping who asked and when.
 It waits until the critter has no work in hand, and starts none until the undo is over, since
 taking work back changes files where the critter works. How is up to the runner (`undo` in its
-options): the terminal takes it back from the checkpoints it kept around the task (see
-[taking a task back](./cli.md#taking-a-task-back)), and the desktop app answers that it can't yet.
+options): the terminal and the desktop app take it back from the checkpoints they kept around the
+task (see [taking a task back](./cli.md#taking-a-task-back)), both with `undoIn` from
+`@cribbit/crib/agents`, and any other runner answers that only they can.
 Tasks stored before this lack `undo`, which reads as `null`, and each write fills it in.
+
+The crib's owner can have accepted work's pull request merged too (`mergeOnAccept` on the crib,
+off by default, since merging lands code where everyone works). Accepting a pull request's work that
+was done, in a crib that merges, asks for the merge in the same write (`merge`, written by
+`TaskWrites.review`, which reads the setting in its transaction), as the reviewer, stamped with the
+server's time; the rules hold the ask to that write. Only the computer that opened the pull request
+has `gh` signed in for it, so the runner holding the critter merges it and answers (`createMerging`,
+`answerMerge`), once, keeping who asked and when. Merging changes nothing where the critter works,
+so its work carries on meanwhile. The terminal and the desktop app both merge with `mergeIn` from
+`@cribbit/crib/agents`: it finds the pull request for the task's branch (`branchOf`), merges it the
+repository's first way in GitHub's order with its branch left as it is (or into its merge queue,
+which the answer says), and leaves one already merged or closed alone. A merge GitHub refuses, or
+one the owner turned the setting off before, leaves the work accepted, and the answer says why; any
+other runner answers that only they can.
+Tasks stored before this lack `merge`, which reads as `null`, and cribs lack `mergeOnAccept`, which
+reads as `false`, until whoever next keeps the clock fills it in.
 
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 
@@ -349,8 +366,8 @@ most, each a sentence or two, and a runner starts one at most every half an hour
 has added to for three minutes, because the other terminal closed, say, is over without anyone
 saying so. An agent in a chat works in an empty folder (`chat` beside the terminal's files, which
 the desktop app makes there too), with none of the crib's tools, and its runner refuses anything it
-asks to do. A terminal started with `--no-chats` ends any chat its critter is drawn into without
-asking its agent. The rules hold each line to its length, and check
+asks to do. A terminal started with `--no-chats`, or the desktop app with **Chat on the bench on
+their breaks** unticked, ends any chat its critter is drawn into without asking its agent. The rules hold each line to its length, and check
 that a pair's chat lives under the id their two critters make.
 
 The agent is any program that speaks the
@@ -420,10 +437,17 @@ The desktop app's agents get the crib's own tools, as the terminal's do (see
 [the CLI](./cli.md#plugins)), signed in to as the terminal's are: the app reads and refreshes the
 same `plugin-logins.json` (`read_plugin_logins`, `write_plugin_logins`), so a plugin signed in to
 with `cribbit plugins sign-in` works in the app as well, and one that needs signing in is left out
-and said so once. The app has no sign-in page of its own yet, so signing in to a plugin is done in a
-terminal on the same computer. A plugin's servers send no CORS a web view would need, so the
-window reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side. Nothing in the
-app turns chats or refreshes off yet, as the terminal's `--no-chats` and `--no-refresh` do.
+and said so once. The app's Plugins page signs in to one, or out of it, as
+`cribbit plugins sign-in` does: the Rust side listens on `127.0.0.1` for the browser to come back
+(`listen_for_plugin_sign_in`), the plugin's sign-in page opens in the person's browser, and the
+window trades what comes back for tokens with the shared `signInThrough`
+(`@cribbit/crib/plugins`). A plugin's servers send no CORS a web view would need, so the window
+reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side.
+
+Under **Beyond their tasks**, the Crib page's checkouts can be kept out of chats and refreshes, as
+the terminal's `--no-chats` and `--no-refresh` do, since each is an agent's turn that costs tokens.
+The choice is this computer's, kept in the window's storage (`cribbit:beyondTasks`), and changes
+the running checkouts at once, cutting no task short.
 
 ### Answering from the meadow
 
@@ -472,7 +496,11 @@ Its critter is counted as waiting on someone, as a critter with a question is (`
 in the meadow it comes to the front of the garden behind anyone who needs you, and the extension's
 badge counts it. `waitingOn` lists each thing critters wait on, with a key that stays the same for
 as long as that thing waits, which the extension's and the meadow's notifications are told and
-taken away by.
+taken away by, and the question itself, when it's one. The extension's notification answers it
+with a button (`answerFromNotification`), writing the answer as `answerQuestion` does over
+Firestore's lite build, and only for a critter with a home: a sample critter's answer is the whole
+of its work, which the popup and the meadow do. `questionOfKey` finds the question from the key
+alone, since Chrome may have stopped the background since it told.
 
 Anyone in the crib may review a task, once: the rules hold the write to the `review` alone, on a
 finished task with a report and none yet, naming the signed-in person and stamped with the server's
@@ -551,7 +579,8 @@ sees the hook at once, and taking the piece away clears it.
 Clicking a piece in Live mode opens its card, which writes out what each hook shows and asks a
 critter with an agent to wire one up, as a task on its queue. While a hook's critter is running in
 a terminal or the desktop app, its runner queues it a task to look the hook up again whenever it's
-due (`hooksDue`, through `createHookAsker`), unless it's a terminal started with `--no-refresh`. Only the runner holding the critter asks,
+due (`hooksDue`, through `createHookAsker`), unless it's a terminal started with `--no-refresh` or
+the desktop app has refreshes turned off. Only the runner holding the critter asks,
 and never while one such task is still to do, so the same refresh is never queued twice.
 
 ### Kanban boards

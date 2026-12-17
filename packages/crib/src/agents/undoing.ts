@@ -8,7 +8,7 @@ export type UndoWork = (task: { readonly id: string; readonly title: string }) =
 
 /** What a runner with no way to take work back answers. */
 const cantUndo =
-  "Only the terminal takes a task's changes back so far, on the computer that did the work.";
+  "Only a terminal or the desktop app takes a task's changes back, on the computer that did the work.";
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);

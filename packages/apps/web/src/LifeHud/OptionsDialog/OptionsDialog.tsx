@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/compo
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import type { CribHosting } from "@cribbit/models";
 
+import { useCheckouts } from "../../checkouts/CheckoutsContext";
 import type { CribSnapshot, OpenCrib } from "../../crib/cribSnapshot";
 import {
   AccountIcon,
@@ -73,6 +74,7 @@ type OptionsDialogProps = {
   readonly crib: CribSnapshot;
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   readonly setTaskLimit: OpenCrib["setTaskLimit"];
+  readonly setMergeOnAccept: OpenCrib["setMergeOnAccept"];
   readonly addPlugin: OpenCrib["addPlugin"];
   readonly removePlugin: OpenCrib["removePlugin"];
 };
@@ -81,9 +83,13 @@ export const OptionsDialog = ({
   crib,
   setHosting,
   setTaskLimit,
+  setMergeOnAccept,
   addPlugin,
   removePlugin,
 }: OptionsDialogProps) => {
+  // Only the desktop app signs this computer in to plugins.
+  const checkouts = useCheckouts();
+
   return (
     <Dialog>
       <Tooltip>
@@ -154,10 +160,20 @@ export const OptionsDialog = ({
           </TabsList>
 
           <TabsContent className="options-dialog__page" value="plugins">
-            <PluginsPanel onAdd={addPlugin} onRemove={removePlugin} servers={crib.plugins} />
+            <PluginsPanel
+              onAdd={addPlugin}
+              onRemove={removePlugin}
+              servers={crib.plugins}
+              signIns={checkouts?.plugins}
+            />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="crib">
-            <CribPanel crib={crib} setHosting={setHosting} setTaskLimit={setTaskLimit} />
+            <CribPanel
+              crib={crib}
+              setHosting={setHosting}
+              setMergeOnAccept={setMergeOnAccept}
+              setTaskLimit={setTaskLimit}
+            />
           </TabsContent>
           <TabsContent className="options-dialog__page" value="people">
             <PeoplePanel crib={crib} />
