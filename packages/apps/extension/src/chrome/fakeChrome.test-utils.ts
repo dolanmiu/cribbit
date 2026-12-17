@@ -80,6 +80,7 @@ export const fakeChrome = ({
       }),
       clear: vi.fn(async (id: string) => shown.delete(id)),
       onClicked: event<[string]>(),
+      onButtonClicked: event<[string, number]>(),
     },
     tabs: {
       create: vi.fn(async () => ({})),

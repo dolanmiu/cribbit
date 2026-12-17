@@ -233,6 +233,7 @@ export { type SpendTotal, spendOf, spendWords, totalWords } from "./runner/spend
 export {
   type AskingCrib,
   openQuestion,
+  questionOfKey,
   type Waiting,
   waitingCount,
   waitingOn,

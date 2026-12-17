@@ -189,6 +189,62 @@ describe("startBackground", () => {
     expect(chrome.notifications.create).not.toHaveBeenCalled();
   });
 
+  it("offers to allow once or not on a question from a critter with an agent, but not always", async () => {
+    const lease = firestore.docs.get("cribs/crib-1/leases/clover");
+    const clover = "cribs/crib-1/critters/clover";
+    const chrome = fakeChrome({ local: { cribId: "crib-1" } });
+
+    firestore.docs.set(clover, { ...firestore.docs.get(clover), home: "checkout" });
+    firestore.docs.delete("cribs/crib-1/leases/clover");
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
+    await vi.waitFor(() => expect(chrome.action.setBadgeText).toHaveBeenCalled());
+    firestore.docs.set("cribs/crib-1/leases/clover", lease!);
+    chrome.alarms.onAlarm.send({ name: "look-in" });
+
+    await vi.waitFor(() =>
+      expect(chrome.shown()["question:clover:q1"]?.buttons).toEqual([
+        { title: "Allow once" },
+        { title: "Don't allow" },
+      ]),
+    );
+
+    chrome.notifications.onButtonClicked.send("question:clover:q1", 0);
+
+    await vi.waitFor(() =>
+      expect(firestore.docs.get(clover)).toMatchObject({ question: { answer: "once" } }),
+    );
+    expect(chrome.shown()).toEqual({});
+    expect(chrome.action.openPopup).not.toHaveBeenCalled();
+  });
+
+  it("leaves a sample critter's question to the popup, with no buttons", async () => {
+    const lease = firestore.docs.get("cribs/crib-1/leases/clover");
+    const chrome = fakeChrome({ local: { cribId: "crib-1" } });
+
+    firestore.docs.delete("cribs/crib-1/leases/clover");
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
+    await vi.waitFor(() => expect(chrome.action.setBadgeText).toHaveBeenCalled());
+    firestore.docs.set("cribs/crib-1/leases/clover", lease!);
+    chrome.alarms.onAlarm.send({ name: "look-in" });
+
+    await vi.waitFor(() => expect(chrome.shown()).toHaveProperty(["question:clover:q1"]));
+    expect(chrome.shown()["question:clover:q1"]).not.toHaveProperty("buttons");
+  });
+
+  it("opens the popup to answer there when a button can't answer, signed out", async () => {
+    const chrome = fakeChrome({
+      session: { told: { cribId: "crib-1", keys: ["question:clover:q1"] } },
+    });
+    startBackground({ auth: authAs(null), db: db as never, webUrl: webOrigin });
+
+    chrome.notifications.onButtonClicked.send("question:clover:q1", 0);
+
+    await vi.waitFor(() => expect(chrome.action.openPopup).toHaveBeenCalledOnce());
+    expect(firestore.docs.get("cribs/crib-1/critters/clover")).toMatchObject({
+      question: { answer: null },
+    });
+  });
+
   it("opens the popup from a notification, or the web app where Chrome won't", async () => {
     const chrome = fakeChrome();
     startBackground({ auth: authAs(null), db: db as never, webUrl: webOrigin });

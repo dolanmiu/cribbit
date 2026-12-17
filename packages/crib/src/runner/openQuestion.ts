@@ -42,6 +42,29 @@ export type Waiting = {
   readonly title: string;
   /** What for: what its agent wants to do, or the work to look over. */
   readonly body: string;
+  /**
+   * The question its agent asks, so wherever this is told can offer answers
+   * to it, or `null` for work to look over.
+   */
+  readonly question: AgentQuestion | null;
+};
+
+const questionKind = "question:";
+
+/**
+ * Which critter's question a `Waiting` of one is, from its `key`, so an
+ * answer given where it was told reaches the right one, even once whatever
+ * told it has forgotten everything but the key.
+ */
+export const questionOfKey = (
+  key: string,
+): { readonly critterId: string; readonly questionId: string } | null => {
+  const rest = key.startsWith(questionKind) ? key.slice(questionKind.length) : "";
+  const split = rest.lastIndexOf(":");
+
+  return split <= 0 || split === rest.length - 1
+    ? null
+    : { critterId: rest.slice(0, split), questionId: rest.slice(split + 1) };
 };
 
 /**
@@ -58,10 +81,11 @@ export const waitingOn = (crib: AskingCrib, nowMs: number): readonly Waiting[] =
         ? []
         : [
             {
-              key: `question:${critterId}:${question.id}`,
+              key: `${questionKind}${critterId}:${question.id}`,
               critterId,
               title: `${name} needs you`,
               body: question.action,
+              question,
             },
           ];
 
@@ -72,6 +96,7 @@ export const waitingOn = (crib: AskingCrib, nowMs: number): readonly Waiting[] =
         critterId,
         title: task.state === "done" ? `${name} finished` : `${name} didn't finish`,
         body: task.title,
+        question: null,
       })),
     ];
   });

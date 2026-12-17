@@ -1,4 +1,5 @@
-import type { Waiting } from "@cribbit/crib";
+import { questionOfKey, type Waiting } from "@cribbit/crib";
+import type { PermissionAnswer } from "@cribbit/models";
 
 /** Where what the background has told of is kept: for this browser session only. */
 const toldKey = "told";
@@ -20,12 +21,25 @@ const toldFrom = (value: unknown): Told | null => {
     : null;
 };
 
-const notify = ({ key, title, body }: Waiting): void => {
+/** Each answer's button, in the popup's and the meadow's words. */
+const answerLabels: Readonly<Record<PermissionAnswer, string>> = {
+  once: "Allow once",
+  always: "Always allow",
+  no: "Don't allow",
+};
+
+/** What waits, with the answers its notification offers as buttons, if any. */
+export type Telling = Waiting & { readonly answers: readonly PermissionAnswer[] };
+
+const notify = ({ key, title, body, answers }: Telling): void => {
   void chrome.notifications.create(key, {
     type: "basic",
     iconUrl: chrome.runtime.getURL("icons/icon-128.png"),
     title,
     message: body,
+    ...(answers.length > 0 && {
+      buttons: answers.map((answer) => ({ title: answerLabels[answer] })),
+    }),
   });
 };
 
@@ -44,7 +58,7 @@ const takeAway = (key: string): void => {
  */
 export const tellWaiting = async (
   cribId: string | null,
-  waiting: readonly Waiting[],
+  waiting: readonly Telling[],
 ): Promise<void> => {
   const told = toldFrom((await chrome.storage.session.get(toldKey))[toldKey]);
   const keys = waiting.map(({ key }) => key);
@@ -60,13 +74,51 @@ export const tellWaiting = async (
 };
 
 /**
- * Opens the popup on a notification's crib when someone clicks it, where the
- * question can be answered or the work looked over, and the web app where
- * Chrome won't open the popup, as when no browser window is in front.
+ * Opens the popup, where the question can be answered or the work looked
+ * over, and the web app where Chrome won't open the popup, as when no browser
+ * window is in front.
  */
+const openPopup = (webUrl: string): void => {
+  chrome.action.openPopup().catch(() => chrome.tabs.create({ url: webUrl }));
+};
+
+/** Opens the popup on a notification's crib when someone clicks it. */
 export const openOnClick = (webUrl: string): void => {
   chrome.notifications.onClicked.addListener((key) => {
     takeAway(key);
-    chrome.action.openPopup().catch(() => chrome.tabs.create({ url: webUrl }));
+    openPopup(webUrl);
+  });
+};
+
+/** Says which question of which crib a pressed button answers, and how. */
+export type ButtonAnswer = (
+  where: { readonly cribId: string; readonly critterId: string; readonly questionId: string },
+  button: number,
+) => Promise<void>;
+
+/**
+ * Answers a critter's question with the button pressed on its notification,
+ * so an agent waiting on a yes carries on without anyone opening anything.
+ * The crib is the one last told of, kept in session storage, since Chrome
+ * may have stopped the background since. If the answer can't be given here,
+ * signed out or offline, the popup opens to answer it there.
+ */
+export const answerOnButton = (webUrl: string, answer: ButtonAnswer): void => {
+  chrome.notifications.onButtonClicked.addListener((key, button) => {
+    const asked = questionOfKey(key);
+
+    takeAway(key);
+    void chrome.storage.session
+      .get(toldKey)
+      .then(async (stored) => {
+        const cribId = toldFrom(stored[toldKey])?.cribId ?? null;
+
+        if (asked === null || cribId === null) {
+          throw new Error("Nothing here to answer.");
+        }
+
+        await answer({ cribId, ...asked }, button);
+      })
+      .catch(() => openPopup(webUrl));
   });
 };
