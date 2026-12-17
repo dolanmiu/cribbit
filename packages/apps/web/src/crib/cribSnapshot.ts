@@ -134,6 +134,11 @@ export type OpenCrib = {
   /** Asks for work under way to stop, as the signed-in player. */
   readonly stopTask: (taskId: string) => void;
   /**
+   * Asks for finished work's changes to be taken back, as the signed-in
+   * player, which the computer that did the work answers.
+   */
+  readonly undoTask: (taskId: string) => void;
+  /**
    * Looks finished work over as the signed-in player: it stands, or goes back
    * to its critter with `followUp` as the follow-up's title, first in its
    * queue. Someone else may have got there first, which leaves it as they left it.

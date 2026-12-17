@@ -110,6 +110,24 @@ describe("taskList", () => {
     expect(taskList([task("d", "blocked", 0)], "pip").inHand).toBe("d");
   });
 
+  it("offers to take an agent's finished work back, and says what came of it", () => {
+    const report = "Fixed the clock.";
+    const finished = (undo: QueuedTask["undo"], state: QueuedTask["state"] = "done") =>
+      taskList([{ ...task("a", state, 0), report, undo }], "pip").rows[0];
+
+    expect(finished(null)).toMatchObject({ canUndo: true, undo: null });
+    expect(finished(null, "failed")).toMatchObject({ canUndo: true });
+    expect(finished({ by: "pip-uid", atMs: 1, said: null })).toMatchObject({
+      canUndo: false,
+      undo: "Taking its changes back",
+    });
+    expect(
+      finished({ by: "pip-uid", atMs: 1, said: "Put clock.ts back as it was before it." }),
+    ).toMatchObject({ canUndo: true, undo: "Put clock.ts back as it was before it." });
+    expect(taskList([task("b", "done", 0)], "pip").rows[0].canUndo).toBe(false);
+    expect(taskList([{ ...task("c", "active", 0), report }], "pip").rows[0].canUndo).toBe(false);
+  });
+
   it("names the critter whose agent asked for work", () => {
     const list = taskList(
       [

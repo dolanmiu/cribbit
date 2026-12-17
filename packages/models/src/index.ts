@@ -107,6 +107,7 @@ export type {
   TaskReview,
   TaskState,
   TaskStop,
+  TaskUndo,
   SpendCost,
   TaskSession,
   TaskSpend,

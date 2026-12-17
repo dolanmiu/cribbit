@@ -129,6 +129,23 @@ it did with git, and the task's report starts with that: the commits it made (ho
 of them, and the files they change), and the files it left changed but not committed. You may be
 working in the checkout too, so only files that changed while the task ran count as its own.
 
+### Taking a task back
+
+Before and after each task in the checkout itself, the terminal keeps the checkout as it stands as
+a checkpoint: a hidden git ref under `refs/cribbit/`, holding everything but what git ignores, made
+without touching what you've staged. **Undo** on the task in the meadow then takes its changes
+back, while the terminal is running:
+
+- Each file the task changed goes back to how it was before it, and a file it made goes.
+- Its commits go too: the branch moves back to where the task found it.
+- A file someone changed after the task finished is left as it is, and named.
+- Once someone has committed since, or moved to another branch, the work is theirs, and nothing is
+  touched.
+
+The checkpoints of the latest 20 tasks are kept, and a task's go once it's taken back, so work is
+taken back once. A crewmate's work is on a branch of its own, apart from the checkout, so there's
+nothing to take back there: delete its branch to drop it.
+
 ## Run a crew
 
 One critter works through one task at a time. To have several tasks worked at once in the same

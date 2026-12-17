@@ -4,7 +4,7 @@ import { type TaskAsks, TaskForm } from "@cribbit/core/ui/critters/TaskForm";
 import { knownAgents } from "@cribbit/crib/agents";
 
 import type { Critter } from "../../../critters/critter";
-import { CloseIcon, StopIcon } from "../../HudIcon";
+import { CloseIcon, StopIcon, UndoIcon } from "../../HudIcon";
 import type { TaskList } from "./taskList";
 
 import "./tasksPanel.css";
@@ -19,6 +19,8 @@ type TasksPanelProps = {
   /** Tells the agent of the task in hand something, and says whether it was left for it. */
   onTell: (taskId: string, text: string) => Promise<boolean>;
   onStop: (taskId: string) => void;
+  /** Asks for finished work's changes to be taken back, on the computer that did it. */
+  onUndo: (taskId: string) => void;
 };
 
 /** What a question to look into says on its row. */
@@ -30,6 +32,8 @@ const openingPullRequest = "Opens a pull request when it's done";
  * can give any critter work; its agent picks it up in turn, wherever it runs.
  * A task no agent has started can be taken back; one under way can be
  * stopped, or its agent told something as it works, to change its course.
+ * Finished work's changes can be taken back, which the computer that did it
+ * answers, saying what it put back.
  */
 export const TasksPanel = ({
   critter,
@@ -39,6 +43,7 @@ export const TasksPanel = ({
   onWithdraw,
   onTell,
   onStop,
+  onUndo,
 }: TasksPanelProps) => {
   const { inHand } = list;
 
@@ -63,6 +68,7 @@ export const TasksPanel = ({
                   row.pullRequest ? openingPullRequest : null,
                   row.agent,
                   row.after,
+                  row.undo,
                 ]
                   .filter((line) => line !== null)
                   .join("\n")}
@@ -76,6 +82,7 @@ export const TasksPanel = ({
                 ) : null}
                 {row.agent === null ? null : <span className="task-row__from">{row.agent}</span>}
                 {row.after === null ? null : <span className="task-row__from">{row.after}</span>}
+                {row.undo === null ? null : <span className="task-row__from">{row.undo}</span>}
                 {row.title}
               </span>
               <span className="task-row__state">{row.label}</span>
@@ -113,6 +120,24 @@ export const TasksPanel = ({
                     <StopIcon />
                   </TooltipTrigger>
                   <TooltipContent>Stop</TooltipContent>
+                </Tooltip>
+              ) : null}
+              {row.canUndo ? (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        aria-label={`Undo "${row.title}"`}
+                        className="task-row__withdraw"
+                        onClick={() => onUndo(row.id)}
+                        size="icon-xs"
+                        variant="ghost"
+                      />
+                    }
+                  >
+                    <UndoIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>Undo its changes</TooltipContent>
                 </Tooltip>
               ) : null}
             </li>

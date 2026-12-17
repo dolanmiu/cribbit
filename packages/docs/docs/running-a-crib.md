@@ -238,6 +238,16 @@ the person running it. Work that failed is never delivered. A runner with nowher
 which so far is the desktop app, leaves the work in the checkout and says so. Tasks stored before
 this lack `pullRequest`, which reads as `false`, and each write fills it in.
 
+Anyone in the crib may ask for an agent's finished work to be taken back (`undo`, written by
+`TaskWrites.askToUndo`): the rules let the ask be written on a finished task with a report, as the
+signed-in person, stamped with the server's time, once its last ask has been answered. The runner
+holding the critter answers it (`createUndoing`, `answerUndo`), once, keeping who asked and when.
+It waits until the critter has no work in hand, and starts none until the undo is over, since
+taking work back changes files where the critter works. How is up to the runner (`undo` in its
+options): the terminal takes it back from the checkpoints it kept around the task (see
+[taking a task back](./cli.md#taking-a-task-back)), and the desktop app answers that it can't yet.
+Tasks stored before this lack `undo`, which reads as `null`, and each write fills it in.
+
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 
 - **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One

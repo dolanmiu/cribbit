@@ -109,6 +109,9 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       stopTask: (taskId) => {
         cribs.askToStop(cribId, taskId, uid).catch(reportFailedWrite);
       },
+      undoTask: (taskId) => {
+        cribs.askToUndo(cribId, taskId, uid).catch(reportFailedWrite);
+      },
       // A treasure stands under its own kind, so a crib only ever has one of each.
       placeFurniture: (piece) => {
         const id = isTreasure(piece.kind) ? piece.kind : crypto.randomUUID();

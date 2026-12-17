@@ -46,7 +46,11 @@ Three.js into the CLI.
   done in a worktree even for the checkout's own critter (`ownPlace` in
   `crewmate`), from the remote's default branch, and the worktree's
   `deliver` pushes its branch and opens one with `gh` (`pullRequests`), or
-  finds the one open already.
+  finds the one open already. `checkoutPlace` keeps a checkpoint of the
+  checkout before and after each task (`checkpoints`: a commit of the whole
+  working tree, made with a scratch index, under `refs/cribbit/tasks/`),
+  and `undoIn` takes a task's changes back from them when someone asks,
+  only where nothing since would be lost.
 - `agents/` is how the terminal starts an AI agent. Running a task with it is
   shared with the desktop app, in `@cribbit/crib/agents` (`runAcpTask`,
   `createTaskRunner`, `knownAgents`), as a client of the Agent Client

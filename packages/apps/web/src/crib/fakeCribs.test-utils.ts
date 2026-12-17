@@ -268,6 +268,14 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
         tasks.map((task) => (task.id === taskId ? { ...task, stop: { by: uid, atMs: 0 } } : task)),
       ),
     ),
+    askToUndo: vi.fn<CribStore["askToUndo"]>(async (_cribId, taskId, uid) =>
+      changeTasks((tasks) =>
+        tasks.map((task) =>
+          task.id === taskId ? { ...task, undo: { by: uid, atMs: 0, said: null } } : task,
+        ),
+      ),
+    ),
+    answerUndo: vi.fn<CribStore["answerUndo"]>(async () => {}),
   } satisfies CribStore;
 
   return {

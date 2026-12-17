@@ -11,6 +11,8 @@ import {
 import {
   acornSettings,
   cribChildPath,
+  finishedTaskStates,
+  limits,
   olderTaskDefaults,
   type ReviewVerdict,
   type TaskDocument,
@@ -74,6 +76,10 @@ export type TaskTelling = {
 const isUnderWay = (state: TaskState | undefined): boolean =>
   state === "active" || state === "blocked";
 
+/** Whether work has ended, done or not, when what it changed can be taken back. */
+const isFinished = (state: TaskState | undefined): boolean =>
+  state !== undefined && (finishedTaskStates as readonly TaskState[]).includes(state);
+
 /**
  * Writing the crib's task queue. Anyone in the crib may queue work or move a
  * task on, so these need no lease; the runner running a critter moves its
@@ -121,6 +127,13 @@ export type TaskWrites = {
   heard(cribId: string, taskId: string, messageId: string): Promise<void>;
   /** Asks for work under way to stop, as `uid`, unless it's over or someone already did. */
   askToStop(cribId: string, taskId: string, uid: string): Promise<void>;
+  /**
+   * Asks for finished work's changes to be taken back, as `uid`, unless an
+   * earlier ask still waits for its runner.
+   */
+  askToUndo(cribId: string, taskId: string, uid: string): Promise<void>;
+  /** Says what came of the ask to undo some work, once, as its runner. */
+  answerUndo(cribId: string, taskId: string, said: string): Promise<void>;
 };
 
 /**
@@ -327,6 +340,41 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
             ...lackedByOlderTask(stored),
             stop: { by: uid, at: now },
             updatedAt: now,
+          });
+        }
+      }),
+    askToUndo: (cribId, taskId, uid) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+        const asked = stored?.undo ?? null;
+
+        if (
+          stored !== undefined &&
+          isFinished(stored.state) &&
+          (stored.report ?? null) !== null &&
+          (asked === null || asked.said !== null)
+        ) {
+          const now = serverTimestamp();
+
+          transaction.update(ref, {
+            ...lackedByOlderTask(stored),
+            undo: { by: uid, at: now, said: null },
+            updatedAt: now,
+          });
+        }
+      }),
+    answerUndo: (cribId, taskId, said) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+        const asked = stored?.undo ?? null;
+
+        if (stored !== undefined && asked !== null && asked.said === null) {
+          transaction.update(ref, {
+            ...lackedByOlderTask(stored),
+            undo: { ...asked, said: said.slice(0, limits.report) },
+            updatedAt: serverTimestamp(),
           });
         }
       }),

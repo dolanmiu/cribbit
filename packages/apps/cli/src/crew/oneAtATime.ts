@@ -27,21 +27,21 @@ const messageOf = (error: unknown): string => {
 export const oneAtATime = (runGit: Git): Git => {
   let last: Promise<unknown> = Promise.resolve();
 
-  const tryTwice: Git = async (cwd, args) => {
+  const tryTwice: Git = async (cwd, args, env) => {
     try {
-      return await runGit(cwd, args);
+      return await runGit(cwd, args, env);
     } catch (error) {
       if (!busy.test(messageOf(error))) {
         throw error;
       }
 
       await new Promise((resolve) => setTimeout(resolve, retryMs));
-      return runGit(cwd, args);
+      return runGit(cwd, args, env);
     }
   };
 
-  return (cwd, args) => {
-    const next = last.then(() => tryTwice(cwd, args));
+  return (cwd, args, env) => {
+    const next = last.then(() => tryTwice(cwd, args, env));
 
     // One command failing doesn't hold up the rest.
     last = next.catch(() => {});

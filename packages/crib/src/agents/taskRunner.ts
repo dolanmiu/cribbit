@@ -12,16 +12,18 @@ import {
   taskEnding,
 } from "../runner/reviews";
 import { spendWords, spentSince } from "../runner/spend";
-import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
+import { nextTask, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
 import { keepTurns } from "./agentTurns";
+import { watchBreaks } from "./breaks";
 import { keepDoings } from "./doings";
 import { agentFor, type TaskAgent } from "./knownAgents";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
 import { createTimeLimit, type TimeLimit } from "./timeLimit";
+import { createUndoing } from "./undoing";
 import { pullRequestKeepsake, workIn, type Workplace } from "./workplace";
 import { idleWork, type WorkState } from "./workState";
 
@@ -29,13 +31,6 @@ export type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
 
 /** How many lines of what the agent did are kept on screen. */
 const shownActivity = 6;
-
-/**
- * How often a critter on a break is looked at again, to see if it's back.
- * A break ends as the clock runs on, which writes nothing, so nothing else
- * would wake the runner.
- */
-const breakCheckMs = 2000;
 
 /** A write the rules refused was overtaken, as when the critter passed to another runner. */
 const overtaken = (): void => {};
@@ -87,7 +82,6 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   let stopped = false;
   // A task has just ended, and the crib doesn't show the critter done with it yet.
   let settling = false;
-  let breakCheck: ReturnType<typeof setTimeout> | null = null;
   // The critter's writes go one after another, so the last one made is the one that stands.
   let writing: Promise<void> = Promise.resolve();
   // Tasks this terminal has taken up or given up on, whatever the crib last said of them.
@@ -277,26 +271,22 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     show({ task: null, question: null });
   };
 
-  /** Whether the critter is away on a break, looking again shortly if it is. */
-  const isAway = (crib: RunningCrib): boolean => {
-    const need = onBreak(crib, critterId, Date.now());
-
-    if (need !== work.onBreak) {
-      show({ onBreak: need });
-    }
-
-    if (need !== null && breakCheck === null) {
-      breakCheck = setTimeout(() => {
-        breakCheck = null;
-
-        if (latest !== null) {
-          look(latest);
-        }
-      }, breakCheckMs);
-    }
-
-    return need !== null;
-  };
+  const breaks = watchBreaks({
+    critterId,
+    shown: () => work.onBreak,
+    show: (onBreak) => show({ onBreak }),
+    again: () => latest !== null && look(latest),
+  });
+  const undoing = createUndoing({
+    critterId,
+    undo: options.undo,
+    answer: (task, said) => {
+      say(`Took back: ${task.title}`);
+      say(said);
+      write(() => options.tasks.answerUndo(cribId, task.id, said));
+    },
+    again: () => latest !== null && look(latest),
+  });
 
   const look = (crib: RunningCrib): void => {
     latest = crib;
@@ -317,13 +307,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     running?.steering.look(crib.tasks.find(({ id }) => id === running?.taskId));
     running?.limit.look(crib.taskLimitMinutes);
 
-    if (stopped || running !== null || agent.kind !== "chosen") {
+    if (stopped || running !== null || agent.kind !== "chosen" || undoing.busy(crib)) {
       return;
     }
 
     settling = settling && critter.status !== "complete";
 
-    if (settling || isAway(crib)) {
+    if (settling || breaks.away(crib)) {
       turns.drop();
       return;
     }
@@ -382,10 +372,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       stopped = true;
       doings.reset();
       turns.drop();
-
-      if (breakCheck !== null) {
-        clearTimeout(breakCheck);
-      }
+      breaks.stop();
 
       running?.controller.abort();
       await running?.done;

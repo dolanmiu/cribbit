@@ -12,6 +12,10 @@ export type TaskRow = {
   readonly canWithdraw: boolean;
   /** Work under way can be stopped, once. */
   readonly canStop: boolean;
+  /** An agent's finished work can be taken back, once each ask is answered. */
+  readonly canUndo: boolean;
+  /** What came of taking its changes back, or that it's being done; `null` until someone asks. */
+  readonly undo: string | null;
   /** The critter whose agent queued it, by name; `null` when a person did. */
   readonly from: string | null;
   /** The work it waits for before it can start, in words; `null` when it waits for none. */
@@ -67,6 +71,9 @@ const stopping: Readonly<Partial<Record<TaskState, string>>> = {
 
 const isUnderWay = (state: TaskState): boolean => placeOf[state] === 1;
 
+/** What finished work says while the computer that did it takes its changes back. */
+const takingBack = "Taking its changes back";
+
 /** What a waiting task says while other work holds it up, in place of "Waiting". */
 const heldUpLabel = "Held up";
 
@@ -104,7 +111,7 @@ export const taskList = (
           : ` (${nameOf(latest.critterId, "another critter")})`) +
         (latest.state === "failed" ? ", which didn't finish" : "");
   const row = (task: QueuedTask): TaskRow => {
-    const { id, title, state, queuedBy, stop, agent, scout, pullRequest } = task;
+    const { id, title, state, queuedBy, stop, agent, scout, pullRequest, report, undo } = task;
     const awaited = state === "queued" ? awaitedBy(task, { tasks }) : [];
 
     return {
@@ -116,6 +123,8 @@ export const taskList = (
         (awaited.length > 0 ? heldUpLabel : labels[state]),
       canWithdraw: state === "queued",
       canStop: isUnderWay(state) && stop === null,
+      canUndo: placeOf[state] === 0 && report !== null && (undo === null || undo.said !== null),
+      undo: undo === null ? null : (undo.said ?? takingBack),
       from: queuedBy === null ? null : nameOf(queuedBy, "Another critter"),
       after: awaited.length === 0 ? null : `After ${inWords.format(awaited.map(awaitedWords))}`,
       agent:

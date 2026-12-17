@@ -12,6 +12,7 @@ import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
 import type { AgentChoice } from "./knownAgents";
 import { createTaskRunner, type TaskRunner } from "./taskRunner";
+import type { UndoWork } from "./undoing";
 import type { Workplaces } from "./workplace";
 import type { WorkState } from "./workState";
 
@@ -75,6 +76,7 @@ export const startRunner = (
   writeStatus: RunnerWrites["setStatus"] = async () => {},
   workplace?: Workplaces,
   turns?: AgentTurns,
+  undo?: UndoWork,
 ) => {
   const runs: {
     launch: readonly string[];
@@ -95,6 +97,7 @@ export const startRunner = (
   });
   const heard = vi.fn<TaskWrites["heard"]>(async () => {});
   const keepSession = vi.fn<TaskWrites["keepSession"]>(async () => {});
+  const answerUndo = vi.fn<TaskWrites["answerUndo"]>(async () => {});
   const leaveKeepsake = vi.fn<KeepsakeStore["leave"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
@@ -103,6 +106,7 @@ export const startRunner = (
     cwd: "/work/burrow",
     workplace,
     turns,
+    undo,
     agent,
     mcpServers: () => [],
     // Like a real agent, it stops when told to.
@@ -114,7 +118,7 @@ export const startRunner = (
         );
       }),
     writes: { setStatus, setActivity, setQuestion, setQuiet },
-    tasks: { setState, end, heard, keepSession },
+    tasks: { setState, end, heard, keepSession, answerUndo },
     keepsakes: { leave: leaveKeepsake },
     onWork: (state) => work.push(state),
   });
@@ -142,6 +146,7 @@ export const startRunner = (
     heard,
     keepSession,
     leaveKeepsake,
+    answerUndo,
   };
 };
 

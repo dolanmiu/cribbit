@@ -106,6 +106,8 @@ export type QueuedTask = {
   readonly scout: boolean;
   /** Whether its work is delivered as a pull request, from a branch of its own. */
   readonly pullRequest: boolean;
+  /** Someone's ask to take its finished work's changes back; `null` unless someone asked. */
+  readonly undo: StoredUndo | null;
   /** The conversation its agent opened, for another try to pick up; `null` before then. */
   readonly session: TaskSession | null;
 };
@@ -115,6 +117,14 @@ export type StoredMessage = {
   readonly text: string;
   readonly by: string;
   readonly atMs: number;
+};
+
+/** Someone asking for finished work's changes to be taken back, and its runner's answer. */
+export type StoredUndo = {
+  readonly by: string;
+  readonly atMs: number;
+  /** What its runner said came of it; `null` until it has tried. */
+  readonly said: string | null;
 };
 
 export type StoredStop = {

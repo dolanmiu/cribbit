@@ -29,6 +29,7 @@ type CritterCardProps = {
   onWithdraw: (taskId: string) => void;
   onTell: (taskId: string, text: string) => Promise<boolean>;
   onStop: (taskId: string) => void;
+  onUndo: (taskId: string) => void;
   onAnswer: (critterId: string, questionId: string, answer: PermissionAnswer) => Promise<void>;
   onReview: (taskId: string, verdict: ReviewVerdict, followUp: string | null) => Promise<void>;
 };
@@ -71,6 +72,7 @@ export const CritterCard = ({
   onWithdraw,
   onTell,
   onStop,
+  onUndo,
   onAnswer,
   onReview,
 }: CritterCardProps) => {
@@ -155,6 +157,7 @@ export const CritterCard = ({
             onQueue={(title, asks) => onQueue(critter.id, title, asks)}
             onStop={onStop}
             onTell={onTell}
+            onUndo={onUndo}
             onWithdraw={onWithdraw}
             place={agentPlace(crib, critter.id, account.uid)}
           />

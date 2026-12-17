@@ -45,6 +45,18 @@ export type TaskStop = {
   readonly at: Timestamp;
 };
 
+/**
+ * Someone in the crib asking for a finished task's changes to be taken back,
+ * and what came of it. Only the computer that did the work can, so its runner
+ * answers, saying what it put back and what it left.
+ */
+export type TaskUndo = {
+  readonly by: string;
+  readonly at: Timestamp;
+  /** What its runner said came of it; `null` until it has tried. */
+  readonly said: string | null;
+};
+
 /** What an agent says some work cost, in a currency (an ISO 4217 code) or its own units, such as credits. */
 export type SpendCost = {
   readonly amount: number;
@@ -156,6 +168,12 @@ export type TaskDocument = {
    */
   readonly pullRequest: boolean;
   /**
+   * Someone asked for the finished work's changes to be taken back. Its
+   * runner answers once it has tried; someone may ask again once it has.
+   * `null` until someone asks.
+   */
+  readonly undo: TaskUndo | null;
+  /**
    * The conversation its agent had, so another try at the work can pick it
    * up rather than start afresh. Set once while the work is under way, as
    * the agent opens it; `null` before then, and for work no agent did.
@@ -236,6 +254,15 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
   agent: { kind: "string", maxLength: limits.agent, nullable: true },
   scout: { kind: "bool" },
   pullRequest: { kind: "bool" },
+  undo: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      by: { kind: "string", maxLength: limits.id },
+      at: { kind: "timestamp" },
+      said: { kind: "string", maxLength: limits.report, nullable: true },
+    },
+  },
   session: {
     kind: "shape",
     nullable: true,
@@ -265,6 +292,7 @@ export const olderTaskDefaults = {
   agent: null,
   scout: false,
   pullRequest: false,
+  undo: null,
   session: null,
 } as const satisfies Pick<
   TaskDocument,
@@ -279,5 +307,6 @@ export const olderTaskDefaults = {
   | "agent"
   | "scout"
   | "pullRequest"
+  | "undo"
   | "session"
 >;
