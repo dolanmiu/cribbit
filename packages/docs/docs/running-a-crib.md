@@ -208,6 +208,16 @@ An agent that doesn't answer the handshake (`initialize`, then `session/new`) wi
 fails its task, so it can't hold its critter at work. The wait is long because `npx` may fetch the
 agent first.
 
+The crib's owner can limit how long a task may run (`taskLimitMinutes` on the crib, from half an
+hour to a working day, or no limit, the default). An agent that loops, or waits on something it
+can't show, would otherwise hold its critter all day. Its runner counts the agent's working time
+from when it started the task, leaving out time spent waiting on someone's answer, since the meadow
+already shows that critter needs someone. A task still running at the limit is stopped and ends
+`failed`, with a report that says it ran out of time and what the agent had said so far. Unlike
+work someone stopped, it waits to be looked over, since nobody has decided anything about it. A
+limit changed while a task runs applies to that task too, counted from when it started. Cribs made
+before the limit existed have none, and whoever next keeps the clock fills that in.
+
 | What happens                  | Task      | Critter    |
 | ----------------------------- | --------- | ---------- |
 | The agent starts on it        | `active`  | `working`  |

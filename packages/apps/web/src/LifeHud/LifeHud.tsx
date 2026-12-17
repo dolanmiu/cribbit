@@ -72,6 +72,7 @@ export type HudMeadow = Pick<
   | "stopTask"
   | "reviewTask"
   | "setHosting"
+  | "setTaskLimit"
   | "answerQuestion"
   | "addPlugin"
   | "removePlugin"
@@ -199,6 +200,7 @@ export const LifeHud = ({
               crib={meadow.crib}
               removePlugin={meadow.removePlugin}
               setHosting={meadow.setHosting}
+              setTaskLimit={meadow.setTaskLimit}
             />
           </div>
           <ModeSwitch mode={mode} onModeChange={onModeChange} />

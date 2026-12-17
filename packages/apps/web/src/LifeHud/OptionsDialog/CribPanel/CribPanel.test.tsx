@@ -19,17 +19,18 @@ const cloversCrib = {
 const renderPanel = (
   crib: CribSnapshot = sampleCrib(),
   cribs: (typeof pipsCrib)[] = [pipsCrib, cloversCrib],
+  setTaskLimit = vi.fn<(minutes: number | null) => Promise<void>>(async () => {}),
 ) => {
   const { people } = createFakePeople(cribs);
   const choice = fakeCribChoice({ people });
 
   render(
     <InMeadow choice={choice}>
-      <CribPanel crib={crib} setHosting={vi.fn(async () => {})} />
+      <CribPanel crib={crib} setHosting={vi.fn(async () => {})} setTaskLimit={setTaskLimit} />
     </InMeadow>,
   );
 
-  return { choice, user: userEvent.setup() };
+  return { choice, setTaskLimit, user: userEvent.setup() };
 };
 
 describe("CribPanel", () => {
@@ -64,6 +65,40 @@ describe("CribPanel", () => {
 
     expect(screen.queryByRole("textbox", { name: "Name" })).not.toBeInTheDocument();
     expect(screen.getByText(/^Mossbell Meadow: where your critters run/)).toBeInTheDocument();
+  });
+
+  it("shows everyone how long a task may run, and leaves it to the owner", () => {
+    renderPanel({ ...sampleCrib(), ownerUid: "clover-uid", taskLimitMinutes: 120 });
+    const limits = screen.getByRole("group", { name: "How long a task may run" });
+
+    expect(within(limits).getByRole("button", { name: "2 hours" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(limits).getByRole("button", { name: "No limit" })).toBeDisabled();
+    expect(
+      screen.getByText(/^A task still running after 2 hours stops, and fails saying why\./),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Only the crib's owner can change this.")).toHaveLength(2);
+  });
+
+  it("says when how long a task may run couldn't be changed", async () => {
+    const setTaskLimit = vi.fn<(minutes: number | null) => Promise<void>>(async () => {
+      throw new Error("Missing or insufficient permissions.");
+    });
+    const { user } = renderPanel(sampleCrib(), undefined, setTaskLimit);
+    const limits = screen.getByRole("group", { name: "How long a task may run" });
+
+    await user.click(within(limits).getByRole("button", { name: "30 min" }));
+
+    expect(setTaskLimit).toHaveBeenCalledWith(30);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn't change how long a task may run.",
+    );
+    expect(within(limits).getByRole("button", { name: "No limit" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("runs no checkouts in a browser tab, which can't reach this computer's folders", () => {

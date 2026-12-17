@@ -143,7 +143,9 @@ Crypto, which both have too.
   when given one (a crewmate's git worktree), moving each task and the critter's
   status along together, asking in the crib as well as wherever it runs,
   and following what people ask of the task in hand (`steering`: a message
-  goes to its agent once, by id, and a stop aborts it), with `paced` keeping its
+  goes to its agent once, by id, and a stop aborts it) and the crib's
+  `taskLimitMinutes` (`timeLimit`, which counts the agent's working time,
+  leaving out waits on someone's answer), with `paced` keeping its
   `activity` writes to every `activityEverySeconds`; `pluginServers` turns the
   crib's plugins into servers an agent can use. Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app

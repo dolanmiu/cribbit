@@ -8,6 +8,7 @@ import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import { whereCrittersRun } from "../../../crib/runner/whereCrittersRun";
 import { CribName } from "./CribName/CribName";
 import { HereCheckouts } from "./HereCheckouts/HereCheckouts";
+import { TaskLimit } from "./TaskLimit/TaskLimit";
 import { YourCribs } from "./YourCribs/YourCribs";
 
 import "./cribPanel.css";
@@ -34,6 +35,7 @@ const hostingChoices: readonly HostingChoice[] = [
 type CribPanelProps = {
   readonly crib: CribSnapshot;
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
+  readonly setTaskLimit: (minutes: number | null) => Promise<void>;
 };
 
 /**
@@ -65,15 +67,15 @@ const useMayHost = (isOwner: boolean): boolean | null => {
 };
 
 /**
- * The crib itself: its name, where it runs, whose computer runs each critter
- * right now, the checkouts the desktop app runs here, and the person's other
- * cribs to move to. Only the owner may
- * rename it or choose where it runs, and hosting only while their
+ * The crib itself: its name, where it runs, how long a task may run, whose
+ * computer runs each critter right now, the checkouts the desktop app runs
+ * here, and the person's other cribs to move to. Only the owner may rename
+ * it, limit its tasks or choose where it runs, and hosting only while their
  * subscription is active, which the rules check again. The choice shows the
  * crib as stored, so it moves when the write comes back, for every player at
  * once.
  */
-export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
+export const CribPanel = ({ crib, setHosting, setTaskLimit }: CribPanelProps) => {
   const { account } = useSignedIn();
   const runningId = useId();
   const isOwner = crib.ownerUid === account.uid;
@@ -97,8 +99,8 @@ export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
       <header className="options-panel__header">
         <h3 className="options-panel__title">Crib</h3>
         <p className="options-panel__lede">
-          {isOwner ? "Its name, where" : `${crib.name}: where`} your critters run, and whose
-          computer is running each of them.
+          {isOwner ? "Its name, where" : `${crib.name}: where`} your critters run, how long their
+          tasks may run, and whose computer is running each of them.
         </p>
       </header>
 
@@ -133,6 +135,8 @@ export const CribPanel = ({ crib, setHosting }: CribPanelProps) => {
           </p>
         )}
       </fieldset>
+
+      <TaskLimit crib={crib} isOwner={isOwner} setTaskLimit={setTaskLimit} />
 
       <section aria-labelledby={runningId} className="crib-panel__running">
         <h4 className="crib-panel__heading" id={runningId}>

@@ -76,6 +76,7 @@ export const foundCrib = async ({ db, uid }: Person): Promise<string> => {
     hosting: "local",
     clock: { minute: 480, speed: "play", setAt: stamp, keptAt: stamp },
     timeZone: "UTC",
+    taskLimitMinutes: null,
   });
   batch.set(doc(db, cribChildPath(cribId, "members", uid)), {
     uid,

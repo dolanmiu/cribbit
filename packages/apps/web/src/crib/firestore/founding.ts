@@ -87,6 +87,7 @@ export const foundCrib = (account: Account): Founding => {
       hosting: "local",
       clock: { minute: openingMinute, speed: "play", setAt: stamp, keptAt: stamp },
       timeZone: ownTimeZone(),
+      taskLimitMinutes: null,
     },
     membership: {
       uid: account.uid,

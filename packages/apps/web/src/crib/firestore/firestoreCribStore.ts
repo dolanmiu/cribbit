@@ -118,6 +118,10 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await updateDoc(doc(db, cribPath(cribId)), { hosting });
     },
 
+    async setTaskLimit(cribId, taskLimitMinutes) {
+      await updateDoc(doc(db, cribPath(cribId)), { taskLimitMinutes });
+    },
+
     async setTimeZone(cribId, timeZone) {
       await updateDoc(doc(db, cribPath(cribId)), { timeZone });
     },

@@ -325,7 +325,10 @@ of its own on the **Crib** page.
 - **Crib**: its name, which only the owner changes, and where the crib runs. **On your
   computers**, everyone in the crib shares the work and time passes only while someone's there.
   **On Cribbit's servers**, life goes on while you're away; it needs a subscription, and only the
-  crib's owner can choose it. Below that, **Running now** lists where each critter runs; in the
+  crib's owner can choose it. **How long a task may run** stops a critter's work that runs past it,
+  from 30 minutes to 8 hours, or **No limit**; only the owner sets it, and time an agent spends
+  waiting on someone's answer doesn't count. Work that runs out of time fails, saying so, and asks
+  to be looked over like any other. Below that, **Running now** lists where each critter runs; in the
   desktop app, **Checkouts on this computer** lists the checkouts it runs critters for; and **Your
   cribs** lists every crib you're in. See [Running a crib](./running-a-crib.md).
 - **People**: who's in the crib, and inviting, removing or leaving. See

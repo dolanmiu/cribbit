@@ -40,6 +40,7 @@ export const newCrib = (founder: string): DocumentData => {
     hosting: "local",
     clock: { minute: 580, speed: "play", setAt: serverTimestamp(), keptAt: serverTimestamp() },
     timeZone: "Europe/London",
+    taskLimitMinutes: null,
   };
 };
 

@@ -165,6 +165,10 @@ describe("createFirestoreCribStore", () => {
     await store.setTimeZone(pip.uid, "Pacific/Auckland");
 
     expect(latest()?.timeZone).toBe("Pacific/Auckland");
+
+    await store.setTaskLimit(pip.uid, 60);
+
+    expect(latest()?.taskLimitMinutes).toBe(60);
     stop();
   });
 

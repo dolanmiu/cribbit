@@ -45,14 +45,15 @@ export type StoredSnapshot = {
 };
 
 /**
- * A crib as it may be stored. Cribs founded before `hosting`, `timeZone` and
- * the clock's `keptAt` existed lack them: they read as local, in no time zone
- * yet, with a clock last kept when it was set, and the owner's runner adds
- * them the first time it keeps the clock. A clock last set to the fast speed
- * there once was reads as playing. Drop this once no such crib is left.
+ * A crib as it may be stored. Cribs founded before `hosting`, `timeZone`,
+ * `taskLimitMinutes` and the clock's `keptAt` existed lack them: they read as
+ * local, in no time zone yet, with no limit on a task, and a clock last kept
+ * when it was set, and a runner adds them the first time it keeps the clock
+ * (`hosting` and `timeZone` the owner's alone). A clock last set to the fast
+ * speed there once was reads as playing. Drop this once no such crib is left.
  */
-export type StoredCrib = Omit<CribDocument, "hosting" | "timeZone" | "clock"> &
-  Partial<Pick<CribDocument, "hosting" | "timeZone">> & {
+export type StoredCrib = Omit<CribDocument, "hosting" | "timeZone" | "taskLimitMinutes" | "clock"> &
+  Partial<Pick<CribDocument, "hosting" | "timeZone" | "taskLimitMinutes">> & {
     readonly clock: Omit<MeadowClock, "keptAt" | "speed"> &
       Partial<Pick<MeadowClock, "keptAt">> & { readonly speed: ClockSpeed | "fast" };
   };
@@ -69,13 +70,17 @@ export const clockOf = ({ minute, speed, setAt, keptAt }: StoredCrib["clock"]): 
 /** What the crib document itself contributes to the running crib. */
 export const cribOf = (
   stored: StoredCrib,
-): Pick<RunningCrib, "name" | "ownerUid" | "hosting" | "clock" | "timeZone"> => {
+): Pick<
+  RunningCrib,
+  "name" | "ownerUid" | "hosting" | "clock" | "timeZone" | "taskLimitMinutes"
+> => {
   return {
     name: stored.name,
     ownerUid: stored.ownerUid,
     hosting: stored.hosting ?? "local",
     clock: clockOf(stored.clock),
     timeZone: stored.timeZone ?? null,
+    taskLimitMinutes: stored.taskLimitMinutes ?? null,
   };
 };
 

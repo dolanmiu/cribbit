@@ -128,6 +128,8 @@ export type RunningCrib = {
   readonly clock: SharedClock;
   /** The owner's time zone, which the meadow's daylight follows; `null` until they've opened it since. */
   readonly timeZone: string | null;
+  /** How many minutes a task may run before its runner stops it, or `null` for no limit. */
+  readonly taskLimitMinutes: number | null;
   readonly runners: readonly StoredRunner[];
   readonly critters: readonly StoredCritter[];
   readonly tasks: readonly QueuedTask[];
