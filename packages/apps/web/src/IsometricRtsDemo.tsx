@@ -17,6 +17,7 @@ import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowCritters, type PieceUsers } from "./MeadowCritters/MeadowCritters";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
 import { useWaitingNotifications } from "./notifications/useWaitingNotifications";
+import { SceneBoundary } from "./SceneBoundary/SceneBoundary";
 import { Structures } from "./Structures/Structures";
 import { TaskGarden } from "./TaskGarden/TaskGarden";
 import { useCameraPan } from "./useCameraPan";
@@ -172,54 +173,62 @@ export const IsometricRtsDemo = ({
         {...pan.stageHandlers}
         onKeyDown={handleKeyDown}
       >
-        <Canvas
-          aria-label="Isometric view of a small meadow"
-          camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
-          className="valley-stage__canvas"
-          dpr={[1, 1.5]}
-          flat
-          orthographic
-          shadows="percentage"
+        <SceneBoundary
+          fallback={
+            <p className="valley-stage__undrawn">
+              This browser can&apos;t draw the meadow, but its controls still work.
+            </p>
+          }
         >
-          <MeadowScenery timeZone={crib.timeZone} />
-          <Structures onPointer={build.onPointer} view={build.view} />
-          <MeadowCritters
-            clock={crib.clock}
-            critters={crib.critters}
-            furniture={crib.furniture}
-            hooks={crib.hooks}
-            boards={crib.boards}
-            sheets={crib.sheets}
-            tanks={crib.tanks}
-            plantings={crib.plantings}
-            chats={crib.chats}
-            bubbles={bubbles}
-            blurs={blurs}
-            lifted={buy.lifted}
-            chosen={piece?.id ?? null}
-            onPiece={live ? choosePiece : buy.onPickUp}
-            onCritter={live ? chooseCritter : null}
-            plan={crib.plan}
-            tasks={crib.tasks}
-            onUsers={setUsers}
-            pets={crib.pets}
-            petStock={crib.petStock}
-            onPet={live ? choosePet : null}
-          />
-          <TaskGarden
-            chosen={flower}
-            keepsakes={crib.keepsakes}
-            onFlower={live ? chooseFlower : null}
-            tasks={crib.tasks}
-          />
-          {build.onPointer !== null && (
-            <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
-          )}
-          {buy.onPointer !== null && (
-            <BuyLayer ghost={buy.ghost} lot={meadowLot} onPointer={buy.onPointer} />
-          )}
-          <CameraRig {...pan.rigRefs} />
-        </Canvas>
+          <Canvas
+            aria-label="Isometric view of a small meadow"
+            camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
+            className="valley-stage__canvas"
+            dpr={[1, 1.5]}
+            flat
+            orthographic
+            shadows="percentage"
+          >
+            <MeadowScenery timeZone={crib.timeZone} />
+            <Structures onPointer={build.onPointer} view={build.view} />
+            <MeadowCritters
+              clock={crib.clock}
+              critters={crib.critters}
+              furniture={crib.furniture}
+              hooks={crib.hooks}
+              boards={crib.boards}
+              sheets={crib.sheets}
+              tanks={crib.tanks}
+              plantings={crib.plantings}
+              chats={crib.chats}
+              bubbles={bubbles}
+              blurs={blurs}
+              lifted={buy.lifted}
+              chosen={piece?.id ?? null}
+              onPiece={live ? choosePiece : buy.onPickUp}
+              onCritter={live ? chooseCritter : null}
+              plan={crib.plan}
+              tasks={crib.tasks}
+              onUsers={setUsers}
+              pets={crib.pets}
+              petStock={crib.petStock}
+              onPet={live ? choosePet : null}
+            />
+            <TaskGarden
+              chosen={flower}
+              keepsakes={crib.keepsakes}
+              onFlower={live ? chooseFlower : null}
+              tasks={crib.tasks}
+            />
+            {build.onPointer !== null && (
+              <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
+            )}
+            {buy.onPointer !== null && (
+              <BuyLayer ghost={buy.ghost} lot={meadowLot} onPointer={buy.onPointer} />
+            )}
+            <CameraRig {...pan.rigRefs} />
+          </Canvas>
+        </SceneBoundary>
         <BathBlurs blurs={blurs} critters={crib.critters} />
         <ChatBubbles
           bubbles={bubbles}

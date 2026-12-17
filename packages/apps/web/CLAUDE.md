@@ -43,6 +43,9 @@ signed-out play.
   posts the ID token to `127.0.0.1` as a form. It validates the port and code
   and never posts anywhere else. Both it and the sign-in page speak through
   `src/MeadowBackdrop/MeadowCard`, the paper card over the still meadow.
+- Every `Canvas` sits inside a `SceneBoundary` (`src/SceneBoundary`), so a
+  browser that can't make a WebGL context loses the meadow, not the app:
+  without it React would unmount everything, sign-in included.
 - A build with no `VITE_FIREBASE_*` values renders the sign-in page with signing
   in unavailable. Set `VITE_FIREBASE_EMULATORS=true` to use the local Auth
   emulator instead of the real project.

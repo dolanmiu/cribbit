@@ -50,10 +50,9 @@ export default defineConfig({
    * Every test runs in each unless it says why it cannot.
    *
    * The meadow is drawn with WebGL, which neither browser has a GPU for on a
-   * CI runner, and the app can't start without it. Chromium draws it in
-   * software as it is (Playwright starts it allowing SwiftShader). Firefox on
-   * Linux only does with a display to draw through, even headless, so CI runs
-   * the suite under Xvfb. */
+   * CI runner. Chromium draws it in software as it is (Playwright starts it
+   * allowing SwiftShader). Firefox on Linux only does with a display to draw
+   * through, even headless, so CI runs the suite under Xvfb. */
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },

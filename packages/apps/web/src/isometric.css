@@ -65,6 +65,24 @@ body {
   inset: 0;
 }
 
+/* Said where the meadow would be, when the browser can't draw it. */
+.valley-stage__undrawn {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  width: max-content;
+  max-width: min(32rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

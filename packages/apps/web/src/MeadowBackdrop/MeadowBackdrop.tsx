@@ -2,26 +2,30 @@ import { Canvas } from "@react-three/fiber";
 import type { ReactNode } from "react";
 
 import { MeadowScenery } from "../MeadowScenery/MeadowScenery";
+import { SceneBoundary } from "../SceneBoundary/SceneBoundary";
 
 import "../isometric.css";
 import "./meadowBackdrop.css";
 
 /**
  * The meadow lying still under a light deep-leaf wash, behind whatever stands
- * between a visitor and their crib: signing in, or the crib opening.
+ * between a visitor and their crib: signing in, or the crib opening. It's only
+ * scenery, so a browser that can't draw it gets the plain wash instead.
  */
 export const MeadowBackdrop = () => {
   return (
     <div aria-hidden className="meadow-backdrop">
-      <Canvas
-        camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
-        dpr={[1, 1.5]}
-        flat
-        orthographic
-        shadows="percentage"
-      >
-        <MeadowScenery timeZone={null} />
-      </Canvas>
+      <SceneBoundary>
+        <Canvas
+          camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
+          dpr={[1, 1.5]}
+          flat
+          orthographic
+          shadows="percentage"
+        >
+          <MeadowScenery timeZone={null} />
+        </Canvas>
+      </SceneBoundary>
     </div>
   );
 };

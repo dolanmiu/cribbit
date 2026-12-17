@@ -9,15 +9,23 @@ import { IsometricRtsDemo } from "./IsometricRtsDemo";
 
 import "@testing-library/jest-dom/vitest";
 
+/** Whether the browser fails to give the meadow's canvas WebGL. */
+const webGl = vi.hoisted(() => ({ fails: false }));
+
 vi.mock("@react-three/fiber", async () => {
   const React = await import("react");
 
   return {
-    Canvas: () =>
-      React.createElement("canvas", {
+    Canvas: () => {
+      if (webGl.fails) {
+        throw new Error("Error creating WebGL context.");
+      }
+
+      return React.createElement("canvas", {
         "aria-label": "Isometric view of a small meadow",
         "data-testid": "r3f-canvas",
-      }),
+      });
+    },
   };
 });
 
@@ -69,6 +77,26 @@ describe("IsometricRtsDemo", () => {
       "Mossbell Meadow",
       "Pip's needs",
     ]);
+  });
+
+  it("keeps its controls, and says why the meadow is missing, when the browser can't draw it", () => {
+    webGl.fails = true;
+    // React reports the error it caught; that's expected here.
+    const reported = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      renderStage();
+
+      expect(screen.queryByTestId("r3f-canvas")).not.toBeInTheDocument();
+      expect(
+        screen.getByText("This browser can't draw the meadow, but its controls still work."),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Meadow controls" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Mossbell Meadow" })).toBeInTheDocument();
+    } finally {
+      webGl.fails = false;
+      reported.mockRestore();
+    }
   });
 
   it("shows camera activity when the pointer reaches an edge", () => {

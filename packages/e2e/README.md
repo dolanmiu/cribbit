@@ -34,8 +34,9 @@ The other scripts are `test:ui` for Playwright's UI mode, `test:debug` to step t
 Every test runs once in each browser, as a Playwright project named after it. Pass
 `--project=chromium` or `--project=firefox` to run one browser only.
 
-The meadow is drawn with WebGL, and the app can't start without it. On Linux, Firefox only creates
-a WebGL context with a display to draw through, even headless, so run the suite under
+The meadow is drawn with WebGL. Without it the app still works but draws no meadow, which the suite
+doesn't look at, though a browser's errors are attached to any test that fails. On Linux, Firefox
+only creates a WebGL context with a display to draw through, even headless, so run the suite under
 `xvfb-run -a` there, as CI does. macOS and Chromium need nothing.
 
 The emulators keep their state in memory, so restarting the stack empties them. The stack publishes
