@@ -196,10 +196,17 @@ Anyone in the crib can also steer work under way (`active` or `blocked`):
     next prompt in the same session, so the agent keeps what it has done and learned.
   - A message that comes while the agent waits on a permission question waits for the answer, so
     the question is never left hanging.
+  - The cancel is sent only once the agent has started its turn (its first update), since agents
+    can miss a cancel that comes before they have the prompt. An agent that hasn't ended its turn
+    15 seconds after the cancel has the runner say the message is waiting on it.
 - **A stop** goes in `stop`, with who asked and when, and stays there. The runner aborts the agent
   and ends the task `failed`, with a report that says it was stopped and what the agent had said so
   far. Stopped work doesn't wait to be looked over. If the agent finished just as the stop came,
   the finished work stands.
+
+An agent that doesn't answer the handshake (`initialize`, then `session/new`) within 3 minutes
+fails its task, so it can't hold its critter at work. The wait is long because `npx` may fetch the
+agent first.
 
 | What happens                  | Task      | Critter    |
 | ----------------------------- | --------- | ---------- |
