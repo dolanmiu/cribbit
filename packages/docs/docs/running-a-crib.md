@@ -648,9 +648,34 @@ The rules let the server do only what running a crib takes. It may:
 - keep a hosted crib's clock running, or start it again from where it stopped, paused or playing as
   the players left it, but never set it;
 - write only `server` runners, which nobody else may write, and always take its own away;
-- take leases, read critters and tasks, and change what a critter it holds is doing.
+- take leases, read critters and tasks, and change what a critter it holds is doing;
+- keep itself on the roster of servers, and clear away one that stopped beating.
 
 It can't read a crib's members, plan, furniture or chats, or write anything a player writes.
+
+### Sharing between servers
+
+More than one server can run at once, and they share the hosted cribs out between them, so each
+runs only its share. Each server writes itself onto a roster, `servers/{serverId}`, and beats there
+as a runner does in a crib (`heartbeatSeconds`). A server counts while it beat within
+`staleAfterSeconds` of the reader's own last beat. Both stamps come from the database's clock, so
+no server's own clock decides another is gone.
+
+Each crib goes to whichever running server wants it most (rendezvous hashing: a hash of the
+server's id and the crib's, highest wins). Every server works that out on its own from the same
+roster, so they agree without talking, and a change moves only what it must: a server joining
+takes only the cribs it now wants most, and one leaving hands on only its own.
+
+- **Starting.** A server hosts nothing until it knows both which cribs are hosted and who else is
+  running, so it never runs every crib for a moment.
+- **Changing hands.** When a crib moves, its old server leaves it, freeing its critters at once,
+  and its new one starts it. Two servers may run one crib for a moment while their rosters
+  catch up, which the leases keep safe, as they do for any two runners.
+- **Stopping.** A server that stops takes itself off the roster, so the others take its cribs on at
+  once. One that dies drops off once its beats lapse, and the others clear its entry away after
+  `forgetAfterSeconds`.
+
+Only the servers can read or write the roster, and nobody else learns how many there are.
 
 ### Trying it out
 
@@ -680,7 +705,8 @@ leave its cribs.
 The `Deploy server` workflow pushes the image to Artifact Registry and runs it as a Cloud Run
 worker pool, `cribbit-server`, in `us-central1`, near the Firestore database. A worker pool suits
 it because the server answers no requests: it keeps one instance running, and a new deploy
-stops the old one with SIGTERM.
+stops the old one with SIGTERM. More instances share the cribs out between them (see
+[Sharing between servers](#sharing-between-servers)).
 
 Deploying is off. Until the `DEPLOY_SERVER` repository variable is `true`, a pull request that
 touches the server only builds its image, and nothing deploys. Turning it on takes these steps,
@@ -704,8 +730,5 @@ done once by hand in the `cribbit-app` project:
 - **Billing.** A subscription sets the `hosted` claim on its owner, and lapsing clears it and turns
   the owner's cribs back to local. The server runs every crib marked hosted, so billing is what
   ends hosting, not the server.
-- **More than one server.** One server runs every hosted crib. Two would be safe, since the leases
-  keep them from running one critter twice, but each would run every crib. With many cribs,
-  servers would share cribs out between themselves the same way runners share critters.
 - **Agents.** The server runs critters' lives but not their agents yet. That needs a checkout and a
   sandbox for each task on the server.

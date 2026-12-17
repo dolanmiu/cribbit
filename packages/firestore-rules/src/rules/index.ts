@@ -24,6 +24,7 @@ import {
   purseSchema,
   runnerSchema,
   serverClaim,
+  serverSchema,
   sheetSchema,
   talliesSchema,
   tankSchema,
@@ -36,6 +37,7 @@ import { createCribsRules } from "./cribs";
 import { createInvitesRules } from "./invites";
 import { createMembershipsRules } from "./memberships";
 import { matchesSchema } from "./schemaRules";
+import { createServersRules } from "./servers";
 import { createUsersRules } from "./users";
 
 /**
@@ -242,6 +244,10 @@ export default class RootRules extends FirestoreRulesModel {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), leaseSchema)));
   }
 
+  get isServerEntry(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), serverSchema)));
+  }
+
   get users(): void {
     return this.defineModel(createUsersRules(this));
   }
@@ -256,5 +262,9 @@ export default class RootRules extends FirestoreRulesModel {
 
   get memberships(): void {
     return this.defineModel(createMembershipsRules(this));
+  }
+
+  get servers(): void {
+    return this.defineModel(createServersRules(this));
   }
 }
