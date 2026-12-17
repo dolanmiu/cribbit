@@ -17,6 +17,10 @@ use url::Url;
 
 use callback::{new_code, Expected};
 
+/// The page a browser is answered with, and the careful check of a one-off
+/// code, which a plugin's sign-in uses too.
+pub(crate) use callback::{page, same_code};
+
 /// How long a sign-in waits for the browser before giving up.
 const WAIT: Duration = Duration::from_secs(10 * 60);
 

@@ -166,6 +166,7 @@ export const ComputerCheckouts = ({
         rememberBeyondTasks(beyond);
         setBeyondTasks(beyond);
       },
+      plugins: computer.pluginSignIns,
     }),
     [list, work, problem, agent, add, atOnce, limitAgents, beyondTasks],
   );

@@ -421,9 +421,12 @@ The desktop app's agents get the crib's own tools, as the terminal's do (see
 [the CLI](./cli.md#plugins)), signed in to as the terminal's are: the app reads and refreshes the
 same `plugin-logins.json` (`read_plugin_logins`, `write_plugin_logins`), so a plugin signed in to
 with `cribbit plugins sign-in` works in the app as well, and one that needs signing in is left out
-and said so once. The app has no sign-in page of its own yet, so signing in to a plugin is done in a
-terminal on the same computer. A plugin's servers send no CORS a web view would need, so the
-window reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side.
+and said so once. The app's Plugins page signs in to one, or out of it, as
+`cribbit plugins sign-in` does: the Rust side listens on `127.0.0.1` for the browser to come back
+(`listen_for_plugin_sign_in`), the plugin's sign-in page opens in the person's browser, and the
+window trades what comes back for tokens with the shared `signInThrough`
+(`@cribbit/crib/plugins`). A plugin's servers send no CORS a web view would need, so the window
+reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side.
 
 Under **Beyond their tasks**, the Crib page's checkouts can be kept out of chats and refreshes, as
 the terminal's `--no-chats` and `--no-refresh` do, since each is an agent's turn that costs tokens.

@@ -155,7 +155,10 @@ terminal does (see `packages/docs/docs/running-a-crib.md`).
   `worktreesOf` through the desktop's `Machine`. A folder is never written
   to the crib.
 - `CheckoutsContext` hands the list, what each agent is doing and the agent
-  choice to the Crib page's `HereCheckouts`, which a browser tab leaves out.
+  choice to the Crib page's `HereCheckouts`, which a browser tab leaves out,
+  and this computer's plugin sign-ins (`src/desktop/desktopPlugins.ts`) to
+  the Plugins page's `PluginSignIn`, which signs in through the person's
+  browser as the terminal does.
 
 ## Critters and their needs
 

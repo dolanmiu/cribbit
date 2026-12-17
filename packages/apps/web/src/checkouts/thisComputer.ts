@@ -4,6 +4,23 @@ import { createContext, useContext } from "react";
 import type { AgentOutcome, AgentTask, AgentTurns, Machine, SignedIn } from "@cribbit/crib/agents";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
+/** Where this computer stands with one of the crib's plugins. */
+export type PluginStanding = "signedIn" | "needsSignIn" | "needsNone";
+
+/**
+ * Signing this computer in to the crib's plugins, for its agents, as
+ * `cribbit plugins sign-in` does in a terminal: each sign-in is this
+ * computer's own, shared with its terminals, and never goes to the crib.
+ */
+export type PluginSignInsHere = {
+  /** Whether this computer is signed in to the plugin at `url`, or needs to be. */
+  readonly standing: (url: string) => Promise<PluginStanding>;
+  /** Signs in through the person's browser, settling once they're back, or why not. */
+  readonly signIn: (url: string) => Promise<void>;
+  /** Forgets this computer's sign-in, its terminals' too. */
+  readonly signOut: (url: string) => Promise<void>;
+};
+
 /**
  * What the desktop app can do on the computer it runs on, which a browser tab
  * can't: find a checkout, start an agent in it, let that agent reach the
@@ -30,6 +47,8 @@ export type ThisComputer = {
    * those that need someone to sign in left out.
    */
   readonly signIntoPlugins: (servers: readonly McpServer[]) => Promise<SignedIn>;
+  /** Signs this computer in to and out of the crib's plugins, for its agents. */
+  readonly pluginSignIns: PluginSignInsHere;
   /**
    * Git, `gh`, files and setup commands, so a task's report says what git
    * shows it did, and work asking for a pull request is done in a worktree
