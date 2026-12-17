@@ -100,7 +100,9 @@ While the critter is at work, you have three choices for what you type:
 - **Tell now** sends it to the agent straight away, to change the course of the work in hand
   ("use the v2 API instead"). The agent stops the step it's on and carries on with your message in
   mind, keeping everything it has done so far. If it's waiting for an answer to a question, your
-  message waits for the answer. One message waits at a time, until the agent has it.
+  message waits for the answer. One message waits at a time, until the agent has it. An agent that
+  takes more than a few seconds to stop gets your message when its step ends, and the critter's
+  work says so.
 - **Stop** (the square beside the work in hand) ends the work. The task says **Stopping** until
   the agent has stopped, then **Stopped**. The work doesn't ask to be looked over: you already
   decided. Its changes may be half made, so check the checkout before you queue something new.

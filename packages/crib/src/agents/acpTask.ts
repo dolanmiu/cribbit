@@ -17,6 +17,7 @@ import type { AgentActivity } from "@cribbit/models";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import { usableServers } from "./pluginServers";
 import { stepDetail } from "./stepDetail";
+import { type Unanswered, waitAtMost } from "./waitAtMost";
 
 /**
  * What each kind of step an agent takes looks like in the meadow. Deleting
@@ -59,6 +60,41 @@ const stopped: Readonly<Record<Exclude<StopReason, "end_turn">, string>> = {
 const toldWhileWorking = (messages: readonly string[]): string =>
   `Someone in this Cribbit household, watching you work, says:\n\n${messages.join("\n\n")}\n\n` +
   "Take that into account, and carry on with the task.";
+
+/**
+ * How long an agent gets to answer each step of the handshake. Generous,
+ * since `npx` may fetch the agent before it can say anything, and an agent
+ * may start its tools before it opens a session.
+ */
+export const handshakeMs = 3 * 60_000;
+
+/**
+ * How long an agent cut short for a message gets to end its turn before the
+ * person hears that the message waits on it.
+ */
+export const cutShortMs = 15_000;
+
+/** How a task went when the agent didn't answer the handshake. */
+const unanswered: Readonly<Record<Unanswered, AgentOutcome>> = {
+  late: {
+    ok: false,
+    summary: `The agent didn't answer within ${handshakeMs / 60_000} minutes, so it was stopped.`,
+  },
+  stopped: { ok: false, summary: "Stopped before it finished." },
+};
+
+/** What an agent says only while a turn is under way, which shows it has the prompt. */
+const turnUpdates = new Set([
+  "agent_message_chunk",
+  "agent_thought_chunk",
+  "tool_call",
+  "tool_call_update",
+  "plan",
+]);
+
+/** What the person hears when the agent hasn't stopped for their message yet. */
+const stillFinishing =
+  "The agent hasn't stopped to hear your message yet. It gets it as soon as its turn ends.";
 
 /** JSON-RPC's code for a request an agent refuses until someone signs in to it. */
 const authRequired = -32000;
@@ -106,21 +142,49 @@ const summaryOf = (said: string): string => {
  * A message someone sends the agent as it works cuts its turn short, and
  * goes to it as the next prompt in the same session, so it keeps everything
  * it has done and learned. One sent while the agent waits on a question
- * waits for the answer, so no question is left hanging.
+ * waits for the answer, so no question is left hanging, and one sent before
+ * the agent has started its turn waits for it to start, since agents can
+ * miss a cancel that comes before the prompt. An agent that takes a while to
+ * stop has the person told the message is waiting on it.
+ *
+ * An agent that doesn't answer the handshake within `handshakeMs` fails the
+ * task, rather than holding its critter at work forever.
  */
 export const runAcpTask = async (
   agent: Stream | AgentApp,
   task: AgentTask,
 ): Promise<AgentOutcome> => {
   let said = "";
-  const steering = { asking: 0, told: [] as string[], cancel: (): void => {} };
+  const steering = {
+    asking: 0,
+    told: [] as string[],
+    // Whether the agent has shown it has the turn's prompt, and whether the turn was cut short.
+    started: false,
+    cutting: false,
+    slow: undefined as ReturnType<typeof setTimeout> | undefined,
+    cancel: (): void => {},
+  };
   const cutShort = (): void => {
-    if (steering.asking === 0 && steering.told.length > 0) {
+    if (
+      steering.started &&
+      !steering.cutting &&
+      steering.asking === 0 &&
+      steering.told.length > 0
+    ) {
+      steering.cutting = true;
       steering.cancel();
+      steering.slow = setTimeout(() => task.report(stillFinishing), cutShortMs);
+    }
+  };
+  const turnStarted = (): void => {
+    if (!steering.started) {
+      steering.started = true;
+      cutShort();
     }
   };
   const app = client({ name: "cribbit" })
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
+      steering.started = true;
       steering.asking += 1;
 
       const offers = (kind: PermissionOptionKind): boolean =>
@@ -147,6 +211,10 @@ export const runAcpTask = async (
       return { outcome: chosenOption(params.options, answer) };
     })
     .onNotification(methods.client.session.update, ({ params: { update } }) => {
+      if (turnUpdates.has(update.sessionUpdate)) {
+        turnStarted();
+      }
+
       if (update.sessionUpdate === "agent_message_chunk" && update.content.type === "text") {
         said += update.content.text;
       } else if (update.sessionUpdate === "agent_thought_chunk") {
@@ -166,13 +234,21 @@ export const runAcpTask = async (
 
   try {
     return await app.connectWith(agent, async (connection) => {
-      const { agentCapabilities } = await connection.request(methods.agent.initialize, {
-        protocolVersion: PROTOCOL_VERSION,
-        clientCapabilities: {},
-      });
+      const handshake = <T>(request: Promise<T>) => waitAtMost(request, handshakeMs, task.signal);
+      const started = await handshake(
+        connection.request(methods.agent.initialize, {
+          protocolVersion: PROTOCOL_VERSION,
+          clientCapabilities: {},
+        }),
+      );
+
+      if (typeof started === "string") {
+        return unanswered[started];
+      }
+
       const { usable, skipped } = usableServers(
         task.mcpServers,
-        agentCapabilities?.mcpCapabilities,
+        started.agentCapabilities?.mcpCapabilities,
       );
 
       if (skipped.length > 0) {
@@ -181,10 +257,15 @@ export const runAcpTask = async (
         );
       }
 
-      const { sessionId } = await connection.request(methods.agent.session.new, {
-        cwd: task.cwd,
-        mcpServers: usable,
-      });
+      const session = await handshake(
+        connection.request(methods.agent.session.new, { cwd: task.cwd, mcpServers: usable }),
+      );
+
+      if (typeof session === "string") {
+        return unanswered[session];
+      }
+
+      const { sessionId } = session;
       const cancel = (): void => {
         void connection.notify(methods.agent.session.cancel, { sessionId });
       };
@@ -200,10 +281,15 @@ export const runAcpTask = async (
         let prompt = task.prompt;
 
         for (;;) {
+          steering.started = false;
+          steering.cutting = false;
+
           const { stopReason } = await connection.request(methods.agent.session.prompt, {
             sessionId,
             prompt: [{ type: "text", text: prompt }],
           });
+
+          clearTimeout(steering.slow);
 
           if (task.signal.aborted || steering.told.length === 0) {
             return stopReason === "end_turn"
@@ -215,6 +301,7 @@ export const runAcpTask = async (
           said = "";
         }
       } finally {
+        clearTimeout(steering.slow);
         stopListening?.();
         task.signal.removeEventListener("abort", cancel);
       }
