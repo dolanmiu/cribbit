@@ -15,6 +15,7 @@ import { chooseAgent } from "./agents/agentChoice";
 import { runLaunchedAgent } from "./agents/launchAgent";
 import { listenForTools } from "./agents/toolsListener";
 import { readCommand, usage } from "./command";
+import { checkoutPlaceOf } from "./crew/checkoutPlace";
 import { worktreesOf } from "./crew/worktrees";
 import { findCheckout, machineId } from "./home/checkout";
 import { serveCribTools } from "./mcp/serveCribTools";
@@ -118,6 +119,7 @@ const run = async (args: readonly string[]): Promise<number> => {
         size: command.crew,
         workplace: worktreesOf(checkout.path, join(settings.configDir, "worktrees", checkout.home)),
       },
+      checkoutPlace: checkoutPlaceOf(checkout.path),
       queue: command.task,
       refresh: command.refresh,
       chats: command.chats,

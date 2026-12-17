@@ -27,6 +27,8 @@ export type CrewmateOptions = {
   readonly checkout: string;
   /** Where a crewmate does each task, apart from the checkout. */
   readonly workplace?: Workplaces;
+  /** The checkout itself, as where its own critter does each task, measured with git. */
+  readonly checkoutPlace?: Workplaces;
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   readonly hostCribTools: HostCribTools;
@@ -73,7 +75,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     critterId: crewmate.id,
     runner: options.runner,
     cwd: options.checkout,
-    workplace: crewmate.inCheckout ? undefined : options.workplace,
+    workplace: crewmate.inCheckout ? options.checkoutPlace : options.workplace,
     agent: options.agent,
     mcpServers: async () => {
       const own = await cribTools;

@@ -6,17 +6,21 @@ import { promisify } from "node:util";
 import type { Workplace, Workplaces } from "@cribbit/crib/agents";
 
 import { withoutRepository } from "../home/gitEnvironment";
+import { commitsSince } from "./gitFacts";
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
 import { oneAtATime } from "./oneAtATime";
 import { copiedAsIs, readWorktreeSetup, setUpWorktree, type WorktreeSetup } from "./worktreeSetup";
 
 const run = promisify(execFile);
 
-/** Runs git in `cwd`, giving back what it printed. */
+/**
+ * Runs git in `cwd`, giving back what it printed, but for the line end. Only
+ * the end is trimmed: `--porcelain` starts some entries with a space.
+ */
 export type Git = (cwd: string, args: readonly string[]) => Promise<string>;
 
 export const git: Git = async (cwd, args) =>
-  (await run("git", [...args], { cwd, env: withoutRepository(process.env) })).stdout.trim();
+  (await run("git", [...args], { cwd, env: withoutRepository(process.env) })).stdout.trimEnd();
 
 /** How much of a task's title a branch keeps, so branch names stay readable. */
 const titleLength = 40;
@@ -154,9 +158,7 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
       leave: async () => {
         // The agent may have deleted a branch, even its own.
         const commitsOn = async (name: string) =>
-          (await exists(name))
-            ? Number(await runGit(checkout, ["rev-list", "--count", `${base}..refs/heads/${name}`]))
-            : 0;
+          (await exists(name)) ? commitsSince(checkout, runGit, base, `refs/heads/${name}`) : null;
         const checkoutIs = await checkoutAt();
         const moved =
           checkoutIs === checkoutWas
@@ -171,8 +173,10 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
             : `Its worktree in ${cwd} no longer belongs to this checkout, so it was left as it is.`;
 
         if (strayed !== null) {
+          const commits = await commitsOn(branch);
+
           return reportOf({
-            branches: (await commitsOn(branch)) > 0 ? [branch] : [],
+            branches: commits === null ? [] : [{ name: branch, commits }],
             kept: [],
             cwd,
             stashed: false,
@@ -185,7 +189,7 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
         const own = await commitsOn(branch);
         // The agent may have moved to a branch of its own: its work is there too.
         const other = left.current !== null && left.current !== branch ? left.current : null;
-        const onOther = other === null ? 0 : await commitsOn(other);
+        const onOther = other === null ? null : await commitsOn(other);
         const stashed = await stashedOn(cwd, runGit, other === null ? [branch] : [branch, other]);
 
         if (kept.length === 0) {
@@ -194,15 +198,17 @@ export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = gi
 
         const ownStays = kept.length > 0 && left.current === branch;
 
-        if (own === 0 && !ownStays && (await exists(branch))) {
+        if (own === null && !ownStays && (await exists(branch))) {
           await runGit(checkout, ["branch", "-D", branch]);
         }
 
         return reportOf({
           branches: [
-            own > 0 || ownStays ? branch : null,
-            other !== null && (onOther > 0 || kept.length > 0) ? other : null,
-          ].filter((name) => name !== null),
+            own !== null || ownStays ? { name: branch, commits: own } : null,
+            other !== null && (onOther !== null || kept.length > 0)
+              ? { name: other, commits: onOther }
+              : null,
+          ].filter((each) => each !== null),
           kept,
           cwd,
           stashed,

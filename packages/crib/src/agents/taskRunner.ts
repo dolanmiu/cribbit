@@ -245,7 +245,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     const prompt = promptFor(task, latest ?? { tasks: [], critters: [] });
     const start = (mcpServers: readonly McpServer[], place: Workplace | null) =>
       options.runAgent(launch, {
-        prompt: place === null ? prompt : `${place.brief}\n\n${prompt}`,
+        prompt: place === null || place.brief === "" ? prompt : `${place.brief}\n\n${prompt}`,
         cwd: place?.cwd ?? cwd,
         mcpServers,
         signal,
