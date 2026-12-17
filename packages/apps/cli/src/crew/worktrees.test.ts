@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { git, worktreesOf } from "./worktrees";
+import { type Git, git, worktreesOf } from "./worktrees";
 
 let folder = "";
 let checkout = "";
@@ -163,5 +163,86 @@ describe("worktreesOf", () => {
     expect(await place.leave()).toBe("It stashed work too, which is in the checkout's stash list.");
     expect(existsSync(place.cwd)).toBe(false);
     expect(await git(checkout, ["stash", "list"])).toContain("for later");
+  });
+
+  it("runs the crew's git commands one at a time, as a crew starting together would race", async () => {
+    let running = 0;
+    let most = 0;
+    const counted: Git = async (cwd, args) => {
+      running += 1;
+      most = Math.max(most, running);
+
+      try {
+        return await git(cwd, args);
+      } finally {
+        running -= 1;
+      }
+    };
+    const places = worktreesOf(checkout, worktrees, counted);
+    const crew = await Promise.all(
+      Array.from({ length: 6 }, (_, index) => places({ id: `c${index}`, title: "Crew" })),
+    );
+
+    await Promise.all(crew.map((place) => place.leave()));
+
+    expect(most).toBe(1);
+    expect(crew.every((place) => !existsSync(place.cwd))).toBe(true);
+  });
+
+  it("tries again a command that found the checkout busy, but no other", async () => {
+    let failed = false;
+    const busyOnce: Git = async (cwd, args) => {
+      if (args[0] === "worktree" && args[1] === "add" && !failed) {
+        failed = true;
+        throw new Error("fatal: failed to read .git/worktrees/c4/commondir: Undefined error: 0");
+      }
+
+      return git(cwd, args);
+    };
+
+    const place = await worktreesOf(checkout, worktrees, busyOnce)({ id: "t12", title: "Busy" });
+
+    expect(failed).toBe(true);
+    expect(existsSync(place.cwd)).toBe(true);
+
+    const broken: Git = async (cwd, args) => {
+      if (args[0] === "worktree") {
+        throw new Error("fatal: invalid reference: nowhere");
+      }
+
+      return git(cwd, args);
+    };
+
+    await expect(
+      worktreesOf(checkout, worktrees, broken)({ id: "t13", title: "Broken" }),
+    ).rejects.toThrow("invalid reference");
+  });
+
+  it("takes a task up again on the branch an earlier try committed to", async () => {
+    const places = worktreesOf(checkout, worktrees);
+    const first = await places({ id: "t14", title: "Again" });
+
+    await writeFile(join(first.cwd, "README.md"), "# Meadow, first try\n");
+    await commit(first.cwd, "First try");
+    await first.leave();
+
+    const second = await places({ id: "t14", title: "Again" });
+
+    expect(second.brief).toContain("the branch cribbit/again-t14, where an earlier try");
+    expect(await git(second.cwd, ["branch", "--show-current"])).toBe("cribbit/again-t14");
+    expect(await second.leave()).toBe("Its work is on the branch cribbit/again-t14.");
+  });
+
+  it("carries on in the worktree an earlier try kept, with its work still there", async () => {
+    const places = worktreesOf(checkout, worktrees);
+    const first = await places({ id: "t15", title: "Unfinished" });
+
+    await writeFile(join(first.cwd, "notes.md"), "Half done\n");
+    await first.leave();
+
+    const second = await places({ id: "t15", title: "Unfinished" });
+
+    expect(second.cwd).toBe(first.cwd);
+    expect(existsSync(join(second.cwd, "notes.md"))).toBe(true);
   });
 });

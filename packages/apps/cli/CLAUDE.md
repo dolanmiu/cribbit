@@ -27,7 +27,10 @@ Three.js into the CLI.
   `configDir/worktrees/<home>`, on a branch of its own, removing it after
   only if git shows nothing would be lost (`leftBehind`: `git worktree
   remove` itself misses hidden untracked files, deletes ignored ones and
-  drops detached commits). The checkout's own critter works in the
+  drops detached commits). The crew's git commands for the checkout run
+  one at a time (`oneAtATime`), since worktrees made at once can fail, and
+  a task taken up again carries on in the worktree or on the branch its
+  last try left. The checkout's own critter works in the
   checkout itself. `terminalSession` starts one crewmate per critter, on one
   runner with room for the whole crew.
 - `agents/` is how the terminal starts an AI agent. Running a task with it is

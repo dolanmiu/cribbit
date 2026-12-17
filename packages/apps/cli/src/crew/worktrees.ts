@@ -1,10 +1,12 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
 import type { Workplace, Workplaces } from "@cribbit/crib/agents";
 
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
+import { oneAtATime } from "./oneAtATime";
 
 const run = promisify(execFile);
 
@@ -27,10 +29,25 @@ const slugOf = (title: string): string => {
   return slug.length > 0 ? slug : "task";
 };
 
+/** What the agent is told of where it works, ahead of the task. */
+const briefOf = (branch: string, again: boolean): string =>
+  "You're working in a git worktree of your own, on " +
+  (again
+    ? `the branch ${branch}, where an earlier try at this task left its work`
+    : `the new branch ${branch}`) +
+  ", so other agents can work in the same checkout at the same time. Stay on this branch and " +
+  "commit your work on it before you finish: the worktree is tidied away afterwards, and the " +
+  "branch is what's kept.";
+
 /**
  * Where a crewmate does each task: a git worktree of the checkout under
  * `worktrees`, on a new branch from what the checkout has checked out, so
- * crewmates never edit the same files as each other or as the person.
+ * crewmates never edit the same files as each other or as the person. A
+ * task taken up again carries on where the last try left it: in the
+ * worktree it kept, or on the branch it committed to.
+ *
+ * The whole crew's git commands for the checkout run one at a time, since a
+ * crew starts together, and worktrees made at once can fail.
  *
  * Once the task is over, the worktree is removed only if git shows that
  * nothing would be lost with it, so the branch is all that's kept, and the
@@ -38,26 +55,40 @@ const slugOf = (title: string): string => {
  * else in it stays, such as changes left uncommitted, an `.env` or commits on
  * a detached HEAD, and the report says why, and which branches hold the work.
  */
-export const worktreesOf = (checkout: string, worktrees: string, runGit: Git = git): Workplaces => {
+export const worktreesOf = (checkout: string, worktrees: string, gitAt: Git = git): Workplaces => {
+  const runGit = oneAtATime(gitAt);
+
   return async ({ id, title }): Promise<Workplace> => {
     const branch = `cribbit/${slugOf(title)}-${id.slice(0, 8)}`;
     const cwd = join(worktrees, id);
-    const base = await runGit(checkout, ["rev-parse", "HEAD"]);
+    const exists = async (name: string) =>
+      (await runGit(checkout, ["branch", "--list", name])).length > 0;
+    const head = await runGit(checkout, ["rev-parse", "HEAD"]);
+    const hasBranch = await exists(branch);
+    // A worktree an earlier try kept, with its work in it, is where the task carries on.
+    const kept = existsSync(join(cwd, ".git"));
 
-    await runGit(checkout, ["worktree", "add", "-b", branch, cwd, base]);
+    if (!kept) {
+      await runGit(
+        checkout,
+        hasBranch ? ["worktree", "add", cwd, branch] : ["worktree", "add", "-b", branch, cwd, head],
+      );
+    }
+
+    // Commits are counted from where the branch left the checkout, however long ago.
+    const base = hasBranch ? await runGit(checkout, ["merge-base", head, branch]) : head;
 
     return {
       cwd,
-      brief:
-        `You're working in a git worktree of your own, on the new branch ${branch}, so other ` +
-        "agents can work in the same checkout at the same time. Stay on this branch and commit " +
-        "your work on it before you finish: the worktree is tidied away afterwards, and the " +
-        "branch is what's kept.",
+      brief: briefOf(branch, hasBranch || kept),
       leave: async () => {
         const left = await leftBehindIn(cwd, runGit);
         const kept = reasonsToKeep(left);
+        // The agent may have deleted a branch, even its own.
         const commitsOn = async (name: string) =>
-          Number(await runGit(cwd, ["rev-list", "--count", `${base}..refs/heads/${name}`]));
+          (await exists(name))
+            ? Number(await runGit(cwd, ["rev-list", "--count", `${base}..refs/heads/${name}`]))
+            : 0;
         const own = await commitsOn(branch);
         // The agent may have moved to a branch of its own: its work is there too.
         const other = left.current !== null && left.current !== branch ? left.current : null;
@@ -70,7 +101,7 @@ export const worktreesOf = (checkout: string, worktrees: string, runGit: Git = g
 
         const ownStays = kept.length > 0 && left.current === branch;
 
-        if (own === 0 && !ownStays) {
+        if (own === 0 && !ownStays && (await exists(branch))) {
           await runGit(checkout, ["branch", "-D", branch]);
         }
 
