@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -178,9 +178,9 @@ describe("CribGate", () => {
     const { cribs } = createFakeCribs({ ...sampleCrib(), timeZone: null });
 
     renderGate(cribs);
-    await screen.findByText("Pip, Clover, Bramble");
-
-    expect(cribs.setTimeZone).toHaveBeenCalledOnce();
+    // The crib arrives from its watch, so the time zone is saved in an effect
+    // React runs after showing it, which can come after the meadow's text.
+    await waitFor(() => expect(cribs.setTimeZone).toHaveBeenCalledOnce());
     expect(cribs.setTimeZone).toHaveBeenCalledWith(
       "crib-1",
       Intl.DateTimeFormat().resolvedOptions().timeZone,
