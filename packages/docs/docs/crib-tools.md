@@ -282,9 +282,14 @@ queue. `you` marks the agent's own critter. Read-only.
 
 Gives a critter a task, at the back of its queue. Its agent starts with no memory of the
 conversation, so the title says everything needed in one line; longer instructions go in a note
-(`write_note`), which the title names.
+(`write_note`), which the title names. It gives back the new task's `task_id`.
 
-| Input        | Type   | What it is                                                |
-| ------------ | ------ | --------------------------------------------------------- |
-| `critter_id` | string | Which critter, from `list_critters`                       |
-| `title`      | string | The task, as its agent will read it, in up to 200 letters |
+To split a job into steps, queue the first and name its `task_id` in the next one's `after`. The
+next step waits until that work is done, whichever critter does it, while its critter gets on
+with the rest of its queue.
+
+| Input        | Type     | What it is                                                             |
+| ------------ | -------- | ---------------------------------------------------------------------- |
+| `critter_id` | string   | Which critter, from `list_critters`                                    |
+| `title`      | string   | The task, as its agent will read it, in up to 200 letters              |
+| `after`      | string[] | Optional: up to 5 tasks it waits for, by the `task_id` queue_task gave |

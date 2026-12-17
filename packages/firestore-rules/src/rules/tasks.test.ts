@@ -127,6 +127,34 @@ describe("tasks and their reviews", () => {
     );
   });
 
+  it("keeps the tasks a task waits for as it was queued with them", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, taskPath("t2"));
+
+    await assertFails(setDoc(ref, newTask(playerUid, { after: ["a", "b", "c", "d", "e", "f"] })));
+    await assertSucceeds(setDoc(ref, newTask(playerUid, { after: ["t1"] })));
+    await assertFails(updateDoc(ref, { after: [], updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      updateDoc(ref, { state: "active", after: ["t1"], updatedAt: serverTimestamp() }),
+    );
+  });
+
+  it("fills in that a task stored before tasks could wait for others waits for none", async () => {
+    await seedCrib(environment());
+    const older = Object.entries(storedTask("queued")).filter(([key]) => key !== "after");
+    await seed(environment(), { [taskPath("t1")]: Object.fromEntries(older) });
+    const ref = doc(signedInAs(environment(), playerUid).firestore(), taskPath("t1"));
+
+    await assertFails(updateDoc(ref, { state: "active", updatedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(ref, { state: "active", updatedAt: serverTimestamp(), after: ["t2"] }),
+    );
+    await assertSucceeds(
+      updateDoc(ref, { state: "active", updatedAt: serverTimestamp(), after: [] }),
+    );
+  });
+
   it("lets anyone in the crib tell work under way something, one message at a time", async () => {
     await seedCrib(environment());
     await seed(environment(), {

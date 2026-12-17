@@ -40,12 +40,16 @@ type AddedField = keyof typeof olderTaskDefaults;
 const filledIn = (changing: AddedField): AddedField[] =>
   (Object.keys(olderTaskDefaults) as AddedField[]).filter((name) => name !== changing);
 
-/** A field of the stored task as it was, or `null` for one stored before the field existed. */
-const storedOrNull = (name: AddedField): string => fieldOr<TaskDocument>(stored, name, "null");
+/**
+ * A field of the stored task as it was, or what it stands for in a task
+ * stored before the field existed: `null`, or `[]` for the tasks it waits for.
+ */
+const storedOrDefault = (name: AddedField): string =>
+  fieldOr<TaskDocument>(stored, name, JSON.stringify(olderTaskDefaults[name]));
 
-/** The write leaves a field added since as it was, counting one never stored as `null`. */
+/** The write leaves a field added since as it was, counting one never stored as its default. */
 const keeps = (name: AddedField): string =>
-  `${field<TaskDocument>(incoming, name)} == ${storedOrNull(name)}`;
+  `${field<TaskDocument>(incoming, name)} == ${storedOrDefault(name)}`;
 
 /**
  * The write ends the task: it was waiting or under way, and now it's done or
@@ -73,7 +77,7 @@ const asksOfWork = (name: "message" | "stop"): string => {
   return allOf(
     changesOnly<TaskDocument>(name, "updatedAt", ...filledIn(name)),
     `${field<TaskDocument>(stored, "state")} in ${underWay}`,
-    `${storedOrNull(name)} == null`,
+    `${storedOrDefault(name)} == null`,
     `${request} != null`,
     `${request}.by == ${signedInUid}`,
     `${request}.at == request.time`,
@@ -92,8 +96,8 @@ const reviewsWork = (): string => {
   return allOf(
     changesOnly<TaskDocument>("review", "updatedAt", ...filledIn("review")),
     `${field<TaskDocument>(stored, "state")} in ${listOf(finishedTaskStates)}`,
-    `${storedOrNull("report")} != null`,
-    `${storedOrNull("review")} == null`,
+    `${storedOrDefault("report")} != null`,
+    `${storedOrDefault("review")} == null`,
     `${review} != null`,
     `${review}.by == ${signedInUid}`,
     `${review}.at == request.time`,
@@ -109,7 +113,7 @@ const reviewsWork = (): string => {
  * stays. Anyone in the crib may look finished work over, once; a task sent
  * back is followed up by a new one that names it, and the name never moves.
  * A task an agent queued names a critter of the crib as its asker, which
- * never moves either.
+ * never moves either, and so do the tasks a task waits for.
  *
  * Anyone in the crib may tell the agent of work under way something, or ask
  * for the work to stop. A message waits for its runner to hand it over,
@@ -141,6 +145,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       anyOf(`${field<TaskDocument>(stored, "state")} != 'done'`, unchanged<TaskDocument>("state")),
       keeps("followUpOf"),
       keeps("queuedBy"),
+      keeps("after"),
       anyOf(keeps("report"), endsTask()),
       anyOf(keeps("review"), reviewsWork()),
       anyOf(

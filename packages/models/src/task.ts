@@ -100,7 +100,18 @@ export type TaskDocument = {
    * the task, which keeps this to say who stopped it. `null` otherwise.
    */
   readonly stop: TaskStop | null;
+  /**
+   * Tasks this one waits for, by id, when a job is split into steps and some
+   * need others' work, such as a migration before the API that uses it. It
+   * isn't started until each is done, whichever critter does it, so a step
+   * never starts on top of work that isn't there yet. Set as it's queued, and
+   * never changed; empty for work that waits for nothing.
+   */
+  readonly after: readonly string[];
 };
+
+/** The most tasks one task waits for, enough for a few steps of a job without a long chain. */
+export const mostWaitedFor = 5;
 
 export const taskSchema: DocumentSchema<TaskDocument> = {
   critterId: { kind: "string", maxLength: limits.id, nullable: true },
@@ -140,11 +151,13 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
       at: { kind: "timestamp" },
     },
   },
+  after: { kind: "list", maxSize: mostWaitedFor },
 };
 
 /**
- * What a task stored before reviews, before agents could queue work, or
- * before work could be steered, stands for in the fields those added.
+ * What a task stored before reviews, before agents could queue work, before
+ * work could be steered, or before tasks could wait for others, stands for in
+ * the fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
@@ -153,7 +166,8 @@ export const olderTaskDefaults = {
   queuedBy: null,
   message: null,
   stop: null,
+  after: [],
 } as const satisfies Pick<
   TaskDocument,
-  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop"
+  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop" | "after"
 >;

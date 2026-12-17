@@ -129,6 +129,39 @@ describe("CritterCard", () => {
     expect(screen.getByRole("tab", { name: "Tasks, 2 open" })).toBeInTheDocument();
   });
 
+  it("says what a waiting task is held up by, until that work is done", () => {
+    const crib = sampleCrib();
+    const theirs = crib.tasks.find((task) => task.critterId !== "pip" && task.state === "active");
+    const owner = crib.critters.find((critter) => critter.id === theirs?.critterId);
+
+    if (theirs === undefined || owner === undefined) {
+      throw new Error("The sample crib needs another critter at work.");
+    }
+
+    const [pipsTask] = crib.tasks;
+    const api = {
+      ...pipsTask,
+      id: "api",
+      title: "Update the API",
+      state: "queued" as const,
+      order: 9,
+      after: [theirs.id],
+    };
+    const { rerender } = render(<Harness crib={{ ...crib, tasks: [...crib.tasks, api] }} />);
+    const row = within(openTasks()).getAllByRole("listitem")[1];
+
+    expect(row).toHaveTextContent(`After “${theirs.title}” (${owner.name})Update the APIHeld up`);
+
+    const done = crib.tasks.map((task) =>
+      task.id === theirs.id ? { ...task, state: "done" as const } : task,
+    );
+
+    rerender(<Harness crib={{ ...crib, tasks: [...done, api] }} />);
+    expect(within(openTasks()).getAllByRole("listitem")[1]).toHaveTextContent(
+      "Update the APIWaiting",
+    );
+  });
+
   it("keeps the words when the task doesn't save", async () => {
     render(<Harness queueTask={vi.fn(async () => Promise.reject(new Error("offline")))} />);
     openTasks();

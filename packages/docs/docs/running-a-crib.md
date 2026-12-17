@@ -187,6 +187,16 @@ says who asked. A task can be taken back while it still waits. That happens in a
 transaction which deletes it only if it is still `queued`, so a task an agent has already started
 stays, to say how it went.
 
+A task may wait for others, named in `after` as it's queued (up to `mostWaitedFor`, five), such as
+an agent splitting a job into steps for several critters. The rules keep `after` as it was queued.
+The critter's runner passes over a task until each of those is done (`awaitedBy`, used by
+`nextTask`), and takes up the rest of the queue meanwhile. A task waits for the latest try at each,
+so work sent back or tried again counts once what came of it is done. Done counts as soon as the
+work ends, before anyone looks it over. Work that didn't finish, or was taken back, holds the task
+up, since a step shouldn't start on top of work that isn't there. The meadow says so, and someone
+can try that work again or take the task back. Tasks stored before this lack `after`, which reads
+as `[]`, and each write fills it in.
+
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 
 - **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One

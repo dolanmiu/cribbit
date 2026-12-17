@@ -112,6 +112,7 @@ export type { TreasureFind, TreasureKind } from "./treasure";
 export { isTreasure, treasureFinds, treasureKinds } from "./treasure";
 export {
   finishedTaskStates,
+  mostWaitedFor,
   reviewVerdicts,
   olderTaskDefaults,
   taskSchema,

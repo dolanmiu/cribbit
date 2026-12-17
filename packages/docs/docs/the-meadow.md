@@ -94,6 +94,11 @@ Pip a task…** and press **Queue**, and it goes to the back of the critter's qu
 removes a task that's still waiting. A task is up to 200 characters, and it's the agent's whole
 prompt, so say it the way you'd ask a colleague.
 
+A task an agent queued as one step of a bigger job may wait for other work first. It says
+**Held up**, and what it's after, such as **After “Write the migration” (Fern)**, and the critter
+gets on with the rest of its queue meanwhile. If that work didn't finish or was taken back, the
+task says so, and stays held up until someone tries the work again or takes the task back.
+
 While the critter is at work, you have three choices for what you type:
 
 - **Queue** it, so it waits its turn behind the work in hand.

@@ -94,6 +94,8 @@ export type QueuedTask = {
   readonly message: StoredMessage | null;
   /** Who asked for the work to stop, and when; `null` unless someone did. */
   readonly stop: StoredStop | null;
+  /** Tasks it waits for, by id: it isn't started until each is done. */
+  readonly after: readonly string[];
 };
 
 export type StoredMessage = {

@@ -145,6 +145,7 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
     queuedBy,
     message,
     stop,
+    after,
   } = snapshot.data(estimate) as StoredTask;
 
   return {
@@ -166,6 +167,7 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
         ? null
         : { id: message.id, text: message.text, by: message.by, atMs: message.at.toMillis() },
     stop: stop == null ? null : { by: stop.by, atMs: stop.at.toMillis() },
+    after: after ?? [],
   };
 };
 

@@ -42,6 +42,7 @@ describe("steering work under way", () => {
     expect(left).toMatchObject({
       message: { text: "Use the fake clock", by: "sam-uid", at: { seconds: 5 } },
       stop: null,
+      after: [],
     });
 
     await tasks.heard("crib-1", "t1", "another");
