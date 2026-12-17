@@ -59,6 +59,13 @@ runs:
         PROJECT: ${{ inputs.project }}
       run: npx playwright install-deps "${PROJECT}"
 
+    # The meadow is drawn with WebGL, which Firefox on Linux only creates with
+    # a display to draw through, headless or not. The runner image ships Xvfb
+    # for that; apt is asked only if it ever stops doing so.
+    - name: Install Xvfb
+      shell: bash
+      run: command -v xvfb-run >/dev/null || (sudo apt-get update && sudo apt-get install -y xvfb)
+
     - name: Build E2E Stack
       working-directory: packages/e2e
       shell: bash
@@ -70,7 +77,7 @@ runs:
       env:
         PROJECT: ${{ inputs.project }}
         SHARD: ${{ inputs.shard }}
-      run: npm run test:ci -- --project="${PROJECT}" --shard="${SHARD}"
+      run: xvfb-run --auto-servernum npm run test:ci -- --project="${PROJECT}" --shard="${SHARD}"
 
     # What the emulators said, for a failure the test's own report can't
     # explain, such as an emulator that died. The workflow uploads it.

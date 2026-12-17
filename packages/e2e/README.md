@@ -34,6 +34,10 @@ The other scripts are `test:ui` for Playwright's UI mode, `test:debug` to step t
 Every test runs once in each browser, as a Playwright project named after it. Pass
 `--project=chromium` or `--project=firefox` to run one browser only.
 
+The meadow is drawn with WebGL, and the app can't start without it. On Linux, Firefox only creates
+a WebGL context with a display to draw through, even headless, so run the suite under
+`xvfb-run --auto-servernum` there, as CI does. macOS and Chromium need nothing.
+
 The emulators keep their state in memory, so restarting the stack empties them. The stack publishes
 every port on the IPv4 loopback only, on ports of Cribbit's own (the app on 5280, Auth on 9280,
 Firestore on 8280 and the emulator UI on 4280), and its compose project is named `cribbit-e2e`, so
@@ -112,8 +116,9 @@ as the emulator's admin.
 `run-e2e-tests` composite action installs one browser, builds the stack and runs `test:ci` for that
 browser's project and one shard of the suite. Each browser's shards run as jobs of their own at the
 same time, and a report job merges them into one HTML report, kept as an artifact of the run. A
-failed shard also keeps the stack's logs. On CI the suite never reuses a running stack, and each
-test gets retries before it counts as failed.
+failed shard also keeps the stack's logs. On CI the suite never reuses a running stack, runs one
+worker per shard (a runner has the CPU to draw one meadow at a time in software), runs under Xvfb
+for Firefox's sake, and each test gets retries before it counts as failed.
 
 ## Troubleshooting
 

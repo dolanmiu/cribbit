@@ -28,3 +28,6 @@ helper is for.
 - Find things by role and name. The crib's name is the meadow's only `h1` (`cribName`); `ItemGroup`
   lists are `list`, not `group`; scope a form's fields to the form.
 - Waits on a crib opening take `meadowTimeout`.
+- The app can't start without WebGL. Firefox on Linux only gets it with a display, so CI runs the
+  suite under `xvfb-run`; a page that never shows the sign-in card in Firefox on Linux means no
+  display.
