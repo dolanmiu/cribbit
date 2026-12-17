@@ -11,6 +11,11 @@ mod sign_in;
 use tauri::{Manager, RunEvent, WebviewWindowBuilder};
 
 fn main() {
+    // The same program keeps watch over the agents, so it needs nothing else installed.
+    if std::env::args().nth(1).as_deref() == Some(agents::KEEPER_FLAG) {
+        agents::run_as_keeper();
+    }
+
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         // Lends the window the web's notifications, which the meadow tells of waiting critters with.
