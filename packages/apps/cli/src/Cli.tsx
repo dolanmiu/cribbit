@@ -26,7 +26,13 @@ import { createPluginSignIns } from "./plugins/pluginSignIns";
 import { signInToPlugin } from "./plugins/signInToPlugin";
 import { connectFirebase, sessionFile } from "./services/firebase";
 import { readSettings } from "./settings";
-import { startTerminal, type TerminalSession, type TerminalStep } from "./terminalSession";
+import {
+  startTerminal,
+  type Steered,
+  type Steering,
+  type TerminalSession,
+  type TerminalStep,
+} from "./terminalSession";
 import { TerminalScreen } from "./ui/TerminalScreen";
 
 /** Steps after which the terminal has nothing more to do. */
@@ -95,6 +101,8 @@ const run = async (args: readonly string[]): Promise<number> => {
   };
   const onAnswer = (critterId: string, answer: PermissionAnswer): void =>
     latest.session?.answer(critterId, answer);
+  const onSteer = async (critterId: string, steering: Steering): Promise<Steered> =>
+    latest.session?.steer(critterId, steering) ?? "over";
   const app = render(<TerminalScreen step={latest.step} />);
   const session = startTerminal(
     {
@@ -127,7 +135,7 @@ const run = async (args: readonly string[]): Promise<number> => {
     },
     (step) => {
       latest.step = step;
-      app.rerender(<TerminalScreen onAnswer={onAnswer} step={step} />);
+      app.rerender(<TerminalScreen onAnswer={onAnswer} onSteer={onSteer} step={step} />);
 
       if (finalSteps.has(step.kind)) {
         app.unmount();

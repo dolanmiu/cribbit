@@ -108,6 +108,18 @@ first is the one the agent gets, and the terminal says when it came from the mea
 in the checkout, and the task is marked failed rather than run again over them. A question left
 unanswered by the stop is withdrawn, not refused, and the terminal says it stopped while asking.
 
+While a task is under way, you can steer it from the terminal as anyone can from the meadow:
+
+- **`t`** opens a line to tell the agent something, such as "use the v2 API instead". Enter sends
+  it, and Esc drops it. While you type, the keys are the message's alone, so a `y` in it never
+  answers a question. The agent stops the step it's on and carries on with your message in mind,
+  and the terminal says "Told: …" once it's handed over. One message waits at a time, until the
+  agent has it.
+- **`s`**, then `s` again, stops the task in hand, as **Stop** in the meadow does. Its changes may
+  be half made. Any other key after the first `s` carries on.
+- **Tab**, with a crew, moves to the next crewmate at work. The line under the crew's work says
+  whose work the keys steer.
+
 An agent says it's done whether or not it is, so when a task ends the terminal also measures what
 it did with git, and the task's report starts with that: the commits it made (how many, the last
 of them, and the files they change), and the files it left changed but not committed. You may be

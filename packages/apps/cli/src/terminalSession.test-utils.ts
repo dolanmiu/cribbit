@@ -67,7 +67,7 @@ export const start = (services: TerminalServices) => {
 
   running.push(session);
 
-  return { steps, stop: session.stop, last: () => steps.at(-1) };
+  return { steps, stop: session.stop, steer: session.steer, last: () => steps.at(-1) };
 };
 
 /** Lets every write and the reads they set off run. */

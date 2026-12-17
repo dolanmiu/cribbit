@@ -93,8 +93,13 @@ Three.js into the CLI.
   start at most every `startEveryMinutes`, and `--no-chats` ends any it's
   drawn into. Its lines show among the agent's work, through the task
   runner's `note`.
-- `ui/` is the Ink screen, a pure function of the current step.
-  `WorkPanel` shows the agent's work and asks the person before it acts.
+- `ui/` is the Ink screen, a pure function of the current step, except
+  `RunningScreen`, which keeps what the keys are doing to the work under
+  way: telling an agent something or stopping its task (`steering.ts`, a
+  pure reducer of each key), sent through the session's `steer`, which
+  writes the same task fields the meadow does. `WorkPanel` shows the
+  agent's work and asks the person before it acts, unless a message is
+  being typed.
 
 ## Firebase
 
