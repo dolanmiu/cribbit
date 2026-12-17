@@ -68,11 +68,13 @@ describe("steering the work under way from the terminal", () => {
     expect(lastFrame()).toContain(`[t] Tell ${pip.name} something`);
     await press(stdin, "t", "Use the ", "v2 API", "x", "\u007F", enter);
 
+    await vi.waitFor(() =>
+      expect(lastFrame()).toContain(`Your message is on its way to ${pip.name}.`),
+    );
     expect(onSteer).toHaveBeenCalledExactlyOnceWith(pip.id, {
       kind: "tell",
       text: "Use the v2 API",
     });
-    expect(lastFrame()).toContain(`Your message is on its way to ${pip.name}.`);
   });
 
   it("never answers a question with what's typed into a message", async () => {
@@ -84,27 +86,29 @@ describe("steering the work under way from the terminal", () => {
 
     await press(stdin, "t", "y", "a", "n");
 
+    await vi.waitFor(() => expect(lastFrame()).toContain(`Tell ${pip.name}: yan`));
     expect(onAnswer).not.toHaveBeenCalled();
-    expect(lastFrame()).toContain(`Tell ${pip.name}: yan`);
 
     await press(stdin, escape, "y");
 
+    await vi.waitFor(() => expect(onAnswer).toHaveBeenCalledExactlyOnceWith(pip.id, "once"));
     expect(onSteer).not.toHaveBeenCalled();
-    expect(onAnswer).toHaveBeenCalledExactlyOnceWith(pip.id, "once");
   });
 
   it("stops a task only once the stop is confirmed", async () => {
     const { stdin, lastFrame, onSteer } = screen(runningStep(working("Fix the clock")));
 
     await press(stdin, "s");
-    expect(lastFrame()).toContain(`Stop ${pip.name}'s task, "Fix the clock"?`);
+    await vi.waitFor(() =>
+      expect(lastFrame()).toContain(`Stop ${pip.name}'s task, "Fix the clock"?`),
+    );
 
     await press(stdin, "x");
     expect(onSteer).not.toHaveBeenCalled();
 
     await press(stdin, "s", "s");
+    await vi.waitFor(() => expect(lastFrame()).toContain(`Asked ${pip.name} to stop.`));
     expect(onSteer).toHaveBeenCalledExactlyOnceWith(pip.id, { kind: "stop" });
-    expect(lastFrame()).toContain(`Asked ${pip.name} to stop.`);
   });
 
   it("moves to the next crewmate at work with Tab", async () => {
@@ -115,10 +119,12 @@ describe("steering the work under way from the terminal", () => {
     expect(lastFrame()).toContain("[tab] Next critter");
     await press(stdin, tab, "t", "Mind the ferns", enter);
 
-    expect(onSteer).toHaveBeenCalledExactlyOnceWith(clover.id, {
-      kind: "tell",
-      text: "Mind the ferns",
-    });
+    await vi.waitFor(() =>
+      expect(onSteer).toHaveBeenCalledExactlyOnceWith(clover.id, {
+        kind: "tell",
+        text: "Mind the ferns",
+      }),
+    );
   });
 
   it("says when a message couldn't be left, as one the agent hasn't heard still waits", async () => {
@@ -126,8 +132,10 @@ describe("steering the work under way from the terminal", () => {
 
     await press(stdin, "t", "And the tests", enter);
 
-    expect(lastFrame()).toContain(
-      `${pip.name} hasn't heard your last message yet, or its task has just ended.`,
+    await vi.waitFor(() =>
+      expect(lastFrame()).toContain(
+        `${pip.name} hasn't heard your last message yet, or its task has just ended.`,
+      ),
     );
   });
 
@@ -142,8 +150,9 @@ describe("steering the work under way from the terminal", () => {
 
     await press(busy.stdin, "t", "  ", enter);
 
+    // Enter on nothing but spaces closes the message, sending nothing.
+    await vi.waitFor(() => expect(busy.lastFrame()).toContain(`[t] Tell ${pip.name} something`));
     expect(onSteer).not.toHaveBeenCalled();
     expect(busy.onSteer).not.toHaveBeenCalled();
-    expect(busy.lastFrame()).toContain(`[t] Tell ${pip.name} something`);
   });
 });
