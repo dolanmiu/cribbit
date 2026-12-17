@@ -119,10 +119,19 @@ A crew can be up to 8 critters.
   latest commit (so not your uncommitted changes), named after the task
   (such as `cribbit/fix-the-flaky-test-1a2b3c4d`). So no two agents edit the same files, and none
   edits yours. Each agent is told to commit its work on its branch.
-- **When a task ends:** the worktree is removed if everything in it was committed, and the branch
-  keeps the work. The task's report starts by naming the branch. A task that committed nothing
-  leaves no branch. A worktree with uncommitted changes stays where it is, and the report says
-  where.
+- **When a task ends:** the worktree is removed only if git shows that nothing would be lost with
+  it, and the branch keeps the work. The task's report starts by naming the branch, or the branch
+  the agent moved to if it switched. A task that committed nothing leaves no branch. A worktree
+  stays where it is, and the report says where and why, when it holds:
+  - changes the agent didn't commit, including new files your git config hides from `git status`;
+  - files git ignores, such as an `.env`, other than ones tools make again, such as
+    `node_modules` and build output;
+  - a merge, rebase or other operation left part-way through;
+  - commits on a detached HEAD, which no branch holds.
+
+  Work the agent stashed is in your checkout's stash list, since worktrees share it, and the report
+  says so.
+
 - **Where worktrees live:** in Cribbit's settings folder (see [Settings](#settings)), under
   `worktrees`, never in the checkout.
 - **Giving the crew work:** `cribbit --crew 3 "…"` gives the task to whichever crewmate has the

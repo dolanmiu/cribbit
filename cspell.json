@@ -71,7 +71,11 @@
     "miso",
     "shiba",
     "crewmate",
-    "crewmates"
+    "crewmates",
+    "mypy",
+    "pycache",
+    "pytest",
+    "venv"
   ],
   "ignorePaths": [
     "**/dist/**",
