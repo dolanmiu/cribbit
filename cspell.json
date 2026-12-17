@@ -75,7 +75,8 @@
     "mypy",
     "pycache",
     "pytest",
-    "venv"
+    "venv",
+    "commondir"
   ],
   "ignorePaths": [
     "**/dist/**",

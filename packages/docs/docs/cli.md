@@ -132,6 +132,8 @@ A crew can be up to 8 critters.
   Work the agent stashed is in your checkout's stash list, since worktrees share it, and the report
   says so.
 
+- **Taking a task up again:** a task tried before carries on where the last try left it: in the
+  worktree it kept, or on the branch it committed to.
 - **Where worktrees live:** in Cribbit's settings folder (see [Settings](#settings)), under
   `worktrees`, never in the checkout.
 - **Giving the crew work:** `cribbit --crew 3 "…"` gives the task to whichever crewmate has the
