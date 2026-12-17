@@ -26,3 +26,8 @@ export { createTaskRunner, type TaskRunner, type TaskRunnerOptions } from "./tas
 export type { UndoWork } from "./undoing";
 export type { Delivered, PullRequestWords, Workplace, Workplaces } from "./workplace";
 export { idleWork, type WorkState } from "./workState";
+export { type Gh, type Machine, type Ran } from "./worktrees/machine";
+export { oneAtATime } from "./worktrees/oneAtATime";
+export { openPullRequest } from "./worktrees/pullRequests";
+export { readWorktreeSetup, setupFile, type WorktreeSetup } from "./worktrees/worktreeSetup";
+export { worktreesOf } from "./worktrees/worktrees";

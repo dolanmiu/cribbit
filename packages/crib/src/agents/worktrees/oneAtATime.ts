@@ -1,4 +1,4 @@
-import type { Git } from "@cribbit/crib/agents";
+import type { Git } from "../gitFacts";
 
 /**
  * What git says when another git command in the same repository has what it

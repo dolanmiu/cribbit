@@ -23,7 +23,9 @@ Three.js into the CLI.
   `TerminalServices`, so tests use fakes.
 - `crew/` runs the checkout's crew (`--crew`, `crewOf` in `@cribbit/crib`):
   `crewmate` hosts the crib's tools for one critter and runs its task
-  runner, and `worktrees` gives a crewmate's each task a git worktree under
+  runner, and `worktreesOf` (shared in `@cribbit/crib/agents`, reaching the
+  computer through `terminalMachine`, which does each with Node) gives a
+  crewmate's each task a git worktree under
   `configDir/worktrees/<home>`, on a branch of its own, removing it after
   only if git shows nothing would be lost (`leftBehind`: `git worktree
   remove` itself misses hidden untracked files, deletes ignored ones and

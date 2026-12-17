@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { checkoutPlaceOf } from "./checkoutPlace";
 import { checkpointsKept, keepCheckpoint, undoIn } from "./checkpoints";
-import { git } from "./worktrees";
+import { git } from "./terminalMachine";
 
 let checkout = "";
 

@@ -5,7 +5,7 @@ import {
 } from "@cribbit/crib/agents";
 
 import { keepCheckpoint } from "./checkpoints";
-import { git } from "./worktrees";
+import { git } from "./terminalMachine";
 
 /**
  * The checkout itself, as the place its own critter does each task, measured

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { checkoutPlaceOf } from "./checkoutPlace";
-import { git } from "./worktrees";
+import { git } from "./terminalMachine";
 
 let folder = "";
 let checkout = "";

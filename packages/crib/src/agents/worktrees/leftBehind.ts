@@ -1,7 +1,6 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
-
-import { changedIn, type Commits, describeCommits, type Git } from "@cribbit/crib/agents";
+import { changedIn, type Commits, describeCommits, type Git } from "../gitFacts";
+import type { Machine } from "./machine";
+import { isAbsolutePath, within } from "./paths";
 
 /**
  * Folders and files that tools make again from the source, so a worktree
@@ -71,7 +70,7 @@ const pathsOf = (output: string): string[] => output.split("\0").filter((path) =
  */
 export const leftBehindIn = async (
   cwd: string,
-  runGit: Git,
+  { git: runGit, exists }: Pick<Machine, "git" | "exists">,
   /** Paths, from the worktree's top, that were put there to be thrown away, such as a copied `.env`. */
   disposable: readonly string[] = [],
 ): Promise<LeftBehind> => {
@@ -99,7 +98,13 @@ export const leftBehindIn = async (
   const marks = (
     await runGit(cwd, ["rev-parse", ...underWayMarks.flatMap(([mark]) => ["--git-path", mark])])
   ).split("\n");
-  const underWay = underWayMarks.find((_, index) => existsSync(resolve(cwd, marks[index] ?? "")));
+  const markedAt = (index: number): string => {
+    const mark = marks[index] ?? "";
+
+    return isAbsolutePath(mark) ? mark : within(cwd, mark);
+  };
+  const underWayAt = await Promise.all(underWayMarks.map((_, index) => exists(markedAt(index))));
+  const underWay = underWayMarks.find((_, index) => underWayAt[index]);
   const loose = Number(await runGit(cwd, ["rev-list", "--count", "HEAD", "--not", "--branches"]));
 
   return {
