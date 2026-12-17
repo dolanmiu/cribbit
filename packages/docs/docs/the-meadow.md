@@ -374,7 +374,12 @@ of its own on the **Crib** page.
   cribs** lists every crib you're in. See [Running a crib](./running-a-crib.md).
 - **People**: who's in the crib, and inviting, removing or leaving. See
   [Sharing your crib](#sharing-your-crib).
-- **Account**: who you're signed in as, and **Sign out**.
+- **Account**: who you're signed in as, and **Sign out**. Tick **Tell me when a critter needs
+  me, while Cribbit is in the background** to be told, on this computer, each time a critter starts
+  waiting on someone, to answer it or to look its work over, while the meadow is in a tab behind
+  others or a window behind another app. Your browser asks first. Click a notification to bring the
+  meadow forward; it goes once the critter has its answer, wherever that came from. The desktop
+  app's notifications can't be taken away, so there they stay until you clear them.
 - **Controls**: how to get around the meadow, and the keys in each mode, as in [Keys](#keys) below.
 
 **LLM Models**, **Appearance** and **Privacy** are there too, marked _Not ready yet_.

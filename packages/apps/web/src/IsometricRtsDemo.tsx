@@ -16,6 +16,7 @@ import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowCritters, type PieceUsers } from "./MeadowCritters/MeadowCritters";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
+import { useWaitingNotifications } from "./notifications/useWaitingNotifications";
 import { Structures } from "./Structures/Structures";
 import { TaskGarden } from "./TaskGarden/TaskGarden";
 import { useCameraPan } from "./useCameraPan";
@@ -84,6 +85,7 @@ export const IsometricRtsDemo = ({
   renamePet,
 }: OpenCrib) => {
   const pan = useCameraPan();
+  useWaitingNotifications(crib);
   const [mode, setMode] = useState<HudMode>("live");
   const build = useBuildMode(meadowLot, mode === "build", {
     plan: crib.plan,

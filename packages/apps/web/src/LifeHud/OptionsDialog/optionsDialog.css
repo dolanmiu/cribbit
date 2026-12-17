@@ -235,3 +235,19 @@
   background: var(--pale-cream);
   color: var(--deep-leaf);
 }
+
+.account-panel__notify {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.account-panel__notify-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--deep-leaf);
+}
+
+.account-panel__notify-choice input {
+  accent-color: #b4756b;
+}

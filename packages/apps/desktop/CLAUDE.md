@@ -24,6 +24,11 @@ The window's own side of running checkouts lives in the web app
   opens a second app window.
 - `main.rs` makes the window from `tauri.conf.json` itself (`"create": false`),
   since a new-window handler can only be set on a window built in code.
+- `tauri-plugin-notification` lends the window the web's `Notification`, which
+  the meadow tells of waiting critters with (`src/notifications` in the web
+  app). `capabilities/main.json` lets the window use it, and is the window's
+  only capability: everything else it asks of the app is the app's own
+  commands, which every window may call.
 - `src-tauri/src/agents` starts the agents behind the critters of this
   computer's checkouts. The window runs each task over ACP with the same
   `createTaskRunner` and `runAcpTask` the terminal uses (`@cribbit/crib/agents`),

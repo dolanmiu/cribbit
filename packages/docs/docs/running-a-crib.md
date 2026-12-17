@@ -437,7 +437,8 @@ A task awaits review (`awaitsReview`) when it is `done` or `failed`, has a repor
 Its critter is counted as waiting on someone, as a critter with a question is (`waitingCount`):
 in the meadow it comes to the front of the garden behind anyone who needs you, and the extension's
 badge counts it. `waitingOn` lists each thing critters wait on, with a key that stays the same for
-as long as that thing waits, which the extension's notifications are told and taken away by.
+as long as that thing waits, which the extension's and the meadow's notifications are told and
+taken away by.
 
 Anyone in the crib may review a task, once: the rules hold the write to the `review` alone, on a
 finished task with a report and none yet, naming the signed-in person and stamped with the server's
