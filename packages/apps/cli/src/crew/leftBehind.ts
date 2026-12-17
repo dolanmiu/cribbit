@@ -59,7 +59,7 @@ export type LeftBehind = {
   /** A merge, rebase or other operation git was left part-way through. */
   readonly underWay: string | null;
   /** How many commits the worktree's HEAD has that no branch holds. */
-  readonly unheld: number;
+  readonly loose: number;
 };
 
 const pathsOf = (output: string): string[] => output.split("\0").filter((path) => path.length > 0);
@@ -87,14 +87,14 @@ export const leftBehindIn = async (cwd: string, runGit: Git): Promise<LeftBehind
     await runGit(cwd, ["rev-parse", ...underWayMarks.flatMap(([mark]) => ["--git-path", mark])])
   ).split("\n");
   const underWay = underWayMarks.find((_, index) => existsSync(resolve(cwd, marks[index] ?? "")));
-  const unheld = Number(await runGit(cwd, ["rev-list", "--count", "HEAD", "--not", "--branches"]));
+  const loose = Number(await runGit(cwd, ["rev-list", "--count", "HEAD", "--not", "--branches"]));
 
   return {
     current: current.length > 0 ? current : null,
     changed: status.length > 0,
     ignored: ignored.filter((path) => !isRemade(path.replace(/\/$/, ""))),
     underWay: underWay?.[1] ?? null,
-    unheld,
+    loose,
   };
 };
 
@@ -136,8 +136,8 @@ export const reasonsToKeep = (left: LeftBehind): string[] => {
     left.changed ? "changes it didn't commit" : null,
     left.ignored.length > 0 ? `files git ignores (${ignored.join(", ")}${more})` : null,
     left.underWay === null ? null : `a ${left.underWay} under way`,
-    left.unheld > 0
-      ? `${left.unheld} ${left.unheld === 1 ? "commit" : "commits"} no branch holds`
+    left.loose > 0
+      ? `${left.loose} ${left.loose === 1 ? "commit" : "commits"} no branch holds`
       : null,
   ].filter((reason) => reason !== null);
 };
