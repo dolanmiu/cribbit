@@ -1,5 +1,9 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { AgentTask } from "@cribbit/crib/agents";
 
@@ -31,4 +35,86 @@ describe("runLaunchedAgent", () => {
       summary: "The agent stopped unexpectedly (exit 3): ANTHROPIC_API_KEY is not set",
     });
   });
+});
+
+/**
+ * A stand-in agent that starts a program of its own in the background, as an
+ * agent starting a dev server does, waits until it's running, then dies.
+ * The program writes its process id to `pidFile` once it's ready, and with
+ * `stubborn` it ignores being asked to finish.
+ */
+const agentStarting = (pidFile: string, stubborn: boolean): string[] => {
+  const program = [
+    stubborn ? "process.on('SIGTERM', () => {});" : "",
+    "require('node:fs').writeFileSync(process.argv[1], String(process.pid));",
+    "setInterval(() => {}, 1000);",
+  ].join(" ");
+  const agent = [
+    "const { spawn } = require('node:child_process');",
+    "const { existsSync } = require('node:fs');",
+    `spawn(process.execPath, ['-e', ${JSON.stringify(program)}, process.argv[1]], { stdio: 'ignore' });`,
+    "setInterval(() => existsSync(process.argv[1]) && process.exit(3), 20);",
+  ].join(" ");
+
+  return [process.execPath, "-e", agent, pidFile];
+};
+
+const isRunning = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Waits for `pid` to end, up to `withinMs`, saying whether it did. */
+const ends = async (pid: number, withinMs: number): Promise<boolean> => {
+  const until = Date.now() + withinMs;
+
+  while (isRunning(pid) && Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  return !isRunning(pid);
+};
+
+// Windows has no process groups; `taskkill /T` stands in for them there.
+describe.skipIf(process.platform === "win32")("stopping an agent", () => {
+  let folder = "";
+  let started: number | null = null;
+
+  beforeEach(async () => {
+    folder = await mkdtemp(join(tmpdir(), "cribbit-agent-"));
+    started = null;
+  });
+
+  afterEach(async () => {
+    if (started !== null && isRunning(started)) {
+      process.kill(started, "SIGKILL");
+    }
+
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  const run = async (stubborn: boolean): Promise<number> => {
+    const pidFile = join(folder, "pid");
+
+    await runLaunchedAgent(agentStarting(pidFile, stubborn), task);
+    expect(existsSync(pidFile)).toBe(true);
+    started = Number(readFileSync(pidFile, "utf8"));
+
+    return started;
+  };
+
+  it("stops what the agent started too", async () => {
+    expect(await ends(await run(false), 1000)).toBe(true);
+  });
+
+  it("ends what ignores being asked to finish, after a moment", async () => {
+    const pid = await run(true);
+
+    expect(isRunning(pid)).toBe(true);
+    expect(await ends(pid, 6000)).toBe(true);
+  }, 10_000);
 });

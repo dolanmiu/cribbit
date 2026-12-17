@@ -1,19 +1,18 @@
 import { ndJsonStream } from "@agentclientprotocol/sdk";
-import { spawn } from "node:child_process";
 import { Readable, Writable } from "node:stream";
 
 import { type AgentOutcome, type AgentTask, runAcpTask } from "@cribbit/crib/agents";
 
+import { graceMs, startAgent, stopAgent } from "./agentProcess";
+
 /** How much of what the agent printed to stderr is kept, to say why it failed. */
 const keptErrors = 1500;
 
-/** How long an agent told to stop gets to wind down before it is ended. */
-const graceMs = 3000;
-
 /**
  * Starts the agent `launch` names in the checkout, runs `task` with it over
- * ACP on its stdin and stdout, and stops it afterwards. Each task gets a fresh
- * agent, so nothing one task did lingers into the next.
+ * ACP on its stdin and stdout, and stops it afterwards, along with anything
+ * it started. Each task gets a fresh agent, so nothing one task did lingers
+ * into the next.
  *
  * Its stderr is kept rather than shown, since it would draw over the
  * terminal's screen, and is reported if the agent dies before finishing. An
@@ -24,13 +23,7 @@ export const runLaunchedAgent = async (
   launch: readonly string[],
   task: AgentTask,
 ): Promise<AgentOutcome> => {
-  const [command, ...args] = launch;
-  // Windows starts `npx` and the like through `cmd`, as `npx.cmd`.
-  const child = spawn(command, args, {
-    cwd: task.cwd,
-    stdio: ["pipe", "pipe", "pipe"],
-    shell: process.platform === "win32",
-  });
+  const child = startAgent(launch, task.cwd);
   let errors = "";
 
   child.stderr.setEncoding("utf8");
@@ -51,7 +44,7 @@ export const runLaunchedAgent = async (
     child.once("close", (code) => report(`The agent stopped unexpectedly (exit ${code})`));
   });
   const endAfterGrace = (): void => {
-    setTimeout(() => child.kill(), graceMs).unref();
+    setTimeout(() => stopAgent(child), graceMs).unref();
   };
   const stream = ndJsonStream(
     Writable.toWeb(child.stdin) as WritableStream<Uint8Array>,
@@ -65,6 +58,6 @@ export const runLaunchedAgent = async (
     return await Promise.race([runAcpTask(stream, task).catch(() => died), died]);
   } finally {
     task.signal.removeEventListener("abort", endAfterGrace);
-    child.kill();
+    stopAgent(child);
   }
 };
