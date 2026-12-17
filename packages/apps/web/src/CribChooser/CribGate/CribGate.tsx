@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 
+import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
 import { firstOrder, minuteAt, nextOrder, tankOf } from "@cribbit/crib";
 import { isTreasure, type ReviewVerdict } from "@cribbit/models";
 
@@ -151,14 +152,15 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
   );
   // A new task goes to the back of the critter's queue as this player last saw it.
   const queueTask = useCallback(
-    (critterId: string, title: string, agent: string | null = null) =>
+    (critterId: string, title: string, asks?: TaskAsks) =>
       cribs.queue(cribId, {
         id: crypto.randomUUID(),
         critterId,
         title,
         order: nextOrder(crib, critterId),
         createdBy: uid,
-        agent,
+        agent: asks?.agent ?? null,
+        scout: asks?.scout ?? false,
       }),
     [cribs, cribId, uid, crib],
   );

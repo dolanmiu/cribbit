@@ -1,6 +1,6 @@
 import { Button } from "@cribbit/core/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
-import { TaskForm } from "@cribbit/core/ui/critters/TaskForm";
+import { type TaskAsks, TaskForm } from "@cribbit/core/ui/critters/TaskForm";
 import { knownAgents } from "@cribbit/crib/agents";
 
 import type { Critter } from "../../../critters/critter";
@@ -14,12 +14,15 @@ type TasksPanelProps = {
   list: TaskList;
   /** Where the critter's agent runs, or `null` for a critter with no agent. */
   place: string | null;
-  onQueue: (title: string, agent: string | null) => Promise<void>;
+  onQueue: (title: string, asks: TaskAsks) => Promise<void>;
   onWithdraw: (taskId: string) => void;
   /** Tells the agent of the task in hand something, and says whether it was left for it. */
   onTell: (taskId: string, text: string) => Promise<boolean>;
   onStop: (taskId: string) => void;
 };
+
+/** What a question to look into says on its row. */
+const justLooking = "Just looking, changing nothing";
 
 /**
  * The selected critter's queue, and where to add to it. Anyone in the crib
@@ -55,6 +58,7 @@ export const TasksPanel = ({
                 className="task-row__title"
                 title={[
                   row.from === null ? row.title : `${row.from} asked: ${row.title}`,
+                  row.scout ? justLooking : null,
                   row.agent,
                   row.after,
                 ]
@@ -64,6 +68,7 @@ export const TasksPanel = ({
                 {row.from === null ? null : (
                   <span className="task-row__from">{`${row.from} asked`}</span>
                 )}
+                {row.scout ? <span className="task-row__from">{justLooking}</span> : null}
                 {row.agent === null ? null : <span className="task-row__from">{row.agent}</span>}
                 {row.after === null ? null : <span className="task-row__from">{row.after}</span>}
                 {row.title}

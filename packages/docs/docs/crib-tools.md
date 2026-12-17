@@ -289,7 +289,9 @@ next step waits until that work is done, whichever critter does it, while its cr
 with the rest of its queue.
 
 A task that suits a cheaper, faster or stronger agent than the critter's own can name one in
-`agent`. An agent Cribbit doesn't know is refused.
+`agent`. An agent Cribbit doesn't know is refused. A question to look into rather than a change,
+such as why the build is slow, is a `scout` task: its agent changes nothing, and files what it
+found as a note.
 
 | Input        | Type     | What it is                                                             |
 | ------------ | -------- | ---------------------------------------------------------------------- |
@@ -297,3 +299,4 @@ A task that suits a cheaper, faster or stronger agent than the critter's own can
 | `title`      | string   | The task, as its agent will read it, in up to 200 letters              |
 | `after`      | string[] | Optional: up to 5 tasks it waits for, by the `task_id` queue_task gave |
 | `agent`      | string   | Optional: the agent that does it: `claude`, `codex`, `gemini`, `qwen`  |
+| `scout`      | boolean  | Optional: `true` for a question to look into, changing nothing         |

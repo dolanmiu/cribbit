@@ -204,6 +204,15 @@ for none, or for one this runner doesn't know, rather than hold the work up. Wor
 again asks for the same agent. Tasks stored before this lack `agent`, which reads as `null`, and
 each write fills it in.
 
+A task may be a question to look into rather than a change (`scout`), set as it's queued and kept by
+the rules. Its agent is told it can't change anything and to file what it found as a note with
+`write_note`. Its runner refuses every step the agent asks to take that edits, deletes or moves a
+file or runs a command (`keptFrom`), without asking anyone, and puts an agent that offers a mode
+for changing nothing, such as Codex's `read-only`, in it (`lookingMode`). Some agents change files
+without asking, which a refusal can't stop. A planning mode isn't used, since agents end one by
+asking to start changing things. Work sent back or tried again still only looks. Tasks stored before
+this lack `scout`, which reads as `false`, and each write fills it in.
+
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 
 - **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One

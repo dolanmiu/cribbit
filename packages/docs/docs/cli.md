@@ -229,6 +229,10 @@ every time, set `CRIBBIT_AGENT` to its name instead.
   may ask for an agent by name. The terminal starts that one for it instead, from the table, and
   says so: **Started with Qwen Code: Rename a variable**. It needs that agent's key too. A name it
   doesn't know, perhaps from a newer Cribbit, is left to your agent.
+- **A question to look into.** A task that only looks, such as "why is the build slow?", never
+  asks you to let its agent edit a file or run a command: the terminal says no for you, as
+  **Not allowed, only looking: Run npm install**. An agent with a mode of its own for changing
+  nothing, such as Codex's `read-only`, is put in it too.
 
 When a task ends, the terminal says what it cost: **It took 12 min, 48k tokens, and $0.84.**
 Tokens and money show only where the agent says them over ACP; time always shows.

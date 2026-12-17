@@ -4,7 +4,7 @@ import { statusLabelOf } from "@cribbit/core/domain";
 import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
 import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
 import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
-import { TaskForm } from "@cribbit/core/ui/critters/TaskForm";
+import { type TaskAsks, TaskForm } from "@cribbit/core/ui/critters/TaskForm";
 import { type QueuedTask, spendWords, type StoredCritter } from "@cribbit/crib";
 import { knownAgents } from "@cribbit/crib/agents";
 import type { AgentQuestion, PermissionAnswer, ReviewVerdict } from "@cribbit/models";
@@ -22,7 +22,7 @@ type CritterRowProps = {
   /** Whether its task line is open. */
   readonly open: boolean;
   readonly onToggle: () => void;
-  readonly onQueue: (title: string, agent: string | null) => Promise<void>;
+  readonly onQueue: (title: string, asks: TaskAsks) => Promise<void>;
   readonly onAnswer: (answer: PermissionAnswer) => Promise<void>;
   readonly onReview: (verdict: ReviewVerdict, followUp: string | null) => Promise<void>;
 };

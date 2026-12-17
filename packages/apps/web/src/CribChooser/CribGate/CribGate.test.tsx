@@ -85,6 +85,7 @@ describe("CribGate", () => {
       order: 1,
       createdBy: pip.uid,
       agent: null,
+      scout: false,
     });
     expect(cribs.withdraw).toHaveBeenCalledWith("crib-1", "pip-task");
   });

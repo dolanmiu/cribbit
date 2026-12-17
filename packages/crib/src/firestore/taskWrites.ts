@@ -34,6 +34,8 @@ export type NewTask = {
   readonly after?: readonly string[];
   /** The agent it asks for by name, such as `codex`; left out or `null` to leave it to the checkout. */
   readonly agent?: string | null;
+  /** Whether it's a question to look into, changing nothing; left out for a change. */
+  readonly scout?: boolean;
 };
 
 /** How a task ended, as its runner writes it. */
@@ -131,12 +133,13 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
     doc(db, cribChildPath(cribId, "tasks", taskId));
 
   return {
-    queue: (cribId, { id, agent = null, ...task }) => {
+    queue: (cribId, { id, agent = null, scout = false, ...task }) => {
       const now = serverTimestamp();
       const queued: WithFieldValue<TaskDocument> = {
         ...olderTaskDefaults,
         ...task,
         agent,
+        scout,
         state: "queued",
         createdAt: now,
         updatedAt: now,
@@ -234,8 +237,9 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
             updatedAt: now,
             ...olderTaskDefaults,
             followUpOf: taskId,
-            // Another try asks for the agent the work asked for.
+            // Another try asks for the agent the work asked for, and still only looks if it did.
             agent: stored.agent ?? null,
+            scout: stored.scout ?? false,
           };
 
           transaction.set(taskRef(cribId, followUp.id), next);

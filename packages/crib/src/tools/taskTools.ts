@@ -113,7 +113,8 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         "When a step needs another's work first, such as a migration before the API that uses " +
         "it, name that work's task_id in `after`, and the step waits until it's done. A task " +
         "that suits a cheaper, faster or stronger agent than the critter's own can name one in " +
-        "`agent`.",
+        "`agent`. A question to look into rather than a change, such as why the build is slow, " +
+        "is a `scout` task: its agent changes nothing, and files what it found as a note.",
       inputSchema: z.object({
         critter_id: z.string().describe("Which critter, from list_critters"),
         title: z
@@ -132,9 +133,13 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
           .describe(
             `The agent that does it, one of ${agentIds}; left out, the critter's own agent does`,
           ),
+        scout: z
+          .boolean()
+          .optional()
+          .describe("True for a question to look into, which its agent answers changing nothing"),
       }),
     },
-    async ({ critter_id, title, after = [], agent }) => {
+    async ({ critter_id, title, after = [], agent, scout = false }) => {
       const words = title.trim();
 
       if (words.length === 0 || words.length > limits.title) {
@@ -198,6 +203,7 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         queuedBy: critterId,
         after: waitsFor,
         agent,
+        scout,
       });
       queued += 1;
 

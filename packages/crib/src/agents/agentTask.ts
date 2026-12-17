@@ -54,6 +54,11 @@ export type AgentTask = {
   readonly heard?: () => void;
   /** What people tell the agent as it works, for a task someone can steer. */
   readonly messages?: Inbox;
+  /**
+   * Whether the task only looks into something, such as why the build is
+   * slow: its agent is kept from editing files or running commands.
+   */
+  readonly onlyLooks?: boolean;
 };
 
 /** How a task ended, said the way the terminal shows it. */

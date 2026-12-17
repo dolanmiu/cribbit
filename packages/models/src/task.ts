@@ -140,6 +140,13 @@ export type TaskDocument = {
    * and never changed; `null` leaves it to the checkout.
    */
   readonly agent: string | null;
+  /**
+   * Whether the task is a question to look into, such as why the build is
+   * slow, rather than a change: its agent is kept from changing anything, and
+   * files what it found as a note for the household. Set as it's queued, and
+   * never changed.
+   */
+  readonly scout: boolean;
 };
 
 /** The most tasks one task waits for, enough for a few steps of a job without a long chain. */
@@ -201,13 +208,14 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
     },
   },
   agent: { kind: "string", maxLength: limits.agent, nullable: true },
+  scout: { kind: "bool" },
 };
 
 /**
  * What a task stored before reviews, before agents could queue work, before
  * work could be steered, before tasks could wait for others, before what
- * they cost was kept, or before they could ask for an agent, stands for in
- * the fields those added.
+ * they cost was kept, before they could ask for an agent, or before a task
+ * could only look into something, stands for in the fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
@@ -219,7 +227,17 @@ export const olderTaskDefaults = {
   after: [],
   spent: null,
   agent: null,
+  scout: false,
 } as const satisfies Pick<
   TaskDocument,
-  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop" | "after" | "spent" | "agent"
+  | "report"
+  | "review"
+  | "followUpOf"
+  | "queuedBy"
+  | "message"
+  | "stop"
+  | "after"
+  | "spent"
+  | "agent"
+  | "scout"
 >;
