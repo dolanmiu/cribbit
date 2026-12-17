@@ -37,18 +37,21 @@ const ownTask = () =>
     ([path, task]) => path.startsWith("cribs/crib-1/tasks/") && task.critterId === checkout.home,
   )?.[1];
 
+/** An agent that works until it's stopped. */
+const workUntilStopped = () =>
+  vi.fn(
+    (_launch: readonly string[], task: AgentTask) =>
+      new Promise<AgentOutcome>((resolve) =>
+        task.signal.addEventListener("abort", () =>
+          resolve({ ok: false, summary: "Stopped before it finished." }),
+        ),
+      ),
+  );
+
 describe("steering the work under way from the terminal", () => {
   it("tells the agent at work something, and stops it, as the meadow would", async () => {
     joinSampleCrib();
-    // An agent that works until it's stopped.
-    const runAgent = vi.fn(
-      (_launch: readonly string[], task: AgentTask) =>
-        new Promise<AgentOutcome>((resolve) =>
-          task.signal.addEventListener("abort", () =>
-            resolve({ ok: false, summary: "Stopped before it finished." }),
-          ),
-        ),
-    );
+    const runAgent = workUntilStopped();
     const { steer, last } = start(
       fakeServices(undefined, {
         agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
@@ -74,5 +77,25 @@ describe("steering the work under way from the terminal", () => {
     expect(await steer(checkout.home, { kind: "stop" })).toBe("sent");
     await vi.waitFor(() => expect(ownTask()).toMatchObject({ state: "failed" }));
     expect(ownTask()?.stop).toMatchObject({ by: "sam-uid" });
+  });
+
+  // The task is queued from inside the session's own crib handler, whose
+  // write the crib hears again once the handler has returned.
+  it("works on the task it was started with until it's stopped", async () => {
+    joinSampleCrib();
+    const runAgent = workUntilStopped();
+    const { steer } = start(
+      fakeServices(undefined, {
+        queue: "Fix the flaky test",
+        agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
+        runAgent,
+      }).services,
+    );
+
+    await vi.waitFor(() => expect(runAgent).toHaveBeenCalled());
+
+    expect(runAgent.mock.calls[0][1].signal.aborted).toBe(false);
+    expect(await steer(checkout.home, { kind: "stop" })).toBe("sent");
+    await vi.waitFor(() => expect(ownTask()).toMatchObject({ state: "failed" }));
   });
 });
