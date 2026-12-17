@@ -76,7 +76,9 @@
     "pycache",
     "pytest",
     "venv",
-    "commondir"
+    "commondir",
+    "firebaseapp",
+    "appspot"
   ],
   "ignorePaths": [
     "**/dist/**",

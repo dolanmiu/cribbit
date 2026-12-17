@@ -17,7 +17,6 @@
     "@firebase/rules-unit-testing": "^6.0.0",
     "@firestore-rules/core": "^0.1.14",
     "@firestore-rules/formatter": "^0.1.14",
-    "@firestore-rules/model": "^0.1.16",
-    "firebase-tools": "^15.38.1"
+    "@firestore-rules/model": "^0.1.16"
   }
 }

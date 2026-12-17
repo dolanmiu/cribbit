@@ -60,5 +60,6 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 - `npm test`
 - `npm run test:coverage`
 - `npm run test:ui`
+- `npm run test:e2e --workspace cribbit`, the terminal end to end against the emulators
 
 See each workspace's nested `CLAUDE.md` for implementation-specific guidance.
