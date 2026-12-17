@@ -135,7 +135,7 @@ describe("TerminalScreen", () => {
     const asking = (action: string): WorkState => ({
       ...idle,
       task: { id: action, title: action },
-      question: { action, canAlways: false },
+      question: { action, detail: null, canOnce: true, canAlways: false },
     });
     const frame = frameOf({
       ...step,

@@ -1,0 +1,91 @@
+import {
+  agent,
+  type AgentContext,
+  methods,
+  PROTOCOL_VERSION,
+  type RequestPermissionRequest,
+  type RequestPermissionResponse,
+  type StopReason,
+  type ToolKind,
+} from "@agentclientprotocol/sdk";
+import { vi } from "vitest";
+
+import type { AgentTask, PermissionAnswer } from "./agentTask";
+
+/** What the fake agent does with a prompt, talking back to the client as it goes. */
+export type Script = (
+  client: AgentContext,
+  sessionId: string,
+  signal: AbortSignal,
+  prompt: string,
+) => Promise<StopReason>;
+
+/** An ACP agent in the same process, so the client is tested over the real protocol. */
+export const fakeAgent = (script: Script, onCancel = vi.fn()) => {
+  return agent({ name: "fake" })
+    .onRequest(methods.agent.initialize, () => ({
+      protocolVersion: PROTOCOL_VERSION,
+      authMethods: [],
+    }))
+    .onRequest(methods.agent.session.new, () => ({ sessionId: "session-1" }))
+    .onRequest(methods.agent.session.prompt, ({ client, params, signal }) =>
+      script(
+        client,
+        params.sessionId,
+        signal,
+        params.prompt.map((block) => (block.type === "text" ? block.text : "")).join(""),
+      ).then((stopReason) => ({ stopReason })),
+    )
+    .onNotification(methods.agent.session.cancel, onCancel);
+};
+
+/** The crib's tools, as the terminal hands them to its critter's agent. */
+export const cribTools = {
+  name: "cribbit",
+  command: "/usr/bin/node",
+  args: ["/cribbit/Cli.js", "mcp", "--crib", "c1", "--critter", "burrow"],
+  env: [],
+};
+
+export const task = (answer: PermissionAnswer = "once", controller = new AbortController()) => {
+  const reported: string[] = [];
+  const acted: string[] = [];
+  const ask = vi.fn<AgentTask["ask"]>(async () => answer);
+  const given: AgentTask = {
+    prompt: "Fix the flaky test",
+    cwd: "/work/burrow",
+    mcpServers: [cribTools],
+    signal: controller.signal,
+    ask,
+    report: (line) => reported.push(line),
+    act: (activity) => acted.push(activity),
+  };
+
+  return { given, ask, reported, acted, controller };
+};
+
+/** The agent taking a step of `kind`, as it tells the client before it does. */
+export const step = (client: AgentContext, sessionId: string, title: string, kind?: ToolKind) =>
+  client.notify(methods.client.session.update, {
+    sessionId,
+    update: { sessionUpdate: "tool_call", toolCallId: title, title, kind },
+  });
+
+export const say = (client: AgentContext, sessionId: string, text: string) =>
+  client.notify(methods.client.session.update, {
+    sessionId,
+    update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text } },
+  });
+
+/** The agent asking the client for permission, as an agent does before it acts. */
+export const requestPermission = (client: AgentContext, request: RequestPermissionRequest) =>
+  client.request(
+    methods.client.session.requestPermission,
+    request,
+  ) as Promise<RequestPermissionResponse>;
+
+export const permissionOptions: RequestPermissionRequest["options"] = [
+  { optionId: "yes", name: "Allow", kind: "allow_once" },
+  { optionId: "always", name: "Always", kind: "allow_always" },
+  { optionId: "no", name: "Reject", kind: "reject_once" },
+];

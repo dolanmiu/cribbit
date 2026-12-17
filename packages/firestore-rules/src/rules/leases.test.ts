@@ -138,7 +138,14 @@ describe("leases", () => {
   });
 
   it("lets anyone answer what a held critter's agent asks, once, as it was asked", async () => {
-    const asked = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
+    const asked = {
+      id: "q1",
+      action: "Run npm test",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+      answer: null,
+    };
     await seedRunners(environment());
     await seed(environment(), {
       [lease]: { ...newLease("owner-tab", ownerUid), since: yesterday },
@@ -161,7 +168,14 @@ describe("leases", () => {
   });
 
   it("offers always only where the agent did, and nothing once no question waits", async () => {
-    const asked = { id: "q1", action: "Edit the README", canAlways: true, answer: null };
+    const asked = {
+      id: "q1",
+      action: "Edit the README",
+      detail: null,
+      canOnce: true,
+      canAlways: true,
+      answer: null,
+    };
     await seedRunners(environment());
     await seed(environment(), {
       [lease]: { ...newLease("owner-tab", ownerUid), since: yesterday },
@@ -180,6 +194,27 @@ describe("leases", () => {
         question: { ...asked, answer: "once" },
       }),
     );
+  });
+
+  it("offers a one-off yes only where the agent did, and keeps what would run as asked", async () => {
+    const asked = {
+      id: "q1",
+      action: "Run the tests",
+      detail: "$ npm test",
+      canOnce: false,
+      canAlways: true,
+      answer: null,
+    };
+    await seedRunners(environment());
+    await seed(environment(), {
+      [lease]: { ...newLease("owner-tab", ownerUid), since: yesterday },
+      [critter]: { ...newCritter(), status: "blocked", question: asked, createdAt: yesterday },
+    });
+    const player = doc(signedInAs(environment(), playerUid).firestore(), critter);
+
+    await assertFails(updateDoc(player, { "question.answer": "once" }));
+    await assertFails(updateDoc(player, { question: { ...asked, detail: null, answer: "no" } }));
+    await assertSucceeds(updateDoc(player, { "question.answer": "no" }));
   });
 
   it("lets anyone tend a critter whose runner has gone quiet", async () => {

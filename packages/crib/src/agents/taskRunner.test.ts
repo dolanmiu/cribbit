@@ -143,9 +143,19 @@ describe("createTaskRunner", () => {
     const { taskRunner, runs, latest, states, statuses } = startRunner();
 
     taskRunner.look(cribWith([{ id: "t", title: "Fix it", state: "queued", order: 0 }]));
-    const asked = runs[0].task.ask({ action: "Edit src/clock.ts", canAlways: true });
+    const asked = runs[0].task.ask({
+      action: "Edit src/clock.ts",
+      detail: null,
+      canOnce: true,
+      canAlways: true,
+    });
 
-    expect(latest()?.question).toEqual({ action: "Edit src/clock.ts", canAlways: true });
+    expect(latest()?.question).toEqual({
+      action: "Edit src/clock.ts",
+      detail: null,
+      canOnce: true,
+      canAlways: true,
+    });
     await vi.waitFor(() => expect(statuses().at(-1)).toBe("blocked"));
     expect(states().at(-1)).toBe("t:blocked");
 
@@ -162,17 +172,36 @@ describe("createTaskRunner", () => {
     const tasks = [{ id: "t", title: "Fix it", state: "queued" as const, order: 0 }];
 
     taskRunner.look(cribWith(tasks));
-    const asked = runs[0].task.ask({ action: "Run npm test", canAlways: false });
+    const asked = runs[0].task.ask({
+      action: "Run npm test",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+    });
     await vi.waitFor(() => expect(questions()).toHaveLength(1));
     const { id } = questions()[0];
 
-    expect(questions()[0]).toEqual({ id, action: "Run npm test", canAlways: false, answer: null });
+    expect(questions()[0]).toEqual({
+      id,
+      action: "Run npm test",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+      answer: null,
+    });
     expect(statuses().at(-1)).toBe("blocked");
 
     const answered = (questionId: string) =>
       cribWith(tasks, runner.id, {
         status: "blocked",
-        question: { id: questionId, action: "Run npm test", canAlways: false, answer: "no" },
+        question: {
+          id: questionId,
+          action: "Run npm test",
+          detail: null,
+          canOnce: true,
+          canAlways: false,
+          answer: "no",
+        },
       });
 
     taskRunner.look(answered("an-earlier-one"));
@@ -191,10 +220,16 @@ describe("createTaskRunner", () => {
     const { taskRunner, runs, questions } = startRunner();
 
     taskRunner.look(cribWith([{ id: "t", title: "Fix it", state: "queued", order: 0 }]));
-    void runs[0].task.ask({ action: "x".repeat(1000), canAlways: false });
+    void runs[0].task.ask({
+      action: "x".repeat(1000),
+      detail: "y".repeat(1000),
+      canOnce: true,
+      canAlways: false,
+    });
     await vi.waitFor(() => expect(questions()).toHaveLength(1));
 
     expect(questions()[0].action).toHaveLength(limits.action);
+    expect(questions()[0].detail).toHaveLength(limits.detail);
   });
 
   it("makes the critter's writes one after another, so its last status stands", async () => {
@@ -268,15 +303,21 @@ describe("createTaskRunner", () => {
     expect(noAgent.states()).toEqual([]);
   });
 
-  it("answers no for the person and finishes its writes when stopped", async () => {
-    const { taskRunner, runs, states } = startRunner();
+  it("says it stopped while asking, not that anyone refused, and finishes its writes", async () => {
+    const { taskRunner, runs, states, latest } = startRunner();
 
     taskRunner.look(cribWith([{ id: "t", title: "Fix it", state: "queued", order: 0 }]));
-    const asked = runs[0].task.ask({ action: "Run rm -rf build", canAlways: false });
+    const asked = runs[0].task.ask({
+      action: "Run rm -rf build",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+    });
     await taskRunner.stop();
+    await asked;
 
-    expect(await asked).toBe("no");
-
+    expect(latest()?.activity).toContain("Stopped while asking: Run rm -rf build");
+    expect(latest()?.activity).not.toContain("Not allowed: Run rm -rf build");
     expect(states().at(-1)).toBe("t:failed");
   });
 });

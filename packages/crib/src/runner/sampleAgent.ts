@@ -16,7 +16,14 @@ export const sampleAction = "Hand in the work it's waiting on you to look over";
  * the same until it's asked, so asking twice writes the same thing.
  */
 const sampleQuestion = (critter: StoredCritter): AgentQuestion => {
-  return { id: `sample-${critter.id}`, action: sampleAction, canAlways: false, answer: null };
+  return {
+    id: `sample-${critter.id}`,
+    action: sampleAction,
+    detail: null,
+    canOnce: true,
+    canAlways: false,
+    answer: null,
+  };
 };
 
 /**

@@ -106,9 +106,10 @@ While the critter is at work, you have three choices for what you type:
   decided. Its changes may be half made, so check the checkout before you queue something new.
 
 When a critter's agent wants to do something that needs your say-so, such as editing a file or
-running a command, its card says **Pip needs you** and what the agent wants to do, above either
-tab: **Allow once**, **Always allow** (for the rest of the task, when the agent offers it) or
-**Don't allow**. Anyone in the crib can answer, and the first answer to arrive, here or in the
+running a command, its card says **Pip needs you** and what the agent wants to do, with what would
+actually run (such as the command, or the files it changes) beneath, above either tab: **Allow
+once**, **Always allow** (for the rest of the task) or **Don't allow**. Only the answers the agent
+offers are there. Anyone in the crib can answer, and the first answer to arrive, here or in the
 terminal, is the one the agent gets.
 
 ### Looking work over

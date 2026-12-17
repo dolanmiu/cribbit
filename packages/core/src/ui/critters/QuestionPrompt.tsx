@@ -18,11 +18,17 @@ const answers: readonly { readonly answer: PermissionAnswer; readonly label: str
   { answer: "no", label: "Don't allow" },
 ];
 
+/** Whether the agent offers `answer`, which only "Don't allow" always is. */
+const offers = (question: AgentQuestion, answer: PermissionAnswer): boolean =>
+  answer === "no" || (answer === "once" ? question.canOnce : question.canAlways);
+
 /**
  * What a critter's agent is waiting on someone to allow, with the answers it
  * offers. Anyone in the crib can answer, from wherever they are, so a blocked
  * agent never sits waiting on one terminal nobody is looking at. The first
- * answer to land is the one the agent gets.
+ * answer to land is the one the agent gets. Below the agent's own words for
+ * the step is what would actually run, such as the command, since those
+ * words can say anything.
  */
 export const QuestionPrompt = ({ critterName, question, onAnswer }: QuestionPromptProps) => {
   const titleId = useId();
@@ -45,9 +51,14 @@ export const QuestionPrompt = ({ critterName, question, onAnswer }: QuestionProm
       <p className="question-prompt__ask">
         Its agent wants to: <strong className="question-prompt__action">{question.action}</strong>
       </p>
+      {question.detail !== null && (
+        <pre aria-label="What would run" className="question-prompt__detail">
+          {question.detail}
+        </pre>
+      )}
       <div className="question-prompt__answers">
         {answers
-          .filter(({ answer: each }) => each !== "always" || question.canAlways)
+          .filter(({ answer: each }) => offers(question, each))
           .map(({ answer: each, label }) => (
             <Button
               className="question-prompt__answer"

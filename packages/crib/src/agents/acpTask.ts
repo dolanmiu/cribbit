@@ -16,6 +16,7 @@ import type { AgentActivity } from "@cribbit/models";
 
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import { usableServers } from "./pluginServers";
+import { stepDetail } from "./stepDetail";
 
 /**
  * What each kind of step an agent takes looks like in the meadow. Deleting
@@ -35,10 +36,14 @@ const activityOf: Readonly<Record<ToolKind, AgentActivity | null>> = {
   other: null,
 };
 
-/** The options an agent may offer for each answer, the closest first. */
+/**
+ * The options an agent may offer for each answer, the closest first. An
+ * allowing answer is never widened: "once" is never sent as "always", which
+ * would stop the agent asking for the rest of the task.
+ */
 const optionsFor: Readonly<Record<PermissionAnswer, readonly PermissionOptionKind[]>> = {
-  once: ["allow_once", "allow_always"],
-  always: ["allow_always", "allow_once"],
+  once: ["allow_once"],
+  always: ["allow_always"],
   no: ["reject_once", "reject_always"],
 };
 
@@ -61,13 +66,23 @@ const authRequired = -32000;
 /** The longest summary kept from what the agent last said. */
 const summaryLength = 300;
 
+const optionFor = (
+  options: readonly PermissionOption[],
+  answer: PermissionAnswer,
+): PermissionOption | undefined =>
+  optionsFor[answer]
+    .map((kind) => options.find((each) => each.kind === kind))
+    .find((each) => each !== undefined);
+
+/**
+ * The option that says the person's answer. One the agent didn't offer, which
+ * the question never puts to anyone, is declined rather than widened.
+ */
 const chosenOption = (
   options: readonly PermissionOption[],
   answer: PermissionAnswer,
 ): RequestPermissionOutcome => {
-  const option = optionsFor[answer]
-    .map((kind) => options.find((each) => each.kind === kind))
-    .find((each) => each !== undefined);
+  const option = optionFor(options, answer) ?? optionFor(options, "no");
 
   return option === undefined
     ? { outcome: "cancelled" }
@@ -108,14 +123,23 @@ export const runAcpTask = async (
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
       steering.asking += 1;
 
+      const offers = (kind: PermissionOptionKind): boolean =>
+        params.options.some((option) => option.kind === kind);
       const answer = await task
         .ask({
           action: params.toolCall.title ?? params.toolCall.kind ?? "do something",
-          canAlways: params.options.some(({ kind }) => kind === "allow_always"),
+          detail: stepDetail(params.toolCall, task.cwd),
+          canOnce: offers("allow_once"),
+          canAlways: offers("allow_always"),
         })
         .finally(() => {
           steering.asking -= 1;
         });
+
+      // A task stopped while it asked has no answer; ACP has a cancelled turn's questions say so.
+      if (task.signal.aborted) {
+        return { outcome: { outcome: "cancelled" } };
+      }
 
       // A message that came while the agent asked cuts its turn short once the answer has gone.
       setTimeout(cutShort, 0);

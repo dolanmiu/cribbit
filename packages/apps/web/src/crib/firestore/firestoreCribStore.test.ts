@@ -172,7 +172,14 @@ describe("createFirestoreCribStore", () => {
     const store = createFirestoreCribStore(db);
     const cribId = await store.openCrib(pip, null);
     const pipPath = `cribs/${cribId}/critters/pip`;
-    const question = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
+    const question = {
+      id: "q1",
+      action: "Run npm test",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+      answer: null,
+    };
     firestore.docs.set(pipPath, { ...firestore.docs.get(pipPath), question });
 
     await store.answerQuestion(cribId, "pip", "an-earlier-one", "no", pip.uid);

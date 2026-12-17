@@ -140,7 +140,9 @@ describe("startChatter", () => {
     expect(task.prompt).toContain("You're playing Pip");
     expect(task.mcpServers).toEqual([]);
     expect(task.cwd).toBe("/tmp/chat");
-    expect(await task.ask({ action: "Run rm -rf", canAlways: true })).toBe("no");
+    expect(
+      await task.ask({ action: "Run rm -rf", detail: null, canOnce: true, canAlways: true }),
+    ).toBe("no");
   });
 
   it("takes its turn in a chat another terminal started", async () => {

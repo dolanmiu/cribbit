@@ -6,6 +6,10 @@ import type { AgentActivity, PermissionAnswer } from "@cribbit/models";
 export type PermissionQuestion = {
   /** What the agent wants to do, as the agent puts it. */
   readonly action: string;
+  /** What would actually run or change, such as the command, or `null` when the step says none. */
+  readonly detail: string | null;
+  /** Whether the agent offers to allow this just once. */
+  readonly canOnce: boolean;
   /** Whether the agent offers to stop asking about this for the rest of the task. */
   readonly canAlways: boolean;
 };
@@ -32,7 +36,10 @@ export type AgentTask = {
   readonly mcpServers: readonly McpServer[];
   /** Aborts the task, as leaving the terminal or losing the critter does. */
   readonly signal: AbortSignal;
-  /** Asks the person, and waits for their answer. */
+  /**
+   * Asks the person, and waits for their answer. A task stopped while it
+   * asks has no answer; whatever this resolves with then goes unused.
+   */
   readonly ask: (question: PermissionQuestion) => Promise<PermissionAnswer>;
   /** Tells the person what the agent is doing, one line at a time. */
   readonly report: (line: string) => void;
