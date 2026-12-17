@@ -134,7 +134,8 @@ working in the checkout too, so only files that changed while the task ran count
 Before and after each task in the checkout itself, the terminal keeps the checkout as it stands as
 a checkpoint: a hidden git ref under `refs/cribbit/`, holding everything but what git ignores, made
 without touching what you've staged. **Undo** on the task in the meadow then takes its changes
-back, while the terminal is running:
+back, while the terminal is running (the desktop app keeps the same checkpoints for a checkout it
+runs, and takes work back the same way):
 
 - Each file the task changed goes back to how it was before it, and a file it made goes.
 - Its commits go too: the branch moves back to where the task found it.

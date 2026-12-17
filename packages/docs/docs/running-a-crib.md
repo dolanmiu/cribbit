@@ -246,8 +246,9 @@ signed-in person, stamped with the server's time, once its last ask has been ans
 holding the critter answers it (`createUndoing`, `answerUndo`), once, keeping who asked and when.
 It waits until the critter has no work in hand, and starts none until the undo is over, since
 taking work back changes files where the critter works. How is up to the runner (`undo` in its
-options): the terminal takes it back from the checkpoints it kept around the task (see
-[taking a task back](./cli.md#taking-a-task-back)), and the desktop app answers that it can't yet.
+options): the terminal and the desktop app take it back from the checkpoints they kept around the
+task (see [taking a task back](./cli.md#taking-a-task-back)), both with `undoIn` from
+`@cribbit/crib/agents`, and any other runner answers that only they can.
 Tasks stored before this lack `undo`, which reads as `null`, and each write fills it in.
 
 Anyone in the crib can also steer work under way (`active` or `blocked`):

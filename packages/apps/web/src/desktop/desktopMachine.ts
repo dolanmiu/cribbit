@@ -95,5 +95,6 @@ export const desktopMachine: Machine = {
   readText: (path) => invoke<string | null>("read_text", { path }),
   copy: (from, to) => invoke("copy_path", { from, to }),
   unchanged: (copy, original) => invoke<boolean>("same_file", { copy, original }),
+  remove: (path) => invoke("remove_file", { path }),
   run,
 };

@@ -53,6 +53,7 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
       readText: vi.fn<Machine["readText"]>(async () => null),
       copy: vi.fn<Machine["copy"]>(async () => {}),
       unchanged: vi.fn<Machine["unchanged"]>(async () => true),
+      remove: vi.fn<Machine["remove"]>(async () => {}),
       run: vi.fn<Machine["run"]>(async () => ({ ended: "exited", code: 0, output: "" })),
     },
     worktreesFolder: vi.fn(async (home: string) => `${worktreesFolder}/${home}`),

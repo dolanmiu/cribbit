@@ -7,6 +7,13 @@ export type {
   PermissionQuestion,
 } from "./agentTask";
 export { checkoutPlaceOf, checkoutReport, type Checkpoints } from "./checkoutPlace";
+export {
+  type CheckpointMachine,
+  checkpointsIn,
+  checkpointsKept,
+  keepCheckpoint,
+  undoIn,
+} from "./checkpoints";
 export { type Chatter, type ChatterOptions, startChatter } from "./chatter";
 export {
   type CrewmateAtWork,
