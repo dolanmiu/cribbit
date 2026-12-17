@@ -5,6 +5,7 @@ import type { TaskWrites } from "../firestore/taskWrites";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
+import type { AgentTurns } from "./agentTurns";
 import type { AgentChoice } from "./knownAgents";
 import type { Workplaces } from "./workplace";
 import type { WorkState } from "./workState";
@@ -28,6 +29,11 @@ export type TaskRunnerOptions = {
    */
   readonly mcpServers: () => readonly McpServer[] | Promise<readonly McpServer[]>;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  /**
+   * This computer's turns to run an agent, which a task waits for before its
+   * agent starts. Left out, every task starts as soon as it's next.
+   */
+  readonly turns?: AgentTurns;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion" | "setQuiet">;
   readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard">;
   readonly onWork: (work: WorkState) => void;
