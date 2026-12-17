@@ -8,6 +8,7 @@ import { knownAgents, type WorkState } from "@cribbit/crib/agents";
 import { type AddedCheckout, useCheckouts } from "../../../../checkouts/CheckoutsContext";
 import type { RunningPlace } from "../../../../crib/runner/whereCrittersRun";
 import { AgentsAtOnce } from "./AgentsAtOnce/AgentsAtOnce";
+import { BeyondTasksSetting } from "./BeyondTasksSetting/BeyondTasksSetting";
 import { CrewSize } from "./CrewSize/CrewSize";
 
 import "./hereCheckouts.css";
@@ -113,6 +114,8 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
       {checkouts.atOnce !== undefined && (
         <AgentsAtOnce atOnce={checkouts.atOnce} onLimit={checkouts.limitAgents} />
       )}
+
+      <BeyondTasksSetting beyond={checkouts.beyondTasks} onChange={checkouts.setBeyondTasks} />
 
       {list.length > 0 && (
         <ul className="crib-panel__places">

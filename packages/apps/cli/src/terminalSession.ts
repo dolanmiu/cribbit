@@ -304,7 +304,7 @@ export const startTerminal = (
       runAgent: services.runAgent,
       cwd: async () => services.chatFolder,
       chats: createChatStore(db),
-      willChat: services.chats,
+      willChat: () => services.chats,
       now: Date.now,
       lookEveryMs: lookForChatsEveryMs,
       onNote: own.note,

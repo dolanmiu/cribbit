@@ -349,8 +349,8 @@ most, each a sentence or two, and a runner starts one at most every half an hour
 has added to for three minutes, because the other terminal closed, say, is over without anyone
 saying so. An agent in a chat works in an empty folder (`chat` beside the terminal's files, which
 the desktop app makes there too), with none of the crib's tools, and its runner refuses anything it
-asks to do. A terminal started with `--no-chats` ends any chat its critter is drawn into without
-asking its agent. The rules hold each line to its length, and check
+asks to do. A terminal started with `--no-chats`, or the desktop app with **Chat on the bench on
+their breaks** unticked, ends any chat its critter is drawn into without asking its agent. The rules hold each line to its length, and check
 that a pair's chat lives under the id their two critters make.
 
 The agent is any program that speaks the
@@ -422,8 +422,12 @@ same `plugin-logins.json` (`read_plugin_logins`, `write_plugin_logins`), so a pl
 with `cribbit plugins sign-in` works in the app as well, and one that needs signing in is left out
 and said so once. The app has no sign-in page of its own yet, so signing in to a plugin is done in a
 terminal on the same computer. A plugin's servers send no CORS a web view would need, so the
-window reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side. Nothing in the
-app turns chats or refreshes off yet, as the terminal's `--no-chats` and `--no-refresh` do.
+window reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side.
+
+Under **Beyond their tasks**, the Crib page's checkouts can be kept out of chats and refreshes, as
+the terminal's `--no-chats` and `--no-refresh` do, since each is an agent's turn that costs tokens.
+The choice is this computer's, kept in the window's storage (`cribbit:beyondTasks`), and changes
+the running checkouts at once, cutting no task short.
 
 ### Answering from the meadow
 
@@ -551,7 +555,8 @@ sees the hook at once, and taking the piece away clears it.
 Clicking a piece in Live mode opens its card, which writes out what each hook shows and asks a
 critter with an agent to wire one up, as a task on its queue. While a hook's critter is running in
 a terminal or the desktop app, its runner queues it a task to look the hook up again whenever it's
-due (`hooksDue`, through `createHookAsker`), unless it's a terminal started with `--no-refresh`. Only the runner holding the critter asks,
+due (`hooksDue`, through `createHookAsker`), unless it's a terminal started with `--no-refresh` or
+the desktop app has refreshes turned off. Only the runner holding the critter asks,
 and never while one such task is still to do, so the same refresh is never queued twice.
 
 ### Kanban boards

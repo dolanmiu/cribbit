@@ -98,7 +98,8 @@ there; a board kept in Notion turns away changes made in the crib, so the two ne
 
 While the critter's terminal is running, it copies the board again whenever it's due. **Each copy
 is an agent's turn, which costs tokens**, so pick a schedule to match how often the board changes.
-`cribbit --no-refresh` stops the terminal from asking. To stop keeping the board in Notion, ask a
+`cribbit --no-refresh` stops the terminal from asking, and unticking **Look hooks, boards and notes
+up again when they come due** on the Crib page stops the desktop app. To stop keeping the board in Notion, ask a
 critter to keep it in the crib again: it keeps its cards, and agents change it here from then on.
 
 ### File a copy of a Notion page

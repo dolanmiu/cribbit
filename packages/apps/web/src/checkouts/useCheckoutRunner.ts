@@ -20,6 +20,7 @@ import { runnerSettings } from "@cribbit/models";
 
 import type { Account } from "../account/account";
 import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
+import type { BeyondTasks } from "./rememberedCheckouts";
 import type { ThisComputer } from "./thisComputer";
 
 /** A checkout on this computer, and the critter that lives in it. */
@@ -46,6 +47,8 @@ export type CheckoutRunnerOptions = {
   readonly chatFolder: ThisComputer["chatFolder"];
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: ThisComputer["turns"];
+  /** Whether the agent chats on the bench and asks for refreshes, changed without a restart. */
+  readonly beyondTasks: BeyondTasks;
   /** Hears what each of the checkout's crew's agents is up to, by critter, for the Crib page to show. */
   readonly onWork: (critterId: string, work: WorkState) => void;
 };
@@ -95,17 +98,23 @@ export const useCheckoutRunner = ({
   worktreesFolder,
   chatFolder,
   turns,
+  beyondTasks,
   onWork,
 }: CheckoutRunnerOptions): void => {
   const latest = useRef(crib);
   const look = useRef<((crib: CribSnapshot) => void) | null>(null);
   const report = useRef(onWork);
+  const beyond = useRef(beyondTasks);
   const { cribId } = crib;
   const { uid, displayName } = account;
 
   useEffect(() => {
     report.current = onWork;
   }, [onWork]);
+
+  useEffect(() => {
+    beyond.current = beyondTasks;
+  }, [beyondTasks]);
 
   // Each change to the crib is a fresh look, for the runner's duties and its agent's work.
   useEffect(() => {
@@ -169,7 +178,7 @@ export const useCheckoutRunner = ({
       runAgent,
       cwd: chatFolder,
       chats: cribs.chats,
-      willChat: true,
+      willChat: () => beyond.current.chats,
       now: Date.now,
       lookEveryMs: runnerSettings.dutyTickSeconds * 1000,
       onNote: (line) => own.note(line),
@@ -184,13 +193,16 @@ export const useCheckoutRunner = ({
       now: Date.now,
       onError: (error) => own.note(`Couldn't ask for a refresh: ${messageOf(error)}`),
     });
-    const refresh = (now: CribSnapshot): void =>
-      askForRefreshes({
-        crib: now,
-        furnishings: { furniture: now.furniture, hooks: now.hooks },
-        boards: now.boards,
-        sheets: now.sheets,
-      });
+    const refresh = (now: CribSnapshot): void => {
+      if (beyond.current.refresh) {
+        askForRefreshes({
+          crib: now,
+          furnishings: { furniture: now.furniture, hooks: now.hooks },
+          boards: now.boards,
+          sheets: now.sheets,
+        });
+      }
+    };
     // The folder stays on this computer; the crib only ever hears of the critters.
     const movingIn = new Set<string>();
 
