@@ -42,7 +42,11 @@ Three.js into the CLI.
   on each branch, and what was left uncommitted. The checkout's own critter
   has `checkoutPlace` for that, which measures the checkout and changes
   nothing, since it works in the checkout itself. `terminalSession` starts one crewmate per critter, on one
-  runner with room for the whole crew.
+  runner with room for the whole crew. Work that asks for a pull request is
+  done in a worktree even for the checkout's own critter (`ownPlace` in
+  `crewmate`), from the remote's default branch, and the worktree's
+  `deliver` pushes its branch and opens one with `gh` (`pullRequests`), or
+  finds the one open already.
 - `agents/` is how the terminal starts an AI agent. Running a task with it is
   shared with the desktop app, in `@cribbit/crib/agents` (`runAcpTask`,
   `createTaskRunner`, `knownAgents`), as a client of the Agent Client

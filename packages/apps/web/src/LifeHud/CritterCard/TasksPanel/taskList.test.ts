@@ -57,6 +57,15 @@ describe("taskList", () => {
     expect(rows.map(({ scout }) => scout)).toEqual([true, false]);
   });
 
+  it("says which tasks open a pull request once they're done", () => {
+    const rows = taskList(
+      [task("a", "queued", 0), { ...task("b", "queued", 1), pullRequest: true }],
+      "pip",
+    ).rows;
+
+    expect(rows.map(({ pullRequest }) => pullRequest)).toEqual([false, true]);
+  });
+
   it("says what a task held up by other work is waiting for", () => {
     const list = taskList(
       [

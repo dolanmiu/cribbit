@@ -23,6 +23,7 @@ type TasksPanelProps = {
 
 /** What a question to look into says on its row. */
 const justLooking = "Just looking, changing nothing";
+const openingPullRequest = "Opens a pull request when it's done";
 
 /**
  * The selected critter's queue, and where to add to it. Anyone in the crib
@@ -59,6 +60,7 @@ export const TasksPanel = ({
                 title={[
                   row.from === null ? row.title : `${row.from} asked: ${row.title}`,
                   row.scout ? justLooking : null,
+                  row.pullRequest ? openingPullRequest : null,
                   row.agent,
                   row.after,
                 ]
@@ -69,6 +71,9 @@ export const TasksPanel = ({
                   <span className="task-row__from">{`${row.from} asked`}</span>
                 )}
                 {row.scout ? <span className="task-row__from">{justLooking}</span> : null}
+                {row.pullRequest ? (
+                  <span className="task-row__from">{openingPullRequest}</span>
+                ) : null}
                 {row.agent === null ? null : <span className="task-row__from">{row.agent}</span>}
                 {row.after === null ? null : <span className="task-row__from">{row.after}</span>}
                 {row.title}

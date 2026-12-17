@@ -232,6 +232,7 @@ describe("PopupApp", () => {
       createdBy: "pip-uid",
       agent: "codex",
       scout: true,
+      pullRequest: false,
     });
   });
 

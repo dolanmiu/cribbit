@@ -1,5 +1,8 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
+import { limits } from "@cribbit/models";
+
+import type { NewKeepsake } from "../firestore/keepsakeStore";
 import type { AgentOutcome } from "./agentTask";
 
 /**
@@ -16,13 +19,55 @@ export type Workplace = {
    * was left, for whoever looks it over; `null` when it left nothing.
    */
   readonly leave: () => Promise<string | null>;
+  /**
+   * Delivers finished work as a pull request, once the place is left: pushes
+   * its branch and opens one, or finds the one already open for it. Only a
+   * place on a branch of its own can; work done in the checkout itself stays
+   * where the person left it.
+   */
+  readonly deliver?: (work: PullRequestWords) => Promise<Delivered>;
 };
 
-/** Makes the place an agent does a task in, from the task's id and title. */
+/** What a pull request says: the task, and what its agent said it did. */
+export type PullRequestWords = { readonly title: string; readonly body: string };
+
+/** What came of delivering work as a pull request. */
+export type Delivered = {
+  /** What the task's report says of it. */
+  readonly line: string;
+  /** The pull request's address, left as the task's keepsake; `null` when none was opened. */
+  readonly pullRequest: string | null;
+};
+
+/**
+ * Makes the place an agent does a task in, from the task's id and title, and
+ * whether its work is to be delivered as a pull request, which a place makes
+ * ready for: on a branch of its own, from what the remote has.
+ */
 export type Workplaces = (task: {
   readonly id: string;
   readonly title: string;
+  readonly pullRequest?: boolean;
 }) => Promise<Workplace>;
+
+/** The keepsake a pull request finished work was delivered in is left as, for its task. */
+export const pullRequestKeepsake = (
+  task: { readonly id: string; readonly critterId: string; readonly title: string },
+  address: string,
+): NewKeepsake => ({
+  id: crypto.randomUUID(),
+  taskId: task.id,
+  critterId: task.critterId,
+  title: `Pull request: ${task.title}`.slice(0, limits.title),
+  place: "web",
+  where: address,
+});
+
+/** What a task asking for a pull request says where nothing could open one. */
+const nowhereToDeliver: Delivered = {
+  line: "Its work stays where it was done: only the terminal opens pull requests so far.",
+  pullRequest: null,
+};
 
 const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);
@@ -39,7 +84,12 @@ export const workIn = async (
   place: Promise<Workplace> | null,
   servers: readonly McpServer[] | Promise<readonly McpServer[]>,
   start: (mcpServers: readonly McpServer[], place: Workplace | null) => Promise<AgentOutcome>,
-): Promise<{ readonly outcome: AgentOutcome; readonly left: string | null }> => {
+  delivery?: { readonly title: string },
+): Promise<{
+  readonly outcome: AgentOutcome;
+  readonly left: string | null;
+  readonly pullRequest: string | null;
+}> => {
   const outcome = await (
     servers instanceof Promise || place !== null
       ? Promise.all([servers, place]).then(([given, at]) => start(given, at))
@@ -55,6 +105,38 @@ export const workIn = async (
               .catch((error: unknown) => `Its workplace wasn't tidied away: ${messageOf(error)}`),
           (): null => null,
         );
+  const delivered =
+    delivery === undefined || !outcome.ok
+      ? null
+      : await deliverFrom(place, {
+          title: delivery.title,
+          body: outcome.said ?? outcome.summary,
+        });
 
-  return { outcome, left };
+  return {
+    outcome,
+    left:
+      [left, delivered?.line].filter((line): line is string => line != null).join("\n\n") || null,
+    pullRequest: delivered?.pullRequest ?? null,
+  };
+};
+
+/** Has finished work delivered as a pull request from `place`, saying why where it wasn't. */
+const deliverFrom = async (
+  place: Promise<Workplace> | null,
+  words: PullRequestWords,
+): Promise<Delivered | null> => {
+  const at = await place?.catch((): null => null);
+
+  // A place that couldn't be made has already failed its task.
+  if (place != null && at == null) {
+    return null;
+  }
+
+  return at?.deliver === undefined
+    ? nowhereToDeliver
+    : at.deliver(words).catch((error: unknown) => ({
+        line: `Couldn't open a pull request: ${messageOf(error)}`,
+        pullRequest: null,
+      }));
 };

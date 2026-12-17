@@ -20,6 +20,8 @@ export type TaskRow = {
   readonly agent: string | null;
   /** Whether it's a question to look into, which its agent answers changing nothing. */
   readonly scout: boolean;
+  /** Whether its work is opened as a pull request once it's done. */
+  readonly pullRequest: boolean;
 };
 
 /** A critter's tasks as the card lists them. */
@@ -102,7 +104,7 @@ export const taskList = (
           : ` (${nameOf(latest.critterId, "another critter")})`) +
         (latest.state === "failed" ? ", which didn't finish" : "");
   const row = (task: QueuedTask): TaskRow => {
-    const { id, title, state, queuedBy, stop, agent, scout } = task;
+    const { id, title, state, queuedBy, stop, agent, scout, pullRequest } = task;
     const awaited = state === "queued" ? awaitedBy(task, { tasks }) : [];
 
     return {
@@ -121,6 +123,7 @@ export const taskList = (
           ? null
           : `With ${knownAgents.find(({ id }) => id === agent)?.label ?? agent}`,
       scout,
+      pullRequest,
     };
   };
 

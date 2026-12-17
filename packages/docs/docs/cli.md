@@ -233,6 +233,14 @@ every time, set `CRIBBIT_AGENT` to its name instead.
   asks you to let its agent edit a file or run a command: the terminal says no for you, as
   **Not allowed, only looking: Run npm install**. An agent with a mode of its own for changing
   nothing, such as Codex's `read-only`, is put in it too.
+- **A pull request.** A task that asks for one is done in a worktree on a branch of its own, even
+  your own critter's, started from the remote's default branch, so the pull request holds only its
+  work. Its agent is told to end by saying what it changed and why. Once it's done, the terminal
+  pushes the branch to `origin` and opens a pull request with
+  [`gh`](https://cli.github.com), as whoever `gh` is signed in as, with that as its description:
+  **Opened a pull request for it: https://github.com/…/pull/7**. Work sent back or tried again is
+  pushed to the pull request already open. If the agent committed nothing, `gh` isn't installed,
+  or the push is refused, the report says so, and the branch keeps the work.
 
 When a task ends, the terminal says what it cost: **It took 12 min, 48k tokens, and $0.84.**
 Tokens and money show only where the agent says them over ACP; time always shows.

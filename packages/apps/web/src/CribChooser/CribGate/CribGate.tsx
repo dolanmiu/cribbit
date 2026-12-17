@@ -161,6 +161,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
         createdBy: uid,
         agent: asks?.agent ?? null,
         scout: asks?.scout ?? false,
+        pullRequest: asks?.pullRequest ?? false,
       }),
     [cribs, cribId, uid, crib],
   );

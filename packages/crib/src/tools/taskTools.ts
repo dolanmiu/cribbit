@@ -114,7 +114,9 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         "it, name that work's task_id in `after`, and the step waits until it's done. A task " +
         "that suits a cheaper, faster or stronger agent than the critter's own can name one in " +
         "`agent`. A question to look into rather than a change, such as why the build is slow, " +
-        "is a `scout` task: its agent changes nothing, and files what it found as a note.",
+        "is a `scout` task: its agent changes nothing, and files what it found as a note. " +
+        "Work someone wants to look over before it lands can ask for a `pull_request`: it's " +
+        "done on a branch of its own, pushed, and opened as a pull request once it's done.",
       inputSchema: z.object({
         critter_id: z.string().describe("Which critter, from list_critters"),
         title: z
@@ -137,9 +139,13 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
           .boolean()
           .optional()
           .describe("True for a question to look into, which its agent answers changing nothing"),
+        pull_request: z
+          .boolean()
+          .optional()
+          .describe("True to have the work pushed and opened as a pull request once it's done"),
       }),
     },
-    async ({ critter_id, title, after = [], agent, scout = false }) => {
+    async ({ critter_id, title, after = [], agent, scout = false, pull_request = false }) => {
       const words = title.trim();
 
       if (words.length === 0 || words.length > limits.title) {
@@ -155,6 +161,10 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
 
       if (agent !== undefined && !knownAgents.some(({ id }) => id === agent)) {
         return said(`There's no agent called "${agent}". Name one of ${agentIds}.`, true);
+      }
+
+      if (scout && pull_request) {
+        return said("A scout task changes nothing, so it has no pull request to open.", true);
       }
 
       const waitsFor = [...new Set(after)];
@@ -204,6 +214,7 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         after: waitsFor,
         agent,
         scout,
+        pullRequest: pull_request,
       });
       queued += 1;
 

@@ -104,6 +104,8 @@ export type QueuedTask = {
   readonly agent: string | null;
   /** Whether it's a question to look into, which its agent answers changing nothing. */
   readonly scout: boolean;
+  /** Whether its work is delivered as a pull request, from a branch of its own. */
+  readonly pullRequest: boolean;
   /** The conversation its agent opened, for another try to pick up; `null` before then. */
   readonly session: TaskSession | null;
 };
