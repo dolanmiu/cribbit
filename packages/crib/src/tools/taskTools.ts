@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { limits, mostWaitedFor } from "@cribbit/models";
 
+import { knownAgents } from "../agents/knownAgents";
 import type { TaskWrites } from "../firestore";
 import type { Household, HouseholdCritter, HouseholdStore } from "../firestore/householdStore";
 import { isLive } from "../runner/runnerDuties";
@@ -32,6 +33,9 @@ export const sharingLimits = {
   /** How many tasks may wait for a critter before agents stop adding to its queue. */
   waitingAtMost: 20,
 } as const;
+
+/** The agents a task may ask for, by name, as an agent names them. */
+const agentIds = knownAgents.map(({ id }) => id).join(", ");
 
 /** How a critter stands for work, as an agent reads it. */
 const critterLine = (
@@ -107,7 +111,9 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         "asked you to, or it plainly belongs in another critter's checkout. The household " +
         "sees every task you queue, marked as yours, and can take it back before it starts. " +
         "When a step needs another's work first, such as a migration before the API that uses " +
-        "it, name that work's task_id in `after`, and the step waits until it's done.",
+        "it, name that work's task_id in `after`, and the step waits until it's done. A task " +
+        "that suits a cheaper, faster or stronger agent than the critter's own can name one in " +
+        "`agent`.",
       inputSchema: z.object({
         critter_id: z.string().describe("Which critter, from list_critters"),
         title: z
@@ -120,9 +126,15 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
             `Up to ${mostWaitedFor} tasks it waits for, by the task_id queue_task gave back: ` +
               "it isn't started until each is done, whichever critter does it",
           ),
+        agent: z
+          .string()
+          .optional()
+          .describe(
+            `The agent that does it, one of ${agentIds}; left out, the critter's own agent does`,
+          ),
       }),
     },
-    async ({ critter_id, title, after = [] }) => {
+    async ({ critter_id, title, after = [], agent }) => {
       const words = title.trim();
 
       if (words.length === 0 || words.length > limits.title) {
@@ -134,6 +146,10 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
           `You've queued ${sharingLimits.queuedByOneAgent} tasks already: ask the person before sharing out more.`,
           true,
         );
+      }
+
+      if (agent !== undefined && !knownAgents.some(({ id }) => id === agent)) {
+        return said(`There's no agent called "${agent}". Name one of ${agentIds}.`, true);
       }
 
       const waitsFor = [...new Set(after)];
@@ -181,6 +197,7 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         createdBy: uid,
         queuedBy: critterId,
         after: waitsFor,
+        agent,
       });
       queued += 1;
 

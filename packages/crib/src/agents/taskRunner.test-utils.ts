@@ -75,7 +75,11 @@ export const startRunner = (
   workplace?: Workplaces,
   turns?: AgentTurns,
 ) => {
-  const runs: { task: AgentTask; finish: (outcome: AgentOutcome) => void }[] = [];
+  const runs: {
+    launch: readonly string[];
+    task: AgentTask;
+    finish: (outcome: AgentOutcome) => void;
+  }[] = [];
   const work: WorkState[] = [];
   const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
   const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
@@ -99,9 +103,9 @@ export const startRunner = (
     agent,
     mcpServers: () => [],
     // Like a real agent, it stops when told to.
-    runAgent: (_launch, task) =>
+    runAgent: (launch, task) =>
       new Promise((finish) => {
-        runs.push({ task, finish });
+        runs.push({ launch, task, finish });
         task.signal.addEventListener("abort", () =>
           finish({ ok: false, summary: "Stopped before it finished." }),
         );

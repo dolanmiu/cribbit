@@ -69,13 +69,14 @@ export const OpenCrib = ({ backend, uid, cribs, cribId, onChoose }: OpenCribProp
             });
           }}
           // A new task goes to the back of the critter's queue as the popup last saw it.
-          onQueue={(critterId, title) =>
+          onQueue={(critterId, title, agent) =>
             backend.queueTask(cribId, {
               id: crypto.randomUUID(),
               critterId,
               title,
               order: nextOrder(crib, critterId),
               createdBy: uid,
+              agent,
             })
           }
         />

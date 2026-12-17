@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useId, useState } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
 import { Input } from "@cribbit/core/ui/components/input";
@@ -6,10 +6,22 @@ import { limits } from "@cribbit/models";
 
 import "./taskForm.css";
 
+/** An agent a task may ask for by name. */
+export type OfferedAgent = { readonly id: string; readonly label: string };
+
 type TaskFormProps = {
   critterName: string;
-  /** Queues the task; it rejects when the crib turned the write down. */
-  onQueue: (title: string) => Promise<void>;
+  /**
+   * Queues the task, asking for `agent` by name, or `null` to leave it to the
+   * critter's own; it rejects when the crib turned the write down.
+   */
+  onQueue: (title: string, agent: string | null) => Promise<void>;
+  /**
+   * The agents a task may ask for instead of the critter's own, since some
+   * work suits a cheaper or faster agent and some a stronger one. Left out,
+   * every task is left to the critter's own.
+   */
+  agents?: readonly OfferedAgent[];
   /**
    * Tells the critter's agent what's typed as it works, instead of queueing
    * it; says whether the message was left for it. Given only while the
@@ -27,10 +39,15 @@ type Note = { readonly tone: "queued" | "failed"; readonly text: string };
  *
  * While the critter is at work, the same line can go to its agent now
  * instead, to change the course of the work in hand rather than wait its turn.
+ *
+ * The agent chosen stays chosen, and in sight, for the next task, so a run of
+ * small tasks can go to the same cheaper agent.
  */
-export const TaskForm = ({ critterName, onQueue, onTell }: TaskFormProps) => {
+export const TaskForm = ({ critterName, onQueue, agents = [], onTell }: TaskFormProps) => {
   const [title, setTitle] = useState("");
+  const [agent, setAgent] = useState<string | null>(null);
   const [note, setNote] = useState<Note | null>(null);
+  const agentField = useId();
   const task = title.trim();
 
   // The field empties at once, and gets the words back if they didn't land.
@@ -53,7 +70,10 @@ export const TaskForm = ({ critterName, onQueue, onTell }: TaskFormProps) => {
 
     if (task !== "") {
       send(
-        onQueue(task).then(() => ({ tone: "queued", text: `Added to ${critterName}'s queue.` })),
+        onQueue(task, agent).then(() => ({
+          tone: "queued",
+          text: `Added to ${critterName}'s queue.`,
+        })),
         "That task didn't save. Try again.",
       );
     }
@@ -97,6 +117,23 @@ export const TaskForm = ({ critterName, onQueue, onTell }: TaskFormProps) => {
           </Button>
         )}
       </div>
+      {agents.length === 0 ? null : (
+        <div className="task-form__agent">
+          <label htmlFor={agentField}>Agent</label>
+          <select
+            id={agentField}
+            onChange={(event) => setAgent(event.target.value === "" ? null : event.target.value)}
+            value={agent ?? ""}
+          >
+            <option value="">{`${critterName}'s own`}</option>
+            {agents.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <p aria-live="polite" className="task-form__note" data-tone={note?.tone}>
         {note?.text}
       </p>

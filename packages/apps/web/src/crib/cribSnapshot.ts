@@ -116,8 +116,11 @@ export type OpenCrib = {
    * stored plan is still `from`; says whether it did.
    */
   readonly restorePlan: (from: BuildPlan, to: BuildPlan) => Promise<boolean>;
-  /** Adds a task to the end of a critter's queue, as the signed-in player. */
-  readonly queueTask: (critterId: string, title: string) => Promise<void>;
+  /**
+   * Adds a task to the end of a critter's queue, as the signed-in player,
+   * asking for `agent` by name; left out or `null`, it's left to the critter's own.
+   */
+  readonly queueTask: (critterId: string, title: string, agent?: string | null) => Promise<void>;
   /** Takes a task back out of its queue, if no agent has started on it. */
   readonly withdrawTask: (taskId: string) => void;
   /**

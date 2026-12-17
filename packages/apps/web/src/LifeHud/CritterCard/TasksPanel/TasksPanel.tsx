@@ -1,6 +1,7 @@
 import { Button } from "@cribbit/core/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import { TaskForm } from "@cribbit/core/ui/critters/TaskForm";
+import { knownAgents } from "@cribbit/crib/agents";
 
 import type { Critter } from "../../../critters/critter";
 import { CloseIcon, StopIcon } from "../../HudIcon";
@@ -13,7 +14,7 @@ type TasksPanelProps = {
   list: TaskList;
   /** Where the critter's agent runs, or `null` for a critter with no agent. */
   place: string | null;
-  onQueue: (title: string) => Promise<void>;
+  onQueue: (title: string, agent: string | null) => Promise<void>;
   onWithdraw: (taskId: string) => void;
   /** Tells the agent of the task in hand something, and says whether it was left for it. */
   onTell: (taskId: string, text: string) => Promise<boolean>;
@@ -54,6 +55,7 @@ export const TasksPanel = ({
                 className="task-row__title"
                 title={[
                   row.from === null ? row.title : `${row.from} asked: ${row.title}`,
+                  row.agent,
                   row.after,
                 ]
                   .filter((line) => line !== null)
@@ -62,6 +64,7 @@ export const TasksPanel = ({
                 {row.from === null ? null : (
                   <span className="task-row__from">{`${row.from} asked`}</span>
                 )}
+                {row.agent === null ? null : <span className="task-row__from">{row.agent}</span>}
                 {row.after === null ? null : <span className="task-row__from">{row.after}</span>}
                 {row.title}
               </span>
@@ -112,6 +115,7 @@ export const TasksPanel = ({
       {list.spent !== null && <p className="tasks-panel__more">{`So far, ${list.spent}`}</p>}
 
       <TaskForm
+        agents={knownAgents}
         critterName={critter.name}
         key={critter.id}
         onQueue={onQueue}

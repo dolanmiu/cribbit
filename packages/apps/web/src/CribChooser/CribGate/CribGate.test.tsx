@@ -84,6 +84,7 @@ describe("CribGate", () => {
       title: "Fix the flaky test",
       order: 1,
       createdBy: pip.uid,
+      agent: null,
     });
     expect(cribs.withdraw).toHaveBeenCalledWith("crib-1", "pip-task");
   });

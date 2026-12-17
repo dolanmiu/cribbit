@@ -24,7 +24,7 @@ type CritterView = "needs" | "tasks";
 type CritterCardProps = {
   critter: Critter;
   crib: InhabitedCrib;
-  onQueue: (critterId: string, title: string) => Promise<void>;
+  onQueue: (critterId: string, title: string, agent: string | null) => Promise<void>;
   onWithdraw: (taskId: string) => void;
   onTell: (taskId: string, text: string) => Promise<boolean>;
   onStop: (taskId: string) => void;
@@ -151,7 +151,7 @@ export const CritterCard = ({
           <TasksPanel
             critter={critter}
             list={tasks}
-            onQueue={(title) => onQueue(critter.id, title)}
+            onQueue={(title, agent) => onQueue(critter.id, title, agent)}
             onStop={onStop}
             onTell={onTell}
             onWithdraw={onWithdraw}

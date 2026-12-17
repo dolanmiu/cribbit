@@ -288,8 +288,12 @@ To split a job into steps, queue the first and name its `task_id` in the next on
 next step waits until that work is done, whichever critter does it, while its critter gets on
 with the rest of its queue.
 
+A task that suits a cheaper, faster or stronger agent than the critter's own can name one in
+`agent`. An agent Cribbit doesn't know is refused.
+
 | Input        | Type     | What it is                                                             |
 | ------------ | -------- | ---------------------------------------------------------------------- |
 | `critter_id` | string   | Which critter, from `list_critters`                                    |
 | `title`      | string   | The task, as its agent will read it, in up to 200 letters              |
 | `after`      | string[] | Optional: up to 5 tasks it waits for, by the `task_id` queue_task gave |
+| `agent`      | string   | Optional: the agent that does it: `claude`, `codex`, `gemini`, `qwen`  |

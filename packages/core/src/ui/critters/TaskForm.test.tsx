@@ -17,9 +17,39 @@ describe("TaskForm", () => {
     await user.type(screen.getByRole("textbox", { name: "New task for Bramble" }), "  Tidy up ");
     await user.click(screen.getByRole("button", { name: "Queue" }));
 
-    expect(onQueue).toHaveBeenCalledWith("Tidy up");
+    expect(onQueue).toHaveBeenCalledWith("Tidy up", null);
     expect(screen.getByRole("textbox", { name: "New task for Bramble" })).toHaveValue("");
     expect(await screen.findByText("Added to Bramble's queue.")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Agent" })).toBeNull();
+  });
+
+  it("asks for the agent chosen, keeping it chosen for the next task", async () => {
+    const onQueue = vi.fn(async () => {});
+    const user = userEvent.setup();
+    const agents = [
+      { id: "claude", label: "Claude" },
+      { id: "qwen", label: "Qwen Code" },
+    ];
+    render(<TaskForm agents={agents} critterName="Bramble" onQueue={onQueue} />);
+    const agent = screen.getByRole("combobox", { name: "Agent" });
+    const field = screen.getByRole("textbox", { name: "New task for Bramble" });
+
+    expect(agent).toHaveDisplayValue("Bramble's own");
+
+    await user.selectOptions(agent, "Qwen Code");
+    await user.type(field, "Rename a variable");
+    await user.click(screen.getByRole("button", { name: "Queue" }));
+    await user.type(field, "Rename another");
+    await user.click(screen.getByRole("button", { name: "Queue" }));
+    await user.selectOptions(agent, "Bramble's own");
+    await user.type(field, "Redesign the schema");
+    await user.click(screen.getByRole("button", { name: "Queue" }));
+
+    expect(onQueue.mock.calls).toEqual([
+      ["Rename a variable", "qwen"],
+      ["Rename another", "qwen"],
+      ["Redesign the schema", null],
+    ]);
   });
 
   it("offers to tell the critter's agent now only while it's at work", async () => {

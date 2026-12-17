@@ -151,13 +151,14 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
   );
   // A new task goes to the back of the critter's queue as this player last saw it.
   const queueTask = useCallback(
-    (critterId: string, title: string) =>
+    (critterId: string, title: string, agent: string | null = null) =>
       cribs.queue(cribId, {
         id: crypto.randomUUID(),
         critterId,
         title,
         order: nextOrder(crib, critterId),
         createdBy: uid,
+        agent,
       }),
     [cribs, cribId, uid, crib],
   );

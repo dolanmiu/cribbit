@@ -31,6 +31,23 @@ describe("taskList", () => {
     expect(taskList([task("d", "queued", 0)], "pip").spent).toBeNull();
   });
 
+  it("says which agent a task asked for, if it asked for one", () => {
+    const rows = taskList(
+      [
+        { ...task("a", "queued", 0), agent: "codex" },
+        { ...task("b", "queued", 1), agent: "from-a-newer-cribbit" },
+        task("c", "queued", 2),
+      ],
+      "pip",
+    ).rows;
+
+    expect(rows.map(({ agent }) => agent)).toEqual([
+      "With Codex",
+      "With from-a-newer-cribbit",
+      null,
+    ]);
+  });
+
   it("says what a task held up by other work is waiting for", () => {
     const list = taskList(
       [
