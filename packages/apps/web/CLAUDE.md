@@ -123,6 +123,14 @@ listeners, for every player in the crib at once.
   the index in `packages/firestore-rules/firestore.indexes.json` in production.
 - `npm run emulators` from the root runs Auth and Firestore locally with the
   built rules; pair it with `VITE_FIREBASE_EMULATORS=true`.
+  `VITE_FIREBASE_AUTH_EMULATOR_HOST` and `VITE_FIRESTORE_EMULATOR_HOST` point
+  it at emulators on other ports.
+- `npm run build:e2e` builds the app into `dist-e2e` for the end-to-end stack
+  (`packages/e2e`), from `.env.e2e`: its `demo-cribbit` project and the
+  stack's emulators on 9280 and 8280. That file holds no secrets, so it's the
+  one env file committed. The e2e suite finds things the way people do, by
+  role and name, so renaming a button or a landmark such as `Meadow controls`
+  means updating `packages/e2e` too.
 
 ## Checkouts in the desktop app
 

@@ -1,0 +1,6 @@
+*
+!firebase.json
+!package-lock.json
+!packages/firestore-rules/dist/firestore.rules
+!packages/firestore-rules/firestore.indexes.json
+!packages/e2e/emulator-healthcheck

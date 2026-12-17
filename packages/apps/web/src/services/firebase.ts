@@ -11,6 +11,21 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+/** An emulator's address, as Firebase's own `*_EMULATOR_HOST` variables write it. */
+type EmulatorAddress = { readonly host: string; readonly port: number };
+
+/**
+ * Where an emulator listens: the port `npm run emulators` starts it on, unless
+ * the build names another. The end-to-end stack's build does, so the stack can
+ * run beside the emulators someone has open for development.
+ */
+const emulatorAt = (configured: string | undefined, fallback: string): EmulatorAddress => {
+  const address = configured?.trim() || fallback;
+  const colon = address.lastIndexOf(":");
+
+  return { host: address.slice(0, colon), port: Number(address.slice(colon + 1)) };
+};
+
 /** The Firebase services the web app uses, made once at startup. */
 export type FirebaseServices = {
   readonly app: FirebaseApp;
@@ -43,8 +58,19 @@ export const initializeFirebase = (): FirebaseServices | null => {
   const db = getFirestore(app);
 
   if (import.meta.env.VITE_FIREBASE_EMULATORS === "true") {
-    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-    connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    const authEmulator = emulatorAt(
+      import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_HOST,
+      "127.0.0.1:9099",
+    );
+    const firestoreEmulator = emulatorAt(
+      import.meta.env.VITE_FIRESTORE_EMULATOR_HOST,
+      "127.0.0.1:8080",
+    );
+
+    connectAuthEmulator(auth, `http://${authEmulator.host}:${authEmulator.port}`, {
+      disableWarnings: true,
+    });
+    connectFirestoreEmulator(db, firestoreEmulator.host, firestoreEmulator.port);
   }
 
   return { app, auth, db };

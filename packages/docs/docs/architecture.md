@@ -20,6 +20,7 @@ packages/
 ├── crib/             How a crib runs, shared by every computer that runs one
 ├── models/           The shape of every Firestore document
 ├── firestore-rules/  The Firestore rules, written in typed TypeScript
+├── e2e/              The web app's end-to-end tests, in real browsers against the emulators
 ├── docs/             This documentation site
 └── tooling/          Shared lint, format and Vite configuration
 ```

@@ -1,10 +1,12 @@
 node_modules/
 .turbo/
 dist/
+dist-e2e/
 .docusaurus/
 packages/docs/build/
 coverage/
 .env
 .env.*
 !.env.example
+!packages/apps/web/.env.e2e
 *-debug.log

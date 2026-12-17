@@ -11,6 +11,7 @@ export default defineConfig([
   globalIgnores([
     "coverage/**",
     "**/dist/**",
+    "**/dist-e2e/**",
     "**/target/**",
     "**/.turbo/**",
     "**/.docusaurus/**",

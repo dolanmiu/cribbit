@@ -30,7 +30,10 @@ updates:
           - ">=31.3.0"
 
   - package-ecosystem: github-actions
-    directory: /
+    # The workflows, and the composite actions they run.
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
     commit-message:
