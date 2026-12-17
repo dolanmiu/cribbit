@@ -243,7 +243,9 @@ task, without restarting anything.
 `cribbit agents limit off` lifts it. The limit is kept in `agents.json` beside the terminal's other
 files, and each agent at work holds a turn in its `agent-turns` folder, named for the terminal
 holding it. A terminal that ends without giving its turns back, such as one that crashed, frees
-them as soon as another looks. Chats on a critter's breaks are short and don't take a turn.
+them as soon as another looks. Chats on a critter's breaks are short and don't take a turn. The
+desktop app keeps to the same limit, takes its turns from the same folder, and sets the limit under
+**Agents at once** on its Crib page.
 
 ## The crib's tools
 

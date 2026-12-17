@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_turns;
 mod agents;
 mod checkouts;
 mod crib_tools;
@@ -25,6 +26,10 @@ fn main() {
             crib_tools::close_crib_tools,
             checkouts::this_machine,
             checkouts::choose_checkout,
+            agent_turns::take_agent_turn,
+            agent_turns::give_agent_turn,
+            agent_turns::agents_at_once,
+            agent_turns::set_agents_at_once,
         ])
         .setup(|app| {
             // Asked for now, so the first agent doesn't wait on the person's shell.

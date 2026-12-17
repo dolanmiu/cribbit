@@ -323,6 +323,13 @@ the person's environment, so the agent is started with their login shell's inste
 `PATH` that finds `npx` and the API keys set in their profile. With no terminal to answer in, the
 agent asks in the meadow, on its critter's card.
 
+**Agents at once** caps how many agents work together on this computer, across every checkout the
+app runs and every terminal there. It's the same limit as `cribbit agents limit` (see
+[the CLI](./cli.md#how-many-agents-work-at-once)), kept in the terminal's `agents.json`. Each task
+takes a turn from the terminal's `agent-turns` folder before its agent starts, through the app's
+Rust side, and gives it back as it ends. Past the limit, a task stays queued, and its critter says
+it's waiting its turn, until another agent's task ends.
+
 The checkouts' folders are remembered on that computer, for each crib and each person, and never
 written to the crib: only their critters' homes are. **Stop** stops running a checkout here, and
 its critter waits for its terminal or the desktop app, like any critter whose computer has gone.

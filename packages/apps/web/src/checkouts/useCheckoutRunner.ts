@@ -22,6 +22,8 @@ export type CheckoutRunnerOptions = {
   readonly agent: AgentChoice;
   readonly runAgent: ThisComputer["runAgent"];
   readonly hostCribTools: ThisComputer["hostCribTools"];
+  /** This computer's turns to run an agent, which each task waits for. */
+  readonly turns?: ThisComputer["turns"];
   /** Hears what the checkout's agent is up to, for the Crib page to show. */
   readonly onWork: (work: WorkState) => void;
 };
@@ -57,6 +59,7 @@ export const useCheckoutRunner = ({
   agent,
   runAgent,
   hostCribTools,
+  turns,
   onWork,
 }: CheckoutRunnerOptions): void => {
   const latest = useRef(crib);
@@ -106,6 +109,7 @@ export const useCheckoutRunner = ({
       // The crib's plugins reach agents through the terminal for now.
       mcpServers: () => cribTools,
       runAgent,
+      turns,
       writes: cribs,
       tasks: cribs,
       onWork: (state) => report.current(state),
@@ -141,5 +145,5 @@ export const useCheckoutRunner = ({
         cribs.stopRunner(cribId, runner.id).catch(overtaken);
       });
     };
-  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent, hostCribTools]);
+  }, [cribs, cribId, uid, displayName, checkout, agent, runAgent, hostCribTools, turns]);
 };

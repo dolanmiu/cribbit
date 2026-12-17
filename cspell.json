@@ -78,7 +78,9 @@
     "venv",
     "commondir",
     "firebaseapp",
-    "appspot"
+    "appspot",
+    "tasklist",
+    "EPERM"
   ],
   "ignorePaths": [
     "**/dist/**",

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkoutCritter } from "@cribbit/crib";
-import { type AgentOutcome, knownAgents } from "@cribbit/crib/agents";
+import { type AgentOutcome, type AgentTurns, knownAgents } from "@cribbit/crib/agents";
 import { olderTaskDefaults } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
@@ -21,6 +21,9 @@ const burrow = "/Users/pip/git/burrow";
 /** How an agent reaches the crib's tools, as this computer hosts them. */
 const bridge = { name: "cribbit", command: "/usr/local/bin/node", args: [], env: [] };
 
+/** How a turn to run an agent is given back, once its task ends. */
+const giveBack = vi.fn();
+
 /** A computer whose folder picker hands over `folders` in turn, then nothing. */
 const fakeComputer = (folders: string[] = [burrow]) => {
   return {
@@ -31,6 +34,9 @@ const fakeComputer = (folders: string[] = [burrow]) => {
       servers: [bridge],
       stop: async () => {},
     })),
+    turns: { take: vi.fn<AgentTurns["take"]>(async () => giveBack) },
+    agentsAtOnce: vi.fn(async (): Promise<number | null> => 4),
+    setAgentsAtOnce: vi.fn<ThisComputer["setAgentsAtOnce"]>(async () => {}),
   } satisfies ThisComputer;
 };
 
@@ -67,6 +73,7 @@ const desktopRunner = (cribs: ReturnType<typeof createFakeCribs>["cribs"], home:
 
 afterEach(() => {
   window.localStorage.clear();
+  giveBack.mockClear();
 });
 
 describe("ComputerCheckouts", () => {
@@ -134,6 +141,8 @@ describe("ComputerCheckouts", () => {
       { cribId: "crib-1", critterId: home, uid: pip.uid },
       expect.any(Function),
     );
+    // It took this computer's turn to run an agent first, shared with its terminals.
+    expect(computer.turns.take).toHaveBeenCalledOnce();
     expect(await screen.findByText("Working on: Fix the flaky clock test")).toBeInTheDocument();
 
     // A piece its agent works at through the crib's tools sends its critter there.
@@ -159,6 +168,7 @@ describe("ComputerCheckouts", () => {
       report: "Fixed the race in the clock test.",
       uid: pip.uid,
     });
+    expect(giveBack).toHaveBeenCalledOnce();
   });
 
   it("remembers this computer's checkouts and agent for the next time the crib opens", async () => {
@@ -194,6 +204,37 @@ describe("ComputerCheckouts", () => {
     );
     // Its agent's bridge to the crib's tools is hung up on too.
     expect(stopTools).toHaveBeenCalled();
+  });
+
+  it("sets how many agents work at once on this computer, its terminals' too", async () => {
+    const computer = fakeComputer();
+    const { user } = renderCheckouts(computer);
+
+    expect(await screen.findByRole("button", { name: "4" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await user.click(screen.getByRole("button", { name: "2" }));
+    expect(computer.setAgentsAtOnce).toHaveBeenLastCalledWith(2);
+    expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-pressed", "true");
+
+    computer.setAgentsAtOnce.mockRejectedValueOnce(new Error("read-only"));
+    await user.click(screen.getByRole("button", { name: "Any" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("That didn't save. Try again.");
+    expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("offers a limit set in a terminal beside the usual ones", async () => {
+    const computer = fakeComputer();
+
+    computer.agentsAtOnce.mockResolvedValue(5);
+    renderCheckouts(computer);
+
+    expect(await screen.findByRole("button", { name: "5" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("says when the folder chosen already runs here, and does nothing if none is", async () => {
