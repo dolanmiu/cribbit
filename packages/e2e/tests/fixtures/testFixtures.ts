@@ -1,6 +1,7 @@
 /**
  * The fixtures every spec builds on: the people it acts as, signed-in browsers
- * for them, and the guard that keeps those browsers off the internet.
+ * for them, and the guard that keeps those browsers off the internet, noting
+ * what went wrong in them for a test that fails.
  */
 import {
   type BrowserContext,
@@ -11,6 +12,7 @@ import {
 } from "@playwright/test";
 
 import { createTestUser, type TestUser } from "../emulator/accounts";
+import { attachBrowserErrors, recordBrowserErrors } from "./browserErrors";
 import { guardEgress } from "./egress";
 import { meadow, meadowTimeout, signInWithGoogle } from "./util";
 
@@ -84,6 +86,7 @@ export const test = base.extend<{
   ) => {
     const contexts: BrowserContext[] = [];
     const refused: (readonly string[])[] = [];
+    const errors: (readonly string[])[] = [];
 
     // Someone else's browser signs a second person in, which takes about as
     // long again as the first.
@@ -100,15 +103,17 @@ export const test = base.extend<{
       });
 
       contexts.push(context);
-      // The fixture's own context is guarded by the `context` override below;
-      // one made here isn't, so it's guarded by hand.
+      // The fixture's own context is guarded and watched by the `context`
+      // override below; one made here isn't, so it's done by hand.
       refused.push(await guardEgress(context, externalHosts));
+      errors.push(recordBrowserErrors(context));
 
       return context.newPage();
     });
 
     await Promise.all(contexts.map((context) => context.close()));
     reportRefusedRequests(testInfo, refused.flat());
+    await attachBrowserErrors(testInfo, errors.flat());
   },
 
   pageAs: async ({ newPage }, use) => {
@@ -124,12 +129,14 @@ export const test = base.extend<{
   externalHosts: [[], { option: true }],
 
   // Every page a test opens in its default context, the sign-in popup and a
-  // second tab included, goes through the guard.
+  // second tab included, goes through the guard, and has its errors noted.
   context: async ({ context, externalHosts }, use, testInfo) => {
     const refused = await guardEgress(context, externalHosts);
+    const errors = recordBrowserErrors(context);
 
     await use(context);
     reportRefusedRequests(testInfo, refused);
+    await attachBrowserErrors(testInfo, errors);
   },
 });
 
