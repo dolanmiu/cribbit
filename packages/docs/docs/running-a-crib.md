@@ -200,8 +200,9 @@ as `[]`, and each write fills it in.
 A task may ask for an agent by name, in `agent`, set as it's queued and kept by the rules, since
 some work suits a cheaper or faster agent than its checkout's and some a stronger one. Its runner
 starts that one for it from `knownAgents` (`agentFor`), and the checkout's own for a task that asks
-for none, or for one this runner doesn't know, rather than hold the work up. Tasks stored before
-this lack `agent`, which reads as `null`, and each write fills it in.
+for none, or for one this runner doesn't know, rather than hold the work up. Work sent back or tried
+again asks for the same agent. Tasks stored before this lack `agent`, which reads as `null`, and
+each write fills it in.
 
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 

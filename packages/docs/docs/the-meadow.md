@@ -97,8 +97,9 @@ prompt, so say it the way you'd ask a colleague.
 Under the line, **Agent** says which agent does the task. It starts as **Pip's own**, the agent its
 checkout uses. Some work suits a cheaper or faster agent, such as Qwen Code for a quick rename, and
 some a stronger one, so choose another for this task and its row says **With Qwen Code**. The
-choice stays for the next task you give Pip until you change it back. The computer running Pip
-starts that agent for the task, so it needs that agent's key too.
+choice stays for the next task you give Pip until you change it back, and work sent back or tried
+again asks for the same agent. The computer running Pip starts that agent for the task, so it needs
+that agent's key too.
 
 A task an agent queued as one step of a bigger job may wait for other work first. It says
 **Held up**, and what it's after, such as **After “Write the migration” (Fern)**, and the critter

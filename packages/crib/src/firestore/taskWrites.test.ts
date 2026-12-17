@@ -167,7 +167,14 @@ describe("createTaskWrites", () => {
   it("looks finished work over once, sending it back with a follow-up for the same critter", async () => {
     const tasks = createTaskWrites(db);
     const queue = (id: string) =>
-      tasks.queue("crib-1", { id, critterId: "fern", title: id, order: 0, createdBy: "pip-uid" });
+      tasks.queue("crib-1", {
+        id,
+        critterId: "fern",
+        title: id,
+        order: 0,
+        createdBy: "pip-uid",
+        agent: "codex",
+      });
     const followUp = { id: "t2", title: "Cover the Windows path too", order: -1 };
 
     await queue("t1");
@@ -197,6 +204,7 @@ describe("createTaskWrites", () => {
       createdBy: "sam-uid",
       review: null,
       followUpOf: "t1",
+      agent: "codex",
     });
   });
 

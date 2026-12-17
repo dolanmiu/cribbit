@@ -234,6 +234,8 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
             updatedAt: now,
             ...olderTaskDefaults,
             followUpOf: taskId,
+            // Another try asks for the agent the work asked for.
+            agent: stored.agent ?? null,
           };
 
           transaction.set(taskRef(cribId, followUp.id), next);
