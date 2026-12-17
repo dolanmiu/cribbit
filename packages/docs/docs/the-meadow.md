@@ -419,8 +419,11 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
   straight away under the critter asking, with the same answers as its card, and so does finished
   work to look over, and pressing a critter opens a line to give it a task. Its button counts the
   critters waiting on someone, to answer them or to look their work over, and checks again every
-  minute, with the popup closed too. In several cribs? Pick another from the
-  crib's name at the top; the count follows the crib you chose. To sign in, press **Continue with
+  minute, with the popup closed too. Each new thing a critter starts waiting on also comes as a
+  notification, such as **Clover needs you: Run npm test**, which goes once it's answered,
+  wherever that was; click it to open the popup there. What already waited when you chose the crib
+  isn't news, so only the count says it. In several cribs? Pick another from the crib's name at
+  the top; the count and the notifications follow the crib you chose. To sign in, press **Continue with
   Google**: the web app's connect page opens in a tab, and **Continue with Google** there signs the
   extension in. There's no download yet: load a build of it (see
   [Developing](./developing.md#against-the-emulators)).

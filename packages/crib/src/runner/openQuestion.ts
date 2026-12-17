@@ -30,14 +30,57 @@ export const openQuestion = (
     : null;
 };
 
+/** One thing a critter waits on someone for, in the words a notification says it in. */
+export type Waiting = {
+  /**
+   * Stays the same while the same thing waits, and differs for the next, so
+   * whatever tells people can tell them once, and take it back once it's over.
+   */
+  readonly key: string;
+  readonly critterId: string;
+  /** Who waits, such as "Clover needs you". */
+  readonly title: string;
+  /** What for: what its agent wants to do, or the work to look over. */
+  readonly body: string;
+};
+
 /**
- * How many critters are waiting on someone: to answer what their agent asks,
- * counting only questions an answer would still reach, or to look over work
- * they finished. A count shown away from the meadow, such as on the
- * extension's toolbar button, so never asks for an answer nobody can give.
+ * Everything critters are waiting on someone for: what their agents ask,
+ * counting only questions an answer would still reach, and finished work
+ * nobody has looked over. Away from the meadow, a notification or a count
+ * says these, so they never ask for an answer nobody can give.
+ */
+export const waitingOn = (crib: AskingCrib, nowMs: number): readonly Waiting[] => {
+  return crib.critters.flatMap(({ id: critterId, name }): Waiting[] => {
+    const question = openQuestion(crib, critterId, nowMs);
+    const asking: Waiting[] =
+      question === null
+        ? []
+        : [
+            {
+              key: `question:${critterId}:${question.id}`,
+              critterId,
+              title: `${name} needs you`,
+              body: question.action,
+            },
+          ];
+
+    return [
+      ...asking,
+      ...workToReview(crib.tasks, critterId).map((task) => ({
+        key: `review:${task.id}`,
+        critterId,
+        title: task.state === "done" ? `${name} finished` : `${name} didn't finish`,
+        body: task.title,
+      })),
+    ];
+  });
+};
+
+/**
+ * How many critters are waiting on someone, for anything `waitingOn` says. A
+ * count shown away from the meadow, such as on the extension's toolbar button.
  */
 export const waitingCount = (crib: AskingCrib, nowMs: number): number => {
-  return crib.critters.filter(
-    ({ id }) => openQuestion(crib, id, nowMs) !== null || workToReview(crib.tasks, id).length > 0,
-  ).length;
+  return new Set(waitingOn(crib, nowMs).map(({ critterId }) => critterId)).size;
 };

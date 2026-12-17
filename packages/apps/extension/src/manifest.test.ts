@@ -17,10 +17,10 @@ describe("manifestFor", () => {
     ]);
   });
 
-  it("asks for nothing beyond keeping state and waking now and then", () => {
+  it("asks for nothing beyond keeping state, waking now and then and saying who's waiting", () => {
     const manifest = manifestFor("https://cribbit-app.web.app");
 
-    expect(manifest.permissions).toEqual(["alarms", "storage"]);
+    expect(manifest.permissions).toEqual(["alarms", "notifications", "storage"]);
     expect(manifest).not.toHaveProperty("host_permissions");
     expect(manifest.background).toEqual({ service_worker: "background.js", type: "module" });
   });

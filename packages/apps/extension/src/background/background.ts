@@ -13,5 +13,5 @@ if (firebase !== null) {
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
   }
 
-  startBackground({ auth: firebase.auth, db, webOrigin: new URL(webUrl).origin });
+  startBackground({ auth: firebase.auth, db, webUrl });
 }

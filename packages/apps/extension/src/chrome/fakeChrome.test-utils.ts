@@ -29,7 +29,8 @@ type Stored = Readonly<Record<string, unknown>>;
 /**
  * Just enough of the `chrome` global for the extension's code, in memory, set
  * in place of the real one: storage, the events the background listens to,
- * the toolbar badge and opening tabs. Unstub it with `vi.unstubAllGlobals`.
+ * the toolbar badge, notifications and opening tabs. Unstub it with
+ * `vi.unstubAllGlobals`.
  */
 export const fakeChrome = ({
   session = {},
@@ -38,6 +39,7 @@ export const fakeChrome = ({
   const sessionArea = new Map(Object.entries(session));
   const localArea = new Map(Object.entries(local));
   let badgeText = "";
+  const shown = new Map<string, chrome.notifications.NotificationCreateOptions>();
   const chrome = {
     /** What each storage area holds now. */
     stored: {
@@ -46,8 +48,11 @@ export const fakeChrome = ({
     },
     /** The text on the toolbar button now. */
     badge: () => badgeText,
+    /** The notifications showing now, by id. */
+    shown: () => Object.fromEntries(shown),
     runtime: {
       id: "p".repeat(32),
+      getURL: (path: string) => `chrome-extension://${"p".repeat(32)}/${path}`,
       onMessageExternal: event<[unknown, { origin?: string }, (answer: unknown) => void]>(),
     },
     alarms: {
@@ -66,6 +71,15 @@ export const fakeChrome = ({
       }),
       setBadgeBackgroundColor: vi.fn(async () => {}),
       setBadgeTextColor: vi.fn(async () => {}),
+      openPopup: vi.fn(async (): Promise<void> => {}),
+    },
+    notifications: {
+      create: vi.fn(async (id: string, options: chrome.notifications.NotificationCreateOptions) => {
+        shown.set(id, options);
+        return id;
+      }),
+      clear: vi.fn(async (id: string) => shown.delete(id)),
+      onClicked: event<[string]>(),
     },
     tabs: {
       create: vi.fn(async () => ({})),

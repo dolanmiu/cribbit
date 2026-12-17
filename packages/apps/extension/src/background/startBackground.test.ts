@@ -65,7 +65,7 @@ afterEach(() => {
 describe("startBackground", () => {
   it("signs in with the token the web app sends for the code it holds", async () => {
     const chrome = fakeChrome({ session: { signInCode: code }, local: { cribId: "crib-1" } });
-    startBackground({ auth: authAs("pip-uid"), db: db as never, webOrigin });
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
     const reply = vi.fn();
 
     const waits = chrome.runtime.onMessageExternal.send(
@@ -79,12 +79,12 @@ describe("startBackground", () => {
     expect(signInWithCredential).toHaveBeenCalledWith(expect.anything(), {
       idToken: "google-id-token",
     });
-    expect(chrome.stored.session()).toEqual({});
+    expect(chrome.stored.session()).not.toHaveProperty("signInCode");
   });
 
   it("turns down a sign-in from another site, and signs nobody in", async () => {
     const chrome = fakeChrome({ session: { signInCode: code } });
-    startBackground({ auth: authAs(null), db: db as never, webOrigin });
+    startBackground({ auth: authAs(null), db: db as never, webUrl: webOrigin });
     const reply = vi.fn();
 
     chrome.runtime.onMessageExternal.send(
@@ -95,12 +95,12 @@ describe("startBackground", () => {
 
     await vi.waitFor(() => expect(reply).toHaveBeenCalledWith({ signedIn: false }));
     expect(signInWithCredential).not.toHaveBeenCalled();
-    expect(chrome.stored.session()).toEqual({ signInCode: code });
+    expect(chrome.stored.session()).toMatchObject({ signInCode: code });
   });
 
   it("counts the critters waiting on someone, as it starts and each time the alarm rings", async () => {
     const chrome = fakeChrome({ local: { cribId: "crib-1" } });
-    startBackground({ auth: authAs("pip-uid"), db: db as never, webOrigin });
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
 
     await vi.waitFor(() => expect(chrome.badge()).toBe("1"));
     expect(chrome.alarms.create).toHaveBeenCalledWith("look-in", { periodInMinutes: 1 });
@@ -121,7 +121,7 @@ describe("startBackground", () => {
       state: "done",
       report: "Tidied it.",
     });
-    startBackground({ auth: authAs("pip-uid"), db: db as never, webOrigin });
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
 
     await vi.waitFor(() => expect(chrome.badge()).toBe("1"));
 
@@ -136,7 +136,7 @@ describe("startBackground", () => {
 
   it("counts again for whichever crib is chosen, and shows nothing signed out", async () => {
     const chrome = fakeChrome();
-    startBackground({ auth: authAs(null), db: db as never, webOrigin });
+    startBackground({ auth: authAs(null), db: db as never, webUrl: webOrigin });
 
     await vi.waitFor(() => expect(chrome.action.setBadgeText).toHaveBeenCalled());
     expect(chrome.badge()).toBe("");
@@ -146,5 +146,61 @@ describe("startBackground", () => {
 
     await vi.waitFor(() => expect(chrome.action.setBadgeText).toHaveBeenCalledTimes(2));
     expect(chrome.badge()).toBe("");
+  });
+
+  it("tells of what a critter starts waiting on, once, and takes it away when it's over", async () => {
+    const lease = firestore.docs.get("cribs/crib-1/leases/clover");
+    const ring = () => chrome.alarms.onAlarm.send({ name: "look-in" });
+    const chrome = fakeChrome({ local: { cribId: "crib-1" } });
+
+    firestore.docs.delete("cribs/crib-1/leases/clover");
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
+    await vi.waitFor(() => expect(chrome.action.setBadgeText).toHaveBeenCalled());
+    firestore.docs.set("cribs/crib-1/leases/clover", lease!);
+    ring();
+
+    await vi.waitFor(() =>
+      expect(chrome.shown()).toEqual({
+        "question:clover:q1": expect.objectContaining({
+          title: "Clover needs you",
+          message: "Run npm test",
+        }),
+      }),
+    );
+
+    ring();
+    await vi.waitFor(() => expect(chrome.action.setBadgeText).toHaveBeenCalledTimes(3));
+    expect(chrome.notifications.create).toHaveBeenCalledOnce();
+
+    firestore.docs.delete("cribs/crib-1/leases/clover");
+    ring();
+
+    await vi.waitFor(() => expect(chrome.shown()).toEqual({}));
+  });
+
+  it("leaves what already waits when a crib is chosen to the badge", async () => {
+    const chrome = fakeChrome({ local: { cribId: "crib-1" } });
+    startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
+
+    await vi.waitFor(() => expect(chrome.badge()).toBe("1"));
+    expect(chrome.stored.session()).toEqual({
+      told: { cribId: "crib-1", keys: ["question:clover:q1"] },
+    });
+    expect(chrome.notifications.create).not.toHaveBeenCalled();
+  });
+
+  it("opens the popup from a notification, or the web app where Chrome won't", async () => {
+    const chrome = fakeChrome();
+    startBackground({ auth: authAs(null), db: db as never, webUrl: webOrigin });
+
+    chrome.notifications.onClicked.send("question:clover:q1");
+
+    expect(chrome.action.openPopup).toHaveBeenCalledOnce();
+    expect(chrome.notifications.clear).toHaveBeenCalledWith("question:clover:q1");
+
+    chrome.action.openPopup.mockRejectedValueOnce(new Error("No window in front"));
+    chrome.notifications.onClicked.send("review:tidy");
+
+    await vi.waitFor(() => expect(chrome.tabs.create).toHaveBeenCalledWith({ url: webOrigin }));
   });
 });

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
+import { olderTaskDefaults, runnerSettings } from "@cribbit/models";
 
 import type { QueuedTask, StoredCritter } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
-import { type AskingCrib, openQuestion, waitingCount } from "./openQuestion";
+import { type AskingCrib, openQuestion, waitingCount, waitingOn } from "./openQuestion";
 
 const nowMs = 1_000_000_000;
 const asked = {
@@ -91,5 +91,38 @@ describe("waitingCount", () => {
         nowMs,
       ),
     ).toBe(0);
+  });
+});
+
+describe("waitingOn", () => {
+  it("says what each critter waits on, the same way for as long as it waits", () => {
+    const work = (id: string, state: QueuedTask["state"]): QueuedTask => ({
+      ...olderTaskDefaults,
+      id,
+      critterId: "pip",
+      title: `Task ${id}`,
+      state,
+      order: 0,
+      updatedAtMs: nowMs,
+      report: "Done it.",
+    });
+    const crib = { ...cloverAsks(), tasks: [work("a", "done"), work("b", "failed")] };
+    const waiting = waitingOn(crib, nowMs);
+
+    expect(waiting).toHaveLength(3);
+    expect(waiting).toEqual(
+      expect.arrayContaining([
+        {
+          key: "question:clover:q1",
+          critterId: "clover",
+          title: "Clover needs you",
+          body: "Run npm test",
+        },
+        { key: "review:a", critterId: "pip", title: "Pip finished", body: "Task a" },
+        { key: "review:b", critterId: "pip", title: "Pip didn't finish", body: "Task b" },
+      ]),
+    );
+    expect(waitingOn(crib, nowMs + 1000)).toEqual(waiting);
+    expect(waitingCount(crib, nowMs)).toBe(2);
   });
 });
