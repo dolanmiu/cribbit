@@ -11,9 +11,15 @@ type PermissionPromptProps = {
 /** The key for each answer. */
 const keys: Readonly<Record<string, PermissionAnswer>> = { y: "once", a: "always", n: "no" };
 
+/** Whether the agent offers `answer`, which only "Don't allow" always is. */
+const offers = (question: PermissionQuestion, answer: PermissionAnswer): boolean =>
+  answer === "no" || (answer === "once" ? question.canOnce : question.canAlways);
+
 /**
  * Asks the person whether the agent may go ahead, and takes their answer from
- * a single key. Meanwhile the critter shows as waiting on them in the meadow.
+ * a single key, offering only the answers the agent does. Under the agent's
+ * own words for the step is what would actually run, such as the command.
+ * Meanwhile the critter shows as waiting on them in the meadow.
  */
 export const PermissionPrompt = ({ critterName, question, onAnswer }: PermissionPromptProps) => {
   const { isRawModeSupported } = useStdin();
@@ -22,7 +28,7 @@ export const PermissionPrompt = ({ critterName, question, onAnswer }: Permission
     (input) => {
       const answer = keys[input.toLowerCase()];
 
-      if (answer !== undefined && (answer !== "always" || question.canAlways)) {
+      if (answer !== undefined && offers(question, answer)) {
         onAnswer(answer);
       }
     },
@@ -34,8 +40,13 @@ export const PermissionPrompt = ({ critterName, question, onAnswer }: Permission
       <Text>
         {critterName} wants to: <Text bold>{question.action}</Text>
       </Text>
+      {question.detail !== null && <Text color="cyan">{question.detail}</Text>}
       <Text>
-        <Text color="green">[y]</Text> Allow{"  "}
+        {question.canOnce ? (
+          <>
+            <Text color="green">[y]</Text> Allow{"  "}
+          </>
+        ) : null}
         {question.canAlways ? (
           <>
             <Text color="green">[a]</Text> Always allow{"  "}

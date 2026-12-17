@@ -51,6 +51,8 @@ const Harness = ({
 const asked: AgentQuestion = {
   id: "q1",
   action: "Run npm test",
+  detail: null,
+  canOnce: true,
   canAlways: false,
   answer: null,
 };

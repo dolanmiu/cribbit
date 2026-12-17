@@ -212,7 +212,14 @@ describe("running a crib", () => {
   it("asks what a held critter's agent is waiting on, and forgets it when its status changes", async () => {
     const { latest, perform, store, cribId } = await openAndRun();
     const needs = { ...latest()!.critters[2].needs, minute: 2100 };
-    const question = { id: "q1", action: "Run npm test", canAlways: true, answer: null };
+    const question = {
+      id: "q1",
+      action: "Run npm test",
+      detail: null,
+      canOnce: true,
+      canAlways: true,
+      answer: null,
+    };
 
     await perform({ type: "claim", critterId: "pip" });
     await store.setStatus(cribId, runner, { critterId: "pip", status: "blocked", needs });
@@ -231,7 +238,14 @@ describe("running a crib", () => {
   it("asks for a held sample critter, and lets it stop waiting once answered", async () => {
     const { latest, perform } = await openAndRun();
     const needs = { ...latest()!.critters[2].needs, minute: 2100 };
-    const question = { id: "sample-pip", action: "Hand it in", canAlways: false, answer: null };
+    const question = {
+      id: "sample-pip",
+      action: "Hand it in",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+      answer: null,
+    };
     const pip = () => latest()?.critters.find(({ id }) => id === "pip");
 
     await perform({ type: "claim", critterId: "pip" });

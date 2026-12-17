@@ -194,6 +194,8 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       options.writes.setQuestion(cribId, runner, critterId, {
         id,
         action,
+        detail: question.detail?.slice(0, limits.detail) ?? null,
+        canOnce: question.canOnce,
         canAlways: question.canAlways,
         answer: null,
       }),
@@ -201,7 +203,8 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     show({ question });
 
     let inMeadow = false;
-    const answer = await new Promise<PermissionAnswer>((resolve) => {
+    // `null` for a task stopped while it asked, which nobody answered.
+    const answer = await new Promise<PermissionAnswer | null>((resolve) => {
       answering = {
         id,
         resolve: (given, fromMeadow = false) => {
@@ -209,20 +212,23 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
           resolve(given);
         },
       };
-      signal.addEventListener("abort", () => resolve("no"), { once: true });
+      signal.addEventListener("abort", () => resolve(null), { once: true });
     });
 
     answering = null;
     show({ question: null });
     say(
-      `${answer === "no" ? "Not allowed" : "Allowed"}${inMeadow ? " in the meadow" : ""}: ${question.action}`,
+      answer === null
+        ? `Stopped while asking: ${question.action}`
+        : `${answer === "no" ? "Not allowed" : "Allowed"}${inMeadow ? " in the meadow" : ""}: ${question.action}`,
     );
 
     if (!signal.aborted) {
       move(taskId, { state: "active" }, "working");
     }
 
-    return answer;
+    // The agent goes unanswered once the task stops, so what this says goes unused.
+    return answer ?? "no";
   };
 
   const take = async (

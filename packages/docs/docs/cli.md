@@ -91,15 +91,22 @@ When the agent wants to do something that needs your say-so, such as changing a 
 command, the terminal asks you, and the critter waits on you in the meadow:
 
 ```text
-burrow wants to: Edit src/clock.ts
+burrow wants to: Run the tests
+$ npm test
 [y] Allow  [a] Always allow  [n] Don't allow
 ```
 
-Press `y` to allow it once, `a` to allow that kind of thing for the rest of the task (when the
-agent offers it), or `n` to refuse. Anyone in your crib can answer it from the meadow too: the
-critter's card shows what the agent wants to do, with the same three answers. Whichever answer lands
+Under the agent's own words for the step is what would actually run or change, taken from the step
+itself: the command, the files it makes or changes, or the paths it touches. The agent's words can
+say anything, so check that line before you allow it.
+
+Press `y` to allow it once, `a` to allow that kind of thing for the rest of the task, or `n` to
+refuse. You're offered only the answers the agent offers: an agent that offers no one-off yes is
+never sent "always" in its place. Anyone in your crib can answer it from the meadow too: the
+critter's card shows what the agent wants to do and what would run, with the same answers. Whichever answer lands
 first is the one the agent gets, and the terminal says when it came from the meadow. Leaving with Ctrl+C stops the task under way. Its changes stay
-in the checkout, and the task is marked failed rather than run again over them.
+in the checkout, and the task is marked failed rather than run again over them. A question left
+unanswered by the stop is withdrawn, not refused, and the terminal says it stopped while asking.
 
 ## Run a crew
 

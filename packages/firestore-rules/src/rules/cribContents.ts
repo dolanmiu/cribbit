@@ -63,7 +63,7 @@ const livedFields: readonly (keyof CritterDocument & string)[] = [
 /**
  * The write answers the question the critter's agent is waiting on, and does
  * nothing else: the question stays as its runner asked it, it had no answer
- * yet, and "always" only where the agent offered it. A question is answered
+ * yet, and "once" and "always" only where the agent offered them. A question is answered
  * once, so two players answering together can't both have their way.
  */
 const answersQuestion = (): string => {
@@ -77,6 +77,7 @@ const answersQuestion = (): string => {
     `${answered} is map`,
     `${answered}.diff(${asked}).affectedKeys().hasOnly(['answer'])`,
     `${answered}.answer != null`,
+    anyOf(`${answered}.answer != 'once'`, `${asked}.canOnce == true`),
     anyOf(`${answered}.answer != 'always'`, `${asked}.canAlways == true`),
   );
 };

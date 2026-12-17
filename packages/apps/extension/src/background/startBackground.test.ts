@@ -33,7 +33,14 @@ const seedAskingCrib = (): void => {
 
   firestore.docs.set(clover, {
     ...firestore.docs.get(clover),
-    question: { id: "q1", action: "Run npm test", canAlways: false, answer: null },
+    question: {
+      id: "q1",
+      action: "Run npm test",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+      answer: null,
+    },
   });
   firestore.docs.set("cribs/crib-1/leases/clover", { runner: "terminal" });
   firestore.docs.set("cribs/crib-1/runners/terminal", {

@@ -7,7 +7,14 @@ import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import { type AskingCrib, openQuestion, waitingCount } from "./openQuestion";
 
 const nowMs = 1_000_000_000;
-const asked = { id: "q1", action: "Run npm test", canAlways: true, answer: null };
+const asked = {
+  id: "q1",
+  action: "Run npm test",
+  detail: null,
+  canOnce: true,
+  canAlways: true,
+  answer: null,
+};
 
 /** The sample crib with Clover asking `question`, run by a runner last beating at `beatAtMs`. */
 const cloverAsks = (

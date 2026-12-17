@@ -15,7 +15,14 @@ afterEach(resetFirestore);
 
 const pipPath = "cribs/crib-1/critters/pip";
 const purse = "cribs/crib-1/purses/main";
-const asked: AgentQuestion = { id: "q1", action: "Run npm test", canAlways: false, answer: null };
+const asked: AgentQuestion = {
+  id: "q1",
+  action: "Run npm test",
+  detail: null,
+  canOnce: true,
+  canAlways: false,
+  answer: null,
+};
 
 /** Pip, asking `asked` from a checkout (`home`) or as one of the sample household (`null`). */
 const pipAsks = (home: string | null): void => {

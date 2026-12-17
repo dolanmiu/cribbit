@@ -43,6 +43,16 @@ export type AgentQuestion = {
   readonly id: string;
   /** What the agent wants to do, as the agent put it. */
   readonly action: string;
+  /**
+   * What would actually run or change, from the step itself rather than the
+   * agent's description of it, such as the command; `null` when it says none.
+   */
+  readonly detail: string | null;
+  /**
+   * Whether the agent offers to allow this just once. One that doesn't is
+   * never sent a wider answer in its place.
+   */
+  readonly canOnce: boolean;
   /** Whether the agent offers to stop asking about this for the rest of the task. */
   readonly canAlways: boolean;
   /** How someone answered it, or `null` while it waits. */
@@ -130,6 +140,8 @@ export const critterSchema: DocumentSchema<CritterDocument> = {
     fields: {
       id: { kind: "string", maxLength: limits.id },
       action: { kind: "string", maxLength: limits.action },
+      detail: { kind: "string", maxLength: limits.detail, nullable: true },
+      canOnce: { kind: "bool" },
       canAlways: { kind: "bool" },
       answer: { kind: "oneOf", values: permissionAnswers, nullable: true },
     },

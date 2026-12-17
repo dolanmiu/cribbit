@@ -13,6 +13,8 @@ export const limits = {
   message: 500,
   /** What an agent asks to be allowed to do, in a line, as the agent put it. */
   action: 300,
+  /** What would actually run or change if the agent is allowed: a command or a few paths. */
+  detail: 600,
   /** A display name copied from a sign-in provider, which may run longer than one chosen here. */
   displayName: 80,
   /** A profile photo URL from a sign-in provider. */

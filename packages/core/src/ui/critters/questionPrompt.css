@@ -32,6 +32,22 @@
   font-weight: 700;
 }
 
+/* What would actually run, such as the command, as the agent's tool has it. */
+.question-prompt__detail {
+  max-height: 7.5rem;
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  overflow: auto;
+  border-radius: 0.45rem;
+  background: rgb(255 255 255 / 55%);
+  color: var(--foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .question-prompt__answers {
   display: flex;
   flex-wrap: wrap;

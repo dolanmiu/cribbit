@@ -9,7 +9,14 @@ import { sampleAction } from "./sampleAgent";
 
 const now = 10_000_000;
 const me = sampleRunner({ id: "me", startedAtMs: now - 60_000, heartbeatAtMs: now });
-const question = { id: "sample-clover", action: sampleAction, canAlways: false, answer: null };
+const question = {
+  id: "sample-clover",
+  action: sampleAction,
+  detail: null,
+  canOnce: true,
+  canAlways: false,
+  answer: null,
+};
 
 /** The sample crib at `now`, every critter held by `me`, with Clover changed as `clover` says. */
 const crib = (clover: Partial<StoredCritter> = {}): RunningCrib => {

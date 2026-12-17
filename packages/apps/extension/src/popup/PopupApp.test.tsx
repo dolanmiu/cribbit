@@ -35,7 +35,14 @@ const askingCrib = (): RunningCrib => {
         ? {
             ...critter,
             runner: "runner-1",
-            question: { id: "q1", action: "Run npm test", canAlways: true, answer: null },
+            question: {
+              id: "q1",
+              action: "Run npm test",
+              detail: null,
+              canOnce: true,
+              canAlways: true,
+              answer: null,
+            },
           }
         : critter,
     ),
