@@ -2,8 +2,9 @@ import { Button } from "@cribbit/core/ui/components/button";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import { AccountIcon } from "../../HudIcon";
+import { NotifySetting } from "./NotifySetting/NotifySetting";
 
-/** Who is signed in, and the way out. */
+/** Who is signed in, the way out, and what this device tells them. */
 export const AccountPanel = () => {
   const { account, signOut } = useSignedIn();
 
@@ -27,6 +28,7 @@ export const AccountPanel = () => {
           Sign out
         </Button>
       </div>
+      <NotifySetting />
     </div>
   );
 };

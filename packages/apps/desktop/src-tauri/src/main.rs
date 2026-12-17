@@ -12,6 +12,8 @@ use tauri::{Manager, RunEvent, WebviewWindowBuilder};
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        // Lends the window the web's notifications, which the meadow tells of waiting critters with.
+        .plugin(tauri_plugin_notification::init())
         .manage(sign_in::SignIns::default())
         .manage(agents::Agents::default())
         .manage(crib_tools::CribTools::default())

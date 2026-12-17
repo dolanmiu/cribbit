@@ -1,1 +1,1 @@
-{}
+{"main":{"identifier":"main","description":"Lets the meadow in the window show notifications, when a critter needs someone. Everything else the window asks of the app goes through the app's own commands.","local":true,"windows":["main"],"permissions":["notification:default"]}}

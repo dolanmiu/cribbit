@@ -31,6 +31,11 @@ signed-out play.
   session only the meadow shows, so returning visitors never see the card flash.
 - Inside the meadow, `useSignedIn()` gives the account, `signOut` and
   `mayHost`; the Options dialog's Account and Crib pages use it.
+- `src/notifications` tells of what critters start waiting on (`waitingOn`)
+  while the meadow is out of sight, for someone who ticked it on the Account
+  page (`NotifySetting`), kept per device in `localStorage`. It uses the web's
+  `Notification`, which the desktop app's notification plugin stands in for
+  in its window, without closing or clicks.
 - `src/ConnectPage` (at `/connect`) signs the terminal and the desktop app in.
   Each opens it with the port it listens on and a one-off code, and the desktop
   adds `app=desktop` so the page names it (`appRequest.ts`); the person presses
