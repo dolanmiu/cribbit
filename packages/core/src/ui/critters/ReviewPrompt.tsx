@@ -13,6 +13,8 @@ export type ReviewedTask = {
   readonly finished: boolean;
   /** What its agent said it did, or why it stopped. */
   readonly report: string;
+  /** What the work cost, in words, such as "12 min, 48k tokens, and $0.84"; left out if unknown. */
+  readonly spent?: string | null;
 };
 
 type ReviewPromptProps = {
@@ -104,6 +106,7 @@ export const ReviewPrompt = ({
       >
         {task.report}
       </div>
+      {task.spent != null && <p className="review-prompt__spent">{`It took ${task.spent}.`}</p>}
       {keepsakes}
       {sendingBack ? (
         <form

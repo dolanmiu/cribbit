@@ -162,11 +162,13 @@ describe("ComputerCheckouts", () => {
 
     finish({ ok: true, summary: "Fixed the race in the clock test." });
 
-    expect(await screen.findByText("Done: Fixed the race in the clock test.")).toBeInTheDocument();
+    // The Crib page shows the agent's last line: what the work cost, once it's done.
+    expect(await screen.findByText("It took under a minute.")).toBeInTheDocument();
     expect(cribs.end).toHaveBeenCalledWith("crib-1", "flaky", {
       state: "done",
       report: "Fixed the race in the clock test.",
       uid: pip.uid,
+      spent: expect.objectContaining({ tokens: null, cost: null }),
     });
     expect(giveBack).toHaveBeenCalledOnce();
   });

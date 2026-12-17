@@ -14,6 +14,9 @@ import {
   toppedUp,
 } from "./taskRunner.test-utils";
 
+/** What a task cost where its agent said nothing of tokens or money: only its time. */
+const noCostSaid = expect.objectContaining({ tokens: null, cost: null });
+
 afterEach(stopStarted);
 
 describe("createTaskRunner", () => {
@@ -41,12 +44,14 @@ describe("createTaskRunner", () => {
       state: "done",
       report: "Fixed the race.",
       uid: "sam-uid",
+      spent: noCostSaid,
     });
     expect(statuses()).toEqual(["working", "complete", "working"]);
     expect(latest()?.activity).toEqual([
       "Started: Fix the flaky test",
       "Run npm test",
       "Done: Fixed the race.",
+      "It took under a minute.",
       "Started: Tidy the README",
     ]);
   });
@@ -277,6 +282,7 @@ describe("createTaskRunner", () => {
       state: "failed",
       report: cutShortReport,
       uid: "sam-uid",
+      spent: null,
     });
   });
 

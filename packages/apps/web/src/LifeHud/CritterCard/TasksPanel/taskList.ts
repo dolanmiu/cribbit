@@ -1,4 +1,4 @@
-import { type Awaited, awaitedBy, type QueuedTask } from "@cribbit/crib";
+import { type Awaited, awaitedBy, type QueuedTask, spendOf, totalWords } from "@cribbit/crib";
 import type { TaskState } from "@cribbit/models";
 
 /** One line of a critter's task list. */
@@ -26,6 +26,8 @@ export type TaskList = {
   readonly unlisted: number;
   /** The task its agent is at work on, which it can be told something about; `null` for none. */
   readonly inHand: string | null;
+  /** What the critter's agents' work has cost so far, in words; `null` before any says. */
+  readonly spent: string | null;
 };
 
 /** How many tasks in hand or waiting the card lists before it just counts the rest. */
@@ -68,7 +70,8 @@ const inWords = new Intl.ListFormat("en", { type: "conjunction" });
  * hand, then what waits, in queue order. Older finished work drops off, and a
  * long queue is cut short with a count, so the card stays small over the meadow.
  * Work another critter's agent queued names that critter, from `critters`,
- * and a task held up by other work (`awaitedBy`) says what it's after.
+ * and a task held up by other work (`awaitedBy`) says what it's after. What
+ * all its work has cost is added up, so an expensive critter stands out.
  */
 export const taskList = (
   tasks: readonly QueuedTask[],
@@ -79,6 +82,7 @@ export const taskList = (
     .filter((task) => task.critterId === critterId)
     .sort((a, b) => placeOf[a.state] - placeOf[b.state] || a.order - b.order);
   const finished = mine.filter((task) => placeOf[task.state] === 0).slice(-1);
+  const total = spendOf(tasks, critterId);
   const open = mine.filter((task) => placeOf[task.state] > 0);
   const nameOf = (id: string | null, unknown: string) =>
     critters.find((critter) => critter.id === id)?.name ?? unknown;
@@ -114,5 +118,6 @@ export const taskList = (
     open: open.length,
     unlisted: Math.max(0, open.length - listedOpenTasks),
     inHand: open.find((task) => isUnderWay(task.state) && task.stop === null)?.id ?? null,
+    spent: total.tasks === 0 ? null : totalWords(total),
   };
 };

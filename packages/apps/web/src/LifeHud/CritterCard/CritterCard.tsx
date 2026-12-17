@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
 import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
 import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
-import { openQuestion, type QueuedTask, workToReview } from "@cribbit/crib";
+import { openQuestion, type QueuedTask, spendWords, workToReview } from "@cribbit/crib";
 import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import { useSignedIn } from "../../account/AccountContext";
@@ -139,6 +139,7 @@ export const CritterCard = ({
               title: looking.title,
               finished: looking.state === "done",
               report: looking.report ?? "",
+              spent: looking.spent === null ? null : spendWords(looking.spent),
             }}
           />
         )}

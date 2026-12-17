@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { stoppedReport } from "../runner/reviews";
 import { cribWith, startRunner, stopStarted } from "./taskRunner.test-utils";
 
+/** What a task cost where its agent said nothing of tokens or money: only its time. */
+const noCostSaid = expect.objectContaining({ tokens: null, cost: null });
+
 afterEach(stopStarted);
 
 const fixing = { id: "t1", title: "Fix the flaky test", order: 1 } as const;
@@ -53,9 +56,13 @@ describe("steering a task under way", () => {
       state: "failed",
       report: stoppedReport(undefined),
       uid: "sam-uid",
+      spent: noCostSaid,
     });
     expect(statuses().at(-1)).toBe("complete");
-    expect(latest()?.activity.at(-1)).toBe("Stopped: Fix the flaky test");
+    expect(latest()?.activity.slice(-2)).toEqual([
+      "Stopped: Fix the flaky test",
+      "It took under a minute.",
+    ]);
   });
 
   it("lets work that finished as it was stopped stand", async () => {
@@ -70,6 +77,7 @@ describe("steering a task under way", () => {
       state: "done",
       report: "Fixed it.",
       uid: "sam-uid",
+      spent: noCostSaid,
     });
   });
 });

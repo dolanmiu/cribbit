@@ -109,6 +109,7 @@ export const TasksPanel = ({
       {list.unlisted > 0 && (
         <p className="tasks-panel__more">{`And ${list.unlisted} more waiting`}</p>
       )}
+      {list.spent !== null && <p className="tasks-panel__more">{`So far, ${list.spent}`}</p>}
 
       <TaskForm
         critterName={critter.name}

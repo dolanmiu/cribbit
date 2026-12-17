@@ -109,8 +109,8 @@ const reviewsWork = (): string => {
  * a task done stays done, so it earns the crib its acorns once (see
  * `createPursesRules`).
  *
- * What an agent said it did is written by the write that ends its task, and
- * stays. Anyone in the crib may look finished work over, once; a task sent
+ * What an agent said it did, and what its work cost, are written by the
+ * write that ends its task, and stay. Anyone in the crib may look finished work over, once; a task sent
  * back is followed up by a new one that names it, and the name never moves.
  * A task an agent queued names a critter of the crib as its asker, which
  * never moves either, and so do the tasks a task waits for.
@@ -147,6 +147,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       keeps("queuedBy"),
       keeps("after"),
       anyOf(keeps("report"), endsTask()),
+      anyOf(keeps("spent"), endsTask()),
       anyOf(keeps("review"), reviewsWork()),
       anyOf(
         keeps("message"),

@@ -55,6 +55,41 @@ describe("tasks and their reviews", () => {
     );
   });
 
+  it("records what the work cost only on the write that ends its task, and keeps it", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [taskPath("t1")]: storedTask("active"),
+      [taskPath("t2")]: storedTask("active"),
+    });
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ended = doc(db, taskPath("t1"));
+    const spent = { seconds: 720, tokens: 48_400, cost: { amount: 0.84, currency: "USD" } };
+
+    await assertFails(updateDoc(ended, { spent, updatedAt: serverTimestamp() }));
+    await assertFails(
+      updateDoc(ended, {
+        state: "done",
+        report,
+        spent: { ...spent, seconds: -1 },
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(ended, { state: "done", report, spent, updatedAt: serverTimestamp() }),
+    );
+    await assertFails(
+      updateDoc(ended, { spent: { ...spent, tokens: 1 }, updatedAt: serverTimestamp() }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(db, taskPath("t2")), {
+        state: "failed",
+        report,
+        spent: { seconds: 5, tokens: null, cost: null },
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
   it("lets anyone in the crib look finished work over, once, as themselves", async () => {
     await seedCrib(environment());
     await seed(environment(), {

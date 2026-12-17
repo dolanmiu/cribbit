@@ -40,6 +40,12 @@ describe("ReviewPrompt", () => {
     expect(onReview).toHaveBeenCalledWith("accepted", null);
   });
 
+  it("says what the work cost, where its runner could tell", () => {
+    renderPrompt({ ...finished, spent: "12 min, 48k tokens, and $0.84" });
+
+    expect(screen.getByText("It took 12 min, 48k tokens, and $0.84.")).toBeInTheDocument();
+  });
+
   it("sends work back only once it says what's left to do", async () => {
     const { user, onReview } = renderPrompt();
 

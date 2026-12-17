@@ -12,13 +12,23 @@ import { vi } from "vitest";
 
 import type { AgentTask, PermissionAnswer } from "./agentTask";
 
+/** How a turn ended, and what the agent says it used, as an agent that reports tokens answers. */
+export type TurnEnded = {
+  readonly stopReason: StopReason;
+  readonly usage: {
+    readonly totalTokens: number;
+    readonly inputTokens: number;
+    readonly outputTokens: number;
+  };
+};
+
 /** What the fake agent does with a prompt, talking back to the client as it goes. */
 export type Script = (
   client: AgentContext,
   sessionId: string,
   signal: AbortSignal,
   prompt: string,
-) => Promise<StopReason>;
+) => Promise<StopReason | TurnEnded>;
 
 /** An ACP agent in the same process, so the client is tested over the real protocol. */
 export const fakeAgent = (script: Script, onCancel = vi.fn()) => {
@@ -34,7 +44,7 @@ export const fakeAgent = (script: Script, onCancel = vi.fn()) => {
         params.sessionId,
         signal,
         params.prompt.map((block) => (block.type === "text" ? block.text : "")).join(""),
-      ).then((stopReason) => ({ stopReason })),
+      ).then((ended) => (typeof ended === "string" ? { stopReason: ended } : ended)),
     )
     .onNotification(methods.agent.session.cancel, onCancel);
 };

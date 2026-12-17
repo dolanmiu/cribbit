@@ -16,6 +16,21 @@ const task = (id: string, state: QueuedTask["state"], order: number, critterId =
 });
 
 describe("taskList", () => {
+  it("adds up what the critter's work has cost so far", () => {
+    const spent = { seconds: 1800, tokens: 21_000, cost: { amount: 1.5, currency: "USD" } };
+    const list = taskList(
+      [
+        { ...task("a", "done", 0), spent },
+        { ...task("b", "failed", 1), spent: { ...spent, tokens: null, cost: null } },
+        { ...task("c", "done", 2, "clover"), spent },
+      ],
+      "pip",
+    );
+
+    expect(list.spent).toBe("2 tasks: 1 h, 21k tokens, and $1.50");
+    expect(taskList([task("d", "queued", 0)], "pip").spent).toBeNull();
+  });
+
   it("says what a task held up by other work is waiting for", () => {
     const list = taskList(
       [
@@ -116,6 +131,7 @@ describe("taskList", () => {
       open: 0,
       unlisted: 0,
       inHand: null,
+      spent: null,
     });
   });
 });

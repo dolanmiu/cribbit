@@ -6,6 +6,9 @@ import type { TaskState } from "@cribbit/models";
 import { stoppedReport } from "../runner/reviews";
 import { cribWith, startRunner, stopStarted } from "./taskRunner.test-utils";
 
+/** What a task cost where its agent said nothing of tokens or money: only its time. */
+const noCostSaid = expect.objectContaining({ tokens: null, cost: null });
+
 const fixing = { id: "t1", title: "Fix the flaky test", order: 1 } as const;
 
 /** The crib with its one task, which may run `limit` minutes. */
@@ -43,8 +46,12 @@ describe("the crib's time limit for a task", () => {
       report:
         "Stopped after 30 minutes, the longest this crib lets a task run, so its changes may be half made.",
       uid: "sam-uid",
+      spent: noCostSaid,
     });
-    expect(latest()?.activity.at(-1)).toBe("Out of time after 30 minutes: Fix the flaky test");
+    expect(latest()?.activity.slice(-2)).toEqual([
+      "Out of time after 30 minutes: Fix the flaky test",
+      "It took 30 min.",
+    ]);
   });
 
   it("doesn't count the time the agent waits on someone's answer", async () => {
@@ -108,6 +115,7 @@ describe("the crib's time limit for a task", () => {
       state: "done",
       report: "Fixed it.",
       uid: "sam-uid",
+      spent: noCostSaid,
     });
   });
 });

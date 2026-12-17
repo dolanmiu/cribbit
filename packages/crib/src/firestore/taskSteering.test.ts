@@ -43,6 +43,7 @@ describe("steering work under way", () => {
       message: { text: "Use the fake clock", by: "sam-uid", at: { seconds: 5 } },
       stop: null,
       after: [],
+      spent: null,
     });
 
     await tasks.heard("crib-1", "t1", "another");

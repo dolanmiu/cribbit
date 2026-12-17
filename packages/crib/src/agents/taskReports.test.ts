@@ -3,7 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { cribWith, startRunner, stopStarted } from "./taskRunner.test-utils";
 
-afterEach(stopStarted);
+/** What a task cost where its agent said nothing of tokens or money: only its time. */
+const noCostSaid = expect.objectContaining({ tokens: null, cost: null });
+
+afterEach(async () => {
+  vi.useRealTimers();
+  await stopStarted();
+});
 
 describe("createTaskRunner's reports", () => {
   it("keeps everything the agent said as it finished for whoever looks the work over", async () => {
@@ -20,8 +26,31 @@ describe("createTaskRunner's reports", () => {
         state: "done",
         report: said,
         uid: "sam-uid",
+        spent: noCostSaid,
       }),
     );
+  });
+
+  it("keeps what the work cost: how long it took, and what its agent said it used", async () => {
+    vi.useFakeTimers();
+
+    const { taskRunner, runs, end, latest } = startRunner();
+    const spent = { tokens: 48_400, cost: { amount: 0.84, currency: "USD" } };
+
+    taskRunner.look(
+      cribWith([{ id: "t", title: "Fix the flaky test", state: "queued", order: 0 }]),
+    );
+    await vi.advanceTimersByTimeAsync(12 * 60_000);
+    runs[0].finish({ ok: true, summary: "Fixed it.", said: "Fixed it.", spent });
+    await vi.waitFor(() => expect(end).toHaveBeenCalled());
+
+    expect(end).toHaveBeenCalledWith("crib-1", "t", {
+      state: "done",
+      report: "Fixed it.",
+      uid: "sam-uid",
+      spent: { seconds: 720, ...spent },
+    });
+    expect(latest()?.activity.at(-1)).toBe("It took 12 min, 48k tokens, and $0.84.");
   });
 
   it("tells the agent of work sent back what the earlier task did and what's left", () => {

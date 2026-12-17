@@ -151,7 +151,9 @@ Crypto, which both have too.
   task's `heard`), and waiting for this computer's turn to run an agent
   first when given `turns` (`agentTurns`: `keepTurns` holds one turn at a
   time for the next task, which stays queued meanwhile), with `paced` keeping its
-  `activity` writes to every `activityEverySeconds`; `pluginServers` turns the
+  `activity` writes to every `activityEverySeconds`, and each task's end
+  keeping what its work cost (`spent`: its time, and the tokens and cost
+  `runAcpTask` heard of through `keepSpending`, worded by `runner/spend`); `pluginServers` turns the
   crib's plugins into servers an agent can use. Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
   asks its Rust side to.

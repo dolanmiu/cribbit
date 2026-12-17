@@ -372,6 +372,15 @@ stopped, such as "Stopped before it finished." A task some earlier run left unde
 with a report saying its changes may be half made. The rules let a report be written only by the
 write that ends its task, and never changed after.
 
+The same write keeps what the work cost, in `spent`: how long the agent worked, start to end, in
+seconds, and where the agent says so over ACP, the tokens its model used and what the work cost.
+Each turn's tokens come once, with the agent's answer to that turn's prompt (`usage`), so they add
+up. The cost comes as the session's running total in its `usage_update`s, so the last one stands.
+Each try at some work is a task of its own, with a session of its own, so work sent back or tried
+again never counts an earlier try's spend. `spendWords` and `spendOf` word it for the meadow, the
+extension and the terminal. A task some earlier run left under way has no `spent`, since nobody saw
+how long it ran.
+
 A task awaits review (`awaitsReview`) when it is `done` or `failed`, has a report, and has no
 `review`. Work no agent did, such as most of the sample household's, has no report and never asks.
 Its critter is counted as waiting on someone, as a critter with a question is (`waitingCount`):

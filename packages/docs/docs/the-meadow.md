@@ -125,7 +125,9 @@ When an agent finishes a task, its critter brings the work to you, and its card 
 finished**, above either tab: the task, what its agent said it did, in its own words, and any
 keepsake it left, such as a pull request. Work done in a checkout by the terminal starts with what
 git shows it did: the branch, the commits made and the files they change, and what was left
-uncommitted. Read it, then:
+uncommitted. Under it, the card says what the work cost: how long it took, and the tokens and money
+its agent says it used, such as **It took 12 min, 48k tokens, and $0.84.** The Tasks tab adds up
+what all of the critter's work has cost so far, so an expensive critter stands out. Read it, then:
 
 - **Looks good** lets the work stand.
 - **Send back** asks **What's left to do?** Say it, press **Send back**, and a follow-up goes first

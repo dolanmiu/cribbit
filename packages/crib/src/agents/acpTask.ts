@@ -16,6 +16,7 @@ import type { AgentActivity } from "@cribbit/models";
 
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import { usableServers } from "./pluginServers";
+import { keepSpending } from "./spending";
 import { stepDetail } from "./stepDetail";
 import { type Unanswered, waitAtMost } from "./waitAtMost";
 
@@ -155,6 +156,7 @@ export const runAcpTask = async (
   task: AgentTask,
 ): Promise<AgentOutcome> => {
   let said = "";
+  const spending = keepSpending();
   const steering = {
     asking: 0,
     told: [] as string[],
@@ -215,6 +217,10 @@ export const runAcpTask = async (
 
       if (turnUpdates.has(update.sessionUpdate)) {
         turnStarted();
+      }
+
+      if (update.sessionUpdate === "usage_update") {
+        spending.costs(update.cost);
       }
 
       if (update.sessionUpdate === "agent_message_chunk" && update.content.type === "text") {
@@ -286,17 +292,21 @@ export const runAcpTask = async (
           steering.started = false;
           steering.cutting = false;
 
-          const { stopReason } = await connection.request(methods.agent.session.prompt, {
+          const answer = await connection.request(methods.agent.session.prompt, {
             sessionId,
             prompt: [{ type: "text", text: prompt }],
           });
+          const { stopReason } = answer;
 
           clearTimeout(steering.slow);
+          spending.answered(answer);
 
           if (task.signal.aborted || steering.told.length === 0) {
+            const spent = spending.spent();
+
             return stopReason === "end_turn"
-              ? { ok: true, summary: summaryOf(said), said: said.trim() }
-              : { ok: false, summary: stopped[stopReason], said: said.trim() };
+              ? { ok: true, summary: summaryOf(said), said: said.trim(), spent }
+              : { ok: false, summary: stopped[stopReason], said: said.trim(), spent };
           }
 
           prompt = toldWhileWorking(steering.told.splice(0));
