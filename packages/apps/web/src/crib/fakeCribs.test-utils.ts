@@ -142,8 +142,10 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
 
       return { delivered: basket, refused: null };
     }),
-    moveIn: vi.fn<CribStore["moveIn"]>(async (_cribId, { home, name, species }) => {
-      if (current.critters.some(({ id }) => id === home)) {
+    moveIn: vi.fn<CribStore["moveIn"]>(async (_cribId, { id: given, home, name, species }) => {
+      const id = given ?? home;
+
+      if (current.critters.some((critter) => critter.id === id)) {
         return;
       }
 
@@ -151,7 +153,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       const critter: StoredCritter = {
         ...first,
         ...{
-          id: home,
+          id,
           name,
           species,
           home,

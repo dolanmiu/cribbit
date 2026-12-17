@@ -2,11 +2,13 @@ import { useId, useState } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
+import { crewOf } from "@cribbit/crib";
 import { knownAgents, type WorkState } from "@cribbit/crib/agents";
 
 import { type AddedCheckout, useCheckouts } from "../../../../checkouts/CheckoutsContext";
 import type { RunningPlace } from "../../../../crib/runner/whereCrittersRun";
 import { AgentsAtOnce } from "./AgentsAtOnce/AgentsAtOnce";
+import { CrewSize } from "./CrewSize/CrewSize";
 
 import "./hereCheckouts.css";
 
@@ -56,9 +58,12 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
     return null;
   }
 
-  const { list, work, problem, agent, chooseAgent, add, remove } = checkouts;
+  const { list, work, problem, agent, chooseAgent, add, remove, setCrew } = checkouts;
+  const hasTask = (critterId: string): boolean => work[critterId]?.task != null;
   // A task under way keeps its agent, so the choice waits for them all to finish.
-  const busy = list.some(({ home }) => work[home]?.task != null);
+  const busy = list.some((checkout) =>
+    crewOf(checkout, checkout.crew).some(({ id }) => hasTask(id)),
+  );
 
   const addCheckout = (): void => {
     setAdding(true);
@@ -76,7 +81,8 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
       </h4>
       <p className="options-panel__note">
         A critter lives in each, and this app runs it as a terminal there would. Its agent asks you
-        in the meadow before it acts.
+        in the meadow before it acts. A crew past the first critter works in git worktrees of the
+        checkout.
       </p>
 
       <div className="here-checkouts__agent">
@@ -110,10 +116,20 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
 
       {list.length > 0 && (
         <ul className="crib-panel__places">
-          {list.map(({ home, name, path }) => {
+          {list.map((checkout) => {
+            const { home, name, path } = checkout;
             const running = places.find(({ id }) => id === home);
             const shownName = running?.name ?? name;
-            const line = workLine(work[home]);
+            const crew = crewOf(checkout, checkout.crew);
+            // A crewmate's line says whose it is; a checkout on its own needs no name.
+            const lines = crew.flatMap(({ id, name: crewName }) => {
+              const line = workLine(work[id]);
+              const who = places.find((place) => place.id === id)?.name ?? crewName;
+
+              return line === null
+                ? []
+                : [{ id, line: crew.length > 1 ? `${who}: ${line}` : line }];
+            });
 
             return (
               <li className="here-checkouts__checkout" key={home}>
@@ -122,7 +138,17 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
                   <span className="crib-panel__where">{running?.place ?? "Moving in"}</span>
                 </span>
                 <span className="here-checkouts__path">{path}</span>
-                {line !== null && <span className="here-checkouts__work">{line}</span>}
+                <CrewSize
+                  busy={crew.some(({ id }) => hasTask(id))}
+                  crew={checkout.crew}
+                  name={shownName}
+                  onCrew={(size) => setCrew(path, size)}
+                />
+                {lines.map(({ id, line }) => (
+                  <span className="here-checkouts__work" key={id}>
+                    {line}
+                  </span>
+                ))}
                 <Button
                   aria-label={`Stop running ${shownName} here`}
                   className="here-checkouts__stop"

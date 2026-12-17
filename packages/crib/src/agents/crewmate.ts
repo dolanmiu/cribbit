@@ -1,23 +1,23 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import type { Crewmate, RunnerIdentity } from "@cribbit/crib";
-import {
-  type AgentChoice,
-  type AgentOutcome,
-  type AgentTask,
-  type AgentTurns,
-  createTaskRunner,
-  ownPlace,
-  pluginServers,
-  type TaskRunner,
-  type TaskRunnerOptions,
-  type Workplaces,
-  type WorkState,
-} from "@cribbit/crib/agents";
-import type { StoredPlugin } from "@cribbit/crib/firestore";
-import type { HostCribTools } from "@cribbit/crib/tools";
+import type { Crewmate } from "../checkouts/crew";
+import type { StoredPlugin } from "../firestore/pluginStore";
+import type { RunnerIdentity } from "../runner/runnerDuties";
+import type { HostCribTools } from "../tools/cribToolsOn";
+import type { AgentOutcome, AgentTask } from "./agentTask";
+import type { AgentTurns } from "./agentTurns";
+import type { AgentChoice } from "./knownAgents";
+import { pluginServers } from "./pluginServers";
+import { createTaskRunner } from "./taskRunner";
+import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
+import { ownPlace, type Workplaces } from "./workplace";
+import type { WorkState } from "./workState";
 
-import type { SignedIn } from "../plugins/pluginSignIns";
+/** The plugins an agent can use as they stand, and those that need someone to sign in first. */
+export type SignedIn = {
+  readonly servers: McpServer[];
+  readonly needSignIn: McpServer[];
+};
 
 /** One critter of the checkout's crew, and what it shares with the rest of the crew. */
 export type CrewmateOptions = {
@@ -36,11 +36,13 @@ export type CrewmateOptions = {
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: AgentTurns;
   readonly hostCribTools: HostCribTools;
-  /** The crib's plugins, as they now stand. */
-  readonly plugins: () => readonly StoredPlugin[];
+  /** The crib's plugins, as they now stand; none where the runner doesn't give agents them yet. */
+  readonly plugins?: () => readonly StoredPlugin[];
   readonly signIntoPlugins?: (servers: readonly McpServer[]) => Promise<SignedIn>;
+  /** What to tell someone of a plugin that needs them to sign in, by the runner's own means. */
+  readonly signInNote?: (name: string) => string;
   /** The plugins someone has been told need signing in, so the crew says each once. */
-  readonly toldToSignIn: Set<string>;
+  readonly toldToSignIn?: Set<string>;
   readonly writes: TaskRunnerOptions["writes"];
   readonly tasks: TaskRunnerOptions["tasks"];
   readonly keepsakes?: TaskRunnerOptions["keepsakes"];
@@ -60,10 +62,15 @@ const messageOf = (error: unknown): string => {
  * Puts one of the checkout's crew to work: hosts the crib's tools for its
  * agent, as itself, and works through its tasks, in the checkout for the
  * checkout's own critter and in a workplace of each task's own for a
- * crewmate. Stopping it stops the work, then the tools.
+ * crewmate. Stopping it stops the work, then the tools. The terminal and the
+ * desktop app both run their crews so.
  */
 export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
-  const { cribId, uid, crewmate, toldToSignIn } = options;
+  const { cribId, uid, crewmate } = options;
+  const toldToSignIn = options.toldToSignIn ?? new Set<string>();
+  const signInNote =
+    options.signInNote ??
+    ((name: string) => `${name} needs you to sign in before agents can use it.`);
   // Each piece the agent works at through them sends its critter there.
   const hosting = options.hostCribTools({ cribId, critterId: crewmate.id, uid }, (furnitureId) =>
     taskRunner.visit(furnitureId),
@@ -88,7 +95,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     agent: options.agent,
     mcpServers: async () => {
       const own = await cribTools;
-      const servers = pluginServers(options.plugins(), own);
+      const servers = pluginServers(options.plugins?.() ?? [], own);
       const signedIn = (await options.signIntoPlugins?.(servers)) ?? {
         servers,
         needSignIn: [],
@@ -98,9 +105,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
         .filter(({ name }) => !toldToSignIn.has(name))
         .forEach(({ name }) => {
           toldToSignIn.add(name);
-          taskRunner.note(
-            `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,
-          );
+          taskRunner.note(signInNote(name));
         });
 
       return [...own, ...signedIn.servers];

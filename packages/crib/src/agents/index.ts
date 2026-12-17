@@ -9,6 +9,12 @@ export type {
 export { checkoutPlaceOf, checkoutReport, type Checkpoints } from "./checkoutPlace";
 export { type Chatter, type ChatterOptions, startChatter } from "./chatter";
 export {
+  type CrewmateAtWork,
+  type CrewmateOptions,
+  type SignedIn,
+  startCrewmate,
+} from "./crewmate";
+export {
   changedIn,
   type Commits,
   commitsSince,

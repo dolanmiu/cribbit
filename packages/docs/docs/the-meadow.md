@@ -370,7 +370,8 @@ of its own on the **Crib** page.
   from 30 minutes to 8 hours, or **No limit**; only the owner sets it, and time an agent spends
   waiting on someone's answer doesn't count. Work that runs out of time fails, saying so, and asks
   to be looked over like any other. Below that, **Running now** lists where each critter runs; in the
-  desktop app, **Checkouts on this computer** lists the checkouts it runs critters for; and **Your
+  desktop app, **Checkouts on this computer** lists the checkouts it runs critters for, each with
+  its crew; and **Your
   cribs** lists every crib you're in. See [Running a crib](./running-a-crib.md).
 - **People**: who's in the crib, and inviting, removing or leaving. See
   [Sharing your crib](#sharing-your-crib).

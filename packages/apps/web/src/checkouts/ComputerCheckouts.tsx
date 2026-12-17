@@ -49,7 +49,7 @@ export const ComputerCheckouts = ({
 }: ComputerCheckoutsProps) => {
   const { cribId } = crib;
   const { uid } = account;
-  const [paths, setPaths] = useState(() => rememberedCheckouts(uid, cribId));
+  const [kept, setKept] = useState(() => rememberedCheckouts(uid, cribId));
   const [machine, setMachine] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [list, setList] = useState<readonly HereCheckout[]>([]);
@@ -80,11 +80,11 @@ export const ComputerCheckouts = ({
   }, [computer]);
 
   useEffect(() => {
-    rememberCheckouts(uid, cribId, paths);
-  }, [uid, cribId, paths]);
+    rememberCheckouts(uid, cribId, kept);
+  }, [uid, cribId, kept]);
 
   // Working a home out takes a moment; a checkout already running keeps its
-  // own, so adding another never restarts the rest.
+  // own, so adding another, or changing another's crew, never restarts the rest.
   useEffect(() => {
     if (machine === null) {
       return;
@@ -93,14 +93,18 @@ export const ComputerCheckouts = ({
     let current = true;
 
     Promise.all(
-      paths.map(async (path): Promise<HereCheckout> => ({
+      kept.map(async ({ path, crew }): Promise<HereCheckout> => ({
         path,
+        crew,
         ...(await checkoutCritter(machine, path)),
       })),
     ).then((found) => {
       if (current) {
         setList((before) =>
-          found.map((each) => before.find(({ path }) => path === each.path) ?? each),
+          found.map(
+            (each) =>
+              before.find(({ path, crew }) => path === each.path && crew === each.crew) ?? each,
+          ),
         );
       }
     });
@@ -108,7 +112,7 @@ export const ComputerCheckouts = ({
     return () => {
       current = false;
     };
-  }, [machine, paths]);
+  }, [machine, kept]);
 
   const add = useCallback(async (): Promise<AddedCheckout> => {
     const path = await computer.chooseCheckout();
@@ -117,14 +121,14 @@ export const ComputerCheckouts = ({
       return "cancelled";
     }
 
-    if (paths.includes(path)) {
+    if (kept.some((each) => each.path === path)) {
       return "already";
     }
 
-    setPaths([...paths, path]);
+    setKept([...kept, { path, crew: 1 }]);
 
     return "added";
-  }, [computer, paths]);
+  }, [computer, kept]);
 
   const limitAgents = useCallback(
     async (most: number | null): Promise<void> => {
@@ -149,7 +153,9 @@ export const ComputerCheckouts = ({
         }
       },
       add,
-      remove: (path) => setPaths((before) => before.filter((each) => each !== path)),
+      remove: (path) => setKept((before) => before.filter((each) => each.path !== path)),
+      setCrew: (path, crew) =>
+        setKept((before) => before.map((each) => (each.path === path ? { path, crew } : each))),
       atOnce,
       limitAgents,
     }),
@@ -170,7 +176,7 @@ export const ComputerCheckouts = ({
           hostCribTools={computer.hostCribTools}
           worktreesFolder={computer.worktreesFolder}
           key={checkout.home}
-          onWork={(state) => setWork((before) => ({ ...before, [checkout.home]: state }))}
+          onWork={(critterId, state) => setWork((before) => ({ ...before, [critterId]: state }))}
           runAgent={computer.runAgent}
           turns={computer.turns}
         />

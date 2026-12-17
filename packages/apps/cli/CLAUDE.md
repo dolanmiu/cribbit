@@ -22,8 +22,9 @@ Three.js into the CLI.
   since a sign-in belongs to a plugin's address, not to a crib. Everything it reaches outside itself comes in as
   `TerminalServices`, so tests use fakes.
 - `crew/` runs the checkout's crew (`--crew`, `crewOf` in `@cribbit/crib`):
-  `crewmate` hosts the crib's tools for one critter and runs its task
-  runner, and `worktreesOf` (shared in `@cribbit/crib/agents`, reaching the
+  `startCrewmate` (shared in `@cribbit/crib/agents`, which the desktop app
+  runs its crews with too) hosts the crib's tools for one critter and runs
+  its task runner, and `worktreesOf` (shared in `@cribbit/crib/agents`, reaching the
   computer through `terminalMachine`, which does each with Node) gives a
   crewmate's each task a git worktree under
   `configDir/worktrees/<home>`, on a branch of its own, removing it after

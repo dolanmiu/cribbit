@@ -29,7 +29,11 @@ describe("ComputerCheckouts", () => {
     await user.click(await screen.findByRole("button", { name: "Add a checkout…" }));
 
     await waitFor(() =>
-      expect(cribs.moveIn).toHaveBeenCalledWith("crib-1", critter, expect.anything()),
+      expect(cribs.moveIn).toHaveBeenCalledWith(
+        "crib-1",
+        { ...critter, id: critter.home },
+        expect.anything(),
+      ),
     );
     expect(await screen.findByText(burrow)).toBeInTheDocument();
     expect(screen.getByText("Waiting for its terminal or desktop app")).toBeInTheDocument();

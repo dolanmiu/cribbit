@@ -173,7 +173,11 @@ Crypto, which both have too.
   and every permission refused, and `createHookAsker` queues its agent a
   task to look up a hook, or copy a board or note, again when it's due
   (`hooksDue`, `boardsDue`, `sheetsDue`), asking only while this runner
-  holds the critter. `worktrees/` keeps a task's git worktree, on a branch
+  holds the critter. `startCrewmate` puts one of a checkout's crew to work,
+  hosting the crib's tools for its agent and running its task runner, in
+  the checkout for its own critter (`ownPlace`) and apart for the rest; the
+  terminal and the desktop app both run their crews with it.
+  `worktrees/` keeps a task's git worktree, on a branch
   of its own, and opens its pull request (`worktreesOf`, `leftBehind`,
   `worktreeSetup`, `openPullRequest`), reaching the computer only through a
   `Machine` (git, `gh`, files and setup commands), which the terminal
