@@ -230,6 +230,21 @@ Each task starts a fresh agent in the checkout and stops it when the task ends, 
 task carries into the next. Stopping an agent stops whatever it started too, such as a dev server or
 a test watcher, even if the terminal itself is killed or crashes.
 
+### How many agents work at once
+
+Each checkout runs its own agent, and a crew runs one per crewmate, so a computer running several
+can have many agents working together, each using memory, processor and API spend. To cap them,
+run `cribbit agents limit 4`. From then on, at most four agents work at once on this computer,
+across every terminal running there. A task past the limit stays queued, and its critter says
+**Waiting its turn** until another agent's task ends. The limit applies from each runner's next
+task, without restarting anything.
+
+`cribbit agents` says what the limit is and how many agents are at work now, and
+`cribbit agents limit off` lifts it. The limit is kept in `agents.json` beside the terminal's other
+files, and each agent at work holds a turn in its `agent-turns` folder, named for the terminal
+holding it. A terminal that ends without giving its turns back, such as one that crashed, frees
+them as soon as another looks. Chats on a critter's breaks are short and don't take a turn.
+
 ## The crib's tools
 
 Every task gives the agent Cribbit's own tools, as an [MCP](https://modelcontextprotocol.io)
@@ -343,13 +358,15 @@ another critter starts with it then ends straight away, without its agent being 
 | `cribbit plugins`                 | Lists your cribs' plugins, and which need signing in            |
 | `cribbit plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser             |
 | `cribbit plugins sign-out <name>` | Forgets this computer's sign-in to a plugin                     |
+| `cribbit agents`                  | Says how many agents may work at once here, and how many are    |
+| `cribbit agents limit <n>`        | Lets at most n agents work at once on this computer (or `off`)  |
 | `cribbit mcp …`                   | Serves the crib's tools to an agent you wire up by hand         |
 | `cribbit --help`                  | Shows how to use it                                             |
 
 ## Settings
 
-The CLI keeps its session, this computer's id and its sign-ins to plugins (`plugin-logins.json`)
-in `~/.config/cribbit`, or `$XDG_CONFIG_HOME/cribbit` when that's set, or `%APPDATA%\cribbit` on
+The CLI keeps its session, this computer's id, its sign-ins to plugins (`plugin-logins.json`) and
+how many agents may work at once (`agents.json`) in `~/.config/cribbit`, or `$XDG_CONFIG_HOME/cribbit` when that's set, or `%APPDATA%\cribbit` on
 Windows. Each file is readable only by you. These environment variables change what it does:
 
 | Variable                | What it sets                                                | Default                       |

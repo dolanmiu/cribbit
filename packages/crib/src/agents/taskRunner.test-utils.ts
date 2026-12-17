@@ -8,6 +8,7 @@ import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
 import type { AgentOutcome, AgentTask } from "./agentTask";
+import type { AgentTurns } from "./agentTurns";
 import type { AgentChoice } from "./knownAgents";
 import { createTaskRunner, type TaskRunner } from "./taskRunner";
 import type { Workplaces } from "./workplace";
@@ -72,6 +73,7 @@ export const startRunner = (
   agent: AgentChoice = claude,
   writeStatus: RunnerWrites["setStatus"] = async () => {},
   workplace?: Workplaces,
+  turns?: AgentTurns,
 ) => {
   const runs: { task: AgentTask; finish: (outcome: AgentOutcome) => void }[] = [];
   const work: WorkState[] = [];
@@ -93,6 +95,7 @@ export const startRunner = (
     runner,
     cwd: "/work/burrow",
     workplace,
+    turns,
     agent,
     mcpServers: () => [],
     // Like a real agent, it stops when told to.

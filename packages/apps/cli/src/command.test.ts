@@ -127,6 +127,19 @@ describe("readCommand", () => {
     });
   });
 
+  it("reads saying or setting how many agents work at once on this computer", () => {
+    expect(readCommand(["agents"])).toEqual({ kind: "agents" });
+    expect(readCommand(["agents", "limit", "4"])).toEqual({ kind: "agents", atOnce: 4 });
+    expect(readCommand(["agents", "limit", "off"])).toEqual({ kind: "agents", atOnce: null });
+
+    for (const wrong of [["limit"], ["limit", "0"], ["limit", "2.5"], ["limit", "51"], ["more"]]) {
+      expect(readCommand(["agents", ...wrong])).toEqual({
+        kind: "wrong",
+        message: "Say how many, from 1 to 50: cribbit agents limit 4, or cribbit agents limit off.",
+      });
+    }
+  });
+
   it.each([
     [["--agent"], "Say which agent"],
     [["--agent", "--help-me"], "Say which agent"],

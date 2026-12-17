@@ -5,6 +5,7 @@ import {
   type AgentChoice,
   type AgentOutcome,
   type AgentTask,
+  type AgentTurns,
   createTaskRunner,
   pluginServers,
   type TaskRunner,
@@ -31,6 +32,8 @@ export type CrewmateOptions = {
   readonly checkoutPlace?: Workplaces;
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  /** This computer's turns to run an agent, which each task waits for. */
+  readonly turns?: AgentTurns;
   readonly hostCribTools: HostCribTools;
   /** The crib's plugins, as they now stand. */
   readonly plugins: () => readonly StoredPlugin[];
@@ -97,6 +100,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
       return [...own, ...signedIn.servers];
     },
     runAgent: options.runAgent,
+    turns: options.turns,
     writes: options.writes,
     tasks: options.tasks,
     onWork: options.onWork,

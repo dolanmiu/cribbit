@@ -57,6 +57,12 @@ Three.js into the CLI.
   process per terminal, in a session of its own, told of each group over a
   pipe: when the pipe closes, however the terminal went, it ends every group
   still listed. `AgentTask` is the seam the rest of the CLI sees.
+  `agentTurns` shares this computer's turns to run an agent between every
+  runner on it (`turnsOnThisComputer`): a file per turn in the config
+  folder's `agent-turns`, named for the process holding it, taken while a
+  `counting` directory locks out the rest, up to `agents.json`'s `atOnce`
+  (`cribbit agents limit`, run by `agentsCommand`). A turn whose process has
+  ended is freed by the next runner to count.
 - The crib's own tools for an agent live in `@cribbit/crib/tools`, shared
   with the desktop app, and the terminal hosts them itself, over its own
   connection to the crib. `agents/toolsListener` listens on `127.0.0.1` for

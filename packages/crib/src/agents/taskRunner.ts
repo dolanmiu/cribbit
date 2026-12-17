@@ -6,6 +6,7 @@ import { cutShortReport, durationOf, firstTryOf, promptFor, taskEnding } from ".
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
+import { keepTurns } from "./agentTurns";
 import { paced } from "./paced";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
@@ -96,6 +97,16 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   const write = (make: () => Promise<void> | undefined): void => {
     writing = writing.then(make).catch(overtaken);
   };
+  // The next task waits for this computer's turn to run an agent, and stays queued meanwhile.
+  const turns = keepTurns(
+    options.turns,
+    (atOnce) => say(`Waiting its turn: this computer runs ${atOnce} agents at once at most.`),
+    () => {
+      if (latest !== null && !stopped) {
+        look(latest);
+      }
+    },
+  );
   // A task's end keeps what its agent said it did, and work done earns the
   // crib its acorns, as the person whose agent did it.
   const setState = (taskId: string, step: TaskStep): void =>
@@ -278,6 +289,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     if (critter?.runner !== runner.id) {
       running?.controller.abort();
+      turns.drop();
       return;
     }
 
@@ -296,6 +308,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     settling = settling && critter.status !== "complete";
 
     if (settling || isAway(crib)) {
+      turns.drop();
       return;
     }
 
@@ -309,7 +322,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     const next = nextTask(unhandled, critterId);
 
-    if (next !== null) {
+    if (next === null) {
+      turns.drop();
+      return;
+    }
+
+    if (turns.ready()) {
+      const giveBack = turns.use();
       const controller = new AbortController();
       const steering = createSteering({
         heard: (message) => {
@@ -321,6 +340,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       const limit = createTimeLimit(() => controller.abort());
       limit.look(crib.taskLimitMinutes);
       const done = take(next, agent.launch, controller.signal, steering, limit).finally(() => {
+        giveBack();
         running = null;
 
         if (latest !== null) {
@@ -344,6 +364,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     stop: async () => {
       stopped = true;
       doings.reset();
+      turns.drop();
 
       if (breakCheck !== null) {
         clearTimeout(breakCheck);
