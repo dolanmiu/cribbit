@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Firestore } from "firebase/firestore";
 
 import type { ThisComputer } from "../checkouts/thisComputer";
+import { desktopMachine } from "./desktopMachine";
 import { desktopTurns } from "./desktopTurns";
 
 /**
@@ -28,7 +29,8 @@ export const createDesktopComputer = (db: Firestore): ThisComputer => {
 
       return hostCribTools(cribToolsOn(db, who, visit));
     },
-    git: (cwd, args, env) => invoke<string>("run_git", { cwd, args, env }),
+    machine: desktopMachine,
+    worktreesFolder: (home) => invoke<string>("worktrees_folder", { home }),
     chatFolder: () => invoke<string>("chat_folder"),
     turns: desktopTurns(),
     agentsAtOnce: () => invoke<number | null>("agents_at_once"),

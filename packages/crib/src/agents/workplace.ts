@@ -65,9 +65,27 @@ export const pullRequestKeepsake = (
 
 /** What a task asking for a pull request says where nothing could open one. */
 const nowhereToDeliver: Delivered = {
-  line: "Its work stays where it was done: only the terminal opens pull requests so far.",
+  line: "Its work stays where it was done, which had no branch of its own to open a pull request from.",
   pullRequest: null,
 };
+
+/**
+ * Where a checkout's own critter does a task: in the checkout, but for work
+ * delivered as a pull request, which needs a branch of its own, so it's done
+ * `apart`, in a worktree as a crewmate's is, leaving the person's checkout be.
+ * The terminal and the desktop app both place their checkout's tasks so.
+ */
+export const ownPlace = (
+  checkout: string,
+  inCheckout: Workplaces | undefined,
+  apart: Workplaces | undefined,
+): Workplaces | undefined =>
+  apart === undefined
+    ? inCheckout
+    : async (task) =>
+        task.pullRequest === true
+          ? apart(task)
+          : (inCheckout?.(task) ?? { cwd: checkout, brief: "", leave: async () => null });
 
 const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);

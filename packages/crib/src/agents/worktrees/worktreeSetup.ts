@@ -1,11 +1,8 @@
-import { existsSync } from "node:fs";
-import { cp, readFile, stat } from "node:fs/promises";
-import { isAbsolute, join } from "node:path";
-
-import { startAgent, stopAgent } from "../agents/agentProcess";
+import type { Machine, Ran } from "./machine";
+import { isAbsolutePath, within } from "./paths";
 
 /** Where a checkout says how to set up its crewmates' worktrees, from its top. */
-export const setupFile = join(".cribbit", "worktrees.json");
+export const setupFile = ".cribbit/worktrees.json";
 
 /**
  * How a checkout's crewmates have their worktrees set up before each task,
@@ -31,7 +28,7 @@ const isStrings = (value: unknown): value is string[] =>
 
 /** Whether `path` stays inside the checkout, so a copy can't reach anywhere else. */
 const staysInside = (path: string): boolean =>
-  !isAbsolute(path) && !path.split(/[\\/]/).includes("..");
+  !isAbsolutePath(path) && !path.split(/[\\/]/).includes("..");
 
 /** What's wrong with a setup file's contents, or `null` when it can be used. */
 const problemWith = (value: unknown): string | null => {
@@ -61,17 +58,14 @@ const problemWith = (value: unknown): string | null => {
  * next one, or none when it has no setup file. A file it can't use fails the
  * task, saying what's wrong, rather than running the crew without it.
  */
-export const readWorktreeSetup = async (checkout: string): Promise<WorktreeSetup> => {
-  let text: string;
+export const readWorktreeSetup = async (
+  checkout: string,
+  { readText }: Pick<Machine, "readText">,
+): Promise<WorktreeSetup> => {
+  const text = await readText(within(checkout, setupFile));
 
-  try {
-    text = await readFile(join(checkout, setupFile), "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      return noSetup;
-    }
-
-    throw error;
+  if (text === null) {
+    return noSetup;
   }
 
   let value: unknown;
@@ -95,13 +89,16 @@ export const readWorktreeSetup = async (checkout: string): Promise<WorktreeSetup
  * Copies each of `paths` the checkout has into a new worktree, leaving any
  * the worktree already has, such as a tracked file, as git checked it out.
  */
-const copyInto = async (checkout: string, cwd: string, paths: readonly string[]) => {
-  for (const path of paths.filter((each) => existsSync(join(checkout, each)))) {
-    await cp(join(checkout, path), join(cwd, path), {
-      recursive: true,
-      force: false,
-      errorOnExist: false,
-    });
+const copyInto = async (
+  checkout: string,
+  cwd: string,
+  paths: readonly string[],
+  { exists, copy }: Pick<Machine, "exists" | "copy">,
+) => {
+  for (const path of paths) {
+    if (await exists(within(checkout, path))) {
+      await copy(within(checkout, path), within(cwd, path));
+    }
   }
 };
 
@@ -111,52 +108,33 @@ const setupMs = 20 * 60_000;
 /** How much of what a setup command printed is kept, to say why it failed. */
 const keptOutput = 1500;
 
+/** Why a setup command failed, or `null` when it succeeded. */
+const failureOf = (ran: Ran): { why: string; printed: string } | null => {
+  switch (ran.ended) {
+    case "exited":
+      return ran.code === 0 ? null : { why: `exited ${ran.code}`, printed: ran.output };
+    case "timedOut":
+      return { why: `took longer than ${setupMs / 60_000} minutes`, printed: ran.output };
+    case "couldNotStart":
+      return { why: `couldn't start (${ran.why})`, printed: "" };
+  }
+};
+
 /**
  * Runs one setup command in the worktree, through the shell, as the leader
  * of a process group, so it and anything it left running are ended after.
  */
-const runCommand = (command: string, cwd: string): Promise<void> =>
-  new Promise((resolve, reject) => {
-    const child = startAgent(
-      process.platform === "win32" ? [command] : ["/bin/sh", "-c", command],
-      cwd,
+const runCommand = async (command: string, cwd: string, { run }: Pick<Machine, "run">) => {
+  const failure = failureOf(await run(command, cwd, { limitMs: setupMs, keep: keptOutput }));
+
+  if (failure !== null) {
+    const printed = failure.printed.trim();
+
+    throw new Error(
+      `Setting up the worktree failed: \`${command}\` ${failure.why}${printed ? `:\n${printed}` : "."}`,
     );
-    let output = "";
-    const keep = (chunk: string): void => {
-      output = (output + chunk).slice(-keptOutput);
-    };
-    const failed = (why: string): void => {
-      const printed = output.trim();
-
-      reject(
-        new Error(
-          `Setting up the worktree failed: \`${command}\` ${why}${printed ? `:\n${printed}` : "."}`,
-        ),
-      );
-    };
-    const timer = setTimeout(() => {
-      stopAgent(child);
-      failed(`took longer than ${setupMs / 60_000} minutes`);
-    }, setupMs);
-
-    child.stdout.setEncoding("utf8").on("data", keep);
-    child.stderr.setEncoding("utf8").on("data", keep);
-    child.stdin.end();
-    child.once("error", (error) => {
-      clearTimeout(timer);
-      failed(`couldn't start (${error.message})`);
-    });
-    child.once("close", (code) => {
-      clearTimeout(timer);
-      stopAgent(child);
-
-      if (code === 0) {
-        resolve();
-      } else {
-        failed(`exited ${code}`);
-      }
-    });
-  });
+  }
+};
 
 /**
  * Sets a new worktree up as the checkout's setup says: copies in the files,
@@ -167,11 +145,12 @@ export const setUpWorktree = async (
   checkout: string,
   cwd: string,
   setup: WorktreeSetup,
+  machine: Machine,
 ): Promise<void> => {
-  await copyInto(checkout, cwd, setup.copy);
+  await copyInto(checkout, cwd, setup.copy, machine);
 
   for (const command of setup.setup) {
-    await runCommand(command, cwd);
+    await runCommand(command, cwd, machine);
   }
 };
 
@@ -184,20 +163,13 @@ export const copiedAsIs = async (
   checkout: string,
   cwd: string,
   setup: WorktreeSetup,
+  { exists, unchanged }: Pick<Machine, "exists" | "unchanged">,
 ): Promise<string[]> => {
   const asIs = await Promise.all(
     setup.copy.map(async (path) => {
-      const [here, there] = [join(cwd, path), join(checkout, path)];
+      const [here, there] = [within(cwd, path), within(checkout, path)];
 
-      if (!existsSync(here) || !existsSync(there)) {
-        return false;
-      }
-
-      if ((await stat(here)).isDirectory()) {
-        return true;
-      }
-
-      return (await readFile(here)).equals(await readFile(there));
+      return (await exists(here)) && (await exists(there)) && unchanged(here, there);
     }),
   );
 

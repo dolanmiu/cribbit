@@ -7,6 +7,7 @@ import {
   type AgentTask,
   type AgentTurns,
   createTaskRunner,
+  ownPlace,
   pluginServers,
   type TaskRunner,
   type TaskRunnerOptions,
@@ -50,23 +51,6 @@ export type CrewmateOptions = {
 
 /** A crewmate at work: its task runner, with the crib's tools hosted for its agent. */
 export type CrewmateAtWork = Pick<TaskRunner, "look" | "answer" | "note" | "stop">;
-
-/**
- * Where the checkout's own critter does a task: in the checkout, but for
- * work delivered as a pull request, which needs a branch of its own, so it's
- * done apart as a crewmate's is, leaving the person's checkout be.
- */
-const ownPlace = (
-  checkout: string,
-  inCheckout: Workplaces | undefined,
-  apart: Workplaces | undefined,
-): Workplaces | undefined =>
-  apart === undefined
-    ? inCheckout
-    : async (task) =>
-        task.pullRequest === true
-          ? apart(task)
-          : (inCheckout?.(task) ?? { cwd: checkout, brief: "", leave: async () => null });
 
 const messageOf = (error: unknown): string => {
   return error instanceof Error ? error.message : String(error);

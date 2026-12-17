@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { Git } from "@cribbit/crib/agents";
+import { type Git, worktreesOf } from "@cribbit/crib/agents";
 
-import { git, worktreesOf } from "./worktrees";
+import { git, terminalMachine } from "./terminalMachine";
 
 let folder = "";
 let checkout = "";
@@ -47,6 +47,7 @@ describe("worktreesOf", () => {
     const place = await worktreesOf(
       checkout,
       worktrees,
+      terminalMachine,
     )({ id: "t1abcdef99", title: "Fix the flaky test!" });
 
     expect(place.cwd).toBe(join(worktrees, "t1abcdef99"));
@@ -66,7 +67,11 @@ describe("worktreesOf", () => {
   });
 
   it("tidies away a task that changed nothing, branch and all", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t2", title: "Look around" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t2", title: "Look around" });
 
     expect(await place.leave()).toBeNull();
     expect(existsSync(place.cwd)).toBe(false);
@@ -74,7 +79,11 @@ describe("worktreesOf", () => {
   });
 
   it("keeps a worktree with changes left uncommitted, and says where", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t3", title: "Half a fix" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t3", title: "Half a fix" });
 
     await writeFile(join(place.cwd, "README.md"), "# Meadow, half fixed\n");
 
@@ -85,7 +94,7 @@ describe("worktreesOf", () => {
   });
 
   it("leaves the checkout itself as it was", async () => {
-    await worktreesOf(checkout, worktrees)({ id: "t4", title: "Elsewhere" });
+    await worktreesOf(checkout, worktrees, terminalMachine)({ id: "t4", title: "Elsewhere" });
 
     expect(await git(checkout, ["status", "--porcelain"])).toBe("");
     expect(await git(checkout, ["branch", "--show-current"])).not.toContain("cribbit/");
@@ -93,7 +102,11 @@ describe("worktreesOf", () => {
 
   it("keeps a new file the person's git config hides from status", async () => {
     await git(checkout, ["config", "status.showUntrackedFiles", "no"]);
-    const place = await worktreesOf(checkout, worktrees)({ id: "t5", title: "New file" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t5", title: "New file" });
 
     await writeFile(join(place.cwd, "notes.md"), "Everything I found\n");
 
@@ -104,7 +117,11 @@ describe("worktreesOf", () => {
   });
 
   it("keeps commits made on a detached HEAD, which no branch holds", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t6", title: "Detached" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t6", title: "Detached" });
 
     await git(place.cwd, ["checkout", "-q", "--detach"]);
     await writeFile(join(place.cwd, "README.md"), "# Meadow, detached\n");
@@ -116,7 +133,11 @@ describe("worktreesOf", () => {
   });
 
   it("keeps files git ignores, but not ones tools make again", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t7", title: "Ignored" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t7", title: "Ignored" });
 
     await mkdir(join(place.cwd, "node_modules"));
     await writeFile(join(place.cwd, "node_modules", "left-pad.js"), "\n");
@@ -127,7 +148,11 @@ describe("worktreesOf", () => {
     );
     expect(existsSync(join(place.cwd, ".env"))).toBe(true);
 
-    const tidy = await worktreesOf(checkout, worktrees)({ id: "t8", title: "Installed" });
+    const tidy = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t8", title: "Installed" });
 
     await mkdir(join(tidy.cwd, "node_modules"));
     await writeFile(join(tidy.cwd, "node_modules", "left-pad.js"), "\n");
@@ -137,7 +162,11 @@ describe("worktreesOf", () => {
   });
 
   it("names the branch the agent moved its work to", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t9", title: "Wander" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t9", title: "Wander" });
 
     await git(place.cwd, ["switch", "-q", "-c", "my-own-branch"]);
     await writeFile(join(place.cwd, "README.md"), "# Meadow, elsewhere\n");
@@ -152,7 +181,11 @@ describe("worktreesOf", () => {
   });
 
   it("keeps a worktree git is part-way through an operation in", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t10", title: "Bisect" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t10", title: "Bisect" });
 
     await git(place.cwd, ["bisect", "start"]);
 
@@ -163,7 +196,11 @@ describe("worktreesOf", () => {
   });
 
   it("says when the agent stashed work, which turns up in the checkout's stash", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t11", title: "Stash" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t11", title: "Stash" });
 
     await writeFile(join(place.cwd, "README.md"), "# Meadow, stashed\n");
     await asTester(place.cwd, ["stash", "push", "-q", "-m", "for later"]);
@@ -186,7 +223,7 @@ describe("worktreesOf", () => {
         running -= 1;
       }
     };
-    const places = worktreesOf(checkout, worktrees, counted);
+    const places = worktreesOf(checkout, worktrees, { ...terminalMachine, git: counted });
     const crew = await Promise.all(
       Array.from({ length: 6 }, (_, index) => places({ id: `c${index}`, title: "Crew" })),
     );
@@ -208,7 +245,10 @@ describe("worktreesOf", () => {
       return git(cwd, args);
     };
 
-    const place = await worktreesOf(checkout, worktrees, busyOnce)({ id: "t12", title: "Busy" });
+    const place = await worktreesOf(checkout, worktrees, { ...terminalMachine, git: busyOnce })({
+      id: "t12",
+      title: "Busy",
+    });
 
     expect(failed).toBe(true);
     expect(existsSync(place.cwd)).toBe(true);
@@ -222,12 +262,15 @@ describe("worktreesOf", () => {
     };
 
     await expect(
-      worktreesOf(checkout, worktrees, broken)({ id: "t13", title: "Broken" }),
+      worktreesOf(checkout, worktrees, { ...terminalMachine, git: broken })({
+        id: "t13",
+        title: "Broken",
+      }),
     ).rejects.toThrow("invalid reference");
   });
 
   it("takes a task up again on the branch an earlier try committed to", async () => {
-    const places = worktreesOf(checkout, worktrees);
+    const places = worktreesOf(checkout, worktrees, terminalMachine);
     const first = await places({ id: "t14", title: "Again" });
 
     await writeFile(join(first.cwd, "README.md"), "# Meadow, first try\n");
@@ -244,7 +287,7 @@ describe("worktreesOf", () => {
   });
 
   it("carries on in the worktree an earlier try kept, with its work still there", async () => {
-    const places = worktreesOf(checkout, worktrees);
+    const places = worktreesOf(checkout, worktrees, terminalMachine);
     const first = await places({ id: "t15", title: "Unfinished" });
 
     await writeFile(join(first.cwd, "notes.md"), "Half done\n");
@@ -257,7 +300,11 @@ describe("worktreesOf", () => {
   });
 
   it("tells the crewmate what it shares with the rest, and to leave it be", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t16", title: "Share" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t16", title: "Share" });
 
     expect(place.brief).toContain("its other worktrees and branches, its stash");
     expect(place.brief).toContain("don't `cd` out of this worktree");
@@ -266,7 +313,11 @@ describe("worktreesOf", () => {
 
   it("says so when the checkout itself moved while a crewmate worked", async () => {
     const was = await git(checkout, ["branch", "--show-current"]);
-    const place = await worktreesOf(checkout, worktrees)({ id: "t17", title: "Moved" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t17", title: "Moved" });
 
     await git(checkout, ["switch", "-q", "-c", "elsewhere"]);
 
@@ -276,7 +327,11 @@ describe("worktreesOf", () => {
   });
 
   it("leaves be a worktree something else removed, and says so", async () => {
-    const place = await worktreesOf(checkout, worktrees)({ id: "t18", title: "Removed" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "t18", title: "Removed" });
 
     await writeFile(join(place.cwd, "README.md"), "# Meadow, removed\n");
     await commit(place.cwd, "Before it went");
@@ -295,7 +350,11 @@ describe("worktreesOf", () => {
     process.env.GIT_DIR = join(folder, "other", ".git");
 
     try {
-      const place = await worktreesOf(checkout, worktrees)({ id: "t19", title: "Here" });
+      const place = await worktreesOf(
+        checkout,
+        worktrees,
+        terminalMachine,
+      )({ id: "t19", title: "Here" });
 
       expect(await git(place.cwd, ["branch", "--show-current"])).toBe("cribbit/here-t19");
     } finally {

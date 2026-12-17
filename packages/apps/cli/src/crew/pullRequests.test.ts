@@ -4,8 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Gh } from "./pullRequests";
-import { git, worktreesOf } from "./worktrees";
+import { type Gh, worktreesOf } from "@cribbit/crib/agents";
+
+import { git, terminalMachine } from "./terminalMachine";
 
 let folder = "";
 let checkout = "";
@@ -57,7 +58,10 @@ const words = { title: "Tidy the README", body: "Tidied the README's heading." }
 describe("delivering a crewmate's work as a pull request", () => {
   it("pushes its branch and opens a pull request, telling the agent so first", async () => {
     const gh = fakeGh();
-    const place = await worktreesOf(checkout, join(folder, "worktrees"), git, gh)(task);
+    const place = await worktreesOf(checkout, join(folder, "worktrees"), {
+      ...terminalMachine,
+      gh,
+    })(task);
 
     expect(place.brief).toContain("your branch is pushed and opened as a pull request");
 
@@ -85,7 +89,10 @@ describe("delivering a crewmate's work as a pull request", () => {
 
   it("starts from what the remote has, so the pull request holds only the task's work", async () => {
     await changeReadme(checkout, "Meadow, half done");
-    const place = await worktreesOf(checkout, join(folder, "worktrees"), git, fakeGh())(task);
+    const place = await worktreesOf(checkout, join(folder, "worktrees"), {
+      ...terminalMachine,
+      gh: fakeGh(),
+    })(task);
 
     expect(await git(place.cwd, ["rev-parse", "HEAD"])).toBe(
       await git(origin, ["rev-parse", "main"]),
@@ -94,7 +101,10 @@ describe("delivering a crewmate's work as a pull request", () => {
 
   it("brings the pull request an earlier try opened up to date, rather than opening another", async () => {
     const gh = fakeGh({ [branch]: "https://github.com/meadow/meadow/pull/3" });
-    const place = await worktreesOf(checkout, join(folder, "worktrees"), git, gh)(task);
+    const place = await worktreesOf(checkout, join(folder, "worktrees"), {
+      ...terminalMachine,
+      gh,
+    })(task);
 
     await changeReadme(place.cwd, "Meadow, tidied again");
     await place.leave();
@@ -110,13 +120,14 @@ describe("delivering a crewmate's work as a pull request", () => {
     const missing = vi.fn<Gh>(async () =>
       Promise.reject(Object.assign(new Error("spawn gh ENOENT"), { code: "ENOENT" })),
     );
-    const unsure = await worktreesOf(checkout, join(folder, "worktrees"), git, missing)(task);
-    const idle = await worktreesOf(
-      checkout,
-      join(folder, "idle"),
-      git,
-      fakeGh(),
-    )({ ...task, id: "t2abcdef99" });
+    const unsure = await worktreesOf(checkout, join(folder, "worktrees"), {
+      ...terminalMachine,
+      gh: missing,
+    })(task);
+    const idle = await worktreesOf(checkout, join(folder, "idle"), {
+      ...terminalMachine,
+      gh: fakeGh(),
+    })({ ...task, id: "t2abcdef99" });
 
     await changeReadme(unsure.cwd, "Meadow, tidied");
     await unsure.leave();
@@ -133,7 +144,10 @@ describe("delivering a crewmate's work as a pull request", () => {
   });
 
   it("says so where the branch couldn't be pushed", async () => {
-    const place = await worktreesOf(checkout, join(folder, "worktrees"), git, fakeGh())(task);
+    const place = await worktreesOf(checkout, join(folder, "worktrees"), {
+      ...terminalMachine,
+      gh: fakeGh(),
+    })(task);
 
     await changeReadme(place.cwd, "Meadow, tidied");
     await place.leave();

@@ -1,18 +1,6 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-
-import type { Delivered, PullRequestWords } from "@cribbit/crib/agents";
-import type { Git } from "@cribbit/crib/agents";
-
-import { withoutRepository } from "../home/gitEnvironment";
-
-const run = promisify(execFile);
-
-/** Runs `gh`, GitHub's command line, in `cwd`, giving back what it printed. */
-export type Gh = (cwd: string, args: readonly string[]) => Promise<string>;
-
-export const gh: Gh = async (cwd, args) =>
-  (await run("gh", [...args], { cwd, env: withoutRepository(process.env) })).stdout.trim();
+import type { Git } from "../gitFacts";
+import type { Delivered, PullRequestWords } from "../workplace";
+import type { Gh } from "./machine";
 
 /** The longest description GitHub takes, less room to spare. */
 const bodyLength = 60_000;

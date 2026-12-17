@@ -231,11 +231,13 @@ this lack `scout`, which reads as `false`, and each write fills it in.
 A task may ask for its work to be delivered as a pull request (`pullRequest`), set as it's queued
 and kept by the rules, and carried over to work sent back or tried again. Its runner does it on a
 branch of its own, and once the agent has finished, asks the place it worked to deliver it
-(`Workplace.deliver`, from `workIn`): the terminal pushes the branch and opens a pull request with
-`gh`, or finds the one an earlier try opened. The report says what came of it, and the pull
-request's address is left as the task's keepsake (`pullRequestKeepsake`), written by the runner as
-the person running it. Work that failed is never delivered. A runner with nowhere apart to work,
-which so far is the desktop app, leaves the work in the checkout and says so. Tasks stored before
+(`Workplace.deliver`, from `workIn`): the runner pushes the branch and opens a pull request with
+`gh`, or finds the one an earlier try opened. The terminal and the desktop app both do the work in a
+worktree of its own (`worktreesOf` from `@cribbit/crib/agents`, `ownPlace` sending the checkout's
+own critter's work there), from the remote's default branch. The report says what came of it, and
+the pull request's address is left as the task's keepsake (`pullRequestKeepsake`), written by the
+runner as the person running it. Work that failed is never delivered. A runner with nowhere apart to
+work leaves the work where it was done and says so. Tasks stored before
 this lack `pullRequest`, which reads as `false`, and each write fills it in.
 
 Anyone in the crib may ask for an agent's finished work to be taken back (`undo`, written by
@@ -397,6 +399,13 @@ Each task's report starts with what git shows it did, as the terminal's does (se
 measure it with the same `checkoutPlaceOf` from `@cribbit/crib/agents`, given git; the app runs git
 through its Rust side (`run_git`), in the person's login environment, without the variables that
 point git at one repository. It keeps no checkpoints around a task yet, so it can't take one back.
+
+Work asking for a pull request is done in a worktree of its own, as the terminal does it, in the
+same folder beside the terminal's files, so either can carry on a task the other left there. Both
+keep worktrees with the same `worktreesOf`, which reaches the computer only through a `Machine`: git,
+`gh`, files, and the setup commands of `.cribbit/worktrees.json`. The app's Rust side does each of
+them (`run_git`, `run_gh`, `path_exists`, `read_text`, `copy_path`, `same_file`), and runs setup
+commands as it runs agents, each leading a process group of its own.
 
 The desktop app's agents get the crib's own tools, as the terminal's do (see
 [Crib tools](./crib-tools.md)), and chat on the bench and look hooks up again as the terminal's do

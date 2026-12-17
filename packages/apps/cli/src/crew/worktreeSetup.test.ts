@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { git, worktreesOf } from "./worktrees";
-import { readWorktreeSetup } from "./worktreeSetup";
+import { readWorktreeSetup, worktreesOf } from "@cribbit/crib/agents";
+
+import { git, terminalMachine } from "./terminalMachine";
 
 let folder = "";
 let checkout = "";
@@ -42,7 +43,7 @@ const branches = async () =>
 
 describe("readWorktreeSetup", () => {
   it("sets nothing up for a checkout with no setup file", async () => {
-    expect(await readWorktreeSetup(checkout)).toEqual({
+    expect(await readWorktreeSetup(checkout, terminalMachine)).toEqual({
       copy: [],
       setup: [],
       startFrom: "checkout",
@@ -61,7 +62,7 @@ describe("readWorktreeSetup", () => {
       typeof contents === "string" ? contents : JSON.stringify(contents),
     );
 
-    await expect(readWorktreeSetup(checkout)).rejects.toThrow(problem);
+    await expect(readWorktreeSetup(checkout, terminalMachine)).rejects.toThrow(problem);
   });
 });
 
@@ -76,7 +77,11 @@ describe.skipIf(process.platform === "win32")("setting up a crewmate's worktree"
       ],
     });
 
-    const place = await worktreesOf(checkout, worktrees)({ id: "s1", title: "Set up" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "s1", title: "Set up" });
 
     expect(readFileSync(join(place.cwd, ".env"), "utf8")).toBe("TOKEN=1\n");
     expect(readFileSync(join(place.cwd, "node_modules", "log"), "utf8")).toBe("one\ntwo\n");
@@ -87,7 +92,11 @@ describe.skipIf(process.platform === "win32")("setting up a crewmate's worktree"
 
   it("keeps a worktree whose copied file the agent changed", async () => {
     await setUpWith({ copy: [".env"] });
-    const place = await worktreesOf(checkout, worktrees)({ id: "s2", title: "Changed" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "s2", title: "Changed" });
 
     await writeFile(join(place.cwd, ".env"), "TOKEN=2\n");
 
@@ -99,7 +108,9 @@ describe.skipIf(process.platform === "win32")("setting up a crewmate's worktree"
   it("fails the task with what a failed setup printed, taking the worktree away again", async () => {
     await setUpWith({ setup: ["echo the registry is down >&2; exit 3"] });
 
-    await expect(worktreesOf(checkout, worktrees)({ id: "s3", title: "Broken" })).rejects.toThrow(
+    await expect(
+      worktreesOf(checkout, worktrees, terminalMachine)({ id: "s3", title: "Broken" }),
+    ).rejects.toThrow(
       "Setting up the worktree failed: `echo the registry is down >&2; exit 3` exited 3:\nthe registry is down",
     );
     expect(existsSync(join(worktrees, "s3"))).toBe(false);
@@ -109,7 +120,7 @@ describe.skipIf(process.platform === "win32")("setting up a crewmate's worktree"
   it("sets up one crewmate at a time, since installs share caches", async () => {
     // Fails if another setup is under way, as installs tripping over each other would.
     await setUpWith({ setup: ["test ! -e ../busy && touch ../busy && sleep 0.2 && rm ../busy"] });
-    const places = worktreesOf(checkout, worktrees);
+    const places = worktreesOf(checkout, worktrees, terminalMachine);
 
     const crew = await Promise.all(["c1", "c2", "c3"].map((id) => places({ id, title: "Crew" })));
 
@@ -127,7 +138,11 @@ describe.skipIf(process.platform === "win32")("setting up a crewmate's worktree"
     await asTester(checkout, ["commit", "-qam", "Half done"]);
     await setUpWith({ startFrom: "remote" });
 
-    const place = await worktreesOf(checkout, worktrees)({ id: "s4", title: "Fresh" });
+    const place = await worktreesOf(
+      checkout,
+      worktrees,
+      terminalMachine,
+    )({ id: "s4", title: "Fresh" });
 
     expect(await git(place.cwd, ["rev-parse", "HEAD"])).toBe(shared);
   });

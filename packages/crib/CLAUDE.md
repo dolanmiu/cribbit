@@ -173,7 +173,11 @@ Crypto, which both have too.
   and every permission refused, and `createHookAsker` queues its agent a
   task to look up a hook, or copy a board or note, again when it's due
   (`hooksDue`, `boardsDue`, `sheetsDue`), asking only while this runner
-  holds the critter.
+  holds the critter. `worktrees/` keeps a task's git worktree, on a branch
+  of its own, and opens its pull request (`worktreesOf`, `leftBehind`,
+  `worktreeSetup`, `openPullRequest`), reaching the computer only through a
+  `Machine` (git, `gh`, files and setup commands), which the terminal
+  fills with Node and the desktop app with its Rust side.
 - `tools/` (imported as `@cribbit/crib/tools`) is the crib's own tools for
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on

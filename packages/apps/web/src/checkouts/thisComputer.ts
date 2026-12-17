@@ -1,12 +1,13 @@
 import { createContext, useContext } from "react";
 
-import type { AgentOutcome, AgentTask, AgentTurns, Git } from "@cribbit/crib/agents";
+import type { AgentOutcome, AgentTask, AgentTurns, Machine } from "@cribbit/crib/agents";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 /**
  * What the desktop app can do on the computer it runs on, which a browser tab
  * can't: find a checkout, start an agent in it, let that agent reach the
- * crib's tools, and run git there to measure what the agent did. It is how the desktop app
+ * crib's tools, run git there to measure what the agent did, and keep a
+ * task's worktree and open its pull request. It is how the desktop app
  * runs the critters that live in this computer's checkouts, as the terminal
  * does. A browser tab has none of it, so it only runs critters with no home.
  */
@@ -22,8 +23,14 @@ export type ThisComputer = {
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** Hosts the crib's tools here for a checkout's agent, as the terminal does for its own. */
   readonly hostCribTools: HostCribTools;
-  /** Runs git in a checkout, so a task's report says what git shows it did. */
-  readonly git: Git;
+  /**
+   * Git, `gh`, files and setup commands, so a task's report says what git
+   * shows it did, and work asking for a pull request is done in a worktree
+   * of its own and opened as one, as the terminal does.
+   */
+  readonly machine: Machine;
+  /** The folder the worktrees of the checkout whose critter is `home` go in, the terminal's own. */
+  readonly worktreesFolder: (home: string) => Promise<string>;
   /** The empty folder agents chat from on the bench, the terminal's own, made if need be. */
   readonly chatFolder: () => Promise<string>;
   /**

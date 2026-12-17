@@ -1,23 +1,11 @@
-import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { promisify } from "node:util";
-
-import { commitsSince, type Git, type Workplace, type Workplaces } from "@cribbit/crib/agents";
-
-import { withoutRepository } from "../home/gitEnvironment";
+import { commitsSince, type Git } from "../gitFacts";
+import type { Workplace, Workplaces } from "../workplace";
 import { leftBehindIn, reasonsToKeep, reportOf, stashedOn } from "./leftBehind";
+import type { Machine } from "./machine";
 import { oneAtATime } from "./oneAtATime";
-import { type Gh, gh, openPullRequest } from "./pullRequests";
+import { within } from "./paths";
+import { openPullRequest } from "./pullRequests";
 import { copiedAsIs, readWorktreeSetup, setUpWorktree, type WorktreeSetup } from "./worktreeSetup";
-
-const run = promisify(execFile);
-
-/** Runs git as the terminal does, without the variables that point it at one repository. */
-export const git: Git = async (cwd, args, env = {}) =>
-  (
-    await run("git", [...args], { cwd, env: { ...withoutRepository(process.env), ...env } })
-  ).stdout.trimEnd();
 
 /** How much of a task's title a branch keeps, so branch names stay readable. */
 const titleLength = 40;
@@ -116,20 +104,20 @@ const placeOf = (head: string): string =>
  * branch, whatever the setup says, so the pull request holds only the task's
  * own commits, and its branch is pushed and opened as one once it's done
  * (`openPullRequest`).
+ *
+ * Both the terminal and the desktop app keep worktrees this way, each doing
+ * what reaches its computer through `machine`.
  */
-export const worktreesOf = (
-  checkout: string,
-  worktrees: string,
-  gitAt: Git = git,
-  ghAt: Gh = gh,
-): Workplaces => {
-  const runGit = oneAtATime(gitAt);
+export const worktreesOf = (checkout: string, worktrees: string, machine: Machine): Workplaces => {
+  const runGit = oneAtATime(machine.git);
+  const here: Machine = { ...machine, git: runGit };
   const inTurn = oneSetupAtATime();
 
   return async ({ id, title, pullRequest = false }): Promise<Workplace> => {
-    const setup: WorktreeSetup = await readWorktreeSetup(checkout);
+    const setup: WorktreeSetup = await readWorktreeSetup(checkout, here);
     const branch = `cribbit/${slugOf(title)}-${id.slice(0, 8)}`;
-    const cwd = join(worktrees, id);
+    const cwd = within(worktrees, id);
+    const hasGit = () => here.exists(within(cwd, ".git"));
     const exists = async (name: string) =>
       (await runGit(checkout, ["branch", "--list", name])).length > 0;
     // A pull request goes into the remote's default branch, so it starts there too.
@@ -139,7 +127,7 @@ export const worktreesOf = (
         : await runGit(checkout, ["rev-parse", "HEAD"]);
     const hasBranch = await exists(branch);
     // A worktree an earlier try kept, with its work in it, is where the task carries on.
-    const kept = existsSync(join(cwd, ".git"));
+    const kept = await hasGit();
 
     if (!kept) {
       await runGit(
@@ -147,15 +135,17 @@ export const worktreesOf = (
         hasBranch ? ["worktree", "add", cwd, branch] : ["worktree", "add", "-b", branch, cwd, head],
       );
       // A worktree that couldn't be set up goes again: nothing has worked in it yet.
-      await inTurn(() => setUpWorktree(checkout, cwd, setup)).catch(async (error: unknown) => {
-        await runGit(checkout, ["worktree", "remove", "--force", cwd]);
+      await inTurn(() => setUpWorktree(checkout, cwd, setup, here)).catch(
+        async (error: unknown) => {
+          await runGit(checkout, ["worktree", "remove", "--force", cwd]);
 
-        if (!hasBranch) {
-          await runGit(checkout, ["branch", "-D", branch]);
-        }
+          if (!hasBranch) {
+            await runGit(checkout, ["branch", "-D", branch]);
+          }
 
-        throw error;
-      });
+          throw error;
+        },
+      );
     }
 
     // Commits are counted from where the branch left the checkout, however long ago.
@@ -180,7 +170,7 @@ export const worktreesOf = (
             : `While it worked, the checkout itself moved from ${placeOf(checkoutWas)} to ` +
               `${placeOf(checkoutIs)}.`;
         // Something else took the worktree away, or pointed it at another repository: leave it be.
-        const strayed = !existsSync(join(cwd, ".git"))
+        const strayed = !(await hasGit())
           ? `Its worktree in ${cwd} was removed while it worked.`
           : (await gitDirOf()) === gitDir
             ? null
@@ -198,7 +188,7 @@ export const worktreesOf = (
           });
         }
 
-        const left = await leftBehindIn(cwd, runGit, await copiedAsIs(checkout, cwd, setup));
+        const left = await leftBehindIn(cwd, here, await copiedAsIs(checkout, cwd, setup, here));
         const kept = reasonsToKeep(left);
         const own = await commitsOn(branch);
         // The agent may have moved to a branch of its own: its work is there too.
@@ -233,7 +223,7 @@ export const worktreesOf = (
       deliver: async (words) =>
         (await exists(branch)) &&
         (await commitsSince(checkout, runGit, base, `refs/heads/${branch}`)) !== null
-          ? openPullRequest(checkout, branch, words, runGit, ghAt)
+          ? openPullRequest(checkout, branch, words, runGit, here.gh)
           : {
               line: `It committed nothing on the branch ${branch}, so there's no pull request to open.`,
               pullRequest: null,

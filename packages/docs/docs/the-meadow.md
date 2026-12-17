@@ -113,8 +113,8 @@ for the checkout's own critter. Once it's done, the computer running Pip pushes 
 a pull request with what Pip's agent said it did, using GitHub's command line, `gh`, signed in as
 you. The pull request is the task's keepsake, so its flower links to it, and work sent back or
 tried again goes on the same pull request. Its row says **Opens a pull request when it's done**,
-and the tick stays for the next task until you clear it. For now only the terminal opens pull
-requests: the desktop app leaves the work in the checkout and says so.
+and the tick stays for the next task until you clear it. The terminal and the desktop app both open
+them.
 
 A task an agent queued as one step of a bigger job may wait for other work first. It says
 **Held up**, and what it's after, such as **After “Write the migration” (Fern)**, and the critter
@@ -150,7 +150,7 @@ terminal, is the one the agent gets.
 
 When an agent finishes a task, its critter brings the work to you, and its card says **Pip
 finished**, above either tab: the task, what its agent said it did, in its own words, and any
-keepsake it left, such as a pull request. Work done in a checkout by the terminal starts with what
+keepsake it left, such as a pull request. Work done in a checkout by the terminal or the desktop app starts with what
 git shows it did: the branch, the commits made and the files they change, and what was left
 uncommitted. Under it, the card says what the work cost: how long it took, and the tokens and money
 its agent says it used, such as **It took 12 min, 48k tokens, and $0.84.** The Tasks tab adds up

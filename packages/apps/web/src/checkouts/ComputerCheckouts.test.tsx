@@ -48,7 +48,7 @@ describe("ComputerCheckouts", () => {
       "diff --name-only -z a1b2c3d...HEAD": "clock.test.ts\0",
     };
 
-    computer.git.mockImplementation(async (_cwd, args) => shows[args.join(" ")] ?? "");
+    computer.machine.git.mockImplementation(async (_cwd, args) => shows[args.join(" ")] ?? "");
     const { cribs, change, user } = renderCheckouts(computer);
     const { home } = await checkoutCritter("machine-a", burrow);
 
@@ -120,7 +120,7 @@ describe("ComputerCheckouts", () => {
       spent: expect.objectContaining({ tokens: null, cost: null }),
     });
     expect(giveBack).toHaveBeenCalledOnce();
-    expect(computer.git).toHaveBeenCalledWith(burrow, ["branch", "--show-current"]);
+    expect(computer.machine.git).toHaveBeenCalledWith(burrow, ["branch", "--show-current"]);
   });
 
   it("remembers this computer's checkouts and agent for the next time the crib opens", async () => {
