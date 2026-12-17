@@ -6,6 +6,8 @@ type PermissionPromptProps = {
   critterName: string;
   question: PermissionQuestion;
   onAnswer: (answer: PermissionAnswer) => void;
+  /** Whether the keys are free to answer, rather than taken by a message being typed. */
+  listening?: boolean;
 };
 
 /** The key for each answer. */
@@ -21,7 +23,12 @@ const offers = (question: PermissionQuestion, answer: PermissionAnswer): boolean
  * own words for the step is what would actually run, such as the command.
  * Meanwhile the critter shows as waiting on them in the meadow.
  */
-export const PermissionPrompt = ({ critterName, question, onAnswer }: PermissionPromptProps) => {
+export const PermissionPrompt = ({
+  critterName,
+  question,
+  onAnswer,
+  listening = true,
+}: PermissionPromptProps) => {
   const { isRawModeSupported } = useStdin();
 
   useInput(
@@ -32,7 +39,7 @@ export const PermissionPrompt = ({ critterName, question, onAnswer }: Permission
         onAnswer(answer);
       }
     },
-    { isActive: isRawModeSupported },
+    { isActive: isRawModeSupported && listening },
   );
 
   return (

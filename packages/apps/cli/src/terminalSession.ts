@@ -118,9 +118,25 @@ const lookForHooksEveryMs = 60_000;
 const lookForChatsEveryMs = 5000;
 
 /** The running terminal: stopped to leave, and answered when one of its crew's agents asks. */
+/** What the person at the terminal says to a crewmate's work under way. */
+export type Steering = { readonly kind: "tell"; readonly text: string } | { readonly kind: "stop" };
+
+/**
+ * How steering went: left for the runner to hand over, or not, since a
+ * message the agent hasn't heard yet still waits (`busy`), or the work is
+ * over (`over`).
+ */
+export type Steered = "sent" | "busy" | "over";
+
 export type TerminalSession = {
   readonly stop: () => Promise<void>;
   readonly answer: (critterId: string, answer: PermissionAnswer) => void;
+  /**
+   * Tells a crewmate's agent something, or stops its work, through the same
+   * task writes the meadow uses, so its runner handles both alike wherever
+   * they came from.
+   */
+  readonly steer: (critterId: string, steering: Steering) => Promise<Steered>;
 };
 
 const messageOf = (error: unknown): string => {
@@ -152,6 +168,7 @@ export const startTerminal = (
   let stopChatting: (() => Promise<void>) | null = null;
   let stopPlugins: (() => void) | null = null;
   let answer: (critterId: string, answer: PermissionAnswer) => void = () => {};
+  let steer: TerminalSession["steer"] = async () => "over";
   const fail = (error: unknown): void => {
     if (!stopped) {
       onStep({ kind: "failed", message: messageOf(error) });
@@ -279,6 +296,22 @@ export const startTerminal = (
 
     answer = (critterId, given) =>
       atWork[crew.findIndex(({ id }) => id === critterId)]?.answer(given);
+    steer = async (critterId, steering) => {
+      const task = works.get(critterId)?.task ?? null;
+
+      if (task === null) {
+        return "over";
+      }
+
+      if (steering.kind === "stop") {
+        await tasks.askToStop(cribId, task.id, account.uid);
+        return "sent";
+      }
+
+      const left = await tasks.tell(cribId, task.id, { text: steering.text, uid: account.uid });
+
+      return left ? "sent" : "busy";
+    };
     stopChatting = chatter.stop;
     stopWorking = async () => {
       await Promise.all(atWork.map((crewmate) => crewmate.stop()));
@@ -324,6 +357,7 @@ export const startTerminal = (
 
   return {
     answer: (critterId, given) => answer(critterId, given),
+    steer: (critterId, steering) => steer(critterId, steering),
     stop: async () => {
       stopped = true;
       signIn?.close();

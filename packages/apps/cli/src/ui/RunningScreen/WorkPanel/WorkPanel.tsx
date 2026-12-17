@@ -18,6 +18,8 @@ type WorkPanelProps = {
   answersHere?: boolean;
   /** Whether to say whose work it is, for a checkout with a crew. */
   named?: boolean;
+  /** Whether the keys are free to answer, rather than taken by a message being typed. */
+  listening?: boolean;
 };
 
 /**
@@ -32,6 +34,7 @@ export const WorkPanel = ({
   onAnswer,
   answersHere = true,
   named = false,
+  listening = true,
 }: WorkPanelProps) => {
   if (work.agent.kind === "none") {
     return <Text color="yellow">{work.agent.reason}</Text>;
@@ -63,7 +66,12 @@ export const WorkPanel = ({
         </Text>
       ))}
       {work.question === null ? null : answersHere ? (
-        <PermissionPrompt critterName={critterName} onAnswer={onAnswer} question={work.question} />
+        <PermissionPrompt
+          critterName={critterName}
+          listening={listening}
+          onAnswer={onAnswer}
+          question={work.question}
+        />
       ) : (
         <Text color="yellow" wrap="truncate-end">
           {critterName} wants to: {work.question.action} (asks here next, or answer in the meadow)
