@@ -1,79 +1,20 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { useEffect, useState } from "react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkoutCritter } from "@cribbit/crib";
-import { type AgentOutcome, type AgentTurns, knownAgents } from "@cribbit/crib/agents";
+import { type AgentOutcome, knownAgents } from "@cribbit/crib/agents";
 import { olderTaskDefaults } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
-import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
-import { createFakeCribs } from "../crib/fakeCribs.test-utils";
-import { whereCrittersRun } from "../crib/runner/whereCrittersRun";
-import { sampleCrib, sampleRunner } from "../crib/sampleCrib.test-utils";
-import { HereCheckouts } from "../LifeHud/OptionsDialog/CribPanel/HereCheckouts/HereCheckouts";
-import { ComputerCheckouts } from "./ComputerCheckouts";
-import type { ThisComputer } from "./thisComputer";
-
-const burrow = "/Users/pip/git/burrow";
-
-/** How an agent reaches the crib's tools, as this computer hosts them. */
-const bridge = { name: "cribbit", command: "/usr/local/bin/node", args: [], env: [] };
-
-/** How a turn to run an agent is given back, once its task ends. */
-const giveBack = vi.fn();
-
-/** A computer whose folder picker hands over `folders` in turn, then nothing. */
-const fakeComputer = (folders: string[] = [burrow]) => {
-  return {
-    machineId: vi.fn(async () => "machine-a"),
-    chooseCheckout: vi.fn(async () => folders.shift() ?? null),
-    runAgent: vi.fn<ThisComputer["runAgent"]>(async () => ({ ok: true, summary: "Fixed it." })),
-    hostCribTools: vi.fn<ThisComputer["hostCribTools"]>(async () => ({
-      servers: [bridge],
-      stop: async () => {},
-    })),
-    // Each checkout is a folder git doesn't know, unless a test says otherwise.
-    git: vi.fn<ThisComputer["git"]>(async () => {
-      throw new Error("fatal: not a git repository");
-    }),
-    turns: { take: vi.fn<AgentTurns["take"]>(async () => giveBack) },
-    agentsAtOnce: vi.fn(async (): Promise<number | null> => 4),
-    setAgentsAtOnce: vi.fn<ThisComputer["setAgentsAtOnce"]>(async () => {}),
-  } satisfies ThisComputer;
-};
-
-/** The crib as the meadow follows it, with the Crib page's checkouts open over it. */
-const Watching = ({ cribs, computer }: { cribs: CribStore; computer: ThisComputer }) => {
-  const [crib, setCrib] = useState<CribSnapshot | null>(null);
-
-  useEffect(() => cribs.watch("crib-1", setCrib, () => {}), [cribs]);
-
-  return (
-    crib && (
-      <ComputerCheckouts account={pip} computer={computer} crib={crib} cribs={cribs}>
-        <HereCheckouts places={whereCrittersRun(crib, pip.uid, Date.now())} />
-      </ComputerCheckouts>
-    )
-  );
-};
-
-const renderCheckouts = (computer = fakeComputer()) => {
-  const fake = createFakeCribs(sampleCrib());
-  const view = render(<Watching computer={computer} cribs={fake.cribs} />);
-
-  return { ...fake, ...view, computer, user: userEvent.setup() };
-};
-
-/** The desktop runner this computer started for the checkout with `home`. */
-const desktopRunner = (cribs: ReturnType<typeof createFakeCribs>["cribs"], home: string) => {
-  const call = cribs.perform.mock.calls.find(
-    ([, runner]) => runner.kind === "desktop" && runner.home === home,
-  );
-
-  return call?.[1];
-};
+import {
+  bridge,
+  burrow,
+  desktopRunner,
+  fakeComputer,
+  giveBack,
+  holding,
+  renderCheckouts,
+} from "./ComputerCheckouts.test-utils";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -116,30 +57,22 @@ describe("ComputerCheckouts", () => {
     await user.click(screen.getByRole("button", { name: "Add a checkout…" }));
     await waitFor(() => expect(desktopRunner(cribs, home)).toBeDefined());
 
-    const runnerId = desktopRunner(cribs, home)?.id ?? "";
-    const crib = sampleCrib();
-    const movedIn = sampleCrib().critters[0];
-
-    change({
-      ...crib,
-      runners: [sampleRunner({ id: runnerId, kind: "desktop", home, capacity: 1 })],
-      critters: [
-        ...crib.critters,
-        { ...movedIn, id: home, name: "burrow", home, status: "complete", runner: runnerId },
-      ],
-      tasks: [
-        ...crib.tasks,
-        {
-          id: "flaky",
-          critterId: home,
-          title: "Fix the flaky clock test",
-          state: "queued",
-          order: 0,
-          updatedAtMs: 0,
-          ...olderTaskDefaults,
-        },
-      ],
-    });
+    change(
+      holding(cribs, home, (crib) => ({
+        tasks: [
+          ...crib.tasks,
+          {
+            id: "flaky",
+            critterId: home,
+            title: "Fix the flaky clock test",
+            state: "queued",
+            order: 0,
+            updatedAtMs: 0,
+            ...olderTaskDefaults,
+          },
+        ],
+      })),
+    );
 
     await waitFor(() =>
       expect(computer.runAgent).toHaveBeenCalledWith(

@@ -24,6 +24,8 @@ export type ThisComputer = {
   readonly hostCribTools: HostCribTools;
   /** Runs git in a checkout, so a task's report says what git shows it did. */
   readonly git: Git;
+  /** The empty folder agents chat from on the bench, the terminal's own, made if need be. */
+  readonly chatFolder: () => Promise<string>;
   /**
    * This computer's turns to run an agent, shared with every terminal on it,
    * so the limit someone sets holds for them all. Each task waits for one.

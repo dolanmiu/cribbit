@@ -69,7 +69,9 @@ The window's own side of running checkouts lives in the web app
   the terminal's own `machine-id` file (or made there for it), so a checkout
   has one critter whichever runs it, and asks for a checkout with the native
   folder picker (`tauri-plugin-dialog`, used only from Rust), finding the
-  checkout's top as the terminal does.
+  checkout's top as the terminal does. `chat_folder` makes and names the
+  empty `chat` folder beside the terminal's files, where the agents chat on
+  the bench from.
 - A build defines `VITE_CRIBBIT_WEB_URL` (the public web app unless the
   environment names another) because the window's own address,
   `tauri://localhost`, opens nowhere else. Development leaves it out, so sign-in

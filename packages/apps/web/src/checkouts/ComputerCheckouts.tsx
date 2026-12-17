@@ -164,6 +164,7 @@ export const ComputerCheckouts = ({
           agent={choice}
           checkout={checkout}
           crib={crib}
+          chatFolder={computer.chatFolder}
           cribs={cribs}
           git={computer.git}
           hostCribTools={computer.hostCribTools}

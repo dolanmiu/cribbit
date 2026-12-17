@@ -29,6 +29,7 @@ export const createDesktopComputer = (db: Firestore): ThisComputer => {
       return hostCribTools(cribToolsOn(db, who, visit));
     },
     git: (cwd, args, env) => invoke<string>("run_git", { cwd, args, env }),
+    chatFolder: () => invoke<string>("chat_folder"),
     turns: desktopTurns(),
     agentsAtOnce: () => invoke<number | null>("agents_at_once"),
     setAgentsAtOnce: (atOnce) => invoke("set_agents_at_once", { atOnce }),

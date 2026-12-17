@@ -331,22 +331,24 @@ splash, or the cushions somewhere cosy.
 
 ### Chats
 
-A chat on the bench is two agents talking. When a critter run by a terminal goes off for a chat,
-its terminal asks another critter whose terminal is running, done with its work and in no other
-chat (`chatPartner`), the one it chatted with longest ago first. The pair keep one document in the
+A chat on the bench is two agents talking. When a critter run by a terminal or the desktop app goes
+off for a chat, its runner asks another critter whose agent is running, done with its work and in
+no other chat (`chatPartner`), the one it chatted with longest ago first. Both runners do this with
+the same `startChatter` from `@cribbit/crib/agents`. The pair keep one document in the
 crib's `chats` collection, started over for each chat. The critters take turns, the one who started
-first: whenever it's its critter's turn, each terminal asks its own agent for the next line
+first: whenever it's its critter's turn, each runner asks its own agent for the next line
 (`chatPrompt`), telling it what the two have finished lately so they talk about the household's real
 work, and adds the line. A critter with nothing else to do meets the other at the bench, and every
 player sees the latest line over its speaker's head, with a thought over whoever is thinking of the
 next.
 
 Each line is an agent's turn, which costs tokens, so `chatSettings` keeps chats small: six lines at
-most, each a sentence or two, and a terminal starts one at most every half an hour. A chat nobody
+most, each a sentence or two, and a runner starts one at most every half an hour. A chat nobody
 has added to for three minutes, because the other terminal closed, say, is over without anyone
-saying so. An agent in a chat works in an empty folder, with none of the crib's tools, and the
-terminal refuses anything it asks to do. A terminal started with `--no-chats` ends any chat its
-critter is drawn into without asking its agent. The rules hold each line to its length, and check
+saying so. An agent in a chat works in an empty folder (`chat` beside the terminal's files, which
+the desktop app makes there too), with none of the crib's tools, and its runner refuses anything it
+asks to do. A terminal started with `--no-chats` ends any chat its critter is drawn into without
+asking its agent. The rules hold each line to its length, and check
 that a pair's chat lives under the id their two critters make.
 
 The agent is any program that speaks the
@@ -397,9 +399,10 @@ through its Rust side (`run_git`), in the person's login environment, without th
 point git at one repository. It keeps no checkpoints around a task yet, so it can't take one back.
 
 The desktop app's agents get the crib's own tools, as the terminal's do (see
-[Crib tools](./crib-tools.md)). For now they work without the crib's plugins, which reach agents
-through the terminal, and don't chat on the bench or look hooks up again. Run `cribbit` in a
-checkout for those.
+[Crib tools](./crib-tools.md)), and chat on the bench and look hooks up again as the terminal's do
+(see [Chats](#chats) and [Hooks](#hooks)). For now they work without the crib's
+plugins, which reach agents through the terminal; run `cribbit` in a checkout for those. Nothing in
+the app turns chats or refreshes off yet, as the terminal's `--no-chats` and `--no-refresh` do.
 
 ### Answering from the meadow
 
@@ -526,8 +529,8 @@ sees the hook at once, and taking the piece away clears it.
 
 Clicking a piece in Live mode opens its card, which writes out what each hook shows and asks a
 critter with an agent to wire one up, as a task on its queue. While a hook's critter is running in
-a terminal, the terminal queues it a task to look the hook up again whenever it's due
-(`hooksDue`), unless it was started with `--no-refresh`. Only the runner holding the critter asks,
+a terminal or the desktop app, its runner queues it a task to look the hook up again whenever it's
+due (`hooksDue`, through `createHookAsker`), unless it's a terminal started with `--no-refresh`. Only the runner holding the critter asks,
 and never while one such task is still to do, so the same refresh is never queued twice.
 
 ### Kanban boards

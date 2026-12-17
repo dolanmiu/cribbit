@@ -1,32 +1,37 @@
+import { chatSettings } from "@cribbit/models";
+
 import {
   chatIsLive,
   chatLine,
   chatPartner,
   chatPrompt,
   chatWith,
-  onBreak,
-  type RunningCrib,
   type StoredChat,
   whoseTurn,
-} from "@cribbit/crib";
-import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
-import type { ChatStore } from "@cribbit/crib/firestore";
-import { chatSettings } from "@cribbit/models";
+} from "../chats/chats";
+import type { ChatStore } from "../firestore/chatStore";
+import { onBreak } from "../runner/taskQueue";
+import type { RunningCrib } from "../runningCrib";
+import type { AgentOutcome, AgentTask } from "./agentTask";
 
 /** Everything the chatter reaches outside itself, so tests can stand in for each. */
 export type ChatterOptions = {
   readonly cribId: string;
   /** The checkout's critter, whose agent says its lines. */
   readonly critterId: string;
-  /** Whoever the terminal is signed in as, who starts its critter's chats. */
+  /** Whoever the runner is signed in as, who starts its critter's chats. */
   readonly uid: string;
-  /** This terminal's runner, which speaks only while it holds the critter. */
+  /** This runner, which speaks only while it holds the critter. */
   readonly runnerId: string;
   /** How to start the critter's agent, or `null` when it has none, so can't chat. */
   readonly launch: readonly string[] | null;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  /** An empty folder the agent chats from, so there's nothing in reach to look at. */
-  readonly cwd: string;
+  /**
+   * An empty folder the agent chats from, so there's nothing in reach to look
+   * at, found when the agent first speaks, since the desktop app asks its
+   * Rust side for it.
+   */
+  readonly cwd: () => Promise<string>;
   readonly chats: Pick<ChatStore, "watch" | "start" | "say" | "end">;
   /** Whether the agent may chat. Without it, the chatter ends any chat it's drawn into. */
   readonly willChat: boolean;
@@ -50,15 +55,16 @@ const messageOf = (error: unknown): string => {
 
 /**
  * Lets the checkout's critter chat with its neighbours on its social breaks,
- * agent to agent. When the critter goes off for a chat, the chatter asks
- * another critter run by a terminal to chat (`chatPartner`); then whenever
- * it's this critter's turn, it asks the critter's agent for its line
- * (`chatPrompt`), and the other terminal does the same for its own.
+ * agent to agent, whichever runner runs it: the terminal or the desktop app.
+ * When the critter goes off for a chat, the chatter asks another critter run
+ * by an agent to chat (`chatPartner`); then whenever it's this critter's
+ * turn, it asks the critter's agent for its line (`chatPrompt`), and the
+ * other critter's runner does the same for its own.
  *
  * Every line is an agent's turn, which costs tokens, so a chat is at most
- * `chatSettings.mostLines` long, the terminal starts one at most every
- * `startEveryMinutes`, and `--no-chats` ends any it's drawn into without a
- * word. A chat is only talk: the agent gets no tools and an empty folder,
+ * `chatSettings.mostLines` long, the runner starts one at most every
+ * `startEveryMinutes`, and a runner that won't chat (`willChat`, such as a
+ * terminal run with `--no-chats`) ends any it's drawn into without a word. A chat is only talk: the agent gets no tools and an empty folder,
  * and is refused anything it asks to do.
  */
 export const startChatter = (options: ChatterOptions): Chatter => {
@@ -81,15 +87,18 @@ export const startChatter = (options: ChatterOptions): Chatter => {
       crib?.critters.find((critter) => critter.id === id)?.name ?? "";
     const prompt = crib === null ? "" : chatPrompt(crib, chat, critterId);
     const outcome = await options
-      .runAgent(launch, {
-        prompt,
-        cwd: options.cwd,
-        mcpServers: [],
-        signal,
-        ask: () => Promise.resolve("no"),
-        report: () => {},
-        act: () => {},
-      })
+      .cwd()
+      .then((cwd) =>
+        options.runAgent(launch, {
+          prompt,
+          cwd,
+          mcpServers: [],
+          signal,
+          ask: () => Promise.resolve("no"),
+          report: () => {},
+          act: () => {},
+        }),
+      )
       .catch((): AgentOutcome => ({ ok: false, summary: "" }));
     const line = outcome.ok ? chatLine(outcome.said ?? "", named(critterId)) : null;
     const current = chats?.find(({ id }) => id === chat.id);

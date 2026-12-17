@@ -10,6 +10,7 @@ import {
   type AgentTurns,
   idleWork,
   type PermissionAnswer,
+  startChatter,
   type UndoWork,
   type Workplaces,
   type WorkState,
@@ -32,7 +33,6 @@ import type { HostCribTools } from "@cribbit/crib/tools";
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
 import { startCrewmate } from "./crew/crewmate";
-import { startChatter } from "./crib/chatter";
 import { chooseCrib, type CribChoice } from "./crib/chooseCrib";
 import { startHookRefresher } from "./crib/hookRefresher";
 import { terminalRunner } from "./crib/terminalRunner";
@@ -300,7 +300,7 @@ export const startTerminal = (
       runnerId: runner.id,
       launch: services.agent.kind === "chosen" ? services.agent.launch : null,
       runAgent: services.runAgent,
-      cwd: services.chatFolder,
+      cwd: async () => services.chatFolder,
       chats: createChatStore(db),
       willChat: services.chats,
       now: Date.now,
