@@ -25,7 +25,7 @@ import {
 } from "@agentclientprotocol/sdk";
 import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { Readable, Writable } from "node:stream";
 
 /** Where each session works, from `session/new`. */
@@ -76,7 +76,8 @@ const fixTheClock = async (client: AgentContext, sessionId: string, cwd: string)
   }
 
   startInBackground();
-  appendFileSync(join(cwd, "clock.txt"), "fixed\n");
+  // Says where, so crewmates' commits differ even when made in the same second.
+  appendFileSync(join(cwd, "clock.txt"), `fixed in ${basename(cwd)}\n`);
   execFileSync(
     "git",
     [

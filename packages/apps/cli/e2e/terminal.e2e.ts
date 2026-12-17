@@ -142,8 +142,12 @@ describe("the terminal, with a real agent", () => {
     const task = await ended(taskId);
 
     expect(task.state).toBe("done");
-    expect(task.report).toContain("Fixed the clock.");
     expect(await git(checkout, ["log", "-1", "--format=%s"])).toBe("Fix the clock");
+    // What git shows comes first, then what the agent said.
+    expect(task.report).toBe(
+      `On the branch main, it made 1 commit, up to ${await git(checkout, ["rev-parse", "--short", "HEAD"])}, ` +
+        "changing clock.txt.\n\nLooking at the clock. Fixed the clock.",
+    );
     await allStopped(running);
   });
 
@@ -161,11 +165,6 @@ describe("the terminal, with a real agent", () => {
     );
     const done = await Promise.all(tasks.map(ended));
 
-    for (const task of done) {
-      expect(task.state).toBe("done");
-      expect(task.report).toMatch(/^Its work is on the branch cribbit\/fix-the-clock-/);
-    }
-
     const branches = (
       await git(checkout, ["branch", "--list", "cribbit/*", "--format=%(refname:short)"])
     ).split("\n");
@@ -174,6 +173,24 @@ describe("the terminal, with a real agent", () => {
     for (const branch of branches) {
       expect(await git(checkout, ["rev-list", "--count", `${head}..${branch}`])).toBe("1");
     }
+    // Each was made in a worktree of its own, so no two are the same commit.
+    const heads = await Promise.all(branches.map((branch) => git(checkout, ["rev-parse", branch])));
+
+    expect(new Set(heads).size).toBe(2);
+    // Each report names its own branch, with the commit git shows on it.
+    expect(done.map(({ state }) => state)).toEqual(["done", "done"]);
+    expect(done.map(({ report }) => report).sort()).toEqual(
+      (
+        await Promise.all(
+          branches.map(
+            async (branch) =>
+              `Its work is on the branch ${branch} (1 commit, up to ` +
+              `${await git(checkout, ["rev-parse", "--short", branch])}, changing clock.txt).` +
+              "\n\nLooking at the clock. Fixed the clock.",
+          ),
+        )
+      ).sort(),
+    );
     // The worktrees are gone, and the checkout is as the crew found it.
     expect(await git(checkout, ["worktree", "list", "--porcelain"])).not.toMatch(/\nworktree /);
     expect(await git(checkout, ["rev-parse", "HEAD"])).toBe(head);
