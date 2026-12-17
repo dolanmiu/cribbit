@@ -78,6 +78,7 @@ export const startRunner = (
   const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
   const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
   const setQuestion = vi.fn<RunnerWrites["setQuestion"]>(async () => {});
+  const setQuiet = vi.fn<RunnerWrites["setQuiet"]>(async () => {});
   const moves: string[] = [];
   const setState = vi.fn<TaskWrites["setState"]>(async (_cribId, taskId, state) => {
     moves.push(`${taskId}:${state}`);
@@ -102,7 +103,7 @@ export const startRunner = (
           finish({ ok: false, summary: "Stopped before it finished." }),
         );
       }),
-    writes: { setStatus, setActivity, setQuestion },
+    writes: { setStatus, setActivity, setQuestion, setQuiet },
     tasks: { setState, end, heard },
     onWork: (state) => work.push(state),
   });
@@ -125,6 +126,7 @@ export const startRunner = (
     activities,
     visits,
     questions,
+    setQuiet,
     end,
     heard,
   };

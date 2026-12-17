@@ -17,6 +17,8 @@ export type Critter = AgentSummary & {
   breaks: Breaks;
   /** What its agent is doing right now, while it works; `null` otherwise. */
   activity: AgentActivity | null;
+  /** When its runner last heard from its agent, once the agent has gone quiet at work; `null` otherwise. */
+  quietSinceMs: number | null;
   /** The meal it last made, which it may still be making or eating; `null` if it never has. */
   meal: StoredMeal | null;
   /** What someone last sent it to do, which it may be at; `null` if nobody has. */

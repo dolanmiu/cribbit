@@ -68,6 +68,23 @@ describe("runAcpTask", () => {
     expect(acted).toEqual(["reading", "thinking", "searching", "writing", "fetching"]);
   });
 
+  it("hears everything the agent sends, words and steps alike", async () => {
+    const heard = vi.fn();
+    const { given } = task();
+
+    await runAcpTask(
+      fakeAgent(async (client, sessionId) => {
+        await say(client, sessionId, "Let me ");
+        await say(client, sessionId, "look.");
+        await step(client, sessionId, "Run npm test", "execute");
+        return "end_turn";
+      }),
+      { ...given, heard },
+    );
+
+    expect(heard).toHaveBeenCalledTimes(3);
+  });
+
   it("tells the agent to stop when the task is aborted", async () => {
     const { given, controller } = task();
     const onCancel = vi.fn();

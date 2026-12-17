@@ -145,7 +145,9 @@ Crypto, which both have too.
   and following what people ask of the task in hand (`steering`: a message
   goes to its agent once, by id, and a stop aborts it) and the crib's
   `taskLimitMinutes` (`timeLimit`, which counts the agent's working time,
-  leaving out waits on someone's answer), with `paced` keeping its
+  leaving out waits on someone's answer), watching for an agent gone quiet
+  (`quietWatch`, which hears every update the agent sends through the
+  task's `heard`), with `paced` keeping its
   `activity` writes to every `activityEverySeconds`; `pluginServers` turns the
   crib's plugins into servers an agent can use. Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app

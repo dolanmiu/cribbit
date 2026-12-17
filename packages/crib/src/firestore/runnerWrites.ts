@@ -6,6 +6,7 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
+  Timestamp,
   type Transaction,
   updateDoc,
   type WithFieldValue,
@@ -81,6 +82,17 @@ export type RunnerWrites = {
     runner: RunnerIdentity,
     critterId: string,
     question: AgentQuestion,
+  ): Promise<void>;
+  /**
+   * Says a held critter's agent has gone quiet, since `sinceMs` when its
+   * runner last heard from it, or `null` once it speaks again, checking the
+   * lease first.
+   */
+  setQuiet(
+    cribId: string,
+    runner: RunnerIdentity,
+    critterId: string,
+    sinceMs: number | null,
   ): Promise<void>;
 };
 
@@ -183,6 +195,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
         activity: stored?.activity ?? null,
         question: stored?.question ?? null,
         workingAt: stored?.workingAt ?? null,
+        quietSince: stored?.quietSince ?? null,
         ...change,
         home: stored?.home ?? null,
       });
@@ -202,6 +215,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
       activity: null,
       question: null,
       workingAt: null,
+      quietSince: null,
     });
 
   const writes: DutyWrites = {
@@ -372,5 +386,10 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
 
     setQuestion: (cribId, runner, critterId, question) =>
       updateHeld(cribId, runner, critterId, { question }),
+
+    setQuiet: (cribId, runner, critterId, sinceMs) =>
+      updateHeld(cribId, runner, critterId, {
+        quietSince: sinceMs === null ? null : Timestamp.fromMillis(sinceMs),
+      }),
   };
 };

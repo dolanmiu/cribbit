@@ -46,6 +46,8 @@ export type StoredCritter = {
   readonly question: AgentQuestion | null;
   /** The piece its agent is working at through the crib's tools, while it works there; `null` otherwise. */
   readonly workingAt: string | null;
+  /** When its runner last heard from its agent, once the agent has gone quiet at work; `null` otherwise. */
+  readonly quietSinceMs: number | null;
   readonly needs: StoredNeeds;
   /** The meal it last made, which it may still be making or eating; `null` if it never has. */
   readonly meal: StoredMeal | null;

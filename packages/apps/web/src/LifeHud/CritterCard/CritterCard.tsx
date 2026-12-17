@@ -12,6 +12,7 @@ import { whereCrittersRun } from "../../crib/runner/whereCrittersRun";
 import type { Critter } from "../../critters/critter";
 import { KeepsakeItem } from "../KeepsakeItem/KeepsakeItem";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
+import { QuietNotice } from "./QuietNotice/QuietNotice";
 import { taskList } from "./TasksPanel/taskList";
 import { TasksPanel } from "./TasksPanel/TasksPanel";
 
@@ -60,6 +61,7 @@ const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
  * household handing out work. Whatever its agent waits on someone to allow
  * sits above both, so it is answered whichever view is up, and then the
  * earliest of its finished work nobody has looked over yet, one at a time.
+ * An agent gone quiet at work is said there too, with a way to stop it.
  */
 export const CritterCard = ({
   critter,
@@ -77,6 +79,7 @@ export const CritterCard = ({
   const tasks = taskList(crib.tasks, critter.id, crib.critters);
   const question = openQuestion(crib, critter.id, Date.now());
   const [looking, ...afterwards] = workToReview(crib.tasks, critter.id);
+  const { inHand } = tasks;
 
   return (
     <section aria-labelledby={titleId} className="hud-card critter-card">
@@ -114,6 +117,14 @@ export const CritterCard = ({
             key={question.id}
             onAnswer={(answer) => onAnswer(critter.id, question.id, answer)}
             question={question}
+          />
+        )}
+
+        {critter.status === "working" && critter.quietSinceMs !== null && inHand !== null && (
+          <QuietNotice
+            critterName={critter.name}
+            onStop={() => onStop(inHand)}
+            quietSinceMs={critter.quietSinceMs}
           />
         )}
 

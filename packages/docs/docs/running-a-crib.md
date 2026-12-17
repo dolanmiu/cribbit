@@ -218,6 +218,16 @@ work someone stopped, it waits to be looked over, since nobody has decided anyth
 limit changed while a task runs applies to that task too, counted from when it started. Cribs made
 before the limit existed have none, and whoever next keeps the clock fills that in.
 
+An agent can also hang without running long: on a dialog it can't show, a network call, or a loop
+that says nothing. Its runner notes when it last heard anything from the agent, every word and step
+it sends over ACP. After 10 minutes of silence (`runnerSettings.quietAfterSeconds`), the runner
+writes the critter's `quietSince`, the moment it last heard from the agent. The meadow then says the
+critter has gone quiet, and the terminal or desktop app running it says so too. Nothing is stopped,
+since a long build is quiet as well and only a person can tell the two apart. When the agent speaks
+again, or the critter's status changes, the runner clears it. As with the time limit, time spent
+waiting on someone's answer doesn't count. Only the runner holding the critter writes
+`quietSince`, which the rules check as they do its `activity`.
+
 | What happens                  | Task      | Critter    |
 | ----------------------------- | --------- | ---------- |
 | The agent starts on it        | `active`  | `working`  |

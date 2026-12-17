@@ -176,6 +176,10 @@ You can read the meadow without opening anything:
   command, the letterbox while fetching from the web. It writes at its desk and ponders there while
   its agent thinks.
 - **Needs you**: it comes to the front of the garden with a terracotta dot over its head.
+- **Gone quiet**: it's working, but its agent hasn't said anything for 10 minutes. It may be stuck,
+  or just on a long build. Its card says when its agent last spoke, with **Stop the work** to end
+  the work in hand, and its portrait and the browser extension say **Gone quiet** instead of what
+  it was doing.
 - **To look over**: it's done, and comes to the front of the garden with a still pond-teal dot over
   its head, behind anyone who needs you, bringing work for you to look over.
 - **Done**: it wanders the lawn.

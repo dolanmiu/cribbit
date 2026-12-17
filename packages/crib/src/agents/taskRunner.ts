@@ -2,61 +2,19 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 
 import { type AgentActivity, type AgentStatus, limits, runnerSettings } from "@cribbit/models";
 
-import type { RunnerWrites } from "../firestore/runnerWrites";
-import type { TaskWrites } from "../firestore/taskWrites";
-import { cutShortReport, promptFor, taskEnding } from "../runner/reviews";
-import type { RunnerIdentity } from "../runner/runnerDuties";
+import { cutShortReport, durationOf, promptFor, taskEnding } from "../runner/reviews";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
-import type { AgentOutcome, AgentTask, PermissionAnswer, PermissionQuestion } from "./agentTask";
-import type { AgentChoice } from "./knownAgents";
+import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
 import { paced } from "./paced";
+import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
+import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
 import { createTimeLimit, type TimeLimit } from "./timeLimit";
-import { workIn, type Workplace, type Workplaces } from "./workplace";
+import { workIn, type Workplace } from "./workplace";
 import { idleWork, type WorkState } from "./workState";
 
-/** Everything the task runner reaches outside itself, so tests can stand in for each. */
-export type TaskRunnerOptions = {
-  readonly cribId: string;
-  readonly critterId: string;
-  readonly runner: RunnerIdentity;
-  readonly cwd: string;
-  /**
-   * Where each task is done instead of `cwd`, for a crewmate, which works
-   * apart from the checkout so it can work alongside its crew.
-   */
-  readonly workplace?: Workplaces;
-  readonly agent: AgentChoice;
-  /**
-   * Tools the agent gets for a task: the crib's own, and its plugins as they
-   * stand when the task starts, so one added while the agent works is there
-   * for its next. Signing in to the plugins can take a moment, so it may wait.
-   */
-  readonly mcpServers: () => readonly McpServer[] | Promise<readonly McpServer[]>;
-  readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion">;
-  readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard">;
-  readonly onWork: (work: WorkState) => void;
-};
-
-export type TaskRunner = {
-  /** Looks at the crib as it now stands, taking up the critter's next task if it can. */
-  readonly look: (crib: RunningCrib) => void;
-  /**
-   * Sends the critter to the piece its agent is working at through the
-   * crib's tools, such as the kanban board, while a task is under way. It
-   * stays there while the agent thinks, and goes back to its own work with
-   * the agent's next step.
-   */
-  readonly visit: (furnitureId: string) => void;
-  /** Answers the question the agent is waiting on, here in the terminal. */
-  readonly answer: (answer: PermissionAnswer) => void;
-  /** Adds a line to what the person sees of the agent, for work done beside its tasks. */
-  readonly note: (line: string) => void;
-  /** Stops the task under way, and resolves once its last writes are made. */
-  readonly stop: () => Promise<void>;
-};
+export type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
 
 /** How many lines of what the agent did are kept on screen. */
 const shownActivity = 6;
@@ -178,6 +136,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     setStatus(status);
   };
 
+  // An agent quiet for long enough may be stuck, which the household should know.
+  const quietActions = quietLines(
+    say,
+    (sinceMs) => write(() => options.writes.setQuiet(cribId, runner, critterId, sinceMs)),
+    durationOf(runnerSettings.quietAfterSeconds / 60),
+  );
+
   // Asked in the crib too, so anyone in the meadow can answer as well as the
   // person here; the status goes first, since every status clears the question.
   const ask = async (
@@ -243,28 +208,35 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     move(task.id, { state: "active" }, "working");
 
     const prompt = promptFor(task, latest ?? { tasks: [], critters: [] });
+    // Neither the time limit nor the quiet watch counts time waiting on someone's
+    // answer, and both end with the agent's work, before its place is tidied away.
+    const quiet = watchForQuiet(quietActions, runnerSettings.quietAfterSeconds * 1000);
+    const watches = watchingAll(limit, quiet);
     const start = (mcpServers: readonly McpServer[], place: Workplace | null) =>
-      options.runAgent(launch, {
-        prompt: place === null || place.brief === "" ? prompt : `${place.brief}\n\n${prompt}`,
-        cwd: place?.cwd ?? cwd,
-        mcpServers,
-        signal,
-        // Waiting on someone's answer doesn't count against the crib's time limit.
-        ask: (question) => {
-          limit.pause();
-          return ask(task.id, signal, question).finally(limit.resume);
-        },
-        report: say,
-        act,
-        messages: steering.inbox,
-      });
+      options
+        .runAgent(launch, {
+          prompt: place === null || place.brief === "" ? prompt : `${place.brief}\n\n${prompt}`,
+          cwd: place?.cwd ?? cwd,
+          mcpServers,
+          signal,
+          ask: (question) => {
+            quiet.heard();
+            watches.pause();
+            return ask(task.id, signal, question).finally(watches.resume);
+          },
+          report: say,
+          act,
+          heard: quiet.heard,
+          messages: steering.inbox,
+        })
+        .finally(watches.end);
     const { outcome, left } = await workIn(
       options.workplace?.(task) ?? null,
       options.mcpServers(),
       start,
     );
 
-    limit.end();
+    watches.end();
     const cutShort = steering.stopped() ? ({ by: "person" } as const) : limit.ranOut();
     const ending = taskEnding(task.title, outcome, cutShort, left);
 
