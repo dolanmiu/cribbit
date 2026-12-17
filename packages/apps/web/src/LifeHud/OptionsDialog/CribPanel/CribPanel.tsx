@@ -8,6 +8,7 @@ import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import { whereCrittersRun } from "../../../crib/runner/whereCrittersRun";
 import { CribName } from "./CribName/CribName";
 import { HereCheckouts } from "./HereCheckouts/HereCheckouts";
+import { MergeOnAccept } from "./MergeOnAccept/MergeOnAccept";
 import { TaskLimit } from "./TaskLimit/TaskLimit";
 import { YourCribs } from "./YourCribs/YourCribs";
 
@@ -36,6 +37,7 @@ type CribPanelProps = {
   readonly crib: CribSnapshot;
   readonly setHosting: (hosting: CribHosting) => Promise<void>;
   readonly setTaskLimit: (minutes: number | null) => Promise<void>;
+  readonly setMergeOnAccept: (on: boolean) => Promise<void>;
 };
 
 /**
@@ -67,15 +69,16 @@ const useMayHost = (isOwner: boolean): boolean | null => {
 };
 
 /**
- * The crib itself: its name, where it runs, how long a task may run, whose
- * computer runs each critter right now, the checkouts the desktop app runs
- * here, and the person's other cribs to move to. Only the owner may rename
- * it, limit its tasks or choose where it runs, and hosting only while their
+ * The crib itself: its name, where it runs, how long a task may run, whether
+ * accepted work is merged, whose computer runs each critter right now, the
+ * checkouts the desktop app runs here, and the person's other cribs to move
+ * to. Only the owner may rename it, limit its tasks, merge accepted work or
+ * choose where it runs, and hosting only while their
  * subscription is active, which the rules check again. The choice shows the
  * crib as stored, so it moves when the write comes back, for every player at
  * once.
  */
-export const CribPanel = ({ crib, setHosting, setTaskLimit }: CribPanelProps) => {
+export const CribPanel = ({ crib, setHosting, setTaskLimit, setMergeOnAccept }: CribPanelProps) => {
   const { account } = useSignedIn();
   const runningId = useId();
   const isOwner = crib.ownerUid === account.uid;
@@ -100,7 +103,7 @@ export const CribPanel = ({ crib, setHosting, setTaskLimit }: CribPanelProps) =>
         <h3 className="options-panel__title">Crib</h3>
         <p className="options-panel__lede">
           {isOwner ? "Its name, where" : `${crib.name}: where`} your critters run, how long their
-          tasks may run, and whose computer is running each of them.
+          tasks may run and what's merged, and whose computer is running each of them.
         </p>
       </header>
 
@@ -137,6 +140,7 @@ export const CribPanel = ({ crib, setHosting, setTaskLimit }: CribPanelProps) =>
       </fieldset>
 
       <TaskLimit crib={crib} isOwner={isOwner} setTaskLimit={setTaskLimit} />
+      <MergeOnAccept crib={crib} isOwner={isOwner} setMergeOnAccept={setMergeOnAccept} />
 
       <section aria-labelledby={runningId} className="crib-panel__running">
         <h4 className="crib-panel__heading" id={runningId}>

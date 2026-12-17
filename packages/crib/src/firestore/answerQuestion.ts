@@ -17,9 +17,9 @@ import {
   type TaskState,
 } from "@cribbit/models";
 
+import { lackedByOlderTask } from "./olderTask";
 import { purseChange, purseOf, purseRef } from "./purse";
 import { talliesOf, talliesRef, tallyChange } from "./tallies";
-import { lackedByOlderTask } from "./taskWrites";
 
 /** How a sample critter's task ends once someone answers it: handed in, unless it wasn't allowed. */
 const sampleOutcome = (answer: PermissionAnswer): TaskState =>

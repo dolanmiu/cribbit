@@ -26,7 +26,12 @@ const renderPanel = (
 
   render(
     <InMeadow choice={choice}>
-      <CribPanel crib={crib} setHosting={vi.fn(async () => {})} setTaskLimit={setTaskLimit} />
+      <CribPanel
+        crib={crib}
+        setHosting={vi.fn(async () => {})}
+        setMergeOnAccept={vi.fn(async () => {})}
+        setTaskLimit={setTaskLimit}
+      />
     </InMeadow>,
   );
 
@@ -79,7 +84,7 @@ describe("CribPanel", () => {
     expect(
       screen.getByText(/^A task still running after 2 hours stops, and fails saying why\./),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Only the crib's owner can change this.")).toHaveLength(2);
+    expect(screen.getAllByText("Only the crib's owner can change this.")).toHaveLength(3);
   });
 
   it("says when how long a task may run couldn't be changed", async () => {

@@ -74,6 +74,7 @@ export type HudMeadow = Pick<
   | "reviewTask"
   | "setHosting"
   | "setTaskLimit"
+  | "setMergeOnAccept"
   | "answerQuestion"
   | "addPlugin"
   | "removePlugin"
@@ -201,6 +202,7 @@ export const LifeHud = ({
               crib={meadow.crib}
               removePlugin={meadow.removePlugin}
               setHosting={meadow.setHosting}
+              setMergeOnAccept={meadow.setMergeOnAccept}
               setTaskLimit={meadow.setTaskLimit}
             />
           </div>

@@ -9,6 +9,7 @@ import {
   type AgentTask,
   type AgentTurns,
   idleWork,
+  type MergeWork,
   type PermissionAnswer,
   type SignedIn,
   startChatter,
@@ -105,6 +106,8 @@ export type TerminalServices = {
   readonly checkoutPlace?: Workplaces;
   /** Takes a task's changes back in the checkout, when someone in the meadow asks. */
   readonly undo?: UndoWork;
+  /** Merges accepted work's pull request, in a crib that merges accepted work. */
+  readonly merge?: MergeWork;
   /** A task to add to the least busy crewmate's queue once the terminal is in the crib. */
   readonly queue?: string;
   /**
@@ -258,6 +261,7 @@ export const startTerminal = (
         workplace: services.crew?.workplace,
         checkoutPlace: services.checkoutPlace,
         undo: services.undo,
+        merge: services.merge,
         agent: services.agent,
         runAgent: services.runAgent,
         turns: services.turns,

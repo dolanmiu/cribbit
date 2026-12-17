@@ -57,6 +57,19 @@ export type TaskUndo = {
   readonly said: string | null;
 };
 
+/**
+ * Someone accepting work delivered as a pull request, in a crib that merges
+ * accepted work, and what came of merging it. Only the computer that opened
+ * the pull request has `gh` signed in for it, so its runner merges it and
+ * answers, saying whether it landed or why not.
+ */
+export type TaskMerge = {
+  readonly by: string;
+  readonly at: Timestamp;
+  /** What its runner said came of it; `null` until it has tried. */
+  readonly said: string | null;
+};
+
 /** What an agent says some work cost, in a currency (an ISO 4217 code) or its own units, such as credits. */
 export type SpendCost = {
   readonly amount: number;
@@ -174,6 +187,13 @@ export type TaskDocument = {
    */
   readonly undo: TaskUndo | null;
   /**
+   * Its pull request is to be merged, asked as its work is accepted in a
+   * crib that merges accepted work, and once its runner has tried, what came
+   * of it. `null` for work not delivered as a pull request, not accepted, or
+   * accepted while the crib didn't merge.
+   */
+  readonly merge: TaskMerge | null;
+  /**
    * The conversation its agent had, so another try at the work can pick it
    * up rather than start afresh. Set once while the work is under way, as
    * the agent opens it; `null` before then, and for work no agent did.
@@ -263,6 +283,15 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
       said: { kind: "string", maxLength: limits.report, nullable: true },
     },
   },
+  merge: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      by: { kind: "string", maxLength: limits.id },
+      at: { kind: "timestamp" },
+      said: { kind: "string", maxLength: limits.report, nullable: true },
+    },
+  },
   session: {
     kind: "shape",
     nullable: true,
@@ -277,8 +306,9 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
  * What a task stored before reviews, before agents could queue work, before
  * work could be steered, before tasks could wait for others, before what
  * they cost was kept, before they could ask for an agent, before a task could
- * only look into something, or before its agent's conversation was kept,
- * stands for in the fields those added.
+ * only look into something, before its agent's conversation was kept, or
+ * before accepted work's pull request could be merged, stands for in the
+ * fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
@@ -293,6 +323,7 @@ export const olderTaskDefaults = {
   scout: false,
   pullRequest: false,
   undo: null,
+  merge: null,
   session: null,
 } as const satisfies Pick<
   TaskDocument,
@@ -308,5 +339,6 @@ export const olderTaskDefaults = {
   | "scout"
   | "pullRequest"
   | "undo"
+  | "merge"
   | "session"
 >;

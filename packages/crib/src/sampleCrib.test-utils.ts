@@ -92,6 +92,7 @@ export const sampleCrib = (): RunningCrib => {
     clock: { minute: sampleMinute, speed: "play", setAtMs: Date.now(), keptAtMs: Date.now() },
     timeZone: "Europe/London",
     taskLimitMinutes: null,
+    mergeOnAccept: false,
     runners: [],
     critters,
     tasks: [],

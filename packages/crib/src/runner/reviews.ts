@@ -30,6 +30,16 @@ export const workToReview = (tasks: readonly QueuedTask[], critterId: string): Q
 };
 
 /**
+ * Whether accepting `task` merges its pull request too, so whoever looks it
+ * over knows before they decide: work done, not let go after it stopped
+ * short, delivered as a pull request, in a crib that merges accepted work.
+ */
+export const mergesWhenAccepted = (
+  crib: Pick<RunningCrib, "mergeOnAccept">,
+  task: Pick<QueuedTask, "state" | "pullRequest">,
+): boolean => crib.mergeOnAccept && task.state === "done" && task.pullRequest;
+
+/**
  * Where work sent back goes in its critter's queue: ahead of everything still
  * waiting, so the critter takes it up next, while whoever sent it back still
  * has it in mind.

@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
+import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
 import { createPluginSignIns } from "@cribbit/crib/plugins";
 import { cribToolsOn, toolsBridge } from "@cribbit/crib/tools";
 
@@ -153,6 +153,7 @@ const run = async (args: readonly string[]): Promise<number> => {
       },
       checkoutPlace: checkoutPlaceOf(checkout.path),
       undo: undoIn(checkout.path, terminalMachine),
+      merge: mergeIn(checkout.path, terminalMachine),
       queue: command.task,
       refresh: command.refresh,
       chats: command.chats,

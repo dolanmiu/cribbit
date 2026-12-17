@@ -2,7 +2,13 @@ import { useState } from "react";
 
 import { currentTask } from "@cribbit/core/domain";
 import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
-import { openQuestion, type QueuedTask, type RunningCrib, workToReview } from "@cribbit/crib";
+import {
+  mergesWhenAccepted,
+  openQuestion,
+  type QueuedTask,
+  type RunningCrib,
+  workToReview,
+} from "@cribbit/crib";
 import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import { CritterRow } from "./CritterRow/CritterRow";
@@ -56,7 +62,15 @@ export const CritterList = ({ crib, nowMs, onQueue, onAnswer, onReview }: Critte
             onToggle={() => setOpenId((was) => (was === critter.id ? null : critter.id))}
             open={openId === critter.id}
             question={question}
-            review={looking === undefined ? null : { task: looking, more: afterwards.length }}
+            review={
+              looking === undefined
+                ? null
+                : {
+                    task: looking,
+                    more: afterwards.length,
+                    merges: mergesWhenAccepted(crib, looking),
+                  }
+            }
             task={currentTask(crib.tasks, critter.id)}
           />
         );

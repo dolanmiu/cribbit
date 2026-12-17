@@ -251,6 +251,22 @@ task (see [taking a task back](./cli.md#taking-a-task-back)), both with `undoIn`
 `@cribbit/crib/agents`, and any other runner answers that only they can.
 Tasks stored before this lack `undo`, which reads as `null`, and each write fills it in.
 
+The crib's owner can have accepted work's pull request merged too (`mergeOnAccept` on the crib,
+off by default, since merging lands code where everyone works). Accepting a pull request's work that
+was done, in a crib that merges, asks for the merge in the same write (`merge`, written by
+`TaskWrites.review`, which reads the setting in its transaction), as the reviewer, stamped with the
+server's time; the rules hold the ask to that write. Only the computer that opened the pull request
+has `gh` signed in for it, so the runner holding the critter merges it and answers (`createMerging`,
+`answerMerge`), once, keeping who asked and when. Merging changes nothing where the critter works,
+so its work carries on meanwhile. The terminal and the desktop app both merge with `mergeIn` from
+`@cribbit/crib/agents`: it finds the pull request for the task's branch (`branchOf`), merges it the
+repository's first way in GitHub's order with its branch left as it is (or into its merge queue,
+which the answer says), and leaves one already merged or closed alone. A merge GitHub refuses, or
+one the owner turned the setting off before, leaves the work accepted, and the answer says why; any
+other runner answers that only they can.
+Tasks stored before this lack `merge`, which reads as `null`, and cribs lack `mergeOnAccept`, which
+reads as `false`, until whoever next keeps the clock fills it in.
+
 Anyone in the crib can also steer work under way (`active` or `blocked`):
 
 - **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One

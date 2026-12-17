@@ -18,7 +18,12 @@ type CritterRowProps = {
   /** What it is asking, while an answer can still reach it; `null` otherwise. */
   readonly question: AgentQuestion | null;
   /** The earliest of its finished work waiting to be looked over, and how much more; `null` for none. */
-  readonly review: { readonly task: QueuedTask; readonly more: number } | null;
+  readonly review: {
+    readonly task: QueuedTask;
+    readonly more: number;
+    /** Whether accepting it merges its pull request too. */
+    readonly merges: boolean;
+  } | null;
   /** Whether its task line is open. */
   readonly open: boolean;
   readonly onToggle: () => void;
@@ -83,6 +88,7 @@ export const CritterRow = ({
             finished: review.task.state === "done",
             report: review.task.report ?? "",
             spent: review.task.spent === null ? null : spendWords(review.task.spent),
+            merges: review.merges,
           }}
         />
       )}

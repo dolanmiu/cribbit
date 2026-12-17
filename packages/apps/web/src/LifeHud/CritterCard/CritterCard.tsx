@@ -4,7 +4,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/compo
 import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
 import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
 import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
-import { openQuestion, type QueuedTask, spendWords, workToReview } from "@cribbit/crib";
+import {
+  mergesWhenAccepted,
+  openQuestion,
+  type QueuedTask,
+  spendWords,
+  workToReview,
+} from "@cribbit/crib";
 import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import { useSignedIn } from "../../account/AccountContext";
@@ -143,6 +149,7 @@ export const CritterCard = ({
               finished: looking.state === "done",
               report: looking.report ?? "",
               spent: looking.spent === null ? null : spendWords(looking.spent),
+              merges: mergesWhenAccepted(crib, looking),
             }}
           />
         )}

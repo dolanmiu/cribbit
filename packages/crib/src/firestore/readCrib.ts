@@ -46,14 +46,18 @@ export type StoredSnapshot = {
 
 /**
  * A crib as it may be stored. Cribs founded before `hosting`, `timeZone`,
- * `taskLimitMinutes` and the clock's `keptAt` existed lack them: they read as
- * local, in no time zone yet, with no limit on a task, and a clock last kept
- * when it was set, and a runner adds them the first time it keeps the clock
+ * `taskLimitMinutes`, `mergeOnAccept` and the clock's `keptAt` existed lack
+ * them: they read as local, in no time zone yet, with no limit on a task, not
+ * merging accepted work, and a clock last kept when it was set, and a runner
+ * adds them the first time it keeps the clock
  * (`hosting` and `timeZone` the owner's alone). A clock last set to the fast
  * speed there once was reads as playing. Drop this once no such crib is left.
  */
-export type StoredCrib = Omit<CribDocument, "hosting" | "timeZone" | "taskLimitMinutes" | "clock"> &
-  Partial<Pick<CribDocument, "hosting" | "timeZone" | "taskLimitMinutes">> & {
+export type StoredCrib = Omit<
+  CribDocument,
+  "hosting" | "timeZone" | "taskLimitMinutes" | "mergeOnAccept" | "clock"
+> &
+  Partial<Pick<CribDocument, "hosting" | "timeZone" | "taskLimitMinutes" | "mergeOnAccept">> & {
     readonly clock: Omit<MeadowClock, "keptAt" | "speed"> &
       Partial<Pick<MeadowClock, "keptAt">> & { readonly speed: ClockSpeed | "fast" };
   };
@@ -72,7 +76,7 @@ export const cribOf = (
   stored: StoredCrib,
 ): Pick<
   RunningCrib,
-  "name" | "ownerUid" | "hosting" | "clock" | "timeZone" | "taskLimitMinutes"
+  "name" | "ownerUid" | "hosting" | "clock" | "timeZone" | "taskLimitMinutes" | "mergeOnAccept"
 > => {
   return {
     name: stored.name,
@@ -81,6 +85,7 @@ export const cribOf = (
     clock: clockOf(stored.clock),
     timeZone: stored.timeZone ?? null,
     taskLimitMinutes: stored.taskLimitMinutes ?? null,
+    mergeOnAccept: stored.mergeOnAccept ?? false,
   };
 };
 
@@ -151,6 +156,7 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
     scout,
     pullRequest,
     undo,
+    merge,
     session,
   } = snapshot.data(estimate) as StoredTask;
 
@@ -179,6 +185,7 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
     scout: scout ?? false,
     pullRequest: pullRequest ?? false,
     undo: undo == null ? null : { by: undo.by, atMs: undo.at.toMillis(), said: undo.said },
+    merge: merge == null ? null : { by: merge.by, atMs: merge.at.toMillis(), said: merge.said },
     session: session ?? null,
   };
 };

@@ -11,6 +11,7 @@ import { sampleCrib } from "../sampleCrib.test-utils";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
 import type { AgentChoice } from "./knownAgents";
+import type { MergeWork } from "./merging";
 import { createTaskRunner, type TaskRunner } from "./taskRunner";
 import type { UndoWork } from "./undoing";
 import type { Workplaces } from "./workplace";
@@ -77,6 +78,7 @@ export const startRunner = (
   workplace?: Workplaces,
   turns?: AgentTurns,
   undo?: UndoWork,
+  merge?: MergeWork,
 ) => {
   const runs: {
     launch: readonly string[];
@@ -98,6 +100,7 @@ export const startRunner = (
   const heard = vi.fn<TaskWrites["heard"]>(async () => {});
   const keepSession = vi.fn<TaskWrites["keepSession"]>(async () => {});
   const answerUndo = vi.fn<TaskWrites["answerUndo"]>(async () => {});
+  const answerMerge = vi.fn<TaskWrites["answerMerge"]>(async () => {});
   const leaveKeepsake = vi.fn<KeepsakeStore["leave"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
@@ -107,6 +110,7 @@ export const startRunner = (
     workplace,
     turns,
     undo,
+    merge,
     agent,
     mcpServers: () => [],
     // Like a real agent, it stops when told to.
@@ -118,7 +122,7 @@ export const startRunner = (
         );
       }),
     writes: { setStatus, setActivity, setQuestion, setQuiet },
-    tasks: { setState, end, heard, keepSession, answerUndo },
+    tasks: { setState, end, heard, keepSession, answerUndo, answerMerge },
     keepsakes: { leave: leaveKeepsake },
     onWork: (state) => work.push(state),
   });
@@ -147,6 +151,7 @@ export const startRunner = (
     keepSession,
     leaveKeepsake,
     answerUndo,
+    answerMerge,
   };
 };
 

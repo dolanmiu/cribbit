@@ -259,7 +259,11 @@ every time, set `CRIBBIT_AGENT` to its name instead.
   [`gh`](https://cli.github.com), as whoever `gh` is signed in as, with that as its description:
   **Opened a pull request for it: https://github.com/…/pull/7**. Work sent back or tried again is
   pushed to the pull request already open. If the agent committed nothing, `gh` isn't installed,
-  or the push is refused, the report says so, and the branch keeps the work.
+  or the push is refused, the report says so, and the branch keeps the work. In a crib that merges
+  accepted work, the terminal merges the pull request once someone accepts the work, the
+  repository's first way of merging in GitHub's order (a merge commit, squash, then rebase), and
+  leaves its branch be: **Accepted: Tidy the README**, then **Merged its pull request:
+  https://github.com/…/pull/7**, or why GitHub refused it.
 
 When a task ends, the terminal says what it cost: **It took 12 min, 48k tokens, and $0.84.**
 Tokens and money show only where the agent says them over ACP; time always shows.
