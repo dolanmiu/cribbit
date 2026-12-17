@@ -14,6 +14,7 @@ import {
   olderTaskDefaults,
   type ReviewVerdict,
   type TaskDocument,
+  type TaskSpend,
   type TaskState,
 } from "@cribbit/models";
 
@@ -40,6 +41,8 @@ export type TaskEnding = {
   readonly report: string | null;
   /** The person whose agent did the work, who earns the crib its acorns for it. */
   readonly uid: string;
+  /** What its agent's work cost, where its runner could tell; left out for none. */
+  readonly spent?: TaskSpend | null;
 };
 
 /** Someone's verdict on finished work, and the follow-up if they sent it back. */
@@ -151,7 +154,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
           });
         }
       }),
-    end: (cribId, taskId, { state, report, uid }) =>
+    end: (cribId, taskId, { state, report, uid, spent = null }) =>
       runTransaction(db, async (transaction) => {
         const ref = taskRef(cribId, taskId);
         const [task, purse, tallies] = await Promise.all([
@@ -169,6 +172,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
           ...lackedByOlderTask(stored),
           state,
           report,
+          spent,
           updatedAt: serverTimestamp(),
         });
 

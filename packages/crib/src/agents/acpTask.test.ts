@@ -41,6 +41,7 @@ describe("runAcpTask", () => {
       ok: true,
       summary: "Fixed the race in the clock test.",
       said: "Fixed the race in the clock test.",
+      spent: { tokens: null, cost: null },
     });
     expect(reported).toEqual(["Run npm test"]);
   });
@@ -97,7 +98,12 @@ describe("runAcpTask", () => {
       given,
     );
 
-    expect(outcome).toEqual({ ok: false, summary: "Stopped before it finished.", said: "" });
+    expect(outcome).toEqual({
+      ok: false,
+      summary: "Stopped before it finished.",
+      said: "",
+      spent: { tokens: null, cost: null },
+    });
   });
 
   it("cuts the agent's turn short for a message, which it gets as its next prompt", async () => {
@@ -128,6 +134,7 @@ describe("runAcpTask", () => {
       ok: true,
       summary: "Used the fake clock.",
       said: "Used the fake clock.",
+      spent: { tokens: null, cost: null },
     });
   });
 

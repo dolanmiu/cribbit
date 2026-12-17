@@ -2,6 +2,8 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 
 import type { AgentActivity, PermissionAnswer } from "@cribbit/models";
 
+import type { AgentSpend } from "./spending";
+
 /** What an agent asks the person before it acts, and the answers it offers. */
 export type PermissionQuestion = {
   /** What the agent wants to do, as the agent puts it. */
@@ -64,4 +66,6 @@ export type AgentOutcome = {
    * where a task's summary is cut short and says "Done." for silence.
    */
   readonly said?: string;
+  /** What the agent says its work cost, for a task that got as far as a prompt. */
+  readonly spent?: AgentSpend;
 };

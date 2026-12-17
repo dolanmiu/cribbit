@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cribWith, startRunner, stopStarted } from "./taskRunner.test-utils";
 import type { Workplaces } from "./workplace";
 
+/** What a task cost where its agent said nothing of tokens or money: only its time. */
+const noCostSaid = expect.objectContaining({ tokens: null, cost: null });
+
 afterEach(stopStarted);
 
 const fixing = { id: "t1", title: "Fix the flaky test", order: 1, state: "queued" } as const;
@@ -40,10 +43,12 @@ describe("a task done apart from the checkout", () => {
       state: "done",
       report: "Its work is on the branch cribbit/fix-t1.\n\nFixed it.",
       uid: "sam-uid",
+      spent: noCostSaid,
     });
-    expect(latest()?.activity.slice(-2)).toEqual([
+    expect(latest()?.activity.slice(-3)).toEqual([
       "Done: Fixed it.",
       "Its work is on the branch cribbit/fix-t1.",
+      "It took under a minute.",
     ]);
   });
 
@@ -82,6 +87,7 @@ describe("a task done apart from the checkout", () => {
       state: "failed",
       report: "not a git checkout",
       uid: "sam-uid",
+      spent: noCostSaid,
     });
   });
 

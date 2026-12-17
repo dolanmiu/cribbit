@@ -226,6 +226,9 @@ every time, set `CRIBBIT_AGENT` to its name instead.
 - **Signing in instead of a key.** An agent that needs signing in says so, and the task fails with
   that message. Sign in to the agent once on its own, then run the task again.
 
+When a task ends, the terminal says what it cost: **It took 12 min, 48k tokens, and $0.84.**
+Tokens and money show only where the agent says them over ACP; time always shows.
+
 Each task starts a fresh agent in the checkout and stops it when the task ends, so nothing from one
 task carries into the next. Stopping an agent stops whatever it started too, such as a dev server or
 a test watcher, even if the terminal itself is killed or crashes.

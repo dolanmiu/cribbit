@@ -5,7 +5,7 @@ import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
 import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
 import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
 import { TaskForm } from "@cribbit/core/ui/critters/TaskForm";
-import type { QueuedTask, StoredCritter } from "@cribbit/crib";
+import { type QueuedTask, spendWords, type StoredCritter } from "@cribbit/crib";
 import type { AgentQuestion, PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import "./critterRow.css";
@@ -81,6 +81,7 @@ export const CritterRow = ({
             title: review.task.title,
             finished: review.task.state === "done",
             report: review.task.report ?? "",
+            spent: review.task.spent === null ? null : spendWords(review.task.spent),
           }}
         />
       )}

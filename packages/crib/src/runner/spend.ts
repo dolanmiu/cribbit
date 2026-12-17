@@ -1,0 +1,94 @@
+import type { SpendCost, TaskSpend } from "@cribbit/models";
+
+import type { QueuedTask } from "../runningCrib";
+
+/** How long an agent worked, briefly: "under a minute", "12 min", "1 h 30 min". */
+const timeWords = (seconds: number): string => {
+  const minutes = Math.round(seconds / 60);
+
+  if (minutes < 1) {
+    return "under a minute";
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const left = minutes % 60;
+
+  return hours === 0 ? `${minutes} min` : left === 0 ? `${hours} h` : `${hours} h ${left} min`;
+};
+
+/** A count of tokens as people read one at a glance: "830", "4.2k", "48k", "1.2M". */
+const tokenWords = (tokens: number): string => {
+  const [scale, unit] = tokens >= 1e6 ? [1e6, "M"] : tokens >= 1e3 ? [1e3, "k"] : [1, ""];
+  const scaled = tokens / scale;
+  const shown = scale === 1 || scaled >= 10 ? Math.round(scaled) : Math.round(scaled * 10) / 10;
+
+  return `${shown}${unit} tokens`;
+};
+
+/** A cost in its currency, or in the agent's own units where they aren't one, such as credits. */
+const costWords = ({ amount, currency }: SpendCost): string => {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).format(amount);
+  } catch {
+    return `${Math.round(amount * 100) / 100} ${currency}`;
+  }
+};
+
+const inWords = new Intl.ListFormat("en", { type: "conjunction" });
+
+/**
+ * What a task's work cost, as one phrase: "12 min, 48k tokens, and $0.84".
+ * What the agent didn't say is left out, so time alone reads "12 min".
+ */
+export const spendWords = ({ seconds, tokens, cost }: TaskSpend): string =>
+  inWords.format([
+    timeWords(seconds),
+    ...(tokens === null ? [] : [tokenWords(tokens)]),
+    ...(cost === null ? [] : [costWords(cost)]),
+  ]);
+
+/** What a critter's work has cost so far, added up across the tasks that say. */
+export type SpendTotal = {
+  /** How many of its tasks say what they cost. */
+  readonly tasks: number;
+  readonly seconds: number;
+  /** Tokens across the tasks whose agents said, or `null` if none did. */
+  readonly tokens: number | null;
+  /** The cost in each currency the agents gave, since two can't be added together. */
+  readonly costs: readonly SpendCost[];
+};
+
+/**
+ * What a critter's agents' work has cost, across every task of its that
+ * says, so a household can spot an expensive critter as well as an
+ * expensive task. Each try at some work is a task of its own, counted once.
+ */
+export const spendOf = (tasks: readonly QueuedTask[], critterId: string): SpendTotal => {
+  const spent = tasks.flatMap((task) =>
+    task.critterId === critterId && task.spent !== null ? [task.spent] : [],
+  );
+  const told = spent.flatMap(({ tokens }) => (tokens === null ? [] : [tokens]));
+  const costs = new Map<string, number>();
+
+  spent.forEach(({ cost }) => {
+    if (cost !== null) {
+      costs.set(cost.currency, (costs.get(cost.currency) ?? 0) + cost.amount);
+    }
+  });
+
+  return {
+    tasks: spent.length,
+    seconds: spent.reduce((sum, { seconds }) => sum + seconds, 0),
+    tokens: told.length === 0 ? null : told.reduce((sum, tokens) => sum + tokens, 0),
+    costs: [...costs].map(([currency, amount]) => ({ amount, currency })),
+  };
+};
+
+/** A critter's total, as one phrase: "3 tasks: 1 h 20 min, 210k tokens, and $3.10". */
+export const totalWords = ({ tasks, seconds, tokens, costs }: SpendTotal): string =>
+  `${tasks} ${tasks === 1 ? "task" : "tasks"}: ` +
+  inWords.format([
+    timeWords(seconds),
+    ...(tokens === null ? [] : [tokenWords(tokens)]),
+    ...costs.map(costWords),
+  ]);

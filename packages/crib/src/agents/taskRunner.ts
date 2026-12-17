@@ -1,8 +1,15 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import { type AgentActivity, type AgentStatus, limits, runnerSettings } from "@cribbit/models";
+import {
+  type AgentActivity,
+  type AgentStatus,
+  limits,
+  runnerSettings,
+  type TaskSpend,
+} from "@cribbit/models";
 
 import { cutShortReport, durationOf, firstTryOf, promptFor, taskEnding } from "../runner/reviews";
+import { spendWords } from "../runner/spend";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
@@ -42,7 +49,11 @@ const overtaken = (): void => {};
 /** Where a task moves to: on with its work, or over, with what its agent said it did. */
 type TaskStep =
   | { readonly state: "active" | "blocked" }
-  | { readonly state: "done" | "failed"; readonly report: string };
+  | {
+      readonly state: "done" | "failed";
+      readonly report: string;
+      readonly spent: TaskSpend | null;
+    };
 
 /**
  * Works through the checkout critter's tasks with its agent, one at a time,
@@ -219,6 +230,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     move(task.id, { state: "active" }, "working");
 
     const prompt = promptFor(task, latest ?? { tasks: [], critters: [] });
+    const startedMs = Date.now();
     // Neither the time limit nor the quiet watch counts time waiting on someone's
     // answer, and both end with the agent's work, before its place is tidied away.
     const quiet = watchForQuiet(quietActions, runnerSettings.quietAfterSeconds * 1000);
@@ -250,14 +262,22 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     watches.end();
     const cutShort = steering.stopped() ? ({ by: "person" } as const) : limit.ranOut();
     const ending = taskEnding(task.title, outcome, cutShort, left);
+    // Time is counted for every task; tokens and cost only where its agent said.
+    const spent: TaskSpend = {
+      seconds: Math.max(0, Math.round((Date.now() - startedMs) / 1000)),
+      tokens: outcome.spent?.tokens ?? null,
+      cost: outcome.spent?.cost ?? null,
+    };
 
     settling = true;
-    move(task.id, { state: ending.state, report: ending.report }, "complete");
+    move(task.id, { state: ending.state, report: ending.report, spent }, "complete");
     say(ending.line);
 
     if (left !== null) {
       say(left);
     }
+
+    say(`It took ${spendWords(spent)}.`);
     show({ task: null, question: null });
   };
 
@@ -316,7 +336,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     for (const stranded of strandedTasks(unhandled, critterId, null)) {
       handled.add(stranded.id);
-      setState(stranded.id, { state: "failed", report: cutShortReport });
+      setState(stranded.id, { state: "failed", report: cutShortReport, spent: null });
       say(`Failed: ${stranded.title} (cut short last time)`);
     }
 

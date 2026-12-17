@@ -45,6 +45,26 @@ export type TaskStop = {
   readonly at: Timestamp;
 };
 
+/** What an agent says some work cost, in a currency (an ISO 4217 code) or its own units, such as credits. */
+export type SpendCost = {
+  readonly amount: number;
+  readonly currency: string;
+};
+
+/**
+ * What a task's work cost, so a household can see which work is expensive.
+ * Agents spend time, and tokens and money where they say so over ACP; each
+ * try at some work is a task of its own, counted once.
+ */
+export type TaskSpend = {
+  /** How long its agent worked, from starting to ending, in whole seconds. */
+  readonly seconds: number;
+  /** Tokens its agent's model used across its turns, or `null` where the agent doesn't say. */
+  readonly tokens: number | null;
+  /** What the agent says the work cost, or `null` where it doesn't say. */
+  readonly cost: SpendCost | null;
+};
+
 /**
  * One piece of work, under `cribs/{cribId}/tasks/{taskId}`. Tasks live beside
  * the critters rather than inside them, so the whole crib's queue is one
@@ -108,6 +128,12 @@ export type TaskDocument = {
    * never changed; empty for work that waits for nothing.
    */
   readonly after: readonly string[];
+  /**
+   * What its agent's work cost, written by the write that ends the task, as
+   * its report is, and never changed after. `null` until then, and for work
+   * no agent did, or one cut short where nobody could measure it.
+   */
+  readonly spent: TaskSpend | null;
 };
 
 /** The most tasks one task waits for, enough for a few steps of a job without a long chain. */
@@ -152,12 +178,28 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
     },
   },
   after: { kind: "list", maxSize: mostWaitedFor },
+  spent: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      seconds: { kind: "int", min: 0, max: limits.minute * 60 },
+      tokens: { kind: "int", min: 0, max: 1e15, nullable: true },
+      cost: {
+        kind: "shape",
+        nullable: true,
+        fields: {
+          amount: { kind: "number", min: 0, max: 1e9 },
+          currency: { kind: "string", maxLength: 16 },
+        },
+      },
+    },
+  },
 };
 
 /**
  * What a task stored before reviews, before agents could queue work, before
- * work could be steered, or before tasks could wait for others, stands for in
- * the fields those added.
+ * work could be steered, before tasks could wait for others, or before what
+ * they cost was kept, stands for in the fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
@@ -167,7 +209,8 @@ export const olderTaskDefaults = {
   message: null,
   stop: null,
   after: [],
+  spent: null,
 } as const satisfies Pick<
   TaskDocument,
-  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop" | "after"
+  "report" | "review" | "followUpOf" | "queuedBy" | "message" | "stop" | "after" | "spent"
 >;

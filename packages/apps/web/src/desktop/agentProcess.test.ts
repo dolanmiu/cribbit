@@ -93,6 +93,7 @@ describe("runAgentProcess", () => {
       ok: true,
       summary: "Fixed the flaky clock test.",
       said: "Fixed the flaky clock test.",
+      spent: { tokens: null, cost: null },
     });
     expect(tauri.invoke).toHaveBeenCalledWith("start_agent", {
       launch,

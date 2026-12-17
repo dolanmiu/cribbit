@@ -9,6 +9,7 @@ import type {
   ReviewVerdict,
   RunnerKind,
   StoredNeeds,
+  TaskSpend,
   TaskState,
 } from "@cribbit/models";
 
@@ -96,6 +97,8 @@ export type QueuedTask = {
   readonly stop: StoredStop | null;
   /** Tasks it waits for, by id: it isn't started until each is done. */
   readonly after: readonly string[];
+  /** What its agent's work cost, once it ended; `null` before then, or where nobody could tell. */
+  readonly spent: TaskSpend | null;
 };
 
 export type StoredMessage = {
