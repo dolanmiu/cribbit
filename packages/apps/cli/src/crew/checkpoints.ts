@@ -2,10 +2,7 @@ import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import type { UndoWork } from "@cribbit/crib/agents";
-
-import { filesOf } from "./gitFacts";
-import type { Git } from "./worktrees";
+import { filesOf, type Git, type UndoWork } from "@cribbit/crib/agents";
 
 /** How many of the checkout's latest tasks keep their checkpoints, to be taken back. */
 export const checkpointsKept = 20;

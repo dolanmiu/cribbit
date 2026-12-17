@@ -1,12 +1,12 @@
 import { createContext, useContext } from "react";
 
-import type { AgentOutcome, AgentTask, AgentTurns } from "@cribbit/crib/agents";
+import type { AgentOutcome, AgentTask, AgentTurns, Git } from "@cribbit/crib/agents";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 /**
  * What the desktop app can do on the computer it runs on, which a browser tab
- * can't: find a checkout, start an agent in it, and let that agent reach the
- * crib's tools. It is how the desktop app
+ * can't: find a checkout, start an agent in it, let that agent reach the
+ * crib's tools, and run git there to measure what the agent did. It is how the desktop app
  * runs the critters that live in this computer's checkouts, as the terminal
  * does. A browser tab has none of it, so it only runs critters with no home.
  */
@@ -22,6 +22,8 @@ export type ThisComputer = {
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** Hosts the crib's tools here for a checkout's agent, as the terminal does for its own. */
   readonly hostCribTools: HostCribTools;
+  /** Runs git in a checkout, so a task's report says what git shows it did. */
+  readonly git: Git;
   /**
    * This computer's turns to run an agent, shared with every terminal on it,
    * so the limit someone sets holds for them all. Each task waits for one.

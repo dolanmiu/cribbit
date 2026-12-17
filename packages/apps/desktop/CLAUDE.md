@@ -57,6 +57,10 @@ The window's own side of running checkouts lives in the web app
   token; each line it sends goes to the window on a `Channel`,
   `send_to_crib_tools` writes the window's replies back, and
   `close_crib_tools` (or closing the app) hangs up on every agent at once.
+- `src-tauri/src/git.rs` runs git in a checkout for the window (`run_git`),
+  in the login shell's environment, so each task's report says what git
+  shows it did, measured by `checkoutPlaceOf` from `@cribbit/crib/agents`
+  as the terminal measures it.
 - `src-tauri/src/checkouts.rs` gives the window this computer's id, read from
   the terminal's own `machine-id` file (or made there for it), so a checkout
   has one critter whichever runs it, and asks for a checkout with the native

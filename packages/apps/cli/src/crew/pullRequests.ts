@@ -2,9 +2,9 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 import type { Delivered, PullRequestWords } from "@cribbit/crib/agents";
+import type { Git } from "@cribbit/crib/agents";
 
 import { withoutRepository } from "../home/gitEnvironment";
-import type { Git } from "./worktrees";
 
 const run = promisify(execFile);
 

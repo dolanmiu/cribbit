@@ -6,6 +6,15 @@ export type {
   PermissionAnswer,
   PermissionQuestion,
 } from "./agentTask";
+export { checkoutPlaceOf, checkoutReport, type Checkpoints } from "./checkoutPlace";
+export {
+  changedIn,
+  type Commits,
+  commitsSince,
+  describeCommits,
+  filesOf,
+  type Git,
+} from "./gitFacts";
 export { createInbox, type SentInbox } from "./inbox";
 export { type AgentChoice, type KnownAgent, knownAgents } from "./knownAgents";
 export { type Paced, paced } from "./paced";

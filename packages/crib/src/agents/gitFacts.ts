@@ -1,4 +1,15 @@
-import type { Git } from "./worktrees";
+/**
+ * Runs git in `cwd`, giving back what it printed, but for the line end. Only
+ * the end is trimmed: `--porcelain` starts some entries with a space. Each
+ * runner runs git its own way: the terminal itself, and the desktop app
+ * through its Rust side, since a web view can't start a program.
+ */
+export type Git = (
+  cwd: string,
+  args: readonly string[],
+  /** Variables to run it with beside the person's own, such as a scratch index. */
+  env?: Readonly<Record<string, string>>,
+) => Promise<string>;
 
 /** How many files a report names before it stops counting them out. */
 const namedFiles = 5;
