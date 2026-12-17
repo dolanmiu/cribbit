@@ -30,7 +30,11 @@ APIs.
   look at a time. Each look also tells of what newly waits (`waitingOn`) with
   a notification, taken away once it's over (`src/chrome/notifications.ts`),
   keeping what it told in session storage; what waits when a crib is first
-  looked at is left to the badge. It
+  looked at is left to the badge. A question from a critter with an agent
+  gets **Allow once** and **Don't allow** buttons, never **Always allow**;
+  a button answers it from the background (`answerFromNotification`, over
+  the lite build, with `answerQuestion`'s checks), or opens the popup when
+  it can't, as signed out. It
   reads only the tasks without a review, since finished work piles up, and
   reads with `firebase/firestore/lite` and `@cribbit/crib/firestore/read`,
   because a service worker can't hold the full SDK's live connection; keep the

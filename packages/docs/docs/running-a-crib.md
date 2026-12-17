@@ -477,7 +477,11 @@ Its critter is counted as waiting on someone, as a critter with a question is (`
 in the meadow it comes to the front of the garden behind anyone who needs you, and the extension's
 badge counts it. `waitingOn` lists each thing critters wait on, with a key that stays the same for
 as long as that thing waits, which the extension's and the meadow's notifications are told and
-taken away by.
+taken away by, and the question itself, when it's one. The extension's notification answers it
+with a button (`answerFromNotification`), writing the answer as `answerQuestion` does over
+Firestore's lite build, and only for a critter with a home: a sample critter's answer is the whole
+of its work, which the popup and the meadow do. `questionOfKey` finds the question from the key
+alone, since Chrome may have stopped the background since it told.
 
 Anyone in the crib may review a task, once: the rules hold the write to the `review` alone, on a
 finished task with a report and none yet, naming the signed-in person and stamped with the server's

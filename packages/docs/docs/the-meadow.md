@@ -427,7 +427,10 @@ width. The meadow works down to 320 pixels wide, though the camera has no touch 
   critters waiting on someone, to answer them or to look their work over, and checks again every
   minute, with the popup closed too. Each new thing a critter starts waiting on also comes as a
   notification, such as **Clover needs you: Run npm test**, which goes once it's answered,
-  wherever that was; click it to open the popup there. What already waited when you chose the crib
+  wherever that was; click it to open the popup there. A question from a critter with an agent
+  can be answered from the notification itself, with **Allow once** or **Don't allow**, as the
+  agent offers them; **Always allow** is left to the popup and the meadow, as a bigger yes than a
+  notification should give. What already waited when you chose the crib
   isn't news, so only the count says it. In several cribs? Pick another from the crib's name at
   the top; the count and the notifications follow the crib you chose. To sign in, press **Continue with
   Google**: the web app's connect page opens in a tab, and **Continue with Google** there signs the
