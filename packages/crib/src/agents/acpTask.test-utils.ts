@@ -5,6 +5,7 @@ import {
   PROTOCOL_VERSION,
   type RequestPermissionRequest,
   type RequestPermissionResponse,
+  type SessionModeState,
   type StopReason,
   type ToolKind,
 } from "@agentclientprotocol/sdk";
@@ -31,13 +32,24 @@ export type Script = (
 ) => Promise<StopReason | TurnEnded>;
 
 /** An ACP agent in the same process, so the client is tested over the real protocol. */
-export const fakeAgent = (script: Script, onCancel = vi.fn()) => {
+export const fakeAgent = (
+  script: Script,
+  onCancel = vi.fn(),
+  modes?: { readonly offered: SessionModeState; readonly onSet: (modeId: string) => void },
+) => {
   return agent({ name: "fake" })
     .onRequest(methods.agent.initialize, () => ({
       protocolVersion: PROTOCOL_VERSION,
       authMethods: [],
     }))
-    .onRequest(methods.agent.session.new, () => ({ sessionId: "session-1" }))
+    .onRequest(methods.agent.session.new, () => ({
+      sessionId: "session-1",
+      modes: modes?.offered ?? null,
+    }))
+    .onRequest(methods.agent.session.setMode, ({ params }) => {
+      modes?.onSet(params.modeId);
+      return {};
+    })
     .onRequest(methods.agent.session.prompt, ({ client, params, signal }) =>
       script(
         client,

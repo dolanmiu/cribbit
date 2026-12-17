@@ -174,6 +174,7 @@ describe("createTaskWrites", () => {
         order: 0,
         createdBy: "pip-uid",
         agent: "codex",
+        scout: true,
       });
     const followUp = { id: "t2", title: "Cover the Windows path too", order: -1 };
 
@@ -205,6 +206,7 @@ describe("createTaskWrites", () => {
       review: null,
       followUpOf: "t1",
       agent: "codex",
+      scout: true,
     });
   });
 

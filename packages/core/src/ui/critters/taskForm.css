@@ -45,15 +45,28 @@
   font-size: 0.95rem;
 }
 
-/* The agent a task asks for sits quietly under the line, pressed into the paper like the field. */
-.task-form__agent {
+/* What a task asks beyond its words sits quietly under the line. */
+.task-form__options {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem 1rem;
   color: var(--muted-foreground);
   font-size: 0.85rem;
 }
 
+.task-form__agent,
+.task-form__scout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.task-form__scout input {
+  accent-color: #b4756b;
+}
+
+/* The agent's choice is pressed into the paper, like the field. */
 .task-form__agent select {
   height: 1.8rem;
   padding: 0 0.5rem;

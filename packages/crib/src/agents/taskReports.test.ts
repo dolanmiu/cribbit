@@ -53,6 +53,22 @@ describe("createTaskRunner's reports", () => {
     expect(latest()?.activity.at(-1)).toBe("It took 12 min, 48k tokens, and $0.84.");
   });
 
+  it("keeps the agent of a question from changing anything, and has it file what it found", () => {
+    const { taskRunner, runs } = startRunner();
+
+    taskRunner.look(
+      cribWith([
+        { id: "q", title: "Why is the build slow?", state: "queued", order: 0, scout: true },
+        { id: "t", title: "Speed the build up", state: "queued", order: 1 },
+      ]),
+    );
+
+    expect(runs[0].task.onlyLooks).toBe(true);
+    expect(runs[0].task.prompt).toMatch(/^This is a question to look into, not a change\./);
+    expect(runs[0].task.prompt).toContain("File what you found as a note with write_note");
+    expect(runs[0].task.prompt.endsWith("\n\nWhy is the build slow?")).toBe(true);
+  });
+
   it("tells the agent of work sent back what the earlier task did and what's left", () => {
     const { taskRunner, runs } = startRunner();
 

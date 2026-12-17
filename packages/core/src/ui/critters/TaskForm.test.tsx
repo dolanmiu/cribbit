@@ -17,7 +17,7 @@ describe("TaskForm", () => {
     await user.type(screen.getByRole("textbox", { name: "New task for Bramble" }), "  Tidy up ");
     await user.click(screen.getByRole("button", { name: "Queue" }));
 
-    expect(onQueue).toHaveBeenCalledWith("Tidy up", null);
+    expect(onQueue).toHaveBeenCalledWith("Tidy up", { agent: null, scout: false });
     expect(screen.getByRole("textbox", { name: "New task for Bramble" })).toHaveValue("");
     expect(await screen.findByText("Added to Bramble's queue.")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Agent" })).toBeNull();
@@ -46,10 +46,37 @@ describe("TaskForm", () => {
     await user.click(screen.getByRole("button", { name: "Queue" }));
 
     expect(onQueue.mock.calls).toEqual([
-      ["Rename a variable", "qwen"],
-      ["Rename another", "qwen"],
-      ["Redesign the schema", null],
+      ["Rename a variable", { agent: "qwen", scout: false }],
+      ["Rename another", { agent: "qwen", scout: false }],
+      ["Redesign the schema", { agent: null, scout: false }],
     ]);
+  });
+
+  it("asks a question to look into for one task, keeping the choice if it doesn't save", async () => {
+    const onQueue = vi
+      .fn<(title: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("denied"))
+      .mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    render(<TaskForm critterName="Bramble" onQueue={onQueue} />);
+    const looking = screen.getByRole("checkbox", { name: "Just look into it, changing nothing" });
+    const field = screen.getByRole("textbox", { name: "New task for Bramble" });
+
+    await user.click(looking);
+    await user.type(field, "Why is the build slow?");
+    await user.click(screen.getByRole("button", { name: "Queue" }));
+
+    expect(await screen.findByText("That task didn't save. Try again.")).toBeInTheDocument();
+    expect(looking).toBeChecked();
+
+    await user.click(screen.getByRole("button", { name: "Queue" }));
+
+    expect(await screen.findByText("Added to Bramble's queue.")).toBeInTheDocument();
+    expect(looking).not.toBeChecked();
+    expect(onQueue).toHaveBeenLastCalledWith("Why is the build slow?", {
+      agent: null,
+      scout: true,
+    });
   });
 
   it("offers to tell the critter's agent now only while it's at work", async () => {

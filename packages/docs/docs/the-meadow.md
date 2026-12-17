@@ -101,6 +101,12 @@ choice stays for the next task you give Pip until you change it back, and work s
 again asks for the same agent. The computer running Pip starts that agent for the task, so it needs
 that agent's key too.
 
+Some work is a question, not a change: "why is the build slow?", or "compare these two libraries".
+Tick **Just look into it, changing nothing** before you queue it. Its agent reads and searches all
+it needs but isn't allowed to edit a file or run a command, and it files what it found as a note in
+a filing cabinet, where the household reads it. Its row says **Just looking, changing nothing**.
+The tick goes once the task is queued, since the next task is usually a change.
+
 A task an agent queued as one step of a bigger job may wait for other work first. It says
 **Held up**, and what it's after, such as **After “Write the migration” (Fern)**, and the critter
 gets on with the rest of its queue meanwhile. If that work didn't finish or was taken back, the

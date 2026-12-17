@@ -101,6 +101,8 @@ export type QueuedTask = {
   readonly spent: TaskSpend | null;
   /** The agent it asks for by name, such as `codex`; `null` leaves it to the checkout's. */
   readonly agent: string | null;
+  /** Whether it's a question to look into, which its agent answers changing nothing. */
+  readonly scout: boolean;
 };
 
 export type StoredMessage = {

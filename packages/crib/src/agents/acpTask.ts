@@ -15,6 +15,7 @@ import {
 import type { AgentActivity } from "@cribbit/models";
 
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
+import { keptFrom, lookingMode } from "./onlyLooking";
 import { usableServers } from "./pluginServers";
 import { keepSpending } from "./spending";
 import { stepDetail } from "./stepDetail";
@@ -187,6 +188,12 @@ export const runAcpTask = async (
   const app = client({ name: "cribbit" })
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
       steering.started = true;
+
+      if (keptFrom(task.onlyLooks === true, params.toolCall.kind)) {
+        task.report(`Not allowed, only looking: ${params.toolCall.title ?? params.toolCall.kind}`);
+        return { outcome: chosenOption(params.options, "no") };
+      }
+
       steering.asking += 1;
 
       const offers = (kind: PermissionOptionKind): boolean =>
@@ -274,6 +281,21 @@ export const runAcpTask = async (
       }
 
       const { sessionId } = session;
+      const looking = task.onlyLooks === true ? lookingMode(session.modes) : null;
+
+      // Refusals still keep an agent that won't switch from changing anything it asks to.
+      if (looking !== null) {
+        const switched = await handshake(
+          connection
+            .request(methods.agent.session.setMode, { sessionId, modeId: looking })
+            .catch(() => null),
+        );
+
+        if (typeof switched === "string") {
+          return unanswered[switched];
+        }
+      }
+
       const cancel = (): void => {
         void connection.notify(methods.agent.session.cancel, { sessionId });
       };

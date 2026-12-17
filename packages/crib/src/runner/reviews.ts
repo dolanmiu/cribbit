@@ -159,18 +159,15 @@ export const firstTryOf = (task: QueuedTask, crib: Pick<RunningCrib, "tasks">): 
   return back(task, new Set([task.id]));
 };
 
-/**
- * What a task's agent is asked to do. New work is its title as it was asked,
- * saying who asked when another critter's agent queued it; work sent back
- * tells the agent, which starts with no memory of the earlier task, what
- * that task was, what its agent said it did, and what's left. Work that
- * didn't finish may have stopped partway through a change, so the agent
- * looks first, and a message the earlier agent never heard goes along.
- */
-export const promptFor = (
-  task: QueuedTask,
-  crib: Pick<RunningCrib, "tasks" | "critters">,
-): string => {
+/** What a task that only looks into something tells its agent first. */
+const lookingBrief =
+  "This is a question to look into, not a change. Read and search all you need, but don't " +
+  "edit any file or run anything that changes something: you won't be allowed to. File what " +
+  "you found as a note with write_note, named after the question, where the crib has a " +
+  "filing cabinet, then end with what you found in a few lines.";
+
+/** The work a task asks its agent for, new or taken up again. */
+const workFor = (task: QueuedTask, crib: Pick<RunningCrib, "tasks" | "critters">): string => {
   const earlier = crib.tasks.find(({ id }) => id === task.followUpOf);
 
   if (earlier === undefined) {
@@ -188,4 +185,25 @@ export const promptFor = (
       : [`Someone also told its agent this, which it never heard: ${earlier.message.text}`]),
     `Someone looked it over and sent it back. What's left to do: ${task.title}`,
   ].join("\n\n");
+};
+
+/**
+ * What a task's agent is asked to do. New work is its title as it was asked,
+ * saying who asked when another critter's agent queued it; work sent back
+ * tells the agent, which starts with no memory of the earlier task, what
+ * that task was, what its agent said it did, and what's left. Work that
+ * didn't finish may have stopped partway through a change, so the agent
+ * looks first, and a message the earlier agent never heard goes along.
+ *
+ * A task that only looks into something starts by saying so, since its
+ * agent can't change anything, and asks for what it found to be filed as a
+ * note, where the household reads it.
+ */
+export const promptFor = (
+  task: QueuedTask,
+  crib: Pick<RunningCrib, "tasks" | "critters">,
+): string => {
+  const asked = workFor(task, crib);
+
+  return task.scout ? `${lookingBrief}\n\n${asked}` : asked;
 };

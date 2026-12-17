@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { currentTask } from "@cribbit/core/domain";
+import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
 import { openQuestion, type QueuedTask, type RunningCrib, workToReview } from "@cribbit/crib";
 import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
@@ -9,7 +10,7 @@ import { CritterRow } from "./CritterRow/CritterRow";
 type CritterListProps = {
   readonly crib: RunningCrib;
   readonly nowMs: number;
-  readonly onQueue: (critterId: string, title: string, agent: string | null) => Promise<void>;
+  readonly onQueue: (critterId: string, title: string, asks: TaskAsks) => Promise<void>;
   readonly onAnswer: (
     critterId: string,
     questionId: string,
@@ -48,7 +49,7 @@ export const CritterList = ({ crib, nowMs, onQueue, onAnswer, onReview }: Critte
             onAnswer={(answer) =>
               question === null ? Promise.resolve() : onAnswer(critter.id, question.id, answer)
             }
-            onQueue={(title, agent) => onQueue(critter.id, title, agent)}
+            onQueue={(title, asks) => onQueue(critter.id, title, asks)}
             onReview={(verdict, followUp) =>
               looking === undefined ? Promise.resolve() : onReview(looking, verdict, followUp)
             }

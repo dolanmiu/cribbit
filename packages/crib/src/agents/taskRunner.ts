@@ -252,6 +252,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
           act,
           heard: quiet.heard,
           messages: steering.inbox,
+          onlyLooks: task.scout,
         })
         .finally(watches.end);
     const { outcome, left } = await workIn(

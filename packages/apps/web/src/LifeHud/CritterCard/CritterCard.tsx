@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
 import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
 import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
+import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
 import { openQuestion, type QueuedTask, spendWords, workToReview } from "@cribbit/crib";
 import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
@@ -24,7 +25,7 @@ type CritterView = "needs" | "tasks";
 type CritterCardProps = {
   critter: Critter;
   crib: InhabitedCrib;
-  onQueue: (critterId: string, title: string, agent: string | null) => Promise<void>;
+  onQueue: (critterId: string, title: string, asks: TaskAsks) => Promise<void>;
   onWithdraw: (taskId: string) => void;
   onTell: (taskId: string, text: string) => Promise<boolean>;
   onStop: (taskId: string) => void;
@@ -151,7 +152,7 @@ export const CritterCard = ({
           <TasksPanel
             critter={critter}
             list={tasks}
-            onQueue={(title, agent) => onQueue(critter.id, title, agent)}
+            onQueue={(title, asks) => onQueue(critter.id, title, asks)}
             onStop={onStop}
             onTell={onTell}
             onWithdraw={onWithdraw}

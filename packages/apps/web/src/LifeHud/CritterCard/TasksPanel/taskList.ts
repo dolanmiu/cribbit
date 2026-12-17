@@ -18,6 +18,8 @@ export type TaskRow = {
   readonly after: string | null;
   /** The agent it asked for, in words, such as "With Codex"; `null` when it left it to the checkout. */
   readonly agent: string | null;
+  /** Whether it's a question to look into, which its agent answers changing nothing. */
+  readonly scout: boolean;
 };
 
 /** A critter's tasks as the card lists them. */
@@ -100,7 +102,7 @@ export const taskList = (
           : ` (${nameOf(latest.critterId, "another critter")})`) +
         (latest.state === "failed" ? ", which didn't finish" : "");
   const row = (task: QueuedTask): TaskRow => {
-    const { id, title, state, queuedBy, stop, agent } = task;
+    const { id, title, state, queuedBy, stop, agent, scout } = task;
     const awaited = state === "queued" ? awaitedBy(task, { tasks }) : [];
 
     return {
@@ -118,6 +120,7 @@ export const taskList = (
         agent === null
           ? null
           : `With ${knownAgents.find(({ id }) => id === agent)?.label ?? agent}`,
+      scout,
     };
   };
 

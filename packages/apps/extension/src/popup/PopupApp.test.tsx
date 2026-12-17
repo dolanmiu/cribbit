@@ -221,6 +221,7 @@ describe("PopupApp", () => {
     await user.click(await screen.findByRole("button", { name: /^Pip/ }));
     await user.type(screen.getByRole("textbox", { name: "New task for Pip" }), "Fix the tests");
     await user.selectOptions(screen.getByRole("combobox", { name: "Agent" }), "Codex");
+    await user.click(screen.getByRole("checkbox", { name: "Just look into it, changing nothing" }));
     await user.click(screen.getByRole("button", { name: "Queue" }));
 
     expect(backend.queueTask).toHaveBeenCalledWith("crib-1", {
@@ -230,6 +231,7 @@ describe("PopupApp", () => {
       order: 1,
       createdBy: "pip-uid",
       agent: "codex",
+      scout: true,
     });
   });
 

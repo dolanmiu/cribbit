@@ -44,6 +44,7 @@ const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
   after: [],
   spent: null,
   agent: null,
+  scout: false,
 });
 
 /** The crib's tools for pip's agent, on a household kept in memory whose queue grows as they add to it. */
@@ -117,6 +118,7 @@ describe("the task tools", () => {
         createdBy: "uid-1",
         queuedBy: "pip",
         after: [],
+        scout: false,
       },
     ]);
   });
@@ -174,10 +176,21 @@ describe("the task tools", () => {
     expect(queued.map(({ title, agent }) => [title, agent])).toEqual([
       ["Rename a variable", "qwen"],
     ]);
+    expect(queued[0].scout).toBe(false);
     expect(unknown.isError).toBe(true);
     expect(unknown.content[0].text).toBe(
       'There\'s no agent called "the-best-one". Name one of claude, codex, gemini, qwen.',
     );
+  });
+
+  it("hands out a question to look into, which its agent answers changing nothing", async () => {
+    const { call, queued } = await connect();
+
+    await call("queue_task", { critter_id: "fern", title: "Why is the build slow?", scout: true });
+
+    expect(queued.map(({ title, scout }) => [title, scout])).toEqual([
+      ["Why is the build slow?", true],
+    ]);
   });
 
   it("refuses work nobody would take up, or that says nothing", async () => {

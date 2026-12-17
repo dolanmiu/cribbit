@@ -1,3 +1,4 @@
+import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
 import type {
   Basket,
   Boards,
@@ -118,9 +119,10 @@ export type OpenCrib = {
   readonly restorePlan: (from: BuildPlan, to: BuildPlan) => Promise<boolean>;
   /**
    * Adds a task to the end of a critter's queue, as the signed-in player,
-   * asking for `agent` by name; left out or `null`, it's left to the critter's own.
+   * asking what `asks` says of its agent and whether it only looks; left out,
+   * it's a change for the critter's own agent.
    */
-  readonly queueTask: (critterId: string, title: string, agent?: string | null) => Promise<void>;
+  readonly queueTask: (critterId: string, title: string, asks?: TaskAsks) => Promise<void>;
   /** Takes a task back out of its queue, if no agent has started on it. */
   readonly withdrawTask: (taskId: string) => void;
   /**

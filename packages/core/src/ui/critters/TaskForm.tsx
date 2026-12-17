@@ -9,13 +9,18 @@ import "./taskForm.css";
 /** An agent a task may ask for by name. */
 export type OfferedAgent = { readonly id: string; readonly label: string };
 
+/** What a task asks of its critter beyond its words. */
+export type TaskAsks = {
+  /** The agent it asks for by name, or `null` to leave it to the critter's own. */
+  readonly agent: string | null;
+  /** Whether it's a question to look into, which its agent answers changing nothing. */
+  readonly scout: boolean;
+};
+
 type TaskFormProps = {
   critterName: string;
-  /**
-   * Queues the task, asking for `agent` by name, or `null` to leave it to the
-   * critter's own; it rejects when the crib turned the write down.
-   */
-  onQueue: (title: string, agent: string | null) => Promise<void>;
+  /** Queues the task as it asks; it rejects when the crib turned the write down. */
+  onQueue: (title: string, asks: TaskAsks) => Promise<void>;
   /**
    * The agents a task may ask for instead of the critter's own, since some
    * work suits a cheaper or faster agent and some a stronger one. Left out,
@@ -41,11 +46,13 @@ type Note = { readonly tone: "queued" | "failed"; readonly text: string };
  * instead, to change the course of the work in hand rather than wait its turn.
  *
  * The agent chosen stays chosen, and in sight, for the next task, so a run of
- * small tasks can go to the same cheaper agent.
+ * small tasks can go to the same cheaper agent. A question to look into is
+ * one task's, so that choice goes once the task is queued.
  */
 export const TaskForm = ({ critterName, onQueue, agents = [], onTell }: TaskFormProps) => {
   const [title, setTitle] = useState("");
   const [agent, setAgent] = useState<string | null>(null);
+  const [scout, setScout] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
   const agentField = useId();
   const task = title.trim();
@@ -70,10 +77,10 @@ export const TaskForm = ({ critterName, onQueue, agents = [], onTell }: TaskForm
 
     if (task !== "") {
       send(
-        onQueue(task, agent).then(() => ({
-          tone: "queued",
-          text: `Added to ${critterName}'s queue.`,
-        })),
+        onQueue(task, { agent, scout }).then(() => {
+          setScout(false);
+          return { tone: "queued", text: `Added to ${critterName}'s queue.` };
+        }),
         "That task didn't save. Try again.",
       );
     }
@@ -117,23 +124,33 @@ export const TaskForm = ({ critterName, onQueue, agents = [], onTell }: TaskForm
           </Button>
         )}
       </div>
-      {agents.length === 0 ? null : (
-        <div className="task-form__agent">
-          <label htmlFor={agentField}>Agent</label>
-          <select
-            id={agentField}
-            onChange={(event) => setAgent(event.target.value === "" ? null : event.target.value)}
-            value={agent ?? ""}
-          >
-            <option value="">{`${critterName}'s own`}</option>
-            {agents.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="task-form__options">
+        {agents.length === 0 ? null : (
+          <span className="task-form__agent">
+            <label htmlFor={agentField}>Agent</label>
+            <select
+              id={agentField}
+              onChange={(event) => setAgent(event.target.value === "" ? null : event.target.value)}
+              value={agent ?? ""}
+            >
+              <option value="">{`${critterName}'s own`}</option>
+              {agents.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </span>
+        )}
+        <label className="task-form__scout">
+          <input
+            checked={scout}
+            onChange={(event) => setScout(event.target.checked)}
+            type="checkbox"
+          />
+          Just look into it, changing nothing
+        </label>
+      </div>
       <p aria-live="polite" className="task-form__note" data-tone={note?.tone}>
         {note?.text}
       </p>

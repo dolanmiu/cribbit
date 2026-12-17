@@ -113,8 +113,8 @@ const reviewsWork = (): string => {
  * write that ends its task, and stay. Anyone in the crib may look finished work over, once; a task sent
  * back is followed up by a new one that names it, and the name never moves.
  * A task an agent queued names a critter of the crib as its asker, which
- * never moves either, and so do the tasks a task waits for and the agent it
- * asks for.
+ * never moves either, and so do the tasks a task waits for, the agent it
+ * asks for, and whether it only looks.
  *
  * Anyone in the crib may tell the agent of work under way something, or ask
  * for the work to stop. A message waits for its runner to hand it over,
@@ -148,6 +148,7 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       keeps("queuedBy"),
       keeps("after"),
       keeps("agent"),
+      keeps("scout"),
       anyOf(keeps("report"), endsTask()),
       anyOf(keeps("spent"), endsTask()),
       anyOf(keeps("review"), reviewsWork()),

@@ -48,6 +48,15 @@ describe("taskList", () => {
     ]);
   });
 
+  it("says which tasks are questions to look into", () => {
+    const rows = taskList(
+      [{ ...task("a", "queued", 0), scout: true }, task("b", "queued", 1)],
+      "pip",
+    ).rows;
+
+    expect(rows.map(({ scout }) => scout)).toEqual([true, false]);
+  });
+
   it("says what a task held up by other work is waiting for", () => {
     const list = taskList(
       [
