@@ -1,6 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import type { AgentActivity, PermissionAnswer } from "@cribbit/models";
+import type { AgentActivity, PermissionAnswer, SpendCost } from "@cribbit/models";
 
 import type { AgentSpend } from "./spending";
 
@@ -59,6 +59,19 @@ export type AgentTask = {
    * slow: its agent is kept from editing files or running commands.
    */
   readonly onlyLooks?: boolean;
+  /**
+   * The conversation an earlier try at the work had, for this try to pick
+   * up where its agent can, and what to tell the agent then in place of
+   * `prompt`, which says all a fresh agent needs to know.
+   */
+  readonly resume?: {
+    readonly sessionId: string;
+    readonly prompt: string;
+    /** What the conversation had cost by then, so this try counts only its own work. */
+    readonly spentBefore: SpendCost | null;
+  };
+  /** Hears the session the agent works in, as it opens, so another try can pick it up. */
+  readonly onSession?: (sessionId: string) => void;
 };
 
 /** How a task ended, said the way the terminal shows it. */

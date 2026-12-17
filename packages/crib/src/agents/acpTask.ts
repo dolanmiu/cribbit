@@ -12,8 +12,9 @@ import {
   type ToolKind,
 } from "@agentclientprotocol/sdk";
 
-import type { AgentActivity } from "@cribbit/models";
+import type { AgentActivity, SpendCost } from "@cribbit/models";
 
+import { openSession } from "./acpSessions";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import { keptFrom, lookingMode } from "./onlyLooking";
 import { usableServers } from "./pluginServers";
@@ -158,6 +159,8 @@ export const runAcpTask = async (
 ): Promise<AgentOutcome> => {
   let said = "";
   const spending = keepSpending();
+  // A session picked up by replaying it: none of it is this try's, but what it had cost counts.
+  const replay = { on: false, cost: null as SpendCost | null };
   const steering = {
     asking: 0,
     told: [] as string[],
@@ -222,6 +225,11 @@ export const runAcpTask = async (
     .onNotification(methods.client.session.update, ({ params: { update } }) => {
       task.heard?.();
 
+      if (replay.on) {
+        replay.cost = update.sessionUpdate === "usage_update" ? (update.cost ?? null) : replay.cost;
+        return;
+      }
+
       if (turnUpdates.has(update.sessionUpdate)) {
         turnStarted();
       }
@@ -272,16 +280,30 @@ export const runAcpTask = async (
         );
       }
 
-      const session = await handshake(
-        connection.request(methods.agent.session.new, { cwd: task.cwd, mcpServers: usable }),
+      const session = await openSession(
+        connection,
+        started.agentCapabilities,
+        task,
+        usable,
+        handshake,
+        (on) => {
+          replay.on = on;
+        },
       );
 
       if (typeof session === "string") {
         return unanswered[session];
       }
 
-      const { sessionId } = session;
+      const { sessionId, resumed } = session;
       const looking = task.onlyLooks === true ? lookingMode(session.modes) : null;
+
+      task.onSession?.(sessionId);
+
+      if (resumed) {
+        spending.since(replay.cost ?? task.resume?.spentBefore);
+        task.report("Picked its earlier conversation up.");
+      }
 
       // Refusals still keep an agent that won't switch from changing anything it asks to.
       if (looking !== null) {
@@ -308,7 +330,7 @@ export const runAcpTask = async (
       task.signal.addEventListener("abort", cancel, { once: true });
 
       try {
-        let prompt = task.prompt;
+        let prompt = resumed ? (task.resume?.prompt ?? task.prompt) : task.prompt;
 
         for (;;) {
           steering.started = false;

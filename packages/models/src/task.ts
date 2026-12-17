@@ -147,6 +147,24 @@ export type TaskDocument = {
    * never changed.
    */
   readonly scout: boolean;
+  /**
+   * The conversation its agent had, so another try at the work can pick it
+   * up rather than start afresh. Set once while the work is under way, as
+   * the agent opens it; `null` before then, and for work no agent did.
+   */
+  readonly session: TaskSession | null;
+};
+
+/**
+ * An agent's conversation about a task, as ACP names it. It's kept where the
+ * agent ran, so it means something only to the same agent on the same
+ * computer, which a critter's home already ties its work to.
+ */
+export type TaskSession = {
+  /** The session's id, as the agent gave it. */
+  readonly id: string;
+  /** The command that started the agent, so a try with another agent starts afresh. */
+  readonly agent: string;
 };
 
 /** The most tasks one task waits for, enough for a few steps of a job without a long chain. */
@@ -209,13 +227,22 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
   },
   agent: { kind: "string", maxLength: limits.agent, nullable: true },
   scout: { kind: "bool" },
+  session: {
+    kind: "shape",
+    nullable: true,
+    fields: {
+      id: { kind: "string", maxLength: limits.id },
+      agent: { kind: "string", maxLength: limits.launch },
+    },
+  },
 };
 
 /**
  * What a task stored before reviews, before agents could queue work, before
  * work could be steered, before tasks could wait for others, before what
- * they cost was kept, before they could ask for an agent, or before a task
- * could only look into something, stands for in the fields those added.
+ * they cost was kept, before they could ask for an agent, before a task could
+ * only look into something, or before its agent's conversation was kept,
+ * stands for in the fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
@@ -228,6 +255,7 @@ export const olderTaskDefaults = {
   spent: null,
   agent: null,
   scout: false,
+  session: null,
 } as const satisfies Pick<
   TaskDocument,
   | "report"
@@ -240,4 +268,5 @@ export const olderTaskDefaults = {
   | "spent"
   | "agent"
   | "scout"
+  | "session"
 >;

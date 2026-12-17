@@ -14,6 +14,7 @@ import {
   olderTaskDefaults,
   type ReviewVerdict,
   type TaskDocument,
+  type TaskSession,
   type TaskSpend,
   type TaskState,
 } from "@cribbit/models";
@@ -106,6 +107,11 @@ export type TaskWrites = {
    * message isn't left while another waits, or once the work is over.
    */
   tell(cribId: string, taskId: string, telling: TaskTelling): Promise<boolean>;
+  /**
+   * Keeps the conversation the agent of work under way opened, once, so
+   * another try at the work can pick it up where this one left off.
+   */
+  keepSession(cribId: string, taskId: string, session: TaskSession): Promise<void>;
   /**
    * Clears the message its runner just handed over, unless another has
    * taken its place, so only a message the agent heard is cleared.
@@ -288,6 +294,19 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
           transaction.update(ref, {
             ...lackedByOlderTask(stored),
             message: null,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }),
+    keepSession: (cribId, taskId, session) =>
+      runTransaction(db, async (transaction) => {
+        const ref = taskRef(cribId, taskId);
+        const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
+
+        if (stored !== undefined && isUnderWay(stored.state) && (stored.session ?? null) === null) {
+          transaction.update(ref, {
+            ...lackedByOlderTask(stored),
+            session,
             updatedAt: serverTimestamp(),
           });
         }

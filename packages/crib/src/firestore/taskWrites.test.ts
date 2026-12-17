@@ -210,6 +210,28 @@ describe("createTaskWrites", () => {
     });
   });
 
+  it("keeps the conversation of work under way, once", async () => {
+    const tasks = createTaskWrites(db);
+    const session = { id: "session-1", agent: "claude-acp" };
+
+    await tasks.queue("crib-1", {
+      id: "t1",
+      critterId: "fern",
+      title: "t1",
+      order: 0,
+      createdBy: "u",
+    });
+    await tasks.keepSession("crib-1", "t1", session);
+
+    expect(firestore.docs.get("cribs/crib-1/tasks/t1")).toMatchObject({ session: null });
+
+    await tasks.setState("crib-1", "t1", "active");
+    await tasks.keepSession("crib-1", "t1", session);
+    await tasks.keepSession("crib-1", "t1", { ...session, id: "session-2" });
+
+    expect(firestore.docs.get("cribs/crib-1/tasks/t1")).toMatchObject({ session });
+  });
+
   it("takes back a task that still waits, but not one under way", async () => {
     const tasks = createTaskWrites(db);
     const queue = (id: string) =>

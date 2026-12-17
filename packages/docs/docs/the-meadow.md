@@ -144,13 +144,14 @@ what all of the critter's work has cost so far, so an expensive critter stands o
 
 - **Looks good** lets the work stand.
 - **Send back** asks **What's left to do?** Say it, press **Send back**, and a follow-up goes first
-  in Pip's queue. Its agent starts afresh, so Cribbit tells it what the earlier task was, what its
-  agent said it did, and what you said is left.
+  in Pip's queue. Its agent picks up the conversation the earlier task's agent had, where it can,
+  and hears what you said is left. Where it can't, it starts afresh, so Cribbit tells it what the
+  earlier task was, what its agent said it did, and what you said is left.
 
 Work that stopped short says **Pip didn't finish**, with why: **Let it go**, or **Try again**, which
-queues it again as it was asked unless you add something. Its agent is told the earlier try didn't
-finish, so it looks at what that try left before it starts, along with any message you sent that
-the earlier agent never heard. Nothing is ever tried again unless someone chooses to. With more than one piece of work waiting,
+queues it again as it was asked unless you add something. Its agent picks up the earlier try's
+conversation where it can, and is told the earlier try didn't finish, so it looks at what that try
+left before it starts, along with any message you sent that the earlier agent never heard. Nothing is ever tried again unless someone chooses to. With more than one piece of work waiting,
 the card shows the earliest first and says how many more there are. Anyone in the crib can look
 work over, and the first verdict to arrive decides.
 

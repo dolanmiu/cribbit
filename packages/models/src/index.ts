@@ -108,6 +108,7 @@ export type {
   TaskState,
   TaskStop,
   SpendCost,
+  TaskSession,
   TaskSpend,
 } from "./task";
 export type { TreasureFind, TreasureKind } from "./treasure";

@@ -1,21 +1,23 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import {
-  type AgentActivity,
-  type AgentStatus,
-  limits,
-  runnerSettings,
-  type TaskSpend,
-} from "@cribbit/models";
+import { type AgentStatus, limits, runnerSettings, type TaskSpend } from "@cribbit/models";
 
-import { cutShortReport, durationOf, firstTryOf, promptFor, taskEnding } from "../runner/reviews";
+import {
+  cutShortReport,
+  durationOf,
+  firstTryOf,
+  launchKey,
+  pickUp,
+  promptFor,
+  taskEnding,
+} from "../runner/reviews";
 import { spendWords, spentSince } from "../runner/spend";
 import { nextTask, onBreak, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
 import { keepTurns } from "./agentTurns";
+import { keepDoings } from "./doings";
 import { agentFor, type TaskAgent } from "./knownAgents";
-import { paced } from "./paced";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
@@ -34,15 +36,6 @@ const shownActivity = 6;
  * would wake the runner.
  */
 const breakCheckMs = 2000;
-
-/** What the agent is doing, and the piece it's doing it at through the crib's tools, if any. */
-type Doing = { readonly activity: AgentActivity | null; readonly workingAt: string | null };
-
-/** Doing nothing in particular anywhere, as every change of status leaves a critter. */
-const nothingDoing: Doing = { activity: null, workingAt: null };
-
-const sameDoing = (one: Doing, other: Doing): boolean =>
-  one.activity === other.activity && one.workingAt === other.workingAt;
 
 /** A write the rules refused was overtaken, as when the critter passed to another runner. */
 const overtaken = (): void => {};
@@ -134,27 +127,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
       return change === null ? undefined : options.writes.setStatus(cribId, runner, change);
     });
-  // What the agent is doing, and where, goes to the meadow no more often than the crib allows.
-  let doing = nothingDoing;
-  const doings = paced<Doing>(
-    runnerSettings.activityEverySeconds * 1000,
-    (next) =>
-      write(() =>
-        options.writes.setActivity(cribId, runner, critterId, next.activity, next.workingAt),
-      ),
-    sameDoing,
+  const doings = keepDoings((next) =>
+    write(() =>
+      options.writes.setActivity(cribId, runner, critterId, next.activity, next.workingAt),
+    ),
   );
-  const offer = (next: Doing): void => {
-    doing = next;
-    doings.offer(next);
-  };
-  // A step of the agent's own takes the critter from the piece it was at; thinking keeps it there.
-  const act = (activity: AgentActivity): void =>
-    offer({ activity, workingAt: activity === "thinking" ? doing.workingAt : null });
-  // A status change clears what the agent was doing, so the next step is news again.
   const move = (taskId: string, step: TaskStep, status: AgentStatus): void => {
     doings.reset();
-    doing = nothingDoing;
     setState(taskId, step);
     setStatus(status);
   };
@@ -249,10 +228,18 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
             return ask(task.id, signal, question).finally(watches.resume);
           },
           report: say,
-          act,
+          act: doings.act,
           heard: quiet.heard,
           messages: steering.inbox,
           onlyLooks: task.scout,
+          resume: pickUp(task, latest ?? { tasks: [] }, taskAgent.launch),
+          onSession: (id) =>
+            write(() =>
+              options.tasks.keepSession(cribId, task.id, {
+                id,
+                agent: launchKey(taskAgent.launch),
+              }),
+            ),
         })
         .finally(watches.end);
     const { outcome, left } = await workIn(
@@ -374,7 +361,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     look,
     visit: (furnitureId) => {
       if (running !== null && !stopped) {
-        offer({ ...doing, workingAt: furnitureId });
+        doings.visit(furnitureId);
       }
     },
     answer: (answer) => answering?.resolve(answer),

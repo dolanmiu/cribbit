@@ -63,7 +63,7 @@ describe("runAcpTask: a task that only looks", () => {
     const { given } = task();
     const run = (offered: SessionModeState, onlyLooks: boolean) =>
       runAcpTask(
-        fakeAgent(async () => "end_turn", vi.fn(), { offered, onSet }),
+        fakeAgent(async () => "end_turn", vi.fn(), { modes: { offered, onSet } }),
         { ...given, onlyLooks },
       );
 

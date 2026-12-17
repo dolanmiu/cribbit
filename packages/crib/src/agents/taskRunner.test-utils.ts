@@ -93,6 +93,7 @@ export const startRunner = (
     moves.push(`${taskId}:${state}`);
   });
   const heard = vi.fn<TaskWrites["heard"]>(async () => {});
+  const keepSession = vi.fn<TaskWrites["keepSession"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
     critterId: "burrow",
@@ -111,7 +112,7 @@ export const startRunner = (
         );
       }),
     writes: { setStatus, setActivity, setQuestion, setQuiet },
-    tasks: { setState, end, heard },
+    tasks: { setState, end, heard, keepSession },
     onWork: (state) => work.push(state),
   });
 
@@ -136,6 +137,7 @@ export const startRunner = (
     setQuiet,
     end,
     heard,
+    keepSession,
   };
 };
 

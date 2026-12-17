@@ -35,7 +35,7 @@ export type TaskRunnerOptions = {
    */
   readonly turns?: AgentTurns;
   readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion" | "setQuiet">;
-  readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard">;
+  readonly tasks: Pick<TaskWrites, "setState" | "end" | "heard" | "keepSession">;
   readonly onWork: (work: WorkState) => void;
 };
 
