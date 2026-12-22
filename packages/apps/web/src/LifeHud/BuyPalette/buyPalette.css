@@ -123,18 +123,60 @@
 }
 
 /*
- * On the compact tray the catalogue centres over it, as the tray itself does.
+ * On the compact tray the catalogue spans it. Every aisle stays in sight, and an
+ * aisle's pieces keep to one row that scrolls, which leaves the meadow in view.
  */
 @media (max-width: 1120px) {
   .buy-palette {
-    right: auto;
-    left: 50%;
-    max-width: calc(100vw - 2rem);
-    translate: -50% 0;
+    right: -2px;
+    left: -2px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .buy-palette__top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .buy-palette__earning {
+    margin: 0 0.4rem;
+  }
+
+  .buy-palette__aisles.buy-palette__aisles {
+    width: 100%;
+  }
+
+  .buy-palette__aisle.buy-palette__aisle {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.3rem;
   }
 
   .buy-palette__pieces.buy-palette__pieces {
-    flex-wrap: wrap;
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .buy-palette__piece.buy-palette__piece {
+    flex: 0 0 auto;
+  }
+}
+
+/* Too narrow for the aisles in one row. */
+@media (max-width: 540px) {
+  .buy-palette__aisles.buy-palette__aisles {
+    display: grid;
+    border-radius: 1.1rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* With a piece in hand, what to do with it matters more than how acorns come. */
+  .buy-palette:has(.buy-palette__hand) .buy-palette__earning {
+    display: none;
   }
 }
 

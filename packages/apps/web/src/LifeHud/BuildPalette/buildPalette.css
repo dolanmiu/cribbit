@@ -82,3 +82,23 @@
     translate: -50% 0;
   }
 }
+
+/* Narrower than its tools at full size: it spans the tray, and they share it by the length of their names. */
+@media (max-width: 440px) {
+  .build-palette.build-palette {
+    width: calc(100% + 4px);
+    gap: 0.1rem;
+  }
+
+  .build-palette__tools.build-palette__tools {
+    flex: 1 1 auto;
+    gap: 0.1rem;
+  }
+
+  .build-palette__item.build-palette__item {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    padding-inline: 0;
+  }
+}

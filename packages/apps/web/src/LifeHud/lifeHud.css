@@ -101,13 +101,14 @@
   height: 1.05rem;
 }
 
+/* A hint takes a second line rather than the household's room. */
 .life-hud__status {
+  max-width: 12rem;
   margin: 0;
   color: var(--hud-muted);
   font-size: 0.9rem;
   line-height: 1.3;
   text-wrap: balance;
-  white-space: nowrap;
 }
 
 /* Controls */
@@ -210,6 +211,9 @@
   .life-hud__title {
     grid-area: title;
     font-size: 1.2rem;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    white-space: normal;
   }
 
   .life-hud__tally {
@@ -219,8 +223,8 @@
 
   .life-hud__status {
     grid-area: status;
+    max-width: none;
     font-size: 0.85rem;
-    white-space: normal;
   }
 
   .life-hud__controls {
@@ -250,8 +254,21 @@
   }
 }
 
-@media (max-width: 420px) {
+/* Too narrow for the buttons and the modes side by side: each takes a full row, shared out evenly. */
+@media (max-width: 540px) {
+  .life-hud__controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .mode-switch.mode-switch {
+    width: 100%;
+  }
+
+  .life-hud__round-button.life-hud__round-button,
   .mode-switch__item.mode-switch__item {
-    padding: 0 0.6rem;
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
