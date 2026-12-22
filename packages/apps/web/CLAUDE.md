@@ -428,6 +428,10 @@ what it should look like; this is how it's made.
   and washes the colours from those two alone. Nothing in the scene opts in, so
   don't outline a model by hand. It finds the sea by its height
   (`sceneLevels.sea`), so nothing else may lie flat at that level.
+  `InkedPicture/finish` holds how carefully it draws: a computer that can't
+  keep up gets a plainer finish, and one with no graphics card starts at the
+  plainest, as the browsers of the end-to-end suite do. Weigh anything new in
+  the scene there too, in processor time per frame, or that suite times out.
 - `src/PatternMaterial` is a toon material with a pattern worked out in its
   shader (brick, paving, planks, grass), in world units and with no textures.
   Patterns laid `on: "uv"` need a geometry whose UVs are in world units, as

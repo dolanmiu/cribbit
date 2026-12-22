@@ -25,6 +25,7 @@ export const MeadowBackdrop = () => {
           camera={{ position: eyeOf(backdrop), fov: lens, near: 1, far: 420 }}
           dpr={[1, 1.5]}
           flat
+          gl={{ antialias: false }}
           shadows="percentage"
         >
           <MeadowScenery timeZone={null} />

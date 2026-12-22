@@ -13,19 +13,28 @@ import {
   ShaderMaterial,
   Vector2,
   Vector3,
+  type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
 
 import { meadowGround, quay } from "../MeadowScenery/sceneryLayout";
 import { sceneLevels } from "../sceneLevels";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
-import { finishes, freshPace, type Pace, pacedBy } from "./finish";
+import { finishes, openingPace, type Pace, pacedBy } from "./finish";
 import { inkFragmentShader, inkVertexShader } from "./inkShader";
 
 /** How far the island reaches either side of the middle, which is as far as there's anything for the sea to mirror. */
 const islandReach = new Vector2(meadowGround.width, meadowGround.depth)
   .multiplyScalar(0.5)
   .addScalar(quay.width + 0.2);
+
+/** What the browser says it draws with: a graphics card, or the processor standing in for one. */
+const rendererOf = (gl: WebGLRenderer): string => {
+  const context = gl.getContext();
+  const named = context.getExtension("WEBGL_debug_renderer_info");
+
+  return String(context.getParameter(named?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER));
+};
 
 /** The picture the meadow is drawn to before it's inked, and the sheet that inks it on screen. */
 const createPress = () => {
@@ -87,7 +96,8 @@ const createPress = () => {
  */
 export const InkedPicture = () => {
   const press = useMemo(createPress, []);
-  const pace = useRef<Pace>(freshPace);
+  const pace = useRef<Pace>(null);
+  const frame = useRef(0);
   const still = usePrefersReducedMotion();
 
   useEffect(() => () => press.dispose(), [press]);
@@ -102,9 +112,15 @@ export const InkedPicture = () => {
     const { target, material, page, size } = press;
     const { uniforms } = material;
 
-    pace.current = pacedBy(pace.current, delta);
+    pace.current = pacedBy(pace.current ?? openingPace(rendererOf(gl)), delta);
+    frame.current += 1;
 
-    const { samples, sharpness, mirrors } = finishes[pace.current.finish];
+    const { samples, sharpness, mirrors, drawnEvery, shadowsEvery } = finishes[pace.current.finish];
+
+    // The canvas keeps what was last drawn on it through the frames between.
+    if (frame.current % drawnEvery !== 0) {
+      return;
+    }
 
     if (target.samples !== samples) {
       // Made afresh, since the graphics card fixes how many samples it has.
@@ -112,7 +128,15 @@ export const InkedPicture = () => {
       target.samples = samples;
     }
 
-    gl.getDrawingBufferSize(size).multiplyScalar(sharpness).floor();
+    const pixelRatio = viewport.dpr * sharpness;
+
+    if (gl.getPixelRatio() !== pixelRatio) {
+      gl.setPixelRatio(pixelRatio);
+    }
+
+    // Counted so the first drawing has its shadows.
+    gl.shadowMap.autoUpdate = (frame.current / drawnEvery) % shadowsEvery === 1 % shadowsEvery;
+    gl.getDrawingBufferSize(size);
     target.setSize(size.x, size.y);
     uniforms.mirrors.value = mirrors;
     camera.updateMatrixWorld();
@@ -120,7 +144,7 @@ export const InkedPicture = () => {
     // How much wider the world a pixel covers gets with each unit further off.
     uniforms.pixelSpread.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / size.y;
     // Whole pixels, since a depth between two pixels would be one or the other.
-    uniforms.lineWidth.value = Math.max(1, Math.round(viewport.dpr * sharpness));
+    uniforms.lineWidth.value = Math.max(1, Math.round(pixelRatio));
     uniforms.nearFar.value.set(camera.near, camera.far);
     uniforms.seconds.value = still ? 0 : clock.elapsedTime;
     uniforms.eye.value.setFromMatrixPosition(camera.matrixWorld);

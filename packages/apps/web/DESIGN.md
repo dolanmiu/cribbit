@@ -512,6 +512,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Sea:** Pale shallows and a rim of foam against the stone, one slow ripple outside them, and the island mirrored in it. Reduced motion holds it still.
 - **Hills:** Stacks of small lawns behind wandering walls of pale brick, with clipped shrubs on them.
 - **Trees:** Round clipped crowns of three clumps, in greens from lime to bottle.
+- **On a slow computer:** The picture gives up its smoothed edges first, then its reflections and some sharpness, and keeps its colours, ink and patterns. The interface over it stays sharp.
 - **Detail by distance:** Bricks and paving vary in shade from one to the next. Their joints, and the tufts in the grass, fade out as the camera draws back, so the island never turns to noise.
 
 ### Daylight in the Scene

@@ -194,6 +194,7 @@ export const IsometricRtsDemo = ({
             className="valley-stage__canvas"
             dpr={[1, 1.5]}
             flat
+            gl={{ antialias: false }}
             shadows="percentage"
           >
             <MeadowScenery timeZone={crib.timeZone} />
