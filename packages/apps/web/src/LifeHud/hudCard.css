@@ -9,23 +9,13 @@
   bottom: calc(100% + 1rem);
   left: 1.15rem;
   padding: 0.7rem 1rem 0.85rem;
-  border: 2px solid var(--hud-rim);
-  border-radius: 1.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 1.1rem;
   background: var(--hud-paper);
   box-shadow:
-    0 14px 30px rgb(83 105 93 / 13%),
-    0 2px 6px rgb(83 105 93 / 10%);
+    0 14px 30px rgb(22 44 56 / 26%),
+    0 2px 6px rgb(22 44 56 / 18%);
   animation: hud-card-rise 320ms var(--hud-ease);
-}
-
-/* The Nested-Contour Rule, at the build palette's radius. */
-.hud-card::after {
-  position: absolute;
-  border: 1px dashed rgb(91 122 103 / 32%);
-  border-radius: 1.05rem;
-  content: "";
-  inset: 4px;
-  pointer-events: none;
 }
 
 /* A card about one thing, a piece or a flower: its name, and a × to close it. */

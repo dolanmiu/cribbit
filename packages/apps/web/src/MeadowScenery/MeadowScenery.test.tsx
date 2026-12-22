@@ -1,5 +1,5 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
-import type { DirectionalLight } from "three";
+import { Color, type DirectionalLight, Fog, type Scene } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { named } from "../sceneQueries.test-utils";
@@ -14,13 +14,8 @@ describe("MeadowScenery", () => {
   it("plants every tree from the layout", async () => {
     const renderer = await ReactThreeTestRenderer.create(<MeadowScenery timeZone={null} />);
     const meadow = renderer.scene.find(named("meadow"));
-    const cones = meadow.findAll(
-      (node) =>
-        (node.instance as { geometry?: { type: string } }).geometry?.type === "ConeGeometry",
-    );
 
-    // Each tree is a trunk under two stacked cones.
-    expect(cones).toHaveLength(treePositions.length * 2);
+    expect(meadow.findAll(named("tree"))).toHaveLength(treePositions.length);
   });
 
   it("lights the meadow for the time of day where its owner is", async () => {
@@ -35,5 +30,17 @@ describe("MeadowScenery", () => {
 
     expect(await sunlightIn("Europe/London")).toBe(1.8);
     expect(await sunlightIn("Asia/Tokyo")).toBe(0.8);
+  });
+
+  it("gives the whole scene its sky and haze, so the sea fades out before it ends", async () => {
+    const renderer = await ReactThreeTestRenderer.create(<MeadowScenery timeZone={null} />);
+    const scene = renderer.scene.instance as unknown as Scene;
+
+    await renderer.advanceFrames(1, 1 / 60);
+
+    expect(scene.background).toBeInstanceOf(Color);
+    expect(scene.fog).toBeInstanceOf(Fog);
+    expect((scene.fog as Fog).far).toBeLessThan(200);
+    expect(renderer.scene.findAll(named("sky"))).toHaveLength(1);
   });
 });

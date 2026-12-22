@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { WallView } from "../building/mode/planViews";
-import { wallPieces } from "./wallGeometry";
+import { wallPieces, wallTrim } from "./wallGeometry";
 
 const straight = [
   { x: 0, z: 0 },
@@ -9,7 +9,7 @@ const straight = [
 ];
 
 const wall = (openings: WallView["openings"], tone: WallView["tone"] = "solid"): WallView => {
-  return { id: "w1", path: straight, tone, openings };
+  return { id: "w1", house: "n1", path: straight, tone, openings };
 };
 
 const summary = (view: WallView) =>
@@ -75,5 +75,36 @@ describe("wallPieces", () => {
       ["wall", "solid", 1],
       ["glass", "blocked", 1.4],
     ]);
+  });
+});
+
+describe("wallTrim", () => {
+  const partsOf = (view: WallView) => wallTrim(view).map(({ part }) => part);
+
+  it("puts a footing and a coping on a plain wall, and none on one that isn't built", () => {
+    expect(partsOf(wall([]))).toEqual(["footing", "coping"]);
+    expect(partsOf(wall([], "add"))).toEqual([]);
+  });
+
+  it("breaks the footing at a door, so nobody steps over it", () => {
+    const trim = wallTrim(wall([{ id: "o1", kind: "door", offset: 1, tone: "solid" }]));
+
+    expect(
+      trim
+        .filter(({ part }) => part === "footing")
+        .map(({ along }) => along.map((n) => +n.toFixed(2))),
+    ).toEqual([
+      [0, 0.69],
+      [1.31, 4],
+    ]);
+  });
+
+  it("frames a fitting once it's settled, and gives a window a sill and a cross as well", () => {
+    const framesOf = (kind: "door" | "window", tone: "solid" | "add") =>
+      partsOf(wall([{ id: "o1", kind, offset: 2, tone }])).filter((part) => part === "frame");
+
+    expect(framesOf("door", "solid")).toHaveLength(3);
+    expect(framesOf("window", "solid")).toHaveLength(6);
+    expect(framesOf("window", "add")).toEqual([]);
   });
 });

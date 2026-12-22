@@ -29,7 +29,7 @@
 .need-meter[data-band="low"] .need-meter__track {
   box-shadow:
     inset 0 0 0 1px var(--need-fill),
-    inset 0 1px 2px rgb(83 105 93 / 14%);
+    inset 0 1px 2px rgb(22 44 56 / 14%);
 }
 
 .need-meter > .hud-icon {
@@ -59,7 +59,7 @@
   background: var(--hud-rim);
   box-shadow:
     inset 0 0 0 1px var(--hud-line),
-    inset 0 1px 2px rgb(83 105 93 / 14%);
+    inset 0 1px 2px rgb(22 44 56 / 14%);
 }
 
 /* A cel-shaded fill: a hard-edged highlight over its upper half, like the scene. */

@@ -1,11 +1,16 @@
 import { Canvas } from "@react-three/fiber";
 import type { ReactNode } from "react";
 
+import { eyeOf, homeOrbit, lens } from "../camera/orbit";
+import { InkedPicture } from "../InkedPicture/InkedPicture";
 import { MeadowScenery } from "../MeadowScenery/MeadowScenery";
 import { SceneBoundary } from "../SceneBoundary/SceneBoundary";
 
 import "../isometric.css";
 import "./meadowBackdrop.css";
+
+/** Further off than the meadow opens, so the whole island lies behind the card. */
+const backdrop = { ...homeOrbit, x: 0, z: 0, away: 46 };
 
 /**
  * The meadow lying still under a light deep-leaf wash, behind whatever stands
@@ -17,13 +22,13 @@ export const MeadowBackdrop = () => {
     <div aria-hidden className="meadow-backdrop">
       <SceneBoundary>
         <Canvas
-          camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
+          camera={{ position: eyeOf(backdrop), fov: lens, near: 1, far: 420 }}
           dpr={[1, 1.5]}
           flat
-          orthographic
           shadows="percentage"
         >
           <MeadowScenery timeZone={null} />
+          <InkedPicture />
         </Canvas>
       </SceneBoundary>
     </div>

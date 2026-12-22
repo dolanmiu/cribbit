@@ -1,6 +1,6 @@
 /**
  * How the meadow is lit at one moment: the sky, which the fog fades into, the
- * field that stretches round the island under it, the soft light that fills
+ * sea that stretches round the island under it, the soft light that fills
  * every shadow, and the sun's (or, at night, the moon's) light, which casts
  * them.
  */
@@ -16,28 +16,28 @@ export type Daylight = {
 type Keyframe = Daylight & { readonly hour: number };
 
 const night: Daylight = {
-  sky: "#7387ab",
-  surround: "#647fa3",
-  ambient: "#b3bfec",
+  sky: "#2f5b7c",
+  surround: "#23506f",
+  ambient: "#8fa6e0",
   ambientIntensity: 1,
   sun: "#cdd6f6",
   sunIntensity: 0.8,
 };
 
 const day: Daylight = {
-  sky: "#d7e9e9",
-  surround: "#b4d4d8",
-  ambient: "#ffffff",
+  sky: "#7fb3b4",
+  surround: "#3f9196",
+  ambient: "#d5e4f2",
   ambientIntensity: 1.05,
-  sun: "#ffffff",
+  sun: "#fff3da",
   sunIntensity: 1.8,
 };
 
 /**
  * One day's light, hour by hour, eased between: a moonlit blue night that
  * keeps every critter readable, a peach dawn and a rosy, golden dusk around
- * the meadow's usual pastel day. The light only leans warm or cool, since a
- * strong tint muddies the greens; the field round the island carries most of
+ * the meadow's usual clear teal day. The light only leans warm or cool, since a
+ * strong tint muddies the greens; the sea round the island carries most of
  * the colour. Sunrise and sunset keep the same hours all year, since the
  * meadow knows its owner's time zone but not where in it they live.
  */
@@ -46,8 +46,8 @@ const keyframes: readonly Keyframe[] = [
   { hour: 4.75, ...night },
   {
     hour: 5.75,
-    sky: "#c2c1dc",
-    surround: "#a9abcf",
+    sky: "#8d92bd",
+    surround: "#5a79a0",
     ambient: "#dedaf0",
     ambientIntensity: 1.05,
     sun: "#f6dcd8",
@@ -55,8 +55,8 @@ const keyframes: readonly Keyframe[] = [
   },
   {
     hour: 6.75,
-    sky: "#f6e2d6",
-    surround: "#e8cfc4",
+    sky: "#e9b59c",
+    surround: "#7fa3a6",
     ambient: "#fff0e6",
     ambientIntensity: 1.05,
     sun: "#ffdcc6",
@@ -66,8 +66,8 @@ const keyframes: readonly Keyframe[] = [
   { hour: 17, ...day },
   {
     hour: 18.5,
-    sky: "#f5e3cf",
-    surround: "#e7d2bd",
+    sky: "#efc089",
+    surround: "#7f9f93",
     ambient: "#fff1e2",
     ambientIntensity: 1.05,
     sun: "#ffdcbc",
@@ -75,8 +75,8 @@ const keyframes: readonly Keyframe[] = [
   },
   {
     hour: 19.5,
-    sky: "#efcdc8",
-    surround: "#ddb6b6",
+    sky: "#e2959a",
+    surround: "#6d7da4",
     ambient: "#fbecee",
     ambientIntensity: 1.05,
     sun: "#ffd4c0",
@@ -84,8 +84,8 @@ const keyframes: readonly Keyframe[] = [
   },
   {
     hour: 20.5,
-    sky: "#a9acd0",
-    surround: "#959cc6",
+    sky: "#5f6ba3",
+    surround: "#486b93",
     ambient: "#d5d7f0",
     ambientIntensity: 1,
     sun: "#dde1f6",

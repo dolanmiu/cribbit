@@ -1,14 +1,14 @@
 ---
 name: Mossbell Meadow
-description: A pastel, cel-shaded isometric meadow under one warm-paper life-sim tray with softly hand-drawn cues.
+description: A little inked island town in a teal sea, turned in your hands like a model, under one warm-paper life-sim tray.
 colors:
   paper: "#f4f0dc"
   warm-surface: "#fff9e8"
   rim: "#fffdf2"
   pale-cream: "#f0efd4"
-  sky: "#d7e9e9"
-  surround: "#b4d4d8"
-  meadow: "#98c28d"
+  sky: "#7fb3b4"
+  surround: "#3f9196"
+  meadow: "#9cbc68"
   sage: "#7d9d7c"
   done-teal: "#8dbcc0"
   deep-leaf: "#46604e"
@@ -16,7 +16,7 @@ colors:
   muted-text: "#647669"
   faint-line: "#9cad8c"
   hairline: "rgb(119 147 123 / 45%)"
-  contour: "rgb(91 122 103 / 32%)"
+  ink: "#22343d"
   terracotta: "#b4756b"
   need-green: "#6f9868"
   honey: "#a97b33"
@@ -55,10 +55,9 @@ typography:
 rounded:
   pill: "999px"
   tile: "1rem"
-  contour-compact: "1.2rem"
-  contour: "1.55rem"
-  tray-compact: "1.6rem"
-  tray: "2rem"
+  card: "1.1rem"
+  tray-compact: "1.2rem"
+  tray: "1.4rem"
 spacing:
   xs: "0.35rem"
   sm: "0.6rem"
@@ -153,12 +152,12 @@ components:
     textColor: "{colors.warm-surface}"
   build-palette:
     backgroundColor: "{colors.warm-surface}"
-    rounded: "1.4rem"
+    rounded: "{rounded.card}"
     padding: "0.45rem"
   critter-card:
     backgroundColor: "{colors.warm-surface}"
     textColor: "{colors.text}"
-    rounded: "1.4rem"
+    rounded: "{rounded.card}"
     padding: "0.7rem 1rem 0.85rem"
   hook-slip:
     backgroundColor: "#fffdf4"
@@ -216,14 +215,15 @@ components:
 
 **Creative North Star: "The Pocket Meadow"**
 
-The meadow is the screen. A pastel, cel-shaded isometric world runs edge to edge, and everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, time controls and modes at hand. The tray reads as a small hand-made object laid on the landscape: cream paper, a warm-white rim, a dashed contour stitched just inside its edge, handwritten Kalam, and soft lift beneath it.
+The meadow is the screen. It's a small walled island standing in a teal sea, as in Oskar Stålberg's Townscaper: brick houses in strong flat paint, stone quays, clipped trees, everything outlined in fine ink and mirrored in the water. You turn it, tilt it and lean in to it like a model on a table. Everything a visitor needs sits in one warm-paper tray floating near the bottom, the way a life-sim keeps its household, time controls and modes at hand. The tray belongs to the same picture: cream paper with an ink edge, handwritten Kalam, and soft lift beneath it.
 
-Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the isometric scene is the principal visual event, where the household walks to its desks, comes forward when it needs you, and rests when it's done.
+Density stays low and friendly. The terrain carries the visual weight, and the tray is the only chrome; Motion lives in small moments inside the tray (a portrait lifting when chosen, a blocked critter's dot breathing, need bars gliding), while the scene is the principal visual event, where the household walks to its desks, comes forward when it needs you, and rests when it's done.
 
 **Key Characteristics:**
 
-- Full-bleed pastel cel-shaded terrain on a pale blue-green surround
-- One floating warm-paper tray with a rim, a dashed inset contour and soft lift
+- A full-bleed inked island of brick, stone and grass in a teal sea that mirrors it
+- A camera you turn, tilt, slide and zoom by hand, from one critter to the whole island
+- One floating warm-paper tray with an ink edge and soft lift
 - Hand-drawn Kalam lettering at every level, bold for names and the title
 - Authored hand-drawn critter portraits and a single 1.8-stroke icon family
 - Deep-leaf fills for pressed states; terracotta only for focus and "needs you"
@@ -231,20 +231,20 @@ Density stays low and friendly. The terrain carries the visual weight, and the t
 
 ## Colors
 
-Cool sky and surround blues hold the world, warm creams hold the interface, muted greens carry text and state, and one terracotta cue marks focus and critters that need attention.
+Teal sea and sky hold the world, strong house paints give it its colour, warm creams hold the interface, muted greens carry text and state, and one terracotta cue marks focus and critters that need attention.
 
 ### Primary
 
-- **Moss Leaf** (meadow): The dominant isometric ground and the island the camera centres on.
+- **Moss Leaf** (meadow): The lawn, a warm yellow-green, and the island the camera turns round.
 - **Meadow Sage** (sage): The root accent colour, the "working" status dot, and the tint behind the working chip.
 - **Deep Leaf** (deep-leaf): The tray title, the selected critter's name, the critter card title, a refilling need's label and chevrons, the selected portrait's ring, and the fill of every pressed toggle (pause and play, mode and the critter card's view) and of the selected options tab. It is the action colour because sage fills fall below 3:1 against the paper.
 
 ### Secondary
 
-- **Meadow Sky** (sky): Body and page background, and the daytime canvas clear colour and fog. It shows only before the scene paints; the scene's own sky follows the owner's hour (see Daylight in the Scene).
-- **Meadow Surround** (surround): The full-screen field a visitor actually sees around the island by day. The scene's surround plane is unlit, so it shows exactly this colour at midday and the hour's own colour the rest of the time (see Daylight in the Scene).
+- **Meadow Sky** (sky): The daytime sky and the haze the sea fades into. The scene's own sky follows the owner's hour (see Daylight in the Scene).
+- **Meadow Surround** (surround): The sea round the island by day, and the page before the scene paints. The sea is unlit, so it starts from this colour at midday and the hour's own colour the rest of the time (see Daylight in the Scene).
 - **Warm Paper** (warm-surface): The tray, the options dialog, the recentre and options buttons, and the ring around each status dot.
-- **Rim White** (rim): The tray's 2px rim, each portrait's 2px rim, and the groove each need bar sits in.
+- **Rim White** (rim): The groove each need bar sits in, and the task field.
 - **Field Cream** (paper): The speed-toggle track, tooltip text, and the root background behind the stage.
 - **Pale Meadow Cream** (pale-cream): Hover fill for the recentre button, speed toggles and mode tiles.
 - **Pond Teal** (done-teal): The "done" status dot, the tint behind the done and "To look over" chips, the review prompt's tint (16%) and rim (70%), whose heading is a darkened teal (#3d5f63), and the still dot over a critter bringing work to look over.
@@ -260,14 +260,14 @@ Cool sky and surround blues hold the world, warm creams hold the interface, mute
 - **Reading Green** (text): Default tray text, mode labels, and the tooltip fill.
 - **Muted Field Text** (muted-text): The critter's task, the critter card's lede line, waiting and finished tasks, the status line, and idle pause and play toggles.
 - **Faint Line Green** (faint-line): A failed task's dot and line in the critter card's task list.
-- **Sage Hairline** (hairline): Dashed zone dividers inside the tray, the speed track border, the recentre button border, the portrait halo, and the inset edge of each need bar's groove.
-- **Contour Line** (contour): The tray's dashed inset contour.
+- **Sage Hairline** (hairline): Zone dividers inside the tray, the purse, the dashed cards inside a dialog, and the inset edge of each need bar's groove.
+- **Ink** (ink): The line round everything raised over the scene: the tray, cards, palettes, the options dialog, speech bubbles, portraits and the tray's round buttons. It's the interface's share of the ink that outlines the scene itself.
 
 Portrait grounds are per critter: frog #e3efd5, rabbit #f6e4df, bear #f3e7d0.
 
 ### Named Rules
 
-**The Terrain-Led Rule.** Keep pastel terrain dominant; interface surfaces are cream or paper so they stay quiet and readable over the scene.
+**The Town-Led Rule.** The strong colour belongs to the island: its houses, trees and sea. Interface surfaces are cream or paper so they stay quiet and readable over it.
 
 **The One-Cue Rule.** Terracotta is reserved for focus, the blocked-critter cue, a need running low (its bar and the portrait's need bubble), form errors, which use the darkened #84483f as text, and build ghosts that warn of a removal or a wall that cannot stand. It appears as an outline, a dot, a halo, a faint chip tint, a need bar's slim fill or a see-through ghost, never as a broad opaque fill.
 
@@ -301,39 +301,39 @@ The stage is fixed and full-bleed: the canvas fills the viewport edge to edge, w
 One tray floats bottom-centre over the scene, 1rem from the bottom (respecting the safe-area inset), up to 66rem wide with 1rem of air either side, which leaves the centre zone room for the title and its pause and play toggle inside its dividers. It holds three zones:
 
 - **Household** (left): the three portraits, then the selected critter's name, status chip and task.
-- **Place** (centre): the crib's name, the pause and play toggle under it with the purse beside it, and the polite live status line, which says what's happening (the camera moving, Build and Buy's next step, or for twelve seconds in Live mode, who found which treasure) and stays empty otherwise: how to get around is on the Options dialog's Controls page, not the tray, separated from its neighbours by dashed sage hairlines. There's no clock or day count: the time is the owner's own, and shows only in the scene's light.
-- **Controls** (right): the recentre and options buttons, a dashed divider, then the Live, Build and Buy mode tiles.
+- **Place** (centre): the crib's name, the pause and play toggle under it with the purse beside it, and the polite live status line, which says what's happening (the camera moving, Build and Buy's next step, or for twelve seconds in Live mode, who found which treasure) and stays empty otherwise: how to get around is on the Options dialog's Controls page, not the tray, separated from its neighbours by sage hairlines. There's no clock or day count: the time is the owner's own, and shows only in the scene's light.
+- **Controls** (right): the recentre and options buttons, a hairline divider, then the Live, Build and Buy mode tiles.
 
 In Live mode the selected critter's card floats 1rem above the tray over its left end, lined up with the portraits (centred over the tray on the compact tray); Build mode swaps it for the build palette over the right end, so only one raised tray shows at a time.
 
-Above 1120px the zones sit in one row (`minmax(0, auto) | minmax(max-content, 1fr) | auto`, 1.25rem column gap). The centre never gives up its width: when the household runs out of room, its task line ends in an ellipsis instead, as it does past 16rem. At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and dashed top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with pause and play on the right; mode tiles become horizontal pills, and the critter card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the critter card spans the screen and its needs run three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
+Above 1120px the zones sit in one row (`minmax(0, auto) | minmax(max-content, 1fr) | auto`, 1.25rem column gap). The centre never gives up its width: when the household runs out of room, its task line ends in an ellipsis instead, as it does past 16rem. At 1120px and below the tray becomes compact: the zones stack into three rows with 0.7rem between them, the tray narrows to at most 34rem, sits 0.75rem from the bottom, and top hairlines replace the side dividers. In the compact centre zone the title and status stack on the left with pause and play on the right; mode tiles become horizontal pills, and the critter card centres over the tray as the build palette does. Below 420px the mode pills tighten their side padding, and at 480px and below the critter card spans the screen and its needs run three columns, each need stacking its bar under its label, so the bars stay long enough to read in two rows.
 
 The spacing rhythm inside the tray runs 0.35rem, 0.6rem, 0.85rem and 1.25rem, with 1rem as the distance from the viewport edge.
 
 ## Elevation & Depth
 
-Depth is soft and ambient. The scene earns its depth from orthographic projection, stepped low-poly forms and toon-shaded planes; the interface adds one lifted object, the tray, and small lifts inside it.
+The scene earns its depth from perspective, ink outlines, toon-shaded planes, cast shadows and the sea's reflections; the interface adds one lifted object, the tray, and small lifts inside it. Its shadows are the sea's own dark blue.
 
 ### Shadow Vocabulary
 
-- **Stage Lift** (`0 14px 30px rgb(83 105 93 / 13%)`): The tray's ambient lift over the meadow, paired with a close shadow (`0 2px 6px rgb(83 105 93 / 10%)`) that seats it. The critter card and build palette share it.
+- **Stage Lift** (`0 14px 30px rgb(22 44 56 / 26%)`): The tray's ambient lift over the meadow, paired with a close shadow (`0 2px 6px rgb(22 44 56 / 18%)`) that seats it. The critter card and build palette share it.
 - **Pressed Groove** (inset `0 0 0 1px` sage hairline, inset `0 1px 2px rgb(83 105 93 / 14%)`): Each need bar's track, pressed into the paper rather than raised off it.
-- **Portrait Rest** (`0 0 0 1px` sage hairline, `0 4px 10px rgb(83 105 93 / 14%)`): Each portrait at rest.
+- **Portrait Rest** (a 2px ink edge, `0 4px 10px rgb(83 105 93 / 14%)`): Each portrait at rest.
 - **Portrait Lift** (`0 0 0 2px` deep leaf, `0 9px 16px rgb(83 105 93 / 22%)`): The selected portrait, raised 0.5rem (0.35rem on the compact tray).
 
 ### Named Rules
 
-**The Soft-Lift Rule.** Depth comes from diffused shadow, rims and material contrast, never hard offset shadows or high-contrast outlines.
+**The Soft-Lift Rule.** Depth comes from diffused shadow and the ink edge, never hard offset shadows.
 
 ## Shapes
 
-The form language is rounded and organic. The tray has 2rem corners (1.6rem compact) and carries a 1px dashed contour 6px inside its rim at 1.55rem (1.2rem compact), so the inner curve follows the outer one. Portraits and status dots are circles; chips, the speed track, its toggles, the recentre button and the sample tag are pills; mode tiles are 3.6rem squares with 1rem corners that turn into pills on the compact tray.
+The form language is rounded and organic. The tray has 1.4rem corners (1.2rem compact) and a 2px ink edge; the cards and palettes above it have 1.1rem corners and the same edge. Portraits and status dots are circles; chips, the speed track, its toggles, the recentre button and the sample tag are pills; mode tiles are 3.6rem squares with 1rem corners that turn into pills on the compact tray.
 
-Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle, and each walks the scene as a low-poly figure in its portrait's colours. In the scene, the land itself is all rounded hills, cones and stones: the right angles are what the household builds and the work yard's fittings.
+Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 1.8 stroke in the current colour. Portraits are hand-drawn SVG critters (frog, rabbit, bear) cropped to a circle, and each walks the scene as a low-poly figure in its portrait's colours. In the scene, the land is terraced hills with wandering stone walls and round clipped trees: the right angles are the quay, what the household builds and the work yard's fittings.
 
 ### Named Rules
 
-**The Nested-Contour Rule.** A large container may carry one dashed inset contour that follows its curve; never add a competing outer border pattern.
+**The Inked-Edge Rule.** Everything raised over the scene has one ink edge: 2px round a container, 1.5px round a control or a speech bubble. Inside it, dividers and lesser cards keep to sage hairlines, so a container never holds a second frame.
 
 **The One-Hand Icon Rule.** Every glyph in the interface uses the shared 1.8-stroke recipe, so the set reads as one hand-inked family.
 
@@ -342,14 +342,14 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### HUD Tray
 
 - **Character:** A paper tray laid on the meadow, holding everything the visitor needs.
-- **Shape:** 2rem corners (1.6rem compact), 2px rim-white border, dashed contour at a 6px inset.
+- **Shape:** 1.4rem corners (1.2rem compact) and a 2px ink edge.
 - **Fill and depth:** Warm paper with Stage Lift plus the close shadow.
 - **Padding:** 0.9rem 1.15rem 0.85rem wide; 1rem 1rem 0.85rem compact.
 
 ### Critter Portraits
 
 - **Character:** The household at a glance, as three hand-drawn critters.
-- **Shape:** 3.25rem circles (2.85rem compact) with a 2px rim and a sage hairline halo, on a per-critter pastel ground.
+- **Shape:** 3.25rem circles (2.85rem compact) with a 2px ink edge, on a per-critter pastel ground.
 - **Hover:** Rises 0.15rem.
 - **Selected:** Rises 0.5rem (0.35rem compact) with a 2px deep-leaf ring and deeper lift, easing over 320ms on `cubic-bezier(0.16, 1, 0.3, 1)`.
 - **Status dot:** 0.95rem at the bottom-right, ringed in warm paper: sage for working, terracotta for blocked, pond teal for done. A blocked dot breathes a 0.3rem terracotta halo on a 2.4s ease-in-out loop.
@@ -364,7 +364,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Critter Card
 
 - **Character:** The selected critter, raised out of the tray in Live mode: its needs, life-sim style, or its tasks and a line to give it another.
-- **Shape:** The build palette's small paper tray: 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms. Both views share the needs list's width, so switching never resizes it.
+- **Shape:** The build palette's small paper tray: 1.1rem corners, the 2px ink edge and Stage Lift. It rises 0.5rem into place over 320ms. Both views share the needs list's width, so switching never resizes it.
 - **Header:** "Name's needs" or "Name's tasks" in bold body type and deep leaf, with the view switch on the right: the speed toggle's field-cream track holding Needs and Tasks as 1.85rem labelled pills, following the Deep-Leaf Press Rule. Tasks carries a small count of the tasks in hand or waiting, tinted like the working chip. The view stays as the selection moves, so a player can go down the household handing out work.
 - **Lede:** A muted status-type line under the header. Over the needs it is the mood: the step of a meal it's making ("Cooking an omelette on the hob", "Eating porridge", "Washing up") or of its wash ("Taking a shower", "Having a bubble bath", "Brushing its teeth"), else what the critter is doing about a need ("Having a snack"), else a need running low ("Getting lonely"), else its average ("Feeling great", "Content", "A little frazzled", "Worn out"). Over the tasks it says where the critter's agent runs ("In your terminal", "Waiting for its terminal"), or that a sample critter has no agent to pick them up.
 - **Needs:** Hunger, Energy, Fun, Social, Hygiene and Comfort in two columns of three rows, each a 1.1rem glyph from the shared family, a label, and a bar. Fixed columns keep the bars in each column aligned.
@@ -398,12 +398,12 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Pause and Play
 
 - **Character:** The crib's only time control. Pausing holds every critter's needs still for everyone in the crib; there's no faster speed, since nothing makes an agent work faster, and no time to read, since the time is the owner's own.
-- **Track:** A field-cream pill with a sage hairline border and 2px padding, under the crib's name.
+- **Track:** A field-cream pill with a 1.5px ink edge and 2px padding, under the crib's name.
 - **Items:** 2rem round pause and play toggles in muted text, each with a tooltip; hover and pressed follow the Deep-Leaf Press Rule.
 
 ### Recentre Button
 
-- **Shape:** A 2.75rem round outline button in warm paper with a sage hairline border and the recentre glyph.
+- **Shape:** A 2.75rem round button in warm paper with a 1.5px ink edge and the recentre glyph.
 - **Hover:** Pale cream. **Focus:** the shared terracotta outline. **Tooltip:** "Recentre camera".
 
 ### Groceries Button
@@ -422,7 +422,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Options Dialog
 
 - **Character:** A second paper tray, opened over the meadow for settings.
-- **Shape:** The tray's 2rem corners, 2px rim, Stage Lift and dashed contour at a 6px inset; up to 52rem wide and 40rem tall. The meadow behind it dims under a light deep-leaf wash (`rgb(70 96 78 / 24%)`), never a black scrim.
+- **Shape:** The tray's 1.4rem corners, 2px ink edge and Stage Lift; up to 52rem wide and 40rem tall. The meadow behind it dims under a light wash of the sea's dark blue (`rgb(22 44 56 / 30%)`), never a black scrim.
 - **Header:** "Options" in title type and deep leaf, with a round ghost close button.
 - **Rail:** Plugins, Crib, Account, LLM Models, Appearance and Privacy tabs down the left, each a glyph and a body-size label, divided from the page by a dashed sage hairline. Hover and selection follow the Deep-Leaf Press Rule. At 640px and below the rail keeps only its glyphs.
 - **Pages:** A name-size heading in deep leaf and a lede in muted text. Pages that aren't built yet say what will live there and carry a "Not ready yet" badge inside a dashed empty card, the way unready modes speak in the status line.
@@ -431,7 +431,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Grocery Shop
 
 - **Character:** Ordering groceries online, for now: the crib's own web shop, Mossbell Market, on a tablet over the meadow. Skeuomorphic as the piece card is, but only a little.
-- **Tablet:** Up to 62rem by 42rem, a 0.85rem soft deep-leaf bezel (#5a6f61 to #3f5046) with 2.2rem corners, a small camera dot in its top edge, and a bright screen (#fffdf6) inside with 1.45rem corners. The meadow dims behind it under the deep-leaf wash every dialog has.
+- **Tablet:** Up to 62rem by 42rem, a 0.85rem soft deep-leaf bezel (#5a6f61 to #3f5046) with 2.2rem corners, a small camera dot in its top edge, and a bright screen (#fffdf6) inside with 1.45rem corners. The meadow dims behind it under the wash every dialog has.
 - **Awning:** A scalloped sage and cream striped awning along the top of the screen, over "Mossbell Market" in bold deep leaf at 1.55rem and "Fresh to your door, paid in acorns" muted beneath; a ghost × to close.
 - **Aisles:** Fruit & veg, Dairy & eggs, Meat & fish, Bakery, Cupboard and Frozen as the buy palette's field-cream pill switch.
 - **Shelves:** White product cards with 1rem corners in a grid, each a 3.4rem pastel disc for the grocery's glyph (tinted by aisle: sage, sky, pink, butter, wood, frost), its name in bold deep leaf, its pack muted ("a punnet"), a butter price tag tied on at 6° in the corner with the acorn and the price, and "3 at home" in sage when the crib has some. "Add" is an outline pill that turns into a − count + stepper on field cream.
@@ -448,8 +448,8 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 ### Sign-in Page
 
-- **Character:** The first thing anyone sees. The meadow lies still behind it, without the tray, under the Options dialog's light deep-leaf wash.
-- **Card:** One paper card centred over it, up to 26rem wide, built like the tray (2rem corners, 2px rim, Stage Lift, a dashed contour 6px inside), rising 0.5rem into place over 320ms.
+- **Character:** The first thing anyone sees. The meadow lies still behind it, without the tray, under the Options dialog's light wash.
+- **Card:** One paper card centred over it, up to 26rem wide, built like the tray (1.4rem corners, 2px ink edge, Stage Lift), rising 0.5rem into place over 320ms.
 - **Content:** "Cribbit" at 2.4rem in bold deep leaf, a one-line lede in muted text, then "Continue with Google" as a deep-leaf pill. A status line under it holds its space, so a message never shifts the card: muted while the Google window is open, darkened terracotta (#84483f) when signing in fails. Closing the Google window is not a failure and says nothing.
 - **Checking:** While a returning visitor's session is restored, only the meadow and a small paper "Opening the meadow…" pill show, so the card never flashes up for someone already signed in.
 - **Opening the crib:** Once signed in, the same still meadow and pill read "Opening your crib…" until Firestore reports the crib, then the stage takes over. A crib that can't be opened says so in the pill and asks for a refresh; an empty one says nobody lives there yet.
@@ -463,7 +463,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Build Palette
 
 - **Character:** The build tools, raised out of the tray only while Build is the mode.
-- **Shape:** A small paper tray 1rem above the main one, over its right end (centred on the compact tray): 1.4rem corners, the 2px rim, Stage Lift and a dashed contour at a 4px inset. It rises 0.5rem into place over 320ms.
+- **Shape:** A small paper tray 1rem above the main one, over its right end (centred on the compact tray): 1.1rem corners, the 2px ink edge and Stage Lift. It rises 0.5rem into place over 320ms.
 - **Tools:** Wall, Door, Window and Remove as 3.6rem mode tiles with the same hover and pressed states. The status line carries the active tool's hint, or what the pointer is on: a fitting that pressing would slide or take out, or a wall with no room for one.
 
 ### Buy Palette
@@ -490,17 +490,36 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Speech Bubbles
 
 - **Character:** What two critters' agents say to each other on the bench, as rounded paper bubbles over their heads, like a comic's: on the page rather than in the scene, so the words read at any zoom, and never in the way of a click.
-- **Look:** Warm paper (#fff9e8) with a sage hairline, a 1rem radius, a soft shadow and a small tail pointing down at whoever is speaking; the line in 0.85rem Kalam ink, up to 15rem wide and wrapping. Each new line pops up from its tail.
+- **Look:** Warm paper (#fff9e8) with a 1.5px ink edge, a 1rem radius, a soft shadow and a small tail pointing down at whoever is speaking; the line in 0.85rem Kalam ink, up to 15rem wide and wrapping. Each new line pops up from its tail.
 - **Thinking:** Whoever's agent is thinking of the next line has a small bubble of muted dots that breathe.
 - **Side by side:** Two bubbles over heads close together lean apart, the left one left, each tail near its inner corner, so neither covers the other.
 - **Table talk:** Critters sat at the same dining table chat over their meal in the same bubbles, one line at a time, each up for five seconds: small talk ("Could you pass the salt?", "How did your task go?") or a word on what they're eating ("Mmm, pancakes!"). A critter in an agents' chat says that instead.
 
+### Camera
+
+- **Character:** A model you turn in your hands, as Townscaper's is: a long 36° lens, and a view that follows where it's sent a little behind, settling in about a quarter of a second. With reduced motion it goes straight there.
+- **Opening view:** 25 units off and 41° over the horizon, close enough to count bricks, with the household in the middle. A tall, narrow screen stands further off.
+- **Turning:** Dragging the main button, or one finger, turns the view and tilts it, from nearly down on the quay to nearly overhead. While the main button is busy building or placing a piece, the middle one turns instead.
+- **Sliding:** Dragging the right button, or two fingers, takes hold of the ground, which stays under the pointer. The view never looks off the island.
+- **Zooming:** Scrolling or pinching goes from one critter filling the screen to the whole island with sea round it.
+- **Pressing:** A critter, pet, piece or flower answers when the button comes up where it went down, so a drag can start on one.
+
+### Island in the Scene
+
+- **Ink:** Every edge in the scene has a fine dark-blue line, faint where faces crease and strong where one thing stands before another. One pass over the finished picture draws it, so nothing is outlined by hand, and it's a pixel wide near or far.
+- **Wash:** The same pass leans shade to blue and light to warm, darkens the corners of the picture and lays a trace of paper grain.
+- **Quay:** The island stands on courses of blue-grey stone, darker and wider at the waterline, with a red band under a path of uneven paving and an iron railing round its edge. A few gulls sit about.
+- **Sea:** Pale shallows and a rim of foam against the stone, one slow ripple outside them, and the island mirrored in it. Reduced motion holds it still.
+- **Hills:** Stacks of small lawns behind wandering walls of pale brick, with clipped shrubs on them.
+- **Trees:** Round clipped crowns of three clumps, in greens from lime to bottle.
+- **Detail by distance:** Bricks and paving vary in shade from one to the next. Their joints, and the tufts in the grass, fade out as the camera draws back, so the island never turns to noise.
+
 ### Daylight in the Scene
 
 - **Character:** The real time of day where the crib's owner is, the same for every player: a friend abroad visits by the owner's moonlight. Nothing else tells the time.
-- **Hours:** A moonlit blue night until about 4:45, a lavender first light at 5:45, peach dawn at 6:45, the pastel day from 8 until 5, golden light at 6:30, a rosy dusk at 7:30, periwinkle twilight at 8:30, and night again from 9:30. Each eases into the next, looked at again every minute. The hours stay the same all year.
+- **Hours:** A moonlit blue night until about 4:45, a lavender first light at 5:45, peach dawn at 6:45, the clear teal day from 8 until 5, golden light at 6:30, a rosy dusk at 7:30, periwinkle twilight at 8:30, and night again from 9:30. Each eases into the next, looked at again every minute. The hours stay the same all year.
 - **Light:** The sun stands where it always does, so shadows never swing; only its colour and strength change. Light only leans warm or cool, never strongly tinted, since a strong tint muddies the greens: at night a pale periwinkle fill and a dim blue moon keep every critter readable.
-- **Surround:** The unlit field round the island carries most of the hour's colour: aqua by day, peach at dawn, rose at dusk and a deep periwinkle (#647fa3) at night. The fog fades into a lighter sky of the same hue.
+- **Sea and sky:** The sea carries most of the hour's colour: teal by day, grey-green at dawn, slate blue under a rosy dusk, and deep blue (#23506f) at night. It fades into a haze of the sky's own colour before it ends. Tilt the view down and the sky shows: the haze paling as it climbs, with faint banks of cloud.
 
 ### Garden in the Scene
 
@@ -523,8 +542,8 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 ### Build Mode in the Scene
 
 - **Lot:** The whole meadow, as a pale warm-paper pad out to its edges with a fine deep-leaf outline, shown only while building or buying. What the meadow keeps for itself (the work yard, the break spots, the garden bed, the pond, the hills and the trees) is ringed with a dashed deep-leaf line at 60%: a wall drawn into one stops at its edge, and the status line says "Walls stop at the pond". There is no grid: walls go wherever they are drawn. The stage cursor becomes a crosshair and a deep-leaf ring marks where a wall would start or end, filled with a dot when it would join a wall or joint.
-- **Walls:** Drawn by hand and smoothed: roughly straight drags come out straight, curves stay smooth curves, and sharp turns become crisp corners. Cream (#f2e6cc) cel-shaded walls with round posts at joints, doors in warm brown (#9d7663) and windows in teal glass (#8dbcc0). Walls cast shadows but don't receive them.
-- **Rooms:** Any area closed in by walls gets a pale board floor (#e4cfa6), so indoors reads apart from the meadow in every mode.
+- **Walls:** Drawn by hand and smoothed: roughly straight drags come out straight, curves stay smooth curves, and sharp turns become crisp corners. Brick, with every wall that joins up painted as one house, in one of nine paints: sea blue (#4fb8c4), butter (#f4d35e), chalk (#eae3d6), red (#e4545a), cornflower (#6f8fe0), apricot (#f3925b), jade (#3fb98f), plum (#c0567d) or blush (#f0b8a0). A house keeps its paint as it grows. Each stands on a grey stone footing under a pale coping, with round posts at its joints, plank doors, and windows of blue glass behind white frames. Walls cast shadows but don't receive them.
+- **Rooms:** Any area closed in by walls gets a warm board floor (#dcb27c), so indoors reads apart from the meadow in every mode.
 - **Ghosts:** Pending changes are flat, see-through ghosts: sage at 75% for what will be built, terracotta for what will come down or cannot fit. A fitting with no room stands proud of the wall rather than cutting it.
 
 ### Critters in the Scene
@@ -558,8 +577,9 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 ### Do:
 
-- **Do** let the isometric meadow fill the viewport edge to edge, with the surround reading as Meadow Surround.
-- **Do** keep interface surfaces on warm paper with a rim when they sit over the 3D scene.
+- **Do** let the island and its sea fill the viewport edge to edge.
+- **Do** give anything new in the scene a flat, strong colour and let the ink pass outline it; use a pattern (brick, paving, planks) only on something built.
+- **Do** keep interface surfaces on warm paper with an ink edge when they sit over the 3D scene.
 - **Do** use Kalam for every piece of interface text, bold for names and titles, never below 0.85rem.
 - **Do** fill pressed toggles with deep leaf and warm-paper content, and hover with pale cream.
 - **Do** draw new glyphs on the shared 24px, 1.8-stroke, round-cap recipe.
@@ -568,9 +588,9 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 ### Don't:
 
-- **Don't** introduce hard offset shadows or heavy black borders.
+- **Don't** introduce hard offset shadows, or black: ink is the sea's dark blue.
 - **Don't** use a sharp, formal sans-serif as the brand typeface.
 - **Don't** use terracotta for broad fills, terrain, or anything other than focus, the blocked cue and a need running low.
 - **Don't** use emoji or assets from an existing game for portraits or icons; critters are authored SVG.
 - **Don't** mix icon kits or stroke weights alongside the 1.8-stroke family.
-- **Don't** add an outer border pattern that competes with a container's dashed inset contour.
+- **Don't** draw outlines on models by hand, or stitch a second frame inside a container's ink edge.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ribbonArrays } from "./ribbon";
+import { joinRibbons, ribbonArrays } from "./ribbon";
 
 const p = (x: number, z: number) => ({ x, z });
 
@@ -47,5 +47,20 @@ describe("ribbonArrays", () => {
     const mitre = [...ribbon.positions.slice(3, 6)].map((value) => +value.toFixed(3));
 
     expect(mitre).toEqual([1.9, 0, 0.1]);
+  });
+});
+
+describe("joinRibbons", () => {
+  it("draws several bands as one, each triangle still on its own band's corners", () => {
+    const first = ribbonArrays([p(0, 0), p(2, 0)], [0, 2], [0, 1], 0.2);
+    const second = ribbonArrays([p(0, 3), p(2, 3)], [0, 2], [0, 1], 0.2);
+    const joined = joinRibbons([first, second]);
+    const corners = first.positions.length / 3;
+
+    expect(joined.positions).toHaveLength(first.positions.length + second.positions.length);
+    expect(joined.uvs).toHaveLength(first.uvs.length + second.uvs.length);
+    expect(joined.indices.slice(first.indices.length)).toEqual(
+      second.indices.map((index) => index + corners),
+    );
   });
 });

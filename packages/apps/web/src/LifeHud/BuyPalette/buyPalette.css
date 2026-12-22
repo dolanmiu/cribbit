@@ -1,6 +1,6 @@
 /*
  * The catalogue rises out of the tray while Buy is the mode, as the build palette
- * does in Build, and shares its paper, rim and contour. Unlayered for the same
+ * does in Build, and shares its paper and inked edge. Unlayered for the same
  * reason: it restyles shadcn toggles and must beat their utilities.
  */
 .buy-palette {
@@ -11,24 +11,14 @@
   display: grid;
   gap: 0.4rem;
   padding: 0.55rem;
-  border: 2px solid var(--hud-rim);
-  border-radius: 1.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 1.1rem;
   background: var(--hud-paper);
   box-shadow:
-    0 14px 30px rgb(83 105 93 / 13%),
-    0 2px 6px rgb(83 105 93 / 10%);
+    0 14px 30px rgb(22 44 56 / 26%),
+    0 2px 6px rgb(22 44 56 / 18%);
   animation: build-palette-rise 320ms var(--hud-ease);
   justify-items: start;
-}
-
-/* The Nested-Contour Rule, at the palette's smaller radius. */
-.buy-palette::after {
-  position: absolute;
-  border: 1px dashed rgb(91 122 103 / 32%);
-  border-radius: 1.05rem;
-  content: "";
-  inset: 4px;
-  pointer-events: none;
 }
 
 .buy-palette__top {

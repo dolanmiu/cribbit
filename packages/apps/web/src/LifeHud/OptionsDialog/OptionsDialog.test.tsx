@@ -273,7 +273,7 @@ describe("OptionsDialog", () => {
 
     const page = within(dialog).getByRole("tabpanel");
     const around = within(page).getByRole("region", { name: "Getting around" });
-    expect(around).toHaveTextContent("Move the pointer to an edgePans the camera");
+    expect(around).toHaveTextContent("Drag, or one fingerTurns the view and tilts it");
     expect(within(around).getByText("WASD")).toBeInTheDocument();
     expect(within(page).getByRole("region", { name: "Build" })).toHaveTextContent(
       "Ctrl+Z or ⌘ZUndoes your latest building",

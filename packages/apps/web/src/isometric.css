@@ -18,7 +18,7 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow: hidden;
-  background: #d7e9e9;
+  background: var(--surround);
 }
 
 /* Layered so Tailwind utilities on shadcn components can still set font size and weight. */
@@ -38,7 +38,7 @@ body {
   position: fixed;
   overflow: hidden;
   inset: 0;
-  background: #d7e9e9;
+  background: var(--surround);
 }
 
 .valley-stage {
@@ -47,6 +47,8 @@ body {
   inset: 0;
   outline: none;
   isolation: isolate;
+  /* Fingers move the camera, so the browser must not scroll or zoom the page with them. */
+  touch-action: none;
 }
 
 /* Inset, because an outset ring around a full-screen stage would sit off-screen. */

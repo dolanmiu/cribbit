@@ -2,6 +2,7 @@ import type { Path } from "../geometry/polyline";
 import type { Vec2 } from "../geometry/vec2";
 import type { OpeningKind } from "../openings/openingKind";
 import { type BuildPlan, openingsOn } from "../plan/buildPlan";
+import { housesIn } from "../plan/houses";
 import { findRooms, type Room } from "../plan/rooms";
 
 /** Standing work is solid; a pending change is drawn as a tinted ghost. */
@@ -20,6 +21,8 @@ export type WallView = {
   readonly path: Path;
   readonly tone: Tone;
   readonly openings: readonly OpeningView[];
+  /** The house it's part of, which every wall joined to it shares and is painted by; `null` for one not built yet. */
+  readonly house: string | null;
 };
 
 /** A round post at a joint, which closes the seam where walls meet at any angle. */
@@ -27,6 +30,8 @@ export type PostView = {
   readonly id: string;
   readonly at: Vec2;
   readonly tone: Tone;
+  /** The house it's part of, as a wall's is. */
+  readonly house: string | null;
 };
 
 /**
@@ -43,6 +48,8 @@ export type PlanView = {
 
 /** The plan as built, with nothing pending. */
 export const viewPlan = (plan: BuildPlan): PlanView => {
+  const houses = housesIn(plan);
+
   return {
     walls: Object.values(plan.walls).map((wall) => ({
       id: wall.id,
@@ -54,9 +61,15 @@ export const viewPlan = (plan: BuildPlan): PlanView => {
         offset,
         tone: "solid",
       })),
+      house: houses.get(wall.from) ?? null,
     })),
     drafts: [],
-    posts: Object.values(plan.nodes).map((node) => ({ id: node.id, at: node.at, tone: "solid" })),
+    posts: Object.values(plan.nodes).map((node) => ({
+      id: node.id,
+      at: node.at,
+      tone: "solid",
+      house: houses.get(node.id) ?? null,
+    })),
     rooms: findRooms(plan).sort((a, b) => b.area - a.area),
   };
 };

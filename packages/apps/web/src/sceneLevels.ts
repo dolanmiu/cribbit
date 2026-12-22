@@ -3,6 +3,8 @@
  * path stones and grass patches, and above the one before, so none is swallowed.
  */
 export const sceneLevels = {
+  /** The sea round the island, well below its quay. */
+  sea: -1.05,
   ground: 0,
   /** The lot's pale pad, shown while building or furnishing. */
   pad: 0.03,

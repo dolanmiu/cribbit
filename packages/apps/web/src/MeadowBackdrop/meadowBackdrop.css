@@ -15,7 +15,7 @@
 
 .meadow-backdrop::after {
   position: absolute;
-  background: rgb(70 96 78 / 24%);
+  background: rgb(22 44 56 / 30%);
   content: "";
   inset: 0;
 }

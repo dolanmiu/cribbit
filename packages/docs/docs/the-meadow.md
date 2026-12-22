@@ -26,12 +26,19 @@ look over (see [Looking work over](#looking-work-over)). Each turns up your firs
 
 ## Getting around
 
-- **Pan** by moving the pointer to an edge of the meadow, or with **WASD** or the arrow keys once
-  you've clicked in it.
+The meadow is a little island you turn about like a model:
+
+- **Turn** and tilt it by dragging, or with **Q** and **E**. In Build, where dragging draws walls,
+  and in Buy with a piece in hand, drag with the middle button instead.
+- **Slide** it by dragging with the right button, or with **WASD** or the arrow keys once you've
+  clicked in it.
+- **Zoom** by scrolling, or with **+** and **-**, from one critter to the whole island.
 - **Recentre** with the round button beside **Options**.
 
-The camera looks down at a fixed angle and zoom. The tray doesn't repeat these: they're on the
-**Controls** page in [Options](#options), with every other key.
+On a touchscreen, drag with one finger to turn, with two to slide, and pinch to zoom.
+
+The tray doesn't repeat these: they're on the **Controls** page in [Options](#options), with every
+other key.
 
 ## The tray
 
@@ -57,8 +64,8 @@ The tray along the bottom holds everything else:
 
 ## Day and night
 
-The meadow's light follows the real time of day where the crib's owner is: a peach dawn, a pastel
-day, a rosy dusk and a moonlit blue night, easing from one to the next. Everyone in the crib sees
+The meadow's light follows the real time of day where the crib's owner is: a peach dawn, a clear
+teal day, a rosy dusk and a moonlit blue night, easing from one to the next. Everyone in the crib sees
 the owner's day, so a friend on the other side of the world visits your crib by moonlight while
 they have their lunch. The owner's meadow keeps the crib's time zone up to date whenever they open
 it, after travelling too. The sun comes up around six and goes down around eight all year, since
@@ -398,7 +405,9 @@ of its own on the **Crib** page.
 
 | Key                 | Where | What it does                                |
 | ------------------- | ----- | ------------------------------------------- |
-| WASD or arrows      | Any   | Pans, once you've clicked in the meadow     |
+| WASD or arrows      | Any   | Slides, once you've clicked in the meadow   |
+| Q and E             | Any   | Turns the view                              |
+| + and -             | Any   | Comes closer or draws back                  |
 | Escape              | Any   | Closes a card, or drops what you're holding |
 | Shift               | Build | Draws a straight wall                       |
 | Ctrl+Z or ⌘Z        | Build | Undoes your latest building                 |
@@ -410,11 +419,11 @@ of its own on the **Crib** page.
 
 The needs are labelled meters, the roster and modes are labelled groups, and the line under
 **Pause** and **Play** announces what's happening. With reduced motion turned on in your system's settings, critters
-and pets stop walking about and the meadow keeps still. Choosing critters works from the keyboard through the
+and pets stop walking about, the sea lies still and the camera goes straight where you send it. Choosing critters works from the keyboard through the
 roster; building, placing furniture and opening cards still need a pointer.
 
 On narrower screens the tray folds into three compact rows, and on a phone cards take the full
-width. The meadow works down to 320 pixels wide, though the camera has no touch gestures yet.
+width. The meadow works down to 320 pixels wide.
 
 ## The desktop app and the extension
 

@@ -11,6 +11,7 @@ const view: PlanView = {
   walls: [
     {
       id: "w1",
+      house: "n1",
       path: [p(0, 0), p(2, 0), p(3, 1)],
       tone: "solid",
       openings: [{ id: "o1", kind: "window", offset: 1, tone: "solid" }],
@@ -19,14 +20,15 @@ const view: PlanView = {
   drafts: [
     {
       id: "draft 0",
+      house: null,
       path: [p(0, 2), p(2, 2)],
       tone: "add",
       openings: [{ id: "o2", kind: "door", offset: 1, tone: "add" }],
     },
   ],
   posts: [
-    { id: "n1", at: p(0, 0), tone: "solid" },
-    { id: "draft post 0", at: p(0, 2), tone: "add" },
+    { id: "n1", house: "n1", at: p(0, 0), tone: "solid" },
+    { id: "draft post 0", house: null, at: p(0, 2), tone: "add" },
   ],
   rooms: [
     {

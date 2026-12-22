@@ -12,11 +12,11 @@ React Three Fiber, as specified for this POC.
 
 ## Users
 
-Developers evaluating an RTS-style isometric scene in the web app.
+Developers evaluating a life-sim scene in the web app.
 
 ## Product Purpose
 
-Provide a runnable proof of concept for an isometric scene that pans when the pointer reaches the viewport edge.
+Provide a runnable proof of concept for a small island scene, drawn in the manner of Townscaper, that you turn, slide and zoom by hand.
 
 ## Capabilities and Constraints
 

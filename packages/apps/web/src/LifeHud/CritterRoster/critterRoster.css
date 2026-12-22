@@ -15,12 +15,10 @@
   min-width: 0;
   height: 3.25rem;
   padding: 0;
-  border: 2px solid var(--hud-rim);
+  border: 2px solid var(--ink);
   border-radius: 50%;
   background: var(--portrait-bg);
-  box-shadow:
-    0 0 0 1px var(--hud-line),
-    0 4px 10px rgb(83 105 93 / 14%);
+  box-shadow: 0 4px 10px rgb(22 44 56 / 14%);
   transition:
     transform 320ms var(--hud-ease),
     box-shadow 320ms var(--hud-ease);
@@ -51,7 +49,7 @@
   background: var(--portrait-bg);
   box-shadow:
     0 0 0 2px var(--hud-leaf),
-    0 9px 16px rgb(83 105 93 / 22%);
+    0 9px 16px rgb(22 44 56 / 22%);
   transform: translateY(-0.5rem);
 }
 
@@ -169,7 +167,7 @@
   background: var(--hud-rim);
   box-shadow:
     0 0 0 1px rgb(180 117 107 / 70%),
-    0 2px 5px rgb(83 105 93 / 16%);
+    0 2px 5px rgb(22 44 56 / 16%);
   color: #84483f;
   place-items: center;
   animation: critter-need-rise 320ms var(--hud-ease);

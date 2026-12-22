@@ -1,4 +1,4 @@
-import { type ThreeEvent, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
 
@@ -8,7 +8,7 @@ import { distance, type Vec2 } from "../../building/geometry/vec2";
 import type { NavBlocker } from "../../building/navigation/navBlockers";
 import type { Aura } from "../../critters/needs/aura";
 import { phaseOf } from "../../critters/phaseOf";
-import { type PlacedCritter, towardYou } from "../../critters/places/critterPlaces";
+import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { stopTarget, type Trip } from "../../critters/trips/trips";
 import {
   endNotReached,
@@ -21,6 +21,7 @@ import {
 } from "../../critters/walking/journey";
 import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
 import { turnToward } from "../../critters/walking/walking";
+import { pressHandlers } from "../../pressHandlers";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
 import { Freshness } from "./Freshness/Freshness";
@@ -130,7 +131,7 @@ export const WalkingCritter = ({
     [whereabouts, placed.id],
   );
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const group = body.current;
 
     if (group === null) {
@@ -176,7 +177,9 @@ export const WalkingCritter = ({
     const rise = settled ? placed.rise * Math.min(1, (point.since ?? 0) / climbFor) : 0;
     const posture = still || !arrived ? restingPosture : postureAt(pose, point.since ?? 0, phase);
     const looking = arrived && pointedAt.current;
-    const facing = looking ? towardYou : point.facing + (arrived ? posture.turn : 0);
+    const facing = looking
+      ? Math.atan2(camera.position.x - point.at.x, camera.position.z - point.at.z)
+      : point.facing + (arrived ? posture.turn : 0);
 
     whereabouts.set(placed.id, point.at);
 
@@ -217,17 +220,7 @@ export const WalkingCritter = ({
         event.stopPropagation();
         pointedAt.current = true;
       }}
-      {...(onChoose === null
-        ? {}
-        : {
-            onPointerDown: (event: ThreeEvent<PointerEvent>) => {
-              event.stopPropagation();
-
-              if (event.button === 0) {
-                onChoose(placed.id);
-              }
-            },
-          })}
+      {...pressHandlers(onChoose === null ? null : () => onChoose(placed.id))}
       position={[start.spot.x, ground, start.spot.z]}
       ref={body}
       rotation-order="YXZ"

@@ -1,6 +1,6 @@
 /*
- * The options dialog is a second paper tray: the HUD's rim, lift and dashed
- * contour, with a rail of pages on the left. Unlayered, like the tray's own
+ * The options dialog is a second paper tray: the HUD's inked edge and
+ * lift, with a rail of pages on the left. Unlayered, like the tray's own
  * styles, so it wins over the shadcn utilities it restyles.
  */
 .options-dialog.options-dialog {
@@ -10,23 +10,14 @@
   max-width: none;
   height: min(calc(100dvh - 2rem), 40rem);
   padding: 1.25rem 1.35rem 1.35rem;
-  border: 2px solid var(--rim);
+  border: 2px solid var(--ink);
+  border-radius: 1.4rem;
   background: var(--card);
   box-shadow:
-    0 14px 30px rgb(83 105 93 / 13%),
-    0 2px 6px rgb(83 105 93 / 10%);
+    0 14px 30px rgb(22 44 56 / 26%),
+    0 2px 6px rgb(22 44 56 / 18%);
   color: var(--foreground);
   font-size: 1rem;
-}
-
-/* The Nested-Contour Rule: one dashed contour 6px inside the rim. */
-.options-dialog::after {
-  position: absolute;
-  border: 1px dashed var(--contour);
-  border-radius: 1.55rem;
-  content: "";
-  inset: 6px;
-  pointer-events: none;
 }
 
 .options-dialog__header.options-dialog__header {
@@ -60,7 +51,7 @@
   gap: 0.3rem;
   width: 12rem;
   padding: 0 1.25rem 0 0;
-  border-right: 1px dashed var(--hairline);
+  border-right: 1px solid var(--hairline);
   border-radius: 0;
   background: transparent;
 }

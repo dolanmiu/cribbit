@@ -1,7 +1,7 @@
 /*
  * A paper card over the still meadow, for the pages around it (signing in,
- * connecting a terminal), built like the HUD tray: rim, Stage
- * Lift and a dashed contour 6px inside.
+ * connecting a terminal), built like the HUD tray: an inked edge and Stage
+ * Lift.
  */
 .meadow-card {
   position: relative;
@@ -10,23 +10,14 @@
   gap: 0.85rem;
   width: min(100%, 26rem);
   padding: 2rem 1.75rem 1.6rem;
-  border: 2px solid var(--rim);
-  border-radius: 2rem;
+  border: 2px solid var(--ink);
+  border-radius: 1.4rem;
   background: var(--card);
   box-shadow:
-    0 14px 30px rgb(83 105 93 / 13%),
-    0 2px 6px rgb(83 105 93 / 10%);
+    0 14px 30px rgb(22 44 56 / 26%),
+    0 2px 6px rgb(22 44 56 / 18%);
   text-align: center;
   animation: meadow-card-rise 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.meadow-card::after {
-  position: absolute;
-  border: 1px dashed var(--contour);
-  border-radius: 1.55rem;
-  content: "";
-  inset: 6px;
-  pointer-events: none;
 }
 
 .meadow-card__title {
@@ -62,7 +53,7 @@
   outline-offset: 3px;
 }
 
-/* Google's button keeps Google's look; the card only lifts it over the contour. */
+/* Google's button keeps Google's look; the card only lifts it. */
 .meadow-card__google {
   z-index: 1;
   margin-top: 0.35rem;

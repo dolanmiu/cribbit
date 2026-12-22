@@ -70,8 +70,8 @@ describe("TaskGarden", () => {
       <TaskGarden chosen="done-2" keepsakes={[]} onFlower={onFlower} tasks={tasks} />,
     );
 
-    await renderer.fireEvent(renderer.scene.find(named("flower done-1")), "onPointerDown", {
-      button: 0,
+    await renderer.fireEvent(renderer.scene.find(named("flower done-1")), "onClick", {
+      delta: 0,
       stopPropagation: () => {},
     });
 

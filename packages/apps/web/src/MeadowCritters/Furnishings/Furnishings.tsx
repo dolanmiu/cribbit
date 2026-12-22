@@ -1,4 +1,3 @@
-import type { ThreeEvent } from "@react-three/fiber";
 import { memo } from "react";
 
 import { boardOf, type Boards, furnitureSpecs, type Sheet, sheetsIn } from "@cribbit/crib";
@@ -7,6 +6,7 @@ import type { StoredHook } from "@cribbit/crib/firestore";
 import type { PlacedFurniture } from "../../furniture/footprint";
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 import type { TankLook } from "../../FurnitureModel/TankPieces/tankLook";
+import { pressHandlers } from "../../pressHandlers";
 import { sceneLevels } from "../../sceneLevels";
 import { ChosenRing } from "./ChosenRing";
 
@@ -71,17 +71,7 @@ export const Furnishings = memo(
               name={`furniture ${piece.id}`}
               position={[piece.at.x, 0, piece.at.z]}
               rotation-y={piece.rotation}
-              {...(onPiece === null
-                ? {}
-                : {
-                    onPointerDown: (event: ThreeEvent<PointerEvent>) => {
-                      event.stopPropagation();
-
-                      if (event.button === 0) {
-                        onPiece(piece);
-                      }
-                    },
-                  })}
+              {...pressHandlers(onPiece === null ? null : () => onPiece(piece))}
             >
               {piece.id === chosen && <ChosenRing kind={piece.kind} />}
               <FurnitureModel

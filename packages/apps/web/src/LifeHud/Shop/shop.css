@@ -150,7 +150,7 @@
   border: 1px solid rgb(119 147 123 / 28%);
   border-radius: 1rem;
   background: #fff;
-  box-shadow: 0 2px 5px rgb(83 105 93 / 8%);
+  box-shadow: 0 2px 5px rgb(22 44 56 / 8%);
   gap: 0.1rem;
   text-align: center;
 }
@@ -260,7 +260,7 @@
   background: #fffffb;
   box-shadow:
     0 1px 0 rgb(119 147 123 / 25%) inset,
-    0 4px 12px rgb(83 105 93 / 14%);
+    0 4px 12px rgb(22 44 56 / 14%);
   gap: 0.55rem;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 0.5rem) no-repeat,

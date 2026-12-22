@@ -6,9 +6,9 @@ through Vite environment variables and must never be committed.
 
 The web app presents an isometric life-sim POC. `src/IsometricRtsDemo.tsx` only
 composes the stage: `src/MeadowScenery` draws the landscape, `src/MeadowCritters`
-draws the household walking about it, `src/CameraRig` with
-`src/useCameraPan.ts` and `src/edgePan.ts` pans the camera, and build mode is
-described below. Keep this out of shared core UI until another surface needs it.
+draws the household walking about it, `src/camera` moves the camera,
+`src/InkedPicture` inks the finished picture, and build mode is described
+below. Keep this out of shared core UI until another surface needs it.
 The scene fills the viewport, and `src/LifeHud` is the one floating life-sim tray
 over it. Its critters are sample data stored in the crib and are labelled as
 such. Its options button opens `src/LifeHud/OptionsDialog`; the
@@ -418,6 +418,29 @@ as paper on the page, so the words read at any zoom, and
 `src/MeadowCritters/SpeechAnchors` keeps each over its critter's head every
 frame, leaning two close together apart (`bubbleLean`).
 
+## Scene
+
+The look is Townscaper's: an inked island in a mirrored sea. `DESIGN.md` says
+what it should look like; this is how it's made.
+
+- `src/InkedPicture` takes over drawing each canvas. It draws the scene to a
+  picture with its depths, then inks the edges, mirrors the island in the sea
+  and washes the colours from those two alone. Nothing in the scene opts in, so
+  don't outline a model by hand. It finds the sea by its height
+  (`sceneLevels.sea`), so nothing else may lie flat at that level.
+- `src/PatternMaterial` is a toon material with a pattern worked out in its
+  shader (brick, paving, planks, grass), in world units and with no textures.
+  Patterns laid `on: "uv"` need a geometry whose UVs are in world units, as
+  `src/ribbon` builds.
+- `src/MeadowScenery` holds the island. `Daylight` gives the whole scene its sky
+  and haze, so it must stay outside any group. `ovals` cuts the hills into
+  terraces, and `landAt` says how high the land is at a place.
+- `src/camera` is the camera as an `Orbit` (what it looks at, its turn, tilt and
+  distance). `orbit` is the pure maths, `useOrbitCamera` turns the pointer,
+  wheel and keys into a goal held in a ref, and `CameraRig` eases towards it
+  each frame. Dragging turns the view, so anything to press in the scene takes
+  its handlers from `pressHandlers`, which waits for a click that didn't slip.
+
 ## Build mode
 
 Build mode lets the household draw walls freely on `meadowLot` (straight,
@@ -450,7 +473,9 @@ thin event source:
   first (`indexBlockers`) and keeps its open cells on a heap (`visitQueue`).
   Doors are passable and windows are not, as `openingSpecs` declares.
 - `src/Structures` draws the plan in every mode: walls as ribbon meshes along
-  their paths, round posts at joints and floors for rooms. `src/BuildLayer` adds
+  their paths, joined into one mesh per material, round posts at joints and
+  floors for rooms. `building/plan/houses` names the house each wall belongs
+  to by its oldest joint, which picks its paint. `src/BuildLayer` adds
   the lot pad (`LotPad`, which rings each fixture with a dashed line), cursor
   marker and invisible ground picker only while building.
 
