@@ -20,6 +20,6 @@
   },
   "devDependencies": {
     "@cribbit/models": "0.1.0",
-    "@playwright/test": "^1.66.0"
+    "@playwright/test": "^1.66.1"
   }
 }
