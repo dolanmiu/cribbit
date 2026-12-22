@@ -99,21 +99,10 @@ describe("IsometricRtsDemo", () => {
     }
   });
 
-  it("shows camera activity when the pointer reaches an edge", () => {
+  it("says when the camera is back where it opened, until the pointer moves on", () => {
     renderStage();
 
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
-    vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 20, 800, 600));
-
-    fireEvent.pointerMove(stage, { clientX: 810, clientY: 320 });
-    expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
-
-    fireEvent.pointerMove(stage, { clientX: 410, clientY: 320 });
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
-
-    fireEvent.pointerMove(stage, { clientX: 810, clientY: 320 });
-    fireEvent.pointerLeave(stage);
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     fireEvent.click(screen.getByRole("button", { name: "Recentre camera" }));
     expect(screen.getByRole("status")).toHaveTextContent("Camera centred");
@@ -126,7 +115,6 @@ describe("IsometricRtsDemo", () => {
     renderStage();
 
     const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
-    vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 800, 600));
 
     fireEvent.keyDown(stage, { key: "ArrowUp" });
     expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
@@ -139,19 +127,6 @@ describe("IsometricRtsDemo", () => {
 
     fireEvent.keyUp(stage, { key: "ArrowUp" });
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
-  });
-
-  it("keeps the edge-pan status when a keyboard key is released at the edge", () => {
-    renderStage();
-
-    const stage = screen.getByRole("region", { name: "Interactive isometric meadow" });
-    vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 800, 600));
-
-    fireEvent.pointerMove(stage, { clientX: 800, clientY: 300 });
-    fireEvent.keyDown(stage, { key: "d" });
-    fireEvent.keyUp(stage, { key: "d" });
-
-    expect(screen.getByRole("status")).toHaveTextContent("Camera panning");
   });
 
   it("ignores unrelated keys and clears movement when focus leaves the scene", () => {

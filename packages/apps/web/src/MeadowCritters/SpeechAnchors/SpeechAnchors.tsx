@@ -49,6 +49,12 @@ export const SpeechAnchors = ({ bubbles, whereabouts, critters }: SpeechAnchorsP
 
       head.set(at.x, height, at.z).project(camera);
 
+      // Behind the camera, once it's in close, where it would come out upside down.
+      if (head.z > 1) {
+        bubble.style.visibility = "hidden";
+        continue;
+      }
+
       const point = { x: ((head.x + 1) / 2) * size.width, y: ((1 - head.y) / 2) * size.height };
 
       onScreen.set(id, point);

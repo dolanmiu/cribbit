@@ -21,8 +21,12 @@ const controlGroups: readonly ControlGroup[] = [
   {
     title: "Getting around",
     controls: [
-      { pointer: "Move the pointer to an edge", does: "Pans the camera" },
-      { keys: ["WASD", "Arrow keys"], does: "Pans too, once you've clicked in the meadow" },
+      { pointer: "Drag, or one finger", does: "Turns the view and tilts it" },
+      { pointer: "Drag the right button, or two fingers", does: "Slides the meadow about" },
+      { pointer: "Scroll, or pinch", does: "Comes closer or draws back" },
+      { keys: ["WASD", "Arrow keys"], does: "Slides too, once you've clicked in the meadow" },
+      { keys: ["Q", "E"], does: "Turns the view" },
+      { keys: ["+", "-"], does: "Comes closer or draws back, a little at a time" },
       { pointer: "Recentre, beside Options", does: "Brings the camera back to the crib" },
       { keys: ["Esc"], does: "Closes a card, or drops what you're holding" },
     ],
@@ -30,6 +34,7 @@ const controlGroups: readonly ControlGroup[] = [
   {
     title: "Build",
     controls: [
+      { pointer: "Drag the middle button", does: "Turns the view, as dragging draws walls" },
       { keys: ["Shift"], does: "Held while drawing, keeps a wall straight" },
       { keys: ["Ctrl+Z", "⌘Z"], does: "Undoes your latest building" },
       { keys: ["Ctrl+Shift+Z", "⌘⇧Z", "Ctrl+Y"], does: "Does it again" },
@@ -60,7 +65,7 @@ const ControlHow = ({ control }: { control: Control }) => {
 
 /**
  * How to get around the meadow and what each key does. The tray used to carry
- * a standing hint about panning; it lives here now, with the rest.
+ * a standing hint about the camera; it lives here now, with the rest.
  */
 export const ControlsPanel = () => {
   return (

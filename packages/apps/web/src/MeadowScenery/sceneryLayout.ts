@@ -15,40 +15,31 @@ export const meadowGround = { width: 28, depth: 20 } as const;
 export const pond = { at: { x: 2.8, z: -5.3 }, radiusX: 2.8, radiusZ: 1.65, height: 0.14 } as const;
 
 export const treePositions = [
-  { x: -9, z: -6, scale: 0.9, color: "#8fb899" },
-  { x: -8, z: -2, scale: 1.1, color: "#9bc5a4" },
-  { x: -6, z: -7, scale: 0.75, color: "#a9c8a4" },
-  { x: 8, z: -6, scale: 0.8, color: "#9bb9a2" },
-  { x: 10, z: -3, scale: 1, color: "#83ad96" },
-  { x: 8, z: 7, scale: 0.85, color: "#9ebf9f" },
-  { x: 5, z: 8, scale: 1.1, color: "#8bb79a" },
-  { x: -9, z: 6, scale: 0.8, color: "#9fc79f" },
-  { x: -6, z: 8, scale: 1, color: "#88b297" },
-  { x: -10, z: 2, scale: 0.7, color: "#a6c59e" },
-  { x: 10, z: 4, scale: 0.75, color: "#8bad92" },
-  { x: 3, z: -8, scale: 0.9, color: "#a2c39e" },
-  { x: -3, z: -8, scale: 0.8, color: "#93b99a" },
-  { x: -10, z: -4, scale: 0.7, color: "#aac7a2" },
+  { x: -9, z: -6, scale: 0.9, color: "#7fb65a" },
+  { x: -8, z: -2, scale: 1.1, color: "#93c25c" },
+  { x: -6, z: -7, scale: 0.75, color: "#a6c95f" },
+  { x: 8, z: -6, scale: 0.8, color: "#6fae62" },
+  { x: 10, z: -3, scale: 1, color: "#5fa267" },
+  { x: 8, z: 7, scale: 0.85, color: "#86bb58" },
+  { x: 5, z: 8, scale: 1.1, color: "#5a9c66" },
+  { x: -9, z: 6, scale: 0.8, color: "#98c55c" },
+  { x: -6, z: 8, scale: 1, color: "#6aa85e" },
+  { x: -10, z: 2, scale: 0.7, color: "#a2c65a" },
+  { x: 10, z: 4, scale: 0.75, color: "#62a468" },
+  { x: 3, z: -8, scale: 0.9, color: "#8cbd5b" },
+  { x: -3, z: -8, scale: 0.8, color: "#74b060" },
+  { x: -10, z: -4, scale: 0.7, color: "#9ac860" },
 ];
 
 export const flowerPositions = [
-  { x: -4.5, z: 3.2, color: "#e98f9a" },
-  { x: -3.8, z: 3.8, color: "#f1c96e" },
-  { x: 4.1, z: 1.5, color: "#c992bd" },
-  { x: 4.7, z: 1.9, color: "#f1c96e" },
-  { x: -7, z: 1.2, color: "#e98f9a" },
-  { x: 7, z: -1, color: "#c992bd" },
-  { x: 5.2, z: 5.8, color: "#f1c96e" },
-  { x: -4.2, z: -1.7, color: "#c992bd" },
-];
-
-export const grassPatches = [
-  { x: -3.8, z: -2.4, width: 2.8, depth: 1.8, color: "#b9d39a" },
-  { x: 2.7, z: 3.8, width: 2.1, depth: 1.4, color: "#9fc696" },
-  { x: -7.5, z: 3.1, width: 1.9, depth: 1.3, color: "#c6dba3" },
-  { x: 7.6, z: 0, width: 1.9, depth: 1.4, color: "#b7d19b" },
-  { x: 0.8, z: -7.2, width: 2.2, depth: 1.25, color: "#c6dba3" },
-  { x: -2.7, z: 6.2, width: 2, depth: 1.3, color: "#b5d09c" },
+  { x: -4.5, z: 3.2, color: "#ef5a62" },
+  { x: -3.8, z: 3.8, color: "#f8cf55" },
+  { x: 4.1, z: 1.5, color: "#8f7fd6" },
+  { x: 4.7, z: 1.9, color: "#f8cf55" },
+  { x: -7, z: 1.2, color: "#ef5a62" },
+  { x: 7, z: -1, color: "#8f7fd6" },
+  { x: 5.2, z: 5.8, color: "#f8cf55" },
+  { x: -4.2, z: -1.7, color: "#8f7fd6" },
 ];
 
 export const pathStones = [
@@ -61,43 +52,40 @@ export const pathStones = [
   { x: 2.7, z: 0.1 },
 ];
 
+/**
+ * The hills, each a dome this big (`scale`) sunk partway into the ground at
+ * `position`. They're drawn as terraces cut into that dome.
+ */
 export const hills: readonly { position: Vector3Tuple; scale: Vector3Tuple; color: string }[] = [
-  { position: [-6.5, 0.6, -4.5], scale: [3.7, 1.3, 3], color: "#b1ce98" },
-  { position: [6.8, 0.45, 3.7], scale: [2.8, 1.05, 2.5], color: "#bfd49b" },
-  { position: [-7, 0.38, 4.7], scale: [2, 0.72, 1.8], color: "#a9c98f" },
+  { position: [-6.5, 0.6, -4.5], scale: [3.7, 1.3, 3], color: "#a9c76a" },
+  { position: [6.8, 0.45, 3.7], scale: [2.8, 1.05, 2.5], color: "#b3cd70" },
+  { position: [-7, 0.38, 4.7], scale: [2, 0.72, 1.8], color: "#a2c468" },
 ];
 
-/** Hand-drawn contour lines ringing the hills, like a map's elevation marks. */
-export const contourRings: readonly {
-  position: Vector3Tuple;
-  stretch: number;
-  radius: number;
-  segments: number;
-  color: string;
-  opacity: number;
-}[] = [
-  {
-    position: [-6.5, 1.04, -4.5],
-    stretch: 1.2,
-    radius: 2.5,
-    segments: 64,
-    color: "#68896d",
-    opacity: 0.72,
-  },
-  {
-    position: [-6.5, 0.62, -4.5],
-    stretch: 1.2,
-    radius: 2.1,
-    segments: 56,
-    color: "#eee2aa",
-    opacity: 0.78,
-  },
-  {
-    position: [6.8, 0.3, 3.7],
-    stretch: 1.08,
-    radius: 1.8,
-    segments: 48,
-    color: "#789673",
-    opacity: 0.68,
-  },
+/** Clipped shrubs on the hills' terraces, each on whichever terrace is under it. */
+export const shrubs = [
+  { x: -4.6, z: -3.2, size: 0.3, color: "#6fae62" },
+  { x: -4.1, z: -3.7, size: 0.22, color: "#93c25c" },
+  { x: -7.9, z: -2.9, size: 0.26, color: "#86bb58" },
+  { x: -5.9, z: -4.5, size: 0.26, color: "#5fa267" },
+  { x: -7.4, z: -6, size: 0.34, color: "#74b060" },
+  { x: 8.3, z: 4.7, size: 0.28, color: "#6aa85e" },
+  { x: 5.4, z: 4.9, size: 0.24, color: "#98c55c" },
+  { x: 5.6, z: 2.6, size: 0.3, color: "#5fa267" },
+  { x: -6.1, z: 5.4, size: 0.24, color: "#74b060" },
+  { x: -7.5, z: 4.1, size: 0.26, color: "#93c25c" },
+];
+
+/** The quay round the meadow: a stone path this wide outside the lot, rounded at its corners. */
+export const quay = { width: 1, corner: 1.4 } as const;
+
+/** Where gulls perch, on the quay and the hills, and which way each faces. */
+export const gullPerches = [
+  { x: 14.5, z: 6.4, facing: 0.7 },
+  { x: 14.45, z: 5.7, facing: 2.3 },
+  { x: 14.6, z: -5.2, facing: 1.2 },
+  { x: -3.4, z: 10.5, facing: 0.2 },
+  { x: -9.6, z: 10.45, facing: -0.6 },
+  { x: -10.3, z: 10.6, facing: 1 },
+  { x: -6.4, z: -4.1, facing: 0.9 },
 ];

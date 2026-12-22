@@ -1,5 +1,5 @@
 import { pathLength } from "../building/geometry/polyline";
-import type { Tone, WallView } from "../building/mode/planViews";
+import type { OpeningView, Tone, WallView } from "../building/mode/planViews";
 import { openingSpan } from "../building/openings/openingFit";
 import { type OpeningKind, openingSpecs } from "../building/openings/openingKind";
 import { partDepths } from "./wallLook";
@@ -15,8 +15,14 @@ export const wallSize = {
   base: -0.06,
 } as const;
 
-/** The material a piece is made of, so fittings can be coloured apart from the wall. */
-export type WallPart = "wall" | "door" | "glass";
+/** The material a piece is made of, so fittings and trim can be coloured apart from the wall. */
+export type WallPart = "wall" | "door" | "glass" | WallTrim;
+
+/** What finishes a standing wall: its stone footing, the pale coping along its top, and its frames. */
+export type WallTrim = "footing" | "coping" | "frame";
+
+/** How far up a wall its footing comes, how tall its coping is, and how wide a frame's bars are. */
+export const trimSize = { footing: 0.16, coping: 0.06, frame: 0.05 } as const;
 
 type Range = readonly [number, number];
 
@@ -92,4 +98,66 @@ export const wallPieces = (view: WallView): WallPiece[] => {
   return [...solid, ...fitted, ...blocked].filter(
     (block) => block.up[1] > block.up[0] && block.along[1] > block.along[0],
   );
+};
+
+/** The bars framing a fitting: up both sides, over the top, and for a window, its sill and a cross. */
+const framePieces = ({ kind, offset }: OpeningView): WallPiece[] => {
+  const [from, to] = openingSpan(kind, offset);
+  const { sill, head } = openingSpecs[kind];
+  const { frame: bar } = trimSize;
+  const frame = (along: Range, up: Range) => piece("frame", along, up, partDepths.frame, "solid");
+  const middle = (sill + head) / 2;
+  const cross =
+    kind === "window"
+      ? [
+          frame([from - bar, to + bar], [sill - bar, sill]),
+          frame([offset - bar / 3, offset + bar / 3], [sill, head]),
+          frame([from, to], [middle - bar / 3, middle + bar / 3]),
+        ]
+      : [];
+
+  return [
+    frame([from - bar, from], [sill, head]),
+    frame([to, to + bar], [sill, head]),
+    frame([from - bar, to + bar], [head, head + bar]),
+    ...cross,
+  ];
+};
+
+/**
+ * The trim on a standing wall: a stone footing between its doors, a coping
+ * along the top, and a frame round each fitting. A wall not built yet, or on
+ * its way out, has none, and nor does a fitting that isn't settled in it.
+ */
+export const wallTrim = (view: WallView): WallPiece[] => {
+  if (view.tone !== "solid") {
+    return [];
+  }
+
+  const length = pathLength(view.path);
+  const doors = view.openings
+    .filter(({ kind, tone }) => openingSpecs[kind].sill === 0 && tone !== "blocked")
+    .map(({ kind, offset }) => openingSpan(kind, offset))
+    .sort(([a], [b]) => a - b);
+  const starts = [0, ...doors.map(([, to]) => to)];
+  const ends = [...doors.map(([from]) => from), length];
+
+  const footings = starts
+    .map((from, index) =>
+      piece("footing", [from, ends[index]], [0, trimSize.footing], partDepths.footing, "solid"),
+    )
+    .filter(({ along }) => along[1] > along[0]);
+  const coping = piece(
+    "coping",
+    [0, length],
+    [wallSize.height, wallSize.height + trimSize.coping],
+    partDepths.coping,
+    "solid",
+  );
+
+  return [
+    ...footings,
+    coping,
+    ...view.openings.filter(({ tone }) => tone === "solid").flatMap(framePieces),
+  ];
 };

@@ -27,24 +27,14 @@
   column-gap: 1.25rem;
   width: min(calc(100% - 2rem), 66rem);
   padding: 0.9rem 1.15rem 0.85rem;
-  border: 2px solid var(--hud-rim);
-  border-radius: 2rem;
+  border: 2px solid var(--ink);
+  border-radius: 1.4rem;
   background: var(--hud-paper);
   box-shadow:
-    0 14px 30px rgb(83 105 93 / 13%),
-    0 2px 6px rgb(83 105 93 / 10%);
+    0 14px 30px rgb(22 44 56 / 26%),
+    0 2px 6px rgb(22 44 56 / 18%);
   color: var(--hud-ink);
   transform: translateX(-50%);
-}
-
-/* The Nested-Contour Rule: a dashed inset contour, never a competing outer one. */
-.life-hud::after {
-  position: absolute;
-  border: 1px dashed rgb(91 122 103 / 32%);
-  border-radius: 1.55rem;
-  content: "";
-  inset: 6px;
-  pointer-events: none;
 }
 
 .hud-icon {
@@ -70,7 +60,7 @@
   justify-items: center;
   gap: 0.2rem;
   padding-inline: 1.35rem;
-  border-inline: 1px dashed var(--hud-line);
+  border-inline: 1px solid var(--hud-line);
   text-align: center;
 }
 
@@ -92,7 +82,7 @@
 
 .play-pause.play-pause {
   padding: 2px;
-  border: 1px solid var(--hud-line);
+  border: 1.5px solid var(--ink);
   border-radius: 999px;
   background: #f4f0dc;
 }
@@ -140,7 +130,7 @@
 .life-hud__round-button.life-hud__round-button {
   width: 2.75rem;
   height: 2.75rem;
-  border-color: var(--hud-line);
+  border: 1.5px solid var(--ink);
   background: var(--hud-paper);
   color: var(--hud-ink);
 }
@@ -153,7 +143,7 @@
 .mode-switch.mode-switch {
   gap: 0.3rem;
   padding-left: 0.85rem;
-  border-left: 1px dashed var(--hud-line);
+  border-left: 1px solid var(--hud-line);
 }
 
 .mode-switch__item.mode-switch__item {
@@ -200,10 +190,6 @@
     width: min(calc(100% - 1.5rem), 34rem);
     bottom: max(0.75rem, env(safe-area-inset-bottom));
     padding: 1rem 1rem 0.85rem;
-    border-radius: 1.6rem;
-  }
-
-  .life-hud::after {
     border-radius: 1.2rem;
   }
 
@@ -217,7 +203,7 @@
     row-gap: 0;
     padding: 0.6rem 0 0;
     border-inline: 0;
-    border-top: 1px dashed var(--hud-line);
+    border-top: 1px solid var(--hud-line);
     text-align: start;
   }
 
@@ -240,7 +226,7 @@
   .life-hud__controls {
     justify-content: space-between;
     padding-top: 0.6rem;
-    border-top: 1px dashed var(--hud-line);
+    border-top: 1px solid var(--hud-line);
   }
 
   /* On the narrow tray the row's own spacing separates the camera from the modes. */

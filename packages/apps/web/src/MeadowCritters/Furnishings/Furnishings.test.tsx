@@ -61,8 +61,8 @@ describe("Furnishings", () => {
       />,
     );
 
-    await renderer.fireEvent(renderer.scene.find(named("furniture f1")), "onPointerDown", {
-      button: 0,
+    await renderer.fireEvent(renderer.scene.find(named("furniture f1")), "onClick", {
+      delta: 0,
       stopPropagation: () => {},
     });
 

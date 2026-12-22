@@ -8,7 +8,7 @@ import { type AgentActivity, type AgentStatus, olderTaskDefaults } from "@cribbi
 import { distance, type Vec2 } from "../building/geometry/vec2";
 import { meadowLot } from "../building/lot/meadowLot";
 import { emptyPlan } from "../building/plan/buildPlan";
-import { critterPlaces, towardYou } from "../critters/places/critterPlaces";
+import { critterPlaces } from "../critters/places/critterPlaces";
 import { furnishedHome } from "../critters/places/furnishedHome";
 import { needSeat } from "../critters/places/needSpots";
 import { stations } from "../critters/places/stations";
@@ -315,14 +315,17 @@ describe("MeadowCritters", () => {
   });
 
   it("turns to look at you when you point at it", async () => {
-    const { renderer, pipFigure } = await createMeadow("working");
+    const { renderer, pipFigure, whereIsPip } = await createMeadow("working");
 
     await renderer.fireEvent(renderer.scene.find(named(`critter ${pip?.id}`)), "onPointerOver", {
       stopPropagation: () => {},
     });
     await renderer.advanceFrames(20, 0.1);
 
-    expect(pipFigure().rotation.y).toBeCloseTo(towardYou);
+    // The test renderer's camera stands 5 back from the middle.
+    const { x, z } = whereIsPip();
+
+    expect(pipFigure().rotation.y).toBeCloseTo(Math.atan2(0 - x, 5 - z));
   });
 
   it("walks a critter over to you when it needs you, a step at a time", async () => {
@@ -359,18 +362,19 @@ describe("MeadowCritters", () => {
     const renderer = await ReactThreeTestRenderer.create(
       meadowOf("blocked", [], null, [], onCritter),
     );
-    const click = { button: 0, stopPropagation: () => {} };
+    const click = { delta: 0, stopPropagation: () => {} };
 
-    await renderer.fireEvent(renderer.scene.find(named("critter pip")), "onPointerDown", click);
-    await renderer.fireEvent(renderer.scene.find(named("critter pip")), "onPointerDown", {
+    await renderer.fireEvent(renderer.scene.find(named("critter pip")), "onClick", click);
+    await renderer.fireEvent(renderer.scene.find(named("critter pip")), "onClick", {
       ...click,
-      button: 2,
+      // Slid this far, it was the view being turned.
+      delta: 60,
     });
 
     expect(onCritter.mock.calls).toEqual([["pip"]]);
 
     await renderer.update(meadowOf("blocked"));
 
-    expect(renderer.scene.find(named("critter pip")).props.onPointerDown).toBeUndefined();
+    expect(renderer.scene.find(named("critter pip")).props.onClick).toBeUndefined();
   });
 });

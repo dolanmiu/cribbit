@@ -6,12 +6,15 @@ import { meadowLot } from "./building/lot/meadowLot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { BuyLayer } from "./BuyLayer/BuyLayer";
-import { CameraRig } from "./CameraRig/CameraRig";
+import { CameraRig } from "./camera/CameraRig";
+import { eyeOf, homeOrbit, lens } from "./camera/orbit";
+import { useOrbitCamera } from "./camera/useOrbitCamera";
 import { ChatBubbles } from "./ChatBubbles/ChatBubbles";
 import { diningTables } from "./chats/tableTalk";
 import type { OpenCrib } from "./crib/cribSnapshot";
 import type { PlacedFurniture } from "./furniture/footprint";
 import { useBuyMode } from "./furniture/useBuyMode";
+import { InkedPicture } from "./InkedPicture/InkedPicture";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowCritters, type PieceUsers } from "./MeadowCritters/MeadowCritters";
@@ -20,7 +23,6 @@ import { useWaitingNotifications } from "./notifications/useWaitingNotifications
 import { SceneBoundary } from "./SceneBoundary/SceneBoundary";
 import { Structures } from "./Structures/Structures";
 import { TaskGarden } from "./TaskGarden/TaskGarden";
-import { useCameraPan } from "./useCameraPan";
 
 import "./isometric.css";
 
@@ -86,7 +88,6 @@ export const IsometricRtsDemo = ({
   adoptPet,
   renamePet,
 }: OpenCrib) => {
-  const pan = useCameraPan();
   useWaitingNotifications(crib);
   const [mode, setMode] = useState<HudMode>("live");
   const build = useBuildMode(meadowLot, mode === "build", {
@@ -98,6 +99,12 @@ export const IsometricRtsDemo = ({
     placeFurniture,
     moveFurniture,
     removeFurniture,
+  });
+
+  // The main button draws walls in Build and puts down whatever's in hand in Buy; otherwise it turns the view.
+  const camera = useOrbitCamera({
+    mainTurns: mode === "live" || (mode === "buy" && buy.held === null),
+    onTwoFingers: build.cancel,
   });
 
   // The piece, flower or pet whose card is open, in Live; it closes if the thing goes.
@@ -160,7 +167,7 @@ export const IsometricRtsDemo = ({
       return;
     }
 
-    pan.stageHandlers.onKeyDown(event);
+    camera.stageHandlers.onKeyDown(event);
   };
 
   return (
@@ -170,7 +177,8 @@ export const IsometricRtsDemo = ({
         className="valley-stage"
         data-mode={mode}
         tabIndex={0}
-        {...pan.stageHandlers}
+        ref={camera.stage}
+        {...camera.stageHandlers}
         onKeyDown={handleKeyDown}
       >
         <SceneBoundary
@@ -182,11 +190,11 @@ export const IsometricRtsDemo = ({
         >
           <Canvas
             aria-label="Isometric view of a small meadow"
-            camera={{ position: [12, 16, 12], zoom: 32, near: 0.1, far: 100 }}
+            camera={{ position: eyeOf(homeOrbit), fov: lens, near: 1, far: 420 }}
             className="valley-stage__canvas"
             dpr={[1, 1.5]}
             flat
-            orthographic
+            gl={{ antialias: false }}
             shadows="percentage"
           >
             <MeadowScenery timeZone={crib.timeZone} />
@@ -226,7 +234,8 @@ export const IsometricRtsDemo = ({
             {buy.onPointer !== null && (
               <BuyLayer ghost={buy.ghost} lot={meadowLot} onPointer={buy.onPointer} />
             )}
-            <CameraRig {...pan.rigRefs} />
+            <CameraRig wishes={camera.wishes} />
+            <InkedPicture />
           </Canvas>
         </SceneBoundary>
         <BathBlurs blurs={blurs} critters={crib.critters} />
@@ -275,7 +284,7 @@ export const IsometricRtsDemo = ({
         }}
         mode={mode}
         onModeChange={handleModeChange}
-        onRecentre={pan.recentre}
+        onRecentre={camera.recentre}
         chosen={{
           piece,
           using: piece === null ? [] : (users.get(piece.id) ?? []),
@@ -285,7 +294,7 @@ export const IsometricRtsDemo = ({
           chooseCritter,
           close: closeCard,
         }}
-        panStatus={pan.panStatus}
+        panStatus={camera.panStatus}
       />
     </main>
   );

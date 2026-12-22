@@ -1,7 +1,6 @@
-import type { ThreeEvent } from "@react-three/fiber";
-
 import { furnitureColours } from "../../FurnitureModel/palette";
 import type { Flower } from "../../garden/garden";
+import { pressHandlers } from "../../pressHandlers";
 
 type TaskFlowerProps = {
   readonly flower: Flower;
@@ -27,17 +26,7 @@ export const TaskFlower = ({ flower, chosen, onFlower }: TaskFlowerProps) => {
     <group
       name={`flower ${flower.taskId}`}
       position={[flower.at.x, 0.1, flower.at.z]}
-      {...(onFlower === null
-        ? {}
-        : {
-            onPointerDown: (event: ThreeEvent<PointerEvent>) => {
-              event.stopPropagation();
-
-              if (event.button === 0) {
-                onFlower(flower.taskId);
-              }
-            },
-          })}
+      {...pressHandlers(onFlower === null ? null : () => onFlower(flower.taskId))}
     >
       <mesh position-y={0.18}>
         <cylinderGeometry args={[0.024, 0.032, 0.36, 5]} />

@@ -2,7 +2,7 @@ import { pathLength } from "../../building/geometry/polyline";
 import type { PlanPointerEvent } from "../../building/mode/buildModeState";
 import type { WallView } from "../../building/mode/planViews";
 import { planPointerHandlers } from "../../planPointer";
-import { useRibbonGeometry } from "../useRibbonGeometry";
+import { useRibbonGeometry } from "../../ribbon/useRibbonGeometry";
 import { wallSize } from "../wallGeometry";
 
 type WallHitAreaProps = {

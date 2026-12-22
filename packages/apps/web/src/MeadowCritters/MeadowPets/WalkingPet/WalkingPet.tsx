@@ -1,4 +1,4 @@
-import { type ThreeEvent, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useRef, useState } from "react";
 import type { Group } from "three";
 
@@ -16,6 +16,7 @@ import {
 } from "../../../critters/walking/journey";
 import { turnToward } from "../../../critters/walking/walking";
 import type { PlacedPet } from "../../../pets/petPlaces";
+import { pressHandlers } from "../../../pressHandlers";
 import { PetBowl } from "./PetBowl";
 import { PetFigure } from "./PetFigure/PetFigure";
 import { petPostureAt } from "./petPosture";
@@ -116,17 +117,7 @@ export const WalkingPet = ({
   return (
     <group
       name={`pet ${placed.id}`}
-      {...(onChoose === null
-        ? {}
-        : {
-            onPointerDown: (event: ThreeEvent<PointerEvent>) => {
-              event.stopPropagation();
-
-              if (event.button === 0) {
-                onChoose(placed.id);
-              }
-            },
-          })}
+      {...pressHandlers(onChoose === null ? null : () => onChoose(placed.id))}
       position={[start.spot.x, ground, start.spot.z]}
       ref={body}
       rotation-y={start.facing}

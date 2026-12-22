@@ -1,4 +1,4 @@
-import { type Path, slicePath } from "../building/geometry/polyline";
+import { type Path, pathLength, slicePath } from "../building/geometry/polyline";
 import {
   add,
   dot,
@@ -10,18 +10,25 @@ import {
 } from "../building/geometry/vec2";
 
 type Vec3 = readonly [number, number, number];
+type Uv = readonly [number, number];
 type Range = readonly [number, number];
 
-/** A flat four-sided face with the normal at each corner. */
+/** A flat four-sided face with the normal at each corner, and where each is on its face. */
 type Quad = {
   readonly corners: readonly [Vec3, Vec3, Vec3, Vec3];
   readonly normals: readonly [Vec3, Vec3, Vec3, Vec3];
+  readonly uvs: readonly [Uv, Uv, Uv, Uv];
 };
 
-/** Raw buffers for a three.js `BufferGeometry`, kept free of three so they are plain to test. */
+/**
+ * Raw buffers for a three.js `BufferGeometry`, kept free of three so they are
+ * plain to test. `uvs` are in world units, along the path and up the face, so
+ * courses of brick keep their size and carry on round a curve.
+ */
 export type RibbonArrays = {
   readonly positions: Float32Array;
   readonly normals: Float32Array;
+  readonly uvs: Float32Array;
   readonly indices: number[];
 };
 
@@ -58,6 +65,16 @@ const repeat = (normal: Vec3): Quad["normals"] => {
   return [normal, normal, normal, normal];
 };
 
+/** A face's corners, `from` to `to` across and `low` to `high` up it, in the order quads list them. */
+const upright = (from: number, to: number, low: number, high: number): Quad["uvs"] => {
+  return [
+    [from, low],
+    [to, low],
+    [to, high],
+    [from, high],
+  ];
+};
+
 /** Two triangles for a quad, wound so the face points along its normals. */
 const trianglesFor = (quad: Quad, first: number): number[] => {
   const [a, b, c] = quad.corners;
@@ -88,6 +105,7 @@ export const ribbonArrays = (path: Path, along: Range, up: Range, width: number)
   const right = points.map((point, index) => sub(point, sides[index]));
   const [bottom, top] = up;
   const last = points.length - 1;
+  const run = points.map((_, index) => along[0] + pathLength(points.slice(0, index + 1)));
   const strips = points.slice(1).flatMap((_, step): Quad[] => {
     const [i, j] = [step, step + 1];
     const [outI, outJ] = [flat(normalise(sides[i])), flat(normalise(sides[j]))];
@@ -97,14 +115,22 @@ export const ribbonArrays = (path: Path, along: Range, up: Range, width: number)
       {
         corners: [at(left[i], bottom), at(left[j], bottom), at(left[j], top), at(left[i], top)],
         normals: [outI, outJ, outJ, outI],
+        uvs: upright(run[i], run[j], bottom, top),
       },
       {
         corners: [at(right[i], bottom), at(right[j], bottom), at(right[j], top), at(right[i], top)],
         normals: [inI, inJ, inJ, inI],
+        uvs: upright(run[i], run[j], bottom, top),
       },
       {
         corners: [at(left[i], top), at(right[i], top), at(right[j], top), at(left[j], top)],
         normals: repeat([0, 1, 0]),
+        uvs: [
+          [run[i], 0],
+          [run[i], width],
+          [run[j], width],
+          [run[j], 0],
+        ],
       },
     ];
   });
@@ -114,6 +140,7 @@ export const ribbonArrays = (path: Path, along: Range, up: Range, width: number)
     {
       corners: [at(left[0], bottom), at(right[0], bottom), at(right[0], top), at(left[0], top)],
       normals: repeat(startFacing),
+      uvs: upright(0, width, bottom, top),
     },
     {
       corners: [
@@ -123,6 +150,7 @@ export const ribbonArrays = (path: Path, along: Range, up: Range, width: number)
         at(left[last], top),
       ],
       normals: repeat(endFacing),
+      uvs: upright(0, width, bottom, top),
     },
   ];
   const quads = [...strips, ...caps];
@@ -130,6 +158,21 @@ export const ribbonArrays = (path: Path, along: Range, up: Range, width: number)
   return {
     positions: new Float32Array(quads.flatMap((quad) => quad.corners.flat())),
     normals: new Float32Array(quads.flatMap((quad) => quad.normals.flat())),
+    uvs: new Float32Array(quads.flatMap((quad) => quad.uvs.flat())),
     indices: quads.flatMap((quad, index) => trianglesFor(quad, index * 4)),
+  };
+};
+
+/** Several ribbons as one set of buffers, so a wall's many small trims are drawn in one go. */
+export const joinRibbons = (ribbons: readonly RibbonArrays[]): RibbonArrays => {
+  const firsts = ribbons.map((_, index) =>
+    ribbons.slice(0, index).reduce((sum, { positions }) => sum + positions.length / 3, 0),
+  );
+
+  return {
+    positions: new Float32Array(ribbons.flatMap(({ positions }) => [...positions])),
+    normals: new Float32Array(ribbons.flatMap(({ normals }) => [...normals])),
+    uvs: new Float32Array(ribbons.flatMap(({ uvs }) => [...uvs])),
+    indices: ribbons.flatMap(({ indices }, index) => indices.map((at) => at + firsts[index])),
   };
 };

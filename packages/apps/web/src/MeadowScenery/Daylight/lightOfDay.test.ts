@@ -11,15 +11,15 @@ const minuteMs = 60_000;
 describe("daylightIn", () => {
   it("lights the meadow by the owner's day, whatever the hour where the viewer is", () => {
     expect(daylightIn("Europe/London", londonAfternoon)).toEqual({
-      sky: "#d7e9e9",
-      surround: "#b4d4d8",
-      ambient: "#ffffff",
+      sky: "#7fb3b4",
+      surround: "#3f9196",
+      ambient: "#d5e4f2",
       ambientIntensity: 1.05,
-      sun: "#ffffff",
+      sun: "#fff3da",
       sunIntensity: 1.8,
     });
     expect(daylightIn("Asia/Tokyo", londonAfternoon)).toMatchObject({
-      surround: "#647fa3",
+      surround: "#23506f",
       sunIntensity: 0.8,
     });
   });

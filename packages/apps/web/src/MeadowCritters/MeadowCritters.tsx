@@ -33,6 +33,7 @@ import type { PlacedFurniture } from "../furniture/footprint";
 import { tankLooksAt, tankLooksFrom } from "../furniture/tankLooks";
 import { HeldStill } from "../FurnitureModel/heldStill";
 import { petHaunts } from "../pets/petPlaces";
+import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
 import { useWallClock } from "../useWallClock";
 import { BathTime } from "./BathTime/BathTime";
 import { BlurAnchors } from "./BlurAnchors/BlurAnchors";
@@ -45,7 +46,6 @@ import { PlayTime } from "./PlayTime/PlayTime";
 import { SpeechAnchors } from "./SpeechAnchors/SpeechAnchors";
 import { Stations } from "./Stations/Stations";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
-import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import { useTrips } from "./useTrips";
 import { WalkingCritter } from "./WalkingCritter/WalkingCritter";
 

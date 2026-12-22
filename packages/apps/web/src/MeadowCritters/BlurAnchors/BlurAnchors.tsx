@@ -80,6 +80,12 @@ export const BlurAnchors = ({ blurs, places, critters, whereabouts }: BlurAnchor
       middle.project(camera);
       edge.project(camera);
 
+      // Behind the camera, once it's in close, where it would come out upside down.
+      if (middle.z > 1) {
+        blur.dataset.shown = "false";
+        continue;
+      }
+
       const x = ((middle.x + 1) / 2) * size.width;
       const y = ((1 - middle.y) / 2) * size.height;
       const radius = (Math.abs(edge.x - middle.x) / 2) * size.width;

@@ -34,12 +34,13 @@ const previewBuild = (plan: BuildPlan, view: PlanView, paths: readonly Path[]): 
     path,
     tone: "add",
     openings: [],
+    house: null,
   }));
   const ends = paths
     .flatMap((path) => [path[0], path[path.length - 1]])
     .filter((at, index, all) => all.findIndex((other) => distance(other, at) < 1e-6) === index)
     .filter((at) => !view.posts.some((post) => distance(post.at, at) < 1e-6))
-    .map((at, index) => ({ id: `draft post ${index}`, at, tone: "add" as const }));
+    .map((at, index) => ({ id: `draft post ${index}`, at, tone: "add" as const, house: null }));
 
   return {
     ...view,

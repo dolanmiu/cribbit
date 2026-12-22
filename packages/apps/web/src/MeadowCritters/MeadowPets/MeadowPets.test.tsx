@@ -77,8 +77,8 @@ describe("MeadowPets", () => {
 
     expect(renderer.scene.find(named("pet bean")).findAll(named("empty bowl"))).toHaveLength(0);
 
-    await renderer.fireEvent(renderer.scene.find(named("pet bean")), "onPointerDown", {
-      button: 0,
+    await renderer.fireEvent(renderer.scene.find(named("pet bean")), "onClick", {
+      delta: 0,
       stopPropagation: () => {},
     });
 

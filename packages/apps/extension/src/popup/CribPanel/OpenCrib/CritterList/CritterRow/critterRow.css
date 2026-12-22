@@ -55,7 +55,7 @@
   background: var(--portrait-bg);
   box-shadow:
     0 0 0 1px var(--hairline),
-    0 3px 8px rgb(83 105 93 / 14%);
+    0 3px 8px rgb(22 44 56 / 14%);
 }
 
 .critter-row__portrait[data-species="rabbit"] {
