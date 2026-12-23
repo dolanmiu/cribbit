@@ -14,7 +14,8 @@ import {
   type Vec2,
 } from "@cribbit/crib/ground";
 
-import { critterPlaces, wanderEvery } from "../places/critterPlaces";
+import { critterPlaces } from "../places/critterPlaces";
+import { wanderEvery } from "../places/restingSpots";
 
 const household = 5;
 const blockers = groundBlockers(household);

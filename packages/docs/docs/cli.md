@@ -285,8 +285,9 @@ task, without restarting anything.
 `cribbit agents limit off` lifts it. The limit is kept in `agents.json` beside the terminal's other
 files, and each agent at work holds a turn in its `agent-turns` folder, named for the terminal
 holding it. A terminal that ends without giving its turns back, such as one that crashed, frees
-them as soon as another looks. Chats on a critter's breaks are short and don't take a turn. The
-desktop app keeps to the same limit, takes its turns from the same folder, and sets the limit under
+them as soon as another looks. Chats on a critter's breaks are short and don't take a turn. Nor does
+[answering another critter](./crib-tools.md#asking-another-critter), since the agent that asked is
+holding one, so one more agent than the limit may work for a moment. The desktop app keeps to the same limit, takes its turns from the same folder, and sets the limit under
 **Agents at once** on its Crib page.
 
 ## The crib's tools
@@ -317,8 +318,9 @@ Cribbit credentials of its own. See [Crib tools](./crib-tools.md) for each tool'
   copies a board, and **`keep_note_here`** stops copying it.
 - **`read_whiteboard`** reads a whiteboard's diagrams and their Mermaid source,
   **`draw_diagram`** draws one or redraws it, and **`erase_diagram`** takes one away.
-- **`list_critters`** lists the household's critters and what each has on, and **`queue_task`**
-  gives one a task, so an agent can share a job out between checkouts.
+- **`list_critters`** lists the household's critters, what each is there for and what it has on.
+  **`ask_critter`** walks over to one and asks it something, and **`queue_task`** gives one a task,
+  so an agent can share a job out between checkouts.
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.

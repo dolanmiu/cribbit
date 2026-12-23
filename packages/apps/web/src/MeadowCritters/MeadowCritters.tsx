@@ -12,6 +12,7 @@ import {
   type Sheet,
   type StoredBrief,
   type StoredChat,
+  type StoredConsult,
   type StoredCritter,
   type StoredPet,
   type StoredPlanting,
@@ -30,6 +31,7 @@ import {
 } from "@cribbit/crib/ground";
 
 import { chattingAt } from "../chats/speech";
+import { visitorsAt } from "../consults/consultSpeech";
 import { auraOf } from "../critters/needs/aura";
 import { critterPlaces } from "../critters/places/critterPlaces";
 import { cookingAt } from "../critters/places/kitchenPlaces";
@@ -84,6 +86,8 @@ type MeadowCrittersProps = {
   readonly chosen: string | null;
   /** The chats critters' agents are having, which bring them to the bench. */
   readonly chats: readonly StoredChat[];
+  /** What critters are asking each other, which brings whoever's asked to its desk; none if left out. */
+  readonly consults?: readonly StoredConsult[];
   /** Each speech bubble showing, by the critter it's over, which this keeps over its head. */
   readonly bubbles: ReadonlyMap<string, HTMLElement>;
   /** The blur ready over each critter, which this shows over one in the shower or the bath. */
@@ -100,6 +104,9 @@ type MeadowCrittersProps = {
 
 /** Nobody described yet, so every critter works at a computer. */
 const noBriefs: readonly StoredBrief[] = [];
+
+/** Nobody asking anybody anything. */
+const noConsults: readonly StoredConsult[] = [];
 
 /** No pets, nor anything for them, in a crib that has none yet. */
 const noPets: readonly StoredPet[] = [];
@@ -133,6 +140,7 @@ const lookAgainMs = 1000;
  * goes to a piece for that need, or the need's own spot, unless it needs you.
  * A critter whose agent is chatting with another's meets it at the bench, if
  * it has nothing else to do, with what's said over their heads (`SpeechAnchors`).
+ * One whose agent asks another's something walks over to its desk to do it.
  * A critter washing goes to the shower or the bath, the towel rail and the
  * basin, with suds and steam about it (`BathTime`) and a blur over it while
  * it's in the water (`BlurAnchors`); a grubby one trails stink, and a clean
@@ -160,6 +168,7 @@ export const MeadowCritters = memo(
     chosen,
     briefs = noBriefs,
     chats,
+    consults = noConsults,
     bubbles,
     blurs = noBlurs,
     onUsers,
@@ -186,6 +195,7 @@ export const MeadowCritters = memo(
     const nowMs = useWallClock(lookAgainMs);
     const minute = minuteAt(clock, nowMs);
     const chatting = chattingAt(chats, nowMs);
+    const visitors = visitorsAt(consults, critters, nowMs);
     const needs = critters.map((critter) => critterNeedsAt(critter, minute));
     const places = critterPlaces(
       critters.map((critter, slot) => ({
@@ -195,6 +205,7 @@ export const MeadowCritters = memo(
         bathing: bathStageAt(needs[slot], critter.order, minute),
         sentTo: orderedPieceAt(critter.order, minute),
         chatting: chatting.has(critter.id),
+        visitor: visitors.get(critter.id) ?? null,
         toLookOver: workToReview(tasks, critter.id).length > 0,
       })),
       still ? 0 : nowMs,

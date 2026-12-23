@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 
-import type { StoredChat, StoredCritter } from "@cribbit/crib";
+import type { StoredChat, StoredConsult, StoredCritter } from "@cribbit/crib";
 
 import { speechOf } from "../chats/speech";
 import { tableTalk } from "../chats/tableTalk";
+import { consultSpeech } from "../consults/consultSpeech";
 import { useWallClock } from "../useWallClock";
 
 import "./chatBubbles.css";
@@ -13,6 +14,8 @@ const lookAgainMs = 1000;
 
 type ChatBubblesProps = {
   readonly chats: readonly StoredChat[];
+  /** What critters are asking each other at their desks. */
+  readonly consults?: readonly StoredConsult[];
   readonly critters: readonly (Pick<StoredCritter, "id" | "name" | "meal"> &
     Partial<Pick<StoredCritter, "status" | "errand">>)[];
   /** Who's sat at each dining table, by the table's id, who talk over their meal. */
@@ -73,10 +76,18 @@ const Bubble = ({ critterId, name, words, bubbles }: BubbleProps) => {
  * said it, and a thought over whoever's agent is thinking of the next. They
  * sit on the page over the meadow, which keeps each over its critter
  * (`SpeechAnchors`), and never take a click from it. Critters sat at a table
- * together talk over their meal, a line at a time (`tableTalk`). One whose
- * agent's tool didn't work says why, until it uses its next.
+ * together talk over their meal, a line at a time (`tableTalk`). One that has
+ * walked over to ask another something says what, and the other answers
+ * (`consultSpeech`). One whose agent's tool didn't work says why, until it
+ * uses its next.
  */
-export const ChatBubbles = ({ chats, critters, tables = new Map(), bubbles }: ChatBubblesProps) => {
+export const ChatBubbles = ({
+  chats,
+  consults = [],
+  critters,
+  tables = new Map(),
+  bubbles,
+}: ChatBubblesProps) => {
   const nowMs = useWallClock(lookAgainMs);
   const names = new Map(critters.map(({ id, name }) => [id, name]));
   const meals = new Map(critters.map(({ id, meal }) => [id, meal]));
@@ -86,17 +97,19 @@ export const ChatBubbles = ({ chats, critters, tables = new Map(), bubbles }: Ch
       ? [{ critterId: id, words: errand.problem }]
       : [],
   );
-  const chatter = speechOf(chats, nowMs).filter(
-    ({ critterId }) => !troubles.some((said) => said.critterId === critterId),
-  );
-  // A critter in an agents' chat on the bench isn't at a table, but its chat would come first.
-  const talk = tableTalk(tables, meals, nowMs).filter(
-    ({ critterId }) => ![...troubles, ...chatter].some((said) => said.critterId === critterId),
-  );
-  const speech = [...troubles, ...chatter, ...talk].flatMap(({ critterId, words }) => {
+  // Then work: what critters ask each other comes before a chat, or talk at the table.
+  const said = [
+    ...troubles,
+    ...consultSpeech(consults, nowMs),
+    ...speechOf(chats, nowMs),
+    ...tableTalk(tables, meals, nowMs),
+  ];
+  // Each critter has one bubble, for the first of what it has to say.
+  const speech = said.flatMap(({ critterId, words }, index) => {
     const name = names.get(critterId);
+    const isFirst = said.findIndex((each) => each.critterId === critterId) === index;
 
-    return name === undefined ? [] : [{ critterId, name, words }];
+    return name === undefined || !isFirst ? [] : [{ critterId, name, words }];
   });
 
   if (speech.length === 0) {

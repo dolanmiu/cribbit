@@ -10,6 +10,7 @@ import type {
   Sheet,
   StoredBrief,
   StoredChat,
+  StoredConsult,
   StoredCritter,
   StoredPlanting,
   StoredTank,
@@ -19,6 +20,7 @@ import type {
 import type {
   BriefStore,
   ChatStore,
+  ConsultStore,
   Delivery,
   KeepsakeStore,
   NewBrief,
@@ -26,6 +28,7 @@ import type {
   NewPlugin,
   Purse,
   RunnerWrites,
+  SheetStore,
   StoredHook,
   StoredKeepsake,
   StoredPlugin,
@@ -62,6 +65,7 @@ export type CribMember = {
  * the crib as every runner sees it, plus the walls and furniture it draws,
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
+ * what they ask each other,
  * the plugins they're given, the people who share it, the acorns it holds,
  * the tallies that turn up its treasures, the groceries in its larder,
  * how its fish tanks and terrariums have been kept, and what it has from the
@@ -81,6 +85,8 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   /** Who each critter somebody has described is, which its agent is told with every task. */
   readonly briefs: readonly StoredBrief[];
   readonly chats: readonly StoredChat[];
+  /** What each critter last asked another, and the answer. */
+  readonly consults: readonly StoredConsult[];
   /** The acorns finished tasks have earned the crib, less what its furniture cost. */
   readonly purse: Purse;
   /** The work done and looked over that turns up the crib's treasures. */
@@ -230,6 +236,13 @@ export type CribStore = RunnerWrites &
      * in when the desktop app runs it, as the terminal's does.
      */
     readonly chats: Pick<ChatStore, "watch" | "start" | "say" | "end">;
+    /**
+     * What critters walk over and ask each other, which a checkout's agent
+     * answers for its own when the desktop app runs it.
+     */
+    readonly consults: Pick<ConsultStore, "watch" | "answer">;
+    /** The crib's notes, one of which is what a critter goes by as it answers. */
+    readonly sheets: Pick<SheetStore, "read">;
     /**
      * Where a checkout's agent leaves a keepsake of its work, such as the
      * pull request it was delivered in, when the desktop app runs it.

@@ -4,6 +4,7 @@ import type { Firestore } from "firebase/firestore";
 import type { ToolErrands } from "../agents/errands";
 import {
   createBoardStore,
+  createConsultStore,
   createFurnishingsStore,
   createHouseholdStore,
   createKeepsakeStore,
@@ -46,6 +47,7 @@ export const cribToolsOn = (
   const sheets = createSheetStore(db);
   const household = createHouseholdStore(db);
   const tasks = createTaskWrites(db);
+  const consults = createConsultStore(db);
 
   return () =>
     createCribTools({
@@ -56,6 +58,7 @@ export const cribToolsOn = (
       sheets,
       household,
       tasks,
+      consults,
       newId: () => crypto.randomUUID(),
       errands,
     });

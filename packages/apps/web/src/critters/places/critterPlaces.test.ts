@@ -15,8 +15,9 @@ import {
 import type { AgentErrand } from "@cribbit/models";
 
 import { p } from "../../building/planFixtures.test-utils";
-import { critterPlaces, type PlaceableCritter, wanderEvery } from "./critterPlaces";
+import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
 import { cookingAt } from "./kitchenPlaces";
+import { wanderEvery } from "./restingSpots";
 
 const household = [
   { id: "pip", status: "working", activity: null, tending: null },
@@ -203,6 +204,33 @@ describe("critterPlaces", () => {
     });
     expect(back).toMatchObject({ place: "desk", spot: deskSpot(1) });
     expect(asking.place).toBe("you");
+  });
+
+  it("brings a critter to its desk to answer one who has come to ask it something", () => {
+    const beside = { x: deskSpot(1).x + 0.55, z: deskSpot(1).z };
+    const asking = { ...working("a", null), errand: errandAt(beside, { facing: -Math.PI / 2 }) };
+    const visited = (critter: Partial<PlaceableCritter>) =>
+      critterPlaces([asking, { ...working("b", null), visitor: "a", ...critter }]);
+    const [visitor, asked] = visited({});
+
+    expect(visitor).toMatchObject({ pose: "chat", spot: beside, arriveIn: 3 });
+    expect(asked).toMatchObject({ place: "desk", pose: "chat", spot: deskSpot(1) });
+    expect(asked.facing).toBeCloseTo(Math.PI / 2);
+
+    // It comes back from a break or a rest for it, but not from asking you something.
+    expect(visited({ tending: "hunger", status: "complete" })[1].spot).toEqual(deskSpot(1));
+    expect(visited({ status: "complete" })[1].spot).toEqual(deskSpot(1));
+    expect(visited({ status: "blocked" })[1].place).toBe("you");
+  });
+
+  it("puts down the tool in hand before it turns to a visitor", () => {
+    const { stand } = stations.letterbox;
+    const [, busy] = critterPlaces([
+      { ...working("a", null), errand: errandAt(deskSpot(1)) },
+      { ...working("b", null), visitor: "a", errand: errandAt(stand, { yard: "letterbox" }) },
+    ]);
+
+    expect(busy).toMatchObject({ place: "station", pose: "post", spot: stand });
   });
 
   it("is the same for everyone looking at the same crib", () => {

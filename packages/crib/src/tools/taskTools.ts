@@ -4,8 +4,10 @@ import { z } from "zod";
 import { limits, mostWaitedFor } from "@cribbit/models";
 
 import { knownAgents } from "../agents/knownAgents";
+import { isDescribed } from "../briefs/briefs";
 import type { TaskWrites } from "../firestore";
 import type { Household, HouseholdCritter, HouseholdStore } from "../firestore/householdStore";
+import { cutTo } from "../runner/reviews";
 import { isLive } from "../runner/runnerDuties";
 import type { CritterGoes } from "./pieceKeeping";
 import { said } from "./said";
@@ -38,6 +40,25 @@ export const sharingLimits = {
 /** The agents a task may ask for, by name, as an agent names them. */
 const agentIds = knownAgents.map(({ id }) => id).join(", ");
 
+/** How much of what a critter is there for an agent reads, choosing who to ask or give work. */
+const aboutLength = 300;
+
+/**
+ * What `critterId` is there for, in the words of whoever runs it, or `null`
+ * if they haven't said. One written by anyone else isn't what it goes by.
+ */
+const aboutOf = (
+  { briefs }: Household,
+  critterId: string,
+  runBy: string | undefined,
+): string | null => {
+  const brief = briefs.find((each) => each.critterId === critterId) ?? null;
+
+  return isDescribed(brief) && (runBy === undefined || runBy === brief.writtenBy)
+    ? cutTo(brief.prompt.trim(), aboutLength)
+    : null;
+};
+
 /** How a critter stands for work, as an agent reads it. */
 const critterLine = (
   household: Household,
@@ -55,6 +76,7 @@ const critterLine = (
     critter_id: critter.id,
     name: critter.name,
     you: critter.id === own,
+    about: aboutOf(household, critter.id, runner?.uid),
     takes_tasks: critter.home !== null,
     run_by: runner !== undefined && isLive(runner, nowMs) ? runner.displayName : null,
     status: critter.status,
@@ -80,7 +102,8 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
       title: "List the household's critters",
       description:
         "Lists the critters in the household's Cribbit crib, each the agent of one checkout: its " +
-        "id, its name (usually its checkout's folder), whether it takes tasks, whose computer " +
+        "id, its name (usually its checkout's folder), what it's there for if anyone has said, " +
+        "whether it takes tasks, whose computer " +
         "runs it now (null when nobody's does, so its tasks wait), its status, what it's " +
         "working on, and the tasks waiting in its queue. `you` marks your own critter.",
       inputSchema: z.object({}),

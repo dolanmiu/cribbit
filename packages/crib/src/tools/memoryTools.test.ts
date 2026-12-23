@@ -44,6 +44,7 @@ const connect = async (
           tasks: [],
           runners: [],
           holders: new Map(),
+          briefs: [],
         })),
       },
       tasks: { queue: vi.fn() },

@@ -210,6 +210,7 @@ export const IsometricRtsDemo = ({
               tanks={crib.tanks}
               plantings={crib.plantings}
               chats={crib.chats}
+              consults={crib.consults}
               bubbles={bubbles}
               blurs={blurs}
               lifted={buy.lifted}
@@ -244,6 +245,7 @@ export const IsometricRtsDemo = ({
         <ChatBubbles
           bubbles={bubbles}
           chats={crib.chats}
+          consults={crib.consults}
           critters={crib.critters}
           tables={diningTables(crib.furniture, users)}
         />

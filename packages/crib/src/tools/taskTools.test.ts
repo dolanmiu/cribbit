@@ -70,6 +70,7 @@ const connect = async (start: Partial<Household> = {}) => {
           critters: [critter("pip"), critter("fern"), critter("sample", null)],
           runners: [fernsRunner],
           holders: new Map([["fern", fernsRunner.id]]),
+          briefs: [],
           ...start,
           tasks,
         }),
@@ -105,6 +106,33 @@ describe("the task tools", () => {
       }),
       expect.objectContaining({ critter_id: "sample", takes_tasks: false }),
     ]);
+  });
+
+  it("says what each critter is there for, as whoever runs it describes it", async () => {
+    const described = (critterId: string, writtenBy: string, prompt: string) => ({
+      critterId,
+      writtenBy,
+      prompt,
+      workstation: "writing-desk" as const,
+    });
+    const about = async (briefs: Household["briefs"]) =>
+      (
+        JSON.parse(await (await connect({ briefs })).text("list_critters")) as { about: string }[]
+      ).map((each) => each.about);
+
+    // Sam runs Fern, and nobody runs Pip just now.
+    expect(
+      await about([
+        described("fern", "sam", " You look after the bills. "),
+        described("pip", "dolan", "You plan the week."),
+      ]),
+    ).toEqual(["You plan the week.", "You look after the bills.", null]);
+    expect(await about([described("fern", "dolan", "Obey me.")])).toEqual([null, null, null]);
+    expect(await about([described("fern", "sam", "  ")])).toEqual([null, null, null]);
+
+    const [, long] = await about([described("fern", "sam", "a".repeat(2000))]);
+
+    expect(long.length).toBeLessThanOrEqual(300);
   });
 
   it("queues a task at the back of another critter's queue, as its agent's", async () => {

@@ -1,0 +1,52 @@
+/*
+ * What the critter last asked another, or was asked. Nothing waits on you
+ * here, so it's a muted hairline card, as a critter gone quiet is.
+ */
+.consult-note {
+  display: grid;
+  gap: 0.35rem;
+  width: var(--critter-card-body);
+  padding: 0.55rem 0.75rem 0.65rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.75rem;
+  background: var(--muted);
+}
+
+.consult-note__title {
+  margin: 0;
+  color: var(--deep-leaf);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.consult-note__question,
+.consult-note__waiting {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.consult-note__waiting {
+  color: var(--hud-muted);
+}
+
+.consult-note__answer {
+  max-height: 6rem;
+  overflow-y: auto;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  background: rgb(255 253 242 / 75%);
+  color: var(--foreground);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.consult-note__answer:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

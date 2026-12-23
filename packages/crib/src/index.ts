@@ -1,5 +1,6 @@
 export { clockStopsAt, millisecondsPerMinute, minuteAt } from "./clock";
 export { asItComes, isDescribed, mayBrief, roleOf, type StoredBrief } from "./briefs/briefs";
+export { isWaitedOn, type StoredConsult } from "./consults/consults";
 export {
   type CritterNeeds,
   findLowestNeed,

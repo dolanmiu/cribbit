@@ -5,7 +5,6 @@ import {
   type PermissionOption,
   type PermissionOptionKind,
   PROTOCOL_VERSION,
-  RequestError,
   type RequestPermissionOutcome,
   type StopReason,
   type Stream,
@@ -14,6 +13,7 @@ import {
 
 import type { AgentActivity, SpendCost } from "@cribbit/models";
 
+import { agentFailure } from "./acpFailure";
 import { sessionRole } from "./acpRole";
 import { openSession } from "./acpSessions";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
@@ -99,9 +99,6 @@ const turnUpdates = new Set([
 /** What the person hears when the agent hasn't stopped for their message yet. */
 const stillFinishing =
   "The agent hasn't stopped to hear your message yet. It gets it as soon as its turn ends.";
-
-/** JSON-RPC's code for a request an agent refuses until someone signs in to it. */
-const authRequired = -32000;
 
 /** The longest summary kept from what the agent last said. */
 const summaryLength = 300;
@@ -370,13 +367,14 @@ export const runAcpTask = async (
       }
     });
   } catch (error) {
-    if (error instanceof RequestError && error.code === authRequired) {
-      return {
-        ok: false,
-        summary: "The agent needs signing in: set its API key, or sign in to it once on its own.",
-      };
+    const failure = agentFailure(error);
+
+    if (failure === null) {
+      throw error;
     }
 
-    throw error;
+    return task.signal.aborted
+      ? unanswered.stopped
+      : { ok: false, summary: failure.slice(0, summaryLength), spent: spending.spent() };
   }
 };

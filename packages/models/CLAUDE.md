@@ -35,6 +35,7 @@ cribs/{cribId}/cards/{cardId}        CardDocument (one card on a kanban board)
 cribs/{cribId}/sheets/{sheetId}      SheetDocument (a filing cabinet's note or a whiteboard's diagram)
 cribs/{cribId}/plugins/{pluginId}    PluginDocument (a remote MCP server critters use, by address and piece only)
 cribs/{cribId}/chats/{chatId}        ChatDocument (two critters' agents chatting on the bench)
+cribs/{cribId}/consults/{critterId}  ConsultDocument (what a critter last asked another, and the answer)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
 ```
@@ -99,6 +100,10 @@ change.
 A pair of critters keeps one chat document (`chatDocumentId`), started over
 for each chat, so chats never pile up. A schema can only count a list's
 items, so the rules hold each line to `chatSettings.lineLength` themselves.
+
+A critter keeps one consult document, under its own id, which its next
+question to another critter writes over. `askId` tells the two apart, so an
+answer never lands on a question it wasn't given to.
 
 A keepsake is written once and never changed, so it lives in a collection of
 its own rather than on its task, which runners and players keep moving along.

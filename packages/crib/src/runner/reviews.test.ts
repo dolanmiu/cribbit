@@ -127,6 +127,18 @@ describe("promptFor", () => {
     );
   });
 
+  it("says it can ask the others, where another critter has an agent to answer", () => {
+    const { critters, tasks } = sampleCrib();
+    const housing = (homes: Record<string, string>) => ({
+      tasks,
+      critters: critters.map((critter) => ({ ...critter, home: homes[critter.id] ?? null })),
+    });
+    const mine = task("a", { critterId: "pip" });
+
+    expect(promptFor(mine, housing({ pip: "h1", bramble: "h2" }))).toMatch(/ask_critter asks one/);
+    expect(promptFor(mine, housing({ pip: "h1" }))).not.toMatch(/ask_critter/);
+  });
+
   it("tells the agent which critter's agent queued work for it", () => {
     const crib = sampleCrib();
     const [pip] = crib.critters;

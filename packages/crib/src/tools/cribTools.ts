@@ -7,6 +7,7 @@ import type { ToolErrands } from "../agents/errands";
 import type { FurnishingsStore, NewHook, StandingPiece } from "../firestore";
 import { furnitureSpecs } from "../furniture/catalogue";
 import { hookValueProblem } from "../furniture/hooks";
+import { type AskToolsContext, registerAskTools } from "./askTools";
 import type { BoardToolsContext } from "./boardAccess";
 import { registerBoardCopyTools } from "./boardCopyTools";
 import { registerBoardTools } from "./boardTools";
@@ -34,6 +35,8 @@ export type CribToolsContext = Omit<
    * as when someone gives their own the crib's tools with `cribbit mcp`.
    */
   readonly errands?: ToolErrands;
+  /** What critters ask each other, which only one with `errands` to walk it over can add to. */
+  readonly consults?: AskToolsContext["consults"];
 };
 
 /** What an agent sends to show something on a hook. */
@@ -104,7 +107,7 @@ export const hookFrom = (
  * feed the meadow. Each is used by the critter itself, where it stands in
  * the crib (`withErrands`).
  */
-export const createCribTools = ({ errands, ...given }: CribToolsContext): McpServer => {
+export const createCribTools = ({ errands, consults, ...given }: CribToolsContext): McpServer => {
   const context = { ...given, goTo: errands?.goTo };
   const { cribId, critterId, uid, store } = context;
   const server = new McpServer({ name: "cribbit", version: "1.0.0" });
@@ -206,6 +209,10 @@ export const createCribTools = ({ errands, ...given }: CribToolsContext): McpSer
   registerMemoryTools(server, context);
   registerWhiteboardTools(server, context);
   registerTaskTools(server, context);
+
+  if (errands !== undefined && consults !== undefined) {
+    registerAskTools(server, { ...given, goTo: errands.goTo, consults });
+  }
 
   return server;
 };

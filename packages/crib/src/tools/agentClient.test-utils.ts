@@ -3,7 +3,7 @@ import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server"
 import type { ToolErrands } from "../agents/errands";
 import type { BoardCard, BoardLayout, NewLayout } from "../furniture/board";
 import type { NewSheet, Sheet } from "../furniture/sheets";
-import type { Destination } from "../ground/places/toolPlaces";
+import type { Destination, Neighbour } from "../ground/places/toolPlaces";
 
 /** A reply from the crib's tools, as an agent reads it. */
 export type Reply = {
@@ -56,7 +56,7 @@ export const connectAgent = async (server: McpServer) => {
  * tool sent it, and what it would say over its head of those that failed.
  */
 export const errandsAtOnce = () => {
-  const went: { readonly tool: string; readonly to: Destination }[] = [];
+  const went: { readonly tool: string; readonly to: Destination | Neighbour }[] = [];
   const problems: string[] = [];
   let using = "";
   const errands: ToolErrands = {

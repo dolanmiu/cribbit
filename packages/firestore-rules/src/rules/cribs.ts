@@ -17,6 +17,7 @@ import {
   stored,
   unchanged,
 } from "./conditions";
+import { createConsultsRules } from "./consults";
 import {
   createChatsRules,
   createCrittersRules,
@@ -243,6 +244,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get chats(): void {
       return this.defineModel(createChatsRules(root));
+    }
+
+    get consults(): void {
+      return this.defineModel(createConsultsRules(root));
     }
 
     get runners(): void {

@@ -256,6 +256,11 @@ const memoryBrief =
   "Before you start, read what you remember from earlier tasks with read_memory. Before you " +
   "end, if you learned something a later task would want to know, keep it with write_memory.";
 
+/** What a task tells its agent where there's another critter it could ask. */
+const askingBrief =
+  "If another critter in the household would know something you need, list_critters says who " +
+  "they are, and ask_critter asks one.";
+
 /** The work a task asks its agent for, new or taken up again. */
 const workFor = (task: QueuedTask, crib: Pick<RunningCrib, "tasks" | "critters">): string => {
   const earlier = crib.tasks.find(({ id }) => id === task.followUpOf);
@@ -287,9 +292,18 @@ const workFor = (task: QueuedTask, crib: Pick<RunningCrib, "tasks" | "critters">
  *
  * A task that only looks into something starts by saying so, since its
  * agent can't change anything, and asks for what it found to be filed as a
- * note, where the household reads it.
+ * note, where the household reads it. An agent with neighbours whose agents
+ * could help is told it can ask them.
  */
 export const promptFor = (
   task: QueuedTask,
   crib: Pick<RunningCrib, "tasks" | "critters">,
-): string => [...(task.scout ? [lookingBrief] : []), workFor(task, crib), memoryBrief].join("\n\n");
+): string =>
+  [
+    ...(task.scout ? [lookingBrief] : []),
+    workFor(task, crib),
+    memoryBrief,
+    ...(crib.critters.some(({ id, home }) => id !== task.critterId && home !== null)
+      ? [askingBrief]
+      : []),
+  ].join("\n\n");

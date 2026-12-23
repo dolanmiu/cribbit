@@ -99,6 +99,7 @@ export const sampleCrib = (): InhabitedCrib => {
     boards: { layouts: [], cards: [] },
     sheets: [],
     chats: [],
+    consults: [],
     purse: startingPurse,
     tallies: startingTallies,
     larder: emptyLarder,

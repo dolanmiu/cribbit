@@ -421,6 +421,18 @@ as paper on the page, so the words read at any zoom, and
 `src/MeadowCritters/SpeechAnchors` keeps each over its critter's head every
 frame, leaning two close together apart (`bubbleLean`).
 
+## Asking each other
+
+A critter whose agent asks another's something walks to its desk on an errand
+like any other, with no piece and no yard fitting (`poseOn` has it chat).
+Everything else follows from the crib's `consults` in the snapshot:
+`src/consults/consultSpeech.ts` says what's over whose head (`consultSpeech`:
+the question and a thought, then the answer for `answerLingerMs`) and who is
+at whose desk (`visitorsAt`), which `critterPlaces` brings to its desk and
+turns to its visitor. `ChatBubbles` puts it ahead of chats and table talk,
+behind a tool that didn't work. `LifeHud/CritterCard/ConsultNote` keeps the
+latest exchange on both critters' cards for an hour, whole.
+
 ## Scene
 
 The look is Townscaper's: an inked island in a mirrored sea. `DESIGN.md` says

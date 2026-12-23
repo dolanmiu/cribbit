@@ -24,6 +24,9 @@ A critter's body is how its agent acts. To use your calendar, it walks to the ca
 first, and the call waits until it gets there. So what you see in the village is what your agents are
 really doing. See [Crib tools](./crib-tools.md#tools-wait-for-the-walk).
 
+Each critter is the one to ask about what it looks after. When one needs to know something another
+knows, it walks over, asks, and goes back to its desk with the answer.
+
 ## Why Cribbit?
 
 Most AI tools are built for raw speed and maximum throughput. Cribbit starts from a

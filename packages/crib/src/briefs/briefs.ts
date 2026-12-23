@@ -56,3 +56,11 @@ export const roleOf = (
     prompt.trim(),
     ...(workstation === "writing-desk" ? [atWritingDesk] : []),
   ].join("\n\n");
+
+/**
+ * Who a critter is to an agent on `uid`'s computer: only their own word counts
+ * there, so one somebody else wrote is passed over, as is one never written or
+ * taken back. Its agent is then as it comes, and this is `null`.
+ */
+export const ownRole = (name: string, brief: StoredBrief | null, uid: string): string | null =>
+  isDescribed(brief) && brief.writtenBy === uid ? roleOf(name, brief) : null;

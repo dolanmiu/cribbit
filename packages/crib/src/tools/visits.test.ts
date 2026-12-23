@@ -54,6 +54,7 @@ const connect = async () => {
           tasks: [],
           runners: [],
           holders: new Map(),
+          briefs: [],
         })),
       },
       tasks: { queue: vi.fn() },
@@ -63,7 +64,7 @@ const connect = async () => {
   );
 
   const visits = () =>
-    went.map(({ to }) => ("yard" in to ? to.yard : "furnitureId" in to ? to.furnitureId : to.kind));
+    went.map(({ to }) => ("yard" in to ? to.yard : "furnitureId" in to ? to.furnitureId : to));
 
   return { call, went, visits, problems };
 };

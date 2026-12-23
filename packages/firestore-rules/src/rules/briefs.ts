@@ -4,6 +4,7 @@ import { type BriefDocument, collections, type LeaseDocument } from "@cribbit/mo
 
 import { allOf, anyOf, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
 import { createContentRules } from "./contentRules";
+import { runsCritter } from "./leases";
 import type { RootFunctions } from "./rootFunctions";
 import { isLiveRunner } from "./runners";
 
@@ -23,10 +24,7 @@ export const createBriefsRules = (root: RootFunctions): IFirestoreRulesModelCons
   const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(critterId)`;
   const holder = `get(${lease}).data`;
   const isHeld = allOf(`exists(${lease})`, isLiveRunner(field<LeaseDocument>(holder, "runner")));
-  const runsIt = allOf(
-    `exists(${lease})`,
-    `${field<LeaseDocument>(holder, "uid")} == ${signedInUid}`,
-  );
+  const runsIt = runsCritter("critterId");
   const wroteIt = `${field<BriefDocument>(stored, "writtenBy")} == ${signedInUid}`;
   const mayChange = anyOf(runsIt, allOf(`!(${isHeld})`, wroteIt));
   const written = [

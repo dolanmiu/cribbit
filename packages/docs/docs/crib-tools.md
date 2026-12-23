@@ -44,6 +44,8 @@ Tools that only look across the crib, such as `list_furniture`, `list_notes`, `l
 tools is used at the piece chosen for it. `cribbit mcp`, which serves an agent wired up by hand,
 walks no critter anywhere, so its tools work at once.
 
+`ask_critter` walks to a critter rather than a piece: see [Asking another critter](#asking-another-critter).
+
 ## Furniture and hooks
 
 Some furniture shows things from outside the crib, on its **hooks**. See
@@ -300,6 +302,34 @@ Erases a diagram for good.
 | ------------ | ------ | ---------------------------------------- |
 | `diagram_id` | string | The diagram's id, from `read_whiteboard` |
 
+## Asking another critter
+
+Each critter knows its own field: who you've said it is, what it remembers, and what it finished
+lately. An agent that needs some of that asks, rather than guess. Its critter walks over to the
+other's desk, puts the question, waits there for the answer, and walks back with it.
+
+The critter asked finishes any tool it has in hand, comes to its desk and turns to its visitor. Its
+own agent answers, in a conversation of its own, while any work it has under way carries on. It has
+no tools and no files as it answers, and whatever it asks to do is refused, so an answer only ever
+holds what the crib could read already. To have something looked up, give the critter a task with
+`queue_task`.
+
+Everyone in the crib can read what's asked and answered: it shows over the two critters' heads, and
+in full on both their cards. Each answer is one more agent's turn, on the computer that runs the
+critter asked.
+
+### `ask_critter`
+
+Asks a critter something and gives back what it says. It has 3 minutes to answer. One agent asks at
+most 10 questions. A critter whose computer is off is asleep and one without an agent can't answer,
+and either way the agent hears so without the walk. `cribbit mcp` doesn't offer this tool, since it
+has no critter to walk over.
+
+| Input        | Type   | What it is                                                 |
+| ------------ | ------ | ---------------------------------------------------------- |
+| `critter_id` | string | Which critter, from `list_critters`                        |
+| `question`   | string | What to ask, with all the critter needs, in 500 characters |
+
 ## Sharing work out
 
 An agent can see who else is in the household and give one of them a task. The task joins the back
@@ -315,9 +345,10 @@ household in it.
 
 ### `list_critters`
 
-Lists the household's critters: each one's id, name (usually its checkout's folder), whether it
-takes tasks, whose computer runs it now, its status, what it's working on and what waits in its
-queue. `you` marks the agent's own critter. Read-only.
+Lists the household's critters: each one's id, name (usually its checkout's folder), what it's
+there for (`about`, the start of [its description](./the-meadow.md#who-a-critter-is), if the person
+who runs it wrote one), whether it takes tasks, whose computer runs it now, its status, what it's
+working on and what waits in its queue. `you` marks the agent's own critter. Read-only.
 
 ### `queue_task`
 
