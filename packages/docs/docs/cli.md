@@ -282,6 +282,9 @@ across every terminal running there. A task past the limit stays queued, and its
 task, without restarting anything.
 
 `cribbit agents` says what the limit is and how many agents are at work now, and
+An agent [answering another critter](./crib-tools.md#asking-another-critter) doesn't wait for a turn,
+since the agent that asked is holding one, so for those few seconds one more may work than you said.
+
 `cribbit agents limit off` lifts it. The limit is kept in `agents.json` beside the terminal's other
 files, and each agent at work holds a turn in its `agent-turns` folder, named for the terminal
 holding it. A terminal that ends without giving its turns back, such as one that crashed, frees
