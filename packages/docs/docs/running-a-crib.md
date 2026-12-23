@@ -557,6 +557,30 @@ At a writing desk the agent works in an empty folder, with `villageToolsOnly` se
 leave its own tools, and any MCP servers its person set up, off. Other agents can't be told that, so
 they get the same treatment as one that only looks (`keptFrom`, `lookingMode`).
 
+### When the critter works
+
+A critter's schedule lives in `cribs/{cribId}/schedules/{critterId}`: its shifts, what someone last
+asked for, the time zone the times are in, and who wrote it. A shift is some days of the week, some
+times of day and the work to do. The rules hold it to the same people as who the critter is, and a
+runner follows only its own person's.
+
+The runner holding the critter does two things with it (`startScheduling`), as the crib changes and
+every `dutyTickSeconds`:
+
+- **Works out what was asked.** **Set** writes the words as they were typed. The runner gives them to
+  the critter's own agent with the schedule so far and the time where the person is, in an empty
+  folder with no tools (`schedulePrompt`). The agent replies with the whole schedule as JSON, which is
+  kept only if all of it can be read (`workedOutFrom`). Otherwise the ask keeps why not, for the card.
+  It has `workOutWithinSeconds` (120).
+- **Starts what's due.** Each shift keeps the last start that was seen to, `startedAtMs`. When a later
+  one has passed (`shiftsDue`), the runner queues the shift's task and moves `startedAtMs` on in one
+  transaction, so two runners never both start it. Only the latest start that has passed counts, so
+  days of missed starts come to one.
+
+A shift the agent left alone keeps its `startedAtMs`. A new or changed one counts from when the agent
+was asked, so it never starts for a time that had already gone. A shift whose last task is still to
+do waits.
+
 ### What the agent is doing
 
 Each step an agent takes at its desk has a kind in ACP (reading, editing, searching, running a

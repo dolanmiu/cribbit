@@ -83,7 +83,10 @@ whoever started it is named as having done so. A consult lives under the
 critter asking, and only whoever holds that critter's lease (`runsCritter`)
 asks as it or gives up. Only whoever holds the asked critter's lease answers,
 once, changing nothing else, so nobody puts words in another person's
-critter's mouth. People join only by writing their own
+critter's mouth. Who a critter is (`briefs`) and when it works (`schedules`)
+direct an agent on somebody's computer, so both go through
+`createDirectingRules`: only whoever runs the critter writes one, or whoever
+wrote it last while nothing does, and nobody deletes one. People join only by writing their own
 membership, either in the batch that founds the crib or with an open invite to
 that crib. Anything not matched is denied.
 

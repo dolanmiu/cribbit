@@ -104,6 +104,9 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
         cribs.removePlugin(cribId, pluginId).catch(reportFailedWrite);
       },
       writeBrief: (critterId, brief) => cribs.briefs.write(cribId, uid, critterId, brief),
+      editSchedule: async (critterId, edit) => {
+        await cribs.schedules.change(cribId, uid, critterId, edit);
+      },
       withdrawTask: (taskId) => {
         cribs.withdraw(cribId, taskId).catch(reportFailedWrite);
       },

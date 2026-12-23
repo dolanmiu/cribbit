@@ -12,6 +12,7 @@ import {
   createPetStore,
   createPluginStore,
   createRunnerWrites,
+  createScheduleStore,
   createSheetStore,
   createTankStore,
   createTaskWrites,
@@ -75,6 +76,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
     sheets: createSheetStore(db),
     keepsakes: createKeepsakeStore(db),
     briefs: createBriefStore(db),
+    schedules: createScheduleStore(db),
     async openCrib(account, preferred) {
       const memberships = await listMemberships(db, account.uid);
       const chosen =

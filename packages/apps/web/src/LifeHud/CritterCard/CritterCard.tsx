@@ -8,6 +8,7 @@ import {
   mergesWhenAccepted,
   openQuestion,
   type QueuedTask,
+  type ScheduleEdit,
   spendWords,
   workToReview,
 } from "@cribbit/crib";
@@ -23,13 +24,14 @@ import { BriefLine } from "./BriefLine/BriefLine";
 import { ConsultNote } from "./ConsultNote/ConsultNote";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
 import { QuietNotice } from "./QuietNotice/QuietNotice";
+import { SchedulePanel } from "./SchedulePanel/SchedulePanel";
 import { taskList } from "./TasksPanel/taskList";
 import { TasksPanel } from "./TasksPanel/TasksPanel";
 
 import "../hudCard.css";
 import "./critterCard.css";
 
-type CritterView = "needs" | "tasks";
+type CritterView = "needs" | "tasks" | "schedule";
 
 type CritterCardProps = {
   critter: Critter;
@@ -42,6 +44,7 @@ type CritterCardProps = {
   onAnswer: (critterId: string, questionId: string, answer: PermissionAnswer) => Promise<void>;
   onReview: (taskId: string, verdict: ReviewVerdict, followUp: string | null) => Promise<void>;
   onBrief: (critterId: string, brief: NewBrief) => Promise<void>;
+  onSchedule: (critterId: string, edit: ScheduleEdit) => Promise<void>;
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */
@@ -68,7 +71,8 @@ const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
 
 /**
  * The selected critter, raised out of the tray while Live is the mode, as the
- * build palette is in Build: its needs, or its tasks and a line to add one.
+ * build palette is in Build: its needs, its tasks and a line to add one, or
+ * when it works and a line to say so.
  * The view stays put as the selection moves, so a player can go down the
  * household handing out work. Whatever its agent waits on someone to allow
  * sits above both, so it is answered whichever view is up, and then the
@@ -88,6 +92,7 @@ export const CritterCard = ({
   onAnswer,
   onReview,
   onBrief,
+  onSchedule,
 }: CritterCardProps) => {
   const titleId = useId();
   const { account } = useSignedIn();
@@ -123,6 +128,9 @@ export const CritterCard = ({
                   {tasks.open}
                 </span>
               )}
+            </TabsTrigger>
+            <TabsTrigger className="critter-card__view" value="schedule">
+              Schedule
             </TabsTrigger>
           </TabsList>
         </header>
@@ -178,6 +186,14 @@ export const CritterCard = ({
             onUndo={onUndo}
             onWithdraw={onWithdraw}
             place={agentPlace(crib, critter.id, account.uid)}
+          />
+        </TabsContent>
+        <TabsContent className="critter-card__panel" value="schedule">
+          <SchedulePanel
+            crib={crib}
+            critter={critter}
+            key={critter.id}
+            onEdit={(edit) => onSchedule(critter.id, edit)}
           />
         </TabsContent>
       </Tabs>

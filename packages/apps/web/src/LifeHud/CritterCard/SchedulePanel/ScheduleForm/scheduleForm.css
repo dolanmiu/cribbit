@@ -1,0 +1,54 @@
+/* A line to say when a critter works, as the line that gives it a task (taskForm.css). */
+.schedule-form {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}
+
+.schedule-form__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The field is pressed into the paper, like a need bar's groove. */
+.schedule-form__input.schedule-form__input {
+  flex: 1 1 auto;
+  height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 0;
+  background: var(--rim);
+  box-shadow:
+    inset 0 0 0 1px var(--hairline),
+    inset 0 1px 2px rgb(22 44 56 / 14%);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+/* The groove replaces the input's focus ring, so it takes the controls' terracotta outline. */
+.schedule-form__input.schedule-form__input:focus-visible {
+  outline: 3px solid #b4756b;
+  outline-offset: 3px;
+}
+
+.schedule-form__input.schedule-form__input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.schedule-form__set.schedule-form__set {
+  height: 2.25rem;
+  padding: 0 1.1rem;
+  font-size: 0.95rem;
+}
+
+.schedule-form__note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+/* Darkened terracotta: plain terracotta is too faint for text. */
+.schedule-form__note[data-failed="true"] {
+  color: #84483f;
+}

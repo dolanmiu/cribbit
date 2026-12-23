@@ -25,6 +25,7 @@ export type RootFunctions = {
   readonly isPlan: BooleanFunction;
   readonly isCritter: BooleanFunction;
   readonly isBrief: BooleanFunction;
+  readonly isSchedule: BooleanFunction;
   readonly isTask: BooleanFunction;
   readonly isFurniture: BooleanFunction;
   readonly isHook: BooleanFunction;

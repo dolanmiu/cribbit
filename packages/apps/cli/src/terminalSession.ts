@@ -17,6 +17,7 @@ import {
   createKeepsakeStore,
   createPluginStore,
   createRunnerWrites,
+  createScheduleStore,
   createSheetStore,
   createTaskWrites,
   moveIn,
@@ -114,6 +115,7 @@ export const startTerminal = (
   const briefs = createBriefStore(db);
   const consults = createConsultStore(db);
   const sheets = createSheetStore(db);
+  const schedules = createScheduleStore(db);
   let stopped = false;
   let signIn: BrowserSignIn | null = null;
   let stopRunning: (() => Promise<void>) | null = null;
@@ -217,6 +219,7 @@ export const startTerminal = (
         emptyFolder: async () => services.chatFolder,
         consults,
         sheets,
+        schedules,
         agent: services.agent,
         runAgent: services.runAgent,
         turns: services.turns,

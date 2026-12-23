@@ -80,7 +80,7 @@ to open its card. **Escape** closes a card.
 
 ### A critter's card
 
-The chosen critter's card says who it is, then has two tabs.
+The chosen critter's card says who it is, then has three tabs.
 
 **Needs** shows its six needs as bars, with how it feels overall: _Feeling great_, _Content_, _A
 little frazzled_ or _Worn out_. When a need falls below about a fifth, the critter goes off to see
@@ -146,9 +146,12 @@ While the critter is at work, you have three choices for what you type:
   done since: see [taking a task back](./cli.md#taking-a-task-back). The terminal and the desktop
   app both can, on the computer that did the work.
 
+**Schedule** shows when the critter works without being asked, and what at. See
+[When a critter works](#when-a-critter-works).
+
 When a critter's agent wants to do something that needs your say-so, such as editing a file or
 running a command, its card says **Pip needs you** and what the agent wants to do, with what would
-actually run (such as the command, or the files it changes) beneath, above either tab: **Allow
+actually run (such as the command, or the files it changes) beneath, above every tab: **Allow
 once**, **Always allow** (for the rest of the task) or **Don't allow**. Only the answers the agent
 offers are there. Anyone in the crib can answer, and the first answer to arrive, here or in the
 terminal, is the one the agent gets.
@@ -183,10 +186,41 @@ still reach your files.
 
 :::
 
+### When a critter works
+
+A critter with an agent can work to a weekly schedule. Open its **Schedule** and say when it should
+work and what at, in your own words, up to 500 characters:
+
+> Weekdays at 8, read my calendar and tell me what's on. Fridays at 5, go through the week's receipts.
+
+Press **Set**. The critter's own agent turns that into shifts, and the card lists each with its times
+and what the critter will do, so you can check it understood. To change the schedule, say so the same
+way ("make the calendar one 9 instead"), or press the × beside a shift to remove it. If the agent can't
+tell what you mean, the card says why.
+
+At each time the shift's work goes to the back of the critter's queue. The critter finishes what it's
+doing, and any break it's on, then goes to its desk and starts. When it's done it brings you the work to
+look over, as with any task.
+
+- **Times are yours.** They follow the clock where you were when you last set the schedule, through
+  summer and winter time.
+- **Nothing runs while its computer is off.** A shift it missed starts once the terminal or the
+  desktop app is open again. It starts once, however many times it was missed.
+- **Work never piles up.** If a shift's last piece of work isn't finished, or is waiting for your
+  answer, the next one waits for it.
+- **Each start uses your agent's tokens**, as any task does, and so does working out a change to the
+  schedule. A critter keeps up to 12 shifts, each starting up to 24 times a day, at least 15 minutes
+  apart.
+
+The schedule is the same every week. For something to do once, give the critter a task.
+
+Only the person whose computer runs the critter can set its schedule, and everyone in the crib can
+read it, as with who it is.
+
 ### Looking work over
 
 When an agent finishes a task, its critter brings the work to you, and its card says **Pip
-finished**, above either tab: the task, what its agent said it did, in its own words, and any
+finished**, above every tab: the task, what its agent said it did, in its own words, and any
 keepsake it left, such as a pull request. Work done in a checkout by the terminal or the desktop app starts with what
 git shows it did: the branch, the commits made and the files they change, and what was left
 uncommitted. Under it, the card says what the work cost: how long it took, and the tokens and money

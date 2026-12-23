@@ -146,10 +146,20 @@ Crypto, which both have too.
 - `keepsakes/keepsakes.ts` says where a keepsake is kept (`keepsakePlace`:
   a web address or a file's full path) and why one can't be left
   (`keepsakeProblem`).
-- `briefs/briefs.ts` is who a critter is (`StoredBrief`): who may say so
-  (`mayBrief`, as the rules have it) and the system prompt it makes for its
-  agent (`roleOf`). One is never deleted, only blanked (`asItComes`), since a
+- `briefs/briefs.ts` is who a critter is (`StoredBrief`) and the system
+  prompt it makes for its agent (`roleOf`). `briefs/mayDirect.ts` says who may
+  write that, or when it works, as the rules have it. One is never deleted, only blanked (`asItComes`), since a
   critter with none has its checkout's files.
+- `schedules/` is when a critter works. `schedules.ts` says which schedule it
+  goes by (`scheduleOf`: only its own person's) and which shifts to start
+  (`shiftsDue`: the latest start gone by that nothing has seen to, so a week
+  missed comes to one). `shiftTimes.ts` finds a shift's last and next start
+  over `wallClock.ts`, which reads and sets the clock in any time zone, across
+  the clocks changing. `changeSchedule.ts` is every change to one as a pure
+  reducer, `null` when there's nothing left to change. `schedulePrompt.ts`
+  asks an agent for the whole schedule as JSON and keeps none of a reply that
+  doesn't hold together (`workedOutFrom`). `shiftWords.ts` says a shift, and
+  when it's next, as people would.
 - `checkouts/checkoutCritter.ts` works out the critter that lives in a
   checkout on one computer: its home, a hash of the computer's id and the
   checkout's top folder, and the name and species that follow from them. The
@@ -207,6 +217,9 @@ Crypto, which both have too.
   (`startAnswering`) has the critter's own agent answer a visitor, with no
   tools or files, so an answer holds nothing the crib couldn't read already.
   It never waits for one of `turns`: whoever asked is holding it.
+  `scheduling.ts` (`startScheduling`) keeps a critter to its schedule: its
+  agent turns what someone asked for into shifts, with no tools or files, and
+  each shift's task is queued as its time comes.
   Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
   asks its Rust side to. Beyond its tasks, `startChatter` has the critter's
@@ -295,6 +308,9 @@ Crypto, which both have too.
   price, for the web app and the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
   leaves keepsakes, and finds the task a critter's agent has in hand.
   `createBriefStore` reads, follows and writes who each critter is.
+  `createScheduleStore` follows when each critter works, makes a change to one
+  (`changeSchedule`, in a transaction, started afresh over somebody else's),
+  and queues a shift's task as it marks that start seen to.
   `createChatStore` follows chats, starts one and adds each line.
   `createConsultStore` follows what critters ask each other, asks, answers and
   gives up, each only while the question is still the one open.

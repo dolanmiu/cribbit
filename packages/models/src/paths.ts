@@ -10,6 +10,7 @@ export const collections = {
   plans: "plans",
   critters: "critters",
   briefs: "briefs",
+  schedules: "schedules",
   tasks: "tasks",
   furniture: "furniture",
   hooks: "hooks",
@@ -40,6 +41,7 @@ export type CribCollection = (typeof collections)[
   | "plans"
   | "critters"
   | "briefs"
+  | "schedules"
   | "tasks"
   | "furniture"
   | "hooks"

@@ -25,6 +25,7 @@ import {
   pluginSchema,
   purseSchema,
   runnerSchema,
+  scheduleSchema,
   serverClaim,
   serverSchema,
   sheetSchema,
@@ -168,6 +169,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isBrief(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), briefSchema)));
+  }
+
+  get isSchedule(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), scheduleSchema)));
   }
 
   get isTask(): BooleanFunction {

@@ -1,18 +1,10 @@
-import {
-  doc,
-  type Firestore,
-  runTransaction,
-  serverTimestamp,
-  setDoc,
-  type WithFieldValue,
-} from "firebase/firestore";
+import { doc, type Firestore, runTransaction, serverTimestamp, setDoc } from "firebase/firestore";
 
 import {
   acornSettings,
   cribChildPath,
   finishedTaskStates,
   limits,
-  olderTaskDefaults,
   type TaskDocument,
   type TaskSession,
   type TaskSpend,
@@ -21,29 +13,12 @@ import {
 
 import { lackedByOlderTask } from "./olderTask";
 import { purseChange, purseOf, purseRef } from "./purse";
+import { type NewTask, queuedTask } from "./queuedTask";
 import { talliesOf, talliesRef, tallyChange } from "./tallies";
 import { reviewTask, type TaskReviewing } from "./taskReview";
 
+export type { NewTask } from "./queuedTask";
 export type { TaskReviewing } from "./taskReview";
-
-/** A task about to join a critter's queue. */
-export type NewTask = {
-  readonly id: string;
-  readonly critterId: string;
-  readonly title: string;
-  readonly order: number;
-  readonly createdBy: string;
-  /** The critter whose agent queued it through the crib's tools; left out when a person does. */
-  readonly queuedBy?: string;
-  /** Tasks it waits for, by id, when it's one step of a job that needs others' work first. */
-  readonly after?: readonly string[];
-  /** The agent it asks for by name, such as `codex`; left out or `null` to leave it to the checkout. */
-  readonly agent?: string | null;
-  /** Whether it's a question to look into, changing nothing; left out for a change. */
-  readonly scout?: boolean;
-  /** Whether its work is delivered as a pull request; left out to leave it where it's done. */
-  readonly pullRequest?: boolean;
-};
 
 /** How a task ended, as its runner writes it. */
 export type TaskEnding = {
@@ -151,21 +126,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
     });
 
   return {
-    queue: (cribId, { id, agent = null, scout = false, pullRequest = false, ...task }) => {
-      const now = serverTimestamp();
-      const queued: WithFieldValue<TaskDocument> = {
-        ...olderTaskDefaults,
-        ...task,
-        agent,
-        scout,
-        pullRequest,
-        state: "queued",
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      return setDoc(taskRef(cribId, id), queued);
-    },
+    queue: (cribId, task) => setDoc(taskRef(cribId, task.id), queuedTask(task)),
     setState: (cribId, taskId, state) =>
       runTransaction(db, async (transaction) => {
         const ref = taskRef(cribId, taskId);
