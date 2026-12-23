@@ -4,6 +4,7 @@ import {
   type Boards,
   type RunningCrib,
   type Sheet,
+  type StoredBrief,
   type StoredChat,
   type StoredPlanting,
   type StoredTank,
@@ -11,6 +12,7 @@ import {
 } from "@cribbit/crib";
 import {
   createBoardStore,
+  createBriefStore,
   createChatStore,
   createFurnishingsStore,
   createKeepsakeStore,
@@ -44,6 +46,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   const keepsakeStore = createKeepsakeStore(db);
   const chatStore = createChatStore(db);
   const pluginStore = createPluginStore(db);
+  const briefStore = createBriefStore(db);
   const boardStore = createBoardStore(db);
   const sheetStore = createSheetStore(db);
   const tankStore = createTankStore(db);
@@ -54,7 +57,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   // so the meadow never opens half-loaded, buys from a purse it hasn't
   // heard, takes the tallies it first hears for treasures just found, or
   // orders into a larder it thinks is empty; hooks, boards, sheets,
-  // keepsakes, chats, plugins, members, tanks and what's planted where
+  // keepsakes, chats, plugins, briefs, members, tanks and what's planted where
   // only add to it, so they follow when heard: a tank not heard yet shows
   // freshly kept, and bare.
   return (cribId, onChange, onError) => {
@@ -65,6 +68,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
     let keepsakes: readonly StoredKeepsake[] = [];
     let chats: readonly StoredChat[] = [];
     let plugins: readonly StoredPlugin[] = [];
+    let briefs: readonly StoredBrief[] = [];
     let boards: Boards = { layouts: [], cards: [] };
     let sheets: readonly Sheet[] = [];
     let members: readonly CribMember[] = [];
@@ -90,6 +94,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
           keepsakes,
           chats,
           plugins,
+          briefs,
           members,
           purse,
           tallies,
@@ -145,6 +150,14 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
         cribId,
         (added) => {
           plugins = added;
+          report();
+        },
+        onError,
+      ),
+      briefStore.watch(
+        cribId,
+        (written) => {
+          briefs = written;
           report();
         },
         onError,

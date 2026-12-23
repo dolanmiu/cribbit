@@ -80,7 +80,7 @@ to open its card. **Escape** closes a card.
 
 ### A critter's card
 
-The chosen critter's card has two tabs.
+The chosen critter's card says who it is, then has two tabs.
 
 **Needs** shows its six needs as bars, with how it feels overall: _Feeling great_, _Content_, _A
 little frazzled_ or _Worn out_. When a need falls below about a fifth, the critter goes off to see
@@ -152,6 +152,33 @@ actually run (such as the command, or the files it changes) beneath, above eithe
 once**, **Always allow** (for the rest of the task) or **Don't allow**. Only the answers the agent
 offers are there. Anyone in the crib can answer, and the first answer to arrive, here or in the
 terminal, is the one the agent gets.
+
+### Who a critter is
+
+A critter that lives in a terminal or the desktop app has an agent, and its card starts with who it is.
+Press **Describe** (or **Edit**) to say:
+
+- **What it is and does**, in your own words, up to 8,000 characters. Its agent is given this as its
+  system prompt with every task, so a change counts from the next one.
+- **Where it works.** At **a writing desk** it has only the village's tools: your plugins, the
+  boards, notes and the rest of the [crib's tools](./crib-tools.md). At **a computer** it also has the
+  files and commands of the folder it lives in. Its desk shows which: a notebook and lamp, or a
+  laptop.
+
+**Clear** takes the description back, and the critter works at a computer as its agent comes.
+
+Only the person whose computer runs the critter can write this, since it decides what an agent does
+there. While nothing is running it, only whoever wrote it can change it. Everyone in the crib can
+read it.
+
+:::note
+
+Claude Code leaves its own tools off at a writing desk. Cribbit has no way yet to tell other agents
+to do that. It starts them in an empty folder, puts them in their read-only mode if they have one,
+and refuses when they ask to change a file or run a command, but one that acts without asking could
+still reach your files.
+
+:::
 
 ### Looking work over
 

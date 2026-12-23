@@ -1,4 +1,5 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
+import { cloneElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -46,6 +47,31 @@ describe("MeadowCritters", () => {
     expect(
       ["frog", "rabbit", "bear"].map((kind) => renderer.scene.findAll(named(kind)).length),
     ).toEqual([1, 1, 1]);
+  });
+
+  it("gives a critter at a writing desk a notebook where the others have a laptop", async () => {
+    const { renderer } = await createMeadow("working");
+    const laptops = () => renderer.scene.findAll(named("laptop"));
+
+    expect(laptops()).toHaveLength(household.length);
+
+    await renderer.update(
+      cloneElement(meadowOf("working"), {
+        briefs: [
+          {
+            critterId: "pip",
+            prompt: "Look after the calendar.",
+            workstation: "writing-desk" as const,
+            writtenBy: "sam",
+          },
+        ],
+      }),
+    );
+
+    expect(laptops()).toHaveLength(household.length - 1);
+    expect(
+      renderer.scene.find(named(`desk ${pipSlot}`)).findAll(named("writing things")),
+    ).toHaveLength(1);
   });
 
   it("floats the needs-you dot over each critter waiting on you, and only those", async () => {

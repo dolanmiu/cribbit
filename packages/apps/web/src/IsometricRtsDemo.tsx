@@ -79,6 +79,7 @@ export const IsometricRtsDemo = ({
   answerQuestion,
   addPlugin,
   removePlugin,
+  writeBrief,
   orderGroceries,
   sendCritter,
   keepTank,
@@ -217,6 +218,7 @@ export const IsometricRtsDemo = ({
               onCritter={live ? chooseCritter : null}
               plan={crib.plan}
               tasks={crib.tasks}
+              briefs={crib.briefs}
               onUsers={setUsers}
               pets={crib.pets}
               petStock={crib.petStock}
@@ -273,6 +275,7 @@ export const IsometricRtsDemo = ({
           answerQuestion,
           addPlugin,
           removePlugin,
+          writeBrief,
           orderGroceries,
           sendCritter,
           keepTank,

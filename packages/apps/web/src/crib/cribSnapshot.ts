@@ -8,6 +8,7 @@ import type {
   RunningCrib,
   SharedClock,
   Sheet,
+  StoredBrief,
   StoredChat,
   StoredCritter,
   StoredPlanting,
@@ -16,9 +17,11 @@ import type {
   TankCare,
 } from "@cribbit/crib";
 import type {
+  BriefStore,
   ChatStore,
   Delivery,
   KeepsakeStore,
+  NewBrief,
   NewPet,
   NewPlugin,
   Purse,
@@ -75,6 +78,8 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly sheets: readonly Sheet[];
   readonly keepsakes: readonly StoredKeepsake[];
   readonly plugins: readonly StoredPlugin[];
+  /** Who each critter somebody has described is, which its agent is told with every task. */
+  readonly briefs: readonly StoredBrief[];
   readonly chats: readonly StoredChat[];
   /** The acorns finished tasks have earned the crib, less what its furniture cost. */
   readonly purse: Purse;
@@ -207,6 +212,11 @@ export type OpenCrib = {
   /** Gives every critter's agent a remote MCP server's tools, as the signed-in player. */
   readonly addPlugin: (plugin: Omit<NewPlugin, "id">) => Promise<void>;
   readonly removePlugin: (pluginId: string) => void;
+  /**
+   * Says who a critter is, as the signed-in player, which only the person
+   * whose computer runs it may.
+   */
+  readonly writeBrief: (critterId: string, brief: NewBrief) => Promise<void>;
 };
 
 /**
@@ -225,6 +235,11 @@ export type CribStore = RunnerWrites &
      * pull request it was delivered in, when the desktop app runs it.
      */
     readonly keepsakes: Pick<KeepsakeStore, "leave">;
+    /**
+     * Who each critter is, which the person running it writes here, and the
+     * desktop app reads as each of a checkout's tasks starts.
+     */
+    readonly briefs: Pick<BriefStore, "read" | "write">;
     /**
      * The crib to open for this person: `preferred` if they're still in it,
      * otherwise the one they own, or else the one they joined first. Someone

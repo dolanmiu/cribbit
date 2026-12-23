@@ -10,6 +10,7 @@ import {
   type QueuedTask,
   type SharedClock,
   type Sheet,
+  type StoredBrief,
   type StoredChat,
   type StoredCritter,
   type StoredPet,
@@ -77,6 +78,8 @@ type MeadowCrittersProps = {
   readonly onPiece: ((piece: PlacedFurniture) => void) | null;
   /** What clicking a critter does in this mode, if anything: in Live, it opens its card. */
   readonly onCritter: ((critterId: string) => void) | null;
+  /** Who each critter is, which says which kind of workstation it sits at; computers if left out. */
+  readonly briefs?: readonly StoredBrief[];
   /** The piece whose card is open. */
   readonly chosen: string | null;
   /** The chats critters' agents are having, which bring them to the bench. */
@@ -94,6 +97,9 @@ type MeadowCrittersProps = {
   /** What clicking a pet does in this mode, if anything: in Live, it opens its card. */
   readonly onPet?: ((petId: string) => void) | null;
 };
+
+/** Nobody described yet, so every critter works at a computer. */
+const noBriefs: readonly StoredBrief[] = [];
 
 /** No pets, nor anything for them, in a crib that has none yet. */
 const noPets: readonly StoredPet[] = [];
@@ -152,6 +158,7 @@ export const MeadowCritters = memo(
     onPiece,
     onCritter,
     chosen,
+    briefs = noBriefs,
     chats,
     bubbles,
     blurs = noBlurs,
@@ -245,6 +252,9 @@ export const MeadowCritters = memo(
           <Desk
             key={`desk ${slot}`}
             slot={slot}
+            workstation={
+              briefs.find(({ critterId }) => critterId === critter.id)?.workstation ?? "computer"
+            }
             waiting={count(
               ({ critterId, state }) => critterId === critter.id && state === "queued",
             )}

@@ -2,6 +2,7 @@ import { vi } from "vitest";
 
 import { olderTaskDefaults } from "@cribbit/models";
 
+import type { StoredBrief } from "../briefs/briefs";
 import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
@@ -79,6 +80,7 @@ export const startRunner = (
   turns?: AgentTurns,
   undo?: UndoWork,
   merge?: MergeWork,
+  brief?: () => Promise<StoredBrief | null>,
 ) => {
   const runs: {
     launch: readonly string[];
@@ -109,6 +111,8 @@ export const startRunner = (
     runner,
     cwd: "/work/burrow",
     workplace,
+    brief,
+    emptyFolder: async () => "/empty",
     turns,
     undo,
     merge,

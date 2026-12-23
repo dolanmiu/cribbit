@@ -95,6 +95,7 @@ export const sampleCrib = (): InhabitedCrib => {
     plantings: [],
     pets: [],
     plugins: [],
+    briefs: [],
     boards: { layouts: [], cards: [] },
     sheets: [],
     chats: [],
@@ -179,6 +180,7 @@ export const useSampleCrib = (
   | "answerQuestion"
   | "addPlugin"
   | "removePlugin"
+  | "writeBrief"
   | "orderGroceries"
   | "sendCritter"
   | "keepTank"
@@ -364,6 +366,14 @@ export const useSampleCrib = (
       setCrib((current) => ({
         ...current,
         plugins: current.plugins.filter(({ id }) => id !== pluginId),
+      })),
+    writeBrief: async (critterId, brief) =>
+      setCrib((current) => ({
+        ...current,
+        briefs: [
+          ...current.briefs.filter((each) => each.critterId !== critterId),
+          { ...brief, critterId, writtenBy: pip.uid },
+        ],
       })),
     answerQuestion: async (critterId, questionId, answer) =>
       setCrib((current) => {

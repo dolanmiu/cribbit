@@ -10,6 +10,7 @@ import {
 } from "@cribbit/crib/agents";
 import {
   createBoardStore,
+  createBriefStore,
   createChatStore,
   createFurnishingsStore,
   createKeepsakeStore,
@@ -109,6 +110,7 @@ export const startTerminal = (
   const writes = createRunnerWrites(db);
   const tasks = createTaskWrites(db);
   const keepsakes = createKeepsakeStore(db);
+  const briefs = createBriefStore(db);
   let stopped = false;
   let signIn: BrowserSignIn | null = null;
   let stopRunning: (() => Promise<void>) | null = null;
@@ -208,6 +210,8 @@ export const startTerminal = (
         checkoutPlace: services.checkoutPlace,
         undo: services.undo,
         merge: services.merge,
+        briefs,
+        emptyFolder: async () => services.chatFolder,
         agent: services.agent,
         runAgent: services.runAgent,
         turns: services.turns,

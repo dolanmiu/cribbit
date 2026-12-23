@@ -14,6 +14,7 @@ import {
 
 import type { AgentActivity, SpendCost } from "@cribbit/models";
 
+import { sessionRole } from "./acpRole";
 import { openSession } from "./acpSessions";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import { keptFrom, lookingMode } from "./onlyLooking";
@@ -159,6 +160,8 @@ export const runAcpTask = async (
 ): Promise<AgentOutcome> => {
   let said = "";
   const spending = keepSpending();
+  // An agent with only the village's tools has no files to change, as one that only looks doesn't.
+  const changesNothing = task.onlyLooks === true || task.villageToolsOnly === true;
   // A session picked up by replaying it: none of it is this try's, but what it had cost counts.
   const replay = { on: false, cost: null as SpendCost | null };
   const steering = {
@@ -192,8 +195,10 @@ export const runAcpTask = async (
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
       steering.started = true;
 
-      if (keptFrom(task.onlyLooks === true, params.toolCall.kind)) {
-        task.report(`Not allowed, only looking: ${params.toolCall.title ?? params.toolCall.kind}`);
+      if (keptFrom(changesNothing, params.toolCall.kind)) {
+        const why = task.onlyLooks === true ? "only looking" : "at a writing desk";
+
+        task.report(`Not allowed, ${why}: ${params.toolCall.title ?? params.toolCall.kind}`);
         return { outcome: chosenOption(params.options, "no") };
       }
 
@@ -280,11 +285,13 @@ export const runAcpTask = async (
         );
       }
 
+      const { setup, lead } = sessionRole(started.agentCapabilities, task);
       const session = await openSession(
         connection,
         started.agentCapabilities,
         task,
         usable,
+        setup,
         handshake,
         (on) => {
           replay.on = on;
@@ -296,7 +303,7 @@ export const runAcpTask = async (
       }
 
       const { sessionId, resumed } = session;
-      const looking = task.onlyLooks === true ? lookingMode(session.modes) : null;
+      const looking = changesNothing ? lookingMode(session.modes) : null;
 
       task.onSession?.(sessionId);
 
@@ -330,7 +337,7 @@ export const runAcpTask = async (
       task.signal.addEventListener("abort", cancel, { once: true });
 
       try {
-        let prompt = resumed ? (task.resume?.prompt ?? task.prompt) : task.prompt;
+        let prompt = lead + (resumed ? (task.resume?.prompt ?? task.prompt) : task.prompt);
 
         for (;;) {
           steering.started = false;

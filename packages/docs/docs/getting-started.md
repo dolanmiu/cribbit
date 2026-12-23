@@ -28,7 +28,8 @@ crib is made the first time, with a sample household of three critters to show y
 You need Node.js 24.12 or newer, and an agent's API key in your environment, such as
 `ANTHROPIC_API_KEY` for Claude Code. See the [CLI](./cli.md#agents) for the agents it can run.
 
-In a checkout you'd like help with, run the terminal:
+In the folder you'd like the critter to live in, run the terminal. That can be a project you want help
+with, or an empty folder for a critter that looks after your calendar:
 
 ```bash
 cd ~/code/my-project
@@ -39,7 +40,19 @@ The first time, your browser opens to sign the terminal in: press **Continue wit
 critter named after the folder then moves into the meadow, and runs for as long as the terminal is
 open.
 
-## 3. Give it a task
+## 3. Say who it is
+
+Click the critter in the meadow and press **Describe** on its card. Say what it looks after and how it
+should go about it, and choose where it works:
+
+- **A writing desk** has your plugins, boards and notes. The critter isn't given your files or a way to
+  run commands.
+- **A computer** has all of that, and the files and commands of the folder it lives in.
+
+Skip this and it works at a computer, as its agent comes. See
+[Who a critter is](./the-meadow.md#who-a-critter-is).
+
+## 4. Give it a task
 
 Say what you want done, from the terminal:
 
@@ -56,7 +69,7 @@ Then it brings the work to you, with what its agent said it did: press **Looks g
 back** with what's left, and it takes that up next. See
 [Looking work over](./the-meadow.md#looking-work-over).
 
-## 4. Make it yours
+## 5. Make it yours
 
 - **Build** walls, doors and windows, and close in rooms.
 - **Buy** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).

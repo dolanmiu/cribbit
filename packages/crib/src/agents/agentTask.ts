@@ -59,6 +59,13 @@ export type AgentTask = {
    * slow: its agent is kept from editing files or running commands.
    */
   readonly onlyLooks?: boolean;
+  /** Who the critter doing it is, as its agent's system prompt; left out, the agent is as it comes. */
+  readonly role?: string;
+  /**
+   * Whether the agent works through `mcpServers` alone, with its own tools
+   * for files and commands left off, as a critter at a writing desk does.
+   */
+  readonly villageToolsOnly?: boolean;
   /**
    * The conversation an earlier try at the work had, for this try to pick
    * up where its agent can, and what to tell the agent then in place of

@@ -1,5 +1,6 @@
 export { answerQuestion } from "./answerQuestion";
 export { sendCritter } from "./sendCritter";
+export { type BriefStore, createBriefStore, type NewBrief } from "./briefStore";
 export { type BoardStore, cardsOf, createBoardStore, layoutsOf } from "./boardStore";
 export { createSheetStore, type SheetStore, sheetsOf } from "./sheetStore";
 export {

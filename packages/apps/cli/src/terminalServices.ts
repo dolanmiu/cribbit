@@ -73,6 +73,6 @@ export type TerminalServices = {
    * breaks. Each line is an agent's turn, which costs tokens.
    */
   readonly chats: boolean;
-  /** An empty folder the agent chats from, so it has nothing to look at. */
+  /** An empty folder the agent chats from, and works from at a writing desk, so it has nothing to look at. */
   readonly chatFolder: string;
 };

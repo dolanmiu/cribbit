@@ -1,6 +1,7 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
 import type { Crewmate } from "../checkouts/crew";
+import type { BriefStore } from "../firestore/briefStore";
 import type { StoredPlugin } from "../firestore/pluginStore";
 import { furnitureSpecs } from "../furniture/catalogue";
 import type { BuildPlan } from "../ground/plan/buildPlan";
@@ -34,6 +35,10 @@ export type CrewmateOptions = {
   readonly workplace?: Workplaces;
   /** The checkout itself, as where its own critter does each task, measured with git. */
   readonly checkoutPlace?: Workplaces;
+  /** Who each critter is, as the person running it says, which its agent is told with every task. */
+  readonly briefs?: Pick<BriefStore, "read">;
+  /** An empty folder on this computer, where a critter at a writing desk works. */
+  readonly emptyFolder?: () => Promise<string>;
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** This computer's turns to run an agent, which each task waits for. */
@@ -79,7 +84,7 @@ const messageOf = (error: unknown): string => {
  * the household buys the piece. The rest are passed on through the critter.
  */
 export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
-  const { cribId, uid, crewmate } = options;
+  const { cribId, uid, crewmate, briefs } = options;
   const told = options.told ?? new Set<string>();
   const signInNote =
     options.signInNote ??
@@ -149,6 +154,8 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     workplace: crewmate.inCheckout
       ? ownPlace(options.checkout, options.checkoutPlace, options.workplace)
       : options.workplace,
+    brief: briefs && (() => briefs.read(cribId, crewmate.id)),
+    emptyFolder: options.emptyFolder,
     agent: options.agent,
     mcpServers: async () => {
       const own = await cribTools;

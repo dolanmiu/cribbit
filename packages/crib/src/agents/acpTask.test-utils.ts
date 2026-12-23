@@ -3,6 +3,7 @@ import {
   type AgentCapabilities,
   type AgentContext,
   methods,
+  type NewSessionRequest,
   PROTOCOL_VERSION,
   type RequestPermissionRequest,
   type RequestPermissionResponse,
@@ -32,6 +33,9 @@ export type Script = (
   prompt: string,
 ) => Promise<StopReason | TurnEnded>;
 
+/** What a session's opened with that says who its agent is and what it has. */
+export type SessionSetup = Pick<NewSessionRequest, "cwd" | "systemPrompt" | "_meta">;
+
 /** What else the fake agent offers beyond prompts: modes, and picking a session up. */
 export type FakeSetup = {
   readonly modes?: { readonly offered: SessionModeState; readonly onSet: (modeId: string) => void };
@@ -42,11 +46,13 @@ export type FakeSetup = {
     sessionId: string,
     client: AgentContext,
   ) => void | Promise<void>;
+  /** Hears what each session was opened with, however it was. */
+  readonly onOpen?: (by: "new" | "resume" | "load", params: SessionSetup) => void;
 };
 
 /** An ACP agent in the same process, so the client is tested over the real protocol. */
 export const fakeAgent = (script: Script, onCancel = vi.fn(), setup: FakeSetup = {}) => {
-  const { modes, capabilities, pickUp } = setup;
+  const { modes, capabilities, pickUp, onOpen } = setup;
 
   return agent({ name: "fake" })
     .onRequest(methods.agent.initialize, () => ({
@@ -55,17 +61,19 @@ export const fakeAgent = (script: Script, onCancel = vi.fn(), setup: FakeSetup =
       agentCapabilities: capabilities,
     }))
     .onRequest(methods.agent.session.resume, async ({ client, params }) => {
+      onOpen?.("resume", params);
       await pickUp?.("resume", params.sessionId, client);
       return {};
     })
     .onRequest(methods.agent.session.load, async ({ client, params }) => {
+      onOpen?.("load", params);
       await pickUp?.("load", params.sessionId, client);
       return {};
     })
-    .onRequest(methods.agent.session.new, () => ({
-      sessionId: "session-1",
-      modes: modes?.offered ?? null,
-    }))
+    .onRequest(methods.agent.session.new, ({ params }) => {
+      onOpen?.("new", params);
+      return { sessionId: "session-1", modes: modes?.offered ?? null };
+    })
     .onRequest(methods.agent.session.setMode, ({ params }) => {
       modes?.onSet(params.modeId);
       return {};

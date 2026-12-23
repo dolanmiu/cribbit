@@ -428,6 +428,14 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Pages:** A name-size heading in deep leaf and a lede in muted text. Pages that aren't built yet say what will live there and carry a "Not ready yet" badge inside a dashed empty card, the way unready modes speak in the status line.
 - **Crib page:** "Where it runs" offers On your computers and On Cribbit's servers as two choice rows in dashed hairline cards, each a bold name over a muted note. The chosen row follows the Deep-Leaf Press Rule; hosting carries a "Not ready yet" badge until subscriptions exist, and a player who isn't the owner is told only the owner can change it. "Running now" lists each critter in bold deep leaf beside where it runs, in muted text, in one dashed card divided by hairlines.
 
+### Brief Dialog
+
+- **Character:** Who a critter is, in its person's words. The Options dialog's paper tray, 36rem wide, holding one form.
+- **On the card:** One muted line of the prompt, cut with an ellipsis, beside an outline pill: Describe, Edit, or Read for someone who can't change it.
+- **Prompt:** A tall field pressed into the paper as the task field is, with 1rem corners since it holds a page.
+- **Workstations:** Two choice rows, as on the Crib page, following the Deep-Leaf Press Rule, the writing desk first.
+- **Actions:** Save in deep leaf on the right, with a ghost Clear beside it once there's something stored. A save that fails keeps the draft and says so in darkened terracotta (#84483f).
+
 ### Grocery Shop
 
 - **Character:** Ordering groceries online, for now: the crib's own web shop, Mossbell Market, on a tablet over the meadow. Skeuomorphic as the piece card is, but only a little.
@@ -551,7 +559,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 
 - **Character:** The household as the same characters as their portraits: low-poly, toon-shaded figures in each portrait's colours, with flat dark eyes and pink cheeks. They are drawn in every mode.
 - **Where they go:** Status, what its agent is doing and the real clock decide it, the same for every player. A working critter stands at its own desk in the work yard behind the garden, which the meadow keeps clear of building, or at a piece its agent's step calls for: one the household built if there's a seat free, or else the yard's station. A critter that needs you comes to the front of the garden, facing the viewer and clear of the critter card, and waiting critters line up shoulder to shoulder there, in staggered rows when there are many, those bringing work to look over behind those that need you. A done critter wanders the lawn between the garden and the hills, sitting a while (30s) in each of its own spots, so two never share one. A critter on a break goes to a built piece for its need, or else the need's own place, unless it needs you.
-- **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a closed sage-grey laptop turned towards it, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
+- **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a sage-grey laptop open towards it, or, for a critter at a writing desk, an open cream notebook (#fff9e8) in a terracotta cover with a butter pencil across it and a small butter-shaded lamp, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
 - **Task board:** A cork board (#c99a6e on #a97c5a posts) at the yard's far end, behind the garden, with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
 - **Out-tray:** A round wooden table in front of the desks with a sage tray (#86b57f) holding a stack of paper for the household's finished work.
 - **Stations:** Where a working critter goes for what its agent is doing: the catalogue's own work pieces, facing the viewer with the critter on the near side, so you see both. Along the yard's far side: the bookshelf, one book pulled out while someone reads; the filing cabinet (#9fb59a, drawers #c3d4bc), whose top drawer slides out full of paper while someone searches; and the workbench, whose lamp glows warm (#ffcf6b) while someone runs a command. Behind the task board, the letterbox, whose flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.

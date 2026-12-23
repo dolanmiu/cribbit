@@ -11,6 +11,7 @@ import {
   spendWords,
   workToReview,
 } from "@cribbit/crib";
+import type { NewBrief } from "@cribbit/crib/firestore";
 import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
 
 import { useSignedIn } from "../../account/AccountContext";
@@ -18,6 +19,7 @@ import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { whereCrittersRun } from "../../crib/runner/whereCrittersRun";
 import type { Critter } from "../../critters/critter";
 import { KeepsakeItem } from "../KeepsakeItem/KeepsakeItem";
+import { BriefLine } from "./BriefLine/BriefLine";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
 import { QuietNotice } from "./QuietNotice/QuietNotice";
 import { taskList } from "./TasksPanel/taskList";
@@ -38,6 +40,7 @@ type CritterCardProps = {
   onUndo: (taskId: string) => void;
   onAnswer: (critterId: string, questionId: string, answer: PermissionAnswer) => Promise<void>;
   onReview: (taskId: string, verdict: ReviewVerdict, followUp: string | null) => Promise<void>;
+  onBrief: (critterId: string, brief: NewBrief) => Promise<void>;
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */
@@ -69,7 +72,8 @@ const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
  * household handing out work. Whatever its agent waits on someone to allow
  * sits above both, so it is answered whichever view is up, and then the
  * earliest of its finished work nobody has looked over yet, one at a time.
- * An agent gone quiet at work is said there too, with a way to stop it.
+ * An agent gone quiet at work is said there too, with a way to stop it. Who
+ * the critter is heads the card, since it's what its agent goes by.
  */
 export const CritterCard = ({
   critter,
@@ -81,6 +85,7 @@ export const CritterCard = ({
   onUndo,
   onAnswer,
   onReview,
+  onBrief,
 }: CritterCardProps) => {
   const titleId = useId();
   const { account } = useSignedIn();
@@ -119,6 +124,8 @@ export const CritterCard = ({
             </TabsTrigger>
           </TabsList>
         </header>
+
+        <BriefLine crib={crib} critter={critter} key={critter.id} onBrief={onBrief} />
 
         {question !== null && (
           <QuestionPrompt

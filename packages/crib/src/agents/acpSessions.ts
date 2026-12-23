@@ -3,9 +3,11 @@ import {
   type ClientContext,
   type McpServer,
   methods,
+  type NewSessionRequest,
   type SessionModeState,
 } from "@agentclientprotocol/sdk";
 
+import type { SessionRole } from "./acpRole";
 import type { AgentTask } from "./agentTask";
 import type { Unanswered } from "./waitAtMost";
 
@@ -32,17 +34,20 @@ const pickUpBy = (capabilities: AgentCapabilities | undefined): "resume" | "load
  * replays nothing, or else `session/load`, which replays the conversation,
  * while `replaying` says so, so none of it counts as this try's work. An
  * agent that can do neither, or can't find the session any more, starts a
- * new one as any other task does, and the person is told.
+ * new one as any other task does, and the person is told. Each way takes the
+ * same `setup`, since a session picked up doesn't keep who its agent was.
  */
 export const openSession = async (
   connection: ClientContext,
   capabilities: AgentCapabilities | undefined,
   task: Pick<AgentTask, "cwd" | "resume" | "report">,
   mcpServers: McpServer[],
+  setup: SessionRole["setup"],
   handshake: <T>(request: Promise<T>) => Promise<T | Unanswered>,
   replaying: (on: boolean) => void,
 ): Promise<OpenSession | Unanswered> => {
   const { resume, cwd } = task;
+  const given: NewSessionRequest = { cwd, mcpServers, ...setup };
   const by = resume === undefined ? null : pickUpBy(capabilities);
 
   if (resume !== undefined && by === null) {
@@ -53,8 +58,8 @@ export const openSession = async (
     const { sessionId } = resume;
     const request =
       by === "resume"
-        ? connection.request(methods.agent.session.resume, { sessionId, cwd, mcpServers })
-        : connection.request(methods.agent.session.load, { sessionId, cwd, mcpServers });
+        ? connection.request(methods.agent.session.resume, { sessionId, ...given })
+        : connection.request(methods.agent.session.load, { sessionId, ...given });
 
     replaying(by === "load");
 
@@ -71,9 +76,7 @@ export const openSession = async (
     task.report("Its earlier conversation couldn't be picked up, so it starts afresh.");
   }
 
-  const session = await handshake(
-    connection.request(methods.agent.session.new, { cwd, mcpServers }),
-  );
+  const session = await handshake(connection.request(methods.agent.session.new, given));
 
   return typeof session === "string"
     ? session

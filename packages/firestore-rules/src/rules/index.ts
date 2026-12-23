@@ -2,6 +2,7 @@ import { FirestoreRulesModel } from "@firestore-rules/model";
 
 import {
   boardSchema,
+  briefSchema,
   cardSchema,
   chatSchema,
   collections,
@@ -162,6 +163,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isCritter(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), critterSchema)));
+  }
+
+  get isBrief(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), briefSchema)));
   }
 
   get isTask(): BooleanFunction {

@@ -27,11 +27,17 @@ Cribbit is an AI LLM orchestration tool that turns agent activity into a living,
 
 It is also a game: earn or buy furniture, decorate your space, and create a place that feels distinctly yours.
 
+## An AI village
+
+Each critter is an agent. You say who it is and what it looks after, give it tools, and it gets on with it: your calendar and inbox, the household's admin, the chores you'd rather automate, and code too.
+
+Its body is how it acts. When its agent uses your calendar, the critter walks to the calendar on the wall first, and the call waits until it gets there. What you see in the village is what your agents are really doing.
+
 ## A calmer way to orchestrate AI
 
-Most AI coding tools optimise for raw speed and maximum throughput. Cribbit starts from a different belief: in agent-assisted work, the human is often the real bottleneck.
+Most AI tools optimise for raw speed and maximum throughput. Cribbit starts from a different belief: in agent-assisted work, the human is often the real bottleneck.
 
-Context switching, cognitive overload, poor organisation, and an inability to understand what is happening across many agents can make a faster tool feel more chaotic. In software development, code review is especially easy to neglect and difficult to do well.
+Context switching, cognitive overload, poor organisation, and an inability to understand what is happening across many agents can make a faster tool feel more chaotic. Looking over what agents did is especially easy to neglect and difficult to do well.
 
 Cribbit is designed to make parallel work more legible, less stressful, and easier to return to. It creates a shared visual context for what each agent is doing, where it is blocked, and what needs your attention.
 

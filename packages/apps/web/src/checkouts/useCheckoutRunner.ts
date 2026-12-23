@@ -163,6 +163,8 @@ export const useCheckoutRunner = ({
         ),
         undo: undoIn(checkout.path, machine),
         merge: mergeIn(checkout.path, machine),
+        briefs: cribs.briefs,
+        emptyFolder: chatFolder,
         agent,
         runAgent,
         turns,

@@ -98,10 +98,10 @@ const messageOf = (error: unknown): string => {
  * place to work. An agent that fails to start fails its task, as does a
  * place that couldn't be made, which leaves nothing behind.
  */
-export const workIn = async (
-  place: Promise<Workplace> | null,
+export const workIn = async <Place extends Workplace>(
+  place: Promise<Place> | null,
   servers: readonly McpServer[] | Promise<readonly McpServer[]>,
-  start: (mcpServers: readonly McpServer[], place: Workplace | null) => Promise<AgentOutcome>,
+  start: (mcpServers: readonly McpServer[], place: Place | null) => Promise<AgentOutcome>,
   delivery?: { readonly title: string },
 ): Promise<{
   readonly outcome: AgentOutcome;

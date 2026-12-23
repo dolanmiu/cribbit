@@ -41,6 +41,7 @@ const Harness = ({
         crib={crib ?? meadow.crib}
         critter={{ ...findCritter(sampleCritters, critterId), quietSinceMs }}
         onAnswer={answerQuestion ?? meadow.answerQuestion}
+        onBrief={meadow.writeBrief}
         onQueue={queueTask ?? meadow.queueTask}
         onReview={reviewTask ?? meadow.reviewTask}
         onStop={meadow.stopTask}

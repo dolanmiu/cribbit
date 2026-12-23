@@ -1,6 +1,9 @@
 import { deskReach, deskSize, deskSpot } from "@cribbit/crib/ground";
+import type { Workstation } from "@cribbit/models";
 
 import { PaperStack } from "../PaperStack/PaperStack";
+import { Laptop } from "./Laptop/Laptop";
+import { WritingThings } from "./WritingThings/WritingThings";
 
 const legs = [
   [-0.38, -0.17],
@@ -13,15 +16,19 @@ type DeskProps = {
   readonly slot: number;
   /** How many of its critter's tasks are waiting their turn, stacked as paper beside the laptop. */
   readonly waiting: number;
+  /** What its critter works at, which says what its agent can reach. */
+  readonly workstation: Workstation;
 };
 
 /**
  * The desk of the critter in `slot`, where it goes to work. It stands just in
- * front of the critter's spot, with its laptop turned towards the critter, a
- * mug beside it, and a sheet of paper for each task still waiting, so a
- * critter with a lot on reads as one at a glance.
+ * front of the critter's spot, with a mug on it and a sheet of paper for each
+ * task still waiting, so a critter with a lot on reads as one at a glance. A
+ * computer has a laptop turned towards the critter; a writing desk has a
+ * notebook and a lamp instead, so who can reach files and who can't shows
+ * from across the meadow.
  */
-export const Desk = ({ slot, waiting }: DeskProps) => {
+export const Desk = ({ slot, waiting, workstation }: DeskProps) => {
   const spot = deskSpot(slot);
 
   return (
@@ -36,14 +43,7 @@ export const Desk = ({ slot, waiting }: DeskProps) => {
           <meshToonMaterial color="#a97c5a" />
         </mesh>
       ))}
-      <mesh position={[-0.06, 0.525, -0.04]}>
-        <boxGeometry args={[0.36, 0.025, 0.24]} />
-        <meshToonMaterial color="#6e7f74" />
-      </mesh>
-      <mesh position={[-0.06, 0.63, 0.09]} rotation-x={0.28}>
-        <boxGeometry args={[0.36, 0.22, 0.02]} />
-        <meshToonMaterial color="#53675b" />
-      </mesh>
+      {workstation === "computer" ? <Laptop /> : <WritingThings />}
       <PaperStack position={[0.3, 0.51, -0.1]} sheets={waiting} />
       <mesh castShadow position={[0.32, 0.56, 0.13]}>
         <cylinderGeometry args={[0.05, 0.045, 0.1, 10]} />

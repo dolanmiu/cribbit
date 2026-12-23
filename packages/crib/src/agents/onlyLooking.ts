@@ -8,6 +8,8 @@ const changing: ReadonlySet<ToolKind> = new Set<ToolKind>(["edit", "delete", "mo
  * looks into something is a question, not a change, so its agent may read
  * and search all it likes but never edits a file or runs a command, however
  * it asks; a step the agent doesn't say the kind of still goes to the person.
+ * The same keeps an agent at a writing desk to the village's tools, where it
+ * can't be told to leave its own off: agents say no kind for a server's tool.
  */
 export const keptFrom = (onlyLooks: boolean, kind: ToolKind | null | undefined): boolean =>
   onlyLooks && kind != null && changing.has(kind);

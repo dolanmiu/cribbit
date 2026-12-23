@@ -39,6 +39,8 @@ export const limits = {
   report: 2000,
   /** How an agent wired a hook up, said in a sentence or two. */
   wiring: 300,
+  /** Who a critter is and what it does, as its agent's system prompt: a page or two. */
+  brief: 8000,
   /** The most critters one runner offers to run at once. */
   capacity: 100,
 } as const;
