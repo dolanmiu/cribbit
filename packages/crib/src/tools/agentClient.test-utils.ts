@@ -1,7 +1,9 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 
+import type { ToolErrands } from "../agents/errands";
 import type { BoardCard, BoardLayout, NewLayout } from "../furniture/board";
 import type { NewSheet, Sheet } from "../furniture/sheets";
+import type { Destination } from "../ground/places/toolPlaces";
 
 /** A reply from the crib's tools, as an agent reads it. */
 export type Reply = {
@@ -47,6 +49,33 @@ export const connectAgent = async (server: McpServer) => {
     (await request("tools/call", { name, arguments: args })).result;
 
   return { request, call };
+};
+
+/**
+ * A critter's errands that are over as soon as it sets off, keeping where each
+ * tool sent it, and what it would say over its head of those that failed.
+ */
+export const errandsAtOnce = () => {
+  const went: { readonly tool: string; readonly to: Destination }[] = [];
+  const problems: string[] = [];
+  let using = "";
+  const errands: ToolErrands = {
+    run: async (tool, signal, work, problemOf) => {
+      using = tool;
+
+      const result = await work(signal);
+      const problem = problemOf(result);
+
+      problems.push(...(problem === null ? [] : [problem]));
+
+      return result;
+    },
+    goTo: async (to) => {
+      went.push({ tool: using, to });
+    },
+  };
+
+  return { errands, went, problems };
 };
 
 /** A crib's boards kept in memory, as the board tools read and write them. */

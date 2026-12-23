@@ -22,9 +22,9 @@ import {
   type BuildPlan,
   furnishedHome,
   groundBlockers,
+  isStation,
   navBlockers,
   type PlacedFurniture,
-  stationKindOf,
   type Vec2,
 } from "@cribbit/crib/ground";
 
@@ -121,9 +121,8 @@ const lookAgainMs = 1000;
  * beside the board of waiting tasks and the out-tray of finished ones, and the
  * furniture it has to use. Where a critter goes follows from its status, its
  * needs, the furniture and the clock (`critterPlaces`): it works at its desk,
- * or at a piece for what its agent is doing (a bookshelf, a filing cabinet, a
- * workbench or a letterbox, built or in the yard), comes to you when it needs
- * you, brings you its finished work to look over once it's done, and otherwise
+ * goes to use each of its agent's tools where its runner sends it (the
+ * calendar, or the yard's letterbox), comes to you when it needs you, brings you its finished work to look over once it's done, and otherwise
  * wanders the garden. A critter off seeing to a need
  * goes to a piece for that need, or the need's own spot, unless it needs you.
  * A critter whose agent is chatting with another's meets it at the bench, if
@@ -213,10 +212,10 @@ export const MeadowCritters = memo(
     const tankKey = tankLooksAt(furniture, tanks, plantings, minute);
     const tankLooks = useMemo(() => tankLooksFrom(tankKey), [tankKey]);
     const busy = new Set(
-      critters.flatMap(({ activity }, slot) => {
-        const kind = places[slot].place === "station" ? stationKindOf(activity) : null;
+      critters.flatMap(({ errand }, slot) => {
+        const yard = places[slot].place === "station" ? (errand?.yard ?? null) : null;
 
-        return kind === null ? [] : [kind];
+        return yard !== null && isStation(yard) ? [yard] : [];
       }),
     );
     const trips = useTrips(tasks);

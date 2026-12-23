@@ -39,7 +39,7 @@ const listen = async (): Promise<ToolsListener> => {
 
 /** Starts the bridge an agent would, and talks MCP to the tools through it. */
 const startBridge = (listener: ToolsListener) => {
-  const { command, args, env } = toolsBridge(process.execPath, listener) as {
+  const { command, args, env } = toolsBridge("cribbit", process.execPath, listener) as {
     command: string;
     args: string[];
     env: { name: string; value: string }[];

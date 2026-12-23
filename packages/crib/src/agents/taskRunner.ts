@@ -1,6 +1,11 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import { type AgentStatus, limits, runnerSettings, type TaskSpend } from "@cribbit/models";
+import {
+  type AgentActivity,
+  type AgentStatus,
+  runnerSettings,
+  type TaskSpend,
+} from "@cribbit/models";
 
 import {
   cutShortReport,
@@ -14,12 +19,13 @@ import {
 import { spendWords, spentSince } from "../runner/spend";
 import { nextTask, statusChange, strandedTasks } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
-import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
 import { keepTurns } from "./agentTurns";
+import { createAsking } from "./asking";
 import { watchBreaks } from "./breaks";
-import { keepDoings } from "./doings";
+import { createErrands } from "./errands";
 import { agentFor, type TaskAgent } from "./knownAgents";
 import { createMerging } from "./merging";
+import { paced } from "./paced";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
@@ -35,6 +41,9 @@ const shownActivity = 6;
 
 /** A write the rules refused was overtaken, as when the critter passed to another runner. */
 const overtaken = (): void => {};
+
+/** How often what the agent does at its desk is written, at most, in milliseconds. */
+const activityEveryMs = runnerSettings.activityEverySeconds * 1000;
 
 /** Where a task moves to: on with its work, or over, with what its agent said it did. */
 type TaskStep =
@@ -74,11 +83,6 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     readonly steering: Steering;
     readonly limit: TimeLimit;
     readonly done: Promise<void>;
-  } | null = null;
-  // The question the agent waits on, and how to hand it the first answer, from wherever.
-  let answering: {
-    readonly id: string;
-    readonly resolve: (answer: PermissionAnswer, inMeadow?: boolean) => void;
   } | null = null;
   let stopped = false;
   // A task has just ended, and the crib doesn't show the critter done with it yet.
@@ -122,13 +126,21 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
       return change === null ? undefined : options.writes.setStatus(cribId, runner, change);
     });
-  const doings = keepDoings((next) =>
-    write(() =>
-      options.writes.setActivity(cribId, runner, critterId, next.activity, next.workingAt),
-    ),
+  const activity = paced<AgentActivity>(activityEveryMs, (next) =>
+    write(() => options.writes.setActivity(cribId, runner, critterId, next)),
   );
+  const errands = createErrands({
+    critterId,
+    crib: () => latest,
+    plan: options.plan,
+    send: (errand, workingAt) => {
+      write(() => options.writes.setErrand(cribId, runner, critterId, errand, workingAt));
+
+      return writing;
+    },
+  });
   const move = (taskId: string, step: TaskStep, status: AgentStatus): void => {
-    doings.reset();
+    activity.reset();
     setState(taskId, step);
     setStatus(status);
   };
@@ -140,57 +152,14 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     durationOf(runnerSettings.quietAfterSeconds / 60),
   );
 
-  // Asked in the crib too, so anyone in the meadow can answer as well as the
-  // person here; the status goes first, since every status clears the question.
-  const ask = async (
-    taskId: string,
-    signal: AbortSignal,
-    question: PermissionQuestion,
-  ): Promise<PermissionAnswer> => {
-    const id = crypto.randomUUID();
-    const action = question.action.slice(0, limits.action);
-
-    move(taskId, { state: "blocked" }, "blocked");
-    write(() =>
-      options.writes.setQuestion(cribId, runner, critterId, {
-        id,
-        action,
-        detail: question.detail?.slice(0, limits.detail) ?? null,
-        canOnce: question.canOnce,
-        canAlways: question.canAlways,
-        answer: null,
-      }),
-    );
-    show({ question });
-
-    let inMeadow = false;
-    // `null` for a task stopped while it asked, which nobody answered.
-    const answer = await new Promise<PermissionAnswer | null>((resolve) => {
-      answering = {
-        id,
-        resolve: (given, fromMeadow = false) => {
-          inMeadow ||= fromMeadow;
-          resolve(given);
-        },
-      };
-      signal.addEventListener("abort", () => resolve(null), { once: true });
-    });
-
-    answering = null;
-    show({ question: null });
-    say(
-      answer === null
-        ? `Stopped while asking: ${question.action}`
-        : `${answer === "no" ? "Not allowed" : "Allowed"}${inMeadow ? " in the meadow" : ""}: ${question.action}`,
-    );
-
-    if (!signal.aborted) {
-      move(taskId, { state: "active" }, "working");
-    }
-
-    // The agent goes unanswered once the task stops, so what this says goes unused.
-    return answer ?? "no";
-  };
+  const asking = createAsking({
+    waiting: (taskId) => move(taskId, { state: "blocked" }, "blocked"),
+    working: (taskId) => move(taskId, { state: "active" }, "working"),
+    setQuestion: (question) =>
+      write(() => options.writes.setQuestion(cribId, runner, critterId, question)),
+    showHere: (question) => show({ question }),
+    say,
+  });
 
   const take = async (
     task: QueuedTask,
@@ -203,6 +172,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     show({ task: { id: task.id, title: task.title }, question: null });
     say(`${taskAgent.asked ? `Started with ${taskAgent.label}` : "Started"}: ${task.title}`);
     move(task.id, { state: "active" }, "working");
+    errands.start();
 
     const prompt = promptFor(task, latest ?? { tasks: [], critters: [] });
     const startedMs = Date.now();
@@ -220,10 +190,12 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
           ask: (question) => {
             quiet.heard();
             watches.pause();
-            return ask(task.id, signal, question).finally(watches.resume);
+            return errands
+              .meanwhile(() => asking.ask(task.id, signal, question))
+              .finally(watches.resume);
           },
           report: say,
-          act: doings.act,
+          act: activity.offer,
           heard: quiet.heard,
           messages: steering.inbox,
           onlyLooks: task.scout,
@@ -261,6 +233,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     const spent = spentSince(startedMs, outcome.spent);
 
     settling = true;
+    errands.stop();
     move(task.id, { state: ending.state, report: ending.report, spent }, "complete");
     say(ending.line);
 
@@ -309,10 +282,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       return;
     }
 
-    // Someone answered in the meadow: only this question's answer counts.
-    if (critter.question?.answer != null && critter.question.id === answering?.id) {
-      answering.resolve(critter.question.answer, true);
-    }
+    asking.look(critter.question);
 
     if (!stopped) {
       merging.look(crib);
@@ -375,16 +345,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
   return {
     look,
-    visit: (furnitureId) => {
-      if (running !== null && !stopped) {
-        doings.visit(furnitureId);
-      }
-    },
-    answer: (answer) => answering?.resolve(answer),
+    errands,
+    answer: asking.answer,
     note: say,
     stop: async () => {
       stopped = true;
-      doings.reset();
+      activity.reset();
+      errands.stop();
       turns.drop();
       breaks.stop();
 

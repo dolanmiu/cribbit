@@ -1,4 +1,4 @@
-import type { AgentActivity, FurnitureKind, NeedKind } from "@cribbit/models";
+import type { FurnitureKind, NeedKind } from "@cribbit/models";
 
 import type { Keeping } from "../food/groceries";
 import { bathroomSpecs } from "./bathroomSpecs";
@@ -27,18 +27,17 @@ export type KitchenStep =
   | "wash";
 
 /**
- * What a critter can do at a piece: an agent's step, such as reading at a
- * bookshelf, seeing to a need, such as napping in a bed, or a step of making
- * a meal, such as cooking on the stove.
- */
-/**
  * What a critter washing does at a bathroom piece: washes in the shower or
  * the bath, dries off at the towel rail, and brushes its teeth at the basin.
  */
 export type BathroomStep = "shower" | "bath" | "dry" | "teeth";
 
+/**
+ * What a critter can do at a piece for itself: see to a need, such as napping
+ * in a bed, or take a step of making a meal or a wash, such as cooking on the
+ * stove. What its agent does there is the piece's `tools`.
+ */
 export type FurnitureUse =
-  | { readonly activity: AgentActivity }
   | { readonly need: NeedKind }
   | { readonly kitchen: KitchenStep }
   | { readonly bathroom: BathroomStep };
@@ -108,6 +107,12 @@ export type FurnitureSpec = {
   readonly seats: readonly FurnitureSeat[];
   /** What it can show from outside the crib, once an agent wires it up. */
   readonly hooks: readonly HookSpec[];
+  /**
+   * Whose tools a critter uses here, in words, for a piece plugins can belong
+   * to (`pluginPieces`). Its agent has those tools only while there's
+   * somewhere to use them: this piece, or the work yard's own.
+   */
+  readonly tools?: string;
   /** What it keeps for agents, through the crib's tools, if anything. */
   readonly keeps?: FurnitureKeeps;
   /** The groceries it keeps for the household, if any: a fridge's, a freezer's or a pantry's. */
@@ -125,47 +130,51 @@ export type FurnitureSpec = {
 export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
   bookshelf: {
     name: "Bookshelf",
-    blurb: "Somewhere to read while an agent reads",
+    blurb: "Where critters look things up, with plugins for reading and research",
     aisle: "work",
     width: 0.95,
     depth: 0.35,
     blocks: "all sides",
-    uses: [{ activity: "reading" }],
+    uses: [],
     seats: inFront(0.55, [-0.25, 0.25]),
     hooks: [],
+    tools: "reading and research",
   },
   "filing-cabinet": {
     name: "Filing cabinet",
-    blurb: "Notes agents file and read, and somewhere to rummage while one searches",
+    blurb: "Notes agents file and read, with plugins for documents and files",
     aisle: "work",
     width: 0.5,
     depth: 0.4,
     blocks: "all sides",
-    uses: [{ activity: "searching" }],
+    uses: [],
     seats: inFront(0.55),
     hooks: [],
+    tools: "documents, notes and files",
     keeps: "notes",
   },
   workbench: {
     name: "Workbench",
-    blurb: "Somewhere to tinker while an agent runs a command",
+    blurb: "Where critters make things, with plugins for code and automation",
     aisle: "work",
     width: 0.9,
     depth: 0.5,
     blocks: "all sides",
-    uses: [{ activity: "running" }],
+    uses: [],
     seats: inFront(0.6, [-0.22, 0.22]),
     hooks: [],
+    tools: "code and automation",
   },
   letterbox: {
     name: "Letterbox",
-    blurb: "Somewhere to post while an agent fetches from the web",
+    blurb: "Where critters send and fetch, with plugins for email and messages",
     aisle: "work",
     width: 0.25,
     depth: 0.35,
     blocks: "all sides",
-    uses: [{ activity: "fetching" }],
+    uses: [],
     seats: inFront(0.55),
+    tools: "email, messages and the rest of the web",
     hooks: [
       {
         key: "unread",
@@ -177,13 +186,14 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
   },
   calendar: {
     name: "Calendar",
-    blurb: "A calendar on a stand, showing what's on today",
+    blurb: "What's on today, with plugins for calendars and bookings",
     aisle: "work",
     width: 0.55,
     depth: 0.3,
     blocks: "all sides",
     uses: [],
     seats: inFront(0.5),
+    tools: "calendars and bookings",
     hooks: [
       {
         key: "today",
@@ -203,6 +213,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     uses: [],
     seats: inFront(0.5, [-0.3, 0.3]),
     hooks: [],
+    tools: "tasks and projects",
     keeps: "board",
   },
   whiteboard: {
@@ -215,6 +226,7 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
     uses: [],
     seats: inFront(0.5, [-0.3, 0.3]),
     hooks: [],
+    tools: "drawing and design",
     keeps: "diagrams",
   },
   bed: {
@@ -241,12 +253,12 @@ export const furnitureSpecs: Readonly<Record<FurnitureKind, FurnitureSpec>> = {
   },
   armchair: {
     name: "Armchair",
-    blurb: "A deep chair to get cosy, or to think in",
+    blurb: "A deep chair to get cosy in",
     aisle: "home",
     width: 0.7,
     depth: 0.7,
     blocks: "back and sides",
-    uses: [{ need: "comfort" }, { activity: "thinking" }],
+    uses: [{ need: "comfort" }],
     seats: inside(0.22),
     hooks: [],
   },

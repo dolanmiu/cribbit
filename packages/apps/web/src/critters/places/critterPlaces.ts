@@ -1,23 +1,21 @@
 import type { BathStage, KitchenStep, NeedKind } from "@cribbit/crib";
 import {
-  atPiece,
   clampToLot,
   deskSpot,
+  distance,
   type FurnishedHome,
   isTaken,
   meadowLot,
+  meetingPoint,
   type Pose,
   poseAtPiece,
-  standAt,
-  type Station,
-  stationFor,
+  poseInYard,
   type TakeSeat,
   unfurnished,
-  usedFor,
   type Vec2,
   type WorldSeat,
 } from "@cribbit/crib/ground";
-import type { AgentActivity, AgentStatus } from "@cribbit/models";
+import type { AgentActivity, AgentErrand, AgentStatus } from "@cribbit/models";
 
 import { phaseOf } from "../phaseOf";
 import type { Cooking, Holding } from "./kitchenPlaces";
@@ -48,6 +46,11 @@ export type PlacedCritter = {
    * across the room, so the television comes on for it too; absent otherwise.
    */
   readonly watching?: string;
+  /**
+   * How many seconds it has to get there, where a tool waits on it; absent
+   * where it can take its time.
+   */
+  readonly arriveIn?: number;
   /** What it carries on its way there, as it makes a meal; `null` for nothing. */
   readonly holding: Holding | null;
   /** The step of a meal it's there for, or `null` when it isn't making one. */
@@ -73,8 +76,10 @@ export type PlaceableCritter = {
   readonly bathing?: BathStage | null;
   /** The piece someone sent it to, while it's there for them. */
   readonly sentTo?: string | null;
-  /** The piece its agent is working at through the crib's tools, while it is. */
+  /** The piece its agent is using a tool at, while it is. */
   readonly workingAt?: string | null;
+  /** The tool its agent is using away from its desk, and where; `null` at its desk. */
+  readonly errand?: AgentErrand | null;
 };
 
 /**
@@ -118,7 +123,7 @@ export const towardYou = Math.PI / 4;
  * either side of the first, and a long wait forms rows behind, staggered so
  * nobody hides anyone.
  */
-const meeting = { x: 3, z: 3.6, shoulder: 0.75, perRow: 5, back: 0.6 };
+const meeting = { ...meetingPoint, shoulder: 0.75, perRow: 5, back: 0.6 };
 
 const meetingSpot = (place: number): Vec2 => {
   const inRow = place % meeting.perRow;
@@ -179,12 +184,39 @@ const restingSpots: readonly Vec2[] = [
   { x: -4, z: 5.6 },
 ];
 
+/** The errand a critter is on, if it's off using one of its agent's tools. */
+const errandOf = (critter: PlaceableCritter): AgentErrand | null => {
+  const { errand = null } = critter;
+
+  return errand !== null && !errand.over && placeOf(critter) === "desk" ? errand : null;
+};
+
+/** How near a seat a critter on an errand stands for it to be the one it takes. */
+const inSeat = 0.05;
+
 /**
- * What a critter does at a piece used for its agent's step: the same as at
- * the yard's station for it, or pondering in an armchair.
+ * A critter using one of its agent's tools, at the piece of furniture or the
+ * yard's fitting its runner sent it to, arriving as the tool starts.
  */
-const workPose = (activity: PlaceableCritter["activity"]): Pose => {
-  return stationFor(activity)?.pose ?? "ponder";
+const onErrand = (
+  { id, workingAt = null }: PlaceableCritter,
+  { yard, spot, facing, seconds }: AgentErrand,
+  home: FurnishedHome,
+): PlacedCritter => {
+  const piece = home.pieces.find((each) => each.id === workingAt);
+
+  return {
+    id,
+    place: piece === undefined ? "station" : "furniture",
+    pose: piece !== undefined ? poseAtPiece(piece.kind) : yard !== null ? poseInYard(yard) : "read",
+    spot,
+    facing,
+    rise: 0,
+    furnitureId: piece?.id ?? null,
+    arriveIn: seconds,
+    holding: null,
+    step: null,
+  };
 };
 
 /** A critter using a seat at a piece of the crib's furniture, for a step of a meal if `cooking`. */
@@ -207,9 +239,6 @@ const atSeat = (
     step: cooking?.step ?? null,
   };
 };
-
-/** How many critters use a station at once, side by side, as `standAt` places them. */
-const standsAtStation = 3;
 
 /** How long a resting critter sits in one spot before it ambles to another, in seconds. */
 export const wanderEvery = 30;
@@ -259,11 +288,12 @@ const restingSpot = (home: FurnishedHome, slot: number, household: number, round
  * crib's order of critters, which is the same for everyone. Leave out `nowMs`
  * and resting critters stay put.
  *
- * Furniture the household has built comes first: a critter works at the
- * piece its agent is using through the crib's tools, such as the kanban
- * board, reads at a built bookshelf or naps in a built bed, one to a seat,
- * before going out to the yard's station or the need's spot, or getting on at
- * its desk. Nobody rests or waits on ground a piece covers.
+ * A critter's desk is where it works and thinks. When its agent uses a tool
+ * it goes where its runner sends it (`AgentErrand`), such as the calendar or
+ * the yard's letterbox, and the tool waits until it's there. Furniture the
+ * household has built comes first for needs too: a critter naps in a built
+ * bed, one to a seat, before going out to the need's spot. Nobody rests or
+ * waits on ground a piece covers.
  *
  * A critter seeing to a need goes where `needPlace` says: the piece for each
  * step of a meal, or the meadow's picnic table; the shower or the bath, the
@@ -277,8 +307,16 @@ export const critterPlaces = (
   home: FurnishedHome = unfurnished,
 ): PlacedCritter[] => {
   const meetings = meetingSpots(critters, home);
-  const atStation = new Map<Station, number>();
-  const seated = new Set<WorldSeat>();
+  // A seat someone's agent uses a tool from is taken, whoever comes first in the crib.
+  const seated = new Set<WorldSeat>(
+    critters.flatMap((critter) => {
+      const errand = errandOf(critter);
+
+      return errand === null
+        ? []
+        : home.seats.filter(({ at }) => distance(at, errand.spot) < inSeat);
+    }),
+  );
 
   /** The first free seat `fits` allows, which it then takes. */
   const takeSeat: TakeSeat = (fits) => {
@@ -299,36 +337,10 @@ export const critterPlaces = (
     const standing = { rise: 0, furnitureId: null, holding: null, step: null };
 
     if (place === "desk") {
-      const tool = critter.workingAt == null ? null : takeSeat(atPiece(critter.workingAt));
+      const errand = errandOf(critter);
 
-      if (tool !== null) {
-        return atSeat(id, "furniture", poseAtPiece(tool.kind), tool);
-      }
-
-      const seat =
-        activity === null
-          ? null
-          : takeSeat(usedFor((use) => "activity" in use && use.activity === activity));
-
-      if (seat !== null) {
-        return atSeat(id, "furniture", workPose(activity), seat);
-      }
-
-      const station = stationFor(activity);
-      const turn = station === null ? 0 : (atStation.get(station) ?? 0);
-
-      // A station has room for a few; anyone else gets on with it at their desk.
-      if (station !== null && turn < standsAtStation) {
-        atStation.set(station, turn + 1);
-
-        return {
-          id,
-          place: "station",
-          pose: station.pose,
-          spot: standAt(station, turn),
-          facing: station.standFacing,
-          ...standing,
-        };
+      if (errand !== null) {
+        return onErrand(critter, errand, home);
       }
 
       return {

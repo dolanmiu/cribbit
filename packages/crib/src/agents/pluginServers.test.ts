@@ -7,6 +7,7 @@ const plugin = (id: string, name: string, url = `https://${id}.example.com/mcp`)
   id,
   name,
   url,
+  piece: "letterbox" as const,
   addedAtMs: 0,
 });
 

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  arrivingIn,
   endNotReached,
   journeyAt,
   planJourney,
   standingAt,
   type Target,
   targetsAhead,
+  walkSeconds,
 } from "./journey";
 import { walkSpeed } from "./walking";
 
@@ -70,5 +72,27 @@ describe("endNotReached", () => {
     expect(endNotReached(journey, journeyAt(journey, 0.5), 1.2)).toEqual([target(3.2, 0, 1.2)]);
     expect(endNotReached(journey, journeyAt(journey, 2.5), 1.2)).toEqual([target(3.2, 0, 1.2)]);
     expect(endNotReached(journey, journeyAt(journey, 4), 1.2)).toEqual([]);
+  });
+});
+
+describe("arrivingIn", () => {
+  const way = planJourney([], { x: 0, z: 0 }, [target(8, 0, 0)], 0);
+
+  it("walks a journey in the time it's given, however far it is", () => {
+    expect(walkSeconds(way)).toBeCloseTo(8 / walkSpeed);
+
+    for (const seconds of [2, 5, 20]) {
+      const hurried = arrivingIn(way, seconds);
+
+      expect(journeyAt(hurried, seconds / 2).at.x).toBeCloseTo(4);
+      expect(journeyAt(hurried, seconds - 0.05).since).toBeNull();
+      expect(journeyAt(hurried, seconds + 0.05).since).toBeCloseTo(0.05);
+    }
+  });
+
+  it("stands where it is when it has nowhere to go", () => {
+    const here = arrivingIn(planJourney([], { x: 8, z: 0 }, [target(8, 0, 0)], 0), 0);
+
+    expect(journeyAt(here, 0)).toMatchObject({ at: { x: 8, z: 0 }, facing: 1 });
   });
 });

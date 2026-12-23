@@ -146,6 +146,12 @@ Crypto, which both have too.
   terminal and the desktop app both use it, so a checkout has one critter.
   `crew.ts` adds crewmates to it (`crewOf`), under the same home and a
   number, for a terminal running several tasks at once in one checkout.
+- `ground/` (imported as `@cribbit/crib/ground`) also says where a tool is
+  used: `toolPlaceAt` picks the nearest piece or the yard's fitting for a
+  `Destination`, `arrivingIn` paces a walk to end on time, and `stations`,
+  `poseAtPiece` and `poseInYard` say where a critter stands there and what
+  it does. `furniture/pluginPieces.ts` guesses which piece a plugin's tools
+  belong at (`likelyPieceFor`), from its name and address.
 - `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
   checkout works through its critter's tasks with an AI agent, as a client of
   the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.
@@ -174,10 +180,17 @@ Crypto, which both have too.
   task's `heard`), and waiting for this computer's turn to run an agent
   first when given `turns` (`agentTurns`: `keepTurns` holds one turn at a
   time for the next task, which stays queued meanwhile), with `paced` keeping its
-  `activity` writes to every `activityEverySeconds`, and each task's end
+  `activity` writes to every `activityEverySeconds`, `asking.ts` putting its
+  agent's questions to the household, and each task's end
   keeping what its work cost (`spent`: its time, and the tokens and cost
   `runAcpTask` heard of through `keepSpending`, worded by `runner/spend`); `pluginServers` turns the
-  crib's plugins into servers an agent can use. Starting the agent is the
+  crib's plugins into servers to connect to. **A critter's body is the only
+  way its agent can act on the crib or a plugin**: `errands.ts`
+  (`createErrands`) puts every such tool in one queue, and `goTo` walks the
+  critter to where it's used before the tool does anything, by the same
+  path-finding the meadow draws, writing the critter's `errand` for every
+  player to follow. A tool that must happen somewhere awaits `goTo` before
+  its work, never after. Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
   asks its Rust side to. Beyond its tasks, `startChatter` has the critter's
   agent chat with a neighbour's on its social breaks (`chatPartner`, then a
@@ -211,15 +224,21 @@ Crypto, which both have too.
   household through `householdStore`, and `queue_task` queues a task for
   another critter, marked `queuedBy`, within `sharingLimits`, perhaps
   waiting for other tasks it names in `after`). `cribToolsOn` makes them afresh for each agent, on a Firestore
-  connection, as whoever runs the critter, and each tool that settles on a
-  piece says so through `visit`, which the runner passes to its task
-  runner's `visit` so the critter goes and works there (`workingAt`). The runner hosts them itself:
+  connection, as whoever runs the critter, and `withErrands` wraps every tool so it takes its turn as one of the
+  critter's errands: a tool that works at a piece awaits `goTo` first, then
+  reads afresh what it's about to change, since the walk took a while. An
+  answer marked as an error is what the critter says over its head
+  (`problemIn`). The runner hosts them itself:
   the terminal and the desktop app each listen on `127.0.0.1` and hand the
   agent `toolsBridge`, a few lines of Node it starts over stdio (which every
   ACP agent can) that says a one-off token and then pipes MCP to the runner
   and back. `lineTransport` is the tools' end of that pipe, one message a
   line, whichever runner reads the lines off it. Test the tools over a real
   MCP exchange with the server SDK's `InMemoryTransport`.
+- `plugins/pluginRelay.ts` passes the crib's plugins on to an agent through
+  its critter (`createPluginRelay`): it connects to each server, and hosts
+  one of its own offering the same tools, each used once the critter is at
+  the plugin's piece. The agent never sees a sign-in's token.
 - `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib (its meals, furniture and larder too,
   which cooking needs), and `runCrib` makes a Node runner

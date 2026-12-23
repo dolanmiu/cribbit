@@ -11,12 +11,14 @@ const notion: StoredPlugin = {
   id: "p1",
   name: "Notion",
   url: "https://mcp.notion.com/mcp",
+  piece: "filing-cabinet",
   addedAtMs: 0,
 };
 const docs: StoredPlugin = {
   id: "p2",
   name: "Docs",
   url: "https://docs.example.com/mcp",
+  piece: "bookshelf",
   addedAtMs: 0,
 };
 
@@ -42,6 +44,7 @@ const signInsHere = (standings: Readonly<Record<string, PluginStanding>>) => {
 const renderPanel = (signIns: PluginSignInsHere) => {
   render(
     <PluginsPanel
+      furniture={[]}
       onAdd={vi.fn(async () => {})}
       onRemove={vi.fn()}
       servers={[notion, docs]}

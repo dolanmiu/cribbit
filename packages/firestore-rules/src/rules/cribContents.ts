@@ -56,6 +56,7 @@ const livedFields: readonly (keyof CritterDocument & string)[] = [
   "activity",
   "question",
   "workingAt",
+  "errand",
   "quietSince",
   "needs",
   "position",

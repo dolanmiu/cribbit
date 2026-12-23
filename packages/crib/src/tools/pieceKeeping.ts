@@ -1,17 +1,16 @@
+import type { ToolErrands } from "../agents/errands";
 import type { FurnishingsStore } from "../firestore";
 import { type FurnitureKeeps, furnitureSpecs } from "../furniture/catalogue";
 
 type Store = Pick<FurnishingsStore, "read">;
 
 /**
- * Hears the piece a crib tool settles on, such as the kanban board it reads
- * or the calendar it shows something on, so the runner can send the critter
- * there while its agent works at it. Tools that fail visit nothing.
+ * How the crib's tools send the critter to where each is used, such as the
+ * kanban board one reads, before it's used: it settles once the critter is
+ * there, and fails if it can't get there. Left out where no critter does the
+ * asking, as for an agent someone runs themselves with `cribbit mcp`.
  */
-export type VisitPiece = (furnitureId: string) => void;
-
-/** How the crib's tools say which piece they work at. */
-export type PieceVisits = { readonly visit?: VisitPiece };
+export type CritterGoes = { readonly goTo?: ToolErrands["goTo"] };
 
 /** The ids of the pieces standing in crib `cribId` that keep `keeps`, such as every filing cabinet. */
 export const piecesKeeping = async (
@@ -24,13 +23,13 @@ export const piecesKeeping = async (
   return furniture.filter(({ kind }) => furnitureSpecs[kind].keeps === keeps).map(({ id }) => id);
 };
 
-/** `found`, after telling `visit` of it, if it's a piece rather than why there's none. */
-export const visited = <Found extends string | { error: string }>(
+/** `found`, once the critter has gone to it, if it's a piece rather than why there's none. */
+export const wentTo = async <Found extends string | { error: string }>(
   found: Found,
-  visit: PieceVisits["visit"],
-): Found => {
+  goTo: CritterGoes["goTo"],
+): Promise<Found> => {
   if (typeof found === "string") {
-    visit?.(found);
+    await goTo?.({ furnitureId: found });
   }
 
   return found;

@@ -72,15 +72,24 @@ export {
   swimSeat,
 } from "./places/needSpots";
 export {
+  isStation,
   poseAtPiece,
+  poseInYard,
   type Station,
-  stationFor,
   type StationKind,
-  stationKindOf,
   stationKinds,
   stations,
 } from "./places/stations";
-export { deskReach, deskSize, deskSpot, outTray, standAt, taskBoard } from "./places/workYard";
+export { type Destination, type ToolPlace, toolPlaceAt } from "./places/toolPlaces";
+export {
+  deskReach,
+  deskSize,
+  deskSpot,
+  meetingPoint,
+  outTray,
+  standAt,
+  taskBoard,
+} from "./places/workYard";
 export {
   type BuildPlan,
   emptyPlan,
@@ -96,6 +105,7 @@ export {
   wallsAt,
 } from "./plan/buildPlan";
 export {
+  arrivingIn,
   endNotReached,
   type Journey,
   journeyAt,
@@ -103,6 +113,7 @@ export {
   standingAt,
   type Target,
   targetsAhead,
+  walkSeconds,
 } from "./walking/journey";
 export { groundBlockers, meadowGrounds } from "./walking/meadowGrounds";
 export type { Pose } from "./walking/pose";

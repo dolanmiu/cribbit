@@ -34,6 +34,12 @@ export const deskSpot = (slot: number): Vec2 => {
   };
 };
 
+/**
+ * The front of the garden, where the first critter waiting on someone stands,
+ * with the rest in line about it.
+ */
+export const meetingPoint: Vec2 = { x: 3, z: 3.6 };
+
 /** Somewhere in the yard a critter walks up to: where it stands, which way it faces, and what it takes up. */
 export type YardFitting = {
   /** The middle of the fitting itself. */

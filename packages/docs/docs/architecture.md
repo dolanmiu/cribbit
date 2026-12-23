@@ -66,12 +66,13 @@ web app  ──┐
 terminal ──┼── Firestore, guarded by the rules
 server   ──┘
 
-terminal ── agent, over ACP ──┬── bridge ── the crib's tools, in the terminal ── Firestore
-                              └── plugins, remote MCP servers
+terminal ── agent, over ACP ── bridge ── tools, in the terminal ──┬── the crib's own ── Firestore
+                                                                  └── plugins, remote MCP servers
 ```
 
 The terminal starts each task's agent over the [Agent Client Protocol](https://agentclientprotocol.com),
-and hosts the [crib's tools](./crib-tools.md) itself. The agent reaches them through a small
+and hosts the [crib's tools](./crib-tools.md) itself, passing the plugins' on beside them, so every
+tool can wait for its critter to walk to where it's used. The agent reaches them through a small
 bridge it starts over stdio, which connects back to the terminal on `127.0.0.1`. Those tools act as
 whoever the terminal is signed in as, so the agent needs no credentials of its own. The desktop app
 does the same for its checkouts, with the tools in its window.
@@ -90,7 +91,7 @@ and the rules are generated from those schemas.
 | `cribs/{cribId}`     | A household: its name, owner, whether it's hosted, its clock and owner's time zone |
 | `members/{uid}`      | One person's place in the crib, as its `owner` or a `player`                       |
 | `plans/main`         | Everything built, in one document, so each gesture is one transaction              |
-| `critters/{id}`      | An agent in the meadow: needs, status, home, question and the piece it works at    |
+| `critters/{id}`      | An agent in the meadow: needs, status, home, question, and the tool it's using     |
 | `tasks/{id}`         | One piece of work in a critter's queue, what its agent said of it, and its review  |
 | `furniture/{id}`     | One placed piece of furniture, paid for in the same write                          |
 | `purses/main`        | The crib's acorns, and what last changed them, which the rules check them against  |
@@ -100,7 +101,7 @@ and the rules are generated from those schemas.
 | `boards/{pieceId}`   | How a kanban board is laid out, under the board's own id                           |
 | `cards/{id}`         | One card on a kanban board                                                         |
 | `sheets/{id}`        | A filing cabinet's note or a whiteboard's diagram                                  |
-| `plugins/{id}`       | A remote MCP server added to the crib: only its address, never a secret            |
+| `plugins/{id}`       | A remote MCP server added to the crib: its address and piece, never a secret       |
 | `chats/{id}`         | Two critters' agents chatting on the bench, one document per pair                  |
 | `runners/{id}`       | One copy of Cribbit running the crib, alive while it beats                         |
 | `leases/{critterId}` | Which runner runs a critter                                                        |

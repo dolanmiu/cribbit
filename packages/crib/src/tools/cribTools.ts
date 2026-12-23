@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { hookMinutes, limits } from "@cribbit/models";
 
+import type { ToolErrands } from "../agents/errands";
 import type { FurnishingsStore, NewHook, StandingPiece } from "../firestore";
 import { furnitureSpecs } from "../furniture/catalogue";
 import { hookValueProblem } from "../furniture/hooks";
@@ -15,18 +16,25 @@ import { type NoteToolsContext, registerNoteTools } from "./noteTools";
 import { said } from "./said";
 import { registerTaskTools, type TaskToolsContext } from "./taskTools";
 import { registerWhiteboardTools } from "./whiteboardTools";
+import { withErrands } from "./withErrands";
 
 /** Who the tools act for, and where they read and write the crib. */
-export type CribToolsContext = KeepsakeToolsContext &
-  BoardToolsContext &
-  NoteToolsContext &
-  TaskToolsContext & {
-    /** The critter whose agent is using them, which looks its hooks up again. */
-    readonly critterId: string;
-    /** Whoever the terminal is signed in as, who the writes are made as. */
-    readonly uid: string;
-    readonly store: Pick<FurnishingsStore, "read" | "setHook">;
-  };
+export type CribToolsContext = Omit<
+  KeepsakeToolsContext & BoardToolsContext & NoteToolsContext & TaskToolsContext,
+  "goTo"
+> & {
+  /** The critter whose agent is using them, which looks its hooks up again. */
+  readonly critterId: string;
+  /** Whoever the terminal is signed in as, who the writes are made as. */
+  readonly uid: string;
+  readonly store: Pick<FurnishingsStore, "read" | "setHook">;
+  /**
+   * The errands of the critter whose agent uses them, which has it walk to
+   * where each is used first. Left out for an agent with no critter at work,
+   * as when someone gives their own the crib's tools with `cribbit mcp`.
+   */
+  readonly errands?: ToolErrands;
+};
 
 /** What an agent sends to show something on a hook. */
 type HookInput = {
@@ -93,11 +101,17 @@ export const hookFrom = (
  * keepsakes of its work (`registerKeepsakeTools`).
  * The agent finds the value itself with whatever else it has (a calendar, an
  * inbox, a build), so any integration the person has given their agent can
- * feed the meadow.
+ * feed the meadow. Each is used by the critter itself, where it stands in
+ * the crib (`withErrands`).
  */
-export const createCribTools = (context: CribToolsContext): McpServer => {
+export const createCribTools = ({ errands, ...given }: CribToolsContext): McpServer => {
+  const context = { ...given, goTo: errands?.goTo };
   const { cribId, critterId, uid, store } = context;
   const server = new McpServer({ name: "cribbit", version: "1.0.0" });
+
+  if (errands !== undefined) {
+    withErrands(server, errands);
+  }
 
   server.registerTool(
     "list_furniture",
@@ -174,8 +188,8 @@ export const createCribTools = (context: CribToolsContext): McpServer => {
         return said(hook, true);
       }
 
+      await context.goTo?.({ furnitureId: hook.furnitureId });
       await store.setHook(cribId, uid, hook);
-      context.visit?.(hook.furnitureId);
 
       const piece = furniture.find(({ id }) => id === hook.furnitureId);
 

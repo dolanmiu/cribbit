@@ -1,6 +1,6 @@
 import { type KeptElsewhere, limits, sheetSettings } from "@cribbit/models";
 
-import type { StandingPiece } from "../firestore/furnitureStore";
+import type { StandingPiece } from "../runningCrib";
 import type { QueuedTask } from "../runningCrib";
 import { furnitureSpecs } from "./catalogue";
 import { copiesDue } from "./copiesDue";

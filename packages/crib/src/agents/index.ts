@@ -29,6 +29,7 @@ export {
   filesOf,
   type Git,
 } from "./gitFacts";
+export type { Errands, ToolErrands } from "./errands";
 export { createHookAsker, type HookAskerOptions, type HookSources } from "./hookAsker";
 export { createInbox, type SentInbox } from "./inbox";
 export { type AgentChoice, type KnownAgent, knownAgents } from "./knownAgents";

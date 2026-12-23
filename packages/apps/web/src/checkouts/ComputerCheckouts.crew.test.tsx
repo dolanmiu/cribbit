@@ -75,7 +75,7 @@ describe("ComputerCheckouts, with a crew", () => {
     );
     expect(computer.hostCribTools).toHaveBeenCalledWith(
       { cribId: "crib-1", critterId: `${home}-2`, uid: pip.uid },
-      expect.any(Function),
+      expect.objectContaining({ run: expect.any(Function) }),
     );
 
     // The crew is remembered with its checkout, for the next time the crib opens.

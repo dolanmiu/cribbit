@@ -11,12 +11,12 @@ const now = 10_000_000;
 const me = sampleRunner({ id: "me", startedAtMs: now - 60_000, heartbeatAtMs: now });
 
 /** Somewhere to send a critter: a television, and a fridge, with a mixer and stove to cook with. */
-const furniture = [
-  { id: "tv-1", kind: "tv" as const },
-  { id: "fridge-1", kind: "fridge" as const },
-  { id: "stove-1", kind: "stove" as const },
-  { id: "mixer-1", kind: "mixer" as const },
-];
+const furniture = (["tv", "fridge", "stove", "mixer"] as const).map((kind, index) => ({
+  id: `${kind}-1`,
+  kind,
+  at: { x: index * 2, z: 5 },
+  rotation: 0,
+}));
 
 const sent = (furnitureId: string, errand: StoredOrder["errand"]): StoredOrder => {
   return { furnitureId, errand, startedAt: null, minutes: null };

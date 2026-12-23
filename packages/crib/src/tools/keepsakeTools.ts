@@ -3,10 +3,11 @@ import { z } from "zod";
 
 import type { KeepsakeStore } from "../firestore";
 import { keepsakePlace, keepsakeProblem } from "../keepsakes/keepsakes";
+import type { CritterGoes } from "./pieceKeeping";
 import { said } from "./said";
 
 /** Who the keepsake tools act for, and where they keep what's left. */
-export type KeepsakeToolsContext = {
+export type KeepsakeToolsContext = CritterGoes & {
   readonly cribId: string;
   readonly critterId: string;
   readonly uid: string;
@@ -56,6 +57,7 @@ export const registerKeepsakeTools = (server: McpServer, context: KeepsakeToolsC
         return said("Leave a keepsake while you're working on a task: none is in hand.", true);
       }
 
+      await context.goTo?.({ yard: "out-tray" });
       await keepsakes.leave(cribId, uid, {
         id: context.newId(),
         taskId: task.id,

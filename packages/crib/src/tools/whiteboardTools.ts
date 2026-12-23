@@ -6,7 +6,7 @@ import { sheetSettings } from "@cribbit/models";
 import { diagramProblem } from "../furniture/diagrams";
 import { type Sheet, sheetsIn } from "../furniture/sheets";
 import type { NoteToolsContext } from "./noteTools";
-import { pieceKeeping, piecesKeeping, visited } from "./pieceKeeping";
+import { pieceKeeping, piecesKeeping, wentTo } from "./pieceKeeping";
 import { said } from "./said";
 
 const furnitureId = z
@@ -22,11 +22,11 @@ const furnitureId = z
  * the whiteboard rather than a filing cabinet.
  */
 export const registerWhiteboardTools = (server: McpServer, context: NoteToolsContext): void => {
-  const { cribId, critterId, uid, store, sheets, newId, visit } = context;
+  const { cribId, critterId, uid, store, sheets, newId, goTo } = context;
   const whiteboardFor = async (id: string | undefined) =>
-    visited(await pieceKeeping(store, cribId, "diagrams", id, "whiteboard"), visit);
+    wentTo(await pieceKeeping(store, cribId, "diagrams", id, "whiteboard"), goTo);
 
-  /** The diagram `id`, on a whiteboard still standing, or why there's no such diagram. */
+  /** The diagram `id`, on a whiteboard still standing, once the critter is at it, or why there's no such diagram. */
   const diagramAt = async (id: string): Promise<Sheet | { error: string }> => {
     const [standing, all] = await Promise.all([
       piecesKeeping(store, cribId, "diagrams"),
@@ -35,7 +35,7 @@ export const registerWhiteboardTools = (server: McpServer, context: NoteToolsCon
     const found = all.find((sheet) => sheet.id === id && standing.includes(sheet.furnitureId));
 
     if (found !== undefined) {
-      visit?.(found.furnitureId);
+      await goTo?.({ furnitureId: found.furnitureId });
     }
 
     return (

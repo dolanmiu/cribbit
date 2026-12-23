@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { sheetSettings } from "@cribbit/models";
 
 import type { StandingPiece } from "../firestore";
-import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
+import {
+  boardsInMemory,
+  connectAgent,
+  errandsAtOnce,
+  sheetsInMemory,
+} from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
 const piece = (id: string, kind: StandingPiece["kind"]): StandingPiece => ({
@@ -21,7 +26,7 @@ const connect = async (
   furniture: readonly StandingPiece[],
   { critterId = "pip", sheets = sheetsInMemory() } = {},
 ) => {
-  const visit = vi.fn();
+  const { errands, went } = errandsAtOnce();
   const { call } = await connectAgent(
     createCribTools({
       cribId: "crib-1",
@@ -43,18 +48,18 @@ const connect = async (
       },
       tasks: { queue: vi.fn() },
       newId: () => "n1",
-      visit,
+      errands,
     }),
   );
   const text = async (name: string, args: Record<string, unknown> = {}) =>
     (await call(name, args)).content[0].text;
 
-  return { call, text, sheets, visit };
+  return { call, text, sheets, went };
 };
 
 describe("the memory tools", () => {
   it("keep a critter's memory in the crib's filing cabinet, named for it, for its next agent", async () => {
-    const { text, sheets, visit } = await connect([cabinet]);
+    const { text, sheets, went } = await connect([cabinet]);
 
     expect(await text("read_memory")).toBe(
       "You don't remember anything yet: keep what a later task would want to know with write_memory.",
@@ -78,7 +83,11 @@ describe("the memory tools", () => {
       },
     ]);
     expect(await text("read_memory")).toBe("Run the tests with npm test -- --run.");
-    expect(visit).toHaveBeenLastCalledWith("cabinet");
+    expect(went).toHaveLength(3);
+    expect(went.at(-1)).toEqual({
+      tool: "Read what you remember",
+      to: { furnitureId: "cabinet" },
+    });
   });
 
   it("keep each critter's memory apart, under the title it was filed with", async () => {

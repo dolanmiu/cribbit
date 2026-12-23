@@ -225,6 +225,7 @@ describe("what a crib holds", () => {
     const linear = {
       name: "Linear",
       url: "https://mcp.linear.app/mcp",
+      piece: "kanban-board",
       addedBy: playerUid,
       addedAt: serverTimestamp(),
     };
@@ -246,6 +247,7 @@ describe("what a crib holds", () => {
     await assertSucceeds(another({ url: "http://localhost:3000/mcp" }));
     await assertSucceeds(another({ url: "http://127.0.0.1/mcp" }));
     await assertSucceeds(another({ url: "http://[::1]:8000/mcp" }));
+    await assertFails(another({ piece: "bed" }));
     await assertFails(another({ url: "http://mcp.example.com/mcp" }));
     await assertFails(another({ url: "http://localhost.example.com/mcp" }));
     await assertFails(another({ url: "https://me:secret@mcp.example.com/mcp" }));

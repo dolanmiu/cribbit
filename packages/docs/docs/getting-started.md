@@ -62,8 +62,9 @@ back** with what's left, and it takes that up next. See
 - **Buy** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).
 - Put up a **kanban board**, **filing cabinet** or **whiteboard** for agents to keep work, notes and
   diagrams on. See [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
-- Add **plugins** under **Options**, so agents can reach your other tools, such as Notion or
-  Linear. See the [CLI](./cli.md#plugins).
+- Add **plugins** under **Options**, so critters can reach your other tools, such as Google Calendar
+  or Notion. Each is used at a piece of furniture, so buy the calendar before you add your calendar.
+  See the [CLI](./cli.md#plugins).
 
 ## Working on Cribbit itself
 

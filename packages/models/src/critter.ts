@@ -1,3 +1,4 @@
+import { type AgentErrand, agentErrandSpec } from "./errand";
 import { type GroundPoint, groundPointSpec } from "./ground";
 import { limits } from "./limits";
 import type { DocumentSchema, NumberSpec, Timestamp } from "./schema";
@@ -8,10 +9,10 @@ export const agentStatuses = ["working", "blocked", "complete"] as const;
 export type AgentStatus = (typeof agentStatuses)[number];
 
 /**
- * What a working agent is doing at the moment, in the meadow's words: the
- * kind of step it last took. Reading, searching, running a command and
- * fetching from the web each send its critter somewhere in the work yard;
- * writing keeps it at its desk; thinking has it pondering there.
+ * What a working agent is doing at its desk, in the meadow's words: the kind
+ * of step it last took with tools of its own, such as reading a file or
+ * running a command. None of them moves its critter, since the desk is where
+ * they're done; a tool the crib gives it does (`AgentErrand`).
  */
 export const agentActivities = [
   "reading",
@@ -115,12 +116,17 @@ export type CritterDocument = {
    */
   readonly question: AgentQuestion | null;
   /**
-   * The piece of furniture its agent is working at through the crib's tools,
-   * such as the kanban board it moves cards on, or `null`. The meadow sends
-   * the critter there. Its runner writes it with the activity, and clears it
-   * with every change of status and every step the agent takes away from it.
+   * The piece of furniture its agent is using a tool at, or on its way to,
+   * such as the kanban board it moves cards on; `null` for none, or for one of
+   * the yard's own fittings. Its runner writes it with the errand.
    */
   readonly workingAt: string | null;
+  /**
+   * The tool its agent is using away from its desk, and the walk there, or
+   * `null` while it's at its desk. Its runner writes it before the tool runs,
+   * and clears it once the critter heads back and with every change of status.
+   */
+  readonly errand: AgentErrand | null;
   /**
    * When its runner last heard anything from its agent, once the agent has
    * said nothing for `runnerSettings.quietAfterSeconds`, or `null`. An agent
@@ -156,6 +162,7 @@ export const critterSchema: DocumentSchema<CritterDocument> = {
     },
   },
   workingAt: { kind: "string", maxLength: limits.id, nullable: true },
+  errand: { ...agentErrandSpec, nullable: true },
   quietSince: { kind: "timestamp", nullable: true },
   position: groundPointSpec,
   needs: {

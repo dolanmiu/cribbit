@@ -164,6 +164,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
           activity: null,
           question: null,
           workingAt: null,
+          errand: null,
           quietSinceMs: null,
           runner: null,
         },
@@ -177,6 +178,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     stopRunner: vi.fn<CribStore["stopRunner"]>(async () => {}),
     setStatus: vi.fn<CribStore["setStatus"]>(async () => {}),
     setActivity: vi.fn<CribStore["setActivity"]>(async () => {}),
+    setErrand: vi.fn<CribStore["setErrand"]>(async () => {}),
     setQuestion: vi.fn<CribStore["setQuestion"]>(async () => {}),
     setQuiet: vi.fn<CribStore["setQuiet"]>(async () => {}),
     addPlugin: vi.fn<CribStore["addPlugin"]>(async (_cribId, _uid, plugin) => {

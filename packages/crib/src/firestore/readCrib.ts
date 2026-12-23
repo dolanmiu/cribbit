@@ -98,12 +98,12 @@ type Homeless<Document extends { readonly home: string | null }> = Omit<Document
 
 /**
  * A critter as it may be stored: without a home, as above, or without an
- * activity, a question, a piece it works at or a quiet spell, as critters
+ * activity, a question, a piece it works at, an errand or a quiet spell, as critters
  * stored before those existed are. Those read as doing nothing in
- * particular, asking nothing, working at no piece and not gone quiet. Drop
+ * particular, asking nothing, at their desks and not gone quiet. Drop
  * this once no such critter is left.
  */
-type AddedCritterField = "activity" | "question" | "workingAt" | "quietSince";
+type AddedCritterField = "activity" | "question" | "workingAt" | "errand" | "quietSince";
 
 type OlderCritter = Omit<Homeless<CritterDocument>, AddedCritterField> &
   Partial<Pick<CritterDocument, AddedCritterField>>;
@@ -112,7 +112,7 @@ type OlderCritter = Omit<Homeless<CritterDocument>, AddedCritterField> &
 export const critterOf = (
   snapshot: StoredSnapshot,
 ): Omit<StoredCritter, "runner" | "meal" | "order"> => {
-  const { name, species, home, status, activity, question, workingAt, quietSince, needs } =
+  const { name, species, home, status, activity, question, workingAt, errand, quietSince, needs } =
     snapshot.data() as OlderCritter;
 
   return {
@@ -124,6 +124,7 @@ export const critterOf = (
     activity: activity ?? null,
     question: question ?? null,
     workingAt: workingAt ?? null,
+    errand: errand ?? null,
     quietSinceMs: quietSince?.toMillis() ?? null,
     needs,
   };
@@ -212,9 +213,11 @@ export const holderOf = (snapshot: StoredSnapshot): [string, string] => {
   return [snapshot.id, (snapshot.data() as LeaseDocument).runner];
 };
 
-/** A piece of furniture, as running the crib needs it: what it is. */
+/** A piece of furniture, as running the crib needs it: what it is and where it stands. */
 export const pieceOf = (snapshot: StoredSnapshot): StandingPiece => {
-  return { id: snapshot.id, kind: (snapshot.data() as FurnitureDocument).kind };
+  const { kind, at, rotation } = snapshot.data() as FurnitureDocument;
+
+  return { id: snapshot.id, kind, at: { x: at.x, z: at.z }, rotation };
 };
 
 /** The meal a critter last made, under the critter's id. */

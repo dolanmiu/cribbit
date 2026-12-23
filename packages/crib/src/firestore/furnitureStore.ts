@@ -17,10 +17,8 @@ import {
 import {
   cribChildPath,
   type FurnitureDocument,
-  type FurnitureKind,
   furnitureKinds,
   furniturePrices,
-  type GroundPoint,
   type HookDocument,
   hookDocumentId,
   isTreasure,
@@ -28,16 +26,9 @@ import {
 } from "@cribbit/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
+import type { StandingPiece } from "../runningCrib";
 import { plantingRef, suppliesChange, suppliesRef } from "./petStore";
 import { purseChange, purseOf, purseRef } from "./purse";
-
-/** A piece of furniture standing in the crib, as every reader sees it. */
-export type StandingPiece = {
-  readonly id: string;
-  readonly kind: FurnitureKind;
-  readonly at: GroundPoint;
-  readonly rotation: number;
-};
 
 /** What one of a piece's hooks shows, and how it was wired up. */
 export type StoredHook = Omit<HookDocument, "setBy" | "setAt"> & {

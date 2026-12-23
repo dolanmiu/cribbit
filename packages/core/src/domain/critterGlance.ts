@@ -27,8 +27,8 @@ export const toLookOverLabel = "To look over";
 export const goneQuietLabel = "Gone quiet";
 
 /**
- * What a critter is up to, said in a word or two: what its agent is doing
- * while it works, when the agent says, and otherwise its status. A critter
+ * What a critter is up to, said in a few words: the tool its agent is using,
+ * or what it's doing at its desk, while it works, and otherwise its status. A critter
  * done with its work that has brought some for someone to look over says so,
  * since that work waits on a person as much as a question does, and so does
  * one whose agent has gone quiet, since it may be stuck and need someone.
@@ -36,11 +36,14 @@ export const goneQuietLabel = "Gone quiet";
 export const statusLabelOf = ({
   status,
   activity,
+  errand = null,
   toLookOver = false,
   quietSinceMs = null,
 }: {
   readonly status: AgentStatus;
   readonly activity: AgentActivity | null;
+  /** The tool its agent is using away from its desk, if any. */
+  readonly errand?: { readonly tool: string; readonly over: boolean } | null;
   /** Whether finished work of its waits for someone to look it over. */
   readonly toLookOver?: boolean;
   /** When its runner last heard from its agent, once the agent has gone quiet; `null` otherwise. */
@@ -54,9 +57,15 @@ export const statusLabelOf = ({
     return goneQuietLabel;
   }
 
-  return status === "working" && activity !== null
-    ? activityLabels[activity]
-    : critterStatusLabels[status];
+  if (status !== "working") {
+    return critterStatusLabels[status];
+  }
+
+  if (errand !== null && !errand.over) {
+    return errand.tool;
+  }
+
+  return activity === null ? critterStatusLabels.working : activityLabels[activity];
 };
 
 /** The parts of a queued task that decide which one a glance names. */

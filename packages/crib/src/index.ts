@@ -49,6 +49,7 @@ export {
   sheetsIn,
 } from "./furniture/sheets";
 export { diagramProblem, mermaidKinds } from "./furniture/diagrams";
+export { likelyPieceFor } from "./furniture/pluginPieces";
 export {
   type FurnitureBlocks,
   type FurnitureHolds,

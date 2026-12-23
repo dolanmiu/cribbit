@@ -101,14 +101,18 @@ const signInHere = async (url: string): Promise<void> => {
 
 /**
  * The crib's plugins as this computer is signed in to them: handed to
- * agents as the terminal hands them (`signIntoPlugins`), and signed in to
- * and out of from the Plugins page (`pluginSignIns`). The sign-ins, the MCP
+ * agents as the terminal hands them (`signIntoPlugins`), through their
+ * critters (`relayPlugins`), and signed in to and out of from the Plugins
+ * page (`pluginSignIns`). The sign-ins, the MCP
  * client and the app's own `fetch`, which reaches a plugin's servers
  * through the Rust side, since they send no CORS a web view would need,
  * load only once a plugin is first needed, and whether each plugin needs
  * signing in is asked once while the app runs.
  */
-export const desktopPlugins = (): Pick<ThisComputer, "signIntoPlugins" | "pluginSignIns"> => {
+export const desktopPlugins = (): Pick<
+  ThisComputer,
+  "signIntoPlugins" | "relayPlugins" | "pluginSignIns"
+> => {
   let signIns: Promise<PluginSignIns> | null = null;
   const loaded = (): Promise<PluginSignIns> =>
     (signIns ??= loadPlugins().then(([{ createPluginSignIns }, { fetch }]) =>
@@ -128,6 +132,14 @@ export const desktopPlugins = (): Pick<ThisComputer, "signIntoPlugins" | "plugin
 
   return {
     signIntoPlugins: async (servers) => (await loaded()).attach(servers),
+    relayPlugins: async (plugins, errands) => {
+      const [[{ createPluginRelay }, { fetch }], { hostTools }] = await Promise.all([
+        loadPlugins(),
+        import("./cribToolsHost"),
+      ]);
+
+      return createPluginRelay({ host: hostTools, fetchFn: fetch })(plugins, errands);
+    },
     pluginSignIns,
   };
 };

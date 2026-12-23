@@ -5,7 +5,8 @@ import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
 import { createPluginStore } from "@cribbit/crib/firestore";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
 
-import type { TerminalServices, TerminalStep } from "./terminalSession";
+import type { TerminalServices } from "./terminalServices";
+import type { TerminalStep } from "./terminalSession";
 import {
   account,
   checkout,
@@ -197,19 +198,30 @@ describe("startTerminal", () => {
       id: "p1",
       name: "Linear",
       url: "https://mcp.linear.app/mcp",
+      piece: "workbench",
     });
     const cribTools = { name: "cribbit", command: "node", args: [], env: [] };
     const tools = { servers: [cribTools], stop: vi.fn(async () => {}) };
     const host = vi.fn<TerminalServices["hostCribTools"]>(async () => tools);
     const critter = `cribs/crib-1/critters/${checkout.home}`;
-    let workedAt: unknown = null;
+    let errand: unknown = null;
     const runAgent = vi.fn(
       async (_launch: readonly string[], task: AgentTask): Promise<AgentOutcome> => {
         task.report("Run npm test");
-        // The agent works at the kanban board through the crib's tools.
-        host.mock.calls[0][1]("kanban-1");
+        // A tool its agent uses waits for the critter to walk to it, which this doesn't stay for.
+        const calling = new AbortController();
+        const errands = host.mock.calls[0][1];
+        const using = errands.run(
+          "List critters",
+          calling.signal,
+          () => errands.goTo({ kind: "bookshelf" }),
+          () => null,
+        );
+
         await settle();
-        workedAt = firestore.docs.get(critter)?.workingAt;
+        ({ errand } = firestore.docs.get(critter) ?? {});
+        calling.abort();
+        await using.catch(() => {});
         return { ok: true, summary: "Fixed the race." };
       },
     );
@@ -242,14 +254,14 @@ describe("startTerminal", () => {
       }),
     );
     expect(firestore.docs.get(taskPath)).toMatchObject({ state: "done" });
-    expect(workedAt).toBe("kanban-1");
-    expect(firestore.docs.get(critter)).toMatchObject({ status: "complete", workingAt: null });
+    expect(errand).toMatchObject({ tool: "List critters", yard: "bookshelf", over: false });
+    expect(firestore.docs.get(critter)).toMatchObject({ status: "complete", errand: null });
     expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.activity).toContain(
       "Done: Fixed the race.",
     );
     expect(host).toHaveBeenCalledWith(
       expect.objectContaining({ critterId: checkout.home }),
-      expect.any(Function),
+      expect.objectContaining({ goTo: expect.any(Function) }),
     );
 
     await stop();
@@ -262,6 +274,7 @@ describe("startTerminal", () => {
       id: "p1",
       name: "Notion",
       url: "https://mcp.notion.com/mcp",
+      piece: "filing-cabinet",
     });
     const runAgent = vi.fn(async (): Promise<AgentOutcome> => ({
       ok: true,
@@ -284,6 +297,34 @@ describe("startTerminal", () => {
     );
     expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.activity).toContain(
       'Notion needs you to sign in before agents can use it: run cribbit plugins sign-in "Notion".',
+    );
+  });
+
+  it("leaves out a plugin the household has nowhere to use, and says what to buy", async () => {
+    joinSampleCrib();
+    await createPluginStore(db).add("crib-1", account.uid, {
+      id: "p1",
+      name: "Google Calendar",
+      url: "https://calendar.example.com/mcp",
+      piece: "calendar",
+    });
+    const runAgent = vi.fn(async (): Promise<AgentOutcome> => ({ ok: true, summary: "Planned." }));
+    const { last } = start(
+      fakeServices(account, {
+        queue: "Plan the week",
+        agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
+        runAgent,
+      }).services,
+    );
+
+    await settle();
+
+    expect(runAgent).toHaveBeenCalledWith(
+      ["claude-acp"],
+      expect.objectContaining({ mcpServers: [] }),
+    );
+    expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.activity).toContain(
+      "Google Calendar is used at the calendar. No calendar stands in the crib: the household buys one in the meadow, in Buy mode.",
     );
   });
 

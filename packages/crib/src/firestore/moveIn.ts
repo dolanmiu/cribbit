@@ -46,6 +46,7 @@ export const moveIn = async (
       activity: null,
       question: null,
       workingAt: null,
+      errand: null,
       quietSince: null,
       position: doorstep,
       needs: {

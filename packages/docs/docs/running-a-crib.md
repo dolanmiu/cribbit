@@ -535,27 +535,37 @@ which wants every field, holds for them too.
 
 ### What the agent is doing
 
-Each step an agent takes has a kind in ACP (reading, editing, searching, running a command,
-fetching, thinking), and the terminal passes it on as the critter's `activity`, so the meadow can
-show the work as it happens. Only the kind is stored, never the step itself, which can name files
+Each step an agent takes at its desk has a kind in ACP (reading, editing, searching, running a
+command, fetching, thinking), and the terminal passes it on as the critter's `activity`, so the HUD
+can say what it's doing, and the critter ponder while its agent thinks. Only the kind is stored, never the step itself, which can name files
 and commands. A busy agent changes what it's doing every few seconds, so the terminal writes the
 latest at most every `activityEverySeconds` (8) and only when it changes, which keeps it to a few
-writes a minute while the agent works and gives the critter time to get somewhere. A new status
-clears it.
+writes a minute while the agent works. A new status clears it.
 
-When the agent works at a piece through the [crib's tools](./crib-tools.md), such as the kanban
-board, the runner hosting them hears which, and writes it beside the activity as the critter's
-`workingAt`, at the same pace. It stays while the agent thinks, and the agent's next step of its
-own, or a new status, clears it. Only the piece's id is stored, never what the agent did there.
+The [crib's tools](./crib-tools.md) and the plugins' are different: the agent can only use them
+through its critter, so each waits for the critter to walk to where it's used. The runner hosts both,
+so every call comes to it first (`createErrands`):
 
-In the meadow, a working critter goes to the piece its agent is working at through the crib's
-tools, if there's room in front of it: it pins cards on the kanban board, draws on the whiteboard,
-reads the calendar or looks the potted plant over. Otherwise it goes where its agent's step calls
-for: a bookshelf to read, a filing cabinet to search, a workbench to run a command, or a letterbox
-to fetch from the web. It
-writes at its desk and stops there to ponder while its agent thinks, unless the household has built
-an armchair to think in. Furniture the household builds comes first, a critter to a seat; then the
-station in the work yard, which has room for three; anyone else gets on with it at their own desk.
+1. It picks where the tool is used (`toolPlaceAt`): the nearest piece of the right kind that a
+   critter can stand at and nobody else is using, or the work yard's own.
+2. It plans the walk from wherever the critter has got to, round the walls and furniture, with the
+   same path-finding the meadow draws (`@cribbit/crib/ground`), which says how long it takes.
+3. It writes the critter's `errand`: what the tool is called, the spot, and the seconds to get there.
+   `workingAt` holds the piece's id. Every player's meadow walks the critter there to arrive on time
+   (`arrivingIn`), however far away it was on their screen.
+4. When the walk is over, the tool is used, and what it gives back goes to the agent.
+5. The critter stays a moment in case the next tool is there too, then the runner sends it back to
+   its desk.
+
+Calls wait in one queue, as the critter has only one body, and so does a question for the household.
+Only the tool's name is stored, never what it was given or gave back, but a tool that fails leaves
+why, in up to 200 letters, for the critter to say over its head. A task that ends, or is stopped, drops
+the walk with it.
+
+A plugin's tools reach the agent the same way. The runner connects to the plugin's server, and hosts a
+server of its own beside the crib's tools that offers the same tools and passes each call on once the
+critter is there (`createPluginRelay`). The sign-in's token stays with the runner.
+
 A critter on a break uses built furniture the same way: a bed to nap in, a snack table, a toy
 chest, television, pool table or swimming pool to play, a fish tank or terrarium to watch, a tea
 table, or an armchair, sofa or beanbag to get cosy in, and the bathroom's shower or bath, towel rail and basin to wash.

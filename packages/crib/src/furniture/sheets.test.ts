@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { StandingPiece } from "../firestore/furnitureStore";
+import type { StandingPiece } from "../runningCrib";
 import {
   asksToFile,
   copySheetAgainTitle,

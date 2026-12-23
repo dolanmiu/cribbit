@@ -52,8 +52,8 @@ describe("ComputerCheckouts, with the crib's plugins", () => {
     change(
       holding(cribs, home, (crib) => ({
         plugins: [
-          { id: "p1", name: "Calendar", url: calendar.url, addedAtMs: 0 },
-          { id: "p2", name: "Notion", url: notion.url, addedAtMs: 0 },
+          { id: "p1", name: "Calendar", url: calendar.url, piece: "letterbox", addedAtMs: 0 },
+          { id: "p2", name: "Notion", url: notion.url, piece: "filing-cabinet", addedAtMs: 0 },
         ],
         tasks: [
           ...crib.tasks,
@@ -78,5 +78,10 @@ describe("ComputerCheckouts, with the crib's plugins", () => {
     );
     // Asked of both plugins, beside the crib's own tools, which need no sign-in.
     expect(computer.signIntoPlugins).toHaveBeenCalledWith([calendar, notion]);
+    // Each is used through its critter, at the piece it belongs to.
+    expect(computer.relayPlugins).toHaveBeenCalledWith(
+      [{ server: signedIn, piece: "letterbox" }],
+      expect.objectContaining({ goTo: expect.any(Function) }),
+    );
   });
 });

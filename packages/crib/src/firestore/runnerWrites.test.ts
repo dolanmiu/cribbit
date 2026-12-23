@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { AgentErrand } from "@cribbit/models";
+
 import { owner } from "../sampleCrib.test-utils";
 import { firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { openAndRun, runner } from "./runnerWrites.test-utils";
@@ -11,6 +13,16 @@ vi.mock(
 );
 
 afterEach(resetFirestore);
+
+const errand: AgentErrand = {
+  tool: "Read the board",
+  yard: null,
+  spot: { x: 1, z: 2 },
+  facing: 0,
+  seconds: 3,
+  over: false,
+  problem: null,
+};
 
 describe("running a crib", () => {
   it("joins the crib, beats, and says which critters it runs", async () => {
@@ -153,16 +165,18 @@ describe("running a crib", () => {
     ).rejects.toThrow("Another runner now runs clover.");
   });
 
-  it("says what a held critter's agent is doing, and where, and forgets it when its status changes", async () => {
+  it("says what a held critter's agent is doing, and the tool it's off to use, until its status changes", async () => {
     const { latest, perform, store, cribId } = await openAndRun();
     const needs = { ...latest()!.critters[2].needs, minute: 2100 };
 
     await perform({ type: "claim", critterId: "pip" });
-    await store.setActivity(cribId, runner, "pip", "reading", "kanban-1");
+    await store.setActivity(cribId, runner, "pip", "reading");
+    await store.setErrand(cribId, runner, "pip", errand, "kanban-1");
 
     expect(latest()?.critters.find(({ id }) => id === "pip")).toMatchObject({
       activity: "reading",
       workingAt: "kanban-1",
+      errand,
     });
 
     await store.setStatus(cribId, runner, { critterId: "pip", status: "complete", needs });
@@ -170,8 +184,12 @@ describe("running a crib", () => {
     expect(firestore.docs.get(`cribs/${cribId}/critters/pip`)).toMatchObject({
       activity: null,
       workingAt: null,
+      errand: null,
     });
-    await expect(store.setActivity(cribId, runner, "clover", "running", null)).rejects.toThrow(
+    await expect(store.setActivity(cribId, runner, "clover", "running")).rejects.toThrow(
+      "Another runner now runs clover.",
+    );
+    await expect(store.setErrand(cribId, runner, "clover", errand, "kanban-1")).rejects.toThrow(
       "Another runner now runs clover.",
     );
   });

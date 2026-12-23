@@ -15,6 +15,10 @@ export const limits = {
   action: 300,
   /** What would actually run or change if the agent is allowed: a command or a few paths. */
   detail: 600,
+  /** A tool an agent uses, in words: where it's from and what it does. */
+  tool: 120,
+  /** Why a tool didn't work, short enough to say over a critter's head. */
+  problem: 200,
   /** A display name copied from a sign-in provider, which may run longer than one chosen here. */
   displayName: 80,
   /** A profile photo URL from a sign-in provider. */

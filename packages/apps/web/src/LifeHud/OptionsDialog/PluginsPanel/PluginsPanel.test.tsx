@@ -3,18 +3,26 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { StoredPlugin } from "@cribbit/crib/firestore";
+import type { FurnitureKind } from "@cribbit/models";
 
 import { PluginsPanel } from "./PluginsPanel";
 
-const linear = { name: "Linear", url: "https://mcp.linear.app/mcp" };
+const linear = {
+  name: "Linear",
+  url: "https://mcp.linear.app/mcp",
+  piece: "kanban-board",
+} as const;
 const stored: StoredPlugin = { ...linear, id: "p1", addedAtMs: 0 };
 
 const renderPanel = (
   servers: readonly StoredPlugin[] = [],
   onAdd = vi.fn(async (): Promise<void> => {}),
+  furniture: readonly { readonly kind: FurnitureKind }[] = [],
 ) => {
   const onRemove = vi.fn();
-  render(<PluginsPanel onAdd={onAdd} onRemove={onRemove} servers={servers} />);
+  render(
+    <PluginsPanel furniture={furniture} onAdd={onAdd} onRemove={onRemove} servers={servers} />,
+  );
   return { onAdd, onRemove, user: userEvent.setup() };
 };
 
@@ -42,6 +50,7 @@ describe("PluginsPanel", () => {
     expect(onAdd).toHaveBeenCalledWith({
       name: "mcp.notion.com",
       url: "https://mcp.notion.com/mcp",
+      piece: "filing-cabinet",
     });
   });
 
@@ -57,6 +66,7 @@ describe("PluginsPanel", () => {
     expect(onAdd).toHaveBeenCalledWith({
       name: "localhost",
       url: "http://localhost:3000/mcp",
+      piece: "letterbox",
     });
   });
 
@@ -105,17 +115,54 @@ describe("PluginsPanel", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
-  it("lists each server as given to the agents and removes the one asked for", async () => {
-    const { onRemove, user } = renderPanel([stored]);
+  it("lists each server with where it's used and removes the one asked for", async () => {
+    const { onRemove, user } = renderPanel([stored], undefined, [{ kind: "kanban-board" }]);
     const list = screen.getByRole("list", { name: "Your servers" });
 
     expect(list).toHaveTextContent("Linear");
     expect(list).toHaveTextContent("https://mcp.linear.app/mcp");
-    expect(list).toHaveTextContent("Given to agents");
+    expect(list).toHaveTextContent("Used at the kanban board");
 
     await user.click(screen.getByRole("button", { name: "Remove Linear" }));
 
     expect(onRemove).toHaveBeenCalledWith("p1");
+  });
+
+  it("guesses where a server's tools are used from its name, until the player says", async () => {
+    const { onAdd, user } = renderPanel();
+    const usedAt = screen.getByRole("combobox", { name: "Used at" });
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Server address" }),
+      "https://mcp.example.com/mcp",
+    );
+    // Whatever says nothing of itself goes to the letterbox, which every yard has.
+    expect(usedAt).toHaveValue("letterbox");
+    await user.type(screen.getByRole("textbox", { name: "Name (optional)" }), "Google Calendar");
+    expect(usedAt).toHaveValue("calendar");
+    expect(usedAt).toHaveAccessibleDescription(
+      "Your crib has no calendar yet. Critters can use this once you buy one in Buy mode.",
+    );
+
+    await user.selectOptions(usedAt, "bookshelf");
+    expect(usedAt).toHaveAccessibleDescription(
+      "Critters walk here before they use each of its tools.",
+    );
+    await user.click(screen.getByRole("button", { name: "Add server" }));
+
+    expect(onAdd).toHaveBeenCalledWith({
+      name: "Google Calendar",
+      url: "https://mcp.example.com/mcp",
+      piece: "bookshelf",
+    });
+  });
+
+  it("says what to buy for a server with nowhere to be used", () => {
+    renderPanel([{ ...stored, name: "Google Calendar", piece: "calendar" }]);
+
+    expect(screen.getByRole("list", { name: "Your servers" })).toHaveTextContent(
+      "Needs a calendar: buy one in Buy mode",
+    );
   });
 
   it("keeps the address when the server doesn't save, and says so", async () => {

@@ -219,9 +219,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 - Critters walk the meadow by their status, their needs and the clock, so
   every player sees the same and nothing is written as they walk.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while
-  working, or the piece its agent works at through the crib's tools
-  (`workingAt`, posed by `poseAtPiece`), or a piece for what its agent is
-  doing; the front of the garden
+  working, or where its runner sent it to use one of its agent's tools (the
+  critter's `errand`, at the piece `workingAt` or the yard's own fitting,
+  walked by `arrivingIn` so it's there as the tool starts); the front of the garden
   when it needs you, or, behind those, when done with work to look over, with
   `NeedsYouCue` over it in terracotta or a still pond teal; a piece or the spot
   for the need it's seeing to on a break; wandering the lawn when done). Built furniture comes first:
@@ -229,9 +229,11 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   catalogue's `seats`, leaving out any a critter can't reach) and the ground
   they cover, which resting and waiting critters keep off. `workYard` lays out
   the desks, the task board and the out-tray, `stations` the yard's
-  bookshelf, filing cabinet, workbench and letterbox its agent's `activity`
-  sends it to when no built piece has room, and `needSpots` the place for
-  each need. The HUD names the activity in place of "Working". `MeadowCritters` replays each critter's needs to the clock's
+  bookshelf, filing cabinet, workbench and letterbox where tools are used
+  when the household has no piece for them, and `needSpots` the place for
+  each need. The HUD names the tool, or the activity at its desk, in place of
+  "Working", and `ChatBubbles` says why a tool didn't work over its critter's
+  head (`errand.problem`). `MeadowCritters` replays each critter's needs to the clock's
   minute every second to see who is on a break.
   `src/critters/trips` turns the queue moving on into calls on the way
   (`stopsAfter`: the tray for a task that ended, the board for one that

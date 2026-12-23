@@ -184,6 +184,7 @@ export const ComputerCheckouts = ({
           cribs={cribs}
           machine={computer.machine}
           hostCribTools={computer.hostCribTools}
+          relayPlugins={computer.relayPlugins}
           signIntoPlugins={computer.signIntoPlugins}
           worktreesFolder={computer.worktreesFolder}
           key={checkout.home}

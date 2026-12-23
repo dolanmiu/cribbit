@@ -21,11 +21,28 @@ only one piece of that kind, it can be left out.
 
 Like any tool, the agent asks you before it calls one, unless you've told it it may.
 
-A tool that works at a piece sends the critter there in the meadow: to the kanban board it reads or
-moves cards on, the filing cabinet it files a note in, the whiteboard it draws on, or the calendar
-or potted plant it shows something on. The critter stays while its agent thinks, and goes back to
-its own work with the agent's next step. A tool that fails, or looks across several pieces at
-once, sends it nowhere.
+## Tools wait for the walk
+
+A critter is the only way its agent can act on the crib. A tool that works at a piece sends the
+critter there in the meadow, and **waits until it arrives** before it does anything: at the kanban
+board it reads or moves cards on, the filing cabinet it files a note in, the whiteboard it draws on,
+or the calendar or potted plant it shows something on. `queue_task` pins the task to the work yard's
+task board, and `leave_keepsake` leaves it in the out-tray. So a tool takes a few seconds more than
+its work does, and furniture nearer the desks makes for quicker work.
+
+- A critter does one thing at a time. Tools an agent calls together are done one after another, and
+  a question for you waits its turn too.
+- It stays by the piece a couple of seconds, since the next tool is often used there, then walks
+  back to its desk, where it is while its agent thinks. A tool called on the way turns it round.
+- When a tool fails, the agent gets the error, and the critter says why in a speech bubble, which
+  anyone in the crib can read, until its next tool.
+- With no such piece in the crib, or no way to it, the tool isn't used, and the agent hears why.
+- With no task under way, its critter is off resting, and no tool that needs a walk works.
+
+Tools that only look across the crib, such as `list_furniture`, `list_notes`, `list_critters` and
+`list_keepsakes`, need no walk. The same goes for [plugins](./cli.md#plugins): each of a plugin's
+tools is used at the piece chosen for it. `cribbit mcp`, which serves an agent wired up by hand,
+walks no critter anywhere, so its tools work at once.
 
 ## Furniture and hooks
 

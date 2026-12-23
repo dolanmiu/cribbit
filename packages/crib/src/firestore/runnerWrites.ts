@@ -14,10 +14,10 @@ import {
 
 import {
   type AgentActivity,
+  type AgentErrand,
   type AgentQuestion,
   cribChildPath,
   cribPath,
-  type CritterDocument,
   type LarderDocument,
   type LeaseDocument,
   type MealDocument,
@@ -32,6 +32,7 @@ import { stockOf } from "../pets/petSupplies";
 import type { RunnerDuty, RunnerIdentity } from "../runner/runnerDuties";
 import type { StatusChange } from "../runner/taskQueue";
 import { ownTimeZone } from "../timeZone";
+import { createHeldWrites } from "./heldCritter";
 import { petRef, stockFrom, suppliesChange, suppliesRef } from "./petStore";
 import { clockOf, type StoredCrib } from "./readCrib";
 
@@ -61,15 +62,23 @@ export type RunnerWrites = {
    * transaction, as for every write that acts for a critter.
    */
   setStatus(cribId: string, runner: RunnerIdentity, change: StatusChange): Promise<void>;
-  /**
-   * Says what a held critter's agent is doing now, and the piece it's doing
-   * it at through the crib's tools, if any, checking the lease first.
-   */
+  /** Says what a held critter's agent is doing at its desk, checking the lease first. */
   setActivity(
     cribId: string,
     runner: RunnerIdentity,
     critterId: string,
     activity: AgentActivity | null,
+  ): Promise<void>;
+  /**
+   * Sends a held critter to use one of its agent's tools, at the piece
+   * `workingAt` or one of the yard's own fittings, or back to its desk with
+   * `null`, checking the lease first.
+   */
+  setErrand(
+    cribId: string,
+    runner: RunnerIdentity,
+    critterId: string,
+    errand: AgentErrand | null,
     workingAt: string | null,
   ): Promise<void>;
   /**
@@ -96,13 +105,6 @@ export type RunnerWrites = {
   ): Promise<void>;
 };
 
-/** Raised when a runner finds a critter it meant to act for has passed to another runner. */
-class LeaseLost extends Error {
-  constructor(critterId: string) {
-    super(`Another runner now runs ${critterId}.`);
-  }
-}
-
 /** Raised when what a meal was to be made with has gone from the larder since it was chosen. */
 class LarderShort extends Error {
   constructor(critterId: string) {
@@ -125,8 +127,7 @@ class OrderChanged extends Error {
 export const createRunnerWrites = (db: Firestore): RunnerWrites => {
   const runnerRef = (cribId: string, runnerId: string) =>
     doc(db, cribChildPath(cribId, "runners", runnerId));
-  const leaseRef = (cribId: string, critterId: string) =>
-    doc(db, cribChildPath(cribId, "leases", critterId));
+  const { leaseRef, whileHolding, updateHeld } = createHeldWrites(db);
 
   /**
    * Reads, in `transaction`, the order a critter waits on, and returns how to
@@ -154,54 +155,6 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
     return () => transaction.update(ref, { startedAt: order.startedAt, minutes: order.minutes });
   };
 
-  /** Runs `act` only while `runner` still holds the critter's lease. */
-  const whileHolding = (
-    cribId: string,
-    runner: RunnerIdentity,
-    critterId: string,
-    act: (transaction: Transaction) => void | Promise<void>,
-  ) =>
-    runTransaction(db, async (transaction) => {
-      const lease = (await transaction.get(leaseRef(cribId, critterId))).data() as
-        | LeaseDocument
-        | undefined;
-
-      if (lease?.runner !== runner.id) {
-        throw new LeaseLost(critterId);
-      }
-
-      await act(transaction);
-    });
-
-  /**
-   * Updates a held critter. One stored before homes, activities, questions or
-   * the pieces agents work at existed lacks them, and gets `null` written
-   * with the change so it matches its schema again.
-   */
-  const updateHeld = (
-    cribId: string,
-    runner: RunnerIdentity,
-    critterId: string,
-    change: Partial<CritterDocument>,
-    alongside?: (transaction: Transaction) => Promise<void>,
-  ) => {
-    const ref = doc(db, cribChildPath(cribId, "critters", critterId));
-
-    return whileHolding(cribId, runner, critterId, async (transaction) => {
-      const stored = (await transaction.get(ref)).data() as Partial<CritterDocument> | undefined;
-
-      await alongside?.(transaction);
-      transaction.update(ref, {
-        activity: stored?.activity ?? null,
-        question: stored?.question ?? null,
-        workingAt: stored?.workingAt ?? null,
-        quietSince: stored?.quietSince ?? null,
-        ...change,
-        home: stored?.home ?? null,
-      });
-    });
-  };
-
   // A new status starts a new step, so what the agent was last doing, where,
   // or what it last asked, no longer stands.
   const changeStatus = (
@@ -215,6 +168,7 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
       activity: null,
       question: null,
       workingAt: null,
+      errand: null,
       quietSince: null,
     });
 
@@ -382,8 +336,11 @@ export const createRunnerWrites = (db: Firestore): RunnerWrites => {
 
     setStatus: changeStatus,
 
-    setActivity: (cribId, runner, critterId, activity, workingAt) =>
-      updateHeld(cribId, runner, critterId, { activity, workingAt }),
+    setActivity: (cribId, runner, critterId, activity) =>
+      updateHeld(cribId, runner, critterId, { activity }),
+
+    setErrand: (cribId, runner, critterId, errand, workingAt) =>
+      updateHeld(cribId, runner, critterId, { errand, workingAt }),
 
     setQuestion: (cribId, runner, critterId, question) =>
       updateHeld(cribId, runner, critterId, { question }),

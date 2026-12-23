@@ -7,6 +7,16 @@ const task = (overrides: Partial<GlancedTask>): GlancedTask => {
 };
 
 describe("statusLabelOf", () => {
+  it("names the tool its agent is using, until it's back at its desk", () => {
+    const errand = { tool: "Google Calendar: List events", over: false };
+
+    expect(statusLabelOf({ status: "working", activity: "thinking", errand })).toBe(errand.tool);
+    expect(
+      statusLabelOf({ status: "working", activity: "thinking", errand: { ...errand, over: true } }),
+    ).toBe("Thinking");
+    expect(statusLabelOf({ status: "blocked", activity: null, errand })).toBe("Needs you");
+  });
+
   it("says what a working agent is doing, when it says", () => {
     expect(statusLabelOf({ status: "working", activity: "running" })).toBe("Running a command");
     expect(statusLabelOf({ status: "working", activity: null })).toBe("Working");

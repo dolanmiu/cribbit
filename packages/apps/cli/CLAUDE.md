@@ -13,7 +13,8 @@ Three.js into the CLI.
   real services together, and redraws `TerminalScreen` with each step until
   the person leaves. Ctrl+C stops the task under way and the runner, so its
   critter is handed back at once.
-- `terminalSession.ts` runs the terminal from start to finish as a list of
+- `terminalServices.ts` is what the terminal reaches outside itself.
+  `terminalSession.ts` runs the terminal from start to finish as a list of
   `TerminalStep`s: sign in, choose the crib, move in, queue the task it was
   given, run. Someone can be in several cribs, so `crib/chooseCrib` picks the
   one `--crib` names, their only one, or the one the checkout's critter
@@ -103,7 +104,9 @@ Three.js into the CLI.
   `createTaskRunner` works through the critter's tasks with its agent while
   the terminal holds the critter, moving each task and the critter's status
   along together. It passes on the kind of each step the agent takes as the
-  critter's `activity`, at most every `activityEverySeconds`. Between tasks it
+  critter's `activity`, at most every `activityEverySeconds`, and hosts the
+  crib's tools and the plugins' (`agents/toolsListener`), each of which waits
+  for the critter to walk to where it's used. Between tasks it
   waits for the crib to show the last one over, then for any break the critter
   took (`onBreak`), looking again every couple of seconds while it's away.
   `hookRefresher` follows the crib's furniture, boards and notes for the

@@ -26,8 +26,8 @@ describe("furnishedHome", () => {
 
     expect(seats).toHaveLength(2);
     expect(seats.map(({ furnitureId, uses }) => ({ furnitureId, uses }))).toEqual([
-      { furnitureId: "f1", uses: [{ activity: "reading" }] },
-      { furnitureId: "f1", uses: [{ activity: "reading" }] },
+      { furnitureId: "f1", uses: [] },
+      { furnitureId: "f1", uses: [] },
     ]);
     // Turned a quarter, the shelf faces +x, so its readers stand on that side looking back at it.
     expect(seats[0].at.x).toBeCloseTo(0.55);

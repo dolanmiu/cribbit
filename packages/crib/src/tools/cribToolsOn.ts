@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { Firestore } from "firebase/firestore";
 
+import type { ToolErrands } from "../agents/errands";
 import {
   createBoardStore,
   createFurnishingsStore,
@@ -10,7 +11,6 @@ import {
   createTaskWrites,
 } from "../firestore";
 import { createCribTools } from "./cribTools";
-import type { VisitPiece } from "./pieceKeeping";
 import type { HostedTools } from "./toolsBridge";
 
 /** Who the crib's tools act for: the crib, the critter whose agent uses them, and who runs it. */
@@ -24,21 +24,21 @@ export type CribToolsFor = {
 /**
  * Hosts the crib's tools on this computer for the agent working for
  * `who.critterId`, and says how the agent reaches them. The terminal and the
- * desktop app each host them their own way, and hear through `visit` which
- * piece each tool works at, to send the critter there.
+ * desktop app each host them their own way, and each tool waits on the
+ * critter's `errands` to be used.
  */
-export type HostCribTools = (who: CribToolsFor, visit: VisitPiece) => Promise<HostedTools>;
+export type HostCribTools = (who: CribToolsFor, errands: ToolErrands) => Promise<HostedTools>;
 
 /**
  * Makes the crib's tools afresh for each agent that connects, reading and
  * writing the crib in `db` as `who.uid`. The terminal and the desktop app
  * both host them this way, over the connection to the crib they already
- * have, and hear through `visit` which piece each tool works at.
+ * have, with the critter's `errands` to walk it to where each tool is used.
  */
 export const cribToolsOn = (
   db: Firestore,
   who: CribToolsFor,
-  visit?: VisitPiece,
+  errands?: ToolErrands,
 ): (() => McpServer) => {
   const store = createFurnishingsStore(db);
   const keepsakes = createKeepsakeStore(db);
@@ -57,6 +57,6 @@ export const cribToolsOn = (
       household,
       tasks,
       newId: () => crypto.randomUUID(),
-      visit,
+      errands,
     });
 };

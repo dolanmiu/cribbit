@@ -16,7 +16,6 @@ export {
   furnitureOf,
   hooksOf,
   type NewHook,
-  type StandingPiece,
   type StoredHook,
 } from "./furnitureStore";
 export {
@@ -84,4 +83,6 @@ export {
   type TaskReviewing,
   type TaskWrites,
 } from "./taskWrites";
+export { planOf, watchPlan } from "./planStore";
 export { watchRunningCrib } from "./watchRunningCrib";
+export type { StandingPiece } from "../runningCrib";

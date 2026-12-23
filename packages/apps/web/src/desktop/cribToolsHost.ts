@@ -1,8 +1,7 @@
-import type { McpServer } from "@modelcontextprotocol/server";
 import { Channel, invoke } from "@tauri-apps/api/core";
 
 import {
-  type HostedTools,
+  type HostTools,
   type LineTransport,
   lineTransport,
   toolsBridge,
@@ -27,13 +26,13 @@ type OpenedDoor = {
 };
 
 /**
- * Hosts the crib's tools here, in the window, for a checkout's agents, as
- * the terminal hosts them for its own. A web view can't listen for the
+ * Hosts tools here, in the window, for a checkout's agents, as the terminal
+ * hosts them for its own: the crib's, and each plugin's as it passes it on. A web view can't listen for the
  * bridge each agent starts, so the desktop app opens the door and passes its
  * lines here and back; each agent that connects gets its own
  * `makeServer()`. Stopping closes the door, hanging up on any still there.
  */
-export const hostCribTools = async (makeServer: () => McpServer): Promise<HostedTools> => {
+export const hostTools: HostTools = async (name, makeServer) => {
   const connected = new Map<number, LineTransport>();
   // An agent only connects once it has the door's address, given below.
   let door = 0;
@@ -67,7 +66,7 @@ export const hostCribTools = async (makeServer: () => McpServer): Promise<Hosted
   door = opened.door;
 
   return {
-    servers: [toolsBridge(opened.node, opened)],
+    servers: [toolsBridge(name, opened.node, opened)],
     stop: async () => {
       await invoke("close_crib_tools", { door });
       connected.forEach((transport) => transport.ended());
