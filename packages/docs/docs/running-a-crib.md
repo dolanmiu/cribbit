@@ -545,7 +545,8 @@ wrote it last. That alone isn't enough, because a runner says for itself which h
 someone in the crib could hold another person's critter while their computer is off. So a runner only
 follows a prompt its own person wrote. One written by anybody else is passed over, and the critter
 works at a writing desk until its person writes their own: they may have sat it there before it was
-written over, so it's never given their files on someone else's say.
+written over, so it's never given their files on someone else's say. For the same reason the rules let
+nobody delete one. **Clear** writes it blank instead, which still says who cleared it.
 
 The prompt reaches the agent as ACP's `systemPrompt`, for an agent that advertises it
 (`sessionRole`). At a computer it's appended to the agent's own, which explains its tools. At a

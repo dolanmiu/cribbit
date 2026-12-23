@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { StoredBrief } from "../briefs/briefs";
+import { asItComes, type StoredBrief } from "../briefs/briefs";
 import { createBriefStore } from "./briefStore";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";
 
@@ -30,9 +30,9 @@ describe("createBriefStore", () => {
     expect(await store.read("crib-1", "pip")).toEqual(stored);
     expect(seen.at(-1)).toEqual([stored]);
 
-    await store.clear("crib-1", "pip");
+    await store.write("crib-1", "uid-2", "pip", asItComes);
 
-    expect(seen.at(-1)).toEqual([]);
+    expect(seen.at(-1)).toEqual([{ ...asItComes, critterId: "pip", writtenBy: "uid-2" }]);
     stop();
   });
 });

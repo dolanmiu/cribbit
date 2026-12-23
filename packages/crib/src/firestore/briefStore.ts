@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   doc,
   type Firestore,
   getDoc,
@@ -38,10 +37,11 @@ export type BriefStore = {
     onChange: (briefs: readonly StoredBrief[]) => void,
     onError: (error: Error) => void,
   ): () => void;
-  /** Says who a critter is, as `uid`, in place of whatever was said before. */
+  /**
+   * Says who a critter is, as `uid`, in place of whatever was said before. A
+   * blank prompt takes it back (`asItComes`); nothing deletes one.
+   */
   write(cribId: string, uid: string, critterId: string, brief: NewBrief): Promise<void>;
-  /** Takes back who a critter is, leaving its agent as it comes. */
-  clear(cribId: string, critterId: string): Promise<void>;
 };
 
 /** Who each critter is, over Firestore, for the web app that writes it and the runners that follow it. */
@@ -72,9 +72,6 @@ export const createBriefStore = (db: Firestore): BriefStore => {
       };
 
       await setDoc(ref(cribId, critterId), written);
-    },
-    async clear(cribId, critterId) {
-      await deleteDoc(ref(cribId, critterId));
     },
   };
 };

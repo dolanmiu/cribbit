@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import { isLive, mayBrief, type StoredBrief } from "@cribbit/crib";
+import { isDescribed, isLive, mayBrief, type StoredBrief } from "@cribbit/crib";
 import type { NewBrief } from "@cribbit/crib/firestore";
 
 import { useSignedIn } from "../../../account/AccountContext";
@@ -14,7 +14,7 @@ import "./briefLine.css";
 type BriefLineProps = {
   readonly critter: Critter;
   readonly crib: InhabitedCrib;
-  readonly onBrief: (critterId: string, brief: NewBrief | null) => Promise<void>;
+  readonly onBrief: (critterId: string, brief: NewBrief) => Promise<void>;
 };
 
 /** Why someone can't change who a critter is, or `null` when they can. */
@@ -63,7 +63,7 @@ export const BriefLine = ({ critter, crib, onBrief }: BriefLineProps) => {
   return (
     <div className="brief-line">
       <p className="brief-line__words">
-        {brief === null ? `Nobody has said who ${name} is yet.` : brief.prompt}
+        {isDescribed(brief) ? brief.prompt : `Nobody has said who ${name} is yet.`}
       </p>
       <Button
         aria-label={readOnly === null ? `Say who ${name} is` : `Read who ${name} is`}
@@ -71,10 +71,10 @@ export const BriefLine = ({ critter, crib, onBrief }: BriefLineProps) => {
         onClick={() => setOpen(true)}
         variant="outline"
       >
-        {readOnly !== null ? "Read" : brief === null ? "Describe" : "Edit"}
+        {readOnly !== null ? "Read" : isDescribed(brief) ? "Edit" : "Describe"}
       </Button>
       <BriefDialog
-        brief={brief}
+        brief={isDescribed(brief) ? brief : null}
         critterName={name}
         onOpenChange={setOpen}
         onSave={(next) => onBrief(id, next)}

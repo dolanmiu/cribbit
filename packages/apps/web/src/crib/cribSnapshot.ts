@@ -213,10 +213,10 @@ export type OpenCrib = {
   readonly addPlugin: (plugin: Omit<NewPlugin, "id">) => Promise<void>;
   readonly removePlugin: (pluginId: string) => void;
   /**
-   * Says who a critter is, as the signed-in player, or takes it back with
-   * `null`, which only the person whose computer runs it may.
+   * Says who a critter is, as the signed-in player, which only the person
+   * whose computer runs it may.
    */
-  readonly writeBrief: (critterId: string, brief: NewBrief | null) => Promise<void>;
+  readonly writeBrief: (critterId: string, brief: NewBrief) => Promise<void>;
 };
 
 /**
@@ -239,7 +239,7 @@ export type CribStore = RunnerWrites &
      * Who each critter is, which the person running it writes here, and the
      * desktop app reads as each of a checkout's tasks starts.
      */
-    readonly briefs: Pick<BriefStore, "read" | "write" | "clear">;
+    readonly briefs: Pick<BriefStore, "read" | "write">;
     /**
      * The crib to open for this person: `preferred` if they're still in it,
      * otherwise the one they own, or else the one they joined first. Someone

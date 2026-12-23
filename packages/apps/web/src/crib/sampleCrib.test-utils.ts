@@ -372,7 +372,7 @@ export const useSampleCrib = (
         ...current,
         briefs: [
           ...current.briefs.filter((each) => each.critterId !== critterId),
-          ...(brief === null ? [] : [{ ...brief, critterId, writtenBy: pip.uid }]),
+          { ...brief, critterId, writtenBy: pip.uid },
         ],
       })),
     answerQuestion: async (critterId, questionId, answer) =>

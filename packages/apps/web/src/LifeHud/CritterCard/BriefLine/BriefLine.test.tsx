@@ -99,8 +99,15 @@ describe("BriefLine", () => {
     expect(dialog.getByRole("radio", { name: /computer/ })).toBeChecked();
     fireEvent.click(dialog.getByRole("button", { name: "Clear" }));
 
-    expect(onBrief).toHaveBeenCalledWith("pip", null);
+    expect(onBrief).toHaveBeenCalledWith("pip", { prompt: "", workstation: "computer" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("reads as nobody's word once it's taken back", () => {
+    show(cribOf([{ ...written, prompt: "" }]));
+
+    expect(screen.getByText("Nobody has said who Pip is yet.")).toBeInTheDocument();
+    expect(within(open()).queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
   });
 
   it("keeps the draft and says so when it doesn't save", async () => {

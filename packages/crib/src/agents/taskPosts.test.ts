@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { StoredBrief } from "../briefs/briefs";
+import { asItComes, type StoredBrief } from "../briefs/briefs";
 import { claude, cribWith, runner, startRunner, stopStarted } from "./taskRunner.test-utils";
 import type { Workplaces } from "./workplace";
 
@@ -72,6 +72,27 @@ describe("a critter at its workstation", () => {
 
     expect(runs[0].task).toMatchObject({ cwd: "/work/burrow", villageToolsOnly: false });
     expect(runs[0].task.role).toBeUndefined();
+  });
+
+  it("works as its agent comes once its person takes back who it is", async () => {
+    const { runs } = startWith(async () => ({ ...looksAfterCalendar, ...asItComes }));
+
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
+
+    expect(runs[0].task).toMatchObject({ cwd: "/work/burrow", villageToolsOnly: false });
+    expect(runs[0].task.role).toBeUndefined();
+  });
+
+  it("keeps to a writing desk when someone else has blanked who it is", async () => {
+    const { runs } = startWith(async () => ({
+      ...looksAfterCalendar,
+      ...asItComes,
+      writtenBy: "someone-else",
+    }));
+
+    await vi.waitFor(() => expect(runs).toHaveLength(1));
+
+    expect(runs[0].task).toMatchObject({ cwd: "/empty", villageToolsOnly: true });
   });
 
   it("follows nobody else's word, nor hands them the checkout on it", async () => {

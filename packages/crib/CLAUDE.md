@@ -142,7 +142,8 @@ Crypto, which both have too.
   (`keepsakeProblem`).
 - `briefs/briefs.ts` is who a critter is (`StoredBrief`): who may say so
   (`mayBrief`, as the rules have it) and the system prompt it makes for its
-  agent (`roleOf`).
+  agent (`roleOf`). One is never deleted, only blanked (`asItComes`), since a
+  critter with none has its checkout's files.
 - `checkouts/checkoutCritter.ts` works out the critter that lives in a
   checkout on one computer: its home, a hash of the computer's id and the
   checkout's top folder, and the name and species that follow from them. The

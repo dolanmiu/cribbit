@@ -18,7 +18,7 @@ type BriefDialogProps = {
   readonly readOnly: string | null;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  readonly onSave: (brief: NewBrief | null) => Promise<void>;
+  readonly onSave: (brief: NewBrief) => Promise<void>;
 };
 
 /**

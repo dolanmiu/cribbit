@@ -55,7 +55,6 @@ describe("briefs", () => {
       setDoc(as(playerUid), describedBy(playerUid, { workstation: "computer" })),
     );
     await assertFails(setDoc(as(ownerUid), describedBy(ownerUid)));
-    await assertFails(deleteDoc(as(ownerUid)));
 
     const briefs = (uid: string) =>
       getDocs(
@@ -64,7 +63,16 @@ describe("briefs", () => {
 
     await assertSucceeds(briefs(ownerUid));
     await assertFails(briefs(strangerUid));
-    await assertSucceeds(deleteDoc(as(playerUid)));
+  });
+
+  it("is taken back by writing it blank, and never deleted, whoever asks", async () => {
+    await seedCrib(environment());
+    await runBy(playerUid);
+    await assertSucceeds(setDoc(as(playerUid), describedBy(playerUid)));
+
+    await assertSucceeds(setDoc(as(playerUid), describedBy(playerUid, { prompt: "" })));
+    await assertFails(deleteDoc(as(playerUid)));
+    await assertFails(deleteDoc(as(ownerUid)));
   });
 
   it("leaves it to whoever wrote it while nothing runs the critter", async () => {
@@ -76,7 +84,6 @@ describe("briefs", () => {
     await seed(environment(), { [briefPath]: written(playerUid) });
     await assertSucceeds(setDoc(as(playerUid), describedBy(playerUid)));
     await assertFails(setDoc(as(ownerUid), describedBy(ownerUid)));
-    await assertFails(deleteDoc(as(ownerUid)));
 
     // A runner gone quiet still holds its lease, but is no longer there to ask.
     await runBy(ownerUid, 60 * 60);
@@ -98,7 +105,6 @@ describe("briefs", () => {
 
     await assertFails(setDoc(as(playerUid), describedBy(ownerUid)));
     await assertFails(setDoc(as(playerUid), describedBy(playerUid, { writtenAt: yesterday })));
-    await assertFails(setDoc(as(playerUid), describedBy(playerUid, { prompt: "" })));
     await assertFails(
       setDoc(as(playerUid), describedBy(playerUid, { prompt: "a".repeat(limits.brief + 1) })),
     );

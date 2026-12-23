@@ -1,7 +1,7 @@
 import { type FormEvent, useId, useState } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import type { StoredBrief } from "@cribbit/crib";
+import { asItComes, type StoredBrief } from "@cribbit/crib";
 import type { NewBrief } from "@cribbit/crib/firestore";
 import { limits, type Workstation } from "@cribbit/models";
 
@@ -9,8 +9,7 @@ type BriefFormProps = {
   readonly critterName: string;
   readonly brief: StoredBrief | null;
   readonly readOnly: boolean;
-  /** Saves it, or takes it back with `null`. */
-  readonly onSave: (brief: NewBrief | null) => Promise<void>;
+  readonly onSave: (brief: NewBrief) => Promise<void>;
 };
 
 type WorkstationChoice = {
@@ -47,7 +46,7 @@ export const BriefForm = ({ critterName, brief, readOnly, onSave }: BriefFormPro
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const save = (next: NewBrief | null): void => {
+  const save = (next: NewBrief): void => {
     setSaving(true);
     setFailed(false);
     onSave(next)
@@ -102,7 +101,7 @@ export const BriefForm = ({ critterName, brief, readOnly, onSave }: BriefFormPro
       {!readOnly && (
         <div className="brief-form__actions">
           {brief !== null && (
-            <Button disabled={saving} onClick={() => save(null)} type="button" variant="ghost">
+            <Button disabled={saving} onClick={() => save(asItComes)} type="button" variant="ghost">
               Clear
             </Button>
           )}

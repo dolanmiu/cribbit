@@ -14,6 +14,10 @@ import { isLiveRunner } from "./runners";
  * left. While nothing runs the critter, only whoever wrote it may change it.
  * Everyone in the crib can read it, since they share the meadow with whoever
  * it describes.
+ *
+ * One is never deleted, only written blank: a critter with none has its
+ * checkout, so whoever could delete one could hand it back the files its
+ * person had kept it from.
  */
 export const createBriefsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(critterId)`;
@@ -28,7 +32,6 @@ export const createBriefsRules = (root: RootFunctions): IFirestoreRulesModelCons
   const written = [
     `${field<BriefDocument>(incoming, "writtenBy")} == ${signedInUid}`,
     stampedNow<BriefDocument>("writtenAt"),
-    `${field<BriefDocument>(incoming, "prompt")}.size() > 0`,
   ];
 
   return createContentRules(root, {
@@ -36,6 +39,6 @@ export const createBriefsRules = (root: RootFunctions): IFirestoreRulesModelCons
     isValid: root.isBrief,
     onCreate: [...written, runsIt],
     onUpdate: [...written, mayChange],
-    onDelete: [mayChange],
+    onDelete: ["false"],
   });
 };

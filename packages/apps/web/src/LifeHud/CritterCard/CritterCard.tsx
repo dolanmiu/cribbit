@@ -40,7 +40,7 @@ type CritterCardProps = {
   onUndo: (taskId: string) => void;
   onAnswer: (critterId: string, questionId: string, answer: PermissionAnswer) => Promise<void>;
   onReview: (taskId: string, verdict: ReviewVerdict, followUp: string | null) => Promise<void>;
-  onBrief: (critterId: string, brief: NewBrief | null) => Promise<void>;
+  onBrief: (critterId: string, brief: NewBrief) => Promise<void>;
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */

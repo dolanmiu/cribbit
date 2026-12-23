@@ -8,6 +8,13 @@ export type StoredBrief = Pick<BriefDocument, "prompt" | "workstation" | "writte
   readonly critterId: string;
 };
 
+/** A critter whose person has taken back who it is: at a computer, with its agent as it comes. */
+export const asItComes = { prompt: "", workstation: "computer" } as const;
+
+/** Whether a critter has been described, rather than never, or taken back since. */
+export const isDescribed = (brief: Pick<StoredBrief, "prompt"> | null): brief is StoredBrief =>
+  brief !== null && brief.prompt.trim() !== "";
+
 /**
  * Whether `uid` may say who a critter is at `nowMs`, as the rules have it: the
  * person whose computer runs the critter now, and while none does, whoever

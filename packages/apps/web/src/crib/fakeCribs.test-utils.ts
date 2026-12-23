@@ -292,7 +292,6 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
           current.briefs.find((brief) => brief.critterId === critterId) ?? null,
       ),
       write: vi.fn<CribStore["briefs"]["write"]>(async () => {}),
-      clear: vi.fn<CribStore["briefs"]["clear"]>(async () => {}),
     },
     // Nobody chats in a fake crib unless a test starts one.
     chats: {
