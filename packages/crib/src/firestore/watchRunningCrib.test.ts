@@ -60,9 +60,14 @@ describe("watchRunningCrib", () => {
     expect(seen.at(-1)?.critters.find(({ id }) => id === "pip")?.runner).toBe("tab-1");
   });
 
-  it("brings each critter's meal, the furniture's kinds and what's in the larder", async () => {
+  it("brings each critter's meal, the furniture and what's in the larder", async () => {
     seedCrib();
-    firestore.docs.set("cribs/crib-1/furniture/stove-1", { kind: "stove", at: { x: 0, z: 0 } });
+    firestore.docs.set("cribs/crib-1/furniture/stove-1", {
+      kind: "stove",
+      at: { x: 0, z: 5 },
+      rotation: 0,
+      placedBy: owner.uid,
+    });
     firestore.docs.set("cribs/crib-1/larder/eggs", { count: 2 });
     firestore.docs.set("cribs/crib-1/larder/caviar", { count: 3 });
     const { seen, stop } = watch("crib-1");
@@ -75,7 +80,9 @@ describe("watchRunningCrib", () => {
 
     const crib = seen.at(-1);
 
-    expect(crib?.furniture).toEqual([{ id: "stove-1", kind: "stove" }]);
+    expect(crib?.furniture).toEqual([
+      { id: "stove-1", kind: "stove", at: { x: 0, z: 5 }, rotation: 0 },
+    ]);
     // A grocery this build doesn't sell is left out rather than kept as something it isn't.
     expect(crib?.larder).toEqual({ eggs: 2 });
     expect(crib?.critters.find(({ id }) => id === "pip")?.meal).toEqual({

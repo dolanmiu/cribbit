@@ -64,6 +64,7 @@ const critterDocument = (
     activity: null,
     question: null,
     workingAt: null,
+    errand: null,
     quietSince: null,
     position: startingSpot(index),
     needs: { ...critter.needs, minute: openingMinute },

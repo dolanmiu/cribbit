@@ -18,6 +18,7 @@ export const householdAt = (crib: InhabitedCrib, minute: number): Household => {
       needs,
       breaks: breaksOf(critter),
       activity: critter.activity,
+      errand: critter.errand,
       quietSinceMs: critter.quietSinceMs,
       meal: critter.meal,
       order: critter.order,

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { toolsTokenVariable } from "@cribbit/crib/tools";
 
-import { hostCribTools, type ToolsEvent } from "./cribToolsHost";
+import { hostTools, type ToolsEvent } from "./cribToolsHost";
 
 /**
  * The desktop app's side, in the test: `open_crib_tools` hands over the
@@ -79,11 +79,11 @@ afterEach(() => {
   tauri.invoke.mockReset();
 });
 
-describe("hostCribTools", () => {
+describe("hostTools", () => {
   it("gives the agent a bridge to the desktop app's door", async () => {
     openDoor();
 
-    const hosted = await hostCribTools(echoTools);
+    const hosted = await hostTools("cribbit", echoTools);
 
     expect(hosted.servers).toEqual([
       {
@@ -98,7 +98,7 @@ describe("hostCribTools", () => {
   it("serves the crib's tools to each agent the desktop app lets in", async () => {
     const door = openDoor();
 
-    await hostCribTools(echoTools);
+    await hostTools("cribbit", echoTools);
     door.event({ kind: "open", connection: 1 });
     door.agentSays(1, {
       id: 1,
@@ -132,7 +132,7 @@ describe("hostCribTools", () => {
   it("closes the door when it stops", async () => {
     openDoor();
 
-    const hosted = await hostCribTools(echoTools);
+    const hosted = await hostTools("cribbit", echoTools);
 
     await hosted.stop();
 

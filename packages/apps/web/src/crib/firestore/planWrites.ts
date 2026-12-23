@@ -1,12 +1,12 @@
 import { doc, type Firestore, runTransaction, serverTimestamp } from "firebase/firestore";
 
+import { planOf } from "@cribbit/crib/firestore";
 import type { BuildPlan } from "@cribbit/crib/ground";
 import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
 import type { BuildAction } from "../../building/plan/buildPlanReducer";
 import { type PlanChange, restoredOver, samePlan } from "../../building/plan/planHistory";
 import { rebaseEdit } from "../planEdits";
-import { planOf } from "./readPlan";
 
 /**
  * The writes to a crib's build plan. The plan is one document, so each runs

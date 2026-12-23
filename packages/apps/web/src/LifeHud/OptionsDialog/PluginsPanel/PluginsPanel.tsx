@@ -1,6 +1,5 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Badge } from "@cribbit/core/ui/components/badge";
 import { Button } from "@cribbit/core/ui/components/button";
 import {
   Empty,
@@ -25,18 +24,23 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@cribbit/core/ui/components/item";
+import { furnitureSpecs, likelyPieceFor } from "@cribbit/crib";
 import type { StoredPlugin } from "@cribbit/crib/firestore";
+import { isStation } from "@cribbit/crib/ground";
+import { type FurnitureKind, type PluginPiece, pluginPieces } from "@cribbit/models";
 
 import type { PluginSignInsHere } from "../../../checkouts/thisComputer";
 import { PluginIcon } from "../../HudIcon";
 import { PluginSignIn } from "./PluginSignIn/PluginSignIn";
 
-/** A remote MCP server as a player adds it, by its address and what to call it. */
-export type NewServer = Pick<StoredPlugin, "name" | "url">;
+/** A remote MCP server as a player adds it: its address, what to call it, and where it's used. */
+export type NewServer = Pick<StoredPlugin, "name" | "url" | "piece">;
 
 type PluginsPanelProps = {
   /** The crib's servers, shared by everyone in it. */
   servers: readonly StoredPlugin[];
+  /** What stands in the crib, since a server is only any use with its piece to use it at. */
+  furniture: readonly { readonly kind: FurnitureKind }[];
   onAdd: (server: NewServer) => Promise<void>;
   onRemove: (pluginId: string) => void;
   /** Signing this computer in to each plugin, in the desktop app; a browser has none. */
@@ -53,6 +57,7 @@ type ReadResult = { server: NewServer } | { error: string };
 const readServer = (
   rawUrl: string,
   rawName: string,
+  piece: PluginPiece,
   servers: readonly StoredPlugin[],
 ): ReadResult => {
   const address = rawUrl.trim();
@@ -86,28 +91,48 @@ const readServer = (
     return { error: "That server is already in your list." };
   }
 
-  return { server: { name: rawName.trim() || url.hostname, url: url.href } };
+  return { server: { name: rawName.trim() || url.hostname, url: url.href, piece } };
 };
+
+/** A piece as a sentence names it, such as "filing cabinet". */
+const pieceName = (piece: PluginPiece): string => furnitureSpecs[piece].name.toLowerCase();
 
 /**
  * The manual way to give critters new tools: a player pastes a remote MCP
- * server's address, and it joins the crib's list, which every terminal hands
- * to its critter's agent with each task. The agent connects to the server
- * itself, so nothing here talks to it.
+ * server's address, and it joins the crib's list, which every computer
+ * running critters passes on to their agents with each task. Its tools are
+ * used at a piece of furniture, which each critter walks to first, so the
+ * player says which. A guess from the server's name and address fills that in
+ * until they do. Nothing here talks to the server.
  */
-export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanelProps) => {
+export const PluginsPanel = ({
+  servers,
+  furniture,
+  onAdd,
+  onRemove,
+  signIns,
+}: PluginsPanelProps) => {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [named, setNamed] = useState({ name: "", url: "" });
+  const [chosen, setChosen] = useState<PluginPiece | null>(null);
   const urlId = useId();
   const nameId = useId();
+  const pieceId = useId();
+  const pieceHintId = useId();
   const hintId = useId();
   const errorId = useId();
+
+  const piece = chosen ?? likelyPieceFor(named);
+  // The work yard has some pieces for everyone; the rest the household buys.
+  const stands = (kind: PluginPiece): boolean =>
+    isStation(kind) || furniture.some((standing) => standing.kind === kind);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const result = readServer(String(data.get("url")), String(data.get("name")), servers);
+    const result = readServer(String(data.get("url")), String(data.get("name")), piece, servers);
 
     if ("error" in result) {
       setError(result.error);
@@ -117,7 +142,11 @@ export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanel
     setError(null);
     setSaving(true);
     onAdd(result.server)
-      .then(() => form.reset())
+      .then(() => {
+        form.reset();
+        setNamed({ name: "", url: "" });
+        setChosen(null);
+      })
       .catch(() => setError("That server didn't save. Try again."))
       .finally(() => setSaving(false));
   };
@@ -127,7 +156,8 @@ export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanel
       <header className="options-panel__header">
         <h3 className="options-panel__title">Plugins</h3>
         <p className="options-panel__lede">
-          Add an MCP server by its address to give every critter's agent its tools.
+          Add an MCP server by its address, and critters can use its tools. Each walks to the
+          server's piece of furniture to use one.
         </p>
       </header>
 
@@ -142,6 +172,7 @@ export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanel
               id={urlId}
               inputMode="url"
               name="url"
+              onChange={({ target }) => setNamed({ ...named, url: target.value })}
               placeholder="https://mcp.example.com/mcp"
               spellCheck={false}
             />
@@ -155,7 +186,36 @@ export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanel
           </Field>
           <Field>
             <FieldLabel htmlFor={nameId}>Name (optional)</FieldLabel>
-            <Input autoComplete="off" id={nameId} name="name" placeholder="Linear" />
+            <Input
+              autoComplete="off"
+              id={nameId}
+              name="name"
+              onChange={({ target }) => setNamed({ ...named, name: target.value })}
+              placeholder="Google Calendar"
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={pieceId}>Used at</FieldLabel>
+            <select
+              aria-describedby={pieceHintId}
+              className="options-panel__select"
+              id={pieceId}
+              onChange={({ target }) =>
+                setChosen(pluginPieces.find((each) => each === target.value) ?? null)
+              }
+              value={piece}
+            >
+              {pluginPieces.map((each) => (
+                <option key={each} value={each}>
+                  {furnitureSpecs[each].name}: {furnitureSpecs[each].tools}
+                </option>
+              ))}
+            </select>
+            <FieldDescription id={pieceHintId}>
+              {stands(piece)
+                ? "Critters walk here before they use each of its tools."
+                : `Your crib has no ${pieceName(piece)} yet. Critters can use this once you buy one in Buy mode.`}
+            </FieldDescription>
           </Field>
           <Button className="options-panel__submit" disabled={saving} type="submit">
             Add server
@@ -182,13 +242,14 @@ export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanel
               <ItemContent className="min-w-0">
                 <ItemTitle>{server.name}</ItemTitle>
                 <ItemDescription className="truncate">{server.url}</ItemDescription>
+                <ItemDescription>
+                  {stands(server.piece)
+                    ? `Used at the ${pieceName(server.piece)}`
+                    : `Needs a ${pieceName(server.piece)}: buy one in Buy mode`}
+                </ItemDescription>
               </ItemContent>
               <ItemActions className="flex-wrap justify-end">
-                {signIns === undefined ? (
-                  <Badge variant="outline">Given to agents</Badge>
-                ) : (
-                  <PluginSignIn plugin={server} signIns={signIns} />
-                )}
+                {signIns !== undefined && <PluginSignIn plugin={server} signIns={signIns} />}
                 <Button
                   aria-label={`Remove ${server.name}`}
                   onClick={() => onRemove(server.id)}
@@ -205,16 +266,15 @@ export const PluginsPanel = ({ servers, onAdd, onRemove, signIns }: PluginsPanel
 
       {signIns === undefined ? (
         <p className="options-panel__note">
-          Each critter's agent connects to these with its next task, if it can use remote servers.
-          For one that needs you to sign in, such as Notion, run{" "}
-          <code>cribbit plugins sign-in &lt;name&gt;</code> on each computer whose agents use it:
-          the sign-in stays on that computer.
+          Critters can use a server you add from their next task. For one that needs you to sign in,
+          such as Notion, run <code>cribbit plugins sign-in &lt;name&gt;</code> on each computer
+          whose critters use it: the sign-in stays on that computer.
         </p>
       ) : (
         <p className="options-panel__note">
-          Each critter's agent connects to these with its next task, if it can use remote servers.
-          Sign in to one that needs it here, in your browser: the sign-in stays on this computer,
-          for this app's agents and its terminals'.
+          Critters can use a server you add from their next task. Sign in to one that needs it here,
+          in your browser: the sign-in stays on this computer, for this app's critters and its
+          terminals'.
         </p>
       )}
     </div>

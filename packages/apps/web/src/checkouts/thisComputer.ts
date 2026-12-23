@@ -2,6 +2,7 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 import { createContext, useContext } from "react";
 
 import type { AgentOutcome, AgentTask, AgentTurns, Machine, SignedIn } from "@cribbit/crib/agents";
+import type { RelayPlugins } from "@cribbit/crib/plugins";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 /** Where this computer stands with one of the crib's plugins. */
@@ -47,6 +48,8 @@ export type ThisComputer = {
    * those that need someone to sign in left out.
    */
   readonly signIntoPlugins: (servers: readonly McpServer[]) => Promise<SignedIn>;
+  /** Passes the plugins on to a checkout's agent through its critter, as the terminal does. */
+  readonly relayPlugins: RelayPlugins;
   /** Signs this computer in to and out of the crib's plugins, for its agents. */
   readonly pluginSignIns: PluginSignInsHere;
   /**

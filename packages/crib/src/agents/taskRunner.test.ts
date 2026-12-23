@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { limits, runnerSettings } from "@cribbit/models";
+import { limits } from "@cribbit/models";
 
 import { cutShortReport } from "../runner/reviews";
 import { sampleMinute } from "../sampleCrib.test-utils";
@@ -125,25 +125,47 @@ describe("createTaskRunner", () => {
     expect(activities()).toEqual(["reading"]);
   });
 
-  it("sends the critter to the piece its agent works at, until it steps away", async () => {
+  it("holds a tool until the critter has walked to it, and asks only once it's done", async () => {
     vi.useFakeTimers();
-    const { taskRunner, runs, activities, visits } = startRunner();
-    const pace = runnerSettings.activityEverySeconds * 1000;
+    const { taskRunner, runs, errands, statuses } = startRunner();
+    const used = vi.fn(async () => "Three cards.");
+    const read = () =>
+      taskRunner.errands.run(
+        "Read the board",
+        new AbortController().signal,
+        async () => {
+          await taskRunner.errands.goTo({ yard: "task-board" });
+          return used();
+        },
+        () => null,
+      );
 
-    // With no task under way, there's nothing to go and work at.
-    taskRunner.visit("kanban-1");
+    // With no task under way, the critter is off resting, so its agent has nothing to use tools for.
+    await expect(read()).rejects.toThrow("No task is under way");
     taskRunner.look(cribWith([{ id: "t", title: "Plan the week", state: "queued", order: 0 }]));
-    runs[0].task.act("reading");
-    taskRunner.visit("kanban-1");
-    await vi.advanceTimersByTimeAsync(pace);
-    runs[0].task.act("thinking");
-    await vi.advanceTimersByTimeAsync(pace);
-    runs[0].task.act("writing");
-    await vi.advanceTimersByTimeAsync(pace);
-    vi.useRealTimers();
+    // Away from the board it took its card from.
+    await vi.advanceTimersByTimeAsync(20_000);
 
-    expect(activities()).toEqual(["reading", "reading", "thinking", "writing"]);
-    expect(visits()).toEqual([null, "kanban-1", "kanban-1", null]);
+    const reading = read();
+    const asked = runs[0].task.ask({
+      action: "Send the plan",
+      detail: null,
+      canOnce: true,
+      canAlways: false,
+    });
+
+    await vi.advanceTimersByTimeAsync(500);
+    expect(errands()).toMatchObject([{ tool: "Read the board", yard: "task-board", over: false }]);
+    expect(used).not.toHaveBeenCalled();
+    expect(statuses().at(-1)).toBe("working");
+
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await reading).toBe("Three cards.");
+    expect(statuses().at(-1)).toBe("blocked");
+
+    taskRunner.answer("once");
+    expect(await asked).toBe("once");
+    vi.useRealTimers();
   });
 
   it("asks the person when the agent wants to act, showing the critter waiting on them", async () => {
@@ -157,12 +179,14 @@ describe("createTaskRunner", () => {
       canAlways: true,
     });
 
-    expect(latest()?.question).toEqual({
-      action: "Edit src/clock.ts",
-      detail: null,
-      canOnce: true,
-      canAlways: true,
-    });
+    await vi.waitFor(() =>
+      expect(latest()?.question).toEqual({
+        action: "Edit src/clock.ts",
+        detail: null,
+        canOnce: true,
+        canAlways: true,
+      }),
+    );
     await vi.waitFor(() => expect(statuses().at(-1)).toBe("blocked"));
     expect(states().at(-1)).toBe("t:blocked");
 
@@ -321,6 +345,7 @@ describe("createTaskRunner", () => {
       canOnce: true,
       canAlways: false,
     });
+    await vi.waitFor(() => expect(latest()?.question).not.toBeNull());
     await taskRunner.stop();
     await asked;
 

@@ -1,6 +1,6 @@
 import type { AgentSummary } from "@cribbit/core/domain";
 import type { Breaks, CritterNeeds, StoredMeal, StoredOrder } from "@cribbit/crib";
-import type { AgentActivity, CritterSpecies } from "@cribbit/models";
+import type { AgentActivity, AgentErrand, CritterSpecies } from "@cribbit/models";
 
 export type { CritterSpecies } from "@cribbit/models";
 
@@ -15,8 +15,10 @@ export type Critter = AgentSummary & {
   needs: CritterNeeds;
   /** When it goes off to see to a need: whenever it likes, or only between its agent's tasks. */
   breaks: Breaks;
-  /** What its agent is doing right now, while it works; `null` otherwise. */
+  /** What its agent is doing at its desk, while it works; `null` otherwise. */
   activity: AgentActivity | null;
+  /** The tool its agent is using away from its desk; `null` while it's at its desk. */
+  errand: AgentErrand | null;
   /** When its runner last heard from its agent, once the agent has gone quiet at work; `null` otherwise. */
   quietSinceMs: number | null;
   /** The meal it last made, which it may still be making or eating; `null` if it never has. */

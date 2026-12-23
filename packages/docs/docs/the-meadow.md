@@ -199,7 +199,7 @@ Clicking furniture pops up its card, drawn a little like the piece itself:
   it's fed or misted and how clean it is, and buttons to feed, mist or clean it. An aquarium also
   shows what's planted in it and what the crib has at home to plant. See
   [Keeping a tank](./furniture.md#keeping-a-tank).
-- **Its tag**, as in a shop: what critters use it for, how many it seats and who's in it now, and
+- **Its tag**, as in a shop: what critters use it for, whose plugins they use there, how many it seats and who's in it now, and
   what it's worth (you get it all back if you put it away), or for a treasure, what turned it up.
 
 Only critters with an agent can be asked, which means those a terminal moved in for a checkout.
@@ -221,10 +221,11 @@ everyone. See [Pets](./furniture.md#pets).
 
 You can read the meadow without opening anything:
 
-- **Working**: a critter walks to its desk. As its agent works, it goes where the work calls for:
-  the bookshelf while reading, the filing cabinet while searching, the workbench while running a
-  command, the letterbox while fetching from the web. It writes at its desk and ponders there while
-  its agent thinks.
+- **Working**: a critter works at its desk, and ponders there while its agent thinks. When its agent
+  uses a tool, it walks to the furniture that tool is used at, such as the calendar for Google
+  Calendar, uses it, and walks back. The tool waits for the walk, so what you see is the work itself,
+  as it happens. Its caption names the tool. If the tool doesn't work, the critter says why in a
+  speech bubble. See [Crib tools](./crib-tools.md#tools-wait-for-the-walk).
 - **Needs you**: it comes to the front of the garden with a terracotta dot over its head.
 - **Gone quiet**: it's working, but its agent hasn't said anything for 10 minutes. It may be stuck,
   or just on a long build. Its card says when its agent last spoke, with **Stop the work** to end
@@ -374,8 +375,8 @@ of its own on the **Crib** page.
 
 **Options** opens a dialog with a page for each kind of setting:
 
-- **Plugins**: remote MCP servers every critter's agent gets as tools, such as Notion or Linear.
-  See the [CLI](./cli.md#plugins).
+- **Plugins**: remote MCP servers whose tools every critter can use, such as Google Calendar or
+  Notion, and which piece of furniture each is used at. See the [CLI](./cli.md#plugins).
 - **Crib**: its name, which only the owner changes, and where the crib runs. **On your
   computers**, everyone in the crib shares the work and time passes only while someone's there.
   **On Cribbit's servers**, life goes on while you're away; it needs a subscription, and only the

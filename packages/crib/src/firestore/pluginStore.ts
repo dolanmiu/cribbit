@@ -11,8 +11,9 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type PluginDocument } from "@cribbit/models";
+import { cribChildPath, type PluginDocument, type PluginPiece } from "@cribbit/models";
 
+import { likelyPieceFor } from "../furniture/pluginPieces";
 import { estimate } from "./readCrib";
 
 /** A remote MCP server in the crib, as every reader sees it. */
@@ -20,20 +21,34 @@ export type StoredPlugin = {
   readonly id: string;
   readonly name: string;
   readonly url: string;
+  /** Where its tools are used. */
+  readonly piece: PluginPiece;
   /** When it was added, by the server's clock (estimated until the server has stamped it). */
   readonly addedAtMs: number;
 };
 
 /** A plugin as a player adds it. */
-export type NewPlugin = Pick<StoredPlugin, "id" | "name" | "url">;
+export type NewPlugin = Pick<StoredPlugin, "id" | "name" | "url" | "piece">;
 
-/** The crib's plugins in the order they were added, so every reader lists them alike. */
+/** A plugin as it may be stored: those added before plugins belonged anywhere lack a piece. */
+type OlderPlugin = Omit<PluginDocument, "piece"> & Partial<Pick<PluginDocument, "piece">>;
+
+/**
+ * The crib's plugins in the order they were added, so every reader lists them
+ * alike. One added before plugins belonged anywhere goes where its name says.
+ */
 export const pluginsOf = (docs: readonly QueryDocumentSnapshot[]): StoredPlugin[] => {
   return docs
     .map((snapshot) => {
-      const { name, url, addedAt } = snapshot.data(estimate) as PluginDocument;
+      const { name, url, piece, addedAt } = snapshot.data(estimate) as OlderPlugin;
 
-      return { id: snapshot.id, name, url, addedAtMs: addedAt.toMillis() };
+      return {
+        id: snapshot.id,
+        name,
+        url,
+        piece: piece ?? likelyPieceFor({ name, url }),
+        addedAtMs: addedAt.toMillis(),
+      };
     })
     .sort((a, b) => a.addedAtMs - b.addedAtMs || (a.id < b.id ? -1 : 1));
 };
@@ -66,10 +81,11 @@ export const createPluginStore = (db: Firestore): PluginStore => {
         onError,
       );
     },
-    async add(cribId, uid, { id, name, url }) {
+    async add(cribId, uid, { id, name, url, piece }) {
       const added: WithFieldValue<PluginDocument> = {
         name,
         url,
+        piece,
         addedBy: uid,
         addedAt: serverTimestamp(),
       };

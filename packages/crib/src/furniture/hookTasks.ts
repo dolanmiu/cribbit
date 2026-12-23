@@ -1,6 +1,7 @@
 import type { FurnitureKind } from "@cribbit/models";
 
-import type { StandingPiece, StoredHook } from "../firestore/furnitureStore";
+import type { StoredHook } from "../firestore/furnitureStore";
+import type { StandingPiece } from "../runningCrib";
 import type { QueuedTask } from "../runningCrib";
 import { furnitureSpecs } from "./catalogue";
 import type { HookSpec } from "./hooks";

@@ -216,6 +216,14 @@ describe("PieceCard", () => {
     expect(factOf("Here now")).toBe("Pip");
   });
 
+  it("says whose tools critters use at a piece, and who's there using one", () => {
+    render(<Harness piece={{ ...bed, kind: "bookshelf" }} using={["pip"]} />);
+
+    expect(factOf("Plugins")).toBe("For reading and research");
+    expect(factOf("Room for")).toBe("2 critters");
+    expect(factOf("Here now")).toBe("Pip");
+  });
+
   it("closes", () => {
     render(<Harness piece={rug} />);
 

@@ -25,6 +25,8 @@ type Leg = {
 export type Journey = {
   readonly legs: readonly Leg[];
   readonly setOff: number;
+  /** How many times its usual pace it walks at; left out, it ambles as it always does. */
+  readonly pace?: number;
 };
 
 /** Where a critter is on its journey. */
@@ -67,20 +69,45 @@ export const planJourney = (
   return { legs, setOff };
 };
 
+/** The least time a critter is given to get anywhere, so one sent a spot it's nearly at still walks. */
+const shortestWalk = 0.4;
+
+/** How far a journey goes in all, along every leg. */
+export const journeyLength = ({ legs }: Pick<Journey, "legs">): number => {
+  return legs.reduce((length, { path }) => length + pathLength(path), 0);
+};
+
+/** How long a critter takes to walk `journey` at its usual pace, not counting where it lingers. */
+export const walkSeconds = (journey: Pick<Journey, "legs">): number => {
+  return journeyLength(journey) / walkSpeed;
+};
+
+/**
+ * `journey` walked in `seconds`, however far it is. A runner says how long a
+ * critter has to reach the piece its agent's tool is at, and holds the tool
+ * until then. A meadow that has the critter standing somewhere else, having
+ * only just opened perhaps, still has it arrive as the tool starts.
+ */
+export const arrivingIn = (journey: Journey, seconds: number): Journey => {
+  return { ...journey, pace: walkSeconds(journey) / Math.max(shortestWalk, seconds) };
+};
+
 /**
  * Where a critter is `seconds` into a journey: walking a leg at its usual
  * pace, or lingering at the end of one before going on. Once past the last
  * leg it stays there.
  */
 export const journeyAt = (journey: Journey, seconds: number): JourneyPoint => {
+  // Ambling pace for one with nowhere to go, or it would never set off to where it stands.
+  const pace = journey.pace !== undefined && journey.pace > 0 ? journey.pace : 1;
   let left = Math.max(0, seconds);
 
   for (const [index, { path, target }] of journey.legs.entries()) {
-    const walking = pathLength(path) / walkSpeed;
+    const walking = pathLength(path) / walkSpeed / pace;
     const isLast = index === journey.legs.length - 1;
 
     if (left < walking) {
-      const stride = strideAt(path, left);
+      const stride = strideAt(path, left * pace);
 
       return {
         at: stride.at,

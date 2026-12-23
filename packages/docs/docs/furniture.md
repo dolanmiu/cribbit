@@ -20,15 +20,20 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 
 ## Work aisle
 
-| Piece          | Price | What critters do there                       | Shows or keeps                       |
-| -------------- | ----: | -------------------------------------------- | ------------------------------------ |
-| Bookshelf      |    30 | Read, while their agent reads files          |                                      |
-| Filing cabinet |    30 | Rummage, while their agent searches          | Keeps **notes**                      |
-| Workbench      |    35 | Tinker, while their agent runs a command     |                                      |
-| Letterbox      |    20 | Post, while their agent fetches from the web | **Letters waiting**: unread mail     |
-| Calendar       |    25 |                                              | **What's on today**: today's events  |
-| Kanban board   |    40 |                                              | Keeps **cards** in columns and lanes |
-| Whiteboard     |    40 |                                              | Keeps **diagrams**, drawn in Mermaid |
+| Piece          | Price | Whose plugins critters use there        | Shows or keeps                       |
+| -------------- | ----: | --------------------------------------- | ------------------------------------ |
+| Bookshelf      |    30 | Reading and research                    |                                      |
+| Filing cabinet |    30 | Documents, notes and files              | Keeps **notes**                      |
+| Workbench      |    35 | Code and automation                     |                                      |
+| Letterbox      |    20 | Email, messages and the rest of the web | **Letters waiting**: unread mail     |
+| Calendar       |    25 | Calendars and bookings                  | **What's on today**: today's events  |
+| Kanban board   |    40 | Tasks and projects                      | Keeps **cards** in columns and lanes |
+| Whiteboard     |    40 | Drawing and design                      | Keeps **diagrams**, drawn in Mermaid |
+
+Furniture is what critters can do. A calendar service added as a [plugin](./cli.md#plugins) is used at
+the calendar, so a crib with no calendar can't use it until the household buys one. The work yard has
+a bookshelf, a filing cabinet, a workbench and a letterbox of its own to start with. A piece the
+household buys comes first, and the nearer it is to the desks, the sooner the work is done.
 
 ## Home aisle
 
@@ -36,7 +41,7 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 | ----------- | ----: | ---------------------------------------------------------- |
 | Bed         |    40 | Nap, for **energy**                                        |
 | Snack table |    25 | Eat berries, for **hunger**                                |
-| Armchair    |    30 | Get cosy, for **comfort**, or think while their agent does |
+| Armchair    |    30 | Get cosy, for **comfort**                                  |
 | Sofa        |    35 | Sit two side by side, for **comfort**, or watch television |
 | Tea table   |    30 | Gather round for a chat, for **social**                    |
 | Beanbag     |    20 | Sink in, for **comfort**                                   |
@@ -367,14 +372,12 @@ rules can check a treasure was found before it goes down.
 
 ## Where critters go
 
-A working critter whose agent is using a piece through the [crib's tools](./crib-tools.md) goes to
-that piece: the kanban board or whiteboard (two at a time), or the calendar, potted plant, filing
-cabinet or letterbox. Otherwise it goes where its agent's latest step calls for: a bookshelf to
-read, a filing cabinet to search, a workbench to run a command, or a letterbox to fetch from the
-web. It writes at
-its desk, and ponders there while its agent thinks, unless the household has an armchair to think
-in. Furniture you've placed comes first, one critter to a seat; then the matching station in the
-work yard, which has room for three; anyone else gets on with it at their own desk.
+A working critter's desk is where it works and thinks: writing, reading files and running commands
+in its checkout all happen there. When its agent uses one of the [crib's tools](./crib-tools.md) or a
+plugin's, the critter walks to the piece that tool is used at, and the tool waits until it's there:
+the kanban board to move a card, the calendar for Google Calendar, the letterbox for Gmail. It goes to
+the nearest piece of the right kind, or the matching station in the work yard if there's none, and
+then back to its desk.
 
 A critter on a break goes to furniture for the need it's seeing to: a bed to nap, a snack table,
 something to play with (see [Playing](#playing)), a tea table, or an armchair, sofa or beanbag to get

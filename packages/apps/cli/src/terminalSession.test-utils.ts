@@ -6,12 +6,8 @@ import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccounts } from "./account/terminalAccounts";
 import type { Checkout } from "./home/checkout";
-import {
-  startTerminal,
-  type TerminalServices,
-  type TerminalSession,
-  type TerminalStep,
-} from "./terminalSession";
+import type { TerminalServices } from "./terminalServices";
+import { startTerminal, type TerminalSession, type TerminalStep } from "./terminalSession";
 
 export const account = { uid: "sam-uid", displayName: "Sam" };
 export const checkout: Checkout = {
@@ -51,6 +47,12 @@ export const fakeServices = (
     agent: { kind: "none", reason: "No agent is set up to run tasks." },
     runAgent: vi.fn(),
     hostCribTools: async () => ({ servers: [], stop: async () => {} }),
+    // Every plugin answers, and is passed on just as it is.
+    relayPlugins: async (plugins) => ({
+      servers: plugins.map(({ server }) => server),
+      problems: [],
+      stop: async () => {},
+    }),
     refresh: false,
     chats: false,
     chatFolder: "/tmp/chat",

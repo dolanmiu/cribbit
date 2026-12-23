@@ -1,9 +1,15 @@
-import type { McpServer } from "@modelcontextprotocol/server";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { type AddressInfo, createServer, type Socket } from "node:net";
 import { createInterface } from "node:readline";
 
-import { type LineTransport, lineTransport, type ToolsDoor } from "@cribbit/crib/tools";
+import {
+  type HostableServer,
+  type HostTools,
+  type LineTransport,
+  lineTransport,
+  toolsBridge,
+  type ToolsDoor,
+} from "@cribbit/crib/tools";
 
 /** The terminal's door for its agent's bridge, and how to close it. */
 export type ToolsListener = ToolsDoor & {
@@ -23,11 +29,11 @@ const isToken = (said: string, token: string): boolean => {
 
 /**
  * Listens on this computer only for the bridge each task's agent starts
- * (`toolsBridge`), and serves the crib's tools to every one that says the
- * token, each with its own `makeServer()`. The tools run here, in the
- * terminal, so they use its own connection to the crib and its sign-in.
+ * (`toolsBridge`), and serves tools to every one that says the token, each
+ * with its own `makeServer()`. The tools run here, in the terminal, so they
+ * use its own connection to the crib and its sign-ins.
  */
-export const listenForTools = (makeServer: () => McpServer): Promise<ToolsListener> => {
+export const listenForTools = (makeServer: () => HostableServer): Promise<ToolsListener> => {
   const token = randomBytes(32).toString("hex");
   const sockets = new Set<Socket>();
 
@@ -86,4 +92,11 @@ export const listenForTools = (makeServer: () => McpServer): Promise<ToolsListen
       });
     });
   });
+};
+
+/** Hosts tools in the terminal, for bridges that run on the same Node as it does. */
+export const hostTools: HostTools = async (name, makeServer) => {
+  const listener = await listenForTools(makeServer);
+
+  return { servers: [toolsBridge(name, process.execPath, listener)], stop: listener.stop };
 };

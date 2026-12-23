@@ -88,6 +88,7 @@ export const startRunner = (
   const work: WorkState[] = [];
   const setStatus = vi.fn<RunnerWrites["setStatus"]>(writeStatus);
   const setActivity = vi.fn<RunnerWrites["setActivity"]>(async () => {});
+  const setErrand = vi.fn<RunnerWrites["setErrand"]>(async () => {});
   const setQuestion = vi.fn<RunnerWrites["setQuestion"]>(async () => {});
   const setQuiet = vi.fn<RunnerWrites["setQuiet"]>(async () => {});
   const moves: string[] = [];
@@ -121,7 +122,7 @@ export const startRunner = (
           finish({ ok: false, summary: "Stopped before it finished." }),
         );
       }),
-    writes: { setStatus, setActivity, setQuestion, setQuiet },
+    writes: { setStatus, setActivity, setErrand, setQuestion, setQuiet },
     tasks: { setState, end, heard, keepSession, answerUndo, answerMerge },
     keepsakes: { leave: leaveKeepsake },
     onWork: (state) => work.push(state),
@@ -133,7 +134,7 @@ export const startRunner = (
   const statuses = () => setStatus.mock.calls.map(([, , change]) => change.status);
 
   const activities = () => setActivity.mock.calls.map(([, , , activity]) => activity);
-  const visits = () => setActivity.mock.calls.map(([, , , , workingAt]) => workingAt);
+  const errands = () => setErrand.mock.calls.map(([, , , errand]) => errand);
   const questions = () => setQuestion.mock.calls.map(([, , , question]) => question);
 
   return {
@@ -143,7 +144,7 @@ export const startRunner = (
     states,
     statuses,
     activities,
-    visits,
+    errands,
     questions,
     setQuiet,
     end,

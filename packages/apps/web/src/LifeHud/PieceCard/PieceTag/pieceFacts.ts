@@ -7,7 +7,7 @@ import {
   type NeedKind,
 } from "@cribbit/crib";
 import type { PlacedFurniture } from "@cribbit/crib/ground";
-import { type AgentActivity, costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
+import { costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
 
 import { milestoneOf } from "../../../furniture/treasureWords";
 
@@ -35,16 +35,6 @@ const forFun: Partial<Readonly<Record<FurnitureKind, string>>> = {
   "moss-jar": "spotting the ladybird, when a critter's bored",
   terrarium: "watching the snail, when a critter's bored",
   vivarium: "watching the gecko, when a critter's bored",
-};
-
-/** What a critter does at a piece while its agent takes a step. */
-const forSteps: Readonly<Record<AgentActivity, string>> = {
-  reading: "reading, while its agent reads",
-  writing: "writing, while its agent writes",
-  searching: "rummaging, while its agent searches",
-  running: "tinkering, while its agent runs a command",
-  fetching: "posting, while its agent fetches from the web",
-  thinking: "pondering, while its agent thinks",
 };
 
 /** What a critter does at a piece as it makes a meal. */
@@ -84,7 +74,7 @@ const useWords = (kind: FurnitureKind, use: FurnitureUse): string => {
     return forBathroom[use.bathroom];
   }
 
-  return "kitchen" in use ? forKitchen[use.kitchen] : forSteps[use.activity];
+  return forKitchen[use.kitchen];
 };
 
 /** "Pip", "Pip and Clover", "Pip, Clover and Bramble". */
@@ -93,23 +83,25 @@ const listed = (names: readonly string[]): string =>
 
 /**
  * What a piece's tag says of it, as a shop's tag would: what critters use it
- * for, how many it seats and who's in it now, how much food it keeps, and
+ * for, whose tools they use there, how many it seats and who's in it now, how much food it keeps, and
  * what it's worth, or for a treasure, what turned it up. A line with nothing
  * to say is left off, and so is room for critters at a piece they only take
  * food out of.
  */
 export const pieceFacts = (piece: PlacedFurniture, users: readonly string[]): PieceFact[] => {
-  const { uses, seats, holds } = furnitureSpecs[piece.kind];
+  const { uses, seats, holds, tools } = furnitureSpecs[piece.kind];
+  const isForSomeone = uses.length > 0 || tools !== undefined;
   const price = costOf(piece.kind);
 
   return [
     ...(uses.length === 0
       ? []
       : [{ label: "Good for", value: uses.map((use) => useWords(piece.kind, use)).join("; ") }]),
+    ...(tools === undefined ? [] : [{ label: "Plugins", value: `For ${tools}` }]),
     ...(holds === undefined
       ? []
       : [{ label: "Keeps", value: `Up to ${holds.room} groceries, ${keptHow[holds.keeping]}` }]),
-    ...(uses.length === 0 || seats.length === 0
+    ...(!isForSomeone || seats.length === 0
       ? []
       : [
           {

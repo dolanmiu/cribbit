@@ -55,6 +55,31 @@ describe("ChatBubbles", () => {
     );
   });
 
+  it("says why a tool didn't work, while its critter is at work", () => {
+    const errand = {
+      tool: "Google Calendar: List events",
+      yard: null,
+      spot: { x: 0, z: 5 },
+      facing: 0,
+      seconds: 0,
+      over: true,
+      problem: "Sign in again.",
+    };
+    const pip = { ...critters[0], status: "working" as const, errand };
+    const { rerender } = render(
+      <ChatBubbles bubbles={new Map()} chats={[chat(["Hi!"])]} critters={[pip, critters[1]]} />,
+    );
+
+    expect(screen.getByText("Sign in again.")).toHaveTextContent("Pip: Sign in again.");
+    expect(screen.queryByText("Hi!")).not.toBeInTheDocument();
+
+    rerender(
+      <ChatBubbles bubbles={new Map()} chats={[]} critters={[{ ...pip, status: "complete" }]} />,
+    );
+
+    expect(screen.queryByText("Sign in again.")).not.toBeInTheDocument();
+  });
+
   it("lets the meadow go of a bubble once it comes down", () => {
     const bubbles = new Map<string, HTMLElement>();
     const { rerender } = render(

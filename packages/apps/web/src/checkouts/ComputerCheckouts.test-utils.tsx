@@ -43,6 +43,12 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
       servers: [...servers],
       needSignIn: [],
     })),
+    // Each plugin answers, and is passed on just as it is.
+    relayPlugins: vi.fn<ThisComputer["relayPlugins"]>(async (plugins) => ({
+      servers: plugins.map(({ server }) => server),
+      problems: [],
+      stop: async () => {},
+    })),
     pluginSignIns: {
       standing: vi.fn<PluginSignInsHere["standing"]>(async () => "needsSignIn"),
       signIn: vi.fn<PluginSignInsHere["signIn"]>(async () => {}),

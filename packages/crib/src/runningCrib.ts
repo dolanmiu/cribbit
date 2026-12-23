@@ -1,11 +1,13 @@
 import type {
   AgentActivity,
+  AgentErrand,
   AgentQuestion,
   AgentStatus,
   ClockSpeed,
   CribHosting,
   CritterSpecies,
   FurnitureKind,
+  GroundPoint,
   ReviewVerdict,
   RunnerKind,
   StoredNeeds,
@@ -42,12 +44,14 @@ export type StoredCritter = {
   /** Where its agent works, which only a runner with the same home can run; `null` for anywhere. */
   readonly home: string | null;
   readonly status: AgentStatus;
-  /** What its agent is doing right now, while it works; `null` otherwise. */
+  /** What its agent is doing at its desk, while it works; `null` otherwise. */
   readonly activity: AgentActivity | null;
   /** What its agent is waiting on someone to allow, while it is blocked; `null` otherwise. */
   readonly question: AgentQuestion | null;
-  /** The piece its agent is working at through the crib's tools, while it works there; `null` otherwise. */
+  /** The piece its agent is using a tool at, or on its way to; `null` for none. */
   readonly workingAt: string | null;
+  /** The tool its agent is using away from its desk, and the walk there; `null` at its desk. */
+  readonly errand: AgentErrand | null;
   /** When its runner last heard from its agent, once the agent has gone quiet at work; `null` otherwise. */
   readonly quietSinceMs: number | null;
   readonly needs: StoredNeeds;
@@ -166,7 +170,7 @@ export type RunningCrib = {
   readonly runners: readonly StoredRunner[];
   readonly critters: readonly StoredCritter[];
   readonly tasks: readonly QueuedTask[];
-  /** The pieces standing in the crib, which say what its critters can cook with. */
+  /** The pieces standing in the crib, where critters cook and use their agents' tools. */
   readonly furniture: readonly StandingPiece[];
   /** The groceries the crib has, which its critters cook with. */
   readonly larder: Larder;
@@ -176,5 +180,13 @@ export type RunningCrib = {
   readonly petStock: PetStock;
 };
 
-/** A piece of furniture standing in the crib, as running it needs it. */
-export type StandingPiece = { readonly id: string; readonly kind: FurnitureKind };
+/**
+ * A piece of furniture standing in the crib. Running a crib needs to know
+ * where each stands, since a tool waits while its critter walks there.
+ */
+export type StandingPiece = {
+  readonly id: string;
+  readonly kind: FurnitureKind;
+  readonly at: GroundPoint;
+  readonly rotation: number;
+};

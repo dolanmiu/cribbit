@@ -1,5 +1,7 @@
 import type { McpServer as AgentServer } from "@agentclientprotocol/sdk";
 
+import type { LineTransport } from "./lineTransport";
+
 /** Where a runner listens for its agent's bridge, on this computer, and what lets the bridge in. */
 export type ToolsDoor = {
   readonly port: number;
@@ -31,26 +33,36 @@ const bridgeScript = [
 ].join(" ");
 
 /**
- * The crib's tools as an MCP server an agent starts for itself: a small
- * bridge, run by `node`, to the runner that hosts them behind `door`. Every
+ * Tools a runner hosts, as an MCP server called `name` an agent starts for
+ * itself: a small bridge, run by `node`, to the runner behind `door`. Every
  * ACP agent can start a server over stdio, so this reaches all of them, and
  * every agent Cribbit starts needs Node already, since `npx` starts it. The
  * tools stay in the runner, so they write as whoever runs it, over the
  * connection it already has, and know which critter they work for.
  */
-export const toolsBridge = (node: string, door: ToolsDoor): AgentServer => {
+export const toolsBridge = (name: string, node: string, door: ToolsDoor): AgentServer => {
   return {
-    name: "cribbit",
+    name,
     command: node,
     args: ["-e", bridgeScript, String(door.port)],
     env: [{ name: toolsTokenVariable, value: door.token }],
   };
 };
 
-/** The crib's tools as a runner hosts them for its agent, and how to stop hosting them. */
+/** Tools as a runner hosts them for its agent, and how to stop hosting them. */
 export type HostedTools = {
   /** What to give the agent so it reaches them. */
   readonly servers: readonly AgentServer[];
   /** Hangs up on every agent still connected, and stops listening. */
   readonly stop: () => Promise<void>;
 };
+
+/** An MCP server a runner hosts, as far as hosting it goes. */
+export type HostableServer = { readonly connect: (transport: LineTransport) => Promise<void> };
+
+/**
+ * Hosts an MCP server on this computer for a runner's agents, which know it
+ * as `name`, made afresh for each that connects. The terminal and the desktop
+ * app each listen their own way.
+ */
+export type HostTools = (name: string, makeServer: () => HostableServer) => Promise<HostedTools>;

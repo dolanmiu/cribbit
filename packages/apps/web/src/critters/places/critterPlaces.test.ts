@@ -9,9 +9,10 @@ import {
   meadowLot,
   needSeat,
   type PlacedFurniture,
-  standAt,
   stations,
+  type Vec2,
 } from "@cribbit/crib/ground";
+import type { AgentErrand } from "@cribbit/models";
 
 import { p } from "../../building/planFixtures.test-utils";
 import { critterPlaces, type PlaceableCritter, wanderEvery } from "./critterPlaces";
@@ -33,6 +34,24 @@ const crowdOf = (size: number, status?: (typeof statuses)[number]) => {
     activity: null,
     tending: null,
   }));
+};
+
+const working = (id: string, activity: PlaceableCritter["activity"]): PlaceableCritter => {
+  return { id, status: "working", activity, tending: null };
+};
+
+/** An errand to use a tool at `spot`, changed as `change` says. */
+const errandAt = (spot: Vec2, change: Partial<AgentErrand> = {}): AgentErrand => {
+  return {
+    tool: "Google Calendar: List events",
+    yard: null,
+    spot,
+    facing: 0,
+    seconds: 3,
+    over: false,
+    problem: null,
+    ...change,
+  };
 };
 
 const onLot = (spot: { x: number; z: number }): boolean => {
@@ -155,39 +174,35 @@ describe("critterPlaces", () => {
     expect(working.place).toBe("desk");
   });
 
-  it("sends a working critter where its agent's step calls for, and keeps it at its desk to write or think", () => {
-    const [reading, searching, running, fetching, writing, thinking] = critterPlaces(
-      (["reading", "searching", "running", "fetching", "writing", "thinking"] as const).map(
-        (activity) => ({ id: activity, status: "working" as const, activity, tending: null }),
-      ),
+  it("keeps a critter at its desk whatever its agent does there, pondering while it thinks", () => {
+    const [reading, running, thinking] = critterPlaces(
+      (["reading", "running", "thinking"] as const).map((activity) => working(activity, activity)),
     );
 
-    expect(reading).toMatchObject({ place: "station", pose: "read" });
-    expect(reading.spot).toEqual(standAt(stations.reading, 0));
-    expect(searching).toMatchObject({ place: "station", pose: "rummage" });
-    expect(running).toMatchObject({ place: "station", pose: "hammer" });
-    expect(fetching).toMatchObject({ place: "station", pose: "post" });
-    expect(writing).toMatchObject({ place: "desk", pose: "desk", spot: deskSpot(4) });
-    expect(thinking).toMatchObject({ place: "desk", pose: "ponder", spot: deskSpot(5) });
+    expect(reading).toMatchObject({ place: "desk", pose: "desk", spot: deskSpot(0) });
+    expect(running).toMatchObject({ place: "desk", pose: "desk", spot: deskSpot(1) });
+    expect(thinking).toMatchObject({ place: "desk", pose: "ponder", spot: deskSpot(2) });
   });
 
-  it("lets a few critters share a station, and sends the rest to work at their desks", () => {
-    const readers = critterPlaces(
-      ["a", "b", "c", "d"].map((id) => ({
-        id,
-        status: "working" as const,
-        activity: "reading" as const,
-        tending: null,
-      })),
-    );
-
-    expect(readers.map(({ spot }) => spot)).toEqual([
-      standAt(stations.reading, 0),
-      standAt(stations.reading, 1),
-      standAt(stations.reading, 2),
-      deskSpot(3),
+  it("sends a critter to use its agent's tool where its runner says, to be there in time", () => {
+    const { stand, standFacing } = stations.letterbox;
+    const errand = errandAt(stand, { yard: "letterbox", facing: standFacing, seconds: 4 });
+    const [posting, back, asking] = critterPlaces([
+      { ...working("a", "thinking"), errand },
+      { ...working("b", null), errand: { ...errand, over: true, problem: "Sign in again." } },
+      { ...working("c", null), errand, status: "blocked" },
     ]);
-    expect(readers[3]).toMatchObject({ place: "desk", pose: "desk" });
+
+    expect(posting).toMatchObject({
+      place: "station",
+      pose: "post",
+      spot: stand,
+      facing: standFacing,
+      arriveIn: 4,
+      furnitureId: null,
+    });
+    expect(back).toMatchObject({ place: "desk", spot: deskSpot(1) });
+    expect(asking.place).toBe("you");
   });
 
   it("is the same for everyone looking at the same crib", () => {
@@ -203,50 +218,36 @@ const furnished = (...pieces: readonly [PlacedFurniture["kind"], number, number]
   );
 };
 
-const working = (id: string, activity: PlaceableCritter["activity"]): PlaceableCritter => {
-  return { id, status: "working", activity, tending: null };
-};
-
 const onBreak = (id: string, tending: PlaceableCritter["tending"]): PlaceableCritter => {
   return { id, status: "working", activity: "writing", tending };
 };
 
 describe("critterPlaces in a furnished crib", () => {
-  it("reads at a bookshelf the household built before going out to the yard's", () => {
-    const home = furnished(["bookshelf", 0, 5]);
-    const readers = critterPlaces(
-      ["a", "b", "c"].map((id) => working(id, "reading")),
+  it("uses its agent's tool at the piece it was sent to, and nobody else takes its place", () => {
+    const home = furnished(["tea-table", 0, 5]);
+    const [first, second] = home.seats;
+    const [visiting, working1] = critterPlaces(
+      [
+        onBreak("a", "social"),
+        { ...working("b", "reading"), workingAt: "f1", errand: errandAt(first.at) },
+      ],
       0,
       home,
     );
 
-    expect(readers.map(({ place, furnitureId }) => [place, furnitureId])).toEqual([
-      ["furniture", "f1"],
-      ["furniture", "f1"],
-      ["station", null],
-    ]);
-    expect(readers[0]).toMatchObject({ pose: "read", spot: home.seats[0].at });
-    expect(readers[1].spot).toEqual(home.seats[1].at);
-    expect(readers[2].spot).toEqual(standAt(stations.reading, 0));
+    expect(working1).toMatchObject({ place: "furniture", furnitureId: "f1", spot: first.at });
+    expect(visiting).toMatchObject({ place: "furniture", furnitureId: "f1", spot: second.at });
   });
 
-  it("works at the piece its agent uses through the crib's tools, while there's room", () => {
-    const [first, second, third, planner] = critterPlaces(
-      [
-        { ...working("a", "reading"), workingAt: "f1" },
-        { ...working("b", "thinking"), workingAt: "f1" },
-        { ...working("c", "reading"), workingAt: "f1" },
-        { ...working("d", "writing"), workingAt: "f2" },
-      ],
-      0,
-      furnished(["kanban-board", 0, 5], ["calendar", 3, 5]),
+  it("does at each piece what its tools are for", () => {
+    const home = furnished(["kanban-board", 0, 5], ["calendar", 3, 5], ["filing-cabinet", 6, 5]);
+    const poses = home.pieces.map(
+      ({ id, at }) =>
+        critterPlaces([{ ...working("a", null), workingAt: id, errand: errandAt(at) }], 0, home)[0]
+          .pose,
     );
 
-    expect(first).toMatchObject({ place: "furniture", pose: "post", furnitureId: "f1" });
-    expect(second).toMatchObject({ place: "furniture", pose: "post", furnitureId: "f1" });
-    // The board has room for two; anyone else gets on with its agent's step.
-    expect(third).toMatchObject({ place: "station", pose: "read", furnitureId: null });
-    expect(planner).toMatchObject({ place: "furniture", pose: "read", furnitureId: "f2" });
+    expect(poses).toEqual(["post", "read", "rummage"]);
   });
 
   it("naps in a built bed, up off the ground, and sends anyone else to the nap mats", () => {
@@ -261,15 +262,15 @@ describe("critterPlaces in a furnished crib", () => {
     expect(second).toMatchObject({ place: "need", rise: 0, spot: needSeat("energy", 0).at });
   });
 
-  it("ponders in an armchair, leaving the beanbag to someone getting cosy", () => {
+  it("thinks at its desk, leaving the armchair to someone getting cosy", () => {
     const [thinker, cosy] = critterPlaces(
       [working("a", "thinking"), onBreak("b", "comfort")],
       0,
-      furnished(["armchair", 0, 5], ["beanbag", 2, 5]),
+      furnished(["armchair", 0, 5]),
     );
 
-    expect(thinker).toMatchObject({ place: "furniture", pose: "ponder", furnitureId: "f1" });
-    expect(cosy).toMatchObject({ place: "furniture", pose: "cosy", furnitureId: "f2" });
+    expect(thinker).toMatchObject({ place: "desk", pose: "ponder", spot: deskSpot(0) });
+    expect(cosy).toMatchObject({ place: "furniture", pose: "cosy", furnitureId: "f1" });
   });
 
   it("makes a meal at the kitchen's pieces step by step, carrying it from one to the next", () => {

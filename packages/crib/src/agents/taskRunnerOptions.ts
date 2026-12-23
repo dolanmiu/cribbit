@@ -3,10 +3,12 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
+import type { BuildPlan } from "../ground/plan/buildPlan";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
+import type { Errands } from "./errands";
 import type { AgentChoice } from "./knownAgents";
 import type { MergeWork } from "./merging";
 import type { UndoWork } from "./undoing";
@@ -37,7 +39,10 @@ export type TaskRunnerOptions = {
    * agent starts. Left out, every task starts as soon as it's next.
    */
   readonly turns?: AgentTurns;
-  readonly writes: Pick<RunnerWrites, "setStatus" | "setActivity" | "setQuestion" | "setQuiet">;
+  readonly writes: Pick<
+    RunnerWrites,
+    "setStatus" | "setActivity" | "setErrand" | "setQuestion" | "setQuiet"
+  >;
   readonly tasks: Pick<
     TaskWrites,
     "setState" | "end" | "heard" | "keepSession" | "answerUndo" | "answerMerge"
@@ -57,6 +62,8 @@ export type TaskRunnerOptions = {
    * keepsake, so the meadow links to it. Left out, the report alone says.
    */
   readonly keepsakes?: Pick<KeepsakeStore, "leave">;
+  /** The walls the household has built, which the critter walks round to its tools; none if left out. */
+  readonly plan?: () => BuildPlan;
   readonly onWork: (work: WorkState) => void;
 };
 
@@ -64,12 +71,10 @@ export type TaskRunner = {
   /** Looks at the crib as it now stands, taking up the critter's next task if it can. */
   readonly look: (crib: RunningCrib) => void;
   /**
-   * Sends the critter to the piece its agent is working at through the
-   * crib's tools, such as the kanban board, while a task is under way. It
-   * stays there while the agent thinks, and goes back to its own work with
-   * the agent's next step.
+   * The critter's errands, which the crib's tools and the plugins' go
+   * through, so each waits until the critter has walked to where it's used.
    */
-  readonly visit: (furnitureId: string) => void;
+  readonly errands: Errands;
   /** Answers the question the agent is waiting on, here in the terminal. */
   readonly answer: (answer: PermissionAnswer) => void;
   /** Adds a line to what the person sees of the agent, for work done beside its tasks. */

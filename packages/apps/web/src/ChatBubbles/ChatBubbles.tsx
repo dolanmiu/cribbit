@@ -13,7 +13,8 @@ const lookAgainMs = 1000;
 
 type ChatBubblesProps = {
   readonly chats: readonly StoredChat[];
-  readonly critters: readonly Pick<StoredCritter, "id" | "name" | "meal">[];
+  readonly critters: readonly (Pick<StoredCritter, "id" | "name" | "meal"> &
+    Partial<Pick<StoredCritter, "status" | "errand">>)[];
   /** Who's sat at each dining table, by the table's id, who talk over their meal. */
   readonly tables?: ReadonlyMap<string, readonly string[]>;
   /** Each bubble showing, by the critter it's over, for the meadow to keep over its head. */
@@ -72,18 +73,27 @@ const Bubble = ({ critterId, name, words, bubbles }: BubbleProps) => {
  * said it, and a thought over whoever's agent is thinking of the next. They
  * sit on the page over the meadow, which keeps each over its critter
  * (`SpeechAnchors`), and never take a click from it. Critters sat at a table
- * together talk over their meal, a line at a time (`tableTalk`).
+ * together talk over their meal, a line at a time (`tableTalk`). One whose
+ * agent's tool didn't work says why, until it uses its next.
  */
 export const ChatBubbles = ({ chats, critters, tables = new Map(), bubbles }: ChatBubblesProps) => {
   const nowMs = useWallClock(lookAgainMs);
   const names = new Map(critters.map(({ id, name }) => [id, name]));
   const meals = new Map(critters.map(({ id, meal }) => [id, meal]));
-  const chatter = speechOf(chats, nowMs);
+  // What went wrong with a tool comes before any talk: it's said to you.
+  const troubles = critters.flatMap(({ id, status, errand = null }) =>
+    status === "working" && errand !== null && errand.problem !== null
+      ? [{ critterId: id, words: errand.problem }]
+      : [],
+  );
+  const chatter = speechOf(chats, nowMs).filter(
+    ({ critterId }) => !troubles.some((said) => said.critterId === critterId),
+  );
   // A critter in an agents' chat on the bench isn't at a table, but its chat would come first.
   const talk = tableTalk(tables, meals, nowMs).filter(
-    ({ critterId }) => !chatter.some((said) => said.critterId === critterId),
+    ({ critterId }) => ![...troubles, ...chatter].some((said) => said.critterId === critterId),
   );
-  const speech = [...chatter, ...talk].flatMap(({ critterId, words }) => {
+  const speech = [...troubles, ...chatter, ...talk].flatMap(({ critterId, words }) => {
     const name = names.get(critterId);
 
     return name === undefined ? [] : [{ critterId, name, words }];

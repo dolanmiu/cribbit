@@ -9,6 +9,7 @@ const plugin = (id: string, name: string, url: string): StoredPlugin => ({
   id,
   name,
   url,
+  piece: "letterbox",
   addedAtMs: 1,
 });
 const notion = plugin("p1", "Notion", "https://mcp.notion.com/mcp");

@@ -164,8 +164,8 @@ describe("runnerDuties", () => {
     const minute = crib([me]).clock.minute;
     const kitchen = {
       furniture: [
-        { id: "stove-1", kind: "stove" as const },
-        { id: "mixer-1", kind: "mixer" as const },
+        { id: "stove-1", kind: "stove" as const, at: { x: 0, z: 5 }, rotation: 0 },
+        { id: "mixer-1", kind: "mixer" as const, at: { x: 2, z: 5 }, rotation: 0 },
       ],
       larder: { eggs: 2, cheese: 1 },
     };

@@ -7,10 +7,11 @@ import { knownAgents } from "../agents/knownAgents";
 import type { TaskWrites } from "../firestore";
 import type { Household, HouseholdCritter, HouseholdStore } from "../firestore/householdStore";
 import { isLive } from "../runner/runnerDuties";
+import type { CritterGoes } from "./pieceKeeping";
 import { said } from "./said";
 
 /** Who the task tools act for, and where they read the household and queue its work. */
-export type TaskToolsContext = {
+export type TaskToolsContext = CritterGoes & {
   readonly cribId: string;
   /** The critter whose agent is using them, named on every task it queues. */
   readonly critterId: string;
@@ -70,7 +71,7 @@ const critterLine = (
  * the work; the queue, the leases and the rules still decide what runs.
  */
 export const registerTaskTools = (server: McpServer, context: TaskToolsContext): void => {
-  const { cribId, critterId, uid, household, tasks, newId } = context;
+  const { cribId, critterId, uid, household, tasks, newId, goTo } = context;
   let queued = 0;
 
   server.registerTool(
@@ -204,6 +205,8 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
 
       const id = newId();
 
+      // It pins the task's card up on the board in the yard, where its critter will take it down.
+      await goTo?.({ yard: "task-board" });
       await tasks.queue(cribId, {
         id,
         critterId: critter.id,

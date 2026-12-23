@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { StandingPiece } from "../firestore/furnitureStore";
+import type { StandingPiece } from "../runningCrib";
 import type { QueuedTask } from "../runningCrib";
 import type { BoardLayout } from "./board";
 import { boardKey, boardsDue, copyAgainTitle, keepElsewhereTitle } from "./boardTasks";

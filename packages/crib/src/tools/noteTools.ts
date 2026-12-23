@@ -6,11 +6,11 @@ import { hookMinutes, sheetSettings } from "@cribbit/models";
 import type { FurnishingsStore, SheetStore } from "../firestore";
 import { type Sheet, sheetProblem, sheetsIn } from "../furniture/sheets";
 import { keptProblem } from "./keptProblem";
-import { pieceKeeping, piecesKeeping, type PieceVisits, visited } from "./pieceKeeping";
+import { type CritterGoes, pieceKeeping, piecesKeeping, wentTo } from "./pieceKeeping";
 import { said } from "./said";
 
 /** Who the note tools act for, and where they read and write the crib's notes. */
-export type NoteToolsContext = PieceVisits & {
+export type NoteToolsContext = CritterGoes & {
   readonly cribId: string;
   readonly critterId: string;
   readonly uid: string;
@@ -44,22 +44,28 @@ const furnitureId = z
  * tools, since Cribbit never reaches Notion itself.
  */
 export const registerNoteTools = (server: McpServer, context: NoteToolsContext): void => {
-  const { cribId, critterId, uid, store, sheets, newId, visit } = context;
+  const { cribId, critterId, uid, store, sheets, newId, goTo } = context;
 
   const cabinets = () => piecesKeeping(store, cribId, "notes");
   const cabinetFor = async (furnitureId: string | undefined) =>
-    visited(await pieceKeeping(store, cribId, "notes", furnitureId, "filing cabinet"), visit);
+    wentTo(await pieceKeeping(store, cribId, "notes", furnitureId, "filing cabinet"), goTo);
 
-  /** The note `id`, in a cabinet still standing, or why there's no such note. */
+  /** The note `id`, in a cabinet still standing, once the critter is at it, or why there's no such note. */
   const noteAt = async (id: string): Promise<Sheet | { error: string }> => {
     const [standing, all] = await Promise.all([cabinets(), sheets.read(cribId)]);
-    const found = all.find((sheet) => sheet.id === id && standing.includes(sheet.furnitureId));
+    const isIt = (sheet: Sheet) => sheet.id === id && standing.includes(sheet.furnitureId);
+    const found = all.find(isIt);
 
     if (found !== undefined) {
-      visit?.(found.furnitureId);
+      await goTo?.({ furnitureId: found.furnitureId });
     }
 
-    return found ?? { error: `No note has the id ${id}: list_notes lists each note's id.` };
+    // Read again once there, since someone may have rewritten it on the way.
+    const now = found === undefined || goTo === undefined ? all : await sheets.read(cribId);
+
+    return (
+      now.find(isIt) ?? { error: `No note has the id ${id}: list_notes lists each note's id.` }
+    );
   };
 
   /**
@@ -125,13 +131,14 @@ export const registerNoteTools = (server: McpServer, context: NoteToolsContext):
     },
     async ({ furniture_id }) => {
       const standing = await cabinets();
-      const all = await sheets.read(cribId);
       const shown = standing.filter((id) => furniture_id === undefined || id === furniture_id);
 
-      // Looking through one cabinet is a visit to it; through several, to none of them.
+      // Looking through one cabinet takes the critter to it; through several, to none of them.
       if (shown.length === 1) {
-        visit?.(shown[0]);
+        await goTo?.({ furnitureId: shown[0] });
       }
+
+      const all = await sheets.read(cribId);
 
       return said(
         JSON.stringify(

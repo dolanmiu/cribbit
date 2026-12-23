@@ -33,7 +33,7 @@ cribs/{cribId}/keepsakes/{id}        KeepsakeDocument (what finished work left i
 cribs/{cribId}/boards/{furnitureId}  BoardDocument (a kanban board's columns and lanes)
 cribs/{cribId}/cards/{cardId}        CardDocument (one card on a kanban board)
 cribs/{cribId}/sheets/{sheetId}      SheetDocument (a filing cabinet's note or a whiteboard's diagram)
-cribs/{cribId}/plugins/{pluginId}    PluginDocument (a remote MCP server agents get, by address only)
+cribs/{cribId}/plugins/{pluginId}    PluginDocument (a remote MCP server critters use, by address and piece only)
 cribs/{cribId}/chats/{chatId}        ChatDocument (two critters' agents chatting on the bench)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
@@ -80,9 +80,11 @@ the critter's needs. A runner from before `home` only ever beats, which the
 rules allow, and is forgotten once it stops. Remove that once no such critter
 is left.
 
-Critters stored before `activity` existed lack it too. Readers treat it as
-`null`, and a critter's runner adds it with any change it writes to the
-critter. Remove that once no such critter is left.
+Critters stored before `activity` or `errand` existed lack them too. Readers
+treat each as `null`, and a critter's runner adds it with any change it writes
+to the critter. Remove that once no such critter is left. A plugin stored
+before `piece` existed is read with the piece its name suggests
+(`likelyPieceFor`), since a plugin is never changed, only added and removed.
 
 A piece of furniture's `kind` is one of `furnitureKinds`, so the rules refuse
 anything the shop doesn't sell. Readers leave out a kind they don't know, so a

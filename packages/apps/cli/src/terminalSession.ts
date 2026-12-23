@@ -1,21 +1,11 @@
-import type { McpServer } from "@agentclientprotocol/sdk";
-import type { Firestore } from "firebase/firestore";
 import { randomUUID } from "node:crypto";
 
 import { crewOf, leastBusy, nextOrder, type RunningCrib } from "@cribbit/crib";
 import {
-  type AgentChoice,
-  type AgentOutcome,
-  type AgentTask,
-  type AgentTurns,
   idleWork,
-  type MergeWork,
   type PermissionAnswer,
-  type SignedIn,
   startChatter,
   startCrewmate,
-  type UndoWork,
-  type Workplaces,
   type WorkState,
 } from "@cribbit/crib/agents";
 import {
@@ -30,15 +20,17 @@ import {
   moveIn,
   runCrib,
   type StoredPlugin,
+  watchPlan,
 } from "@cribbit/crib/firestore";
-import type { HostCribTools } from "@cribbit/crib/tools";
+import { type BuildPlan, emptyPlan } from "@cribbit/crib/ground";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
-import type { TerminalAccount, TerminalAccounts } from "./account/terminalAccounts";
+import type { TerminalAccount } from "./account/terminalAccounts";
 import { chooseCrib, type CribChoice } from "./crib/chooseCrib";
 import { startHookRefresher } from "./crib/hookRefresher";
 import { terminalRunner } from "./crib/terminalRunner";
 import type { Checkout } from "./home/checkout";
+import type { TerminalServices } from "./terminalServices";
 
 /** How far the terminal has got, which is all its screen shows. */
 export type TerminalStep =
@@ -65,63 +57,6 @@ export type TerminalStep =
 export type CrewWork = {
   readonly critterId: string;
   readonly work: WorkState;
-};
-
-/** Everything the terminal reaches outside itself, so tests can stand in for each. */
-export type TerminalServices = {
-  readonly accounts: TerminalAccounts;
-  readonly db: Firestore;
-  readonly webUrl: string;
-  readonly checkout: Checkout;
-  /** Which of their cribs to run, by name or id, as `--crib` said it. */
-  readonly crib?: string;
-  readonly startSignIn: (webUrl: string) => Promise<BrowserSignIn>;
-  readonly openInBrowser: (url: string) => void;
-  /** The agent that works through the critter's tasks, or why there is none. */
-  readonly agent: AgentChoice;
-  readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
-  /**
-   * This computer's turns to run an agent, shared with every other runner on
-   * it, which each task waits for. Left out, every task starts when it's next.
-   */
-  readonly turns?: AgentTurns;
-  /** Hosts the crib's tools here for the critter's agent, as `HostCribTools` says. */
-  readonly hostCribTools: HostCribTools;
-  /**
-   * The crib's plugins with this computer's sign-ins to them, and those
-   * left out until someone signs in. Leave it out to hand them on as they are.
-   */
-  readonly signIntoPlugins?: (servers: readonly McpServer[]) => Promise<SignedIn>;
-  /**
-   * How many critters live in the checkout, each an agent at work at once,
-   * and where the crewmates past its own critter do each task, apart from
-   * the checkout. Left out, the checkout's own critter works alone.
-   */
-  readonly crew?: { readonly size: number; readonly workplace: Workplaces };
-  /**
-   * The checkout itself, as where its own critter does each task, measuring
-   * what each did with git for its report. Left out, its reports say only
-   * what its agent said.
-   */
-  readonly checkoutPlace?: Workplaces;
-  /** Takes a task's changes back in the checkout, when someone in the meadow asks. */
-  readonly undo?: UndoWork;
-  /** Merges accepted work's pull request, in a crib that merges accepted work. */
-  readonly merge?: MergeWork;
-  /** A task to add to the least busy crewmate's queue once the terminal is in the crib. */
-  readonly queue?: string;
-  /**
-   * Whether to queue the critter's agent a task to look each hook it wired up
-   * again when it comes due. Each is an agent's turn, which costs tokens.
-   */
-  readonly refresh: boolean;
-  /**
-   * Whether the critter's agent chats with its neighbours' on its social
-   * breaks. Each line is an agent's turn, which costs tokens.
-   */
-  readonly chats: boolean;
-  /** An empty folder the agent chats from, so it has nothing to look at. */
-  readonly chatFolder: string;
 };
 
 /** How often the terminal sees whether a wired-up hook is due, since time passing writes nothing. */
@@ -181,6 +116,7 @@ export const startTerminal = (
   let stopRefreshing: (() => void) | null = null;
   let stopChatting: (() => Promise<void>) | null = null;
   let stopPlugins: (() => void) | null = null;
+  let stopPlan: (() => void) | null = null;
   let answer: (critterId: string, answer: PermissionAnswer) => void = () => {};
   let steer: TerminalSession["steer"] = async () => "over";
   const fail = (error: unknown): void => {
@@ -250,7 +186,17 @@ export const startTerminal = (
       () => (plugins = []),
     );
 
-    const toldToSignIn = new Set<string>();
+    let plan: BuildPlan = emptyPlan;
+
+    // Critters walk round the walls the household builds; without them, they walk as if in the open.
+    stopPlan = watchPlan(
+      db,
+      cribId,
+      (built) => (plan = built),
+      () => (plan = emptyPlan),
+    );
+
+    const told = new Set<string>();
     const atWork = crew.map((crewmate) =>
       startCrewmate({
         cribId,
@@ -268,9 +214,11 @@ export const startTerminal = (
         hostCribTools: services.hostCribTools,
         plugins: () => plugins,
         signIntoPlugins: services.signIntoPlugins,
+        relayPlugins: services.relayPlugins,
+        plan: () => plan,
         signInNote: (name) =>
           `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,
-        toldToSignIn,
+        told,
         writes,
         tasks,
         keepsakes,
@@ -383,6 +331,7 @@ export const startTerminal = (
       signIn?.close();
       stopRefreshing?.();
       stopPlugins?.();
+      stopPlan?.();
       await stopChatting?.();
       await stopWorking?.();
       await stopRunning?.();

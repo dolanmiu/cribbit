@@ -5,8 +5,8 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
-import { createPluginSignIns } from "@cribbit/crib/plugins";
-import { cribToolsOn, toolsBridge } from "@cribbit/crib/tools";
+import { createPluginRelay, createPluginSignIns } from "@cribbit/crib/plugins";
+import { cribToolsOn } from "@cribbit/crib/tools";
 
 import { startBrowserSignIn } from "./account/browserSignIn";
 import { forgetSession } from "./account/fileSession";
@@ -21,7 +21,7 @@ import {
   turnsOnThisComputer,
 } from "./agents/agentTurns";
 import { runLaunchedAgent } from "./agents/launchAgent";
-import { listenForTools } from "./agents/toolsListener";
+import { hostTools } from "./agents/toolsListener";
 import { readCommand, usage } from "./command";
 import { checkoutPlaceOf } from "./crew/checkoutPlace";
 import { terminalMachine } from "./crew/terminalMachine";
@@ -135,13 +135,9 @@ const run = async (args: readonly string[]): Promise<number> => {
         settings: () => readAgentsSettings(agentsFile(settings.configDir)),
         folder: turnsFolder(settings.configDir),
       }),
-      // The agent's bridge to them runs on the same Node as the terminal.
-      hostCribTools: async (who, visit) => {
-        const listener = await listenForTools(cribToolsOn(firebase.db, who, visit));
-
-        return { servers: [toolsBridge(process.execPath, listener)], stop: listener.stop };
-      },
+      hostCribTools: (who, errands) => hostTools("cribbit", cribToolsOn(firebase.db, who, errands)),
       signIntoPlugins: signIns.attach,
+      relayPlugins: createPluginRelay({ host: hostTools }),
       // Crewmates' worktrees are this computer's own, beside its other settings.
       crew: {
         size: command.crew,

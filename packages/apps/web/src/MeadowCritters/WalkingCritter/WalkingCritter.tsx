@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
 
 import {
+  arrivingIn,
   distance,
   endNotReached,
   type Journey,
@@ -95,7 +96,8 @@ type WalkingCritterProps = {
  * keeps its own clock from frame times, so it starts out standing wherever it
  * belongs when the meadow opens, and a new journey always starts from
  * wherever it has got to, even halfway along another, keeping any calls it
- * hasn't made yet unless it's hurrying to you. Making a meal, it carries
+ * hasn't made yet unless it's hurrying to you. Off to use one of its agent's
+ * tools, it gets there just as its runner lets the tool start. Making a meal, it carries
  * what one step left it (groceries, a bowl, a pan, a plate) on its way to the
  * next, and sets it down once there. A step the clock moves it on from
  * before it gets there it still calls at, briefly, so it never skips the
@@ -152,8 +154,9 @@ export const WalkingCritter = ({
         routed.current.step !== null && placed.step !== null
           ? endNotReached(journey.current, here, catchUpFor)
           : [];
+      // One that needs you hurries over, and so does one whose agent's tool waits on it.
       const calls =
-        placed.place === "you"
+        placed.place === "you" || placed.arriveIn !== undefined
           ? []
           : [
               ...targetsAhead(journey.current, here),
@@ -161,9 +164,13 @@ export const WalkingCritter = ({
               ...newStops.map((stop) => stopTarget(stop, slot)),
             ];
 
+      const way = planJourney(blockers, here.at, [...calls, destination], now);
+
       journey.current = still
         ? standingAt(destination, now)
-        : planJourney(blockers, here.at, [...calls, destination], now);
+        : placed.arriveIn === undefined
+          ? way
+          : arrivingIn(way, placed.arriveIn);
       routed.current = { to: placed.spot, trip: tripId, step: placed.step };
     }
 

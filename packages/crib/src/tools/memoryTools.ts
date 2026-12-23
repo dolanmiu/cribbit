@@ -34,7 +34,7 @@ const nowhere =
  * so the household can read what its critters have learned too.
  */
 export const registerMemoryTools = (server: McpServer, context: MemoryToolsContext): void => {
-  const { cribId, critterId, uid, store, sheets, household, visit } = context;
+  const { cribId, critterId, uid, store, sheets, household, goTo } = context;
   const id = memoryNoteId(critterId);
 
   /** The cabinets standing, every note, and the memory if a cabinet standing keeps it. */
@@ -67,7 +67,13 @@ export const registerMemoryTools = (server: McpServer, context: MemoryToolsConte
       annotations: { readOnlyHint: true },
     },
     async () => {
-      const { memory } = await look();
+      const kept = await look();
+
+      if (kept.memory !== undefined) {
+        await goTo?.({ furnitureId: kept.memory.furnitureId });
+      }
+
+      const { memory } = kept.memory === undefined || goTo === undefined ? kept : await look();
 
       if (memory === undefined) {
         return said(
@@ -75,8 +81,6 @@ export const registerMemoryTools = (server: McpServer, context: MemoryToolsConte
             "write_memory.",
         );
       }
-
-      visit?.(memory.furnitureId);
 
       return said(memory.text);
     },
@@ -119,12 +123,13 @@ export const registerMemoryTools = (server: McpServer, context: MemoryToolsConte
         return said(problem, true);
       }
 
+      await goTo?.({ furnitureId: cabinet });
+
       // A memory left behind in a cabinet that's gone can't move, so it goes first.
       if (memory === undefined && all.some((sheet: Sheet) => sheet.id === id)) {
         await sheets.remove(cribId, id);
       }
 
-      visit?.(cabinet);
       await sheets.write(cribId, uid, {
         id,
         furnitureId: cabinet,

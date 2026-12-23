@@ -125,17 +125,32 @@ describe("leases", () => {
     });
     const owner = doc(signedInAs(environment(), ownerUid).firestore(), critter);
     const player = doc(signedInAs(environment(), playerUid).firestore(), critter);
+    const errand = {
+      tool: "Google Calendar: List events",
+      yard: null,
+      spot: { x: 1.5, z: 4 },
+      facing: Math.PI,
+      seconds: 3.4,
+      over: false,
+      problem: null,
+    };
 
     await assertFails(updateDoc(player, { status: "blocked" }));
     await assertFails(updateDoc(player, { "needs.minute": 600 }));
     await assertFails(updateDoc(player, { activity: "running" }));
     await assertFails(updateDoc(player, { workingAt: "kanban-1" }));
+    await assertFails(updateDoc(player, { errand }));
     await assertFails(updateDoc(player, { quietSince: yesterday }));
     await assertSucceeds(updateDoc(player, { name: "Little Pip" }));
     await assertSucceeds(updateDoc(owner, { status: "blocked", "needs.minute": 600 }));
     await assertSucceeds(updateDoc(owner, { activity: "running", workingAt: "kanban-1" }));
     await assertFails(updateDoc(owner, { activity: "dancing" }));
     await assertFails(updateDoc(owner, { workingAt: 7 }));
+    await assertSucceeds(updateDoc(owner, { errand, workingAt: "cal-1" }));
+    await assertFails(updateDoc(owner, { errand: { ...errand, yard: "pond" } }));
+    await assertFails(updateDoc(owner, { errand: { ...errand, given: "what it was asked" } }));
+    await assertSucceeds(updateDoc(owner, { errand: { ...errand, over: true, problem: "No." } }));
+    await assertSucceeds(updateDoc(owner, { errand: null, workingAt: null }));
     await assertSucceeds(updateDoc(owner, { quietSince: yesterday }));
     await assertSucceeds(updateDoc(owner, { quietSince: null }));
     await assertFails(updateDoc(owner, { quietSince: "a while" }));

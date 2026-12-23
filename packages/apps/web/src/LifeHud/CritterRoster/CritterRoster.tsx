@@ -88,7 +88,7 @@ export const CritterRoster = ({ critters, selected, onSelect }: CritterRosterPro
 
       <div className="critter-caption">
         <p className="critter-caption__name">
-          {selected.name}
+          <span className="critter-caption__who">{selected.name}</span>
           <span className="critter-caption__status" data-status={selected.status}>
             {selectedStatus}
           </span>

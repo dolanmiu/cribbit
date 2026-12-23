@@ -90,23 +90,33 @@ describe("ComputerCheckouts", () => {
     );
     expect(computer.hostCribTools).toHaveBeenCalledWith(
       { cribId: "crib-1", critterId: home, uid: pip.uid },
-      expect.any(Function),
+      expect.objectContaining({ goTo: expect.any(Function) }),
     );
     // It took this computer's turn to run an agent first, shared with its terminals.
     expect(computer.turns.take).toHaveBeenCalledOnce();
     expect(await screen.findByText("Working on: Fix the flaky clock test")).toBeInTheDocument();
 
-    // A piece its agent works at through the crib's tools sends its critter there.
-    computer.hostCribTools.mock.calls[0][1]("kanban-1");
+    // A tool its agent uses sends its critter to where it's used first.
+    const errands = computer.hostCribTools.mock.calls[0][1];
+    const calling = new AbortController();
+    const using = errands.run(
+      "Read a note",
+      calling.signal,
+      () => errands.goTo({ kind: "filing-cabinet" }),
+      () => null,
+    );
+
     await waitFor(() =>
-      expect(cribs.setActivity).toHaveBeenCalledWith(
+      expect(cribs.setErrand).toHaveBeenCalledWith(
         "crib-1",
         expect.objectContaining({ kind: "desktop" }),
         home,
+        expect.objectContaining({ tool: "Read a note", yard: "filing-cabinet" }),
         null,
-        "kanban-1",
       ),
     );
+    calling.abort();
+    await expect(using).rejects.toThrow("called off");
     expect(screen.getByText("In your desktop app")).toBeInTheDocument();
     // A task under way keeps its agent.
     expect(screen.getByRole("button", { name: "Claude" })).toBeDisabled();

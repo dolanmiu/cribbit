@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { furnitureKinds, limits, olderTaskDefaults } from "@cribbit/models";
 
-import type { StandingPiece, StoredHook } from "../firestore/furnitureStore";
+import type { StoredHook } from "../firestore/furnitureStore";
+import type { StandingPiece } from "../runningCrib";
 import type { QueuedTask } from "../runningCrib";
 import { furnitureSpecs } from "./catalogue";
 import { hooksDue, lookAgainTitle, wireUpTitle } from "./hookTasks";

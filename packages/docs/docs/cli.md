@@ -335,17 +335,22 @@ written out in full, and asks a critter with an agent to wire it up, as a task o
 Anyone in your crib can give every critter's agent more tools, from the web app's **Options**,
 on the **Plugins** page: paste a remote MCP server's address, such as
 `https://mcp.linear.app/mcp`, and name it if you like. It must be `https`, or plain `http` only
-for a server on your own computer (`localhost`, `127.0.0.1` or `[::1]`).
+for a server on your own computer (`localhost`, `127.0.0.1` or `[::1]`). Then say which piece of
+furniture its tools are used at, such as the calendar for Google Calendar. Cribbit guesses from the
+name, and you can choose another.
+
+A critter walks to that piece before it uses each of the plugin's tools, and the tool waits until it's
+there (see [Crib tools](./crib-tools.md#tools-wait-for-the-walk)). A crib with no such piece can't use
+the plugin until someone buys one in Buy mode, and the terminal says so once. The bookshelf, filing
+cabinet, workbench and letterbox are in every work yard already.
 
 The crib keeps the list in its `plugins` collection, so every terminal reads the same one. Each
-task's agent gets the plugins as they stand when the task starts, as remote (HTTP) MCP servers
-beside `cribbit`, so one added while an agent works is there for its next task. Only the address
-is kept or sent: the agent connects to the server itself. Two limits for now:
-
-- An agent that doesn't say it can use remote servers works without them, and the terminal says
-  which it left out.
-- A server that needs you to sign in, such as Notion's, is left out until someone signs in to it
-  on this computer (see below).
+task's agent gets the plugins as they stand when the task starts, beside `cribbit`, so one added
+while an agent works is there for its next task. Only the address and its piece are kept. The terminal
+connects to the server and passes its tools on to the agent, so any agent can use one, whether or not
+it can use remote servers itself. A server that can't be reached is left out of that task, and so is
+one that needs you to sign in, such as Notion's, until someone signs in to it on this computer (see
+below). The terminal says so either way.
 
 #### Signing in to plugins
 
@@ -357,12 +362,12 @@ signs in with PKCE), and the browser comes back to a port on this computer only.
 the tokens in `plugin-logins.json` in its settings folder, readable only by you, and never in the
 crib: everyone signs in for themselves, on each computer whose agents use the plugin.
 
-Before each task, the terminal hands the agent each plugin it's signed in to with its token, as an
-`Authorization` header, refreshing the token first when it's about to run out. Cribbit signs in
+Before each task, the terminal connects to each plugin with its token, refreshing the token first
+when it's about to run out. The agent never sees the token, only the plugin's tools. Cribbit signs in
 rather than the agent, since an agent working through a task has no one to show a sign-in page to,
 and so every agent gets the same plugins. A plugin that needs signing in and isn't is left out, and
 the terminal says so once. `cribbit plugins sign-out Notion` forgets one sign-in, and `cribbit
-sign-out` forgets them all. The desktop app hands its agents the same sign-ins, from the same file.
+sign-out` forgets them all. The desktop app uses the same sign-ins, from the same file.
 
 ### Keeping hooks current
 

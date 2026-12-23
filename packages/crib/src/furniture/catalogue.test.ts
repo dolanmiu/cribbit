@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { agentActivities, furnitureKinds, needKinds } from "@cribbit/models";
+import { furnitureKinds, needKinds, pluginPieces } from "@cribbit/models";
 
 import { furnitureSpecs } from "./catalogue";
 
@@ -16,10 +16,12 @@ describe("furnitureSpecs", () => {
     expect(uses).toContainEqual({ bathroom: "bath" });
   });
 
-  it("sells something for every step that takes an agent's critter from its desk, and for thinking", () => {
-    for (const activity of agentActivities.filter((each) => each !== "writing")) {
-      expect(uses, activity).toContainEqual({ activity });
-    }
+  it("says whose tools are used at each piece a plugin can belong to, and at no other", () => {
+    const withTools = Object.entries(furnitureSpecs).flatMap(([kind, { tools }]) =>
+      tools === undefined ? [] : [kind],
+    );
+
+    expect(withTools.sort()).toEqual([...pluginPieces].sort());
   });
 
   it("describes every kind the rules accept, each with ground to stand on", () => {
@@ -31,9 +33,9 @@ describe("furnitureSpecs", () => {
 
   it("seats someone at every piece that's for something, out of the way of a solid piece's edges", () => {
     for (const [kind, spec] of Object.entries(furnitureSpecs)) {
-      const { uses, seats, blocks, width, depth, hooks, keeps } = spec;
-      // A piece an agent works at through the crib's tools is for something too.
-      const workedAt = hooks.length > 0 || keeps !== undefined;
+      const { uses, seats, blocks, width, depth, hooks, keeps, tools } = spec;
+      // A piece a critter uses its agent's tools at is for something too.
+      const workedAt = hooks.length > 0 || keeps !== undefined || tools !== undefined;
 
       expect(seats.length > 0, kind).toBe(uses.length > 0 || workedAt);
 

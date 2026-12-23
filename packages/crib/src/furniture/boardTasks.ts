@@ -1,4 +1,4 @@
-import type { StandingPiece } from "../firestore/furnitureStore";
+import type { StandingPiece } from "../runningCrib";
 import type { QueuedTask } from "../runningCrib";
 import { boardOf, type Boards } from "./board";
 import { furnitureSpecs } from "./catalogue";

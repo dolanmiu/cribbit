@@ -18,6 +18,7 @@ import {
   createPluginStore,
   createSheetStore,
   createTankStore,
+  planOf,
   type Purse,
   purseOf,
   purseRef,
@@ -33,7 +34,6 @@ import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
 import type { CribMember, CribStore } from "../cribSnapshot";
 import { watchMembers } from "./members";
-import { planOf } from "./readPlan";
 
 /**
  * Following a crib in Firestore for the meadow: every listener the crib's

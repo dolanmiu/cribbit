@@ -161,6 +161,7 @@ export const OptionsDialog = ({
 
           <TabsContent className="options-dialog__page" value="plugins">
             <PluginsPanel
+              furniture={crib.furniture}
               onAdd={addPlugin}
               onRemove={removePlugin}
               servers={crib.plugins}
