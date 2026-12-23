@@ -1,0 +1,26 @@
+/* Who the critter is, cut to a line, beside the button that opens the whole of it. */
+.brief-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: var(--critter-card-body);
+}
+
+.brief-line__words {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--hud-muted);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brief-line__open.brief-line__open {
+  flex: 0 0 auto;
+  height: 1.85rem;
+  padding: 0 0.85rem;
+  font-size: 0.85rem;
+}

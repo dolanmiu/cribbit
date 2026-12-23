@@ -140,6 +140,9 @@ Crypto, which both have too.
 - `keepsakes/keepsakes.ts` says where a keepsake is kept (`keepsakePlace`:
   a web address or a file's full path) and why one can't be left
   (`keepsakeProblem`).
+- `briefs/briefs.ts` is who a critter is (`StoredBrief`): who may say so
+  (`mayBrief`, as the rules have it) and the system prompt it makes for its
+  agent (`roleOf`).
 - `checkouts/checkoutCritter.ts` works out the critter that lives in a
   checkout on one computer: its home, a hash of the computer's id and the
   checkout's top folder, and the name and species that follow from them. The
@@ -202,6 +205,12 @@ Crypto, which both have too.
   hosting the crib's tools for its agent and running its task runner, in
   the checkout for its own critter (`ownPlace`) and apart for the rest; the
   terminal and the desktop app both run their crews with it.
+  `post.ts` seats a critter for each task by its brief (`postFor`): at a
+  computer in its checkout, or at a writing desk in an empty folder with the
+  village's tools alone (`villageToolsOnly`). It follows only a brief its own
+  person wrote, and keeps a critter described by anyone else to a writing
+  desk. `acpRole.ts` turns that into what a session opens with
+  (`sessionRole`): ACP's `systemPrompt` where the agent advertises it.
   `worktrees/` keeps a task's git worktree, on a branch
   of its own (`branchOf`), and opens its pull request, and merges it once
   its work is accepted (`worktreesOf`, `leftBehind`, `worktreeSetup`,
@@ -269,6 +278,7 @@ Crypto, which both have too.
   show, writes a hook, and takes a piece away with its hooks, refunding its
   price, for the web app and the terminal's MCP server alike. `createKeepsakeStore` reads, follows and
   leaves keepsakes, and finds the task a critter's agent has in hand.
+  `createBriefStore` reads, follows and writes who each critter is.
   `createChatStore` follows chats, starts one and adds each line.
   `createLarderStore` follows the larder and delivers an order, a grocery at
   a time, each paid for in the write that delivers it. `createTankStore`

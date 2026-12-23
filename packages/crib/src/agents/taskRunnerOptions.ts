@@ -1,5 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
+import type { StoredBrief } from "../briefs/briefs";
 import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
@@ -26,6 +27,13 @@ export type TaskRunnerOptions = {
    * apart from the checkout so it can work alongside its crew.
    */
   readonly workplace?: Workplaces;
+  /**
+   * Who the critter is, as the person running it says, read as each task
+   * starts. Left out, its agent works at a computer as it comes.
+   */
+  readonly brief?: () => Promise<StoredBrief | null>;
+  /** An empty folder on this computer, where a critter at a writing desk works. */
+  readonly emptyFolder?: () => Promise<string>;
   readonly agent: AgentChoice;
   /**
    * Tools the agent gets for a task: the crib's own, and its plugins as they

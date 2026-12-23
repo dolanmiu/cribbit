@@ -1,0 +1,153 @@
+/*
+ * Who a critter is, on a paper tray of its own over the meadow: the options
+ * dialog's inked edge and lift, narrower, since it holds one form. Unlayered,
+ * so it wins over the shadcn utilities it restyles.
+ */
+.brief-dialog.brief-dialog {
+  gap: 1rem;
+  width: min(calc(100% - 2rem), 36rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem 1.35rem 1.35rem;
+  overflow-y: auto;
+  border: 2px solid var(--ink);
+  border-radius: 1.4rem;
+  background: var(--card);
+  box-shadow:
+    0 14px 30px rgb(22 44 56 / 26%),
+    0 2px 6px rgb(22 44 56 / 18%);
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+.brief-dialog__title.brief-dialog__title {
+  padding-right: 2.5rem;
+  color: var(--deep-leaf);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.brief-dialog__lede {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.brief-form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.brief-form__label {
+  padding: 0;
+  color: var(--deep-leaf);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Pressed into the paper, as every field is, but squarer, since it holds a page. */
+.brief-form__prompt {
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.75rem 0.9rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--rim);
+  box-shadow:
+    inset 0 0 0 1px var(--hairline),
+    inset 0 1px 2px rgb(22 44 56 / 14%);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.brief-form__prompt:focus-visible {
+  outline: 3px solid #b4756b;
+  outline-offset: 3px;
+}
+
+.brief-form__prompt::placeholder {
+  color: var(--muted-foreground);
+}
+
+.brief-form__stations {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.brief-form__stations legend {
+  margin-bottom: 0.6rem;
+}
+
+.brief-form__station {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--hairline);
+  border-radius: 1.25rem;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+/* The choice itself carries the state, so the native dot steps aside but stays focusable. */
+.brief-form__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+/* The Deep-Leaf Press Rule, as on the Crib page's choices. */
+.brief-form__station:has(.brief-form__radio:checked) {
+  border-style: solid;
+  border-color: var(--deep-leaf);
+  background: var(--deep-leaf);
+  color: var(--card);
+}
+
+.brief-form__station:has(.brief-form__radio:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.brief-form__station-name {
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.brief-form__station-note {
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.brief-form__station:has(.brief-form__radio:checked) .brief-form__station-note {
+  color: var(--card);
+}
+
+/* Darkened terracotta, as on the "Needs you" chip: plain terracotta is too faint for text. */
+.brief-form__problem {
+  margin: 0;
+  color: #84483f;
+  font-size: 0.95rem;
+}
+
+.brief-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}

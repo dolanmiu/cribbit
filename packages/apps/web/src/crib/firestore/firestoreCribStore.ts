@@ -3,6 +3,7 @@ import { doc, type Firestore, serverTimestamp, updateDoc, writeBatch } from "fir
 import { furnitureSpecs } from "@cribbit/crib";
 import {
   answerQuestion,
+  createBriefStore,
   createChatStore,
   createFurnishingsStore,
   createKeepsakeStore,
@@ -69,6 +70,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   return {
     chats: createChatStore(db),
     keepsakes: createKeepsakeStore(db),
+    briefs: createBriefStore(db),
     async openCrib(account, preferred) {
       const memberships = await listMemberships(db, account.uid);
       const chosen =

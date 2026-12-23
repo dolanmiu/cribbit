@@ -26,6 +26,7 @@ import { createErrands } from "./errands";
 import { agentFor, type TaskAgent } from "./knownAgents";
 import { createMerging } from "./merging";
 import { paced } from "./paced";
+import { type Post, postFor } from "./post";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
@@ -161,6 +162,24 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     say,
   });
 
+  /** Where the critter does `task`, and as whom; `null` for its checkout, with its agent as it comes. */
+  const placeFor = (task: QueuedTask): Promise<Workplace | Post> | null => {
+    const { brief, emptyFolder } = options;
+    const atComputer = () => options.workplace?.(firstTryOf(task, latest ?? { tasks: [] })) ?? null;
+
+    return brief === undefined || emptyFolder === undefined
+      ? atComputer()
+      : postFor({
+          brief,
+          name: latest?.critters.find(({ id }) => id === critterId)?.name ?? "a critter",
+          uid: runner.uid,
+          emptyFolder,
+          atComputer: async () =>
+            (await atComputer()) ?? { cwd, brief: "", leave: async () => null },
+          note: say,
+        });
+  };
+
   const take = async (
     task: QueuedTask,
     taskAgent: TaskAgent,
@@ -180,7 +199,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     // answer, and both end with the agent's work, before its place is tidied away.
     const quiet = watchForQuiet(quietActions, runnerSettings.quietAfterSeconds * 1000);
     const watches = watchingAll(limit, quiet);
-    const start = (mcpServers: readonly McpServer[], place: Workplace | null) =>
+    const start = (mcpServers: readonly McpServer[], place: Workplace | Post | null) =>
       options
         .runAgent(taskAgent.launch, {
           prompt: place === null || place.brief === "" ? prompt : `${place.brief}\n\n${prompt}`,
@@ -199,6 +218,9 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
           heard: quiet.heard,
           messages: steering.inbox,
           onlyLooks: task.scout,
+          ...(place !== null && "role" in place
+            ? { role: place.role ?? undefined, villageToolsOnly: place.villageToolsOnly }
+            : {}),
           resume: pickUp(task, latest ?? { tasks: [] }, taskAgent.launch),
           onSession: (id) =>
             write(() =>
@@ -210,7 +232,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
         })
         .finally(watches.end);
     const { outcome, left, pullRequest } = await workIn(
-      options.workplace?.(firstTryOf(task, latest ?? { tasks: [] })) ?? null,
+      placeFor(task),
       options.mcpServers(),
       start,
       task.pullRequest ? { title: task.title } : undefined,

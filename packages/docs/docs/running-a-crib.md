@@ -533,6 +533,29 @@ Tasks stored before reviews existed lack `report`, `review` and `followUpOf`. Ea
 changes a task reads it first and fills in whichever it lacks as `null`, so the rules' shape check,
 which wants every field, holds for them too.
 
+### Who the critter is
+
+What someone says a critter is lives in `cribs/{cribId}/briefs/{critterId}`: the prompt, its
+workstation, and who wrote it. The runner reads it once as each task starts (`postFor`), rather than
+following it, so no task starts on a description it hasn't heard. If it can't be read, the task
+fails and says so.
+
+The rules let whoever holds the critter's lease write it, and while its runner isn't live, whoever
+wrote it last. That alone isn't enough, because a runner says for itself which home it has, so
+someone in the crib could hold another person's critter while their computer is off. So a runner only
+follows a prompt its own person wrote. One written by anybody else is passed over, and the critter
+works at a writing desk until its person writes their own: they may have sat it there before it was
+written over, so it's never given their files on someone else's say.
+
+The prompt reaches the agent as ACP's `systemPrompt`, for an agent that advertises it
+(`sessionRole`). At a computer it's appended to the agent's own, which explains its tools. At a
+writing desk it takes the place of the agent's own, if the agent allows that. Any other agent is told
+at the head of the task's prompt.
+
+At a writing desk the agent works in an empty folder, with `villageToolsOnly` set: Claude is told to
+leave its own tools, and any MCP servers its person set up, off. Other agents can't be told that, so
+they get the same treatment as one that only looks (`keptFrom`, `lookingMode`).
+
 ### What the agent is doing
 
 Each step an agent takes at its desk has a kind in ACP (reading, editing, searching, running a
