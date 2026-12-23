@@ -2,10 +2,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 import { acornSettings } from "@cribbit/models";
 
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { GroceryShop } from "./GroceryShop";
 
 const piece = (kind: PlacedFurniture["kind"], id = kind): PlacedFurniture => ({

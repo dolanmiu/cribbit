@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan } from "../building/plan/buildPlan";
+import { emptyPlan } from "@cribbit/crib/ground";
+
 import { built, p, wallBetween } from "../building/planFixtures.test-utils";
 import { rebaseEdit } from "./planEdits";
 

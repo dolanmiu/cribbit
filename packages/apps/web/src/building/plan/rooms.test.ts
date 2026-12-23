@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { reversePath } from "../geometry/polyline";
+import { reversePath } from "@cribbit/crib/ground";
+
 import { built, p, square } from "../planFixtures.test-utils";
 import { findRooms, isInRoom } from "./rooms";
 

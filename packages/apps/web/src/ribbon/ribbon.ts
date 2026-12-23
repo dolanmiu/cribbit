@@ -1,13 +1,15 @@
-import { type Path, pathLength, slicePath } from "../building/geometry/polyline";
 import {
   add,
   dot,
   normalise,
+  type Path,
+  pathLength,
   perpendicular,
   scale,
+  slicePath,
   sub,
   type Vec2,
-} from "../building/geometry/vec2";
+} from "@cribbit/crib/ground";
 
 type Vec3 = readonly [number, number, number];
 type Uv = readonly [number, number];

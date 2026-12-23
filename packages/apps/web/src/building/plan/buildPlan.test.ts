@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { openingNear, wallsAt } from "@cribbit/crib/ground";
+
 import { built, fitted, p, wallBetween } from "../planFixtures.test-utils";
-import { openingNear, wallsAt } from "./buildPlan";
 
 describe("buildPlan queries", () => {
   const corner = built([p(0, 0), p(4, 0)], [p(4, 0), p(4, 3)]);

@@ -6,8 +6,7 @@ import {
   stepOf,
   type StoredMeal,
 } from "@cribbit/crib";
-
-import type { Pose } from "../walking/poses";
+import type { Pose } from "@cribbit/crib/ground";
 
 /**
  * What a critter making a meal carries from one step to the next: the

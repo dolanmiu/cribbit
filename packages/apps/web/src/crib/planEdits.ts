@@ -1,4 +1,5 @@
-import { type BuildPlan, nextOpeningId } from "../building/plan/buildPlan";
+import { type BuildPlan, nextOpeningId } from "@cribbit/crib/ground";
+
 import { type BuildAction, buildPlanReducer } from "../building/plan/buildPlanReducer";
 
 /**

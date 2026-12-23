@@ -236,7 +236,8 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   `src/critters/trips` turns the queue moving on into calls on the way
   (`stopsAfter`: the tray for a task that ended, the board for one that
   began), which the meadow sees as they happen rather than stores.
-  `src/critters/walking` is how a critter gets there and what it does:
+  The yard, the stations, the break spots and the walking itself are in
+  `@cribbit/crib/ground`, and `src/critters/walking` is what a critter does:
   `planJourney`/`journeyAt` walk it through its targets along `findPath`
   routes over `meadowGrounds`, around walls and `groundBlockers`, and
   `postureAt` gives each pose its small moments. `src/MeadowCritters` draws
@@ -368,8 +369,8 @@ meal, a line at a time from the real clock, shown with the agents' chats in
 `ChatBubbles`. The card's lede says the step (`mealActivity` in
 `@cribbit/crib`).
 
-- `src/furniture` is browser-free: `footprint` works out the square-cornered
-  ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
+- `src/furniture` is browser-free, over `@cribbit/crib/ground`, whose
+  `footprintOf` works out the square-cornered ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
   says why a piece can't go somewhere (off the lot, on a fixture, across a
   wall, on another piece), and `buyMode` is Buy mode as one pure step function over
   `BuyEvent`s, giving the next state and any write. A new piece the crib
@@ -452,24 +453,26 @@ curved or closed into loops), then fit doors and windows anywhere along them.
 There is no grid. It is layered so that the logic is pure and the scene is a
 thin event source:
 
-- `src/building` holds browser-free domain code. `geometry` has points, paths,
-  crossings and stroke smoothing; `lot` is the buildable area, which is the
-  whole meadow (`meadowLot`), and the fixtures on it that the meadow keeps for
-  itself (`meadowFixtures`: the work yard, the break spots, the garden bed, the
+- What the ground is lives in `@cribbit/crib/ground`, since every runner can
+  work out a walk over it: points, paths and crossings; the buildable area,
+  which is the whole meadow (`meadowLot`), and the fixtures on it that the
+  meadow keeps for itself (the work yard, the break spots, the garden bed, the
   pond, the hills and the trees), which walls stop at (`stopAtFixtures`) and
-  furniture keeps off; `walls` turns a hand-drawn stroke into wall paths;
-  `openings` describes fittings as data and where they fit.
-- `src/building/plan` is the immutable `BuildPlan`: a graph of joints (nodes)
-  and walls (paths between them), plus fittings at offsets along walls. Its
-  reducer joins new walls into what stands (splitting where they cross or end on
-  a wall, merging walls that carry on smoothly), and `findRooms` traces the
-  enclosed faces of the graph as indoor rooms.
+  furniture keeps off; fittings as data and where they fit (`openingSpecs`,
+  `fitOpening`); and the immutable `BuildPlan`: a graph of joints (nodes) and
+  walls (paths between them), plus fittings at offsets along walls.
+- `src/building` holds the browser-free code that changes a plan. `geometry`
+  smooths strokes and `walls` turns a hand-drawn one into wall paths.
+- `src/building/plan` is the plan's reducer, which joins new walls into what
+  stands (splitting where they cross or end on a wall, merging walls that carry
+  on smoothly), and `findRooms` traces the enclosed faces of the graph as
+  indoor rooms.
 - `src/building/mode` is build mode's interaction as one pure reducer over
   `BuildModeEvent`s. `pendingAction` says what letting go would do; previews
   (`previewAction`) and commits both derive from it. Each commit is recorded as
   the latest `edit` for the stored plan, and `planChanged` takes the stored plan
   back. `useBuildMode` wires it to React and to the crib.
-- `src/building/navigation` is path-finding. Walls run at any angle, so the
+- `navigation` in `@cribbit/crib/ground` is path-finding. Walls run at any angle, so the
   ground is sampled as a fine grid of nav cells and a step is blocked when it
   crosses a wall. `findPath` walks straight where it can, and otherwise runs A*
   over the cells' neighbours and pulls the path taut into a few straight legs.

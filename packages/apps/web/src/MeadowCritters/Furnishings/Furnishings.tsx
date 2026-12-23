@@ -2,8 +2,8 @@ import { memo } from "react";
 
 import { boardOf, type Boards, furnitureSpecs, type Sheet, sheetsIn } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 import type { TankLook } from "../../FurnitureModel/TankPieces/tankLook";
 import { pressHandlers } from "../../pressHandlers";

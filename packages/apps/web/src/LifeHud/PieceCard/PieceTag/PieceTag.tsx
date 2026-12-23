@@ -1,6 +1,6 @@
 import { furnitureSpecs } from "@cribbit/crib";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
-import type { PlacedFurniture } from "../../../furniture/footprint";
 import { FurnitureIcon } from "../../FurnitureIcon";
 import { pieceFacts } from "./pieceFacts";
 

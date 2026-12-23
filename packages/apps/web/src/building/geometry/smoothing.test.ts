@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { pathLength } from "./polyline";
+import { distance, pathLength, turnBetween, type Vec2 } from "@cribbit/crib/ground";
+
 import { simplifyPath, smoothPath, splitAtCorners } from "./smoothing";
-import { distance, turnBetween, type Vec2 } from "./vec2";
 
 const p = (x: number, z: number) => ({ x, z });
 const right = Math.PI / 3;

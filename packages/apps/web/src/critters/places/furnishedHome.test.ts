@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan } from "../../building/plan/buildPlan";
+import {
+  emptyPlan,
+  furnishedHome,
+  isTaken,
+  type PlacedFurniture,
+  quarterTurn,
+} from "@cribbit/crib/ground";
+
 import { built, p } from "../../building/planFixtures.test-utils";
-import { type PlacedFurniture, quarterTurn } from "../../furniture/footprint";
-import { furnishedHome, isTaken } from "./furnishedHome";
 
 const piece = (
   id: string,

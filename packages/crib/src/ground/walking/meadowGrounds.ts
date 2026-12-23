@@ -1,10 +1,10 @@
-import type { Vec2 } from "../../building/geometry/vec2";
-import { fixtureOutline } from "../../building/lot/fixtures";
-import type { Area } from "../../building/lot/lot";
-import { meadowLot, walkedRound } from "../../building/lot/meadowLot";
-import type { NavBlocker } from "../../building/navigation/navBlockers";
-import type { PlacedFurniture } from "../../furniture/footprint";
-import { furnitureBlockers } from "../../furniture/furnitureBlockers";
+import type { PlacedFurniture } from "../furniture/footprint";
+import { furnitureBlockers } from "../furniture/furnitureBlockers";
+import type { Vec2 } from "../geometry/vec2";
+import { fixtureOutline } from "../lot/fixtures";
+import type { Area } from "../lot/lot";
+import { meadowLot, walkedRound } from "../lot/meadowLot";
+import type { NavBlocker } from "../navigation/navBlockers";
 import { needSpots, pondBeach } from "../places/needSpots";
 import { stations } from "../places/stations";
 import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/workYard";

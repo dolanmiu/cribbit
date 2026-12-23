@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 
-import type { Path } from "../../building/geometry/polyline";
+import type { Path } from "@cribbit/crib/ground";
+
 import type { WallView } from "../../building/mode/planViews";
 import { joinRibbons, ribbonArrays } from "../../ribbon/ribbon";
 import { useGeometryOf } from "../../ribbon/useRibbonGeometry";

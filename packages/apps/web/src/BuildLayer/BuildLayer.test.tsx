@@ -1,7 +1,8 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Lot } from "../building/lot/lot";
+import type { Lot } from "@cribbit/crib/ground";
+
 import type { Anchor } from "../building/mode/snapping";
 import { named, ofType } from "../sceneQueries.test-utils";
 import { BuildLayer } from "./BuildLayer";

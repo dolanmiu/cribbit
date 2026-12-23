@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
+import { gardenBed } from "@cribbit/crib/ground";
 import { olderTaskDefaults } from "@cribbit/models";
 
-import { gardenBed, gardenFlowers, mostFlowers } from "./garden";
+import { gardenFlowers, mostFlowers } from "./garden";
 
 const day = 24 * 60 * 60_000;
 const now = 30 * day;

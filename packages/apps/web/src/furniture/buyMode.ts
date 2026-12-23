@@ -1,9 +1,14 @@
 import { hasFound, type Tallies, treasureProgress } from "@cribbit/crib";
+import {
+  fixtureUnder,
+  footprintOf,
+  type FurnitureSetting,
+  type PlacedFurniture,
+  quarterTurn,
+  type Vec2,
+} from "@cribbit/crib/ground";
 import { costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
 
-import type { Vec2 } from "../building/geometry/vec2";
-import { fixtureUnder } from "../building/lot/fixtures";
-import { footprintOf, type FurnitureSetting, type PlacedFurniture, quarterTurn } from "./footprint";
 import { type FurnitureWorld, type Misfit, misfitOf } from "./furnitureFit";
 import { milestoneOf } from "./treasureWords";
 

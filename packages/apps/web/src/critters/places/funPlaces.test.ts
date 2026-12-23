@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { funOrder, outdoorPastime } from "@cribbit/crib";
+import {
+  emptyPlan,
+  furnishedHome,
+  needSeat,
+  type PlacedFurniture,
+  swimSeat,
+} from "@cribbit/crib/ground";
 
-import { emptyPlan } from "../../building/plan/buildPlan";
 import { p } from "../../building/planFixtures.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
-import { furnishedHome } from "./furnishedHome";
-import { needSeat, swimSeat } from "./needSpots";
 
 type Placing = readonly [PlacedFurniture["kind"], number, number, number?];
 

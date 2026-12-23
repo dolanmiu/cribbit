@@ -1,16 +1,8 @@
-import { chatBench, flowerBed, needSpots } from "../../critters/places/needSpots";
-import { stations } from "../../critters/places/stations";
-import {
-  deskReach,
-  deskSize,
-  deskSpot,
-  outTray,
-  standAt,
-  taskBoard,
-} from "../../critters/places/workYard";
-import { gardenBed } from "../../garden/garden";
-import { hills, meadowGround, pond, treePositions } from "../../MeadowScenery/sceneryLayout";
 import type { Vec2 } from "../geometry/vec2";
+import { gardenBed, hills, meadowGround, pond, treePositions } from "../meadow/sceneryLayout";
+import { chatBench, flowerBed, needSpots } from "../places/needSpots";
+import { stations } from "../places/stations";
+import { deskReach, deskSize, deskSpot, outTray, standAt, taskBoard } from "../places/workYard";
 import type { Fixture } from "./fixtures";
 import type { Area, Lot } from "./lot";
 

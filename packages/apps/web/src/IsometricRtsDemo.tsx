@@ -1,8 +1,9 @@
 import { Canvas } from "@react-three/fiber";
 import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 
+import { meadowLot, type PlacedFurniture } from "@cribbit/crib/ground";
+
 import { BathBlurs } from "./BathBlurs/BathBlurs";
-import { meadowLot } from "./building/lot/meadowLot";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { BuyLayer } from "./BuyLayer/BuyLayer";
@@ -12,7 +13,6 @@ import { useOrbitCamera } from "./camera/useOrbitCamera";
 import { ChatBubbles } from "./ChatBubbles/ChatBubbles";
 import { diningTables } from "./chats/tableTalk";
 import type { OpenCrib } from "./crib/cribSnapshot";
-import type { PlacedFurniture } from "./furniture/footprint";
 import { useBuyMode } from "./furniture/useBuyMode";
 import { InkedPicture } from "./InkedPicture/InkedPicture";
 import { LifeHud } from "./LifeHud/LifeHud";

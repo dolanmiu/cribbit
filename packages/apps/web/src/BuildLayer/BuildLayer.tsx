@@ -1,4 +1,5 @@
-import type { Lot } from "../building/lot/lot";
+import type { Lot } from "@cribbit/crib/ground";
+
 import type { PlanPointerEvent } from "../building/mode/buildModeState";
 import type { Anchor } from "../building/mode/snapping";
 import { GroundPicker } from "../GroundPicker/GroundPicker";

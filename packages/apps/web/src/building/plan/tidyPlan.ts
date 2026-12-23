@@ -1,12 +1,16 @@
 import {
   directionAlong,
   joinPaths,
+  type NodeId,
+  openingsOn,
   type Path,
   pathLength,
   reversePath,
-} from "../geometry/polyline";
-import { turnBetween } from "../geometry/vec2";
-import { type NodeId, openingsOn, type Wall, wallsAt } from "./buildPlan";
+  turnBetween,
+  type Wall,
+  wallsAt,
+} from "@cribbit/crib/ground";
+
 import { addWall, deleteWall, type PlanDraft } from "./planDraft";
 
 /**

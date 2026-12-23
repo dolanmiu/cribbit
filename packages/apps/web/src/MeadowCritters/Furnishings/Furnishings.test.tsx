@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Boards } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
 import { p } from "../../building/planFixtures.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { named, namedLike } from "../../sceneQueries.test-utils";
 import { Furnishings } from "./Furnishings";
 

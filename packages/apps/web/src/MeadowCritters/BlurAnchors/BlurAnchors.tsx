@@ -2,11 +2,10 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { Vector3 } from "three";
 
+import { distance, type Pose, type Vec2 } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
-import { distance, type Vec2 } from "../../building/geometry/vec2";
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
-import type { Pose } from "../../critters/walking/poses";
 import { waterLine } from "../../FurnitureModel/BathroomPieces/Washing";
 import { figureParts } from "../WalkingCritter/CritterFigure/figureParts";
 

@@ -1,7 +1,6 @@
 import type { QueuedTask } from "@cribbit/crib";
+import { outTray, standAt, type Target, taskBoard } from "@cribbit/crib/ground";
 
-import { outTray, standAt, taskBoard } from "../places/workYard";
-import type { Target } from "../walking/journey";
 import { lingerFor } from "../walking/poses";
 
 /**

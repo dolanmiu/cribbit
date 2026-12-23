@@ -1,5 +1,5 @@
-import { directionAlong, pathLength, pointAlong } from "../../building/geometry/polyline";
-import type { Vec2 } from "../../building/geometry/vec2";
+import { directionAlong, pathLength, pointAlong } from "../geometry/polyline";
+import type { Vec2 } from "../geometry/vec2";
 
 /** How fast a critter walks, in meadow units a second: an unhurried amble. */
 export const walkSpeed = 1.6;

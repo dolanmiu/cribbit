@@ -2,7 +2,8 @@ import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef } from "react";
 import type { Group } from "three";
 
-import { distance, type Vec2 } from "../../building/geometry/vec2";
+import { distance, type Vec2 } from "@cribbit/crib/ground";
+
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 
 /** How near where it's going a critter has to be for what it does there to start showing. */

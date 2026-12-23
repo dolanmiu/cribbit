@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isStepBlocked } from "../building/navigation/navNeighbours";
-import { p } from "../building/planFixtures.test-utils";
+import { p } from "../ground.test-utils";
+import { isStepBlocked } from "../navigation/navNeighbours";
 import { quarterTurn } from "./footprint";
 import { furnitureBlockers } from "./furnitureBlockers";
 

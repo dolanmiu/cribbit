@@ -1,12 +1,5 @@
 import { memo } from "react";
 
-import { PatternMaterial } from "../PatternMaterial/PatternMaterial";
-import { Daylight } from "./Daylight/Daylight";
-import { Gull } from "./Gull/Gull";
-import { Hill } from "./Hill/Hill";
-import { landAt } from "./ovals";
-import { Pond } from "./Pond/Pond";
-import { Quay } from "./Quay/Quay";
 import {
   flowerPositions,
   gullPerches,
@@ -15,7 +8,15 @@ import {
   pathStones,
   shrubs,
   treePositions,
-} from "./sceneryLayout";
+} from "@cribbit/crib/ground";
+
+import { PatternMaterial } from "../PatternMaterial/PatternMaterial";
+import { Daylight } from "./Daylight/Daylight";
+import { Gull } from "./Gull/Gull";
+import { Hill } from "./Hill/Hill";
+import { landAt } from "./ovals";
+import { Pond } from "./Pond/Pond";
+import { Quay } from "./Quay/Quay";
 import { Shrub } from "./Shrub/Shrub";
 import { Tree } from "./Tree/Tree";
 

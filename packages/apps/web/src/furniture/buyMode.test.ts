@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { startingTallies } from "@cribbit/crib";
+import { emptyPlan, meadowLot, type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
 
-import { meadowLot } from "../building/lot/meadowLot";
-import { emptyPlan } from "../building/plan/buildPlan";
 import { p } from "../building/planFixtures.test-utils";
 import {
   type BuyEvent,
@@ -14,7 +13,6 @@ import {
   ghostOf,
   idleBuy,
 } from "./buyMode";
-import { type PlacedFurniture, quarterTurn } from "./footprint";
 
 const armchair: PlacedFurniture = { id: "f1", kind: "armchair", at: p(1, 5), rotation: 0 };
 const world: BuyWorld = {

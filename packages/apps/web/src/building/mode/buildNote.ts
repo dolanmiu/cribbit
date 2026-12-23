@@ -1,5 +1,5 @@
-import { openingSpecs } from "../openings/openingKind";
-import { openingNear } from "../plan/buildPlan";
+import { openingNear, openingSpecs } from "@cribbit/crib/ground";
+
 import { type BuildAction, isActionAllowed } from "../plan/buildPlanReducer";
 import type { BuildModeState } from "./buildModeState";
 import { buildTools } from "./buildTools";

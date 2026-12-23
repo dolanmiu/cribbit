@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { pathLength } from "../geometry/polyline";
+import { pathLength } from "@cribbit/crib/ground";
+
 import { p } from "../planFixtures.test-utils";
 import { shapeStroke } from "./shapeStroke";
 

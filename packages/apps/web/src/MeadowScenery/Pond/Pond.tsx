@@ -1,9 +1,8 @@
-import { pathLength } from "../../building/geometry/polyline";
-import { pondBeach } from "../../critters/places/needSpots";
+import { pathLength, pond, pondBeach } from "@cribbit/crib/ground";
+
 import { PatternMaterial } from "../../PatternMaterial/PatternMaterial";
 import { useRibbonGeometry } from "../../ribbon/useRibbonGeometry";
 import { ovalPath } from "../ovals";
-import { pond } from "../sceneryLayout";
 
 const rimWidth = 0.24;
 

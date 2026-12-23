@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
-import type { BuildPlan } from "./plan/buildPlan";
+import type { BuildPlan } from "@cribbit/crib/ground";
+
 import {
   emptyHistory,
   type PlanChange,

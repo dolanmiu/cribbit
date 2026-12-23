@@ -1,4 +1,5 @@
-import { outTray } from "../../critters/places/workYard";
+import { outTray } from "@cribbit/crib/ground";
+
 import { PaperStack } from "../PaperStack/PaperStack";
 
 /**

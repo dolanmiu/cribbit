@@ -1,7 +1,13 @@
-import { pathCrossings } from "../geometry/crossings";
-import { type Path, pathLength, pointAlong, slicePath } from "../geometry/polyline";
-import { distance } from "../geometry/vec2";
-import type { NodeId } from "./buildPlan";
+import {
+  distance,
+  type NodeId,
+  type Path,
+  pathCrossings,
+  pathLength,
+  pointAlong,
+  slicePath,
+} from "@cribbit/crib/ground";
+
 import { addWall, joinTolerance, type PlanDraft, resolveNode } from "./planDraft";
 
 /** Whether a wall already runs between two joints along much the same line, as when retracing one. */

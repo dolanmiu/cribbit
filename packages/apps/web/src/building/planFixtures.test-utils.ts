@@ -1,7 +1,14 @@
-import type { Path } from "./geometry/polyline";
-import { distance, type Vec2 } from "./geometry/vec2";
-import type { OpeningKind } from "./openings/openingKind";
-import { type BuildPlan, emptyPlan, nextOpeningId, type WallId } from "./plan/buildPlan";
+import {
+  type BuildPlan,
+  distance,
+  emptyPlan,
+  nextOpeningId,
+  type OpeningKind,
+  type Path,
+  type Vec2,
+  type WallId,
+} from "@cribbit/crib/ground";
+
 import { buildPlanReducer } from "./plan/buildPlanReducer";
 
 export const p = (x: number, z: number): Vec2 => {

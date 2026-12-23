@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { Shape, ShapeGeometry, Vector2 } from "three";
 
-import type { Path } from "./building/geometry/polyline";
+import type { Path } from "@cribbit/crib/ground";
 
 /**
  * A flat sheet filling `outline`, for a floor or a lawn of any shape, released

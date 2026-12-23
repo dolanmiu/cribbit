@@ -1,6 +1,7 @@
+import type { Pose } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
-import { aimingLean, type Pose } from "../../../critters/walking/poses";
+import { aimingLean } from "../../../critters/walking/poses";
 import { tableTop } from "../../../FurnitureModel/PlayPieces/PoolTable";
 import { type FigureParts, figureParts } from "../CritterFigure/figureParts";
 

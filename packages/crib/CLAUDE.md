@@ -122,6 +122,17 @@ Crypto, which both have too.
 - `treasures/treasures.ts` says which treasures a crib has found from its
   tallies (`hasFound`, `foundTreasures`), how far it has got towards one
   (`treasureProgress`), and which just turned up (`newlyFound`).
+- `ground/` (imported as `@cribbit/crib/ground`) is the meadow as critters
+  walk it: plane geometry (`geometry/`), the stored plan's walls and fittings
+  (`plan/`, `openings/`), the lot and the meadow's own fixtures (`lot/`,
+  `meadow/sceneryLayout.ts`), the ground each piece covers (`furniture/`),
+  where the work yard, its stations, the break spots and built seats stand
+  (`places/`), path-finding round all of it (`navigation/`, with
+  `walking/meadowGrounds.ts` saying what's in the way), and a critter's
+  journey along the way it finds (`walking/journey.ts`). It's here rather than
+  in the web app so any runner can work out where a critter stands and how
+  long a walk takes; the web app draws it. It never decides where a critter
+  should go: `critterPlaces` in the web app does.
 - `chats/chats.ts` is how critters' agents chat: whose turn it is
   (`whoseTurn`), whether a chat is still going (`chatIsLive`), who a critter
   could chat with (`chatPartner`), what its agent is asked for a line

@@ -1,13 +1,14 @@
-import { closestOnPath } from "../geometry/polyline";
-import type { Vec2 } from "../geometry/vec2";
-import { fitOpening } from "../openings/openingFit";
 import {
   type BuildPlan,
+  closestOnPath,
+  fitOpening,
   nextOpeningId,
   type OpeningId,
   openingNear,
+  type Vec2,
   type WallId,
-} from "../plan/buildPlan";
+} from "@cribbit/crib/ground";
+
 import type { BuildAction } from "../plan/buildPlanReducer";
 import type { BuildModeState, PlanPointer } from "./buildModeState";
 import { type BuildGesture, buildTools } from "./buildTools";

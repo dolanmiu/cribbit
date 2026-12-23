@@ -1,6 +1,5 @@
-import type { Path } from "../geometry/polyline";
-import { distance } from "../geometry/vec2";
-import { type BuildPlan, wallsAt } from "../plan/buildPlan";
+import { type BuildPlan, distance, type Path, wallsAt } from "@cribbit/crib/ground";
+
 import { type BuildAction, buildPlanReducer, isActionAllowed } from "../plan/buildPlanReducer";
 import type { OpeningView, PlanView, Tone, WallView } from "./planViews";
 

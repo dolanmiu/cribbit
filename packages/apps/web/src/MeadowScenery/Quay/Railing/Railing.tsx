@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import { type InstancedMesh, Matrix4 } from "three";
 
-import { directionAlong, pathLength, pointAlong } from "../../../building/geometry/polyline";
+import { directionAlong, pathLength, pointAlong, quay } from "@cribbit/crib/ground";
+
 import { useRibbonGeometry } from "../../../ribbon/useRibbonGeometry";
-import { quay } from "../../sceneryLayout";
 import { quayOutline } from "../quayOutline";
 
 const iron = "#2c3a44";

@@ -1,8 +1,8 @@
-import { pathLength } from "../../building/geometry/polyline";
+import { pathLength, quay } from "@cribbit/crib/ground";
+
 import { PatternMaterial } from "../../PatternMaterial/PatternMaterial";
 import { type PatternName } from "../../PatternMaterial/patterns";
 import { useRibbonGeometry } from "../../ribbon/useRibbonGeometry";
-import { quay } from "../sceneryLayout";
 import { quayOutline } from "./quayOutline";
 import { Railing } from "./Railing/Railing";
 

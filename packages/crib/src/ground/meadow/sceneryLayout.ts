@@ -89,3 +89,10 @@ export const gullPerches = [
   { x: -10.3, z: 10.6, facing: 1 },
   { x: -6.4, z: -4.1, facing: 0.9 },
 ];
+
+/**
+ * The raised bed beyond the work yard where finished work blooms. It lies off
+ * the lot and the ground critters walk, so nothing is built or walked through
+ * it, and in view of the camera's first look at the meadow.
+ */
+export const gardenBed = { minX: 8.4, maxX: 9.6, minZ: -1.8, maxZ: 1.8 } as const;

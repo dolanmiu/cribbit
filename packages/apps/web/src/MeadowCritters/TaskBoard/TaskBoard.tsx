@@ -1,4 +1,4 @@
-import { taskBoard } from "../../critters/places/workYard";
+import { taskBoard } from "@cribbit/crib/ground";
 
 /** How many cards fit on the board: three rows of three. */
 const shownCards = 9;

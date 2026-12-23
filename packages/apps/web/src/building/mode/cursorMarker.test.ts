@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan } from "../plan/buildPlan";
+import { emptyPlan } from "@cribbit/crib/ground";
+
 import { built, p } from "../planFixtures.test-utils";
 import type { BuildCursor } from "./buildModeState";
 import { cursorMarker } from "./cursorMarker";

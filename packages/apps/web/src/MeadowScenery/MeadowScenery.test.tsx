@@ -2,9 +2,10 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { Color, type DirectionalLight, Fog, type Scene } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { treePositions } from "@cribbit/crib/ground";
+
 import { named } from "../sceneQueries.test-utils";
 import { MeadowScenery } from "./MeadowScenery";
-import { treePositions } from "./sceneryLayout";
 
 afterEach(() => {
   vi.useRealTimers();

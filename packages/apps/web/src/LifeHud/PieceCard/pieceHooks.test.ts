@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { furnitureSpecs, lookAgainTitle, type QueuedTask, wireUpTitle } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 import { olderTaskDefaults } from "@cribbit/models";
 
 import { sampleCrib } from "../../crib/sampleCrib.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { askers, pieceHooks } from "./pieceHooks";
 
 const calendar: PlacedFurniture = {

@@ -1,7 +1,6 @@
-import { furnitureSpecs } from "@cribbit/crib";
-
-import type { Vec2 } from "../building/geometry/vec2";
-import type { NavBlocker } from "../building/navigation/navBlockers";
+import { furnitureSpecs } from "../../furniture/catalogue";
+import type { Vec2 } from "../geometry/vec2";
+import type { NavBlocker } from "../navigation/navBlockers";
 import { footprintOf, type PlacedFurniture, quarterTurnsOf } from "./footprint";
 
 /**

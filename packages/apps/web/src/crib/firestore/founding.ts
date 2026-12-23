@@ -1,6 +1,7 @@
 import { type FieldValue, serverTimestamp, type WithFieldValue } from "firebase/firestore";
 
 import { ownTimeZone } from "@cribbit/crib";
+import { emptyPlan } from "@cribbit/crib/ground";
 import {
   type CribDocument,
   type CritterDocument,
@@ -12,7 +13,6 @@ import {
 } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
-import { emptyPlan } from "../../building/plan/buildPlan";
 import type { Critter } from "../../critters/critter";
 import { sampleCritters } from "../../critters/sampleCritters";
 import { openingMinute } from "../../meadowLife/meadowLife";

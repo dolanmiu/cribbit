@@ -1,24 +1,27 @@
 import type { BathStage, KitchenStep, NeedKind } from "@cribbit/crib";
-import type { AgentActivity, AgentStatus } from "@cribbit/models";
-
-import type { Vec2 } from "../../building/geometry/vec2";
-import { clampToLot } from "../../building/lot/lot";
-import { meadowLot } from "../../building/lot/meadowLot";
-import { phaseOf } from "../phaseOf";
-import type { Pose } from "../walking/poses";
 import {
   atPiece,
+  clampToLot,
+  deskSpot,
   type FurnishedHome,
   isTaken,
+  meadowLot,
+  type Pose,
+  poseAtPiece,
+  standAt,
+  type Station,
+  stationFor,
   type TakeSeat,
   unfurnished,
   usedFor,
+  type Vec2,
   type WorldSeat,
-} from "./furnishedHome";
+} from "@cribbit/crib/ground";
+import type { AgentActivity, AgentStatus } from "@cribbit/models";
+
+import { phaseOf } from "../phaseOf";
 import type { Cooking, Holding } from "./kitchenPlaces";
 import { needPlace } from "./needPlaces";
-import { poseAtPiece, type Station, stationFor } from "./stations";
-import { deskSpot, standAt } from "./workYard";
 
 /**
  * Where in the meadow a critter goes for what it is doing. `bringing` is

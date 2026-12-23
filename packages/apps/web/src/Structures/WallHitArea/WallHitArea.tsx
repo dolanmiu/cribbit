@@ -1,4 +1,5 @@
-import { pathLength } from "../../building/geometry/polyline";
+import { pathLength } from "@cribbit/crib/ground";
+
 import type { PlanPointerEvent } from "../../building/mode/buildModeState";
 import type { WallView } from "../../building/mode/planViews";
 import { planPointerHandlers } from "../../planPointer";

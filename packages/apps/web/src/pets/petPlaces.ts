@@ -1,12 +1,16 @@
 import { hashOf, type PetDoing, type StoredPet } from "@cribbit/crib";
+import {
+  distance,
+  fixtureUnder,
+  type FurnishedHome,
+  isTaken,
+  meadowLot,
+  type NavBlocker,
+  type Vec2,
+} from "@cribbit/crib/ground";
 import type { PetFoodKind, PetToyKind } from "@cribbit/models";
 
-import { distance, type Vec2 } from "../building/geometry/vec2";
-import { fixtureUnder } from "../building/lot/fixtures";
-import { meadowLot } from "../building/lot/meadowLot";
-import type { NavBlocker } from "../building/navigation/navBlockers";
 import { towardYou } from "../critters/places/critterPlaces";
-import { type FurnishedHome, isTaken } from "../critters/places/furnishedHome";
 
 /** What a pet is doing once it gets where it's going. */
 export type PetPose = "sit" | "eat" | "beg" | "play" | "nap";

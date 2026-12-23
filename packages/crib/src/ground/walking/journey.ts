@@ -1,9 +1,9 @@
-import { pathLength } from "../../building/geometry/polyline";
-import type { Vec2 } from "../../building/geometry/vec2";
-import { findPath } from "../../building/navigation/findPath";
-import type { NavBlocker } from "../../building/navigation/navBlockers";
+import { pathLength } from "../geometry/polyline";
+import type { Vec2 } from "../geometry/vec2";
+import { findPath } from "../navigation/findPath";
+import type { NavBlocker } from "../navigation/navBlockers";
 import { meadowGrounds } from "./meadowGrounds";
-import type { Pose } from "./poses";
+import type { Pose } from "./pose";
 import { strideAt, walkSpeed } from "./walking";
 
 /** Somewhere a critter goes, which way it faces there, how long it stays and what it does. */

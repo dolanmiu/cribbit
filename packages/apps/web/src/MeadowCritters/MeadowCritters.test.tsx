@@ -2,18 +2,24 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
+import {
+  deskSpot,
+  distance,
+  emptyPlan,
+  furnishedHome,
+  meadowLot,
+  needSeat,
+  outTray,
+  type PlacedFurniture,
+  standAt,
+  stations,
+  taskBoard,
+  type Vec2,
+} from "@cribbit/crib/ground";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
 import { type AgentActivity, type AgentStatus, olderTaskDefaults } from "@cribbit/models";
 
-import { distance, type Vec2 } from "../building/geometry/vec2";
-import { meadowLot } from "../building/lot/meadowLot";
-import { emptyPlan } from "../building/plan/buildPlan";
 import { critterPlaces } from "../critters/places/critterPlaces";
-import { furnishedHome } from "../critters/places/furnishedHome";
-import { needSeat } from "../critters/places/needSpots";
-import { stations } from "../critters/places/stations";
-import { deskSpot, outTray, standAt, taskBoard } from "../critters/places/workYard";
-import type { PlacedFurniture } from "../furniture/footprint";
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { MeadowCritters } from "./MeadowCritters";
 

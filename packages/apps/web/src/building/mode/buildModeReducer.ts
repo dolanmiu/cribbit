@@ -1,6 +1,11 @@
-import { distance } from "../geometry/vec2";
-import { clampToLot } from "../lot/lot";
-import { type BuildPlan, openingNear, type WallId } from "../plan/buildPlan";
+import {
+  type BuildPlan,
+  clampToLot,
+  distance,
+  openingNear,
+  type WallId,
+} from "@cribbit/crib/ground";
+
 import { buildPlanReducer, isActionAllowed } from "../plan/buildPlanReducer";
 import {
   type BuildCursor,

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { emptyPlan } from "@cribbit/crib/ground";
+
 import { built, square } from "../planFixtures.test-utils";
-import { emptyPlan } from "./buildPlan";
 import {
   emptyHistory,
   mostUndoable,

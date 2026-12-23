@@ -10,11 +10,11 @@ import {
   plantsIn,
   tankOf,
 } from "@cribbit/crib";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 import type { FurnitureKind } from "@cribbit/models";
 
 import type { InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
 import type { Household } from "../../critters/critter";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { CloseIcon } from "../HudIcon";
 import { BoardKeeping } from "./BoardKeeping/BoardKeeping";
 import { BoardView } from "./BoardView/BoardView";

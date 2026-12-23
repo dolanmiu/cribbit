@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { fitOpening, openingRoom, openingSpan } from "@cribbit/crib/ground";
+
 import { built, fitted, p, wallBetween } from "../planFixtures.test-utils";
-import { fitOpening, openingRoom, openingSpan } from "./openingFit";
 
 const wall0 = built([p(0, 0), p(4, 0)]);
 const wall = wallBetween(wall0, p(0, 0), p(4, 0));

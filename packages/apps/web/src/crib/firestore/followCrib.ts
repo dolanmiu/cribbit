@@ -28,10 +28,9 @@ import {
   talliesRef,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
+import type { BuildPlan, PlacedFurniture } from "@cribbit/crib/ground";
 import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
-import type { BuildPlan } from "../../building/plan/buildPlan";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import type { CribMember, CribStore } from "../cribSnapshot";
 import { watchMembers } from "./members";
 import { planOf } from "./readPlan";

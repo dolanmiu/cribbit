@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { emptyPlan } from "@cribbit/crib/ground";
+
 import { AccountProvider } from "./account/AccountContext";
 import { pip } from "./account/fakeAccounts.test-utils";
-import { emptyPlan } from "./building/plan/buildPlan";
 import { sampleCrib } from "./crib/sampleCrib.test-utils";
 import { IsometricRtsDemo } from "./IsometricRtsDemo";
 

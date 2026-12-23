@@ -1,7 +1,7 @@
-import { furnitureSpecs } from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
-import type { Vec2 } from "../building/geometry/vec2";
+import { furnitureSpecs } from "../../furniture/catalogue";
+import type { Vec2 } from "../geometry/vec2";
 
 /** Buy mode turns a piece this much at a time. */
 export const quarterTurn = Math.PI / 2;

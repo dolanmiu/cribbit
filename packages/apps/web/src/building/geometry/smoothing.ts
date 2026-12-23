@@ -1,5 +1,13 @@
-import { closestOnPath, type Path, pathLength } from "./polyline";
-import { distance, lerp, sub, turnBetween, type Vec2 } from "./vec2";
+import {
+  closestOnPath,
+  distance,
+  lerp,
+  type Path,
+  pathLength,
+  sub,
+  turnBetween,
+  type Vec2,
+} from "@cribbit/crib/ground";
 
 /**
  * Drops the points a hand-drawn line does not need (Ramer–Douglas–Peucker), so a

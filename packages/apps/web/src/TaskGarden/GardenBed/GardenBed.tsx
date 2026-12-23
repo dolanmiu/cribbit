@@ -1,5 +1,6 @@
+import { gardenBed } from "@cribbit/crib/ground";
+
 import { furnitureColours } from "../../FurnitureModel/palette";
-import { gardenBed } from "../../garden/garden";
 
 /** How far the bed's wooden edge stands round the patches. */
 const rim = 0.12;

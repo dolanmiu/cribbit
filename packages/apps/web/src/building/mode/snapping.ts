@@ -1,6 +1,4 @@
-import { closestOnPath } from "../geometry/polyline";
-import { distance, type Vec2 } from "../geometry/vec2";
-import type { BuildPlan } from "../plan/buildPlan";
+import { type BuildPlan, closestOnPath, distance, type Vec2 } from "@cribbit/crib/ground";
 
 /**
  * Where a wall being drawn will end, and whether it will join something there.

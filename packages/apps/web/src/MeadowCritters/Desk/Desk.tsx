@@ -1,4 +1,5 @@
-import { deskReach, deskSize, deskSpot } from "../../critters/places/workYard";
+import { deskReach, deskSize, deskSpot } from "@cribbit/crib/ground";
+
 import { PaperStack } from "../PaperStack/PaperStack";
 
 const legs = [

@@ -3,13 +3,13 @@ import { type ComponentProps, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Tallies } from "@cribbit/crib";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
 import { AccountProvider } from "../account/AccountContext";
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { BuildTool } from "../building/mode/buildTools";
 import { useSampleCrib } from "../crib/sampleCrib.test-utils";
 import type { HeldPiece } from "../furniture/buyMode";
-import type { PlacedFurniture } from "../furniture/footprint";
 import { LifeHud } from "./LifeHud";
 import type { HudMode } from "./ModeSwitch/ModeSwitch";
 
