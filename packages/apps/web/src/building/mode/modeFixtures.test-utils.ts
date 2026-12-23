@@ -1,6 +1,5 @@
-import type { Vec2 } from "../geometry/vec2";
-import type { Lot } from "../lot/lot";
-import type { BuildPlan, WallId } from "../plan/buildPlan";
+import type { BuildPlan, Lot, Vec2, WallId } from "@cribbit/crib/ground";
+
 import { buildModeReducer } from "./buildModeReducer";
 import {
   type BuildModeEvent,

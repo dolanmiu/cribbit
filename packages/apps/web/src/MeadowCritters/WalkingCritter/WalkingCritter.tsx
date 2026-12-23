@@ -2,25 +2,26 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
 
-import type { CritterSpecies } from "@cribbit/models";
-
-import { distance, type Vec2 } from "../../building/geometry/vec2";
-import type { NavBlocker } from "../../building/navigation/navBlockers";
-import type { Aura } from "../../critters/needs/aura";
-import { phaseOf } from "../../critters/phaseOf";
-import type { PlacedCritter } from "../../critters/places/critterPlaces";
-import { stopTarget, type Trip } from "../../critters/trips/trips";
 import {
+  distance,
   endNotReached,
   type Journey,
   journeyAt,
+  type NavBlocker,
   planJourney,
   standingAt,
   type Target,
   targetsAhead,
-} from "../../critters/walking/journey";
+  turnToward,
+  type Vec2,
+} from "@cribbit/crib/ground";
+import type { CritterSpecies } from "@cribbit/models";
+
+import type { Aura } from "../../critters/needs/aura";
+import { phaseOf } from "../../critters/phaseOf";
+import type { PlacedCritter } from "../../critters/places/critterPlaces";
+import { stopTarget, type Trip } from "../../critters/trips/trips";
 import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
-import { turnToward } from "../../critters/walking/walking";
 import { pressHandlers } from "../../pressHandlers";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";

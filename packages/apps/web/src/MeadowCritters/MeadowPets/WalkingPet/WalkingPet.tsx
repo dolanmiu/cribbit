@@ -2,19 +2,19 @@ import { useFrame } from "@react-three/fiber";
 import { useRef, useState } from "react";
 import type { Group } from "three";
 
-import type { PetCoat, PetSpecies } from "@cribbit/models";
-
-import { distance } from "../../../building/geometry/vec2";
-import type { NavBlocker } from "../../../building/navigation/navBlockers";
-import { phaseOf } from "../../../critters/phaseOf";
 import {
+  distance,
   type Journey,
   journeyAt,
+  type NavBlocker,
   planJourney,
   standingAt,
   type Target,
-} from "../../../critters/walking/journey";
-import { turnToward } from "../../../critters/walking/walking";
+  turnToward,
+} from "@cribbit/crib/ground";
+import type { PetCoat, PetSpecies } from "@cribbit/models";
+
+import { phaseOf } from "../../../critters/phaseOf";
 import type { PlacedPet } from "../../../pets/petPlaces";
 import { pressHandlers } from "../../../pressHandlers";
 import { PetBowl } from "./PetBowl";

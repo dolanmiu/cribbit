@@ -1,4 +1,5 @@
-import type { Vec2 } from "../../building/geometry/vec2";
+import type { Vec2 } from "@cribbit/crib/ground";
+
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { poolWater } from "../../FurnitureModel/PlayPieces/SwimmingPool";
 import { sceneLevels } from "../../sceneLevels";

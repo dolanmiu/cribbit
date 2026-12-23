@@ -1,12 +1,15 @@
 import {
+  type BuildPlan,
   directionAlong,
+  heading,
   joinPaths,
+  type NodeId,
   type Path,
   reversePath,
   signedArea,
-} from "../geometry/polyline";
-import { heading, type Vec2 } from "../geometry/vec2";
-import type { BuildPlan, NodeId, Wall } from "./buildPlan";
+  type Vec2,
+  type Wall,
+} from "@cribbit/crib/ground";
 
 /**
  * An indoor area: ground fully enclosed by walls. `outline` runs anticlockwise

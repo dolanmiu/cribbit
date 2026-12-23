@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { type BathStage, washOrder } from "@cribbit/crib";
+import { emptyPlan, furnishedHome, needSeat, type PlacedFurniture } from "@cribbit/crib/ground";
 
-import { emptyPlan } from "../../building/plan/buildPlan";
 import { p } from "../../building/planFixtures.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
-import { furnishedHome } from "./furnishedHome";
-import { needSeat } from "./needSpots";
 
 const furnished = (...pieces: readonly [PlacedFurniture["kind"], number, number][]) => {
   return furnishedHome(

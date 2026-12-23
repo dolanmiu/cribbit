@@ -1,6 +1,12 @@
-import type { Vec2 } from "../geometry/vec2";
-import type { Lot } from "../lot/lot";
-import { type BuildPlan, emptyPlan, type OpeningId, type WallId } from "../plan/buildPlan";
+import {
+  type BuildPlan,
+  emptyPlan,
+  type Lot,
+  type OpeningId,
+  type Vec2,
+  type WallId,
+} from "@cribbit/crib/ground";
+
 import type { BuildAction } from "../plan/buildPlanReducer";
 import type { BuildTool } from "./buildTools";
 

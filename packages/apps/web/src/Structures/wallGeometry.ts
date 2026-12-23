@@ -1,7 +1,6 @@
-import { pathLength } from "../building/geometry/polyline";
+import { type OpeningKind, openingSpan, openingSpecs, pathLength } from "@cribbit/crib/ground";
+
 import type { OpeningView, Tone, WallView } from "../building/mode/planViews";
-import { openingSpan } from "../building/openings/openingFit";
-import { type OpeningKind, openingSpecs } from "../building/openings/openingKind";
 import { partDepths } from "./wallLook";
 
 /**

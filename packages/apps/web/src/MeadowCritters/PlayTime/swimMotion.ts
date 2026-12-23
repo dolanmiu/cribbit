@@ -1,4 +1,4 @@
-import { pond } from "../../MeadowScenery/sceneryLayout";
+import { pond } from "@cribbit/crib/ground";
 
 /**
  * How a swimmer's ripples spread: rings that start at its middle and widen

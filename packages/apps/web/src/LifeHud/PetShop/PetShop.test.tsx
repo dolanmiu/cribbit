@@ -2,10 +2,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 import { acornSettings, petPrices, petSupplyPrices } from "@cribbit/models";
 
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { PetShop } from "./PetShop";
 
 const tank: PlacedFurniture = { id: "tank-1", kind: "fish-tank", at: { x: 0, z: 0 }, rotation: 0 };

@@ -1,7 +1,6 @@
 import { mealsFor, petDoingAt, type PetStock, type StoredPet, toysOwned } from "@cribbit/crib";
+import type { NavBlocker, Vec2 } from "@cribbit/crib/ground";
 
-import type { Vec2 } from "../../building/geometry/vec2";
-import type { NavBlocker } from "../../building/navigation/navBlockers";
 import { petPlaces } from "../../pets/petPlaces";
 import { WalkingPet } from "./WalkingPet/WalkingPet";
 

@@ -17,7 +17,8 @@ import {
   WebGLRenderTarget,
 } from "three";
 
-import { meadowGround, quay } from "../MeadowScenery/sceneryLayout";
+import { meadowGround, quay } from "@cribbit/crib/ground";
+
 import { sceneLevels } from "../sceneLevels";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
 import { finishes, openingPace, type Pace, pacedBy } from "./finish";

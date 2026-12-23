@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, LineDashedMaterial, LineLoop, Vector3 } from "three";
 
-import { fixtureEdge } from "../building/lot/fixtures";
-import type { Lot } from "../building/lot/lot";
+import { fixtureEdge, type Lot } from "@cribbit/crib/ground";
+
 import { sceneLevels } from "../sceneLevels";
 
 type LotPadProps = {

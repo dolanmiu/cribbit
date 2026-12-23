@@ -1,7 +1,11 @@
-import type { Path } from "../geometry/polyline";
-import type { Vec2 } from "../geometry/vec2";
-import type { OpeningKind } from "../openings/openingKind";
-import { type BuildPlan, openingsOn } from "../plan/buildPlan";
+import {
+  type BuildPlan,
+  type OpeningKind,
+  openingsOn,
+  type Path,
+  type Vec2,
+} from "@cribbit/crib/ground";
+
 import { housesIn } from "../plan/houses";
 import { findRooms, type Room } from "../plan/rooms";
 

@@ -6,9 +6,9 @@ import {
   type KitchenStep,
   type NeedKind,
 } from "@cribbit/crib";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 import { type AgentActivity, costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
 
-import type { PlacedFurniture } from "../../../furniture/footprint";
 import { milestoneOf } from "../../../furniture/treasureWords";
 
 /** One line on a piece's tag: what it says, and what it says it of. */

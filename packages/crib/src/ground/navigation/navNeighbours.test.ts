@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import type { Vec2 } from "../geometry/vec2";
+import { fitted, p, sides, walled } from "../ground.test-utils";
 import type { Area } from "../lot/lot";
 import type { OpeningKind } from "../openings/openingKind";
 import type { BuildPlan } from "../plan/buildPlan";
-import { built, fitted, p, sides, wallBetween } from "../planFixtures.test-utils";
 import { navBlockers } from "./navBlockers";
 import { containsCell, type NavCell, navCellAt, navCellCentre, navCellKey } from "./navGrid";
 import { getNavNeighbours, isStepBlocked } from "./navNeighbours";
 
 const lot: Area = { minX: 0, minZ: 0, maxX: 6, maxZ: 6 };
-const room = built(...sides(1, 1, 3));
-const southWall = wallBetween(room, p(1, 1), p(4, 1));
+const room = walled(...sides(1, 1, 3));
+/** The first of the room's sides, from (1, 1) to (4, 1). */
+const southWall = "w0";
 
 /** Breadth-first search, the simplest path-finder, to check what can reach what. */
 const canReach = (plan: BuildPlan, from: Vec2, to: Vec2): boolean => {
@@ -43,7 +44,7 @@ describe("navigation", () => {
   it("walks freely across an empty lot, diagonals included", () => {
     expect(getNavNeighbours([], lot, { col: 5, row: 5 })).toHaveLength(8);
     expect(getNavNeighbours([], lot, { col: 0, row: 0 })).toHaveLength(3);
-    expect(canReach(built(), inside, outside)).toBe(true);
+    expect(canReach(walled(), inside, outside)).toBe(true);
   });
 
   it("seals a room whose walls close", () => {
@@ -62,7 +63,7 @@ describe("navigation", () => {
       return p(3 + Math.cos(angle) * 1.5, 3 + Math.sin(angle) * 1.5);
     });
 
-    expect(canReach(built(tower), p(3, 3), outside)).toBe(false);
+    expect(canReach(walled(tower), p(3, 3), outside)).toBe(false);
   });
 
   it("blocks a step that would pass through a wall", () => {

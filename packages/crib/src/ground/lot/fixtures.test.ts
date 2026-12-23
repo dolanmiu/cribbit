@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { p } from "../ground.test-utils";
 import { isStepBlocked } from "../navigation/navNeighbours";
-import { p } from "../planFixtures.test-utils";
 import { entryAlong, type Fixture, fixtureOutline, fixtureUnder, stopAtFixtures } from "./fixtures";
 
 const shed: Fixture = {

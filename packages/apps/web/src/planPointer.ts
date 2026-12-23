@@ -1,7 +1,8 @@
 import type { ThreeEvent } from "@react-three/fiber";
 
+import type { WallId } from "@cribbit/crib/ground";
+
 import type { PlanPointer, PlanPointerEvent } from "./building/mode/buildModeState";
-import type { WallId } from "./building/plan/buildPlan";
 
 type ScenePointer = ThreeEvent<PointerEvent>;
 

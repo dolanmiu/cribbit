@@ -1,4 +1,5 @@
-import { type StationKind, stationKinds, stations } from "../../critters/places/stations";
+import { type StationKind, stationKinds, stations } from "@cribbit/crib/ground";
+
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 
 /**

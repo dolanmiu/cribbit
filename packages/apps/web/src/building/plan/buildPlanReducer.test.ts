@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { emptyPlan, openingsOn } from "@cribbit/crib/ground";
+
 import { built, fitted, p, wallBetween, wallEnds } from "../planFixtures.test-utils";
-import { emptyPlan, openingsOn } from "./buildPlan";
 import { buildPlanReducer } from "./buildPlanReducer";
 
 const across = [p(0, 0), p(4, 0)];

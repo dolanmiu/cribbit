@@ -1,4 +1,5 @@
-import { clampToLot } from "../lot/lot";
+import { clampToLot } from "@cribbit/crib/ground";
+
 import type { BuildModeState } from "./buildModeState";
 import { buildTools } from "./buildTools";
 import { type Anchor, snapToPlan } from "./snapping";

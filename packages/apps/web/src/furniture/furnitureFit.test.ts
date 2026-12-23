@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { meadowLot } from "../building/lot/meadowLot";
-import { emptyPlan } from "../building/plan/buildPlan";
+import { emptyPlan, footprintOf, groundSize, meadowLot, quarterTurn } from "@cribbit/crib/ground";
+
 import { built, p } from "../building/planFixtures.test-utils";
-import { footprintOf, groundSize, quarterTurn } from "./footprint";
 import { type FurnitureWorld, misfitOf } from "./furnitureFit";
 
 const world: FurnitureWorld = { lot: meadowLot, plan: emptyPlan, furniture: [] };

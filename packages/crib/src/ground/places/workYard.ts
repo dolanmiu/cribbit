@@ -1,4 +1,4 @@
-import type { Vec2 } from "../../building/geometry/vec2";
+import type { Vec2 } from "../geometry/vec2";
 
 /**
  * The work yard behind the garden, along its path to the pond. The meadow

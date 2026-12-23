@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 
-import { pathLength } from "../../building/geometry/polyline";
+import { type hills, pathLength } from "@cribbit/crib/ground";
+
 import { PatternMaterial } from "../../PatternMaterial/PatternMaterial";
 import { useRibbonGeometry } from "../../ribbon/useRibbonGeometry";
 import { useSheetGeometry } from "../../useSheetGeometry";
 import { type Terrace, terraceEdge, terracesOf } from "../ovals";
-import type { hills } from "../sceneryLayout";
 
 /** How thick the wall holding a terrace up is, seen from above as its coping. */
 const wallWidth = 0.14;

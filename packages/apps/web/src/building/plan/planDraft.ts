@@ -1,16 +1,21 @@
-import { closestOnPath, type Path, pathLength, pointAlong, slicePath } from "../geometry/polyline";
-import { distance, type Vec2 } from "../geometry/vec2";
-import { openingSpecs } from "../openings/openingKind";
 import {
   type BuildPlan,
+  closestOnPath,
+  distance,
   type NodeId,
   type Opening,
   type OpeningId,
   openingsOn,
+  openingSpecs,
+  type Path,
+  pathLength,
+  pointAlong,
+  slicePath,
+  type Vec2,
   type Wall,
   type WallId,
   type WallNode,
-} from "./buildPlan";
+} from "@cribbit/crib/ground";
 
 /**
  * A plan being edited. Joining walls is graph surgery (split here, join there),

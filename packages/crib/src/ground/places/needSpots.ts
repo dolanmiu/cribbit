@@ -1,7 +1,7 @@
-import type { NeedKind } from "@cribbit/crib";
+import type { NeedKind } from "@cribbit/models";
 
-import type { Vec2 } from "../../building/geometry/vec2";
-import type { Pose } from "../walking/poses";
+import type { Vec2 } from "../geometry/vec2";
+import type { Pose } from "../walking/pose";
 
 /** Where one critter seeing to a need goes, and which way it faces there. */
 export type NeedSeat = { readonly at: Vec2; readonly facing: number };

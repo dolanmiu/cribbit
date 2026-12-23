@@ -1,8 +1,8 @@
 import type { AgentActivity, FurnitureKind } from "@cribbit/models";
 
-import type { Vec2 } from "../../building/geometry/vec2";
-import { groundSize } from "../../furniture/footprint";
-import type { Pose } from "../walking/poses";
+import { groundSize } from "../furniture/footprint";
+import type { Vec2 } from "../geometry/vec2";
+import type { Pose } from "../walking/pose";
 import type { YardFitting } from "./workYard";
 
 /**

@@ -1,13 +1,21 @@
 import { type NeedKind, outdoorPastime } from "@cribbit/crib";
+import {
+  atPiece,
+  type NeedSeat,
+  needSeat,
+  needSpots,
+  type PlacedFurniture,
+  type Pose,
+  swimSeat,
+  type TakeSeat,
+  usedFor,
+  type WorldSeat,
+} from "@cribbit/crib/ground";
 
-import type { PlacedFurniture } from "../../furniture/footprint";
-import type { Pose } from "../walking/poses";
 import { pondPoses, takeBathSeat } from "./bathPlaces";
 import type { PlaceableCritter } from "./critterPlaces";
 import { pastimePoses, takeFunSeat, takePastimeSeat } from "./funPlaces";
-import { atPiece, type TakeSeat, usedFor, type WorldSeat } from "./furnishedHome";
 import { type Cooking, stepsFor } from "./kitchenPlaces";
-import { type NeedSeat, needSeat, needSpots, swimSeat } from "./needSpots";
 
 /**
  * Where a critter seeing to a need goes: a seat at a piece, maybe for a step

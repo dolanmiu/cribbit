@@ -1,9 +1,17 @@
+import {
+  type BuildPlan,
+  clampToLot,
+  distance,
+  type Fixture,
+  heading,
+  type Lot,
+  type Path,
+  pathLength,
+  stopAtFixtures,
+  type Vec2,
+} from "@cribbit/crib/ground";
+
 import { wallSize } from "../../Structures/wallGeometry";
-import { type Path, pathLength } from "../geometry/polyline";
-import { distance, heading, type Vec2 } from "../geometry/vec2";
-import { type Fixture, stopAtFixtures } from "../lot/fixtures";
-import { clampToLot, type Lot } from "../lot/lot";
-import type { BuildPlan } from "../plan/buildPlan";
 import { shapeStroke, strokeShaping } from "../walls/shapeStroke";
 import { type Anchor, snapToPlan } from "./snapping";
 

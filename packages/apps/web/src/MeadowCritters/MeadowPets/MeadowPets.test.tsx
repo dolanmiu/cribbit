@@ -2,9 +2,9 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
 import { minuteAt, type PetStock, type StoredPet } from "@cribbit/crib";
+import { emptyPlan } from "@cribbit/crib/ground";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
 
-import { emptyPlan } from "../../building/plan/buildPlan";
 import { named } from "../../sceneQueries.test-utils";
 import { MeadowCritters } from "../MeadowCritters";
 

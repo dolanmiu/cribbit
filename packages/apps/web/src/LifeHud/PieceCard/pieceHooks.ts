@@ -8,9 +8,9 @@ import {
   wireUpTitle,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
 import type { CribSnapshot } from "../../crib/cribSnapshot";
-import type { PlacedFurniture } from "../../furniture/footprint";
 
 /** A critter whose agent could be asked to wire a hook up. */
 export type Asker = { readonly id: string; readonly name: string };

@@ -1,11 +1,11 @@
-import { furnitureSpecs, type FurnitureUse } from "@cribbit/crib";
 import type { FurnitureKind } from "@cribbit/models";
 
-import { segmentCrossing } from "../../building/geometry/crossings";
-import { closestOnPath } from "../../building/geometry/polyline";
-import type { Vec2 } from "../../building/geometry/vec2";
-import type { BuildPlan } from "../../building/plan/buildPlan";
-import { type Footprint, footprintOf, type PlacedFurniture } from "../../furniture/footprint";
+import { furnitureSpecs, type FurnitureUse } from "../../furniture/catalogue";
+import { type Footprint, footprintOf, type PlacedFurniture } from "../furniture/footprint";
+import { segmentCrossing } from "../geometry/crossings";
+import { closestOnPath } from "../geometry/polyline";
+import type { Vec2 } from "../geometry/vec2";
+import type { BuildPlan } from "../plan/buildPlan";
 import { meadowGrounds } from "../walking/meadowGrounds";
 
 /** A seat at a piece standing in the crib, where it is in the meadow. */

@@ -1,4 +1,4 @@
-import type { OpeningKind } from "../openings/openingKind";
+import type { OpeningKind } from "@cribbit/crib/ground";
 
 /** The tools in the build palette. */
 export type BuildTool = "wall" | "door" | "window" | "remove";

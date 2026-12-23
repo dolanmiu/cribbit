@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { pond } from "../../MeadowScenery/sceneryLayout";
+import { pond } from "@cribbit/crib/ground";
+
 import { dropAt, pondSurfaceAt, rippleAt, ripples, splashes } from "./swimMotion";
 
 describe("rippleAt", () => {

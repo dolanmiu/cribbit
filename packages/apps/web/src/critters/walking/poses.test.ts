@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { nodPitch, type Pose, type Posture, postureAt } from "./poses";
+import type { Pose } from "@cribbit/crib/ground";
+
+import { nodPitch, type Posture, postureAt } from "./poses";
 
 /** The most a posture's `part` reaches over a stretch of time, sampled finely. */
 const most = (pose: Pose, part: keyof Posture, seconds: number): number => {

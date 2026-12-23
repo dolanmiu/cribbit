@@ -1,7 +1,12 @@
-import type { Path } from "../geometry/polyline";
-import { fitOpening } from "../openings/openingFit";
-import type { OpeningKind } from "../openings/openingKind";
-import type { BuildPlan, OpeningId, WallId } from "./buildPlan";
+import {
+  type BuildPlan,
+  fitOpening,
+  type OpeningId,
+  type OpeningKind,
+  type Path,
+  type WallId,
+} from "@cribbit/crib/ground";
+
 import { insertPath } from "./insertPath";
 import { deleteWall, draftOf, type PlanDraft } from "./planDraft";
 import { tidyPlan } from "./tidyPlan";

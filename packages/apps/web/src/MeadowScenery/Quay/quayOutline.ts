@@ -1,5 +1,4 @@
-import type { Path } from "../../building/geometry/polyline";
-import { meadowGround, quay } from "../sceneryLayout";
+import { meadowGround, type Path, quay } from "@cribbit/crib/ground";
 
 const sidesPerCorner = 8;
 

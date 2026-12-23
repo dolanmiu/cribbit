@@ -2,7 +2,8 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import { Fog } from "three";
 
-import { meadowGround } from "../sceneryLayout";
+import { meadowGround } from "@cribbit/crib/ground";
+
 import { Sea } from "../Sea/Sea";
 import { Sky } from "../Sky/Sky";
 import { daylightIn } from "./lightOfDay";

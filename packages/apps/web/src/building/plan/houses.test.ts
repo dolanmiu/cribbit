@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { BuildPlan } from "@cribbit/crib/ground";
+
 import { built, p, sides } from "../planFixtures.test-utils";
-import type { BuildPlan } from "./buildPlan";
 import { housesIn } from "./houses";
 
 const houseAt = (plan: BuildPlan, x: number, z: number): string | undefined => {

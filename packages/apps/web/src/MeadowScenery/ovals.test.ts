@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { hills } from "@cribbit/crib/ground";
+
 import { landAt, terraceEdge, terracesOf } from "./ovals";
-import { hills } from "./sceneryLayout";
 
 describe("terracesOf", () => {
   it("stacks each hill in lawns that climb and narrow", () => {

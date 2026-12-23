@@ -1,10 +1,16 @@
-import { segmentCrossing } from "../building/geometry/crossings";
-import type { Vec2 } from "../building/geometry/vec2";
-import { fixtureUnder } from "../building/lot/fixtures";
-import type { Lot } from "../building/lot/lot";
-import type { BuildPlan } from "../building/plan/buildPlan";
+import {
+  type BuildPlan,
+  fixtureUnder,
+  type Footprint,
+  footprintOf,
+  type Lot,
+  overlaps,
+  type PlacedFurniture,
+  segmentCrossing,
+  type Vec2,
+} from "@cribbit/crib/ground";
+
 import { wallSize } from "../Structures/wallGeometry";
-import { type Footprint, footprintOf, overlaps, type PlacedFurniture } from "./footprint";
 
 /** What a piece has to fit round: the lot's edge and fixtures, the walls and the other pieces. */
 export type FurnitureWorld = {

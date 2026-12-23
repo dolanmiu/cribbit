@@ -1,6 +1,6 @@
 import type { WebGLProgramParametersWithUniforms } from "three";
 
-import { meadowGround, quay } from "../sceneryLayout";
+import { meadowGround, quay } from "@cribbit/crib/ground";
 
 /** Half the quay's size at the waterline, and how round its corners are there. */
 const shore = {

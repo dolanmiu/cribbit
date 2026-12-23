@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { emptyPlan } from "@cribbit/crib/ground";
+
 import { wallSize } from "../../Structures/wallGeometry";
-import { emptyPlan } from "../plan/buildPlan";
 import { built, fitted, p, wallBetween, wallEnds } from "../planFixtures.test-utils";
 import { idleCursor } from "./buildModeState";
 import {

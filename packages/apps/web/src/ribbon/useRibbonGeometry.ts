@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 
-import type { Path } from "../building/geometry/polyline";
+import type { Path } from "@cribbit/crib/ground";
+
 import { type RibbonArrays, ribbonArrays } from "./ribbon";
 
 /**

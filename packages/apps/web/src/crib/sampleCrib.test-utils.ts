@@ -19,6 +19,7 @@ import {
   tankOf,
 } from "@cribbit/crib";
 import { startingPurse } from "@cribbit/crib/firestore";
+import { emptyPlan } from "@cribbit/crib/ground";
 import {
   type AquaticPlantKind,
   olderTaskDefaults,
@@ -27,7 +28,6 @@ import {
 } from "@cribbit/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
-import { emptyPlan } from "../building/plan/buildPlan";
 import { sampleCritters } from "../critters/sampleCritters";
 import { openingMinute } from "../meadowLife/meadowLife";
 import type { ClockSetting, CribSnapshot, InhabitedCrib, OpenCrib } from "./cribSnapshot";

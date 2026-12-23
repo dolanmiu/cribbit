@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { type BuildPlan, emptyPlan } from "../plan/buildPlan";
+import { type BuildPlan, emptyPlan } from "@cribbit/crib/ground";
+
 import { built, fitted, p, wallBetween } from "../planFixtures.test-utils";
 import type { BuildCursor } from "./buildModeState";
 import type { BuildTool } from "./buildTools";

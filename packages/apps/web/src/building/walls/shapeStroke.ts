@@ -1,6 +1,6 @@
-import { type Path, pathLength } from "../geometry/polyline";
+import { distance, type Path, pathLength } from "@cribbit/crib/ground";
+
 import { simplifyPath, smoothPath, splitAtCorners } from "../geometry/smoothing";
-import { distance } from "../geometry/vec2";
 
 /**
  * How a hand-drawn stroke becomes walls, in world units and radians. Wobble under

@@ -2,10 +2,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { type BuildPlan, emptyPlan, type Lot } from "@cribbit/crib/ground";
+
 import { rebaseEdit } from "../crib/planEdits";
-import type { Lot } from "./lot/lot";
 import type { PlanPointerEvent } from "./mode/buildModeState";
-import { type BuildPlan, emptyPlan } from "./plan/buildPlan";
 import type { BuildAction } from "./plan/buildPlanReducer";
 import { type PlanChange, restoredOver, samePlan } from "./plan/planHistory";
 import { built, p, square } from "./planFixtures.test-utils";

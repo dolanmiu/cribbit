@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 import { furnitureSpecs } from "@cribbit/crib";
+import type { Vec2 } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
-import type { Vec2 } from "../../building/geometry/vec2";
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { showerHead, waterLine } from "../../FurnitureModel/BathroomPieces/Washing";
 import { ArrivedAt } from "../ArrivedAt/ArrivedAt";

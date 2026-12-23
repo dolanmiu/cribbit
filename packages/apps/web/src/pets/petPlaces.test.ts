@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { petDoingAt, type StoredPet } from "@cribbit/crib";
+import {
+  distance,
+  emptyPlan,
+  fixtureUnder,
+  furnishedHome,
+  groundBlockers,
+  isTaken,
+  meadowLot,
+  type PlacedFurniture,
+  unfurnished,
+} from "@cribbit/crib/ground";
 
-import { distance } from "../building/geometry/vec2";
-import { fixtureUnder } from "../building/lot/fixtures";
-import { meadowLot } from "../building/lot/meadowLot";
-import { emptyPlan } from "../building/plan/buildPlan";
 import { towardYou } from "../critters/places/critterPlaces";
-import { furnishedHome, isTaken, unfurnished } from "../critters/places/furnishedHome";
-import { groundBlockers } from "../critters/walking/meadowGrounds";
-import type { PlacedFurniture } from "../furniture/footprint";
 import { petHaunts, petPlaces } from "./petPlaces";
 
 const sofa: PlacedFurniture = { id: "sofa", kind: "sofa", at: { x: 3, z: 5 }, rotation: 0 };

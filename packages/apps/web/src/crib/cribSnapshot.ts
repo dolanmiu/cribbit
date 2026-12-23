@@ -28,6 +28,7 @@ import type {
   StoredPlugin,
   TaskWrites,
 } from "@cribbit/crib/firestore";
+import type { BuildPlan, FurnitureSetting, PlacedFurniture } from "@cribbit/crib/ground";
 import type {
   AquaticPlantKind,
   CribHosting,
@@ -40,10 +41,8 @@ import type {
 } from "@cribbit/models";
 
 import type { Account } from "../account/account";
-import type { BuildPlan } from "../building/plan/buildPlan";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
 import type { PlanChange } from "../building/plan/planHistory";
-import type { FurnitureSetting, PlacedFurniture } from "../furniture/footprint";
 
 /** Someone in the crib, as everyone in it sees them. */
 export type CribMember = {

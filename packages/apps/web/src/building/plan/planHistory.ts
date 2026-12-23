@@ -1,4 +1,4 @@
-import type { BuildPlan } from "./buildPlan";
+import type { BuildPlan } from "@cribbit/crib/ground";
 
 /** One building gesture as the stored plan took it: the plan just before, and just after. */
 export type PlanChange = { readonly before: BuildPlan; readonly after: BuildPlan };

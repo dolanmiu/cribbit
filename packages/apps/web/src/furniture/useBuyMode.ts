@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 
+import type { Lot, PlacedFurniture } from "@cribbit/crib/ground";
 import type { FurnitureKind } from "@cribbit/models";
 
-import type { Lot } from "../building/lot/lot";
 import type { PlanPointerEvent } from "../building/mode/buildModeState";
 import type { CribSnapshot, OpenCrib } from "../crib/cribSnapshot";
 import {
@@ -16,7 +16,6 @@ import {
   type HeldPiece,
   idleBuy,
 } from "./buyMode";
-import type { PlacedFurniture } from "./footprint";
 
 /** Buy mode as the stage and the tray use it. */
 export type BuyMode = {

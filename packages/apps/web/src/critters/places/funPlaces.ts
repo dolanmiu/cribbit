@@ -1,9 +1,12 @@
 import { funOrder, type Pastime, pastimeAt } from "@cribbit/crib";
-
-import type { Vec2 } from "../../building/geometry/vec2";
-import type { PlacedFurniture } from "../../furniture/footprint";
-import type { Pose } from "../walking/poses";
-import { atPiece, type TakeSeat, type WorldSeat } from "./furnishedHome";
+import {
+  atPiece,
+  type PlacedFurniture,
+  type Pose,
+  type TakeSeat,
+  type Vec2,
+  type WorldSeat,
+} from "@cribbit/crib/ground";
 
 /**
  * What a critter does at each pastime: plays with the toys, sits watching

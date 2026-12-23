@@ -9,9 +9,9 @@ import {
   tankLevelsAt,
   tankOf,
 } from "@cribbit/crib";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
 import type { TankLook } from "../FurnitureModel/TankPieces/tankLook";
-import type { PlacedFurniture } from "./footprint";
 
 /**
  * How well kept every tank among `furniture` looks at `minute`, by piece,

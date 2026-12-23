@@ -11,12 +11,12 @@ import {
   wireUpTitle,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 import { costOf } from "@cribbit/models";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { householdAt } from "../../crib/householdAt";
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { PieceCard } from "./PieceCard";
 
 /** What the open card's shop tag says against `label`. */

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef } from "react";
 
-import type { Lot } from "./lot/lot";
+import type { BuildPlan, Lot } from "@cribbit/crib/ground";
+
 import { buildModeReducer } from "./mode/buildModeReducer";
 import { createBuildModeState, type PlanPointerEvent } from "./mode/buildModeState";
 import { describeBuildNote } from "./mode/buildNote";
@@ -10,7 +11,6 @@ import { pendingAction } from "./mode/pendingAction";
 import { type PlanView, viewPlan } from "./mode/planViews";
 import { previewAction } from "./mode/previewAction";
 import type { Anchor } from "./mode/snapping";
-import type { BuildPlan } from "./plan/buildPlan";
 import type { BuildAction } from "./plan/buildPlanReducer";
 import type { PlanChange } from "./plan/planHistory";
 import { type PlanHistoryControls, usePlanHistory } from "./usePlanHistory";

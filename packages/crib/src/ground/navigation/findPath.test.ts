@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { Vec2 } from "../geometry/vec2";
+import { p, sides, walled } from "../ground.test-utils";
 import type { Area } from "../lot/lot";
-import { built, p, sides } from "../planFixtures.test-utils";
 import { findPath } from "./findPath";
 import { navBlockers } from "./navBlockers";
 import { isStepBlocked } from "./navNeighbours";
@@ -33,7 +33,7 @@ describe("findPath", () => {
   });
 
   it("finds no way into a room with no door", () => {
-    const room = navBlockers(built(...sides(2, 2, 2)));
+    const room = navBlockers(walled(...sides(2, 2, 2)));
 
     expect(findPath(room, lot, p(1, 1), p(3, 3))).toBeNull();
   });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
+import { outTray, standAt, taskBoard } from "@cribbit/crib/ground";
 import { olderTaskDefaults } from "@cribbit/models";
 
-import { outTray, standAt, taskBoard } from "../places/workYard";
 import { stopsAfter, stopTarget } from "./trips";
 
 const task = (id: string, state: QueuedTask["state"], critterId: string | null = "pip") => {

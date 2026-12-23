@@ -18,18 +18,20 @@ import {
   workToReview,
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
+import {
+  type BuildPlan,
+  furnishedHome,
+  groundBlockers,
+  navBlockers,
+  type PlacedFurniture,
+  stationKindOf,
+  type Vec2,
+} from "@cribbit/crib/ground";
 
-import type { Vec2 } from "../building/geometry/vec2";
-import { navBlockers } from "../building/navigation/navBlockers";
-import type { BuildPlan } from "../building/plan/buildPlan";
 import { chattingAt } from "../chats/speech";
 import { auraOf } from "../critters/needs/aura";
 import { critterPlaces } from "../critters/places/critterPlaces";
-import { furnishedHome } from "../critters/places/furnishedHome";
 import { cookingAt } from "../critters/places/kitchenPlaces";
-import { stationKindOf } from "../critters/places/stations";
-import { groundBlockers } from "../critters/walking/meadowGrounds";
-import type { PlacedFurniture } from "../furniture/footprint";
 import { tankLooksAt, tankLooksFrom } from "../furniture/tankLooks";
 import { HeldStill } from "../FurnitureModel/heldStill";
 import { petHaunts } from "../pets/petPlaces";

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { startingPurse } from "@cribbit/crib/firestore";
+import { emptyPlan } from "@cribbit/crib/ground";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
 import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
 import { acornSettings } from "@cribbit/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
-import { emptyPlan } from "../../building/plan/buildPlan";
 import { built, p, wallBetween } from "../../building/planFixtures.test-utils";
 import { createFirestoreCribStore } from "./firestoreCribStore";
 import { watchCrib } from "./watchCrib.test-utils";

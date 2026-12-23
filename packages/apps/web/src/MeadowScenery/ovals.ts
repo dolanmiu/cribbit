@@ -1,6 +1,4 @@
-import type { Path } from "../building/geometry/polyline";
-import type { Vec2 } from "../building/geometry/vec2";
-import { hills } from "./sceneryLayout";
+import { hills, type Path, type Vec2 } from "@cribbit/crib/ground";
 
 /** A path round an oval, all the way back to where it began, or only the `part` of it from `start`. */
 export const ovalPath = (

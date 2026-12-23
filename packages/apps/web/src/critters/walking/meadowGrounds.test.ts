@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import type { Vec2 } from "../../building/geometry/vec2";
-import { findPath } from "../../building/navigation/findPath";
-import { isStepBlocked } from "../../building/navigation/navNeighbours";
+import {
+  findPath,
+  groundBlockers,
+  isStepBlocked,
+  meadowGrounds,
+  needSeat,
+  outTray,
+  standAt,
+  stations,
+  swimSeat,
+  taskBoard,
+  type Vec2,
+} from "@cribbit/crib/ground";
+
 import { critterPlaces, wanderEvery } from "../places/critterPlaces";
-import { needSeat, swimSeat } from "../places/needSpots";
-import { stations } from "../places/stations";
-import { outTray, standAt, taskBoard } from "../places/workYard";
-import { groundBlockers, meadowGrounds } from "./meadowGrounds";
 
 const household = 5;
 const blockers = groundBlockers(household);

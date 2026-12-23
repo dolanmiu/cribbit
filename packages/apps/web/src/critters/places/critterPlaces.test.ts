@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { fixtureUnder } from "../../building/lot/fixtures";
-import { meadowLot } from "../../building/lot/meadowLot";
-import { emptyPlan } from "../../building/plan/buildPlan";
+import {
+  deskSpot,
+  emptyPlan,
+  fixtureUnder,
+  furnishedHome,
+  isTaken,
+  meadowLot,
+  needSeat,
+  type PlacedFurniture,
+  standAt,
+  stations,
+} from "@cribbit/crib/ground";
+
 import { p } from "../../building/planFixtures.test-utils";
-import type { PlacedFurniture } from "../../furniture/footprint";
 import { critterPlaces, type PlaceableCritter, wanderEvery } from "./critterPlaces";
-import { furnishedHome, isTaken } from "./furnishedHome";
 import { cookingAt } from "./kitchenPlaces";
-import { needSeat } from "./needSpots";
-import { stations } from "./stations";
-import { deskSpot, standAt } from "./workYard";
 
 const household = [
   { id: "pip", status: "working", activity: null, tending: null },

@@ -7,11 +7,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@cribbit/core/ui/components/tooltip";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
 import type { BuildTool } from "../building/mode/buildTools";
 import type { OpenCrib } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";
-import type { PlacedFurniture } from "../furniture/footprint";
 import type { BuyMode } from "../furniture/useBuyMode";
 import { useMeadowLife } from "../meadowLife/useMeadowLife";
 import { BuildPalette } from "./BuildPalette/BuildPalette";

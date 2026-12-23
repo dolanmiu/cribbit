@@ -1,14 +1,6 @@
 import type { QueuedTask } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
-
-import type { Vec2 } from "../building/geometry/vec2";
-
-/**
- * The raised bed beyond the work yard where finished work blooms. It lies off
- * the lot and the ground critters walk, so nothing is built or walked through
- * it, and in view of the camera's first look at the meadow.
- */
-export const gardenBed = { minX: 8.4, maxX: 9.6, minZ: -1.8, maxZ: 1.8 } as const;
+import { gardenBed, type Vec2 } from "@cribbit/crib/ground";
 
 const columns = 3;
 const rows = 8;

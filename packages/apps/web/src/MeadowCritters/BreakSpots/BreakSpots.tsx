@@ -1,4 +1,5 @@
-import { chatBench, needSpots } from "../../critters/places/needSpots";
+import { chatBench, needSpots } from "@cribbit/crib/ground";
+
 import { Butterflies } from "./Butterflies/Butterflies";
 
 const wood = "#d4a47c";
