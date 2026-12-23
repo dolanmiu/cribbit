@@ -54,6 +54,24 @@ describe("runLaunchedAgent", () => {
       summary: "The agent stopped unexpectedly (exit 3): ANTHROPIC_API_KEY is not set",
     });
   });
+
+  it("ends the task when the agent answers with an error but stays running", async () => {
+    const answers = [
+      "require('node:readline').createInterface({ input: process.stdin }).on('line', (line) => {",
+      "  const { id, method } = JSON.parse(line);",
+      "  const answer = method === 'initialize'",
+      "    ? { result: { protocolVersion: 1 } }",
+      "    : { error: { code: -32603, message: 'Internal error: You have hit your limit' } };",
+      "  console.log(JSON.stringify({ jsonrpc: '2.0', id, ...answer }));",
+      "});",
+      "setInterval(() => {}, 1000);",
+    ].join("\n");
+
+    expect(await runLaunchedAgent([process.execPath, "-e", answers], task)).toMatchObject({
+      ok: false,
+      summary: "The agent hit an error: You have hit your limit",
+    });
+  });
 });
 
 /**

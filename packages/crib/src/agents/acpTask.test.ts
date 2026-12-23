@@ -238,6 +238,23 @@ describe("runAcpTask", () => {
     ]);
   });
 
+  it.each([
+    [RequestError.internalError(undefined, "You've hit your limit"), "You've hit your limit"],
+    [RequestError.internalError({ details: "Overloaded" }), "Overloaded"],
+    [new TypeError("no such tool"), "no such tool"],
+    [RequestError.internalError(), "The agent hit an error it didn't explain."],
+  ])("fails with what the agent said went wrong, though it's still running", async (error, why) => {
+    const { given } = task();
+    const failing = fakeAgent(async () => {
+      throw error;
+    });
+
+    expect(await runAcpTask(failing, given)).toMatchObject({
+      ok: false,
+      summary: expect.stringContaining(why),
+    });
+  });
+
   it("says when an agent needs signing in first", async () => {
     const { given } = task();
     const needsSignIn = agent({ name: "locked" })
