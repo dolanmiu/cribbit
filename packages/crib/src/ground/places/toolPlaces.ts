@@ -6,7 +6,7 @@ import { distance, type Vec2 } from "../geometry/vec2";
 import type { BuildPlan } from "../plan/buildPlan";
 import { furnishedHome } from "./furnishedHome";
 import { isStation, stations } from "./stations";
-import { outTray, standAt, taskBoard, type YardFitting } from "./workYard";
+import { deskSpot, outTray, standAt, taskBoard, type YardFitting } from "./workYard";
 
 /**
  * Where a tool is used: at one piece of furniture, such as the kanban board it
@@ -18,12 +18,17 @@ export type Destination =
   | { readonly kind: FurnitureKind }
   | { readonly yard: YardPlace };
 
+/** Another critter's desk, where one goes to ask it something. */
+export type Neighbour = { readonly critterId: string };
+
 /** Where a critter stands to use a tool, and what it stands at. */
 export type ToolPlace = {
   /** The piece, or `null` for one of the yard's own fittings. */
   readonly furnitureId: string | null;
   /** The yard's fitting, or `null` for a piece. */
   readonly yard: YardPlace | null;
+  /** The critter whose desk it's at, asking it something, or `null` anywhere else. */
+  readonly visiting: string | null;
   readonly spot: Vec2;
   readonly facing: number;
 };
@@ -49,8 +54,36 @@ const inYard = (place: YardPlace, isFree: (spot: Vec2) => boolean): ToolPlace =>
   return {
     furnitureId: null,
     yard: place,
+    visiting: null,
     spot: spots.find(isFree) ?? spots[0],
     facing: fitting.standFacing,
+  };
+};
+
+/** How far to either side of a critter at its desk a visitor stands, clear of the desk itself. */
+const visitorBeside = 0.55;
+
+/**
+ * Where a critter stands to ask `critterId`, whose desk is the `slot`th,
+ * something: beside it, turned towards it, on whichever side is free.
+ */
+export const visitorPlace = (
+  critterId: string,
+  slot: number,
+  taken: readonly Vec2[] = [],
+): ToolPlace => {
+  const desk = deskSpot(slot);
+  const sides = [visitorBeside, -visitorBeside];
+  const isFree = (side: number): boolean =>
+    taken.every((other) => distance(other, { x: desk.x + side, z: desk.z }) > elbowRoom);
+  const side = sides.find(isFree) ?? visitorBeside;
+
+  return {
+    furnitureId: null,
+    yard: null,
+    visiting: critterId,
+    spot: { x: desk.x + side, z: desk.z },
+    facing: (-Math.sign(side) * Math.PI) / 2,
   };
 };
 
@@ -91,7 +124,7 @@ export const toolPlaceAt = (
       ? at
       : { x: at.x + Math.cos(facing) * besideBy, z: at.z - Math.sin(facing) * besideBy };
 
-    return { furnitureId, yard: null, spot: beside, facing };
+    return { furnitureId, yard: null, visiting: null, spot: beside, facing };
   }
 
   if ("kind" in to && isStation(to.kind)) {

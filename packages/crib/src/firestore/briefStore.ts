@@ -4,6 +4,7 @@ import {
   type Firestore,
   getDoc,
   onSnapshot,
+  type QueryDocumentSnapshot,
   type QuerySnapshot,
   serverTimestamp,
   setDoc,
@@ -22,6 +23,10 @@ const briefOf = (critterId: string, data: BriefDocument): StoredBrief => {
 
   return { critterId, prompt, workstation, writtenBy };
 };
+
+/** Who every critter somebody has described is. */
+export const briefsOf = (docs: readonly QueryDocumentSnapshot[]): StoredBrief[] =>
+  docs.map((each) => briefOf(each.id, each.data() as BriefDocument));
 
 /** Reading and changing who each critter in a crib is. */
 export type BriefStore = {
@@ -58,8 +63,7 @@ export const createBriefStore = (db: Firestore): BriefStore => {
     watch(cribId, onChange, onError) {
       return onSnapshot(
         collection(db, cribChildPath(cribId, "briefs")),
-        (snapshot: QuerySnapshot) =>
-          onChange(snapshot.docs.map((each) => briefOf(each.id, each.data() as BriefDocument))),
+        (snapshot: QuerySnapshot) => onChange(briefsOf(snapshot.docs)),
         onError,
       );
     },

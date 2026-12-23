@@ -165,6 +165,8 @@ export const useCheckoutRunner = ({
         merge: mergeIn(checkout.path, machine),
         briefs: cribs.briefs,
         emptyFolder: chatFolder,
+        consults: cribs.consults,
+        sheets: cribs.sheets,
         agent,
         runAgent,
         turns,

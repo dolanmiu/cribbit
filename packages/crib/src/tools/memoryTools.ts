@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { limits, sheetSettings } from "@cribbit/models";
 
+import { memoryNoteId } from "../consults/memoryNote";
 import type { HouseholdStore } from "../firestore/householdStore";
 import { type Sheet, sheetProblem, sheetsIn } from "../furniture/sheets";
 import type { NoteToolsContext } from "./noteTools";
@@ -13,13 +14,6 @@ import { said } from "./said";
 export type MemoryToolsContext = NoteToolsContext & {
   readonly household: Pick<HouseholdStore, "read">;
 };
-
-/**
- * The note a critter keeps its memory in. Its id is the critter's own, so
- * the memory is found again wherever it was filed, and no critter keeps two.
- */
-export const memoryNoteId = (critterId: string): string =>
-  `memory-${critterId}`.slice(0, limits.id);
 
 const nowhere =
   "No filing cabinet stands in the crib, so there's nowhere to keep a memory: the household " +

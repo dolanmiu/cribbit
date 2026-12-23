@@ -20,6 +20,7 @@ import { whereCrittersRun } from "../../crib/runner/whereCrittersRun";
 import type { Critter } from "../../critters/critter";
 import { KeepsakeItem } from "../KeepsakeItem/KeepsakeItem";
 import { BriefLine } from "./BriefLine/BriefLine";
+import { ConsultNote } from "./ConsultNote/ConsultNote";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
 import { QuietNotice } from "./QuietNotice/QuietNotice";
 import { taskList } from "./TasksPanel/taskList";
@@ -73,7 +74,8 @@ const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
  * sits above both, so it is answered whichever view is up, and then the
  * earliest of its finished work nobody has looked over yet, one at a time.
  * An agent gone quiet at work is said there too, with a way to stop it. Who
- * the critter is heads the card, since it's what its agent goes by.
+ * the critter is heads the card, since it's what its agent goes by. What it
+ * last asked another critter, or was asked, comes after whatever waits on you.
  */
 export const CritterCard = ({
   critter,
@@ -160,6 +162,8 @@ export const CritterCard = ({
             }}
           />
         )}
+
+        <ConsultNote crib={crib} critterId={critter.id} />
 
         <TabsContent className="critter-card__panel" value="needs">
           <NeedsPanel critter={critter} />

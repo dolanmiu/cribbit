@@ -6,6 +6,7 @@ import {
   cardSchema,
   chatSchema,
   collections,
+  consultSchema,
   cribSchema,
   critterSchema,
   furnitureSchema,
@@ -239,6 +240,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isChat(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), chatSchema)));
+  }
+
+  get isConsult(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), consultSchema)));
   }
 
   get isRunner(): BooleanFunction {

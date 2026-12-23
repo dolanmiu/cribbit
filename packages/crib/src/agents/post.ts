@@ -1,4 +1,4 @@
-import { isDescribed, roleOf, type StoredBrief } from "../briefs/briefs";
+import { ownRole, type StoredBrief } from "../briefs/briefs";
 import type { Workplace } from "./workplace";
 
 /**
@@ -57,7 +57,7 @@ export const postFor = async (options: PostOptions): Promise<Post> => {
   if (own && brief?.workstation !== "writing-desk") {
     return {
       ...(await options.atComputer()),
-      role: isDescribed(brief) ? roleOf(name, brief) : null,
+      role: ownRole(name, brief, uid),
       villageToolsOnly: false,
     };
   }
@@ -66,7 +66,7 @@ export const postFor = async (options: PostOptions): Promise<Post> => {
     cwd: await options.emptyFolder(),
     brief: "",
     leave: async () => null,
-    role: own && isDescribed(brief) ? roleOf(name, brief) : null,
+    role: ownRole(name, brief, uid),
     villageToolsOnly: true,
   };
 };

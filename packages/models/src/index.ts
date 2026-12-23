@@ -36,6 +36,8 @@ export type { HookDocument } from "./hook";
 export { hookDocumentId, hookMinutes, hookSchema } from "./hook";
 export type { ChatDocument } from "./chat";
 export { chatDocumentId, chatSchema, chatSettings } from "./chat";
+export type { ConsultDocument } from "./consult";
+export { consultSchema, consultSettings } from "./consult";
 export type { KeepsakeDocument, KeepsakePlace } from "./keepsake";
 export type { LarderChangeKind, LarderDocument } from "./larder";
 export { larderChangeKinds, larderSchema, mostOfOneGrocery } from "./larder";

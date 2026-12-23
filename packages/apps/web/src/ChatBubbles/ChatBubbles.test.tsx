@@ -80,6 +80,36 @@ describe("ChatBubbles", () => {
     expect(screen.queryByText("Sign in again.")).not.toBeInTheDocument();
   });
 
+  it("shows what one critter asks another before any chat, with one bubble each", () => {
+    const consult = {
+      askId: "ask-1",
+      from: "pip",
+      to: "clover",
+      question: "When is the boiler due?",
+      answer: null,
+      over: false,
+      askedAtMs: Date.now(),
+      updatedAtMs: Date.now(),
+    };
+    const shown = (answer: string | null) => (
+      <ChatBubbles
+        bubbles={new Map()}
+        chats={[chat(["Morning!", "Hello, Pip."])]}
+        consults={[{ ...consult, answer, over: answer !== null }]}
+        critters={critters}
+      />
+    );
+    const { rerender } = render(shown(null));
+
+    expect(screen.getByText("When is the boiler due?")).toHaveTextContent("Pip: When is");
+    expect(screen.getByText("Clover is thinking what to say")).toBeInTheDocument();
+    expect(screen.queryByText("Hello, Pip.")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+
+    rerender(shown("In March."));
+    expect(screen.getByText("In March.")).toHaveTextContent("Clover: In March.");
+  });
+
   it("lets the meadow go of a bubble once it comes down", () => {
     const bubbles = new Map<string, HTMLElement>();
     const { rerender } = render(

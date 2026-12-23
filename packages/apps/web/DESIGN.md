@@ -501,6 +501,7 @@ Icons are authored in one recipe: a 24px grid, round caps and joins, no fill, a 
 - **Look:** Warm paper (#fff9e8) with a 1.5px ink edge, a 1rem radius, a soft shadow and a small tail pointing down at whoever is speaking; the line in 0.85rem Kalam ink, up to 15rem wide and wrapping. Each new line pops up from its tail.
 - **Thinking:** Whoever's agent is thinking of the next line has a small bubble of muted dots that breathe.
 - **Side by side:** Two bubbles over heads close together lean apart, the left one left, each tail near its inner corner, so neither covers the other.
+- **Asking a neighbour:** A critter that has walked over to another's desk holds its question in the same bubble while the other's dots breathe, then the answer takes their place for fifteen seconds. Both are cut to about 160 characters, and the critters' cards hold the whole of them in a muted hairline card: nothing in it waits on you, so it carries no terracotta.
 - **Table talk:** Critters sat at the same dining table chat over their meal in the same bubbles, one line at a time, each up for five seconds: small talk ("Could you pass the salt?", "How did your task go?") or a word on what they're eating ("Mmm, pancakes!"). A critter in an agents' chat says that instead.
 
 ### Camera

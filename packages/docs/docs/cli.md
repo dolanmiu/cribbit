@@ -317,8 +317,9 @@ Cribbit credentials of its own. See [Crib tools](./crib-tools.md) for each tool'
   copies a board, and **`keep_note_here`** stops copying it.
 - **`read_whiteboard`** reads a whiteboard's diagrams and their Mermaid source,
   **`draw_diagram`** draws one or redraws it, and **`erase_diagram`** takes one away.
-- **`list_critters`** lists the household's critters and what each has on, and **`queue_task`**
-  gives one a task, so an agent can share a job out between checkouts.
+- **`list_critters`** lists the household's critters, what each is there for and what it has on.
+  **`ask_critter`** walks over to one and asks it something, and **`queue_task`** gives one a task,
+  so an agent can share a job out between checkouts.
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.

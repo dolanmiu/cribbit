@@ -137,6 +137,12 @@ Crypto, which both have too.
   (`whoseTurn`), whether a chat is still going (`chatIsLive`), who a critter
   could chat with (`chatPartner`), what its agent is asked for a line
   (`chatPrompt`), and how its answer is tidied into one (`chatLine`).
+- `consults/consults.ts` is one critter asking another something
+  (`StoredConsult`): whether it's still waited on (`isWaitedOn`), who has
+  been asked (`askedOf`), what the asked critter's agent is told
+  (`consultPrompt`: what it remembers and finished lately) and how its answer
+  is tidied (`answerFrom`). `consults/memoryNote.ts` is the id of the note a
+  critter's memory is kept in.
 - `keepsakes/keepsakes.ts` says where a keepsake is kept (`keepsakePlace`:
   a web address or a file's full path) and why one can't be left
   (`keepsakeProblem`).
@@ -194,7 +200,14 @@ Crypto, which both have too.
   critter to where it's used before the tool does anything, by the same
   path-finding the meadow draws, writing the critter's `errand` for every
   player to follow. A tool that must happen somewhere awaits `goTo` before
-  its work, never after. Starting the agent is the
+  its work, never after. `goTo` also takes a neighbour, whose desk it walks to
+  (`visitorPlace`). `callers.ts` (`createCallers`) has a critter's visitors and
+  its tools take turns, and lets one that's out asking itself answer from where
+  it stands, so two asking each other never wait for good. `answering.ts`
+  (`startAnswering`) has the critter's own agent answer a visitor, with no
+  tools or files, so an answer holds nothing the crib couldn't read already.
+  It never waits for one of `turns`: whoever asked is holding it.
+  Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
   asks its Rust side to. Beyond its tasks, `startChatter` has the critter's
   agent chat with a neighbour's on its social breaks (`chatPartner`, then a
@@ -233,7 +246,9 @@ Crypto, which both have too.
   keepsakes, and shares work out (`taskTools`: `list_critters` reads the
   household through `householdStore`, and `queue_task` queues a task for
   another critter, marked `queuedBy`, within `sharingLimits`, perhaps
-  waiting for other tasks it names in `after`). `cribToolsOn` makes them afresh for each agent, on a Firestore
+  waiting for other tasks it names in `after`), and asks another critter
+  something (`askTools`: `ask_critter`, only for an agent with a critter to
+  walk over). `cribToolsOn` makes them afresh for each agent, on a Firestore
   connection, as whoever runs the critter, and `withErrands` wraps every tool so it takes its turn as one of the
   critter's errands: a tool that works at a piece awaits `goTo` first, then
   reads afresh what it's about to change, since the walk took a while. An
@@ -281,6 +296,8 @@ Crypto, which both have too.
   leaves keepsakes, and finds the task a critter's agent has in hand.
   `createBriefStore` reads, follows and writes who each critter is.
   `createChatStore` follows chats, starts one and adds each line.
+  `createConsultStore` follows what critters ask each other, asks, answers and
+  gives up, each only while the question is still the one open.
   `createLarderStore` follows the larder and delivers an order, a grocery at
   a time, each paid for in the write that delivers it. `createTankStore`
   follows every tank's upkeep and writes the minute of a care, as whoever did

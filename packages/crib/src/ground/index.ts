@@ -80,7 +80,13 @@ export {
   stationKinds,
   stations,
 } from "./places/stations";
-export { type Destination, type ToolPlace, toolPlaceAt } from "./places/toolPlaces";
+export {
+  type Destination,
+  type Neighbour,
+  type ToolPlace,
+  toolPlaceAt,
+  visitorPlace,
+} from "./places/toolPlaces";
 export {
   deskReach,
   deskSize,

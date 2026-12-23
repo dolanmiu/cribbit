@@ -3,12 +3,19 @@ import { limits } from "@cribbit/models";
 
 import type { Vec2 } from "../ground/geometry/vec2";
 import { navBlockers } from "../ground/navigation/navBlockers";
-import { type Destination, type ToolPlace, toolPlaceAt } from "../ground/places/toolPlaces";
+import {
+  type Destination,
+  type Neighbour,
+  type ToolPlace,
+  toolPlaceAt,
+  visitorPlace,
+} from "../ground/places/toolPlaces";
 import { deskSpot, meetingPoint, taskBoard } from "../ground/places/workYard";
 import { type BuildPlan, emptyPlan } from "../ground/plan/buildPlan";
 import { type Journey, journeyAt, planJourney, walkSeconds } from "../ground/walking/journey";
 import { groundBlockers } from "../ground/walking/meadowGrounds";
 import type { RunningCrib } from "../runningCrib";
+import { type Callers, createCallers } from "./callers";
 import { waitAtMost } from "./waitAtMost";
 
 /**
@@ -30,11 +37,12 @@ export type ToolErrands = {
     problemOf: (result: Result) => string | null,
   ) => Promise<Result>;
   /**
-   * Walks the critter to where the tool under way is used, settling once it's
-   * there. Fails, saying why, if there's no such piece or no way to it, so the
-   * tool goes unused.
+   * Walks the critter to where the tool under way is used, or to another
+   * critter's desk to ask it something, settling once it's there. Fails,
+   * saying why, if there's no such piece or no way to it, so the tool goes
+   * unused.
    */
-  readonly goTo: (to: Destination) => Promise<void>;
+  readonly goTo: (to: Destination | Neighbour) => Promise<void>;
 };
 
 /** A critter's errands as its task runner keeps them, along with where its status sends it. */
@@ -45,6 +53,8 @@ export type Errands = ToolErrands & {
   readonly start: () => void;
   /** Has the critter come to you with a question, once it's done with the tool in hand, and then go back. */
   readonly meanwhile: <Result>(ask: () => Promise<Result>) => Promise<Result>;
+  /** Has the critter answer another at its desk, between tools, whether or not it has a task. */
+  readonly receive: Callers["receive"];
   /** The task is over: a tool under way is dropped, and none is used until the next. */
   readonly stop: () => void;
 };
@@ -109,12 +119,18 @@ export const createErrands = ({
   plan = () => emptyPlan,
   send,
 }: ErrandOptions): Errands => {
+  const callers = createCallers();
   let task: AbortController | null = null;
   let queue: Promise<void> = Promise.resolve();
   let walk: { readonly journey: Journey; readonly setOffMs: number } | null = null;
   /** Where it's standing to use a tool, or still standing after one; `null` at its desk. */
   let at: ToolPlace | null = null;
-  let call: { readonly tool: string; readonly signal: AbortSignal; walked: boolean } | null = null;
+  let call: {
+    readonly tool: string;
+    readonly signal: AbortSignal;
+    readonly putDown: () => void;
+    walked: boolean;
+  } | null = null;
   let shown: AgentErrand | null = null;
   let leaving: ReturnType<typeof setTimeout> | undefined;
 
@@ -153,13 +169,32 @@ export const createErrands = ({
   };
 
   /** Where the tool at `to` is used from here, or why it can't be. */
-  const placeAt = (to: Destination): ToolPlace | string => {
+  const placeAt = (to: Destination | Neighbour): ToolPlace | string => {
     const known = crib();
-    const taken = (known?.critters ?? []).flatMap(({ id, errand }) =>
+    const household = known?.critters ?? [];
+    const taken = household.flatMap(({ id, errand }) =>
       id === critterId || errand === null || errand.over ? [] : [errand.spot],
     );
 
+    if ("critterId" in to) {
+      const slot = household.findIndex(({ id }) => id === to.critterId);
+      const desks = household.flatMap(({ id }, other) =>
+        id === critterId || other === slot ? [] : [deskSpot(other)],
+      );
+
+      return slot === -1
+        ? "That critter has left the crib."
+        : visitorPlace(to.critterId, slot, [...taken, ...desks]);
+    }
+
     return toolPlaceAt(to, here(), known?.furniture ?? [], plan(), taken);
+  };
+
+  /** What the household reads it's doing: the tool in hand, or who it's asking. */
+  const saying = (tool: string, visiting: string | null): string => {
+    const name = crib()?.critters.find(({ id }) => id === visiting)?.name;
+
+    return name === undefined ? tool : `Asking ${name}`;
   };
 
   const inTurn = <Result>(work: () => Promise<Result>): Promise<Result> => {
@@ -219,6 +254,7 @@ export const createErrands = ({
 
     meanwhile: (ask) =>
       inTurn(async () => {
+        await callers.gone();
         clearTimeout(leaving);
         at = null;
         shown = null;
@@ -231,6 +267,8 @@ export const createErrands = ({
         }
       }),
 
+    receive: callers.receive,
+
     stop: () => {
       clearTimeout(leaving);
       task?.abort();
@@ -241,6 +279,8 @@ export const createErrands = ({
 
     run: (tool, signal, work, problemOf) =>
       inTurn(async () => {
+        await callers.gone();
+
         const during = task;
 
         if (during === null) {
@@ -253,7 +293,13 @@ export const createErrands = ({
 
         const stopping = new AbortController();
         const stop = (): void => stopping.abort();
-        const mine = { tool: tool.slice(0, limits.tool), signal: stopping.signal, walked: false };
+        const putDown = callers.takeUp();
+        const mine = {
+          tool: tool.slice(0, limits.tool),
+          signal: stopping.signal,
+          putDown,
+          walked: false,
+        };
         let problem: string | null = null;
 
         signal.addEventListener("abort", stop, { once: true });
@@ -273,6 +319,7 @@ export const createErrands = ({
           signal.removeEventListener("abort", stop);
           during.signal.removeEventListener("abort", stop);
           call = null;
+          putDown();
 
           if (task === during) {
             finish(mine.tool, mine.walked, problem === null ? null : inOneLine(problem));
@@ -293,8 +340,16 @@ export const createErrands = ({
         throw new Error(calledOff);
       }
 
-      const isThere = at?.furnitureId === place.furnitureId && at.yard === place.yard;
-      const { spot, facing, yard, furnitureId } = isThere && at !== null ? at : place;
+      // Out asking somebody something, it can still be asked something itself.
+      if (place.visiting !== null) {
+        mine.putDown();
+      }
+
+      const isThere =
+        at?.furnitureId === place.furnitureId &&
+        at.yard === place.yard &&
+        at.visiting === place.visiting;
+      const { spot, facing, yard, furnitureId, visiting } = isThere && at !== null ? at : place;
 
       if (isThere && mine.walked) {
         return;
@@ -302,11 +357,19 @@ export const createErrands = ({
 
       clearTimeout(leaving);
       mine.walked = true;
-      at = { spot, facing, yard, furnitureId };
+      at = { spot, facing, yard, furnitureId, visiting };
 
       const seconds = isThere ? 0 : walkTo(spot, facing);
       const written = show(
-        { tool: mine.tool, yard, spot, facing, seconds, over: false, problem: null },
+        {
+          tool: saying(mine.tool, visiting),
+          yard,
+          spot,
+          facing,
+          seconds,
+          over: false,
+          problem: null,
+        },
         furnitureId,
       );
 

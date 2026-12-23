@@ -590,6 +590,35 @@ A plugin's tools reach the agent the same way. The runner connects to the plugin
 server of its own beside the crib's tools that offers the same tools and passes each call on once the
 critter is there (`createPluginRelay`). The sign-in's token stays with the runner.
 
+### Asking another critter
+
+An agent asks another critter something with `ask_critter`
+([Crib tools](./crib-tools.md#asking-another-critter)), which is an errand like any other, to a spot
+beside that critter's desk. Once there, the runner writes the question to
+`cribs/{cribId}/consults/{critterId}`, under the critter asking. There's one document per critter,
+which its next question writes over, so they never pile up, and `askId` tells one question from the
+next.
+
+The runner holding the critter asked follows the collection, and answers (`startAnswering`):
+
+1. It lets the critter finish the tool in its hands, and keeps its next one waiting (`createCallers`).
+2. It starts the critter's own agent in an empty folder with no tools, refusing whatever it asks to
+   do. The agent gets the question, what the critter remembers, what it finished lately
+   (`consultPrompt`), and its description if its own person wrote it.
+3. It writes the answer, up to 1,500 characters, or that it couldn't.
+
+The runner that asked hands the answer to its agent. After `answerWithinSeconds` (180) it gives up
+and says so. An open question that old is over even if nobody closed it, as when a terminal quits.
+
+Two things would leave critters waiting on each other for good, so neither can happen. A critter
+that's out asking somebody something itself, or waiting for your answer, answers from where it
+stands. And answering doesn't take one of the computer's turns to run an agent, since the critter
+asking already holds one.
+
+Nothing is written about where the critter asked stands. Every player's meadow reads the open
+question and has it at its desk, turned to its visitor. The rules let only whoever runs a critter ask
+as it, and only whoever runs the critter asked answer, once.
+
 A critter on a break uses built furniture the same way: a bed to nap in, a snack table, a toy
 chest, television, pool table or swimming pool to play, a fish tank or terrarium to watch, a tea
 table, or an armchair, sofa or beanbag to get cosy in, and the bathroom's shower or bath, towel rail and basin to wash.

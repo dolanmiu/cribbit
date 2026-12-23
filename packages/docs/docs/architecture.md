@@ -104,6 +104,7 @@ and the rules are generated from those schemas.
 | `sheets/{id}`        | A filing cabinet's note or a whiteboard's diagram                                  |
 | `plugins/{id}`       | A remote MCP server added to the crib: its address and piece, never a secret       |
 | `chats/{id}`         | Two critters' agents chatting on the bench, one document per pair                  |
+| `consults/{id}`      | What a critter last asked another, and the answer, one document per critter asking |
 | `runners/{id}`       | One copy of Cribbit running the crib, alive while it beats                         |
 | `leases/{critterId}` | Which runner runs a critter                                                        |
 

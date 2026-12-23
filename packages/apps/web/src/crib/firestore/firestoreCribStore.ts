@@ -5,12 +5,14 @@ import {
   answerQuestion,
   createBriefStore,
   createChatStore,
+  createConsultStore,
   createFurnishingsStore,
   createKeepsakeStore,
   createLarderStore,
   createPetStore,
   createPluginStore,
   createRunnerWrites,
+  createSheetStore,
   createTankStore,
   createTaskWrites,
   freshTank,
@@ -69,6 +71,8 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
   return {
     chats: createChatStore(db),
+    consults: createConsultStore(db),
+    sheets: createSheetStore(db),
     keepsakes: createKeepsakeStore(db),
     briefs: createBriefStore(db),
     async openCrib(account, preferred) {

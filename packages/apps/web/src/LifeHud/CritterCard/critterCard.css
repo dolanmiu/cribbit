@@ -108,4 +108,9 @@
   .critter-card {
     --critter-card-body: auto;
   }
+
+  /* No wider than the card, whatever line in it doesn't wrap, such as who the critter is. */
+  .critter-card__tabs.critter-card__tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

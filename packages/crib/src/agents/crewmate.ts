@@ -2,7 +2,9 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 
 import type { Crewmate } from "../checkouts/crew";
 import type { BriefStore } from "../firestore/briefStore";
+import type { ConsultStore } from "../firestore/consultStore";
 import type { StoredPlugin } from "../firestore/pluginStore";
+import type { SheetStore } from "../firestore/sheetStore";
 import { furnitureSpecs } from "../furniture/catalogue";
 import type { BuildPlan } from "../ground/plan/buildPlan";
 import type { PluginRelay, RelayPlugins } from "../plugins/pluginRelay";
@@ -10,6 +12,7 @@ import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { HostCribTools } from "../tools/cribToolsOn";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
+import { startAnswering } from "./answering";
 import type { AgentChoice } from "./knownAgents";
 import { pluginServers } from "./pluginServers";
 import { createTaskRunner } from "./taskRunner";
@@ -39,6 +42,12 @@ export type CrewmateOptions = {
   readonly briefs?: Pick<BriefStore, "read">;
   /** An empty folder on this computer, where a critter at a writing desk works. */
   readonly emptyFolder?: () => Promise<string>;
+  /**
+   * What critters walk over and ask each other, and the notes a critter's
+   * memory is kept in. Without them, `briefs` and `emptyFolder`, it never answers.
+   */
+  readonly consults?: Pick<ConsultStore, "watch" | "answer">;
+  readonly sheets?: Pick<SheetStore, "read">;
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** This computer's turns to run an agent, which each task waits for. */
@@ -82,6 +91,9 @@ const messageOf = (error: unknown): string => {
  * What stands in the crib is what its agent can do: a plugin with nowhere to
  * be used, such as a calendar's in a crib with no calendar, is left out until
  * the household buys the piece. The rest are passed on through the critter.
+ *
+ * It answers its neighbours too, when their critters walk over to ask
+ * something (`startAnswering`), whether or not it has a task in hand.
  */
 export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
   const { cribId, uid, crewmate, briefs } = options;
@@ -192,12 +204,37 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     },
   );
 
+  const { consults, sheets, emptyFolder, agent } = options;
+  const answering =
+    consults === undefined ||
+    sheets === undefined ||
+    briefs === undefined ||
+    emptyFolder === undefined
+      ? null
+      : startAnswering({
+          cribId,
+          critterId: crewmate.id,
+          uid,
+          runnerId: options.runner.id,
+          launch: agent.kind === "chosen" ? agent.launch : null,
+          runAgent: options.runAgent,
+          emptyFolder,
+          consults,
+          sheets,
+          brief: () => briefs.read(cribId, crewmate.id),
+          receive: taskRunner.errands.receive,
+          onNote: taskRunner.note,
+        });
+
   return {
-    look: taskRunner.look,
+    look: (crib) => {
+      taskRunner.look(crib);
+      answering?.look(crib);
+    },
     answer: taskRunner.answer,
     note: taskRunner.note,
     stop: async () => {
-      await taskRunner.stop();
+      await Promise.all([taskRunner.stop(), answering?.stop()]);
       await stopRelay().catch(() => {});
       await hosting.then(({ stop }) => stop()).catch(() => {});
     },

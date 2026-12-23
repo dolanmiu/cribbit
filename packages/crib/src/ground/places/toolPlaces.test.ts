@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { PlacedFurniture } from "../furniture/footprint";
+import { findPath } from "../navigation/findPath";
 import { emptyPlan } from "../plan/buildPlan";
+import { groundBlockers, meadowGrounds } from "../walking/meadowGrounds";
 import { stations } from "./stations";
-import { toolPlaceAt } from "./toolPlaces";
-import { outTray, taskBoard } from "./workYard";
+import { toolPlaceAt, visitorPlace } from "./toolPlaces";
+import { deskSpot, outTray, taskBoard } from "./workYard";
 
 const piece = (id: string, kind: PlacedFurniture["kind"], x: number, z = 5): PlacedFurniture => ({
   id,
@@ -38,6 +40,7 @@ describe("toolPlaceAt", () => {
     expect(toolPlaceAt({ kind: "bookshelf" }, from, [], emptyPlan)).toEqual({
       furnitureId: null,
       yard: "bookshelf",
+      visiting: null,
       spot: stations.bookshelf.stand,
       facing: stations.bookshelf.standFacing,
     });
@@ -75,5 +78,34 @@ describe("toolPlaceAt", () => {
     expect(toolPlaceAt({ kind: "calendar" }, from, blocked, emptyPlan)).toBe(
       "Nobody can get to the calendar: the household has to leave room to stand in front of it.",
     );
+  });
+});
+
+describe("visitorPlace", () => {
+  it("stands beside the critter at its desk, turned towards it, on whichever side is free", () => {
+    const desk = deskSpot(1);
+    const first = visitorPlace("bramble", 1);
+    const second = visitorPlace("bramble", 1, [first.spot]);
+
+    expect(first).toMatchObject({ visiting: "bramble", furnitureId: null, yard: null });
+    expect(first.spot.x).toBeGreaterThan(desk.x);
+    expect(first.facing).toBeCloseTo(-Math.PI / 2);
+    expect(second.spot.x).toBeLessThan(desk.x);
+    expect(second.facing).toBeCloseTo(Math.PI / 2);
+  });
+
+  it("can be walked to at every desk in a full yard, from either side", () => {
+    const household = 10;
+    const blockers = groundBlockers(household);
+    const spots = Array.from({ length: household }, (_, slot) => {
+      const right = visitorPlace("bramble", slot);
+
+      return [right.spot, visitorPlace("bramble", slot, [right.spot]).spot];
+    }).flat();
+    const unreachable = spots.filter(
+      (spot) => findPath(blockers, meadowGrounds, taskBoard.stand, spot) === null,
+    );
+
+    expect(unreachable).toEqual([]);
   });
 });

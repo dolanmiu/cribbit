@@ -1,7 +1,13 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { checkoutCritter, furnitureSpecs, lookAgainTitle, type StoredChat } from "@cribbit/crib";
+import {
+  checkoutCritter,
+  furnitureSpecs,
+  lookAgainTitle,
+  type StoredChat,
+  type StoredConsult,
+} from "@cribbit/crib";
 import { knownAgents } from "@cribbit/crib/agents";
 
 import { pip } from "../account/fakeAccounts.test-utils";
@@ -114,6 +120,46 @@ describe("ComputerCheckouts, beyond its tasks", () => {
       chats: false,
       refresh: true,
     });
+  });
+
+  it("has its agent answer a critter that comes to ask its own something", async () => {
+    const computer = fakeComputer();
+    const view = renderCheckouts(computer);
+    let tell: (consults: readonly StoredConsult[]) => void = () => {};
+
+    computer.runAgent.mockResolvedValue({ ok: true, summary: "", said: "In March." });
+    view.cribs.consults.watch.mockImplementation((_cribId, onChange) => {
+      tell = onChange;
+      return () => {};
+    });
+
+    const home = await addBurrow(view);
+    const neighbour = holding(view.cribs, home).critters[0];
+
+    view.change(holding(view.cribs, home));
+    act(() =>
+      tell([
+        {
+          askId: "ask-1",
+          from: neighbour.id,
+          to: home,
+          question: "When is the boiler due?",
+          answer: null,
+          over: false,
+          askedAtMs: Date.now(),
+          updatedAtMs: Date.now(),
+        },
+      ]),
+    );
+
+    await waitFor(() =>
+      expect(view.cribs.consults.answer).toHaveBeenCalledWith("crib-1", neighbour.id, "In March."),
+    );
+    expect(computer.runAgent).toHaveBeenCalledWith(
+      knownAgents.find(({ id }) => id === "codex")?.launch,
+      expect.objectContaining({ cwd: chatFolder, mcpServers: [] }),
+    );
+    expect(await screen.findByText(`Told ${neighbour.name}: In March.`)).toBeInTheDocument();
   });
 
   it("asks its agent to look a hook up again once its time comes round", async () => {

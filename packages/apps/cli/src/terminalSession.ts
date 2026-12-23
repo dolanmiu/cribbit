@@ -12,6 +12,7 @@ import {
   createBoardStore,
   createBriefStore,
   createChatStore,
+  createConsultStore,
   createFurnishingsStore,
   createKeepsakeStore,
   createPluginStore,
@@ -111,6 +112,8 @@ export const startTerminal = (
   const tasks = createTaskWrites(db);
   const keepsakes = createKeepsakeStore(db);
   const briefs = createBriefStore(db);
+  const consults = createConsultStore(db);
+  const sheets = createSheetStore(db);
   let stopped = false;
   let signIn: BrowserSignIn | null = null;
   let stopRunning: (() => Promise<void>) | null = null;
@@ -212,6 +215,8 @@ export const startTerminal = (
         merge: services.merge,
         briefs,
         emptyFolder: async () => services.chatFolder,
+        consults,
+        sheets,
         agent: services.agent,
         runAgent: services.runAgent,
         turns: services.turns,
@@ -242,7 +247,7 @@ export const startTerminal = (
           runnerId: runner.id,
           watch: createFurnishingsStore(db).watch,
           watchBoards: createBoardStore(db).watch,
-          watchSheets: createSheetStore(db).watch,
+          watchSheets: sheets.watch,
           queue: tasks.queue,
           newId: randomUUID,
           now: Date.now,

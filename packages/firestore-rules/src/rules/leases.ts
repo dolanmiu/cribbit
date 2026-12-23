@@ -24,6 +24,20 @@ import type { RootFunctions } from "./rootFunctions";
 import { isLiveRunner, runnerPath } from "./runners";
 
 /**
+ * Whether the person writing runs the critter whose id the rules expression
+ * `critterId` gives, by the lease their runner holds on it. Writes that speak
+ * for a critter's agent go by it.
+ */
+export const runsCritter = (critterId: string): string => {
+  const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(${critterId})`;
+
+  return allOf(
+    `exists(${lease})`,
+    `${field<LeaseDocument>(`get(${lease}).data`, "uid")} == ${signedInUid}`,
+  );
+};
+
+/**
  * Which runner runs each critter. A lease can only name one of the claimant's
  * own live runners, and only for a critter that exists and shares the
  * runner's home: a critter whose agent works in a checkout runs only in that

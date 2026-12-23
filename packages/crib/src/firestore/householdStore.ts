@@ -2,15 +2,17 @@ import { collection, type Firestore, getDocs } from "firebase/firestore";
 
 import { cribChildPath, type CribCollection } from "@cribbit/models";
 
+import type { StoredBrief } from "../briefs/briefs";
 import type { QueuedTask, StoredCritter, StoredRunner } from "../runningCrib";
+import { briefsOf } from "./briefStore";
 import { critterOf, holderOf, runnerOf, taskOf } from "./readCrib";
 
 /** A critter as an agent sharing work out reads it. */
 export type HouseholdCritter = Pick<StoredCritter, "id" | "name" | "species" | "home" | "status">;
 
 /**
- * The household as an agent sharing work out reads it: who's in it, which
- * runner holds each critter, and the work already queued.
+ * The household as an agent sharing work out reads it: who's in it and what
+ * each is there for, which runner holds each, and the work already queued.
  */
 export type Household = {
   readonly critters: readonly HouseholdCritter[];
@@ -18,6 +20,8 @@ export type Household = {
   readonly runners: readonly StoredRunner[];
   /** The runner holding each critter's lease, by the critter's id. */
   readonly holders: ReadonlyMap<string, string>;
+  /** Who each critter somebody has described is. */
+  readonly briefs: readonly StoredBrief[];
 };
 
 /**
@@ -35,11 +39,12 @@ export const createHouseholdStore = (db: Firestore): HouseholdStore => {
 
   return {
     async read(cribId) {
-      const [critters, tasks, runners, leases] = await Promise.all([
+      const [critters, tasks, runners, leases, briefs] = await Promise.all([
         all(cribId, "critters"),
         all(cribId, "tasks"),
         all(cribId, "runners"),
         all(cribId, "leases"),
+        all(cribId, "briefs"),
       ]);
 
       return {
@@ -47,6 +52,7 @@ export const createHouseholdStore = (db: Firestore): HouseholdStore => {
         tasks: tasks.docs.map(taskOf),
         runners: runners.docs.map(runnerOf),
         holders: new Map(leases.docs.map(holderOf)),
+        briefs: briefsOf(briefs.docs),
       };
     },
   };

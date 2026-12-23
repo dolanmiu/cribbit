@@ -153,6 +153,9 @@ once**, **Always allow** (for the rest of the task) or **Don't allow**. Only the
 offers are there. Anyone in the crib can answer, and the first answer to arrive, here or in the
 terminal, is the one the agent gets.
 
+When a critter has [asked another](./crib-tools.md#asking-another-critter) something, or been asked,
+both their cards show the question and the whole answer for the next hour.
+
 ### Who a critter is
 
 A critter that lives in a terminal or the desktop app has an agent, and its card starts with who it is.
@@ -253,6 +256,9 @@ You can read the meadow without opening anything:
   Calendar, uses it, and walks back. The tool waits for the walk, so what you see is the work itself,
   as it happens. Its caption names the tool. If the tool doesn't work, the critter says why in a
   speech bubble. See [Crib tools](./crib-tools.md#tools-wait-for-the-walk).
+- **Asking a neighbour**: a critter that needs to know something another looks after walks over to its
+  desk and asks. Its question shows over its head, then the answer over the other's, and it goes back
+  to work with it. See [Crib tools](./crib-tools.md#asking-another-critter).
 - **Needs you**: it comes to the front of the garden with a terracotta dot over its head.
 - **Gone quiet**: it's working, but its agent hasn't said anything for 10 minutes. It may be stuck,
   or just on a long build. Its card says when its agent last spoke, with **Stop the work** to end
