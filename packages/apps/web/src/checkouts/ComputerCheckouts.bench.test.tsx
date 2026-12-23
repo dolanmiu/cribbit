@@ -7,6 +7,7 @@ import {
   lookAgainTitle,
   type StoredChat,
   type StoredConsult,
+  type StoredSchedule,
 } from "@cribbit/crib";
 import { knownAgents } from "@cribbit/crib/agents";
 
@@ -160,6 +161,49 @@ describe("ComputerCheckouts, beyond its tasks", () => {
       expect.objectContaining({ cwd: chatFolder, mcpServers: [] }),
     );
     expect(await screen.findByText(`Told ${neighbour.name}: In March.`)).toBeInTheDocument();
+  });
+
+  it("queues its critter's work as its schedule says, whoever has the meadow open", async () => {
+    const view = renderCheckouts();
+    let tell: (schedules: readonly StoredSchedule[]) => void = () => {};
+
+    view.cribs.schedules.watch.mockImplementation((_cribId, onChange) => {
+      tell = onChange;
+      return () => {};
+    });
+
+    const home = await addBurrow(view);
+    const schedule: StoredSchedule = {
+      critterId: home,
+      shifts: [
+        {
+          id: "shift-1",
+          days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+          times: [0],
+          task: "Say what's on today",
+          // Last seen to two days ago, before this computer was turned off.
+          startedAtMs: Date.now() - 48 * 60 * 60_000,
+        },
+      ],
+      ask: null,
+      timeZone: "UTC",
+      writtenBy: pip.uid,
+    };
+
+    view.change(holding(view.cribs, home));
+    act(() => tell([{ ...schedule, writtenBy: "someone-else" }]));
+    expect(view.cribs.schedules.start).not.toHaveBeenCalled();
+
+    act(() => tell([schedule]));
+    await waitFor(() =>
+      expect(view.cribs.schedules.start).toHaveBeenCalledWith(
+        "crib-1",
+        pip.uid,
+        expect.objectContaining({ shiftId: "shift-1" }),
+        expect.objectContaining({ critterId: home, title: "Say what's on today" }),
+      ),
+    );
+    expect(await screen.findByText("Time for its shift: Say what's on today")).toBeInTheDocument();
   });
 
   it("asks its agent to look a hook up again once its time comes round", async () => {

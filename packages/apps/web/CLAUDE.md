@@ -186,10 +186,13 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   works the meadow out from the stored crib and runs the single timer between
   changes; `MeadowClock` only displays it.
 - `src/LifeHud/CritterCard` raises the selected critter over the tray in Live
-  mode, as `BuildPalette` does in Build mode: its needs (`NeedsPanel`), or its
+  mode, as `BuildPalette` does in Build mode: its needs (`NeedsPanel`), its
   tasks (`TasksPanel`), where anyone in the crib can queue work for it or take
-  back a task no agent has started. `taskList` decides which tasks it lists.
-  Above either tab it asks what the critter's agent is asking, then brings the
+  back a task no agent has started, or when it works (`SchedulePanel`), which
+  its own person sets in plain words and its agent turns into shifts.
+  `whyNotDirect` says why someone else can't, there and for who it is
+  (`BriefLine`). `taskList` decides which tasks it lists.
+  Above every tab it asks what the critter's agent is asking, then brings the
   earliest of its finished work to look over (`ReviewPrompt`, with the
   keepsakes that task left); work sent back is queued first for the same
   critter (`firstOrder`) by `CribGate`'s `reviewTask`.

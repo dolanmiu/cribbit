@@ -38,6 +38,7 @@ import { createPlantingsRules } from "./plantings";
 import { createPursesRules } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
 import { createRunnersRules } from "./runners";
+import { createSchedulesRules } from "./schedules";
 import { createBoardsRules, createCardsRules, createSheetsRules } from "./storage";
 import { createTalliesRules } from "./tallies";
 import { createTanksRules } from "./tanks";
@@ -236,6 +237,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get briefs(): void {
       return this.defineModel(createBriefsRules(root));
+    }
+
+    get schedules(): void {
+      return this.defineModel(createSchedulesRules(root));
     }
 
     get plugins(): void {

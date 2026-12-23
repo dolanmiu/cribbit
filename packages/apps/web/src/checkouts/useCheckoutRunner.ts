@@ -167,6 +167,7 @@ export const useCheckoutRunner = ({
         emptyFolder: chatFolder,
         consults: cribs.consults,
         sheets: cribs.sheets,
+        schedules: cribs.schedules,
         agent,
         runAgent,
         turns,

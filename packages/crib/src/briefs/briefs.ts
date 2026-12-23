@@ -1,8 +1,5 @@
 import type { BriefDocument } from "@cribbit/models";
 
-import { isLive } from "../runner/runnerDuties";
-import type { RunningCrib } from "../runningCrib";
-
 /** Who a critter is and where it works, as every reader sees it. */
 export type StoredBrief = Pick<BriefDocument, "prompt" | "workstation" | "writtenBy"> & {
   readonly critterId: string;
@@ -14,26 +11,6 @@ export const asItComes = { prompt: "", workstation: "computer" } as const;
 /** Whether a critter has been described, rather than never, or taken back since. */
 export const isDescribed = (brief: Pick<StoredBrief, "prompt"> | null): brief is StoredBrief =>
   brief !== null && brief.prompt.trim() !== "";
-
-/**
- * Whether `uid` may say who a critter is at `nowMs`, as the rules have it: the
- * person whose computer runs the critter now, and while none does, whoever
- * said it last.
- */
-export const mayBrief = (
-  crib: Pick<RunningCrib, "critters" | "runners">,
-  critterId: string,
-  brief: StoredBrief | null,
-  uid: string,
-  nowMs: number,
-): boolean => {
-  const held = crib.critters.find(({ id }) => id === critterId)?.runner ?? null;
-  const runner = crib.runners.find(({ id }) => id === held);
-
-  return runner !== undefined && isLive(runner, nowMs)
-    ? runner.uid === uid
-    : brief?.writtenBy === uid;
-};
 
 /** What a critter at a writing desk is told of how it works, since no files or commands are to hand. */
 const atWritingDesk =

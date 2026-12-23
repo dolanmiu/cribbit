@@ -1,5 +1,15 @@
 export { clockStopsAt, millisecondsPerMinute, minuteAt } from "./clock";
-export { asItComes, isDescribed, mayBrief, roleOf, type StoredBrief } from "./briefs/briefs";
+export { asItComes, isDescribed, roleOf, type StoredBrief } from "./briefs/briefs";
+export { mayDirect } from "./briefs/mayDirect";
+export type { ScheduleEdit } from "./schedules/changeSchedule";
+export {
+  type NewShift,
+  scheduleOf,
+  type StoredSchedule,
+  type StoredShift,
+} from "./schedules/schedules";
+export { nextStart } from "./schedules/shiftTimes";
+export { shiftWords, startWords } from "./schedules/shiftWords";
 export { isWaitedOn, type StoredConsult } from "./consults/consults";
 export {
   type CritterNeeds,

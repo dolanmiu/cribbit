@@ -1,12 +1,13 @@
 import { useState } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import { isDescribed, isLive, mayBrief, type StoredBrief } from "@cribbit/crib";
+import { isDescribed } from "@cribbit/crib";
 import type { NewBrief } from "@cribbit/crib/firestore";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";
 import type { Critter } from "../../../critters/critter";
+import { whyNotDirect } from "../whyNotDirect";
 import { BriefDialog } from "./BriefDialog/BriefDialog";
 
 import "./briefLine.css";
@@ -15,31 +16,6 @@ type BriefLineProps = {
   readonly critter: Critter;
   readonly crib: InhabitedCrib;
   readonly onBrief: (critterId: string, brief: NewBrief) => Promise<void>;
-};
-
-/** Why someone can't change who a critter is, or `null` when they can. */
-const whyNot = (
-  { id, name }: Critter,
-  crib: InhabitedCrib,
-  brief: StoredBrief | null,
-  uid: string,
-): string | null => {
-  const nowMs = Date.now();
-
-  if (mayBrief(crib, id, brief, uid, nowMs)) {
-    return null;
-  }
-
-  const held = crib.critters.find((each) => each.id === id)?.runner;
-  const runner = crib.runners.find((each) => each.id === held && isLive(each, nowMs));
-
-  if (runner !== undefined) {
-    return `${name} runs on ${runner.displayName}'s computer, so only they can change this.`;
-  }
-
-  return brief === null
-    ? `${name} isn't running. Start its terminal or the desktop app to say who it is.`
-    : `${name} isn't running, so only whoever wrote this can change it.`;
 };
 
 /**
@@ -58,7 +34,7 @@ export const BriefLine = ({ critter, crib, onBrief }: BriefLineProps) => {
   }
 
   const brief = crib.briefs.find(({ critterId }) => critterId === id) ?? null;
-  const readOnly = whyNot(critter, crib, brief, account.uid);
+  const readOnly = whyNotDirect(critter, crib, brief, account.uid, "say who it is");
 
   return (
     <div className="brief-line">

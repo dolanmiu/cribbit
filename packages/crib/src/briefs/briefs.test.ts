@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { sampleCrib } from "../sampleCrib.test-utils";
-import { mayBrief, roleOf, type StoredBrief } from "./briefs";
+import { roleOf, type StoredBrief } from "./briefs";
+import { mayDirect } from "./mayDirect";
 
 const nowMs = 1_000_000_000;
 const crib = sampleCrib();
@@ -19,9 +20,9 @@ const by = (writtenBy: string): StoredBrief => ({
   writtenBy,
 });
 const may = (from: ReturnType<typeof runBy>, brief: StoredBrief | null, uid: string) =>
-  mayBrief(from, critter.id, brief, uid, nowMs);
+  mayDirect(from, critter.id, brief, uid, nowMs);
 
-describe("mayBrief", () => {
+describe("mayDirect", () => {
   it("leaves who a critter is to whoever runs it, whoever said it before", () => {
     expect(may(runBy("sam"), null, "sam")).toBe(true);
     expect(may(runBy("sam"), by("ada"), "sam")).toBe(true);

@@ -129,6 +129,13 @@ it did with git, and the task's report starts with that: the commits it made (ho
 of them, and the files they change), and the files it left changed but not committed. You may be
 working in the checkout too, so only files that changed while the task ran count as its own.
 
+### Working to a schedule
+
+A critter can work at set times without being asked, once you [give it a
+schedule](./the-meadow.md#when-a-critter-works) on its card. The terminal keeps it while it's open:
+it says **Time for its shift: …** as each one's work is queued. A shift that came round while the
+terminal was closed starts when you open it, once.
+
 ### Taking a task back
 
 Before and after each task in the checkout itself, the terminal keeps the checkout as it stands as

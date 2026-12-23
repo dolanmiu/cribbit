@@ -6,6 +6,7 @@ import type {
   Larder,
   PetBasket,
   RunningCrib,
+  ScheduleEdit,
   SharedClock,
   Sheet,
   StoredBrief,
@@ -13,6 +14,7 @@ import type {
   StoredConsult,
   StoredCritter,
   StoredPlanting,
+  StoredSchedule,
   StoredTank,
   Tallies,
   TankCare,
@@ -28,6 +30,7 @@ import type {
   NewPlugin,
   Purse,
   RunnerWrites,
+  ScheduleStore,
   SheetStore,
   StoredHook,
   StoredKeepsake,
@@ -84,6 +87,8 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly plugins: readonly StoredPlugin[];
   /** Who each critter somebody has described is, which its agent is told with every task. */
   readonly briefs: readonly StoredBrief[];
+  /** When each critter somebody has given a schedule works. */
+  readonly schedules: readonly StoredSchedule[];
   readonly chats: readonly StoredChat[];
   /** What each critter last asked another, and the answer. */
   readonly consults: readonly StoredConsult[];
@@ -223,6 +228,8 @@ export type OpenCrib = {
    * whose computer runs it may.
    */
   readonly writeBrief: (critterId: string, brief: NewBrief) => Promise<void>;
+  /** Changes when a critter works, as the signed-in player, held to the same person. */
+  readonly editSchedule: (critterId: string, edit: ScheduleEdit) => Promise<void>;
 };
 
 /**
@@ -253,6 +260,8 @@ export type CribStore = RunnerWrites &
      * desktop app reads as each of a checkout's tasks starts.
      */
     readonly briefs: Pick<BriefStore, "read" | "write">;
+    /** When each critter works, which its person sets here and the desktop app keeps it to. */
+    readonly schedules: ScheduleStore;
     /**
      * The crib to open for this person: `preferred` if they're still in it,
      * otherwise the one they own, or else the one they joined first. Someone

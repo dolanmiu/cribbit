@@ -21,8 +21,10 @@
   gap: 0.35rem;
 }
 
+/* As wide as the views, so a long name is cut rather than widening the card. */
 .critter-card__header {
   display: flex;
+  width: var(--critter-card-body);
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -66,7 +68,7 @@
 .critter-card__view.critter-card__view {
   gap: 0.35rem;
   height: 1.85rem;
-  padding: 0 0.75rem;
+  padding: 0 0.65rem;
   border: 0;
   border-radius: 999px;
   color: var(--hud-muted);
