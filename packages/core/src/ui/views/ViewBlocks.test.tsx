@@ -144,15 +144,19 @@ describe("a chart", () => {
 describe("a chat", () => {
   it("brings older messages page by page, until there are none", async () => {
     const spec = viewSpec.parse(sampleViews.chat.spec);
-    const fetchOlder = vi.fn<FetchOlder>(async (older) => {
-      const reading = await readView(spec, { history: chatPage(now, Number(older)) });
+    // Read before it's shown, so the wait below is for the scrolling and not the recipes.
+    const pages = await Promise.all(
+      [1, 2, 3, 4, 5].map(async (page) => {
+        const reading = await readView(spec, { history: chatPage(now, page) });
 
-      if (reading.state === "read" && reading.blocks[0].kind === "chat") {
-        return reading.blocks[0].data;
-      }
+        if (reading.state === "read" && reading.blocks[0].kind === "chat") {
+          return reading.blocks[0].data;
+        }
 
-      throw new Error("Unreadable");
-    });
+        throw new Error("Unreadable");
+      }),
+    );
+    const fetchOlder = vi.fn<FetchOlder>(async (older) => pages[Number(older) - 1]);
 
     await show("chat", fetchOlder);
 
