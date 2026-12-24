@@ -28,7 +28,7 @@
 }
 
 .view-plot__grid {
-  stroke: var(--view-hairline);
+  stroke: var(--hairline);
 }
 
 .view-plot__at {
@@ -111,7 +111,7 @@
 
 .view-chart__table :is(th, td) {
   padding: 0.3rem 0.5rem 0.3rem 0;
-  border-bottom: 1px solid var(--view-hairline);
+  border-bottom: 1px solid var(--hairline);
   font-weight: 400;
   text-align: start;
 }

@@ -15,7 +15,7 @@
 
 .meadow-backdrop::after {
   position: absolute;
-  background: rgb(22 44 56 / 30%);
+  background: rgb(16 28 54 / 30%);
   content: "";
   inset: 0;
 }
@@ -25,9 +25,9 @@
   max-width: 26rem;
   margin: 0;
   padding: 0.35rem 0.85rem;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--card);
   color: var(--muted-foreground);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   text-align: center;
 }

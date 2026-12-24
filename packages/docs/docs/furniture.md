@@ -121,7 +121,7 @@ grocery's price (`groceryPrices` in `@cribbit/models`) for each one more there i
 ## The pet shop
 
 **Pondweed & Paws** is the crib's pet shop: press the paw button beside the grocery basket. It's
-laid out like Mossbell Market, aisles of tiles to fill a basket from and a receipt to check out.
+laid out like Mossbell Market, aisles of tiles to fill a basket from.
 Its four aisles are **Cats & dogs**, to adopt from (see [Pets](#pets)), **Pet food**, **Toys**,
 and **Aquatic plants** to grow in the aquariums.
 

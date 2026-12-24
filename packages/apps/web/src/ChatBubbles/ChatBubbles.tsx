@@ -81,7 +81,7 @@ const Bubble = ({ critterId, name, words, isThought, bubbles }: BubbleProps) => 
 
 /**
  * What critters' agents are saying to each other in their chats on the
- * bench, as paper speech bubbles over their heads: each line over whoever
+ * bench, as speech bubbles over their heads: each line over whoever
  * said it, and a thought over whoever's agent is thinking of the next. They
  * sit on the page over the meadow, which keeps each over its critter
  * (`SpeechAnchors`), and never take a click from it. Critters sat at a table

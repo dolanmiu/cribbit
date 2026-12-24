@@ -1,7 +1,6 @@
 /*
  * A line to give a critter a task, wherever its card is: the meadow's critter
- * card or the extension's popup. The field is pressed into the paper and the
- * button is the tray's own.
+ * card or the extension's popup. The button is the tray's own.
  */
 .task-form {
   display: grid;
@@ -14,25 +13,21 @@
   gap: 0.5rem;
 }
 
-/* The field is pressed into the paper, like a need bar's groove. */
 .task-form__input.task-form__input {
   flex: 1 1 auto;
   height: 2.25rem;
   padding: 0 0.9rem;
-  border: 0;
-  background: var(--rim);
-  box-shadow:
-    inset 0 0 0 1px var(--hairline),
-    inset 0 1px 2px rgb(22 44 56 / 14%);
+  border: 1px solid var(--input);
+  background: var(--card);
   color: var(--foreground);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
-/* The groove replaces the input's focus ring, so it takes the controls' terracotta outline. */
+/* The app's one focus outline, in place of the input's own soft ring. */
 .task-form__input.task-form__input:focus-visible {
-  outline: 3px solid #b4756b;
-  outline-offset: 3px;
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 
 .task-form__input.task-form__input::placeholder {
@@ -42,7 +37,7 @@
 .task-form__queue.task-form__queue {
   height: 2.25rem;
   padding: 0 1.1rem;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 /* What a task asks beyond its words sits quietly under the line. */
@@ -52,7 +47,7 @@
   align-items: center;
   gap: 0.4rem 1rem;
   color: var(--muted-foreground);
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
 }
 
 .task-form__agent,
@@ -63,24 +58,22 @@
 }
 
 .task-form__scout input {
-  accent-color: #b4756b;
+  accent-color: var(--primary);
 }
 
-/* The agent's choice is pressed into the paper, like the field. */
 .task-form__agent select {
   height: 1.8rem;
   padding: 0 0.5rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: var(--rim);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
   color: var(--foreground);
   font: inherit;
 }
 
 .task-form__agent select:focus-visible {
-  outline: 3px solid #b4756b;
-  outline-offset: 3px;
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 
 /* It holds its line, so a message never shifts the card. */
@@ -88,10 +81,10 @@
   min-height: 1.3em;
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.85rem;
-  line-height: 1.3;
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .task-form__note[data-tone="failed"] {
-  color: #84483f;
+  color: var(--bad);
 }

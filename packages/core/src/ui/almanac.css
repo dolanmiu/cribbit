@@ -39,23 +39,64 @@
   --chart-4: #a9760a;
   --chart-5: #7a4fb0;
 
-  /* What the kit's components need that shadcn has no role for. */
-  --view-hairline: #e6ebf2;
-  --view-head: #1d2f55;
-  --view-head-ink: #ffffff;
-  --view-mark: #c8352b;
-  --view-mark-ink: #ffffff;
-  --view-mark-text: #b52d24;
-  --view-good: #0f6f5a;
-  --view-warn: #875b00;
-  --view-bad: #b52d24;
-  --view-sky: #2f6fb8;
-  --view-sky-far: #7fb4dc;
-  --view-lift: 0 1px 2px rgb(16 28 54 / 20%), 0 14px 34px rgb(16 28 54 / 28%);
+  /*
+   * What shadcn has no role for. The head is the navy band across anything
+   * someone opened, and the mark is the one ribbon red, for what's happening
+   * now: today, the next train, how fresh a reading is.
+   */
+  --hairline: #e6ebf2;
+  --head: #1d2f55;
+  --head-ink: #ffffff;
+  --mark: #c8352b;
+  --mark-ink: #ffffff;
+  --mark-text: #b52d24;
+  --good: #0f6f5a;
+  --warn: #875b00;
+  --bad: #b52d24;
+  --sky: #2f6fb8;
+  --sky-far: #7fb4dc;
+  --lift: 0 1px 2px rgb(16 28 54 / 20%), 0 14px 34px rgb(16 28 54 / 28%);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: light;
 }
 
 @theme inline {
   --font-sans: "Libre Franklin Variable", system-ui, sans-serif;
+
+  /* One corner for every control and one, half as big again, for every panel. */
+  --radius-sm: 0.25rem;
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: calc(var(--radius) * 1.5);
+  --radius-4xl: var(--radius);
+}
+
+@theme {
+  --shadow-2xl: 0 1px 2px rgb(16 28 54 / 20%), 0 14px 34px rgb(16 28 54 / 28%);
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+}
+
+/* A dialog dims the meadow with its own ink, not shadcn's black scrim. */
+[data-slot="dialog-overlay"] {
+  background-color: rgb(16 28 54 / 42%);
+}
+
+/* One solid focus ring everywhere, not shadcn's soft one. */
+:is(
+  button,
+  a[href],
+  [role="button"],
+  [role="tab"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  [role="slider"]
+):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
 }

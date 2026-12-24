@@ -13,12 +13,12 @@ export type ShopName = "market" | "pets";
 
 type ShopButtonsProps = {
   readonly meadow: Pick<OpenCrib, "crib" | "orderGroceries" | "buyPetSupplies" | "adoptPet">;
-  /** The shop open on the tablet, if one is. */
+  /** The shop that's open, if one is. */
   readonly shop: ShopName | null;
   readonly onShopChange: (shop: ShopName | null) => void;
 };
 
-/** A round button in the tray's corner that opens a shop, named by its tooltip. */
+/** A button in the tray that opens a shop, named by its tooltip. */
 const ShopButton = ({
   label,
   onClick,
@@ -34,7 +34,7 @@ const ShopButton = ({
         render={
           <Button
             aria-label={label}
-            className="life-hud__round-button"
+            className="life-hud__tool"
             onClick={onClick}
             size="icon-lg"
             variant="outline"
@@ -50,8 +50,8 @@ const ShopButton = ({
 
 /**
  * Where the crib shops online: a button for each shop beside the camera's,
- * each opening its shop on the tablet. Which is open is the tray's to say,
- * since a piece's card can send someone shopping too.
+ * each opening its shop. Which is open is the tray's to say, since a piece's
+ * card can send someone shopping too.
  */
 export const ShopButtons = ({ meadow, shop, onShopChange }: ShopButtonsProps) => {
   const openChange = (name: ShopName) => (open: boolean) => onShopChange(open ? name : null);

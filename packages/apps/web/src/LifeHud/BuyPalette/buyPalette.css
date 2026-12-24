@@ -1,23 +1,20 @@
 /*
- * The catalogue rises out of the tray while Buy is the mode, as the build palette
- * does in Build, and shares its paper and inked edge. Unlayered for the same
- * reason: it restyles shadcn toggles and must beat their utilities.
+ * The catalogue rises out of the tray while Buy is the mode, as the build
+ * palette does in Build. Unlayered for the same reason: it restyles shadcn
+ * toggles and must beat their utilities.
  */
 .buy-palette {
   position: absolute;
   z-index: 1;
-  right: 1.15rem;
-  bottom: calc(100% + 1rem);
+  right: 0;
+  bottom: calc(100% + 0.75rem);
   display: grid;
-  gap: 0.4rem;
-  padding: 0.55rem;
-  border: 2px solid var(--ink);
-  border-radius: 1.1rem;
-  background: var(--hud-paper);
-  box-shadow:
-    0 14px 30px rgb(22 44 56 / 26%),
-    0 2px 6px rgb(22 44 56 / 18%);
-  animation: build-palette-rise 320ms var(--hud-ease);
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+  box-shadow: var(--lift);
+  animation: build-palette-rise 220ms var(--ease);
   justify-items: start;
 }
 
@@ -29,35 +26,15 @@
   gap: 0.75rem;
 }
 
-/* How acorns come, said once where they're spent, in the status line's muted hand. */
+/* How acorns come, said once where they're spent. */
 .buy-palette__earning {
   margin: 0 0.4rem 0 0;
-  color: var(--hud-muted);
-  font-size: 0.85rem;
-}
-
-.buy-palette__aisles.buy-palette__aisles {
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border-radius: 999px;
-  background: var(--hud-hover);
-}
-
-.buy-palette__aisle.buy-palette__aisle {
-  height: 1.85rem;
-  padding: 0 0.8rem;
-  border-radius: 999px;
-  color: var(--hud-ink);
-  font-size: 0.85rem;
-}
-
-.buy-palette__aisle.buy-palette__aisle[aria-pressed="true"] {
-  background: var(--hud-leaf);
-  color: var(--hud-paper);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
 }
 
 .buy-palette__pieces.buy-palette__pieces {
-  gap: 0.3rem;
+  gap: 0.15rem;
 }
 
 .buy-palette__piece.buy-palette__piece {
@@ -65,11 +42,11 @@
   width: 4.6rem;
   height: 5.4rem;
   padding: 0.4rem 0.2rem 0.3rem;
-  border-radius: 1rem;
-  color: var(--hud-ink);
-  font-size: 0.85rem;
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-size: 0.8125rem;
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.25;
   place-items: center;
   row-gap: 0.15rem;
   text-align: center;
@@ -85,9 +62,9 @@
 .buy-palette__price {
   display: inline-flex;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
   gap: 0.15rem;
 }
 
@@ -99,21 +76,21 @@
 
 /*
  * A piece the crib can't pay for yet stays on the shelf, quietened rather than
- * greyed out or marked in terracotta, which is kept for what needs attention.
+ * greyed out or marked in red, which is kept for what needs attention.
  */
 .buy-palette__piece.buy-palette__piece[data-short]:not([aria-pressed="true"]) {
-  color: var(--hud-muted);
+  color: var(--muted-foreground);
   opacity: 0.6;
 }
 
 .buy-palette__piece.buy-palette__piece:hover {
-  background: var(--hud-hover);
-  color: var(--hud-leaf);
+  background: var(--accent);
+  color: var(--foreground);
 }
 
 .buy-palette__piece.buy-palette__piece[aria-pressed="true"] {
-  background: var(--hud-leaf);
-  color: var(--hud-paper);
+  background: var(--primary);
+  color: var(--card);
 }
 
 .buy-palette__hand {
@@ -128,8 +105,8 @@
  */
 @media (max-width: 1120px) {
   .buy-palette {
-    right: -2px;
-    left: -2px;
+    right: 0;
+    left: 0;
     grid-template-columns: minmax(0, 1fr);
     justify-items: stretch;
   }
@@ -170,7 +147,6 @@
 @media (max-width: 540px) {
   .buy-palette__aisles.buy-palette__aisles {
     display: grid;
-    border-radius: 1.1rem;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
@@ -180,18 +156,18 @@
   }
 }
 
-/* A treasure found, or out in the crib, says so where a price would be, in deep leaf. */
+/* A treasure found, or out in the crib, says so where a price would be. */
 .buy-palette__found {
-  color: var(--hud-leaf);
-  font-size: 0.85rem;
-  font-weight: 700;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 /* How far the crib has got towards a treasure, in the price's tabular figures. */
 .buy-palette__progress {
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .buy-palette__piece.buy-palette__piece[aria-pressed="true"] .buy-palette__found {

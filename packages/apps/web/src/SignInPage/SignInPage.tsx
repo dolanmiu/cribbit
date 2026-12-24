@@ -32,7 +32,7 @@ const inBrowser: Readonly<Partial<Record<SignInStatus, string>>> = {
 };
 
 /**
- * The first thing anyone sees: the meadow, quiet behind a paper card that asks
+ * The first thing anyone sees: the meadow, quiet behind a plain card that asks
  * them to sign in. Nobody plays signed out, because a crib lives in Firestore
  * and is shared with the people its owner invites.
  *

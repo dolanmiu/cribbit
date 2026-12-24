@@ -106,12 +106,12 @@ export const BuyPalette = ({
       <div className="buy-palette__top">
         <ToggleGroup
           aria-label="Aisles"
-          className="buy-palette__aisles"
+          className="hud-segments buy-palette__aisles"
           onValueChange={handleAisleChange}
           value={[aisle]}
         >
           {aisles.map(({ value, label }) => (
-            <ToggleGroupItem className="buy-palette__aisle" key={value} value={value}>
+            <ToggleGroupItem className="hud-segment buy-palette__aisle" key={value} value={value}>
               {label}
             </ToggleGroupItem>
           ))}

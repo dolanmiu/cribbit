@@ -1,21 +1,15 @@
-/*
- * The crib's acorns sit beside pause and play as a small paper tally, in the
- * same rim and line as the clock's toggle, so the two read as one row.
- */
+/* The crib's acorns, beside pause and play. */
 .purse {
   position: relative;
   display: inline-flex;
-  height: 2.1rem;
+  height: 2rem;
   align-items: center;
   margin: 0;
-  padding: 0 0.75rem 0 0.55rem;
-  border: 1px solid var(--hud-line);
-  border-radius: 999px;
-  background: var(--hud-paper);
-  color: var(--hud-leaf);
-  font-size: 0.95rem;
+  padding: 0 0.4rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
   gap: 0.3rem;
 }
 
@@ -29,9 +23,9 @@
   position: absolute;
   right: 0.2rem;
   bottom: 100%;
-  color: var(--hud-leaf);
-  font-size: 0.85rem;
-  animation: purse-gain 1600ms var(--hud-ease) forwards;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  animation: purse-gain 1600ms var(--ease) forwards;
   opacity: 0;
   pointer-events: none;
 }

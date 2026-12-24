@@ -65,7 +65,7 @@ export const Errands = ({
       {household.length > 1 && (
         <ToggleGroup
           aria-label="Who goes"
-          className="errands__who"
+          className="hud-segments errands__who"
           onValueChange={(values: readonly string[]) => {
             if (values[0] !== undefined) {
               setWho(values[0]);
@@ -74,7 +74,7 @@ export const Errands = ({
           value={[critter.id]}
         >
           {household.map(({ id, name }) => (
-            <ToggleGroupItem className="errands__critter" key={id} value={id}>
+            <ToggleGroupItem className="hud-segment" key={id} value={id}>
               {name}
             </ToggleGroupItem>
           ))}
@@ -83,7 +83,6 @@ export const Errands = ({
       <div aria-label={`What ${critter.name} does here`} className="errands__verbs" role="group">
         {errands.map(({ errand, verb }) => (
           <Button
-            className="errands__verb"
             disabled={sending === "sending"}
             key={errand}
             onClick={() => send(errand)}

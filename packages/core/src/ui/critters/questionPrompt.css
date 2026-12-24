@@ -1,35 +1,35 @@
 /*
  * What a critter's agent waits on someone to allow, wherever its card is.
- * It wears the "Needs you" chip's faint terracotta tint (the One-Cue Rule),
- * with the answers in the tray's own buttons.
+ * It wears the "Needs you" chip's red tint, with the answers in the tray's
+ * own buttons.
  */
 .question-prompt {
   display: grid;
   gap: 0.45rem;
   padding: 0.6rem 0.75rem 0.7rem;
-  border: 1px solid rgb(180 117 107 / 45%);
-  border-radius: 0.75rem;
-  background: rgb(180 117 107 / 10%);
+  border: 1px solid color-mix(in oklab, var(--bad) 45%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--bad) 10%, transparent);
 }
 
 .question-prompt__title {
   margin: 0;
-  color: #84483f;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.2;
+  color: var(--bad);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .question-prompt__ask {
   margin: 0;
   color: var(--foreground);
-  font-size: 0.95rem;
-  line-height: 1.3;
+  font-size: 0.875rem;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .question-prompt__action {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* What would actually run, such as the command, as the agent's tool has it. */
@@ -38,12 +38,12 @@
   margin: 0;
   padding: 0.35rem 0.5rem;
   overflow: auto;
-  border-radius: 0.45rem;
+  border-radius: var(--radius);
   background: rgb(255 255 255 / 55%);
   color: var(--foreground);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  line-height: 1.35;
+  font-size: 0.8125rem;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -57,12 +57,12 @@
 .question-prompt__answer.question-prompt__answer {
   height: 2.1rem;
   padding: 0 0.95rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .question-prompt__note {
   margin: 0;
-  color: #84483f;
-  font-size: 0.85rem;
-  line-height: 1.3;
+  color: var(--bad);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }

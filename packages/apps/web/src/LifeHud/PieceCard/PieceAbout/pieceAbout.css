@@ -1,0 +1,45 @@
+/* What a piece is for, then what there is to know of it, a line each. */
+.piece-about {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+/* A piece that shows nothing else has nothing to be set apart from. */
+.hud-head + .piece-about {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.piece-about__blurb {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.piece-about__list {
+  display: grid;
+  margin: 0;
+}
+
+.piece-about__fact {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.piece-about__fact dt {
+  color: var(--muted-foreground);
+}
+
+.piece-about__fact dd {
+  margin: 0;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}

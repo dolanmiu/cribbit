@@ -44,8 +44,8 @@ other key.
 
 The tray along the bottom holds everything else:
 
-- **The roster**: a portrait of each critter. Its dot says how it is: sage while it works, a
-  breathing terracotta while it needs you, and teal once it's done. A thought bubble shows a need
+- **The roster**: a portrait of each critter. Its dot says how it is: green while it works, a
+  breathing red while it needs you, and blue once it's done. A thought bubble shows a need
   running low. Click a portrait to choose that critter.
 - **The chosen critter**: its name, its status and what it's working on.
 - **Pause** and **Play**, under the crib's name. Pausing holds every critter's needs, and the
@@ -295,22 +295,21 @@ work over, and the first verdict to arrive decides.
 
 ### A piece's card
 
-Clicking furniture pops up its card, drawn a little like the piece itself:
+Clicking furniture opens its card, which says what's in it:
 
-- **Hooks**, such as what's on the calendar today: a calendar shows today's page, a letterbox how
-  many letters wait, and a potted plant how it's growing on a garden stake. Each says who wired it
+- **Hooks**, such as what's on the calendar today: a calendar shows today's date and what's on, a letterbox
+  how many letters wait, and a potted plant how it's growing. Each says who wired it
   up and how often it's looked up again, with **Ask** buttons to have a critter wire it up or look
   it up again. See [Furniture](./furniture.md#hooks).
-- **What it keeps**: a kanban board's cards pinned to cork, a filing cabinet's notes as folders in
-  its drawer, or a whiteboard's diagrams. See
+- **What it keeps**: a kanban board's cards in their columns, a filing cabinet's notes, or a
+  whiteboard's diagrams. See
   [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
-- **Food**: a fridge, freezer or pantry opens up to show the groceries on its shelves and how full
-  it is, with a button to order more.
+- **Food**: a fridge, freezer or pantry lists the groceries in it and says how full it is, with a button to order more.
 - **Life**: a fish tank or terrarium shows its fish or creature going about its day, with how well
   it's fed or misted and how clean it is, and buttons to feed, mist or clean it. An aquarium also
   shows what's planted in it and what the crib has at home to plant. See
   [Keeping a tank](./furniture.md#keeping-a-tank).
-- **Its tag**, as in a shop: what critters use it for, whose plugins they use there, how many it seats and who's in it now, and
+- **What it is**: what critters use it for, whose plugins they use there, how many it seats and who's in it now, and
   what it's worth (you get it all back if you put it away), or for a treasure, what turned it up.
 
 Only critters with an agent can be asked, which means those a terminal moved in for a checkout.
@@ -340,7 +339,7 @@ You can read the meadow without opening anything:
 - **Asking a neighbour**: a critter that needs to know something another looks after walks over to its
   desk and asks. Its question shows over its head, then the answer over the other's, and it goes back
   to work with it. See [Crib tools](./crib-tools.md#asking-another-critter).
-- **Needs you**: it comes to the front of the garden with a terracotta dot over its head.
+- **Needs you**: it comes to the front of the garden with a red dot over its head.
 - **Gone quiet**: it's working, but its agent hasn't said anything for 10 minutes. It may be stuck,
   or just on a long build. Its card says when its agent last spoke, with **Stop the work** to end
   the work in hand, and its portrait and the browser extension say **Gone quiet** instead of what

@@ -3,10 +3,10 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 
 import type { Board } from "@cribbit/crib";
 
-import { furnitureColours as colours } from "../palette";
+import { furnitureColours as colours, furnitureLettering } from "../palette";
 import { boardFace, type BoardPicture, boardPicture } from "./boardPicture";
 
-const font = "Kalam, cursive";
+const font = furnitureLettering;
 
 /** The sticky notes' colours, one per column, left to right. */
 const noteColours = [

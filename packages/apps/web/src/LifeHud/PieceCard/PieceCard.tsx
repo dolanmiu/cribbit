@@ -25,8 +25,8 @@ import { HookItem } from "./HookItem/HookItem";
 import { LarderFace } from "./LarderFace/LarderFace";
 import { LetterboxFace } from "./LetterboxFace/LetterboxFace";
 import { NotesView } from "./NotesView/NotesView";
+import { PieceAbout } from "./PieceAbout/PieceAbout";
 import { askers, pieceHooks } from "./pieceHooks";
-import { PieceTag } from "./PieceTag/PieceTag";
 import { PlantFace } from "./PlantFace/PlantFace";
 import { Planting } from "./Planting/Planting";
 import { TankFace } from "./TankFace/TankFace";
@@ -80,17 +80,13 @@ const keepersLede = {
 } as const;
 
 /**
- * A piece of furniture clicked in Live mode, popped up over the tray where the
- * critter card sits, looking a little like the thing itself. A calendar shows
- * today's page, a letterbox its letters, a potted plant its garden stake, a
- * kanban board its cork board of pinned cards, a filing cabinet its drawer of
- * folders, a whiteboard its diagrams in their frame, a fridge, freezer or
- * pantry the groceries inside it, and a fish tank or terrarium the life in
- * it, with how well it's kept and buttons to keep it, and an aquarium what's
- * planted in it and what's at home to plant: what the meadow is too small to read,
- * written out in full. Under it hangs the piece's shop tag,
- * saying what it's for, who's in it and what it's worth, or for a treasure,
- * what turned it up; a piece with nothing else to show is all tag.
+ * A piece of furniture clicked in Live mode, raised over the tray where the
+ * critter card sits, writing out in full what the meadow is too small to
+ * read: a calendar's today, a letterbox's letters, a plant's progress, a
+ * board's cards, a filing cabinet's notes, a whiteboard's diagrams, what's
+ * in a fridge, freezer or pantry, and how well a tank is kept and what's
+ * planted in it. Under that is what the piece is for, who's at it and what
+ * it's worth, or for a treasure, what turned it up.
  *
  * A hook's face also says how an agent wired it and asks a critter's agent to
  * wire it up. Wiring a hook is work like any other, so it goes on the
@@ -122,8 +118,6 @@ export const PieceCard = ({
   const users = using.flatMap(
     (id) => crib.critters.find((critter) => critter.id === id)?.name ?? [],
   );
-  const hasFace =
-    keeps !== undefined || holds !== undefined || habitat !== undefined || rows.length > 0;
 
   return (
     <section
@@ -132,18 +126,18 @@ export const PieceCard = ({
       data-face={
         Face !== undefined
           ? piece.kind
-          : (keeps ?? (holds !== undefined ? "larder" : habitat !== undefined ? "tank" : "tag"))
+          : (keeps ?? (holds !== undefined ? "larder" : habitat !== undefined ? "tank" : "none"))
       }
     >
-      <header className="hud-card__header">
-        <h2 className="hud-card__title" id={titleId}>
+      <header className="hud-head">
+        <h2 className="hud-head__name" id={titleId}>
           {name}
         </h2>
         <Button
           aria-label={`Close the ${name}'s card`}
-          className="hud-card__close"
+          className="hud-head__close"
           onClick={onClose}
-          size="icon-xs"
+          size="icon-sm"
           variant="ghost"
         >
           <CloseIcon />
@@ -246,7 +240,7 @@ export const PieceCard = ({
         using={using}
       />
 
-      <PieceTag piece={piece} users={users} whole={!hasFace} />
+      <PieceAbout piece={piece} users={users} />
     </section>
   );
 };

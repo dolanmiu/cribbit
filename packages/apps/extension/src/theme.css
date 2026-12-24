@@ -1,6 +1,6 @@
 /*
- * The popup's Tailwind entry. It wears the meadow's own theme, the warm paper,
- * deep leaf and Kalam of DESIGN.md, so the popup reads as a corner of the
- * meadow. It also gives @shadcn/lint a theme file to discover.
+ * The popup's Tailwind entry. It wears Almanac, as the web app does, so the
+ * popup reads as a corner of the same place. It also gives @shadcn/lint a
+ * theme file to discover.
  */
-@import "@cribbit/core/meadow.css";
+@import "@cribbit/core/almanac.css";

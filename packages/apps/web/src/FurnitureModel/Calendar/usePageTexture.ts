@@ -2,12 +2,12 @@ import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 
 import { type CalendarPage, wrapLines } from "../../furniture/calendarPage";
-import { furnitureColours as colours } from "../palette";
+import { furnitureColours as colours, furnitureLettering } from "../palette";
 
 /** The page's size in pixels, in the page's own proportions. */
 const size = { width: 256, height: 320 } as const;
 const margin = 22;
-const font = "Kalam, cursive";
+const font = furnitureLettering;
 
 /** Draws `page` onto a canvas, or gives `null` where there's no canvas to draw on. */
 const drawPage = ({ month, day, today }: CalendarPage): CanvasTexture | null => {

@@ -74,12 +74,12 @@
 }
 
 .view-board__due[data-urgency="late"] {
-  color: var(--view-bad);
+  color: var(--bad);
   font-weight: 600;
 }
 
 .view-board__due[data-urgency="soon"] {
-  color: var(--view-warn);
+  color: var(--warn);
   font-weight: 600;
 }
 

@@ -1,5 +1,10 @@
 /*
- * The web app's Tailwind entry. Mossbell Meadow itself lives in core, which
- * the extension's popup wears too; styles only the web app needs go here.
+ * The web app's Tailwind entry. Almanac itself lives in core, which the
+ * extension's popup wears too; styles only the web app needs go here.
  */
-@import "@cribbit/core/meadow.css";
+@import "@cribbit/core/almanac.css";
+
+:root {
+  /* The sea round the island, behind the scene until it's drawn. */
+  --surround: #3f9196;
+}

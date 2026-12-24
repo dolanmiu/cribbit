@@ -3,6 +3,7 @@ import { BufferGeometry, LineDashedMaterial, LineLoop, Vector3 } from "three";
 
 import { fixtureEdge, type Lot } from "@cribbit/crib/ground";
 
+import { sceneInk } from "../sceneInk";
 import { sceneLevels } from "../sceneLevels";
 
 type LotPadProps = {
@@ -21,8 +22,6 @@ const outlinePositions = (lot: Lot, y: number): Float32Array => {
   );
 };
 
-const leaf = "#46604e";
-
 /**
  * A dashed ring round each of the lot's fixtures, which walls stop at and
  * furniture keeps off. Dashes need each line's running length, so the rings
@@ -31,7 +30,7 @@ const leaf = "#46604e";
 const useFixtureRings = (lot: Lot): LineLoop[] => {
   const rings = useMemo(() => {
     const material = new LineDashedMaterial({
-      color: leaf,
+      color: sceneInk,
       dashSize: 0.16,
       gapSize: 0.12,
       opacity: 0.6,
@@ -90,7 +89,7 @@ export const LotPad = ({ lot }: LotPadProps) => {
         <bufferGeometry>
           <bufferAttribute args={[outline, 3]} attach="attributes-position" />
         </bufferGeometry>
-        <lineBasicMaterial color={leaf} opacity={0.55} transparent />
+        <lineBasicMaterial color={sceneInk} opacity={0.55} transparent />
       </lineLoop>
       {rings.map((ring) => (
         <primitive key={ring.uuid} object={ring} />

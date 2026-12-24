@@ -1,5 +1,7 @@
+import { Button } from "@cribbit/core/ui/components/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -7,6 +9,7 @@ import {
 import type { StoredBrief } from "@cribbit/crib";
 import type { NewBrief } from "@cribbit/crib/firestore";
 
+import { CloseIcon } from "../../../HudIcon";
 import { BriefForm } from "./BriefForm/BriefForm";
 
 import "./briefDialog.css";
@@ -36,13 +39,27 @@ export const BriefDialog = ({
 }: BriefDialogProps) => {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="brief-dialog">
-        <DialogHeader>
-          <DialogTitle className="brief-dialog__title">{`Who ${critterName} is`}</DialogTitle>
-          <p className="brief-dialog__lede">
-            {readOnly ??
-              `${critterName}'s agent is told this with every task. Changes count from its next one.`}
-          </p>
+      <DialogContent className="brief-dialog" showCloseButton={false}>
+        <DialogHeader className="hud-head">
+          <div>
+            <DialogTitle className="hud-head__name">{`Who ${critterName} is`}</DialogTitle>
+            <p className="hud-head__note">
+              {readOnly ??
+                `${critterName}'s agent is told this with every task. Changes count from its next one.`}
+            </p>
+          </div>
+          <DialogClose
+            render={
+              <Button
+                aria-label="Close"
+                className="hud-head__close"
+                size="icon-sm"
+                variant="ghost"
+              />
+            }
+          >
+            <CloseIcon />
+          </DialogClose>
         </DialogHeader>
         <BriefForm
           brief={brief}

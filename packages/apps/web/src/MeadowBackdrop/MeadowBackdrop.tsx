@@ -13,7 +13,7 @@ import "./meadowBackdrop.css";
 const backdrop = { ...homeOrbit, x: 0, z: 0, away: 46 };
 
 /**
- * The meadow lying still under a light deep-leaf wash, behind whatever stands
+ * The meadow lying still under a navy wash, behind whatever stands
  * between a visitor and their crib: signing in, or the crib opening. It's only
  * scenery, so a browser that can't draw it gets the plain wash instead.
  */
@@ -46,7 +46,7 @@ export const MeadowPage = ({ children }: { children: ReactNode }) => {
   );
 };
 
-/** A small paper note over the still meadow, for a moment's wait or a problem. */
+/** A small note over the still meadow, for a moment's wait or a problem. */
 export const MeadowNotice = ({ children }: { children: ReactNode }) => {
   return (
     <MeadowPage>

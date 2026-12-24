@@ -65,21 +65,21 @@ export const PetCard = ({ pet, petStock, minute, onRename, onPetShop, onClose }:
 
   return (
     <section aria-labelledby={titleId} className="hud-card pet-card">
-      <header className="hud-card__header">
+      <header className="hud-head">
         <span className="pet-card__face" style={{ background: look.swatch, color: look.ink }}>
           <PetIcon species={pet.species} />
         </span>
         <div className="pet-card__who">
-          <h2 className="hud-card__title" id={titleId}>
+          <h2 className="hud-head__name" id={titleId}>
             {pet.name}
           </h2>
-          <p className="hud-card__lede">{petKindName(pet)}</p>
+          <p className="hud-head__note">{petKindName(pet)}</p>
         </div>
         <Button
           aria-label={`Close ${pet.name}'s card`}
-          className="hud-card__close"
+          className="hud-head__close"
           onClick={onClose}
-          size="icon-xs"
+          size="icon-sm"
           variant="ghost"
         >
           <CloseIcon />

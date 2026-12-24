@@ -8,7 +8,7 @@
   margin-bottom: 1.5rem;
   background: var(--cribbit-card);
   border: 1px solid var(--cribbit-card-border);
-  border-radius: 0.8rem;
+  border-radius: 0.5625rem;
 }
 
 .card p {
@@ -16,5 +16,5 @@
 }
 
 .title {
-  font-size: 1.4rem;
+  font-size: 1.125rem;
 }

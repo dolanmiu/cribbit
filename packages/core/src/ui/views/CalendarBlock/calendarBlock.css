@@ -71,8 +71,8 @@
 }
 
 .view-week__heads [data-today] b {
-  background: var(--view-mark);
-  color: var(--view-mark-ink);
+  background: var(--mark);
+  color: var(--mark-ink);
 }
 
 .view-week__days {
@@ -82,7 +82,7 @@
   background: repeating-linear-gradient(
     to bottom,
     transparent 0 calc(var(--hour) - 1px),
-    var(--view-hairline) calc(var(--hour) - 1px) var(--hour)
+    var(--hairline) calc(var(--hour) - 1px) var(--hour)
   );
 }
 
@@ -96,7 +96,7 @@
 
 .view-week__days > ul {
   position: relative;
-  border-left: 1px solid var(--view-hairline);
+  border-left: 1px solid var(--hairline);
 }
 
 .view-event {
@@ -140,7 +140,7 @@
   right: 0;
   left: 0;
   height: 2px;
-  background: var(--view-mark);
+  background: var(--mark);
 }
 
 .view-event-chip {
@@ -204,8 +204,8 @@
 }
 
 .view-month [data-today] b {
-  background: var(--view-mark);
-  color: var(--view-mark-ink);
+  background: var(--mark);
+  color: var(--mark-ink);
 }
 
 .view-month [data-other] b {
@@ -231,7 +231,7 @@
 }
 
 .view-agenda [data-today] h4 {
-  color: var(--view-mark-text);
+  color: var(--mark-text);
 }
 
 .view-agenda ul > li {

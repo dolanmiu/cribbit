@@ -21,7 +21,7 @@
 
 .critter-card__tabs.critter-card__tabs {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.6rem;
 }
 
 /* As wide as the views, so a long name is cut rather than widening the card. */
@@ -37,75 +37,37 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  color: var(--hud-leaf);
+  color: var(--foreground);
   font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* What the view is about: the mood over the needs, where the agent runs over the tasks. */
 .critter-card__lede {
-  margin: 0 0 0.25rem;
-  color: var(--hud-muted);
-  font-size: 0.9rem;
-  line-height: 1.3;
+  margin: 0 0 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .critter-card__panel.critter-card__panel {
   font-size: inherit;
 }
 
-/* The view switch rides the speed toggle's track, with labelled pills for items. */
-.critter-card__views.critter-card__views {
-  flex: 0 0 auto;
-  gap: 2px;
-  height: auto;
-  padding: 2px;
-  border: 1px solid var(--hud-line);
-  border-radius: 999px;
-  background: #f4f0dc;
-}
-
-.critter-card__view.critter-card__view {
-  gap: 0.35rem;
-  height: 1.85rem;
-  padding: 0 0.65rem;
-  border: 0;
-  border-radius: 999px;
-  color: var(--hud-muted);
-  font-size: 0.85rem;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.critter-card__view.critter-card__view:hover {
-  background: var(--hud-hover);
-  color: var(--hud-leaf);
-}
-
-/* The Deep-Leaf Press Rule. */
-.critter-card__view.critter-card__view[data-active] {
-  background: var(--hud-leaf);
-  color: var(--hud-paper);
-}
-
-/* How many tasks are in hand or waiting, tinted like the working chip. */
+/* How many tasks are in hand or waiting. */
 .critter-card__count {
-  min-width: 1.15rem;
-  padding: 0 0.3rem;
-  border-radius: 999px;
-  background: rgb(125 157 124 / 18%);
-  color: #3f5a47;
-  font-size: 0.85rem;
-  line-height: 1.15rem;
+  min-width: 1.1rem;
+  padding: 0 0.25rem;
+  border-radius: 3px;
+  background: var(--border);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1rem;
   text-align: center;
-}
-
-.critter-card__view[data-active] .critter-card__count {
-  background: rgb(255 249 232 / 22%);
-  color: var(--hud-paper);
 }
 
 /* The compact tray (see lifeHud.css) stands in rows, so leaves the card less. */
@@ -133,6 +95,10 @@
 
   .critter-card__views.critter-card__views {
     flex: 1;
+  }
+
+  .critter-card__view.critter-card__view {
+    padding: 0 0.4rem;
   }
 
   /* No wider than the card, whatever line in it doesn't wrap, such as who the critter is. */

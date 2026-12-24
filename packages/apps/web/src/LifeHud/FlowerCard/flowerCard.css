@@ -4,12 +4,12 @@
  */
 .flower-card {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.6rem;
   width: 23rem;
 }
 
 /* A task's title can run long, so it wraps rather than being cut short. */
-.flower-card__title.flower-card__title {
+.flower-card__title {
   overflow-wrap: anywhere;
 }
 

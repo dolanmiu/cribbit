@@ -1,6 +1,6 @@
 /*
- * Speech over critters' heads while their agents chat: paper on the page, so
- * the words read at any zoom. The meadow moves each bubble over its critter
+ * Speech over critters' heads while their agents chat: on the page rather
+ * than in the scene, so the words read at any zoom. The meadow moves each bubble over its critter
  * every frame, and shows it once it has.
  */
 .chat-bubbles {
@@ -28,16 +28,16 @@
   width: max-content;
   max-width: 15rem;
   margin: 0;
-  padding: 0.35rem 0.75rem 0.4rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 1rem;
-  background: #fff9e8;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
   box-shadow:
-    0 8px 18px rgb(22 44 56 / 14%),
-    0 1px 3px rgb(22 44 56 / 12%);
-  color: #475f54;
-  font-size: 0.85rem;
-  line-height: 1.25;
+    0 8px 18px rgb(16 28 54 / 14%),
+    0 1px 3px rgb(16 28 54 / 12%);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  line-height: 1.4;
   text-wrap: pretty;
   transform-origin: 50% 100%;
   translate: -50% 0;
@@ -51,8 +51,8 @@
   left: 50%;
   width: 10px;
   height: 10px;
-  border-right: 1.5px solid var(--ink);
-  border-bottom: 1.5px solid var(--ink);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   margin-top: -5px;
   margin-left: -5px;
   background: inherit;
@@ -86,8 +86,8 @@
 /* A critter thinking of its line: a small, quieter bubble of dots. */
 .chat-bubble__words--thinking {
   padding: 0.1rem 0.6rem 0.3rem;
-  color: #647669;
-  font-size: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
   line-height: 1;
 }
 
@@ -99,18 +99,15 @@
 /* A critter thinking to itself: quieter than speech, its tail a trail of dots. */
 .chat-bubble__words--thought {
   bottom: 17px;
-  border-style: dashed;
-  border-radius: 1.2rem;
-  color: #647669;
-  font-style: italic;
+  color: var(--muted-foreground);
 }
 
 .chat-bubble__words--thought::after {
   top: calc(100% + 5px);
   width: 7px;
   height: 7px;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
   margin-top: 0;
   margin-left: -5px;
   rotate: 0deg;

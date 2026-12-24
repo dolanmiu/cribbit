@@ -32,15 +32,15 @@ export const FlowerCard = ({ taskId, crib, onClose }: FlowerCardProps) => {
 
   return (
     <section aria-labelledby={titleId} className="hud-card flower-card">
-      <header className="hud-card__header">
-        <h2 className="hud-card__title flower-card__title" id={titleId}>
+      <header className="hud-head">
+        <h2 className="hud-head__name flower-card__title" id={titleId}>
           {task?.title ?? "Finished work"}
         </h2>
         <Button
           aria-label="Close the flower's card"
-          className="hud-card__close"
+          className="hud-head__close"
           onClick={onClose}
-          size="icon-xs"
+          size="icon-sm"
           variant="ghost"
         >
           <CloseIcon />

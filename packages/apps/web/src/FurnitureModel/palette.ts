@@ -57,3 +57,6 @@ export const furnitureColours = {
   lilyFlower: "#f4b6c2",
   driftwood: "#8b6a4a",
 } as const;
+
+/** What furniture is lettered in, such as a calendar's page: the hand the rest of the app is set in. */
+export const furnitureLettering = '"Libre Franklin Variable", system-ui, sans-serif';

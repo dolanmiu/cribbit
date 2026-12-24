@@ -54,7 +54,7 @@ const waiting: readonly PetChoice[] = petSpecies.flatMap((species) =>
 );
 
 /**
- * The pet shop, Pondweed & Paws, on the same tablet as the grocery shop. Its
+ * The pet shop, Pondweed & Paws, laid out as the grocery shop is. Its
  * first aisle has cats and dogs to adopt, one at a time, named on the form
  * beside the shelves; its others have their food and toys and plants for the
  * aquariums, bought by the basket. Either way the crib pays from its acorns
@@ -178,7 +178,6 @@ export const PetShop = ({ crib, open, onOpenChange, buyPetSupplies, adoptPet }: 
                 />
               ))
       }
-      shop="pets"
       tagline="For the creatures in your crib, paid in acorns"
     />
   );

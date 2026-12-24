@@ -1,6 +1,6 @@
 /*
  * The People page: everyone in the crib as outlined items, then the owner's
- * invite links or a player's way out, each under a small deep-leaf heading
+ * invite links or a player's way out, each under a small heading
  * like the Crib page's.
  */
 .people-panel__photo {
@@ -10,11 +10,10 @@
   overflow: hidden;
   width: 2.25rem;
   height: 2.25rem;
-  border: 2px solid var(--rim);
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--pale-cream);
-  box-shadow: 0 0 0 1px var(--hairline);
-  color: var(--deep-leaf);
+  background: var(--accent);
+  color: var(--foreground);
 }
 
 .people-panel__photo img {
@@ -38,10 +37,10 @@
 
 .people-panel__heading {
   margin: 0;
-  color: var(--deep-leaf);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.1;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .people-panel__link {
@@ -57,8 +56,8 @@
   gap: 0.5rem;
 }
 
-/* Darkened terracotta, as on the "Needs you" chip: plain terracotta is too faint for text. */
+/* In the "Needs you" chip's red. */
 .people-panel__problem {
-  color: #84483f;
-  font-size: 0.9rem;
+  color: var(--bad);
+  font-size: 0.875rem;
 }

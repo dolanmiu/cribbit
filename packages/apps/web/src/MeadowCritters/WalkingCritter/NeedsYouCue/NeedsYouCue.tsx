@@ -2,21 +2,22 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh, MeshBasicMaterial } from "three";
 
-const terracotta = "#b4756b";
-const pondTeal = "#8dbcc0";
-const warmPaper = "#fff9e8";
+/* The tray's own dots: Almanac's `--bad`, `--chart-1` and `--card`. */
+const red = "#b52d24";
+const blue = "#2b62c4";
+const white = "#ffffff";
 
 /** Why a critter has come to you, which its cue says. */
 export type CueReason = "needs you" | "work to look over";
 
 /**
  * How each reason looks: an agent waiting on you wears the tray's blocked
- * dot, terracotta and breathing, and work to look over the "Done" chip's pond
- * teal, holding still, since nothing is stuck while it waits.
+ * dot, red and breathing, and work to look over the "To look over" chip's
+ * blue, holding still, since nothing is stuck while it waits.
  */
 const cues: Readonly<Record<CueReason, { readonly color: string; readonly breathes: boolean }>> = {
-  "needs you": { color: terracotta, breathes: true },
-  "work to look over": { color: pondTeal, breathes: false },
+  "needs you": { color: red, breathes: true },
+  "work to look over": { color: blue, breathes: false },
 };
 
 /** The tray's blocked dot breathes on a 2.4s loop, and this one keeps time with it. */
@@ -28,8 +29,8 @@ const haloSpread = 0.08;
 
 /**
  * A status dot floating over a critter that has come to you: the tray's
- * "needs you" dot over one waiting on someone, a terracotta dot ringed in
- * warm paper, breathing a faint halo; or a still pond-teal one over one
+ * "needs you" dot over one waiting on someone, a red dot ringed in
+ * white, breathing a faint halo; or a still blue one over one
  * bringing finished work to look over. Basic materials draw each sphere as a
  * flat disc from any side, and it skips the depth test, so it reads like the
  * tray's dot and nothing hides it.
@@ -71,7 +72,7 @@ export const NeedsYouCue = ({
       </mesh>
       <mesh renderOrder={11}>
         <sphereGeometry args={[ringRadius, 16, 12]} />
-        <meshBasicMaterial color={warmPaper} depthTest={false} fog={false} transparent />
+        <meshBasicMaterial color={white} depthTest={false} fog={false} transparent />
       </mesh>
       <mesh renderOrder={12}>
         <sphereGeometry args={[dotRadius, 16, 12]} />

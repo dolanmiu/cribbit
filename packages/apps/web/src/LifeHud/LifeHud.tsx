@@ -29,6 +29,8 @@ import { Purse } from "./Purse/Purse";
 import { ShopButtons, type ShopName } from "./ShopButtons/ShopButtons";
 import { useFoundTreasure } from "./useFoundTreasure";
 
+import "./hudCard.css";
+import "./hudSegments.css";
 import "./lifeHud.css";
 
 /** What the camera is doing, as the HUD reports it to the visitor. */
@@ -172,7 +174,9 @@ export const LifeHud = ({
         />
 
         <div className="life-hud__place">
-          <h1 className="life-hud__title">{meadow.crib.name}</h1>
+          <h1 className="life-hud__title" title={meadow.crib.name}>
+            {meadow.crib.name}
+          </h1>
           <div className="life-hud__tally">
             <PlayPause onSpeedChange={life.setSpeed} speed={life.speed} />
             <Purse acorns={meadow.crib.purse.acorns} />
@@ -189,7 +193,7 @@ export const LifeHud = ({
                 render={
                   <Button
                     aria-label="Recentre camera"
-                    className="life-hud__round-button"
+                    className="life-hud__tool"
                     onClick={onRecentre}
                     size="icon-lg"
                     variant="outline"

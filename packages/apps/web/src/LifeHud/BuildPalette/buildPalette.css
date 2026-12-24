@@ -5,19 +5,16 @@
 .build-palette.build-palette {
   position: absolute;
   z-index: 1;
-  right: 1.15rem;
-  bottom: calc(100% + 1rem);
+  right: 0;
+  bottom: calc(100% + 0.75rem);
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.45rem;
-  border: 2px solid var(--ink);
-  border-radius: 1.1rem;
-  background: var(--hud-paper);
-  box-shadow:
-    0 14px 30px rgb(22 44 56 / 26%),
-    0 2px 6px rgb(22 44 56 / 18%);
-  animation: build-palette-rise 320ms var(--hud-ease);
+  gap: 0.15rem;
+  padding: 0.5rem;
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+  box-shadow: var(--lift);
+  animation: build-palette-rise 220ms var(--ease);
 }
 
 .build-palette__item.build-palette__item {
@@ -25,9 +22,9 @@
   width: 3.6rem;
   height: 3.6rem;
   padding: 0.35rem 0 0.3rem;
-  border-radius: 1rem;
-  color: var(--hud-ink);
-  font-size: 0.85rem;
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1;
   place-items: center;
@@ -35,15 +32,15 @@
 }
 
 .build-palette__tools.build-palette__tools {
-  gap: 0.3rem;
+  gap: 0.15rem;
 }
 
 /* Sets undo and redo apart from the tools, which stay chosen while they're pressed. */
 .build-palette__divider {
   width: 1px;
   align-self: stretch;
-  margin: 0.5rem 0.15rem;
-  background: var(--hud-rim);
+  margin: 0.4rem 0.35rem;
+  background: var(--border);
 }
 
 .build-palette__item .hud-icon {
@@ -56,13 +53,13 @@
 }
 
 .build-palette__item.build-palette__item:hover {
-  background: var(--hud-hover);
-  color: var(--hud-leaf);
+  background: var(--accent);
+  color: var(--foreground);
 }
 
 .build-palette__item.build-palette__item[aria-pressed="true"] {
-  background: var(--hud-leaf);
-  color: var(--hud-paper);
+  background: var(--primary);
+  color: var(--card);
 }
 
 @keyframes build-palette-rise {
@@ -86,7 +83,7 @@
 /* Narrower than its tools at full size: it spans the tray, and they share it by the length of their names. */
 @media (max-width: 440px) {
   .build-palette.build-palette {
-    width: calc(100% + 4px);
+    width: 100%;
     gap: 0.1rem;
   }
 

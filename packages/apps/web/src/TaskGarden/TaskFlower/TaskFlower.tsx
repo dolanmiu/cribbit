@@ -1,6 +1,7 @@
 import { furnitureColours } from "../../FurnitureModel/palette";
 import type { Flower } from "../../garden/garden";
 import { pressHandlers } from "../../pressHandlers";
+import { sceneInk } from "../../sceneInk";
 
 type TaskFlowerProps = {
   readonly flower: Flower;
@@ -51,7 +52,7 @@ export const TaskFlower = ({ flower, chosen, onFlower }: TaskFlowerProps) => {
       {chosen && (
         <mesh name="chosen ring" position-y={0.005} rotation-x={-Math.PI / 2}>
           <ringGeometry args={[0.2, 0.25, 32]} />
-          <meshBasicMaterial color="#46604e" />
+          <meshBasicMaterial color={sceneInk} />
         </mesh>
       )}
       <mesh position-y={0.2} visible={onFlower !== null}>
