@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { Vector3 } from "three";
 
+import { householdScale } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
 import { figureHeights } from "../WalkingCritter/CritterFigure/figureHeights";
@@ -9,7 +10,7 @@ import type { Whereabouts } from "../whereabouts";
 import { bubbleLean, type ScreenPoint } from "./bubbleLean";
 
 /** How far above a critter's head the tail of its speech bubble points. */
-const bubbleGap = 0.2;
+const bubbleGap = 0.16;
 
 type SpeechAnchorsProps = {
   /** Each speech bubble showing, by the critter it's over. */
@@ -31,7 +32,13 @@ export const SpeechAnchors = ({ bubbles, whereabouts, critters }: SpeechAnchorsP
   const head = useMemo(() => new Vector3(), []);
   const onScreen = useMemo(() => new Map<string, ScreenPoint>(), []);
   const heights = useMemo(
-    () => new Map(critters.map(({ id, species }) => [id, figureHeights[species] + bubbleGap])),
+    () =>
+      new Map(
+        critters.map(({ id, species }) => [
+          id,
+          figureHeights[species] * householdScale + bubbleGap,
+        ]),
+      ),
     [critters],
   );
 

@@ -11,7 +11,7 @@ const screen = { width: 1440, height: 900 };
 
 const opened = async () => {
   const wishes: { current: CameraWishes } = {
-    current: { goal: homeOrbit, held: new Set(), opening: true },
+    current: { goal: homeOrbit, held: new Set(), gliding: false, opening: true },
   };
   const seen: { camera: Camera | null } = { camera: null };
   const Watch = () => {

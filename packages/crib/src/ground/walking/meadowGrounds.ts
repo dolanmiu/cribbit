@@ -7,6 +7,7 @@ import { type NavBlocker, navBlockers } from "../navigation/navBlockers";
 import { clearance } from "../places/elbowRoom";
 import { deskReach, deskSize } from "../places/workYard";
 import type { Yard } from "../places/yard";
+import { toScale } from "../scale";
 import { meadowGrid } from "../town/grid/meadowGrid";
 import { type HomePlan, standingPlan } from "../town/homePlan";
 import { shoreOf } from "../town/shore";
@@ -19,6 +20,9 @@ export const meadowGrounds: Area = meadowLot;
 
 /** Room to brush past a tree's trunk, under its boughs. */
 const trunk = 0.3;
+
+/** The ground a desk takes up. */
+const deskGround = toScale(deskSize);
 
 /** The four sides of a rectangle, pushed out by `clearance`, as walls nobody can cross. */
 const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
@@ -47,7 +51,7 @@ const yardBlockers = ({ desks, taskBoard, outTray, stations, breaks, trees }: Ya
     ...desks
       .filter(({ standing }) => standing)
       .flatMap(({ spot }) =>
-        outline({ x: spot.x, z: spot.z + deskReach }, deskSize.width, deskSize.depth),
+        outline({ x: spot.x, z: spot.z + deskReach }, deskGround.width, deskGround.depth),
       ),
     ...fittings.flatMap((fitting) =>
       fitting === null ? [] : outline(fitting.at, fitting.size.width, fitting.size.depth),

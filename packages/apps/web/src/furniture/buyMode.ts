@@ -1,6 +1,7 @@
 import { hasFound, type Tallies, treasureProgress } from "@cribbit/crib";
 import {
   type FurnitureSetting,
+  householdScale,
   type PlacedFurniture,
   quarterTurn,
   type Vec2,
@@ -84,11 +85,17 @@ const treasureHitch = (held: HeldPiece, world: BuyWorld): Hitch | null => {
 
 export const idleBuy: BuyState = { held: null, at: null };
 
-/** How finely pieces line up: on a quarter-unit grid, so rows of them sit square. */
-const snapStep = 0.25;
+/**
+ * How finely pieces line up: on a grid a quarter of a unit across as they're
+ * modelled, so counters stand flush in a row and the rest sit square.
+ */
+const snapStep = 0.25 * householdScale;
 
+/** The nearest place on the grid, to two decimal places, so where a piece is stored is a tidy number. */
 const snapped = ({ x, z }: Vec2): Vec2 => {
-  return { x: Math.round(x / snapStep) * snapStep, z: Math.round(z / snapStep) * snapStep };
+  const onGrid = (at: number) => Number((Math.round(at / snapStep) * snapStep).toFixed(2));
+
+  return { x: onGrid(x), z: onGrid(z) };
 };
 
 /** The piece in hand where the pointer is, or `null` with nothing in hand or nowhere to put it. */

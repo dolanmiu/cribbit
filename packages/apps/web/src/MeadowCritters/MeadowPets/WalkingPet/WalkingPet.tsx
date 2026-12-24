@@ -4,6 +4,7 @@ import type { Group } from "three";
 
 import {
   distance,
+  householdScale,
   type Journey,
   journeyAt,
   type NavBlocker,
@@ -18,6 +19,7 @@ import type { PetCoat, PetSpecies } from "@cribbit/models";
 import { phaseOf } from "../../../critters/phaseOf";
 import type { PlacedPet } from "../../../pets/petPlaces";
 import { pressHandlers } from "../../../pressHandlers";
+import { PressArea } from "../../PressArea/PressArea";
 import { depthAt, settling } from "../../whereabouts";
 import { PetBowl } from "./PetBowl";
 import { PetFigure } from "./PetFigure/PetFigure";
@@ -30,10 +32,13 @@ const ground = -0.03;
 /** How far behind its middle a pet's hindquarters are, which it sits back on. */
 const haunches = 0.18;
 
-/** How tall a pet is, to how much of it shows above the water when it swims. */
+/** How tall a pet is modelled, to how much of it shows above the water when it swims. */
 const tall = { cat: 0.5, dog: 0.62 } as const;
 
-/** How far in front of it a pet's bowl or toy is set down. */
+/** How near its middle a press has to be, as it's modelled. */
+const pressRadius = 0.5;
+
+/** How far in front of it a pet's bowl or toy is set down, as it's modelled. */
 const reach = { cat: 0.4, dog: 0.48 } as const;
 
 /** Where a pet is going, as a journey's last stop. */
@@ -108,10 +113,14 @@ export const WalkingPet = ({
     const arrived = point.since !== null;
     const posture = petPostureAt(arrived ? placed.pose : "walk", point.since ?? now, phase, still);
 
-    const depth = depthAt(town, point.at, tall[species]);
+    const depth = depthAt(town, point.at, tall[species] * householdScale);
 
     sunk.current = still || sunk.current === null ? depth : settling(sunk.current, depth, delta);
-    group.position.set(point.at.x, ground + sunk.current + posture.lift, point.at.z);
+    group.position.set(
+      point.at.x,
+      ground + sunk.current + posture.lift * householdScale,
+      point.at.z,
+    );
     group.rotation.y = still ? point.facing : turnToward(group.rotation.y, point.facing, delta);
     pivot.current.rotation.set(posture.pitch, 0, posture.roll);
     pivot.current.scale.setScalar(posture.breath);
@@ -133,7 +142,9 @@ export const WalkingPet = ({
       position={[start.spot.x, ground, start.spot.z]}
       ref={body}
       rotation-y={start.facing}
+      scale={householdScale}
     >
+      {onChoose !== null && <PressArea height={tall[species]} radius={pressRadius} />}
       <group position={[0, 0, -haunches]} ref={pivot}>
         <group position={[0, 0, haunches]}>
           <PetFigure coat={coat} species={species} tail={tail} />

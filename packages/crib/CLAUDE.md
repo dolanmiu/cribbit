@@ -206,6 +206,11 @@ Crypto, which both have too.
   terminal and the desktop app both use it, so a checkout has one critter.
   `crew.ts` adds crewmates to it (`crewOf`), under the same home and a
   number, for a terminal running several tasks at once in one checkout.
+- `ground/scale.ts` holds `householdScale`, the one scale critters, furniture,
+  desks and pets stand at beside the buildings. `furnitureSpecs` and the
+  layouts in `ground/places` are written as modelled; whatever gives out a
+  place or a size in the world (`groundSize`, `furnishedHome`, `yardOf`) has
+  put it to scale with `toScale`, so never scale what comes from those again.
 - `ground/` (imported as `@cribbit/crib/ground`) also says where a tool is
   used: `toolPlaceAt` picks the nearest piece or the yard's fitting for a
   `Destination`, `arrivingIn` paces a walk to end on time, and `stations`,

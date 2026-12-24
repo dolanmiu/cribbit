@@ -234,6 +234,19 @@ describe("MeadowCritters", () => {
 
     expect(whereIsPip()).toEqual(spotOf("complete"));
   });
+  it("gives a critter a margin to press, only where pressing it does anything", async () => {
+    const marginsWith = async (onCritter: ((critterId: string) => void) | null) => {
+      const renderer = await ReactThreeTestRenderer.create(
+        meadowOf("working", [], null, [], onCritter),
+      );
+
+      return renderer.scene.find(named("critter pip")).findAll(named("press area"));
+    };
+
+    expect(await marginsWith(vi.fn())).toHaveLength(1);
+    expect(await marginsWith(null)).toHaveLength(0);
+  });
+
   it("opens a critter's card when it is clicked, where clicking it does anything", async () => {
     const onCritter = vi.fn();
     const renderer = await ReactThreeTestRenderer.create(

@@ -35,7 +35,9 @@ export const CameraRig = ({ wishes }: { readonly wishes: RefObject<CameraWishes>
     }
 
     const next =
-      view.current === null || still ? wish.goal : eased(view.current, wish.goal, seconds);
+      view.current === null || still
+        ? wish.goal
+        : eased(view.current, wish.goal, seconds, wish.gliding ? "gliding" : "steered");
 
     view.current = next;
     camera.position.set(...eyeOf(next));

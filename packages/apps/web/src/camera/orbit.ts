@@ -44,8 +44,12 @@ const radiansPerPixel = { turn: 0.0045, tilt: 0.0036 };
 /** How much one pixel of scrolling moves the camera in or out, as a share of how far off it is. */
 const scrollShare = 0.0011;
 
-/** How much of the way to where it's going the camera covers in a second is set by this. */
-const quickness = 11;
+/**
+ * How much of the way to where it's going the camera covers in a second is
+ * set by this: close behind a hand that's moving it, and gently when it goes
+ * somewhere by itself, so you can see where it's taking you.
+ */
+const quickness = { steered: 11, gliding: 4.5 } as const;
 
 const within = (value: number, [least, most]: readonly [number, number]): number => {
   return Math.min(most, Math.max(least, value));
@@ -114,9 +118,59 @@ export const pushed = (orbit: Orbit, push: Push, seconds: number): Orbit => {
   });
 };
 
+/** How near the camera comes to somebody chosen: a little over half as far off as the meadow opens. */
+const closeUpShare = 0.56;
+
+/**
+ * How far up the view they then stand, as a share of how far off the camera
+ * is: just clear of the tray along the bottom, or, on a tall, narrow screen,
+ * of the tray and the card over it, which take up half of it.
+ */
+const closeUpLift = { wide: 0.1, tall: 0.25 } as const;
+
+/** The shape of the screen something is looked at on. */
+export type Screen = { readonly width: number; readonly height: number };
+
+/** How far round, and up, the camera may go to see past what's in the way: the least of it first. */
+const waysPast = [0, 0.25, 0.5, 0.75, 1, 1.3]
+  .flatMap((round) => (round === 0 ? [0] : [round, -round]))
+  .flatMap((round) => [0, 0.15, 0.3, 0.45].map((up) => ({ round, up })))
+  .sort((a, b) => Math.abs(a.round) + a.up - Math.abs(b.round) - b.up);
+
+/** Whether somebody can be seen by a camera standing here. */
+export type InSight = (eye: readonly [number, number, number]) => boolean;
+
+/**
+ * The view a little nearer to somebody standing at `at`, from the same side
+ * as before, or as near to it as they can be seen from past the houses.
+ * Someone already closer than that stays as close, so choosing one critter
+ * after another never zooms back and forth.
+ */
+export const closeUp = (
+  orbit: Orbit,
+  at: { readonly x: number; readonly z: number },
+  { width, height }: Screen,
+  isInSight: InSight = () => true,
+): Orbit => {
+  const away = Math.min(orbit.away, homeFor(width, height).away * closeUpShare);
+  const lift = closeUpLift[height > width ? "tall" : "wide"];
+  const views = waysPast.map(({ round, up }) => {
+    const view = kept({ x: at.x, z: at.z, turn: orbit.turn + round, tilt: orbit.tilt + up, away });
+
+    return moved(view, 0, -away * lift);
+  });
+
+  return views.find((view) => isInSight(eyeOf(view))) ?? views[0];
+};
+
 /** Part of the way from one view to another, quick at first and settling, whatever the frame rate. */
-export const eased = (from: Orbit, to: Orbit, seconds: number): Orbit => {
-  const share = 1 - Math.exp(-quickness * seconds);
+export const eased = (
+  from: Orbit,
+  to: Orbit,
+  seconds: number,
+  pace: keyof typeof quickness = "steered",
+): Orbit => {
+  const share = 1 - Math.exp(-quickness[pace] * seconds);
   const toward = (a: number, b: number) => a + (b - a) * share;
 
   return {

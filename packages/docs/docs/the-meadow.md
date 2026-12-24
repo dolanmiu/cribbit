@@ -78,6 +78,10 @@ There's no clock or day count to read, and nothing to set: the time is the owner
 Live is for watching and looking closer. Click a critter, a piece of furniture, a flower or a pet
 to open its card. **Escape** closes a card.
 
+Clicking a critter, or its portrait, also brings the view a little nearer to it, from wherever it
+can be seen past the houses. The view doesn't follow it: turn, slide and zoom as you like, and
+**Recentre** takes you back.
+
 ### A critter's card
 
 The chosen critter's card says who it is, then has three tabs.
@@ -434,7 +438,7 @@ inside. A different colour next door is a house of its own.
 
 Buildings aren't only for show. Critters walk through the doors, round the walls and over the
 bridges, and swim where there's no other way. A house opens up when there's a critter inside, or
-when you rest the pointer on it, so you can always see in. In Buy, every house stands open for you
+when you rest the pointer on it, with the walls nearest you cut low, so you can always see in. In Buy, every house stands open for you
 to furnish.
 
 ### The household's own things

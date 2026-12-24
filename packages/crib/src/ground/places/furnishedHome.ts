@@ -6,6 +6,7 @@ import { segmentCrossing } from "../geometry/crossings";
 import { closestOnPath } from "../geometry/polyline";
 import type { Vec2 } from "../geometry/vec2";
 import type { BuildPlan } from "../plan/buildPlan";
+import { householdScale, toScale } from "../scale";
 import { meadowGrounds } from "../walking/meadowGrounds";
 
 /** A seat at a piece standing in the crib, where it is in the meadow. */
@@ -45,16 +46,18 @@ export const atPiece = (furnitureId: string) => {
 };
 
 /** How far from a wall or another piece a seat must be for a critter to fit in it. */
-const seatRoom = 0.2;
+const seatRoom = 0.2 * householdScale;
 
 /**
- * How far in front of a bed or an armchair a critter gets in from: clear of
- * the room critters keep from its sides as they walk round it.
+ * How far in front of a bed or an armchair a critter gets in from, as the
+ * piece is modelled: clear of the room critters keep from its sides as they
+ * walk round it.
  */
 const doorstep = 0.45;
 
-/** `local`, in a piece's own frame, turned and moved to where the piece stands. */
-const placed = (piece: PlacedFurniture, local: Vec2): Vec2 => {
+/** `local`, in a piece's own frame as it's modelled, made to scale and moved to where the piece stands. */
+const placed = (piece: PlacedFurniture, { x, z }: Vec2): Vec2 => {
+  const local = toScale({ x, z });
   const cos = Math.cos(piece.rotation);
   const sin = Math.sin(piece.rotation);
 
@@ -105,7 +108,7 @@ export const furnishedHome = (
         uses,
         at: placed(piece, seat),
         facing: piece.rotation + seat.facing,
-        rise: seat.rise,
+        rise: seat.rise * householdScale,
       }))
       .filter(({ at }) => reachable(at, piece.id));
   });
@@ -113,7 +116,10 @@ export const furnishedHome = (
   return { seats, taken: solid.map(footprintOf), pieces: furniture };
 };
 
+/** How near a solid piece somebody standing about would be in its way: a little over half a critter. */
+const standingRoom = 0.35 * householdScale;
+
 /** Whether `spot` is on ground a solid piece takes, give or take a critter's width. */
 export const isTaken = (home: FurnishedHome, spot: Vec2): boolean => {
-  return home.taken.some((footprint) => within(spot, footprint, 0.35));
+  return home.taken.some((footprint) => within(spot, footprint, standingRoom));
 };

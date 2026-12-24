@@ -1,4 +1,10 @@
-import { benchLength, type NeedSpot, type Yard } from "@cribbit/crib/ground";
+import {
+  benchLength,
+  householdScale,
+  type NeedSpot,
+  picnicTableSize,
+  type Yard,
+} from "@cribbit/crib/ground";
 
 import { Butterflies } from "./Butterflies/Butterflies";
 
@@ -9,21 +15,15 @@ type SpotProps = { readonly spot: NeedSpot };
 
 /** The picnic table, where a hungry critter snacks on berries. */
 const PicnicTable = ({ spot }: SpotProps) => {
-  const table = spot.blocks;
-
-  if (table === null) {
-    return null;
-  }
-
   return (
-    <group name="picnic table" position={[table.at.x, -0.03, table.at.z]}>
+    <group name="picnic table" position={[spot.at.x, -0.03, spot.at.z]} scale={householdScale}>
       <mesh castShadow position={[0, 0.42, 0]} receiveShadow>
-        <boxGeometry args={[table.width, 0.05, table.depth]} />
+        <boxGeometry args={[picnicTableSize.width, 0.05, picnicTableSize.depth]} />
         <meshToonMaterial color={wood} />
       </mesh>
       {[-0.25, 0.25].map((x) => (
         <mesh castShadow key={x} position={[x, 0.2, 0]}>
-          <boxGeometry args={[0.06, 0.4, table.depth - 0.08]} />
+          <boxGeometry args={[0.06, 0.4, picnicTableSize.depth - 0.08]} />
           <meshToonMaterial color={darkWood} />
         </mesh>
       ))}
@@ -44,7 +44,7 @@ const PicnicTable = ({ spot }: SpotProps) => {
 /** The bench critters gather in front of for a chat. */
 const Bench = ({ spot }: SpotProps) => {
   return (
-    <group name="bench" position={[spot.at.x, -0.03, spot.at.z]}>
+    <group name="bench" position={[spot.at.x, -0.03, spot.at.z]} scale={householdScale}>
       <mesh castShadow position={[0, 0.26, 0]} receiveShadow>
         <boxGeometry args={[0.3, 0.05, benchLength]} />
         <meshToonMaterial color={wood} />
@@ -68,7 +68,12 @@ const NapMats = ({ spot }: SpotProps) => {
   return (
     <group name="nap mats">
       {spot.seats.map(({ at, facing }) => (
-        <group key={`${at.x},${at.z}`} position={[at.x, -0.02, at.z]} rotation-y={facing}>
+        <group
+          key={`${at.x},${at.z}`}
+          position={[at.x, -0.02, at.z]}
+          rotation-y={facing}
+          scale={householdScale}
+        >
           <mesh receiveShadow>
             <boxGeometry args={[0.62, 0.04, 0.78]} />
             <meshToonMaterial color="#c992bd" />
@@ -88,10 +93,12 @@ const Cushions = ({ spot }: SpotProps) => {
   return (
     <group name="cushions">
       {spot.seats.map(({ at }, index) => (
-        <mesh key={`${at.x},${at.z}`} position={[at.x, 0, at.z]} receiveShadow scale={[1, 0.35, 1]}>
-          <sphereGeometry args={[0.36, 12, 8]} />
-          <meshToonMaterial color={index % 2 === 0 ? "#f1c96e" : "#e98f9a"} />
-        </mesh>
+        <group key={`${at.x},${at.z}`} position={[at.x, 0, at.z]} scale={householdScale}>
+          <mesh receiveShadow scale={[1, 0.35, 1]}>
+            <sphereGeometry args={[0.36, 12, 8]} />
+            <meshToonMaterial color={index % 2 === 0 ? "#f1c96e" : "#e98f9a"} />
+          </mesh>
+        </group>
       ))}
     </group>
   );

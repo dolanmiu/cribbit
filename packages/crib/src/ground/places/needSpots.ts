@@ -1,6 +1,7 @@
 import type { NeedKind } from "@cribbit/models";
 
 import type { Vec2 } from "../geometry/vec2";
+import { householdScale, toScale } from "../scale";
 import type { Pose } from "../walking/pose";
 
 /** Where one critter seeing to a need goes, and which way it faces there. */
@@ -32,10 +33,16 @@ export const needPoses: Readonly<Record<NeedKind, Pose>> = {
 /** Facing the camera, which looks across the meadow from the front right. */
 const towardYou = Math.PI / 4;
 
-/** How long the bench critters gather in front of for a chat is. */
+/** How long the bench critters gather in front of for a chat is, as it's modelled. */
 export const benchLength = 1.1;
 
-/** What each break spot has about the middle of its plot: what stands where, and the seats round it. */
+/** How big the top of the picnic table is, as it's modelled. */
+export const picnicTableSize = { width: 0.5, depth: 0.7 } as const;
+
+/**
+ * What each break spot has about the middle of its plot, as it's modelled:
+ * what stands where, and the seats round it.
+ */
 const layouts: Readonly<
   Record<
     BreakKind,
@@ -49,7 +56,7 @@ const layouts: Readonly<
   hunger: {
     at: { x: -0.36, z: 0 },
     seats: [-0.38, 0, 0.38].map((z) => ({ at: { x: 0.34, z }, facing: -Math.PI / 2 })),
-    blocks: { width: 0.5, depth: 0.7 },
+    blocks: picnicTableSize,
   },
   energy: {
     at: { x: 0, z: 0 },
@@ -96,14 +103,21 @@ const layouts: Readonly<
  */
 export const needSpotAt = (need: BreakKind, middle: Vec2): NeedSpot => {
   const { at, seats, blocks } = layouts[need];
-  const about = ({ x, z }: Vec2): Vec2 => ({ x: middle.x + x, z: middle.z + z });
+  const about = (offset: Vec2): Vec2 => {
+    const { x, z } = toScale(offset);
+
+    return { x: middle.x + x, z: middle.z + z };
+  };
 
   return {
     at: about(at),
     seats: seats.map((seat) => ({ at: about(seat.at), facing: seat.facing })),
-    blocks: blocks === null ? null : { at: about(at), ...blocks },
+    blocks: blocks === null ? null : { at: about(at), ...toScale(blocks) },
   };
 };
+
+/** How far along a crowd bigger than the seats squeezes in, each time round them. */
+const squeeze = 0.3 * householdScale;
 
 /**
  * The seat the `turn`th critter at a spot at once takes. A crowd bigger than
@@ -111,7 +125,7 @@ export const needSpotAt = (need: BreakKind, middle: Vec2): NeedSpot => {
  */
 export const seatAt = ({ seats }: NeedSpot, turn: number): NeedSeat => {
   const seat = seats[turn % seats.length];
-  const lap = Math.floor(turn / seats.length) * 0.3;
+  const lap = Math.floor(turn / seats.length) * squeeze;
 
   return { at: { x: seat.at.x + lap, z: seat.at.z + lap }, facing: seat.facing };
 };

@@ -392,6 +392,11 @@ meal, a line at a time from the real clock, shown with the agents' chats in
   and the note says how many acorns it needs. `useBuyMode` wires it to
   the stored crib; `furnitureBlockers` turns standing pieces into edges
   critters walk round, leaving a bed or armchair open at the front.
+- Critters and all their things are modelled and measured larger than they
+  stand. Wrap whatever draws one in a group with `scale={householdScale}` (from
+  `@cribbit/crib/ground`), and keep the numbers inside it as modelled. Places
+  in the world, such as a seat or a `YardFitting`, come from the crib to scale
+  already.
 - `src/FurnitureModel` draws each piece through `Paint`, so `PaintAs` can make
   any of them Buy mode's ghost. The work yard's stations are the same models.
   `Calendar` draws its page on a canvas (`usePageTexture`); the test DOM has
@@ -471,7 +476,8 @@ what it should look like; this is how it's made.
 - `src/camera` is the camera as an `Orbit` (what it looks at, its turn, tilt and
   distance). `orbit` is the pure maths, `useOrbitCamera` turns the pointer,
   wheel and keys into a goal held in a ref, and `CameraRig` eases towards it
-  each frame. Dragging turns the view, so anything to press in the scene takes
+  each frame. `useCloseUp` brings it nearer to a critter someone chose, going
+  round whatever `building/pick/inSight` finds in the way. Dragging turns the view, so anything to press in the scene takes
   its handlers from `pressHandlers`, which waits for a click that didn't slip.
 
 ## Build mode
@@ -513,7 +519,10 @@ is pure and the scene is a thin event source:
   name, never `Math.random`, or two screens would show different towns.
 - `src/TownHouses` draws them. `landings` remembers when each block landed, for
   the shader to spring it up (`townMaterials`), and `HouseWatch` says which
-  houses are open to look in (`openHouses`), kept outside React.
+  houses are open to look in (`openHouses`), kept outside React. A house opens
+  by not drawing what's over a height, which is lower for the walls between you
+  and its rooms: whatever raises part of a wall says which way that wall looks
+  (`sheets.wall`), and `core` fills in what it's cut through.
 - `src/Structures` draws walls drawn by hand, from before building was by the
   block (`drawn`). Nothing adds to them; Remove takes them down.
 - `src/BuildLayer` adds the lines between plots, the ghost of the next click and

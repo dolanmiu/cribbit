@@ -1,4 +1,4 @@
-import type { StationKind, Yard } from "@cribbit/crib/ground";
+import { householdScale, type StationKind, type Yard } from "@cribbit/crib/ground";
 
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 
@@ -18,7 +18,7 @@ export const Stations = ({ stations, busy }: StationsProps) => {
   return (
     <group name="stations">
       {Object.values(stations).map(({ at, facing, kind }) => (
-        <group key={kind} position={[at.x, -0.03, at.z]} rotation-y={facing}>
+        <group key={kind} position={[at.x, -0.03, at.z]} rotation-y={facing} scale={householdScale}>
           <FurnitureModel busy={(busy as ReadonlySet<string>).has(kind)} kind={kind} />
         </group>
       ))}

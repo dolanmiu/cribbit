@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan, yardOf } from "@cribbit/crib/ground";
+import { emptyPlan, householdScale, yardOf } from "@cribbit/crib/ground";
 import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
@@ -66,7 +66,9 @@ describe("PlayTime", () => {
     // Just over the water, so the rings lie on it rather than in it.
     const justOver = (water: number) => (height: number) => height > water && height < water + 0.02;
 
-    expect(justOver(sceneLevels.furniture + poolWater)(heightOf("pip"))).toBe(true);
+    expect(justOver(sceneLevels.furniture + poolWater * householdScale)(heightOf("pip"))).toBe(
+      true,
+    );
     expect(justOver(sceneLevels.sea)(heightOf("moss"))).toBe(true);
   });
 

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
 
@@ -40,6 +40,23 @@ describe("CritterRoster", () => {
     expect(screen.getByText("Needs you")).toBeInTheDocument();
     expect(screen.getByText("Waiting on your review")).toBeInTheDocument();
     expect(screen.queryByText("Tidying up the README")).not.toBeInTheDocument();
+  });
+
+  it("chooses the critter already chosen again, for the view to go back to it", () => {
+    const onSelect = vi.fn();
+
+    render(
+      <TooltipProvider>
+        <CritterRoster critters={sampleCritters} onSelect={onSelect} selected={sampleCritters[0]} />
+      </TooltipProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Pip, working" }));
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(sampleCritters[0].id);
+    expect(screen.getByRole("button", { name: "Pip, working" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("says what a working critter's agent is doing, when it says", () => {

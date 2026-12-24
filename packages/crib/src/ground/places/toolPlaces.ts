@@ -4,6 +4,7 @@ import { furnitureSpecs } from "../../furniture/catalogue";
 import type { PlacedFurniture } from "../furniture/footprint";
 import { distance, type Vec2 } from "../geometry/vec2";
 import type { BuildPlan } from "../plan/buildPlan";
+import { householdScale } from "../scale";
 import { furnishedHome } from "./furnishedHome";
 import { isStation } from "./stations";
 import { standAt, type YardFitting } from "./workYard";
@@ -35,10 +36,10 @@ export type ToolPlace = {
 };
 
 /** How near two critters can stand at a piece before one is in the other's way. */
-const elbowRoom = 0.3;
+const elbowRoom = 0.3 * householdScale;
 
 /** How far along a critter stands when every seat at a piece is taken. */
-const besideBy = 0.4;
+const besideBy = 0.4 * householdScale;
 
 /** What of the crib finding a tool's place goes by: its walls, its furniture, and where its yard is laid out. */
 export type ToolGround = {
@@ -80,7 +81,7 @@ const inYard = (
 };
 
 /** How far to either side of a critter at its desk a visitor stands, clear of the desk itself. */
-const visitorBeside = 0.55;
+const visitorBeside = 0.55 * householdScale;
 
 /**
  * Where a critter stands to ask `critterId`, who works at `desk`, something:

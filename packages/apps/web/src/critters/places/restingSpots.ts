@@ -1,6 +1,7 @@
 import {
   clampToLot,
   type FurnishedHome,
+  householdScale,
   isTaken,
   meadowLot,
   type Vec2,
@@ -19,6 +20,9 @@ export const wanderEvery = 30;
 export const wanderRound = (id: string, nowMs: number): number => {
   return Math.floor((nowMs / 1000 + phaseOf(id, wanderEvery)) / wanderEvery);
 };
+
+/** How far along it looks each lap. */
+const lapStep = 0.5 * householdScale;
 
 /** How many laps further along a crowded critter looks for open ground before it gives up. */
 const lapsToTry = 8;
@@ -45,7 +49,7 @@ export const restingSpot = (
   const spot = spots[index % spots.length];
   const firstLap = Math.floor(slot / spots.length);
   const lapped = (lap: number) =>
-    clampToLot(meadowLot, { x: spot.x + lap * 0.5, z: spot.z + lap * 0.5 });
+    clampToLot(meadowLot, { x: spot.x + lap * lapStep, z: spot.z + lap * lapStep });
   const lap =
     Array.from({ length: lapsToTry }, (_, step) => firstLap + step).find(
       (tried) => !isTaken(home, lapped(tried)),

@@ -1,3 +1,5 @@
+import { householdScale } from "@cribbit/crib/ground";
+
 import type { BuildPointerEvent } from "../building/tools/buildState";
 import type { BuyGhost } from "../furniture/buyMode";
 import { FurnitureModel } from "../FurnitureModel/FurnitureModel";
@@ -24,6 +26,7 @@ export const BuyLayer = ({ ghost, onPointer }: BuyLayerProps) => {
           name={ghost.misfit === null ? "ghost fits" : "ghost blocked"}
           position={[ghost.at.x, sceneLevels.furniture, ghost.at.z]}
           rotation-y={ghost.rotation}
+          scale={householdScale}
         >
           <PaintAs tone={ghost.misfit === null ? "add" : "blocked"}>
             <FurnitureModel kind={ghost.kind} />

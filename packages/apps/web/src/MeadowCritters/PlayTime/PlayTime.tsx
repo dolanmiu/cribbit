@@ -1,4 +1,4 @@
-import { isAfloat, type Town, type Vec2 } from "@cribbit/crib/ground";
+import { householdScale, isAfloat, type Town, type Vec2 } from "@cribbit/crib/ground";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { poolWater } from "../../FurnitureModel/PlayPieces/SwimmingPool";
@@ -42,7 +42,11 @@ export const PlayTime = ({ places, whereabouts, town, still }: PlayTimeProps) =>
             whereabouts={whereabouts}
           >
             <group
-              position-y={(inSea ? sceneLevels.sea : sceneLevels.furniture + poolWater) + onTop}
+              position-y={
+                (inSea ? sceneLevels.sea : sceneLevels.furniture + poolWater * householdScale) +
+                onTop
+              }
+              scale={householdScale}
             >
               <Ripples heldAt={still ? stillMoment : null} />
             </group>

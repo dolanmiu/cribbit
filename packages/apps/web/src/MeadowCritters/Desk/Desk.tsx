@@ -1,4 +1,4 @@
-import { type DeskPlace, deskReach, deskSize } from "@cribbit/crib/ground";
+import { type DeskPlace, deskReach, deskSize, householdScale } from "@cribbit/crib/ground";
 import type { Workstation } from "@cribbit/models";
 
 import { PaperStack } from "../PaperStack/PaperStack";
@@ -38,7 +38,11 @@ export const Desk = ({ slot, place, waiting, workstation }: DeskProps) => {
   }
 
   return (
-    <group name={`desk ${slot}`} position={[spot.x, -0.03, spot.z + deskReach]}>
+    <group
+      name={`desk ${slot}`}
+      position={[spot.x, -0.03, spot.z + deskReach]}
+      scale={householdScale}
+    >
       <mesh castShadow position={[0, 0.48, 0]} receiveShadow>
         <boxGeometry args={[deskSize.width, 0.06, deskSize.depth]} />
         <meshToonMaterial color="#d4a47c" />

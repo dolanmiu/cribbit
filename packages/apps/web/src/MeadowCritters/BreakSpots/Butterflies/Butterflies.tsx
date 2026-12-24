@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group } from "three";
 
-import type { Vec2 } from "@cribbit/crib/ground";
+import { householdScale, type Vec2 } from "@cribbit/crib/ground";
 
 const butterflies = [
   { radius: 0.55, height: 0.75, speed: 0.9, offset: 0, color: "#f1c96e" },
@@ -74,7 +74,7 @@ type ButterfliesProps = {
  */
 export const Butterflies = ({ at, still }: ButterfliesProps) => {
   return (
-    <group name="butterflies" position={[at.x, 0, at.z]}>
+    <group name="butterflies" position={[at.x, 0, at.z]} scale={householdScale}>
       {flowers.map(({ x, z, tall, colour }) => (
         <group key={`${x},${z}`} position={[x, 0, z]}>
           <mesh position={[0, tall / 2, 0]}>

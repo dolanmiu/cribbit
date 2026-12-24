@@ -6,7 +6,9 @@ import {
   isBuilt,
   isLand,
   lookAt,
+  normalise,
   sides,
+  sub,
   type Vec2,
 } from "@cribbit/crib/ground";
 
@@ -121,6 +123,8 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
     holdUp(sheets, site, block);
   }
 
+  sheets.wall(({ x, z }) => normalise(sub({ x, z }, drum.at)));
+
   ring(sheets, drum, {
     from: { y: foot, radius },
     to: { y: top, radius },
@@ -188,6 +192,7 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
     fitOnDrum(sheets, site, drum, block, side);
   }
 
+  sheets.wall(null);
   sheets.under(footOf(storey + 1));
 
   if (above === null) {

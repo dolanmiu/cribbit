@@ -20,6 +20,7 @@ import { footOf, townSize } from "../size";
 import { hasClimber, raiseClimber } from "./climber";
 import type { Fitting } from "./facades";
 import { fillOpening } from "./openings/fillOpening";
+import { partyEnds } from "./partyEnds";
 import { timberWall } from "./timberWall";
 import { type FaceEnds, type WallLines, wallOver } from "./wallLines";
 
@@ -76,6 +77,7 @@ export const wallFace = (sheets: Sheets, stand: Stand, face: WallFace): void => 
         ],
         facing,
         colour,
+        solid: true,
         uvs: [
           [run + a, low],
           [run + b, low],
@@ -269,6 +271,14 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
       continue;
     }
 
+    const out = outOf(grid, plot, side);
+
+    sheets.wall(() => out);
+
+    if (wall === "party") {
+      partyEnds(sheets, site, block, side);
+    }
+
     if (wall === "outer" && site.isTimbered(block)) {
       timberWall(sheets, site, block, side);
     } else if (wall === "outer" || storey > 0) {
@@ -293,4 +303,6 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
       }
     }
   }
+
+  sheets.wall(null);
 };

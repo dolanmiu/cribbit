@@ -2,6 +2,7 @@ import type { FurnitureKind } from "@cribbit/models";
 
 import { furnitureSpecs } from "../../furniture/catalogue";
 import type { Vec2 } from "../geometry/vec2";
+import { toScale } from "../scale";
 
 /** Buy mode turns a piece this much at a time. */
 export const quarterTurn = Math.PI / 2;
@@ -38,7 +39,10 @@ export const groundSize = (
   kind: FurnitureKind,
   rotation: number,
 ): { readonly width: number; readonly depth: number } => {
-  const { width, depth } = furnitureSpecs[kind];
+  const { width, depth } = toScale({
+    width: furnitureSpecs[kind].width,
+    depth: furnitureSpecs[kind].depth,
+  });
 
   return quarterTurnsOf(rotation) % 2 === 0 ? { width, depth } : { width: depth, depth: width };
 };
@@ -58,7 +62,15 @@ export const footprintOf = ({
   };
 };
 
+/** Less than this much shared ground is only rounding, between two pieces standing edge to edge. */
+const touching = 1e-6;
+
 /** Whether two patches of ground share any of it; touching edges don't count. */
 export const overlaps = (a: Footprint, b: Footprint): boolean => {
-  return a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
+  return (
+    b.maxX - a.minX > touching &&
+    a.maxX - b.minX > touching &&
+    b.maxZ - a.minZ > touching &&
+    a.maxZ - b.minZ > touching
+  );
 };

@@ -1,6 +1,6 @@
 /** A house's proportions, in world units, on the same scale as the critters who live in it. */
 export const townSize = {
-  /** From one floor to the next: a little taller than a critter. */
+  /** From one floor to the next: room over the tallest critter's ears, and over its bookcase. */
   storey: 1.25,
   /** Half a wall's thickness, either side of the line between plots. */
   wall: 0.06,
@@ -17,6 +17,8 @@ export const townSize = {
   frame: 0.05,
   /** An upstairs of timber: how far it juts out over the storey below, and the beams it's framed in. */
   timber: { juts: 0.1, post: 0.075, rail: 0.06, proud: 0.022 },
+  /** How high the walls between you and the rooms of an opened house stand, just under its window sills. */
+  opened: 0.34,
   /** How far under the floor above a storey's walls stop, so a house can be opened up between the two. */
   sliver: 0.004,
   roof: {

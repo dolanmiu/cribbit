@@ -12,14 +12,14 @@ const bed = (x: number, z: number, rotation = 0) =>
 
 describe("footprints", () => {
   it("lies a piece across when it's turned a quarter, and back when turned again", () => {
-    expect(groundSize("bed", 0)).toEqual({ width: 0.8, depth: 1.2 });
-    expect(groundSize("bed", quarterTurn)).toEqual({ width: 1.2, depth: 0.8 });
-    expect(groundSize("bed", 2 * quarterTurn)).toEqual({ width: 0.8, depth: 1.2 });
+    expect(groundSize("bed", 0)).toEqual({ width: 0.48, depth: 0.72 });
+    expect(groundSize("bed", quarterTurn)).toEqual({ width: 0.72, depth: 0.48 });
+    expect(groundSize("bed", 2 * quarterTurn)).toEqual({ width: 0.48, depth: 0.72 });
     expect(footprintOf(bed(0, 5, quarterTurn))).toEqual({
-      minX: -0.6,
-      maxX: 0.6,
-      minZ: 4.6,
-      maxZ: 5.4,
+      minX: -0.36,
+      maxX: 0.36,
+      minZ: 4.76,
+      maxZ: 5.24,
     });
   });
 });
@@ -32,9 +32,9 @@ describe("misfitOf", () => {
   });
 
   it("keeps every piece on the meadow, however it's turned", () => {
-    expect(misfitOf(bed(-13.7, 0), world)).toBe("off the land");
-    expect(misfitOf(bed(13.5, 0), world)).toBeNull();
-    expect(misfitOf(bed(13.5, 0, quarterTurn), world)).toBe("off the land");
+    expect(misfitOf(bed(-13.8, 0), world)).toBe("off the land");
+    expect(misfitOf(bed(13.7, 0), world)).toBeNull();
+    expect(misfitOf(bed(13.7, 0, quarterTurn), world)).toBe("off the land");
   });
 
   it("needs land or a pier under the whole of a piece, and never the sea", () => {
@@ -57,8 +57,8 @@ describe("misfitOf", () => {
     const walled = { ...world, home: { ...island, drawn: built([p(-2, 4), p(2, 4)]) } };
 
     expect(misfitOf(bed(0, 4), walled)).toBe("across a wall");
-    expect(misfitOf(bed(0, 4.7), walled)).toBeNull();
-    expect(misfitOf(bed(0, 4.62), walled)).toBe("across a wall");
+    expect(misfitOf(bed(0, 4.46), walled)).toBeNull();
+    expect(misfitOf(bed(0, 4.38), walled)).toBe("across a wall");
   });
 
   it("keeps a piece out of a house's walls, but lets it stand inside", () => {
@@ -86,8 +86,8 @@ describe("misfitOf", () => {
       furniture: [{ id: "f1", kind: "bed", at: p(0, 5), rotation: 0 }] as const,
     };
 
-    expect(misfitOf(bed(0.5, 5), furnished)).toBe("on another piece");
-    expect(misfitOf(bed(0.8, 5), furnished)).toBeNull();
-    expect(misfitOf({ ...bed(0.5, 5), id: "f1" }, furnished)).toBeNull();
+    expect(misfitOf(bed(0.4, 5), furnished)).toBe("on another piece");
+    expect(misfitOf(bed(0.48, 5), furnished)).toBeNull();
+    expect(misfitOf({ ...bed(0.4, 5), id: "f1" }, furnished)).toBeNull();
   });
 });

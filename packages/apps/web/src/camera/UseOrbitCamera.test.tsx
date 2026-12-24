@@ -34,6 +34,8 @@ const renderStage = ({ mainTurns = true, onTwoFingers = () => {} } = {}) => {
     goal,
     held,
     recentre: () => act(() => camera.current?.recentre()),
+    comeCloserTo: (x: number, z: number) => act(() => camera.current?.comeCloserTo({ x, z })),
+    isGliding: () => camera.current?.wishes.current.gliding,
   };
 };
 
@@ -149,5 +151,16 @@ describe("useOrbitCamera", () => {
     expect(Math.abs(goal().turn - turn)).toBeLessThanOrEqual(Math.PI);
     expect(Math.cos(goal().turn)).toBeCloseTo(Math.cos(homeOrbit.turn), 10);
     expect(stage).toHaveTextContent("centred");
+  });
+
+  it("glides nearer to somebody, until a hand takes over", () => {
+    const { stage, goal, comeCloserTo, isGliding } = renderStage();
+
+    comeCloserTo(4, -3);
+    expect(goal().away).toBeLessThan(homeOrbit.away);
+    expect(isGliding()).toBe(true);
+
+    drag(stage, main, 80, 0);
+    expect(isGliding()).toBe(false);
   });
 });

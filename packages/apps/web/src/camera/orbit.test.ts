@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  closeUp,
   dragged,
   eased,
   eyeOf,
@@ -114,6 +115,50 @@ describe("pushed", () => {
   });
 });
 
+describe("closeUp", () => {
+  const at = { x: 4, z: -3 };
+  const desk = { width: 1440, height: 900 };
+  const phone = { width: 390, height: 844 };
+
+  it("comes nearer to somebody from the side it was on, with them clear of the tray", () => {
+    const after = closeUp(homeOrbit, at, desk);
+    const up = (after.z - at.z) * Math.cos(after.turn) + (after.x - at.x) * Math.sin(after.turn);
+
+    expect(after.away).toBeLessThan(homeOrbit.away * 0.7);
+    expect(after).toMatchObject({ turn: homeOrbit.turn, tilt: homeOrbit.tilt });
+    // It looks at the ground a little in front of them, which puts them up the screen.
+    expect(up).toBeGreaterThan(0.5);
+    expect(up).toBeLessThan(3);
+  });
+
+  it("goes no closer to one after another, nor back out to somebody it's nearer than that", () => {
+    const once = closeUp(homeOrbit, at, desk);
+    const near = { ...homeOrbit, away: 8 };
+
+    expect(closeUp(once, { x: 0, z: 0 }, desk).away).toBe(once.away);
+    expect(closeUp(near, at, desk).away).toBe(8);
+  });
+
+  it("stands somebody higher up a phone, whose tray and card cover half of it", () => {
+    const inFront = (screen: typeof desk) => {
+      const { x, z, away } = closeUp(homeFor(screen.width, screen.height), at, screen);
+
+      return Math.hypot(x - at.x, z - at.z) / away;
+    };
+
+    expect(inFront(phone)).toBeGreaterThan(inFront(desk) * 2);
+  });
+
+  it("goes round only as far as it has to, to see past what's in the way", () => {
+    const [homeX] = eyeOf(closeUp(homeOrbit, at, desk));
+    const after = closeUp(homeOrbit, at, desk, ([x]) => x < homeX - 1);
+
+    expect(eyeOf(after)[0]).toBeLessThan(homeX - 1);
+    expect(Math.abs(after.turn - homeOrbit.turn)).toBeLessThan(0.6);
+    expect(closeUp(homeOrbit, at, desk, () => false)).toEqual(closeUp(homeOrbit, at, desk));
+  });
+});
+
 describe("eased", () => {
   it("gets as far in one long frame as in two short ones", () => {
     const to = { ...facingNorth, x: 5, turn: 1 };
@@ -123,6 +168,14 @@ describe("eased", () => {
     expect(once.x).toBeCloseTo(twice.x, 10);
     expect(once.x).toBeGreaterThan(0);
     expect(once.x).toBeLessThan(5);
+  });
+});
+
+describe("eased to somewhere it goes by itself", () => {
+  it("takes longer over it than following a hand", () => {
+    const to = { ...facingNorth, x: 5 };
+
+    expect(eased(facingNorth, to, 0.1, "gliding").x).toBeLessThan(eased(facingNorth, to, 0.1).x);
   });
 });
 

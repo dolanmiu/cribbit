@@ -84,11 +84,11 @@ describe("toolPlaceAt", () => {
     }, []);
 
     expect(seats).toHaveLength(2);
-    expect(Math.hypot(seats[0].x - seats[1].x, seats[0].z - seats[1].z)).toBeGreaterThan(0.3);
+    expect(Math.hypot(seats[0].x - seats[1].x, seats[0].z - seats[1].z)).toBeGreaterThan(0.2);
   });
 
   it("says why there's nowhere to go: nothing bought, or no room to stand at it", () => {
-    const blocked = [piece("cal", "calendar", 0), piece("chest", "toy-chest", 0, 5.6)];
+    const blocked = [piece("cal", "calendar", 0), piece("chest", "toy-chest", 0, 5.36)];
 
     expect(toolPlaceAt({ kind: "whiteboard" }, from, ground())).toBe(
       "No whiteboard stands in the crib: the household buys one in the meadow, in Buy mode.",

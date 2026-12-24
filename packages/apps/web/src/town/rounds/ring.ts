@@ -103,6 +103,7 @@ export const ring = (
       corners,
       facing: normalAt((a + b) / 2),
       colour,
+      solid: true,
       normals: turns.map(normalAt),
       uvs: turns.map((turn, index) => [turn * middle, index < 2 ? low : high]),
     });

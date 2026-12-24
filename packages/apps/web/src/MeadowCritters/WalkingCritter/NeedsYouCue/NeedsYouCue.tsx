@@ -2,6 +2,8 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh, MeshBasicMaterial } from "three";
 
+import { householdScale } from "@cribbit/crib/ground";
+
 /* The tray's own dots: Almanac's `--bad`, `--chart-1` and `--card`. */
 const red = "#b52d24";
 const blue = "#2b62c4";
@@ -33,7 +35,8 @@ const haloSpread = 0.08;
  * white, breathing a faint halo; or a still blue one over one
  * bringing finished work to look over. Basic materials draw each sphere as a
  * flat disc from any side, and it skips the depth test, so it reads like the
- * tray's dot and nothing hides it.
+ * tray's dot and nothing hides it. It keeps its own size however small a
+ * critter is, since it has to be seen from right across the village.
  */
 export const NeedsYouCue = ({
   height,
@@ -65,7 +68,7 @@ export const NeedsYouCue = ({
   });
 
   return (
-    <group name={reason} position={[0, height, 0]}>
+    <group name={reason} position={[0, height, 0]} scale={1 / householdScale}>
       <mesh ref={halo} renderOrder={10}>
         <sphereGeometry args={[ringRadius, 16, 12]} />
         <meshBasicMaterial color={color} depthTest={false} fog={false} opacity={0} transparent />
