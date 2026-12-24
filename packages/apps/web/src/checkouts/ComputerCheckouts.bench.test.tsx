@@ -33,6 +33,18 @@ const addBurrow = async ({ cribs, user }: ReturnType<typeof renderCheckouts>) =>
   return home;
 };
 
+/** Has everything following the crib's chats hear of those it's told of, which this returns. */
+const hearChats = ({ cribs }: ReturnType<typeof renderCheckouts>) => {
+  const hearing: ((chats: readonly StoredChat[]) => void)[] = [];
+
+  cribs.chats.watch.mockImplementation((_cribId, onChange) => {
+    hearing.push(onChange);
+    return () => {};
+  });
+
+  return (chats: readonly StoredChat[]): void => hearing.forEach((hear) => hear(chats));
+};
+
 afterEach(() => {
   window.localStorage.clear();
   giveBack.mockClear();
@@ -42,13 +54,10 @@ describe("ComputerCheckouts, beyond its tasks", () => {
   it("has its agent say its critter's line in a chat on the bench, with nothing in reach", async () => {
     const computer = fakeComputer();
     const view = renderCheckouts(computer);
-    let tell: (chats: readonly StoredChat[]) => void = () => {};
 
     computer.runAgent.mockResolvedValue({ ok: true, summary: "", said: "Morning, Pip!" });
-    view.cribs.chats.watch.mockImplementation((_cribId, onChange) => {
-      tell = onChange;
-      return () => {};
-    });
+    const tell = hearChats(view);
+
     // Each line said joins the chat, as the crib hears it.
     view.cribs.chats.say.mockImplementation(async (_cribId, chat, line) =>
       tell([{ ...chat, lines: [...chat.lines, line] }]),
@@ -88,12 +97,8 @@ describe("ComputerCheckouts, beyond its tasks", () => {
   it("has its critter end a chat rather than answer, once chats are turned off here", async () => {
     const computer = fakeComputer();
     const view = renderCheckouts(computer);
-    let tell: (chats: readonly StoredChat[]) => void = () => {};
 
-    view.cribs.chats.watch.mockImplementation((_cribId, onChange) => {
-      tell = onChange;
-      return () => {};
-    });
+    const tell = hearChats(view);
 
     const home = await addBurrow(view);
     const neighbour = holding(view.cribs, home).critters[0];
@@ -204,6 +209,19 @@ describe("ComputerCheckouts, beyond its tasks", () => {
       ),
     );
     expect(await screen.findByText("Time for its shift: Say what's on today")).toBeInTheDocument();
+  });
+
+  it("follows how much of its own time its critter may decide on", async () => {
+    const view = renderCheckouts();
+
+    await addBurrow(view);
+    await waitFor(() =>
+      expect(view.cribs.freeWills.watch).toHaveBeenCalledWith(
+        "crib-1",
+        expect.any(Function),
+        expect.any(Function),
+      ),
+    );
   });
 
   it("asks its agent to look a hook up again once its time comes round", async () => {

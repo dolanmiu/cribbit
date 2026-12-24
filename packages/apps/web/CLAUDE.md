@@ -190,7 +190,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   tasks (`TasksPanel`), where anyone in the crib can queue work for it or take
   back a task no agent has started, or when it works (`SchedulePanel`), which
   its own person sets in plain words and its agent turns into shifts.
-  `whyNotDirect` says why someone else can't, there and for who it is
+  Under that, `FreeWillPanel` sets how many calls a day its agent may make for
+  itself, and lists what it chose lately. `whyNotDirect` says why someone else
+  can't change either, and for who it is
   (`BriefLine`). `taskList` decides which tasks it lists.
   Above every tab it asks what the critter's agent is asking, then brings the
   earliest of its finished work to look over (`ReviewPrompt`, with the
@@ -422,7 +424,9 @@ and `chattingAt` who is in a chat going on, which `critterPlaces` sends to
 the bench if it has nothing else to do. `src/ChatBubbles` draws the bubbles
 as paper on the page, so the words read at any zoom, and
 `src/MeadowCritters/SpeechAnchors` keeps each over its critter's head every
-frame, leaning two close together apart (`bubbleLean`).
+frame, leaning two close together apart (`bubbleLean`). A critter that has
+just chosen what to do with its own time has its thought in one too, for
+`thoughtMs` (`src/freeWill/thoughts.ts`), behind anything said.
 
 ## Asking each other
 

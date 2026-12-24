@@ -146,8 +146,9 @@ While the critter is at work, you have three choices for what you type:
   done since: see [taking a task back](./cli.md#taking-a-task-back). The terminal and the desktop
   app both can, on the computer that did the work.
 
-**Schedule** shows when the critter works without being asked, and what at. See
-[When a critter works](#when-a-critter-works).
+**Schedule** shows when the critter works without being asked, and what at, then what it does with
+the rest of its time. See [When a critter works](#when-a-critter-works) and
+[A critter's own time](#a-critters-own-time).
 
 When a critter's agent wants to do something that needs your say-so, such as editing a file or
 running a command, its card says **Pip needs you** and what the agent wants to do, with what would
@@ -216,6 +217,33 @@ The schedule is the same every week. For something to do once, give the critter 
 
 Only the person whose computer runs the critter can set its schedule, and everyone in the crib can
 read it, as with who it is.
+
+### A critter's own time
+
+A critter with an agent and no work to do decides for itself what to do next. After half a minute
+with nothing to do, its agent is asked what it fancies, going by who it is, how it feels and what it
+did last. It might watch the television, have a bath, make a meal, go to the pond, potter about, or walk
+over to a neighbour with an idea. What it's thinking shows over its head as it sets off.
+
+It then leaves it at least 10 minutes before it decides again, and work always comes first: anything
+that comes in while it's deciding is taken up instead. If it has already gone off to do something, it
+finishes that first, as with any break.
+
+On its own time a critter can't work. Its agent has no tools, files or plugins to hand, only a list
+of what there is to do in the meadow.
+
+**Each choice uses your agent's tokens, and so does each line it says in a chat**, so a critter has
+only so many calls a day. Open its **Schedule** and set **AI calls a day** under **Free will**:
+
+- **20** is what it has until you say otherwise. **10**, **50** and **100** are the others.
+- **Off** has it only see to its needs, and stay out of chats.
+- Once it has used the day's, it goes on as if it were off until midnight, where its computer is.
+
+The card says how many it has used today, and what it chose lately and why. Its agent is asked to
+think only a little, where the agent has a setting for that, to keep each call small.
+
+Only the person whose computer runs the critter can change this, as with its schedule. Working to a
+schedule, doing tasks and answering a neighbour's question don't count towards the limit.
 
 ### Looking work over
 
@@ -300,7 +328,8 @@ You can read the meadow without opening anything:
   it was doing.
 - **To look over**: it's done, and comes to the front of the garden with a still pond-teal dot over
   its head, behind anyone who needs you, bringing work for you to look over.
-- **Done**: it wanders the lawn.
+- **Done**: it wanders the lawn, or goes off to do something it fancies, with what it's thinking
+  over its head as it sets off. See [A critter's own time](#a-critters-own-time).
 - **On a break**: it goes to the picnic table, the nap mats, the butterflies over the flower bed,
   the bench, the edge of the pond or the cushions, or to furniture you've placed for that need.
 - **Cooking**: a hungry critter with a kitchen and groceries makes a meal, going from the fridge
@@ -318,7 +347,8 @@ You can read the meadow without opening anything:
   there, such as **Watch** on the television or **Prepare food** on the fridge. It goes once it's
   free. See [Sending a critter](./furniture.md#sending-a-critter).
 - **Chatting**: two critters on the bench, with each line over its speaker's head. Their agents
-  are really talking, about the household's recent work (see the [CLI](./cli.md#chats)).
+  are really talking, about the household's recent work or whatever's on their minds (see the
+  [CLI](./cli.md#chats)).
 
 The crib's cats and dogs go about among them on their own: pottering, napping, playing with their
 toys, and eating from a bowl when they're hungry, or sitting by an empty one when there's no food

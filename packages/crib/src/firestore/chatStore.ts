@@ -38,8 +38,17 @@ export type ChatStore = {
     onChange: (chats: readonly StoredChat[]) => void,
     onError: (error: Error) => void,
   ): () => void;
-  /** Starts `critterId` chatting with `otherId`, as `uid`, in place of the last chat the two had. */
-  start(cribId: string, uid: string, critterId: string, otherId: string): Promise<void>;
+  /**
+   * Starts `critterId` chatting with `otherId`, as `uid`, in place of the
+   * last chat the two had, with `opening` said already if it has its line.
+   */
+  start(
+    cribId: string,
+    uid: string,
+    critterId: string,
+    otherId: string,
+    opening?: string,
+  ): Promise<void>;
   /** Adds the next line to `chat`, which ends it once it's said out. */
   say(cribId: string, chat: StoredChat, line: string): Promise<void>;
   /** Ends a chat before it's said out, as when an agent had nothing to say. */
@@ -61,10 +70,10 @@ export const createChatStore = (db: Firestore): ChatStore => {
         onError,
       );
     },
-    async start(cribId, uid, critterId, otherId) {
+    async start(cribId, uid, critterId, otherId, opening) {
       await setDoc(chat(cribId, chatDocumentId(critterId, otherId)), {
         critters: [critterId, otherId],
-        lines: [],
+        lines: opening === undefined ? [] : [opening],
         over: false,
         startedBy: uid,
         startedAt: serverTimestamp(),

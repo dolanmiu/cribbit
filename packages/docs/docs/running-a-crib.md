@@ -351,9 +351,10 @@ splash, or the cushions somewhere cosy.
 ### Chats
 
 A chat on the bench is two agents talking. When a critter run by a terminal or the desktop app goes
-off for a chat, its runner asks another critter whose agent is running, done with its work and in
-no other chat (`chatPartner`), the one it chatted with longest ago first. Both runners do this with
-the same `startChatter` from `@cribbit/crib/agents`. The pair keep one document in the
+off for a chat, its runner asks another critter whose agent is running, done with its work, in
+no other chat and with calls left for the day (`chatPartners`), the one it chatted with longest ago
+first. A critter can also [choose to chat](#a-critters-own-time) in its own time, and says its first
+line as it starts. Both runners do this with the same `startChatter` in `@cribbit/crib/agents`. The pair keep one document in the
 crib's `chats` collection, started over for each chat. The critters take turns, the one who started
 first: whenever it's its critter's turn, each runner asks its own agent for the next line
 (`chatPrompt`), telling it what the two have finished lately so they talk about the household's real
@@ -362,13 +363,43 @@ player sees the latest line over its speaker's head, with a thought over whoever
 next.
 
 Each line is an agent's turn, which costs tokens, so `chatSettings` keeps chats small: six lines at
-most, each a sentence or two, and a runner starts one at most every half an hour. A chat nobody
+most, each a sentence or two, and a critter's breaks start one at most every half an hour. Each line
+is one of the calls a critter may make in a day, and a critter with none left ends any chat it's drawn
+into. A chat nobody
 has added to for three minutes, because the other terminal closed, say, is over without anyone
 saying so. An agent in a chat works in an empty folder (`chat` beside the terminal's files, which
 the desktop app makes there too), with none of the crib's tools, and its runner refuses anything it
 asks to do. A terminal started with `--no-chats`, or the desktop app with **Chat on the bench on
-their breaks** unticked, ends any chat its critter is drawn into without asking its agent. The rules hold each line to its length, and check
-that a pair's chat lives under the id their two critters make.
+their breaks** unticked, ends any chat its critter is drawn into without asking its agent. The rules
+hold each line to its length, and check that a pair's chat lives under the id their two critters make.
+
+### A critter's own time
+
+A critter run by an agent decides what to do when it has nothing to. The runner holding it watches for
+that (`isAtLeisure`): no task it could take up, no break it's on, nowhere it's been sent, no chat, and
+the clock not paused. After `idleForSeconds` (30) of it, and at least `decideEveryMinutes` (10) after
+it last chose, `startDeciding` asks its agent:
+
+1. `freeChoices` lists what it could do: each thing the household's furniture is for, a place in the
+   meadow for a need nothing is built for, a chat with each of up to four neighbours who could
+   answer, or pottering about. Work is never on the list.
+2. The agent gets the list, numbered, with how the critter feels, what it finished and what it chose
+   last (`whimPrompt`), in an empty folder with no tools, and has `decideWithinSeconds` (90). It's set
+   to think as little as it usefully can (`littleThought`), where it offers the Agent Client
+   Protocol's setting for that, for that session alone.
+3. Its reply is a number, a thought and, for a chat, its opening line, as JSON. Anything it wasn't
+   offered is dropped (`whimFrom`).
+4. The critter does it as a player would have it do it: an order to a piece (`sendCritter`), a need
+   it goes off to see to, or a chat begun.
+
+If work comes in while the agent is thinking, the decision is stopped and nothing is done.
+
+What it chose, and how many calls it has made today, live in `cribs/{cribId}/freeWills/{critterId}`
+beside the limit its person set. A call is counted there, in a transaction, before the agent is asked,
+so neither starting the terminal again nor a crash gives any back. The day ends at midnight on the
+computer running it. The rules hold the document to the same people as who the critter is, and a
+runner goes by only its own person's. A critter whose limit is 0 or spent only sees to its needs,
+as one with no agent does.
 
 The agent is any program that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com). The terminal starts a fresh one in the
@@ -432,7 +463,7 @@ them (`run_git`, `run_gh`, `path_exists`, `read_text`, `copy_path`, `same_file`)
 commands as it runs agents, each leading a process group of its own.
 
 The desktop app's agents get the crib's own tools, as the terminal's do (see
-[Crib tools](./crib-tools.md)), and chat on the bench and look hooks up again as the terminal's do
+[Crib tools](./crib-tools.md)), and decide what to do with their own time, chat on the bench and look hooks up again as the terminal's do
 (see [Chats](#chats) and [Hooks](#hooks)). They get the crib's plugins too (see
 [the CLI](./cli.md#plugins)), signed in to as the terminal's are: the app reads and refreshes the
 same `plugin-logins.json` (`read_plugin_logins`, `write_plugin_logins`), so a plugin signed in to

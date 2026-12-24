@@ -1,7 +1,12 @@
 import { chatIsLive, speakerOf, type StoredChat, whoseTurn } from "@cribbit/crib";
 
 /** Something said over a critter's head: its line, or `null` while its agent thinks of one. */
-export type Speech = { readonly critterId: string; readonly words: string | null };
+export type Speech = {
+  readonly critterId: string;
+  readonly words: string | null;
+  /** Whether it's only thinking it, to itself; absent for anything said. */
+  readonly isThought?: boolean;
+};
 
 /** How long the last line of a chat stays up once it's over, so a goodbye is seen. */
 export const lingerMs = 10_000;

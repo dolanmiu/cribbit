@@ -7,7 +7,7 @@ import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import {
   chatIsLive,
   chatLine,
-  chatPartner,
+  chatPartners,
   chatPrompt,
   chatWith,
   type StoredChat,
@@ -72,15 +72,18 @@ describe("a chat", () => {
   });
 });
 
-describe("chatPartner", () => {
+describe("chatPartners", () => {
+  const partners = (crib: RunningCrib, chats: readonly StoredChat[] = []): string[] =>
+    chatPartners(crib, chats, "pip", nowMs).map(({ id }) => id);
+
   it("chats with another critter whose terminal runs it, done with its work", () => {
-    expect(chatPartner(withAgents(), [], "pip", nowMs)).toBe("bramble");
+    expect(partners(withAgents())).toEqual(["bramble", "clover"]);
   });
 
   it("goes round the household, the one chatted with longest ago first", () => {
     const earlier = [chat({ id: "bramble_pip", over: true, updatedAtMs: nowMs - 10 })];
 
-    expect(chatPartner(withAgents(), earlier, "pip", nowMs)).toBe("clover");
+    expect(partners(withAgents(), earlier)).toEqual(["clover", "bramble"]);
   });
 
   it("leaves out critters with no agent, at work, already chatting, or whose terminal stopped", () => {
@@ -93,9 +96,15 @@ describe("chatPartner", () => {
     };
     const chatting = [chat({ id: "bramble_clover", critters: ["bramble", "clover"] })];
 
-    expect(chatPartner(busy, [], "pip", nowMs)).toBeNull();
-    expect(chatPartner(stopped, [], "pip", nowMs)).toBeNull();
-    expect(chatPartner(withAgents(), chatting, "pip", nowMs)).toBeNull();
+    expect(partners(busy)).toEqual([]);
+    expect(partners(stopped)).toEqual([]);
+    expect(partners(withAgents(), chatting)).toEqual([]);
+  });
+
+  it("leaves out critters that can't answer today", () => {
+    expect(
+      chatPartners(withAgents(), [], "pip", nowMs, (id) => id === "clover").map(({ id }) => id),
+    ).toEqual(["clover"]);
   });
 });
 

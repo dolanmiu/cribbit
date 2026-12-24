@@ -129,6 +129,13 @@ it did with git, and the task's report starts with that: the commits it made (ho
 of them, and the files they change), and the files it left changed but not committed. You may be
 working in the checkout too, so only files that changed while the task ran count as its own.
 
+### Its own time
+
+With no work to do, your critter [decides for itself](./the-meadow.md#a-critters-own-time) what to do
+next, and the terminal says so: **Chose for itself: Watching the television.** Each choice is a call of
+your agent, and so is each line of a chat, up to 20 a day for each critter. Change that, or turn it
+off, on the critter's card. With `--no-chats` it never chooses a chat.
+
 ### Working to a schedule
 
 A critter can work at set times without being asked, once you [give it a
@@ -292,7 +299,7 @@ task, without restarting anything.
 `cribbit agents limit off` lifts it. The limit is kept in `agents.json` beside the terminal's other
 files, and each agent at work holds a turn in its `agent-turns` folder, named for the terminal
 holding it. A terminal that ends without giving its turns back, such as one that crashed, frees
-them as soon as another looks. Chats on a critter's breaks are short and don't take a turn. Nor does
+them as soon as another looks. Deciding what to do on its own time and chatting are short and don't take a turn. Nor does
 [answering another critter](./crib-tools.md#asking-another-critter), since the agent that asked is
 holding one, so one more agent than the limit may work for a moment. The desktop app keeps to the same limit, takes its turns from the same folder, and sets the limit under
 **Agents at once** on its Crib page.
@@ -389,15 +396,18 @@ keep whatever they last showed until someone asks again.
 
 ### Chats
 
-When its critter goes off for a chat on a social break, the terminal asks another critter whose
-terminal is running, and which is done with its work, to chat on the bench. Then the two agents
+When its critter goes off for a chat on a social break, or [decides to](#its-own-time) with nothing
+else to do, the terminal has it chat on the bench with another critter whose terminal is running, and
+which is done with its work. Then the two agents
 take turns: whenever it's its critter's turn, each terminal asks its own agent for the next line,
 telling it what both critters finished lately and what's been said. The lines show over the
 critters' heads in the meadow, and in the terminal as the agent says them.
 
 **Every line is an agent's turn, which costs tokens**, so chats are kept small: six lines at most
-(three for each agent), and a terminal starts one at most every half an hour, whether the crib is
-paused or playing. A chat is only talk: the agent works in an empty folder, gets none of the crib's tools, and
+(three for each agent), and a critter's social breaks start one at most every half an hour, whether
+the crib is paused or playing. Each line is also one of the calls a critter
+[may make in a day](./the-meadow.md#a-critters-own-time). Every critter in a crew chats, each from
+its own calls. A chat is only talk: the agent works in an empty folder, gets none of the crib's tools, and
 is refused anything it asks to do. Run `cribbit --no-chats` to keep the agent out of them; any chat
 another critter starts with it then ends straight away, without its agent being asked.
 

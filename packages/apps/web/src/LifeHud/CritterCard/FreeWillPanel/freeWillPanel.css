@@ -1,0 +1,74 @@
+/* What it does off its shift, set apart from when it's on one. */
+.free-will {
+  display: grid;
+  gap: 0.35rem;
+  width: var(--critter-card-body);
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--hud-line);
+  margin-top: 0.7rem;
+}
+
+.free-will__title {
+  margin: 0;
+  color: var(--hud-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.free-will__lately {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  gap: 0.35rem;
+  list-style: none;
+}
+
+/* A choice is what it did over what it was thinking. */
+.whim {
+  display: grid;
+  color: var(--hud-ink);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.whim__when {
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.whim__thought {
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.free-will__limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.55rem;
+}
+
+.free-will__label {
+  color: var(--hud-ink);
+  font-size: 0.85rem;
+}
+
+.free-will__limits.free-will__limits {
+  gap: 0.25rem;
+}
+
+.free-will__note {
+  margin: 0;
+  color: var(--hud-muted);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+/* Darkened terracotta, as on the "Needs you" chip: plain terracotta is too faint for text. */
+.free-will__note[data-failed="true"] {
+  color: #84483f;
+}

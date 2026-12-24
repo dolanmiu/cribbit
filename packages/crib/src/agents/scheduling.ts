@@ -7,6 +7,7 @@ import type { RunningCrib } from "../runningCrib";
 import { schedulePrompt, type WorkedOut, workedOutFrom } from "../schedules/schedulePrompt";
 import { type DueShift, shiftsDue, type StoredSchedule } from "../schedules/schedules";
 import type { AgentOutcome, AgentTask } from "./agentTask";
+import { onlyTalk } from "./onlyTalk";
 
 /** Everything keeping a schedule reaches outside itself, so tests can stand in for each. */
 export type SchedulingOptions = {
@@ -92,16 +93,11 @@ export const startScheduling = (options: SchedulingOptions): Scheduling => {
     }, scheduleSettings.workOutWithinSeconds * 1000);
 
     try {
-      const outcome = await options.runAgent(command, {
-        prompt: schedulePrompt(name, now, text, nowMs),
-        cwd,
-        mcpServers: [],
-        signal: controller.signal,
-        ask: () => Promise.resolve("no"),
-        report: () => {},
-        act: () => {},
-        villageToolsOnly: true,
-      });
+      const prompt = schedulePrompt(name, now, text, nowMs);
+      const outcome = await options.runAgent(
+        command,
+        onlyTalk({ prompt, cwd, signal: controller.signal }),
+      );
 
       return outcome.ok
         ? workedOutFrom(outcome.said ?? "")

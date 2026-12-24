@@ -5,6 +5,7 @@ import type { SheetStore } from "../firestore/sheetStore";
 import type { RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { Errands } from "./errands";
+import { onlyTalk } from "./onlyTalk";
 
 /** Everything answering reaches outside itself, so tests can stand in for each. */
 export type AnsweringOptions = {
@@ -85,17 +86,9 @@ export const startAnswering = (options: AnsweringOptions): Answering => {
       options.sheets.read(cribId),
       options.emptyFolder(),
     ]);
-    const outcome = await options.runAgent(command, {
-      prompt: consultPrompt(known, consult, sheets),
-      cwd,
-      mcpServers: [],
-      signal,
-      ask: () => Promise.resolve("no"),
-      report: () => {},
-      act: () => {},
-      role: ownRole(nameOf(critterId), brief, options.uid) ?? undefined,
-      villageToolsOnly: true,
-    });
+    const prompt = consultPrompt(known, consult, sheets);
+    const role = ownRole(nameOf(critterId), brief, options.uid) ?? undefined;
+    const outcome = await options.runAgent(command, onlyTalk({ prompt, cwd, signal, role }));
 
     if (!outcome.ok) {
       throw new Error(outcome.summary);

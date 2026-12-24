@@ -28,6 +28,13 @@ const member = (role: "owner" | "player", joinedMs: number) => ({
   invite: role === "owner" ? null : "invite-1",
 });
 
+/** What a crib nobody has furnished or worked in yet has none of. */
+const bare = Object.fromEntries(
+  "furniture hooks keepsakes tanks sheets chats consults schedules freeWills"
+    .split(" ")
+    .map((part) => [part, []]),
+);
+
 describe("createFirestoreCribStore", () => {
   it("founds a crib on someone's first visit, and opens the same one after", async () => {
     const store = createFirestoreCribStore(db);
@@ -138,15 +145,8 @@ describe("createFirestoreCribStore", () => {
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       runners: [],
       plan: emptyPlan,
-      furniture: [],
-      hooks: [],
-      keepsakes: [],
-      tanks: [],
       boards: { layouts: [], cards: [] },
-      sheets: [],
-      chats: [],
-      consults: [],
-      schedules: [],
+      ...bare,
     });
     expect(latest()?.critters.map((critter) => critter.name)).toEqual(["Bramble", "Clover", "Pip"]);
     expect(latest()?.tasks).toHaveLength(3);

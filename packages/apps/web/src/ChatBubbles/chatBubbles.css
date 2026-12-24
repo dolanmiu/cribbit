@@ -96,6 +96,26 @@
   animation: chat-bubble-think 1.6s ease-in-out infinite;
 }
 
+/* A critter thinking to itself: quieter than speech, its tail a trail of dots. */
+.chat-bubble__words--thought {
+  bottom: 17px;
+  border-style: dashed;
+  border-radius: 1.2rem;
+  color: #647669;
+  font-style: italic;
+}
+
+.chat-bubble__words--thought::after {
+  top: calc(100% + 5px);
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  margin-top: 0;
+  margin-left: -5px;
+  rotate: 0deg;
+}
+
 /* Said for screen readers, since sighted players see who's speaking. */
 .chat-bubble__who {
   position: absolute;

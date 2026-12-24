@@ -7,6 +7,7 @@ import {
   PROTOCOL_VERSION,
   type RequestPermissionRequest,
   type RequestPermissionResponse,
+  type SessionConfigOption,
   type SessionModeState,
   type StopReason,
   type ToolKind,
@@ -39,6 +40,11 @@ export type SessionSetup = Pick<NewSessionRequest, "cwd" | "systemPrompt" | "_me
 /** What else the fake agent offers beyond prompts: modes, and picking a session up. */
 export type FakeSetup = {
   readonly modes?: { readonly offered: SessionModeState; readonly onSet: (modeId: string) => void };
+  /** What its session can be set to, and what it's told; it turns down anything `onSet` throws at. */
+  readonly settings?: {
+    readonly offered: readonly SessionConfigOption[];
+    readonly onSet: (configId: string, value: unknown) => void;
+  };
   readonly capabilities?: AgentCapabilities;
   /** Picks the session `sessionId` up, by `session/resume` or `session/load`, failing if it throws. */
   readonly pickUp?: (
@@ -52,7 +58,7 @@ export type FakeSetup = {
 
 /** An ACP agent in the same process, so the client is tested over the real protocol. */
 export const fakeAgent = (script: Script, onCancel = vi.fn(), setup: FakeSetup = {}) => {
-  const { modes, capabilities, pickUp, onOpen } = setup;
+  const { modes, settings, capabilities, pickUp, onOpen } = setup;
 
   return agent({ name: "fake" })
     .onRequest(methods.agent.initialize, () => ({
@@ -72,7 +78,15 @@ export const fakeAgent = (script: Script, onCancel = vi.fn(), setup: FakeSetup =
     })
     .onRequest(methods.agent.session.new, ({ params }) => {
       onOpen?.("new", params);
-      return { sessionId: "session-1", modes: modes?.offered ?? null };
+      return {
+        sessionId: "session-1",
+        modes: modes?.offered ?? null,
+        configOptions: settings === undefined ? null : [...settings.offered],
+      };
+    })
+    .onRequest(methods.agent.session.setConfigOption, ({ params }) => {
+      settings?.onSet(params.configId, params.value);
+      return { configOptions: [...(settings?.offered ?? [])] };
     })
     .onRequest(methods.agent.session.setMode, ({ params }) => {
       modes?.onSet(params.modeId);

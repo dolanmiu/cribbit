@@ -2,6 +2,7 @@ export { answerQuestion } from "./answerQuestion";
 export { sendCritter } from "./sendCritter";
 export { type BriefStore, createBriefStore, type NewBrief } from "./briefStore";
 export { createScheduleStore, type ScheduleStore, schedulesOf } from "./scheduleStore";
+export { createFreeWillStore, type FreeWillStore, freeWillsOf } from "./freeWillStore";
 export { type BoardStore, cardsOf, createBoardStore, layoutsOf } from "./boardStore";
 export { createSheetStore, type SheetStore, sheetsOf } from "./sheetStore";
 export {

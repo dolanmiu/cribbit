@@ -299,6 +299,14 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       change: vi.fn<CribStore["schedules"]["change"]>(async () => true),
       start: vi.fn<CribStore["schedules"]["start"]>(async () => true),
     },
+    // Nor has anyone said what a critter does with its own time, so it has the usual calls.
+    freeWills: {
+      watch: vi.fn<CribStore["freeWills"]["watch"]>((_cribId, onChange) => {
+        onChange([]);
+        return () => {};
+      }),
+      change: vi.fn<CribStore["freeWills"]["change"]>(async () => true),
+    },
     // Nor does anyone ask anyone anything.
     consults: {
       watch: vi.fn<CribStore["consults"]["watch"]>(() => () => {}),

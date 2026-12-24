@@ -81,6 +81,7 @@ export const IsometricRtsDemo = ({
   removePlugin,
   writeBrief,
   editSchedule,
+  limitFreeWill,
   orderGroceries,
   sendCritter,
   keepTank,
@@ -248,6 +249,7 @@ export const IsometricRtsDemo = ({
           chats={crib.chats}
           consults={crib.consults}
           critters={crib.critters}
+          freeWills={crib.freeWills}
           tables={diningTables(crib.furniture, users)}
         />
       </section>
@@ -280,6 +282,7 @@ export const IsometricRtsDemo = ({
           removePlugin,
           writeBrief,
           editSchedule,
+          limitFreeWill,
           orderGroceries,
           sendCritter,
           keepTank,

@@ -67,6 +67,11 @@ export type AgentTask = {
    */
   readonly villageToolsOnly?: boolean;
   /**
+   * Whether it's worth only a little thought, such as what to say in a chat,
+   * so an agent with a say in how hard it thinks thinks less.
+   */
+  readonly thinksLittle?: boolean;
+  /**
    * The conversation an earlier try at the work had, for this try to pick
    * up where its agent can, and what to tell the agent then in place of
    * `prompt`, which says all a fresh agent needs to know.

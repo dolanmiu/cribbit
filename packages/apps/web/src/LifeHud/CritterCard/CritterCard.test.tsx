@@ -43,6 +43,7 @@ const Harness = ({
         onAnswer={answerQuestion ?? meadow.answerQuestion}
         onBrief={meadow.writeBrief}
         onSchedule={meadow.editSchedule}
+        onFreeWill={meadow.limitFreeWill}
         onQueue={queueTask ?? meadow.queueTask}
         onReview={reviewTask ?? meadow.reviewTask}
         onStop={meadow.stopTask}

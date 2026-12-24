@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 
-import type { StoredChat, StoredConsult, StoredCritter } from "@cribbit/crib";
+import type { StoredChat, StoredConsult, StoredCritter, StoredFreeWill } from "@cribbit/crib";
 
-import { speechOf } from "../chats/speech";
+import { type Speech, speechOf } from "../chats/speech";
 import { tableTalk } from "../chats/tableTalk";
 import { consultSpeech } from "../consults/consultSpeech";
+import { thoughtsAt } from "../freeWill/thoughts";
 import { useWallClock } from "../useWallClock";
 
 import "./chatBubbles.css";
@@ -18,6 +19,8 @@ type ChatBubblesProps = {
   readonly consults?: readonly StoredConsult[];
   readonly critters: readonly (Pick<StoredCritter, "id" | "name" | "meal"> &
     Partial<Pick<StoredCritter, "status" | "errand">>)[];
+  /** What each critter chose to do with its own time, which it thinks of as it sets off. */
+  readonly freeWills?: readonly StoredFreeWill[];
   /** Who's sat at each dining table, by the table's id, who talk over their meal. */
   readonly tables?: ReadonlyMap<string, readonly string[]>;
   /** Each bubble showing, by the critter it's over, for the meadow to keep over its head. */
@@ -29,11 +32,12 @@ type BubbleProps = {
   readonly name: string;
   /** Its line, or `null` while its agent thinks of one. */
   readonly words: string | null;
+  readonly isThought: boolean;
   readonly bubbles: Map<string, HTMLElement>;
 };
 
 /** One critter's bubble, which tells the meadow it's up so it can be kept over its head. */
-const Bubble = ({ critterId, name, words, bubbles }: BubbleProps) => {
+const Bubble = ({ critterId, name, words, isThought, bubbles }: BubbleProps) => {
   const ref = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -61,8 +65,13 @@ const Bubble = ({ critterId, name, words, bubbles }: BubbleProps) => {
         </p>
       ) : (
         // Keyed by the line, so each new one pops up afresh.
-        <p className="chat-bubble__words" key={words}>
-          <span className="chat-bubble__who">{name}: </span>
+        <p
+          className={
+            isThought ? "chat-bubble__words chat-bubble__words--thought" : "chat-bubble__words"
+          }
+          key={words}
+        >
+          <span className="chat-bubble__who">{isThought ? `${name} thinks: ` : `${name}: `}</span>
           {words}
         </p>
       )}
@@ -78,13 +87,15 @@ const Bubble = ({ critterId, name, words, bubbles }: BubbleProps) => {
  * (`SpeechAnchors`), and never take a click from it. Critters sat at a table
  * together talk over their meal, a line at a time (`tableTalk`). One that has
  * walked over to ask another something says what, and the other answers
- * (`consultSpeech`). One whose agent's tool didn't work says why, until it
- * uses its next.
+ * (`consultSpeech`). One that has just chosen what to do with its own time
+ * thinks of why as it sets off (`thoughtsAt`). One whose agent's tool didn't
+ * work says why, until it uses its next.
  */
 export const ChatBubbles = ({
   chats,
   consults = [],
   critters,
+  freeWills = [],
   tables = new Map(),
   bubbles,
 }: ChatBubblesProps) => {
@@ -97,19 +108,20 @@ export const ChatBubbles = ({
       ? [{ critterId: id, words: errand.problem }]
       : [],
   );
-  // Then work: what critters ask each other comes before a chat, or talk at the table.
-  const said = [
+  // Then work: what critters ask each other comes before a chat, a thought, or talk at the table.
+  const said: readonly Speech[] = [
     ...troubles,
     ...consultSpeech(consults, nowMs),
     ...speechOf(chats, nowMs),
+    ...thoughtsAt(freeWills, nowMs),
     ...tableTalk(tables, meals, nowMs),
   ];
   // Each critter has one bubble, for the first of what it has to say.
-  const speech = said.flatMap(({ critterId, words }, index) => {
+  const speech = said.flatMap(({ critterId, words, isThought = false }, index) => {
     const name = names.get(critterId);
     const isFirst = said.findIndex((each) => each.critterId === critterId) === index;
 
-    return name === undefined || !isFirst ? [] : [{ critterId, name, words }];
+    return name === undefined || !isFirst ? [] : [{ critterId, name, words, isThought }];
   });
 
   if (speech.length === 0) {
@@ -118,8 +130,8 @@ export const ChatBubbles = ({
 
   return (
     <ul aria-label="What the critters are saying" className="chat-bubbles">
-      {speech.map(({ critterId, name, words }) => (
-        <Bubble bubbles={bubbles} critterId={critterId} key={critterId} name={name} words={words} />
+      {speech.map((each) => (
+        <Bubble bubbles={bubbles} key={each.critterId} {...each} />
       ))}
     </ul>
   );

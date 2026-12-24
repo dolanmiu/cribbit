@@ -1,5 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
+import { roleOffWork } from "../briefs/briefs";
 import type { Crewmate } from "../checkouts/crew";
 import type { BriefStore } from "../firestore/briefStore";
 import type { ConsultStore } from "../firestore/consultStore";
@@ -15,6 +16,7 @@ import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
 import { startAnswering } from "./answering";
 import type { AgentChoice } from "./knownAgents";
+import { type OwnTimeMeans, startOwnTime } from "./ownTime";
 import { pluginServers } from "./pluginServers";
 import { startScheduling } from "./scheduling";
 import { createTaskRunner } from "./taskRunner";
@@ -52,6 +54,8 @@ export type CrewmateOptions = {
   readonly sheets?: Pick<SheetStore, "read">;
   /** When each critter works. Without it, and `emptyFolder`, it only does what it's given. */
   readonly schedules?: ScheduleStore;
+  /** What a critter does with its own time. Without it, and `emptyFolder`, it only sees to its needs. */
+  readonly ownTime?: OwnTimeMeans;
   readonly agent: AgentChoice;
   readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
   /** This computer's turns to run an agent, which each task waits for. */
@@ -97,8 +101,9 @@ const messageOf = (error: unknown): string => {
  * the household buys the piece. The rest are passed on through the critter.
  *
  * It answers its neighbours too, when their critters walk over to ask
- * something (`startAnswering`), whether or not it has a task in hand, and
- * keeps to the schedule its person gave it (`startScheduling`).
+ * something (`startAnswering`), whether or not it has a task in hand, keeps
+ * to the schedule its person gave it (`startScheduling`), and with nothing to
+ * do, decides for itself what to do about it (`startOwnTime`).
  */
 export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
   const { cribId, uid, crewmate, briefs } = options;
@@ -209,7 +214,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     },
   );
 
-  const { consults, sheets, schedules, emptyFolder, agent } = options;
+  const { consults, sheets, schedules, ownTime, emptyFolder, agent } = options;
   const launch = agent.kind === "chosen" ? agent.launch : null;
   const answering =
     consults === undefined ||
@@ -245,17 +250,41 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           schedules,
           onNote: taskRunner.note,
         });
+  let name = crewmate.name;
+  const onItsOwn =
+    ownTime === undefined || emptyFolder === undefined
+      ? null
+      : startOwnTime({
+          ...ownTime,
+          cribId,
+          critterId: crewmate.id,
+          uid,
+          runner: options.runner,
+          launch,
+          runAgent: options.runAgent,
+          emptyFolder,
+          role: async () =>
+            roleOffWork(name, (await briefs?.read(cribId, crewmate.id)) ?? null, uid),
+          onNote: taskRunner.note,
+        });
 
   return {
     look: (crib) => {
+      name = crib.critters.find(({ id }) => id === crewmate.id)?.name ?? name;
       taskRunner.look(crib);
       answering?.look(crib);
       scheduling?.look(crib);
+      onItsOwn?.look(crib);
     },
     answer: taskRunner.answer,
     note: taskRunner.note,
     stop: async () => {
-      await Promise.all([taskRunner.stop(), answering?.stop(), scheduling?.stop()]);
+      await Promise.all([
+        taskRunner.stop(),
+        answering?.stop(),
+        scheduling?.stop(),
+        onItsOwn?.stop(),
+      ]);
       await stopRelay().catch(() => {});
       await hosting.then(({ stop }) => stop()).catch(() => {});
     },
