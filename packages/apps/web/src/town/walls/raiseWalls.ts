@@ -18,11 +18,17 @@ import { placeOn, type Span, type Stand, wayFrom } from "../sheet/shapes";
 import type { Sheets, Stuff } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
 import { hasClimber, raiseClimber } from "./climber";
+import { cutPieces, cutTops } from "./cutTops";
 import type { Fitting } from "./facades";
 import { fillOpening } from "./openings/fillOpening";
 import { partyEnds } from "./partyEnds";
 import { timberWall } from "./timberWall";
 import { type FaceEnds, type WallLines, wallOver } from "./wallLines";
+import { wallRun } from "./wallRun";
+
+/** What there are holes in a wall for, which is all but what's hung on it. */
+const holesIn = (fittings: readonly Fitting[]): Fitting[] =>
+  fittings.filter(({ kind }) => kind !== "banner");
 
 /** What raising any wall of a house needs to know of the town round it. */
 export type Site = {
@@ -65,7 +71,7 @@ export type WallFace = {
 export const wallFace = (sheets: Sheets, stand: Stand, face: WallFace): void => {
   const { ends, depth, up, holes, colour, stuff, run } = face;
   const [start, end] = [alongOf(stand, ends[0]), alongOf(stand, ends[1])];
-  const facing = wayFrom(stand, 0, 0, Math.sign(depth));
+  const facing = wayFrom(stand, 0, 0, depth < 0 ? -1 : 1);
   const patch = ([a, b]: Span, [low, high]: Span) => {
     if (b - a > 1e-4 && high - low > 1e-4) {
       sheets.face(stuff, {
@@ -170,24 +176,25 @@ const outerWall = (sheets: Sheets, site: Site, block: Block, side: Side): void =
     footOf(storey + 1) - townSize.sliver,
   ];
   const party = wallOver(grid, town, storey, plot, side) === "party";
-  const inWall = party ? [] : fittings(storey, plot, side);
-  const holes = inWall
-    .filter(({ kind }) => kind !== "banner")
-    .map((fitting): { along: Span; up: Span } => ({
-      along: fitting.along,
-      up: [fitting.up[0] + base, fitting.up[1] + base],
-    }));
+  const inWall = party && storey > 0 ? [] : fittings(storey, plot, side);
+  const holes = holesIn(inWall).map((fitting): { along: Span; up: Span } => ({
+    along: fitting.along,
+    up: [fitting.up[0] + base, fitting.up[1] + base],
+  }));
+
+  // A wall shared with the neighbours is theirs from the line between them.
+  const depth = party ? 0 : townSize.wall;
 
   wallFace(sheets, stand, {
-    ends: lines(storey).face(plot, side, townSize.wall),
-    depth: townSize.wall,
+    ends: lines(storey).face(plot, side, depth),
+    depth,
     up,
     holes,
     ...wallsOf(look),
     run: run(storey, plot, side),
   });
 
-  // A wall against the neighbours is only ever seen with their house open, and has nothing on it.
+  // It's only ever seen with their house open, and has nothing on it.
   if (party) {
     return;
   }
@@ -227,36 +234,41 @@ const outerWall = (sheets: Sheets, site: Site, block: Block, side: Side): void =
 };
 
 /**
- * The inside of a ground floor wall, plastered, and the top of it: what's seen
- * of a house once it's opened up to look in.
+ * The inside of a ground floor wall, plastered, and what it looks like cut
+ * through: what's seen of a house once it's opened up to look in.
  */
 const innerWall = (
   sheets: Sheets,
-  site: Site,
+  { grid, town, lines, fittings }: Site,
   { plot }: Block,
   side: Side,
   party: boolean,
 ): void => {
-  const { grid, lines, fittings } = site;
   const stand = standOn(grid, plot, side);
   const walls = lines(0);
   const inside = walls.face(plot, side, -townSize.wall);
-  const [from, to] = sideEnds(grid, plot, side);
-  const top = footOf(1) - townSize.sliver;
+  const holes = holesIn(fittings(0, plot, side));
+  const look = lookAt(town, plot, 0);
 
   wallFace(sheets, stand, {
     ends: inside,
     depth: -townSize.wall,
-    up: [0, top],
-    holes: fittings(0, plot, side),
+    up: [0, footOf(1) - townSize.sliver],
+    holes,
     colour: townColours.plaster,
     stuff: "plain",
     run: 0,
   });
 
-  const outside = party ? [] : walls.face(plot, side, townSize.wall);
+  if (look !== null) {
+    const outside = walls.face(plot, side, party ? 0 : townSize.wall);
 
-  flat(sheets, [from, ...outside, to, inside[1], inside[0]], top, townColours.trim);
+    cutTops(
+      sheets,
+      cutPieces(stand, [outside, sideEnds(grid, plot, side), inside], holes),
+      wallsOf(look).colour,
+    );
+  }
 };
 
 /** Puts up the walls of one block, outside and in. */
@@ -271,9 +283,7 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
       continue;
     }
 
-    const out = outOf(grid, plot, side);
-
-    sheets.wall(() => out);
+    sheets.wall(wallRun(grid, town, storey, plot, side, holesIn(fittings(storey, plot, side))));
 
     if (wall === "party") {
       partyEnds(sheets, site, block, side);
@@ -281,7 +291,7 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
 
     if (wall === "outer" && site.isTimbered(block)) {
       timberWall(sheets, site, block, side);
-    } else if (wall === "outer" || storey > 0) {
+    } else {
       outerWall(sheets, site, block, side);
     }
 

@@ -2,6 +2,7 @@ import type { Drum } from "@cribbit/crib/ground";
 
 import type { Stand } from "../sheet/shapes";
 import type { Sheets, Stuff, Vec3 } from "../sheet/sheet";
+import type { CutPiece, Rails } from "../walls/cutTops";
 
 /** How many flat faces go round anything round: enough that it reads as a curve under the ink. */
 export const facets = 20;
@@ -108,6 +109,44 @@ export const ring = (
       uvs: turns.map((turn, index) => [turn * middle, index < 2 ? low : high]),
     });
   }
+};
+
+/**
+ * A round wall in pieces for the top of it where it's cut through: one to each
+ * of its faces, and any of a face that's over a doorway by itself. `radii` is
+ * how far out its outer edge, its middle and its inner edge are.
+ */
+export const cutRound = (
+  drum: Drum,
+  radii: readonly [number, number, number],
+  gaps: readonly Gap[],
+  aboveGap: number,
+): CutPiece[] => {
+  const railsAt = (turn: number) =>
+    radii.map((radius) => {
+      const [x, , z] = aboutDrum(drum, turn, 0, radius);
+
+      return { x, z };
+    }) as unknown as Rails;
+
+  return Array.from({ length: facets }, (_, facet) => facet).flatMap((facet) => {
+    const [a, b] = [(facet / facets) * wholeTurn, ((facet + 1) / facets) * wholeTurn];
+    const walled = clearOf([a, b], gaps);
+    const marks = [a, ...walled.flat(), b];
+
+    // Marks go gap, wall, gap, and so on round it, with nothing in the gaps that aren't there.
+    return marks.slice(1).flatMap((to, index): CutPiece[] =>
+      to - marks[index] < 1e-4
+        ? []
+        : [
+            {
+              from: railsAt(marks[index]),
+              to: railsAt(to),
+              hole: index % 2 === 0 ? [0, aboveGap] : null,
+            },
+          ],
+    );
+  });
 };
 
 /** A flat disc over a drum, looking up. */

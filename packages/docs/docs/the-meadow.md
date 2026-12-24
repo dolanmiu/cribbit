@@ -438,8 +438,9 @@ inside. A different colour next door is a house of its own.
 
 Buildings aren't only for show. Critters walk through the doors, round the walls and over the
 bridges, and swim where there's no other way. A house opens up when there's a critter inside, or
-when you rest the pointer on it, with the walls nearest you cut low, so you can always see in. In Buy, every house stands open for you
-to furnish.
+when you rest the pointer on it: the upstairs folds away and the walls are cut down in a wave, lowest
+on the side nearest you, so you can always see in. In Buy, every house stands open for you to
+furnish.
 
 ### The household's own things
 

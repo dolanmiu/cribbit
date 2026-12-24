@@ -66,6 +66,18 @@ describe("yardOf", () => {
     expect(yard.resting.length).toBeGreaterThan(20);
   });
 
+  it("keeps the garden, which is wider than a plot, from beside a house", () => {
+    const { garden } = yardOf(island, [], 3);
+    const at = plotOf(garden ?? { x: 0, z: 0 });
+    const [next] = meadowGrid.plots[at].beside;
+    const home = homeWith({ [next ?? at]: 1 });
+    const moved = plotOf(yardOf(home, [], 3).garden ?? { x: 0, z: 0 });
+
+    expect(next).not.toBeNull();
+    expect(moved).not.toBe(at);
+    expect(meadowGrid.plots[moved].beside).not.toContain(next);
+  });
+
   it("moves whatever's in the way of a new house, and hardly anything for one elsewhere", () => {
     const before = plotsOf(yardOf(island, [], 3));
     const movedBy = (plot: PlotId) => {

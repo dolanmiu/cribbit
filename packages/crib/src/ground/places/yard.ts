@@ -4,7 +4,7 @@ import { toScale } from "../scale";
 import { chanceOf } from "../town/grid/random";
 import type { Plot, PlotId } from "../town/grid/townGrid";
 import type { HomePlan } from "../town/homePlan";
-import { isDry } from "../town/town";
+import { isBuilt, isDry } from "../town/town";
 import { elbowRoom, type Standing } from "./elbowRoom";
 import { type BreakKind, type NeedSpot, needSpotAt } from "./needSpots";
 import { openPlots } from "./openPlots";
@@ -75,6 +75,9 @@ const comingAshore = [
   "workbench",
 ] as const;
 
+/** What a house next door counts for against a place for the garden: only somewhere with no choice gets one there. */
+const byHouse = 5;
+
 /** How far apart critters standing about are happy to be from the middle of a tree. */
 const trunk = 0.3;
 
@@ -133,6 +136,9 @@ export const yardOf = (
   const elbow = elbowRoom(open);
   const crowded = ({ beside }: Plot) =>
     beside.filter((next) => next !== null && taken.has(next)).length;
+  /** How badly the garden's bed, which is wider than a plot, would come up against the houses next door. */
+  const hemmedIn = ({ beside }: Plot) =>
+    beside.filter((next) => isBuilt(home.town, next, 0)).length * byHouse;
   let room = Math.max(1, Math.floor(lawn.length * shareTaken));
 
   /** The plot a thing likes best, out of those it could go on at all. */
@@ -172,7 +178,13 @@ export const yardOf = (
     const standing = standings[thing];
     const plot =
       room > 0
-        ? claimFrom(free, `${thing}${which}`, ({ id, middle }) => elbow.cost(id, standing(middle)))
+        ? claimFrom(
+            free,
+            `${thing}${which}`,
+            (each) =>
+              elbow.cost(each.id, standing(each.middle)) +
+              (thing === "garden" ? hemmedIn(each) : 0),
+          )
         : null;
 
     if (plot === null) {

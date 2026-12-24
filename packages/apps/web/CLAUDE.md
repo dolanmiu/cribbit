@@ -519,10 +519,18 @@ is pure and the scene is a thin event source:
   name, never `Math.random`, or two screens would show different towns.
 - `src/TownHouses` draws them. `landings` remembers when each block landed, for
   the shader to spring it up (`townMaterials`), and `HouseWatch` says which
-  houses are open to look in (`openHouses`), kept outside React. A house opens
-  by not drawing what's over a height, which is lower for the walls between you
-  and its rooms: whatever raises part of a wall says which way that wall looks
-  (`sheets.wall`), and `core` fills in what it's cut through.
+  houses are open to look in (`openHouses`), kept outside React.
+- `src/TownHouses/cutaway.ts` opens a house, all in the shaders, from how far
+  open it is (`Cut`). The cut is a height for every place on the ground
+  (`cutAt`), so everything agrees where it is. A wall (`solid` faces) is left
+  out over it pixel by pixel; anything fitted to one is pressed down to it, so
+  it keeps a top, and goes when its `foot` is over it. The tops of cut walls are
+  real faces, on the `cut` sheet (`town/walls/cutTops`), lifted to the cut and
+  drawn only while a house is open. Whatever raises part of a wall first says
+  how it runs (`sheets.wall(wallRun(…))`): which way it looks, and what it
+  meets at each end, for the cut to come down by. Only fronts of faces are
+  drawn, so anything a neighbour used to hide needs a face of its own
+  (`partyEnds`, `partyGable`), or opening that neighbour leaves a hole.
 - `src/Structures` draws walls drawn by hand, from before building was by the
   block (`drawn`). Nothing adds to them; Remove takes them down.
 - `src/BuildLayer` adds the lines between plots, the ghost of the next click and

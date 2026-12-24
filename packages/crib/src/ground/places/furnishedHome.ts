@@ -4,9 +4,10 @@ import { furnitureSpecs, type FurnitureUse } from "../../furniture/catalogue";
 import { type Footprint, footprintOf, type PlacedFurniture } from "../furniture/footprint";
 import { segmentCrossing } from "../geometry/crossings";
 import { closestOnPath } from "../geometry/polyline";
-import type { Vec2 } from "../geometry/vec2";
+import { distance, lerp, type Vec2 } from "../geometry/vec2";
 import type { BuildPlan } from "../plan/buildPlan";
-import { householdScale, toScale } from "../scale";
+import { critterReach, householdScale, toScale } from "../scale";
+import { wallHalf } from "../town/walls";
 import { meadowGrounds } from "../walking/meadowGrounds";
 
 /** A seat at a piece standing in the crib, where it is in the meadow. */
@@ -45,8 +46,14 @@ export const atPiece = (furnitureId: string) => {
   return (seat: WorldSeat): boolean => seat.furnitureId === furnitureId;
 };
 
-/** How far from a wall or another piece a seat must be for a critter to fit in it. */
+/** How far from a wall or another piece a seat must be for anybody to use it. */
 const seatRoom = 0.2 * householdScale;
+
+/** How far from the line a wall is built on a critter sits, to have all of itself on this side of it. */
+const wallRoom = critterReach * householdScale + wallHalf;
+
+/** The most a critter shuffles over in its seat to come clear of a wall. */
+const mostShuffled = 0.2;
 
 /**
  * How far in front of a bed or an armchair a critter gets in from, as the
@@ -92,6 +99,22 @@ export const furnishedHome = (
       path.slice(1).some((end, index) => segmentCrossing(from, to, path[index], end) !== null),
     );
 
+  /** `at`, or a little over from it if that's too near a wall for all of a critter to fit. */
+  const clearOfWalls = (at: Vec2): Vec2 => {
+    const offEach = (from: Vec2): Vec2 =>
+      walls.reduce((spot, path) => {
+        const wall = closestOnPath(path, spot);
+
+        return wall.distance < 1e-6 || wall.distance >= wallRoom
+          ? spot
+          : lerp(wall.at, spot, wallRoom / wall.distance);
+      }, from);
+    // Twice, since coming clear of one wall of a corner can lead into the other.
+    const clear = offEach(offEach(at));
+
+    return distance(at, clear) <= mostShuffled ? clear : at;
+  };
+
   const seats = furniture.flatMap((piece) => {
     const { uses, seats: local, blocks, depth } = furnitureSpecs[piece.kind];
     // A piece critters get into from the front needs room in front to get in.
@@ -110,7 +133,8 @@ export const furnishedHome = (
         facing: piece.rotation + seat.facing,
         rise: seat.rise * householdScale,
       }))
-      .filter(({ at }) => reachable(at, piece.id));
+      .filter(({ at }) => reachable(at, piece.id))
+      .map((seat) => ({ ...seat, at: clearOfWalls(seat.at) }));
   });
 
   return { seats, taken: solid.map(footprintOf), pieces: furniture };

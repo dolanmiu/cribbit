@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { meadowGrid, type PlotId, type Town } from "@cribbit/crib/ground";
+import { meadowGrid, type PlotId, type Side, sideEnds, type Town } from "@cribbit/crib/ground";
 import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 import type { StoredBlock } from "@cribbit/models";
 
@@ -248,6 +248,62 @@ describe("what grows round a town", () => {
 
     expect(ends(townWith({ [own]: ["house poppy"] }))).toBe(0);
     expect(ends(townWith({ [own]: ["house poppy"], [next]: ["house cream"] }))).toBeGreaterThan(1);
+  });
+
+  it("tops every ground floor wall right across, with a hole for whatever's in it", () => {
+    const { cut } = raisedOf("house poppy", "house poppy").arrays;
+    const at = (corner: number) => [cut.positions[corner * 3], cut.positions[corner * 3 + 2]];
+    const faces = Array.from({ length: cut.positions.length / 12 }, (_, face) => face * 4);
+    const area = (first: number) => {
+      const [a, b, c, d] = [0, 1, 2, 3].map((corner) => at(first + corner));
+
+      return Math.abs((c[0] - a[0]) * (d[1] - b[1]) - (d[0] - b[0]) * (c[1] - a[1])) / 2;
+    };
+    const { corners } = meadowGrid.plots[first];
+    const round = corners.reduce((sum, corner, index) => {
+      const [from, to] = [corner, corners[(index + 1) % 4]].map((each) => meadowGrid.points[each]);
+
+      return sum + Math.hypot(to.x - from.x, to.z - from.z);
+    }, 0);
+    const holes = new Set(faces.map((face) => `${cut.uvs[face * 2]} ${cut.uvs[face * 2 + 1]}`));
+
+    // As wide as its walls are thick, all the way round it, and no more or less at the corners.
+    expect(faces.reduce((sum, face) => sum + area(face), 0)).toBeCloseTo(
+      round * townSize.wall * 2,
+      1,
+    );
+    // The whole of a wall, and the parts of it over a door.
+    expect(holes).toContain("0 0");
+    expect([...holes].some((hole) => hole.startsWith("0 0.9"))).toBe(true);
+    expect(heights(raisedOf("house poppy"), "cut").every((y) => y === 0)).toBe(true);
+  });
+
+  it("closes a roof off from a taller house next door, for when that one's opened up", () => {
+    const [, next] = rowOf(2);
+    const [from, to] = sideEnds(
+      meadowGrid,
+      first,
+      meadowGrid.plots[first].beside.indexOf(next) as Side,
+    );
+    const town = townWith({
+      [first]: ["house poppy"],
+      [next]: ["house cream", "house cream", "house cream"],
+    });
+    const low = planOf(town)
+      .filter(({ id }) => id.startsWith("house "))
+      .map(({ raise }) => raise())
+      .find(({ built }) => built.some(({ plot }) => plot === first));
+    const { positions } = low?.arrays.brick ?? { positions: [] };
+    const ridge = Array.from({ length: positions.length / 3 }, (_, at) => at * 3)
+      .filter(
+        (at) =>
+          Math.hypot(positions[at] - (from.x + to.x) / 2, positions[at + 2] - (from.z + to.z) / 2) <
+          0.02,
+      )
+      .map((at) => positions[at + 1]);
+
+    // Brick between them right up to its ridge, or there'd be the backs of its tiles to see.
+    expect(Math.max(...ridge)).toBeGreaterThan(footOf(1) + townSize.roof.lift);
   });
 
   it("smokes from some of the chimneys, each up over its roof", () => {

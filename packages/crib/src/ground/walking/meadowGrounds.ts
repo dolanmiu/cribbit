@@ -3,14 +3,25 @@ import { furnitureBlockers } from "../furniture/furnitureBlockers";
 import type { Vec2 } from "../geometry/vec2";
 import type { Area } from "../lot/lot";
 import { meadowLot } from "../lot/meadowLot";
-import { type NavBlocker, navBlockers } from "../navigation/navBlockers";
+import { type NavBlocker, navBlockers, roomBlockers } from "../navigation/navBlockers";
 import { clearance } from "../places/elbowRoom";
 import { deskReach, deskSize } from "../places/workYard";
 import type { Yard } from "../places/yard";
-import { toScale } from "../scale";
+import { critterReach, householdScale, toScale } from "../scale";
 import { meadowGrid } from "../town/grid/meadowGrid";
 import { type HomePlan, standingPlan } from "../town/homePlan";
 import { shoreOf } from "../town/shore";
+import { wallHalf } from "../town/walls";
+
+/**
+ * How far off the line of a wall critters walk, so none of one goes through
+ * it: a hair less than the room they're given to sit in, or nobody could get up
+ * from a chair by a wall.
+ */
+const besideWall = critterReach * householdScale + wallHalf - 0.02;
+
+/** How far in from the sides of a doorway they keep: as much as leaves a sure way through. */
+const byJamb = 0.15;
 
 /**
  * The ground critters go about over: the whole meadow, land and sea.
@@ -73,8 +84,11 @@ export const cribBlockers = (
   furniture: readonly PlacedFurniture[],
   yard: Yard,
 ): NavBlocker[] => {
+  const plan = standingPlan(home);
+
   return [
-    ...navBlockers(standingPlan(home)),
+    ...navBlockers(plan),
+    ...roomBlockers(plan, besideWall, byJamb),
     ...furnitureBlockers(furniture, clearance),
     ...yardBlockers(yard),
     ...shoreOf(meadowGrid, home.town),

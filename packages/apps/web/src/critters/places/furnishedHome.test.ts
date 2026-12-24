@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  critterReach,
   emptyPlan,
   furnishedHome,
+  householdScale,
   isTaken,
   type PlacedFurniture,
   quarterTurn,
+  wallHalf,
 } from "@cribbit/crib/ground";
 
 import { built, p } from "../../building/planFixtures.test-utils";
@@ -50,6 +53,16 @@ describe("furnishedHome", () => {
     expect(furnishedHome([shelf, piece("f2", "toy-chest", 0.15, 5.48)], emptyPlan).seats).toEqual(
       furnishedHome([piece("f2", "toy-chest", 0.15, 5.48)], emptyPlan).seats,
     );
+  });
+
+  it("shuffles a critter over in a seat too near a wall for all of it to fit", () => {
+    const wall = built([p(-2, 5.5), p(2, 5.5)]);
+    const [free] = furnishedHome([piece("f1", "bookshelf", 0, 5)], emptyPlan).seats;
+    const [snug] = furnishedHome([piece("f1", "bookshelf", 0, 5)], wall).seats;
+
+    expect(5.5 - free.at.z).toBeLessThan(critterReach * householdScale + wallHalf);
+    expect(5.5 - snug.at.z).toBeCloseTo(critterReach * householdScale + wallHalf);
+    expect(snug.at.x).toBeCloseTo(free.at.x);
   });
 
   it("gives no seat in a bed with no room in front to get in", () => {

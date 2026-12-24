@@ -13,12 +13,13 @@ import {
 } from "@cribbit/crib/ground";
 
 import { townColours, wallsOf } from "../look/paints";
-import type { Sheets } from "../sheet/sheet";
+import { roundWall, type Sheets } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
+import { cutTops } from "../walls/cutTops";
 import type { Site } from "../walls/raiseWalls";
 import { aboveDoor, doorCase, fitOnDrum } from "./drumFittings";
 import { raiseCone, raiseCrown, raiseSkirt } from "./drumTops";
-import { type Gap, ring } from "./ring";
+import { cutRound, type Gap, ring } from "./ring";
 
 const { wall, sliver, band, footing } = townSize;
 
@@ -123,7 +124,7 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
     holdUp(sheets, site, block);
   }
 
-  sheets.wall(({ x, z }) => normalise(sub({ x, z }, drum.at)));
+  sheets.wall(roundWall(({ x, z }) => normalise(sub({ x, z }, drum.at))));
 
   ring(sheets, drum, {
     from: { y: foot, radius },
@@ -165,6 +166,19 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
       inward: true,
       gaps,
     });
+    ring(sheets, drum, {
+      from: { y: aboveDoor, radius: radius - wall * 2 },
+      to: { y: top, radius: radius - wall * 2 },
+      stuff: "plain",
+      colour: townColours.plaster,
+      inward: true,
+      isThere: () => gaps.length > 0,
+    });
+    cutTops(
+      sheets,
+      cutRound(drum, [radius, radius - wall, radius - wall * 2], gaps, aboveDoor),
+      colour,
+    );
 
     // It stands on a round stone foot, which goes on down to the seabed where there's no land under it.
     const base = {

@@ -8,8 +8,9 @@ import { wallOver } from "./wallLines";
 
 /**
  * Closes each end of a wall shared with the neighbours where it meets the
- * street. Their own wall fills the corner while their house is shut; with it
- * opened up, there'd be a slit there to see through.
+ * street, from the outside corner in to the line between them. Their own wall
+ * fills the corner while their house is shut; with it opened up, there'd be a
+ * slit there to see through.
  */
 export const partyEnds = (
   sheets: Sheets,
@@ -18,7 +19,7 @@ export const partyEnds = (
   side: Side,
 ): void => {
   const walls = lines(storey);
-  const shared = walls.face(plot, side, townSize.wall);
+  const shared = walls.face(plot, side, 0);
   const { middle } = grid.plots[plot];
   const [low, high] = [storey, storey + 1].map((each) => footOf(each) - townSize.sliver);
 
@@ -42,6 +43,7 @@ export const partyEnds = (
       ],
       facing: [from.x - middle.x, 0, from.z - middle.z],
       colour: townColours.trim,
+      solid: true,
     });
   }
 };

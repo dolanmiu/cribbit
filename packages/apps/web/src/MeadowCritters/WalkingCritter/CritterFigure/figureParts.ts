@@ -18,7 +18,7 @@ export type FigureParts = {
 };
 
 export const figureParts: Readonly<Record<CritterSpecies, FigureParts>> = {
-  frog: { body: 0.26, head: 0.56, width: 0.72, top: 0.81, mouth: 0.47, front: 0.34 },
-  rabbit: { body: 0.3, head: 0.65, width: 0.58, top: 0.94, mouth: 0.56, front: 0.36 },
-  bear: { body: 0.34, head: 0.78, width: 0.64, top: 1.1, mouth: 0.7, front: 0.42 },
+  frog: { body: 0.27, head: 0.56, width: 0.63, top: 0.81, mouth: 0.47, front: 0.31 },
+  rabbit: { body: 0.31, head: 0.65, width: 0.54, top: 0.92, mouth: 0.56, front: 0.32 },
+  bear: { body: 0.36, head: 0.78, width: 0.58, top: 1.07, mouth: 0.7, front: 0.39 },
 };
