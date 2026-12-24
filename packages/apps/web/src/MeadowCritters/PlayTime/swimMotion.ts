@@ -1,5 +1,3 @@
-import { pond } from "@cribbit/crib/ground";
-
 /**
  * How a swimmer's ripples spread: rings that start at its middle and widen
  * as they fade, a few at once, one after another. They spread no further
@@ -46,14 +44,4 @@ export const dropAt = (
     z: Math.sin(heading) * out,
     size: 0.03 * (1 - into * 0.5),
   };
-};
-
-/**
- * How high the pond's water stands at `x`, `z`: it's drawn as a low dome,
- * highest in the middle, so a critter swimming further in sinks deeper.
- */
-export const pondSurfaceAt = (x: number, z: number): number => {
-  const out = ((x - pond.at.x) / pond.radiusX) ** 2 + ((z - pond.at.z) / pond.radiusZ) ** 2;
-
-  return pond.height * (1 + Math.sqrt(Math.max(0, 1 - out)));
 };

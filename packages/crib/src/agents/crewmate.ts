@@ -8,7 +8,7 @@ import type { MemoryStore } from "../firestore/memoryStore";
 import type { StoredPlugin } from "../firestore/pluginStore";
 import type { ScheduleStore } from "../firestore/scheduleStore";
 import { furnitureSpecs } from "../furniture/catalogue";
-import type { BuildPlan } from "../ground/plan/buildPlan";
+import type { HomePlan } from "../ground/town/homePlan";
 import type { PluginRelay, RelayPlugins } from "../plugins/pluginRelay";
 import type { ReadPlugins } from "../plugins/sourceReader";
 import type { RunnerIdentity } from "../runner/runnerDuties";
@@ -74,7 +74,7 @@ export type CrewmateOptions = {
   /** What keeps the views its agent builds current. Without it, nothing reads them again. */
   readonly viewKeeping?: ViewKeepingMeans;
   /** The walls the household has built, as they now stand, which the critter walks round. */
-  readonly plan?: () => BuildPlan;
+  readonly home?: () => HomePlan;
   /** What to tell someone of a plugin that needs them to sign in, by the runner's own means. */
   readonly signInNote?: (name: string) => string;
   /** What someone has been told a plugin needs, so the crew says each thing once between them. */
@@ -199,7 +199,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     keepsakes: options.keepsakes,
     undo: options.undo,
     merge: options.merge,
-    plan: options.plan,
+    home: options.home,
     onWork: (work) => {
       // Nothing holds a line open to a plugin between tasks.
       if (work.task === null) {

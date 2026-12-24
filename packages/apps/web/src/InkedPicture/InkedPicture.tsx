@@ -17,17 +17,15 @@ import {
   WebGLRenderTarget,
 } from "three";
 
-import { meadowGround, quay } from "@cribbit/crib/ground";
+import { meadowLot } from "@cribbit/crib/ground";
 
 import { sceneLevels } from "../sceneLevels";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
 import { finishes, openingPace, type Pace, pacedBy } from "./finish";
 import { inkFragmentShader, inkVertexShader } from "./inkShader";
 
-/** How far the island reaches either side of the middle, which is as far as there's anything for the sea to mirror. */
-const islandReach = new Vector2(meadowGround.width, meadowGround.depth)
-  .multiplyScalar(0.5)
-  .addScalar(quay.width + 0.2);
+/** How far the town can reach either side of the middle, which is as far as there's anything for the sea to mirror. */
+const townReach = new Vector2(meadowLot.maxX, meadowLot.maxZ).addScalar(0.4);
 
 /** What the browser says it draws with: a graphics card, or the processor standing in for one. */
 const rendererOf = (gl: WebGLRenderer): string => {
@@ -57,7 +55,7 @@ const createPress = () => {
       nearFar: { value: new Vector2() },
       seaLevel: { value: sceneLevels.sea },
       mirrors: { value: true },
-      island: { value: islandReach },
+      island: { value: townReach },
       seconds: { value: 0 },
       eye: { value: new Vector3() },
       toWorld: { value: new Matrix4() },

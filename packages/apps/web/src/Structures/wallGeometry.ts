@@ -1,6 +1,6 @@
 import { type OpeningKind, openingSpan, openingSpecs, pathLength } from "@cribbit/crib/ground";
 
-import type { OpeningView, Tone, WallView } from "../building/mode/planViews";
+import type { OpeningView, WallView } from "../building/plan/planView";
 import { partDepths } from "./wallLook";
 
 /**
@@ -28,7 +28,7 @@ type Range = readonly [number, number];
 /**
  * A block of wall following the wall's path: `along` is the stretch of path it
  * covers and `up` its height from the wall's foot. `depth` scales the thickness,
- * so fittings sit inside the wall and a blocked ghost pokes out of it.
+ * so fittings sit inside the wall.
  */
 export type WallPiece = {
   readonly key: string;
@@ -36,16 +36,18 @@ export type WallPiece = {
   readonly along: Range;
   readonly up: Range;
   readonly depth: number;
-  readonly tone: Tone;
 };
 
 const fillParts: Readonly<Record<OpeningKind, WallPart>> = { door: "door", window: "glass" };
 
-/** A ghost for a fitting with no room stands proud of the wall instead of cutting it. */
-const blockedDepth = 1.4;
-
-const piece = (part: WallPart, along: Range, up: Range, depth: number, tone: Tone): WallPiece => {
-  return { key: `${part} ${along[0].toFixed(3)} ${up[0]}`, part, along, up, depth, tone };
+const piece = (part: WallPart, along: Range, up: Range): WallPiece => {
+  return {
+    key: `${part} ${along[0].toFixed(3)} ${up[0]}`,
+    part,
+    along,
+    up,
+    depth: partDepths[part],
+  };
 };
 
 /**
@@ -55,10 +57,7 @@ const piece = (part: WallPart, along: Range, up: Range, depth: number, tone: Ton
  */
 export const wallPieces = (view: WallView): WallPiece[] => {
   const { height } = wallSize;
-  const toneOf = (own: Tone): Tone => (view.tone === "solid" ? own : view.tone);
-  const cut = view.openings
-    .filter((opening) => opening.tone !== "blocked")
-    .sort((a, b) => a.offset - b.offset);
+  const cut = [...view.openings].sort((a, b) => a.offset - b.offset);
   const edges = [
     0,
     ...cut.flatMap((opening) => openingSpan(opening.kind, opening.offset)),
@@ -66,35 +65,19 @@ export const wallPieces = (view: WallView): WallPiece[] => {
   ];
   const solid = edges
     .filter((_, index) => index % 2 === 0)
-    .map((from, index) =>
-      piece("wall", [from, edges[index * 2 + 1]], [0, height], 1, toneOf("solid")),
-    );
+    .map((from, index) => piece("wall", [from, edges[index * 2 + 1]], [0, height]));
   const fitted = cut.flatMap((opening) => {
     const span = openingSpan(opening.kind, opening.offset);
     const { sill, head } = openingSpecs[opening.kind];
-    const fill = fillParts[opening.kind];
 
     return [
-      piece("wall", span, [0, sill], 1, toneOf("solid")),
-      piece("wall", span, [head, height], 1, toneOf("solid")),
-      piece(fill, span, [sill, head], partDepths[fill], toneOf(opening.tone)),
+      piece("wall", span, [0, sill]),
+      piece("wall", span, [head, height]),
+      piece(fillParts[opening.kind], span, [sill, head]),
     ];
   });
-  const blocked = view.openings
-    .filter((opening) => opening.tone === "blocked")
-    .map((opening) => {
-      const { sill, head } = openingSpecs[opening.kind];
 
-      return piece(
-        fillParts[opening.kind],
-        openingSpan(opening.kind, opening.offset),
-        [sill, head],
-        blockedDepth,
-        "blocked",
-      );
-    });
-
-  return [...solid, ...fitted, ...blocked].filter(
+  return [...solid, ...fitted].filter(
     (block) => block.up[1] > block.up[0] && block.along[1] > block.along[0],
   );
 };
@@ -104,7 +87,7 @@ const framePieces = ({ kind, offset }: OpeningView): WallPiece[] => {
   const [from, to] = openingSpan(kind, offset);
   const { sill, head } = openingSpecs[kind];
   const { frame: bar } = trimSize;
-  const frame = (along: Range, up: Range) => piece("frame", along, up, partDepths.frame, "solid");
+  const frame = (along: Range, up: Range) => piece("frame", along, up);
   const middle = (sill + head) / 2;
   const cross =
     kind === "window"
@@ -125,38 +108,21 @@ const framePieces = ({ kind, offset }: OpeningView): WallPiece[] => {
 
 /**
  * The trim on a standing wall: a stone footing between its doors, a coping
- * along the top, and a frame round each fitting. A wall not built yet, or on
- * its way out, has none, and nor does a fitting that isn't settled in it.
+ * along the top, and a frame round each fitting.
  */
 export const wallTrim = (view: WallView): WallPiece[] => {
-  if (view.tone !== "solid") {
-    return [];
-  }
-
   const length = pathLength(view.path);
   const doors = view.openings
-    .filter(({ kind, tone }) => openingSpecs[kind].sill === 0 && tone !== "blocked")
+    .filter(({ kind }) => openingSpecs[kind].sill === 0)
     .map(({ kind, offset }) => openingSpan(kind, offset))
     .sort(([a], [b]) => a - b);
   const starts = [0, ...doors.map(([, to]) => to)];
   const ends = [...doors.map(([from]) => from), length];
 
   const footings = starts
-    .map((from, index) =>
-      piece("footing", [from, ends[index]], [0, trimSize.footing], partDepths.footing, "solid"),
-    )
+    .map((from, index) => piece("footing", [from, ends[index]], [0, trimSize.footing]))
     .filter(({ along }) => along[1] > along[0]);
-  const coping = piece(
-    "coping",
-    [0, length],
-    [wallSize.height, wallSize.height + trimSize.coping],
-    partDepths.coping,
-    "solid",
-  );
+  const coping = piece("coping", [0, length], [wallSize.height, wallSize.height + trimSize.coping]);
 
-  return [
-    ...footings,
-    coping,
-    ...view.openings.filter(({ tone }) => tone === "solid").flatMap(framePieces),
-  ];
+  return [...footings, coping, ...view.openings.flatMap(framePieces)];
 };

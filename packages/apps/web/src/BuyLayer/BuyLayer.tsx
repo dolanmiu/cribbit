@@ -1,28 +1,23 @@
-import type { Lot } from "@cribbit/crib/ground";
-
-import type { PlanPointerEvent } from "../building/mode/buildModeState";
+import type { BuildPointerEvent } from "../building/tools/buildState";
 import type { BuyGhost } from "../furniture/buyMode";
 import { FurnitureModel } from "../FurnitureModel/FurnitureModel";
 import { PaintAs } from "../FurnitureModel/Paint";
 import { GroundPicker } from "../GroundPicker/GroundPicker";
-import { LotPad } from "../LotPad/LotPad";
 import { sceneLevels } from "../sceneLevels";
 
 type BuyLayerProps = {
-  readonly lot: Lot;
   readonly ghost: BuyGhost | null;
-  readonly onPointer: (event: PlanPointerEvent) => void;
+  readonly onPointer: (event: BuildPointerEvent) => void;
 };
 
 /**
- * The scene overlays that exist only in Buy mode: the lot pad,
- * the ground picker, and the piece in hand as a ghost where it would go,
+ * The scene overlays that exist only in Buy mode: the ground picker, and the
+ * piece in hand as a ghost where it would go,
  * sage where it fits and terracotta where it doesn't.
  */
-export const BuyLayer = ({ lot, ghost, onPointer }: BuyLayerProps) => {
+export const BuyLayer = ({ ghost, onPointer }: BuyLayerProps) => {
   return (
     <group name="buy layer">
-      <LotPad lot={lot} />
       <GroundPicker onPointer={onPointer} />
       {ghost !== null && (
         <group

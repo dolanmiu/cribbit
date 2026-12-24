@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext } from "react";
 import { DoubleSide, type Texture } from "three";
 
-import { ghostLooks } from "../Structures/wallLook";
+import { ghostLooks } from "../ghostLooks";
 
 /** How a piece is drawn: as it stands, or as a ghost of where it would go. */
 export type PaintTone = "solid" | "add" | "blocked";

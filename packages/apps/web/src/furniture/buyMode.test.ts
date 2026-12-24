@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { startingTallies } from "@cribbit/crib";
-import { emptyPlan, meadowLot, type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
+import { type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
+import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import { p } from "../building/planFixtures.test-utils";
 import {
@@ -16,8 +17,7 @@ import {
 
 const armchair: PlacedFurniture = { id: "f1", kind: "armchair", at: p(1, 5), rotation: 0 };
 const world: BuyWorld = {
-  lot: meadowLot,
-  plan: emptyPlan,
+  home: island,
   furniture: [armchair],
   acorns: 120,
   tallies: startingTallies,
@@ -42,22 +42,20 @@ const runIn = (within: BuyWorld, ...events: BuyEvent[]) => {
 };
 
 describe("buyStep", () => {
-  it("says which of the meadow's own things is in the way of a piece", () => {
-    const toThePond = runIn(
-      world,
+  it("won't put a piece in the sea, and says what it needs", () => {
+    const small: BuyWorld = {
+      ...world,
+      home: { ...island, town: townWith({}, [], nearPlots.slice(0, 30)) },
+    };
+    const atSea = runIn(
+      small,
       { type: "choose", kind: "rug" },
-      { type: "point", at: p(2.8, -5.3) },
+      { type: "point", at: p(11, -7) },
       { type: "drop" },
     );
 
-    expect(toThePond.commits).toEqual([]);
-    expect(buyNote(toThePond.state, world)).toBe("The pond is in the way");
-    expect(
-      buyNote(
-        runIn(world, { type: "choose", kind: "rug" }, { type: "point", at: p(10, -3) }).state,
-        world,
-      ),
-    ).toBe("A tree is in the way");
+    expect(atSea.commits).toEqual([]);
+    expect(buyNote(atSea.state, small)).toBe("It needs land under it. Raise some in Build");
   });
 
   it("puts a treasure down free once the crib has found it, and only one of each", () => {

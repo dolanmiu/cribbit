@@ -187,7 +187,7 @@ export const useCheckoutRunner = ({
         relayPlugins,
         readPlugins,
         viewKeeping: { views: cribs.views, setHook: cribs.setHook, queue: cribs.queue },
-        plan: () => latest.current.plan,
+        home: () => latest.current.home,
         signInNote: (name) =>
           `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}" in a terminal on this computer.`,
         told,

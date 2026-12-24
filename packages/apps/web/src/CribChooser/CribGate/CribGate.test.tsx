@@ -32,11 +32,8 @@ vi.mock("../../IsometricRtsDemo", () => ({
         <button onClick={() => setClock({ minute: 600, speed: "pause" })} type="button">
           Pause
         </button>
-        <button
-          onClick={() => void editPlan({ type: "remove", walls: [], openings: [] })}
-          type="button"
-        >
-          Clear
+        <button onClick={() => void editPlan({ type: "raise", plots: [7] })} type="button">
+          Raise
         </button>
         <button onClick={() => void queueTask("pip", "Fix the flaky test")} type="button">
           Queue
@@ -150,13 +147,12 @@ describe("CribGate", () => {
     const { user } = renderGate(cribs);
 
     await user.click(await screen.findByRole("button", { name: "Pause" }));
-    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Raise" }));
 
     expect(cribs.setClock).toHaveBeenCalledWith("crib-1", { minute: 600, speed: "pause" });
     expect(cribs.editPlan).toHaveBeenCalledWith("crib-1", pip.uid, {
-      type: "remove",
-      walls: [],
-      openings: [],
+      type: "raise",
+      plots: [7],
     });
   });
 

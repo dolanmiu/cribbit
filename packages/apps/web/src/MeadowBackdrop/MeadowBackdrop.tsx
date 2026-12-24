@@ -1,10 +1,15 @@
 import { Canvas } from "@react-three/fiber";
 import type { ReactNode } from "react";
 
+import { yardOf } from "@cribbit/crib/ground";
+
 import { eyeOf, homeOrbit, lens } from "../camera/orbit";
 import { InkedPicture } from "../InkedPicture/InkedPicture";
+import { Woods } from "../MeadowCritters/Woods/Woods";
 import { MeadowScenery } from "../MeadowScenery/MeadowScenery";
 import { SceneBoundary } from "../SceneBoundary/SceneBoundary";
+import { TownHouses } from "../TownHouses/TownHouses";
+import { harbour } from "./harbour";
 
 import "../isometric.css";
 import "./meadowBackdrop.css";
@@ -12,8 +17,13 @@ import "./meadowBackdrop.css";
 /** Further off than the meadow opens, so the whole island lies behind the card. */
 const backdrop = { ...homeOrbit, x: 0, z: 0, away: 46 };
 
+/** Nobody's home to look in on. */
+const allShut = () => false;
+
+const woods = yardOf(harbour, [], 0).trees;
+
 /**
- * The meadow lying still under a navy wash, behind whatever stands
+ * A harbour town lying still under a navy wash, behind whatever stands
  * between a visitor and their crib: signing in, or the crib opening. It's only
  * scenery, so a browser that can't draw it gets the plain wash instead.
  */
@@ -28,7 +38,9 @@ export const MeadowBackdrop = () => {
           gl={{ antialias: false }}
           shadows="percentage"
         >
-          <MeadowScenery timeZone={null} />
+          <MeadowScenery timeZone={null} town={harbour.town} />
+          <TownHouses isOpen={allShut} timeZone={null} town={harbour.town} />
+          <Woods trees={woods} />
           <InkedPicture />
         </Canvas>
       </SceneBoundary>

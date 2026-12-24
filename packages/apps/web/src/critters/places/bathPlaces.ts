@@ -38,8 +38,8 @@ const piecesFor = (critterId: string, stage: BathStage): readonly WashingPiece[]
   }[stage];
 };
 
-/** What a critter does at the pond for each stage, with nowhere at home free: splashes, then dries off. */
-export const pondPoses: Readonly<Record<BathStage, Pose>> = {
+/** What a critter does in the sea for each stage, with nowhere at home free: splashes, then dries off. */
+export const seaPoses: Readonly<Record<BathStage, Pose>> = {
   wash: "splash",
   dry: "dry",
   teeth: "dry",
@@ -50,7 +50,7 @@ const washesIn = ["shower", "bath"] as const;
 
 /**
  * The first free seat for `stage` of `critterId`'s wash, and what it does
- * there, or `null` with nowhere free, when it goes to the pond instead. Only
+ * there, or `null` with nowhere free, when it goes to the sea instead. Only
  * washing itself is done in the water: a critter that dries off where it
  * washed, with no towel rail, does it with a towel. One someone sent to a
  * shower or a bath, `sentTo`, washes there if it's free, whichever it would

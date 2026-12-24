@@ -328,11 +328,11 @@ another, so the last one made is the one that stands. A task some earlier run le
 `blocked` is marked `failed` rather than run again over its half-made changes.
 
 The meadow shows each status where you can see it. A working critter walks to its desk, one whose
-agent is asking to act comes to the front of the garden with a red dot over its head, and a
-finished one wanders the lawn. Where a critter goes follows from its status and the real clock, so
+agent is asking to act comes to the front of the village with a red dot over its head, and a
+finished one wanders about. Where a critter goes follows from its status and the real clock, so
 every player's meadow agrees and nothing is written as it walks.
 
-The queue shows in the work yard too. Each waiting task is a card on the board at the yard's far end
+The queue shows in the yard too. Each waiting task is a card on the task board
 and a sheet of paper on its critter's desk, and finished work piles up in the out-tray. When a
 critter's task ends it walks over and hands it in, and when it starts the next it takes the card
 down from the board on its way back to its desk.
@@ -348,7 +348,7 @@ clock holds nothing up, since needs don't move while it's paused, and taking up 
 break short. A critter with no agent, such as the sample household, takes a break whenever it likes.
 
 In the meadow, a critter on a break goes to the place for its need: the picnic table for a snack,
-the nap mats, the butterflies over the flower bed, the bench for a chat, the edge of the pond for a
+the nap mats, the butterflies over the flower bed, the bench for a chat, the water's edge for a
 splash, or the cushions somewhere cosy.
 
 ### Chats
@@ -527,7 +527,7 @@ how long it ran.
 A task awaits review (`awaitsReview`) when it is `done` or `failed`, has a report, and has no
 `review`. Work no agent did, such as most of the sample household's, has no report and never asks.
 Its critter is counted as waiting on someone, as a critter with a question is (`waitingCount`):
-in the meadow it comes to the front of the garden behind anyone who needs you, and the extension's
+in the meadow it comes to the front of the village behind anyone who needs you, and the extension's
 badge counts it. `waitingOn` lists each thing critters wait on, with a key that stays the same for
 as long as that thing waits, which the extension's and the meadow's notifications are told and
 taken away by, and the question itself, when it's one. The extension's notification answers it
@@ -771,10 +771,27 @@ source when Mermaid can't draw it. Mermaid is large, so the web app loads it onl
 has something to draw, and it draws at its strictest, leaving out scripts and links whatever an
 agent wrote.
 
+### The village
+
+What the household builds is stored as what they asked for and nothing else: which plots of a fixed,
+uneven grid are land, which are paved, and which have a block on them, how high up, in what shape and
+colour (`cribs/{cribId}/plans/main`). Everyone looking works the rest out for themselves, the same way
+every time: the shore, walls, doors, roofs, arches and what grows round them. So a stroke of building
+is a tiny write, and the buildings can be improved without changing anything stored.
+
+Runners work out what matters to a walk from the same plan, in `@cribbit/crib/ground`: which walls are
+in the way, where the doors are, and what's land and what's sea. The household's own things (desks,
+the task board, the picnic table) are laid out on whatever land there is by `yardOf`, which gives each
+its own liking for every plot. Building on one plot moves the thing that stood there and hardly
+anything else, nothing is ever put where a critter couldn't reach it, and nobody writes any of it down.
+
+Each stroke is a transaction, asked again of the plan as it's stored, so two people can build at once.
+Undo makes the opposite change, but only to entries nobody has touched since.
+
 ### The garden
 
-Finished work leaves a mark: every task done in the last week blooms as a flower in the raised bed
-beyond the work yard, so a busy week shows as a fuller garden. A flower takes the patch its task's
+Finished work leaves a mark: every task done in the last week blooms as a flower in a raised bed
+of its own, so a busy week shows as a fuller garden. A flower takes the patch its task's
 id points to, older flowers choosing first, so it stays put as new ones come up, and every player
 sees the same bed. When there are more than the bed holds, the newest bloom.
 

@@ -23,6 +23,9 @@ import {
 const critter = cribChildPath(cribId, "critters", "pip");
 
 const plan = (updatedBy: string): Record<string, unknown> => ({
+  land: { 88: true },
+  blocks: { "88:0": "house teal" },
+  paths: { 89: true },
   nodes: { n1: { id: "n1", at: { x: 0, z: 2 } } },
   walls: {},
   openings: {},
@@ -97,6 +100,19 @@ describe("what a crib holds", () => {
     await assertSucceeds(setDoc(main, plan(playerUid)));
     await assertFails(setDoc(main, plan(strangerUid)));
     await assertFails(setDoc(doc(db, cribChildPath(cribId, "plans", "attic")), plan(playerUid)));
+  });
+
+  it("wants the land, blocks and paths of a plan, so none is ever stored half built", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const main = doc(db, cribChildPath(cribId, "plans", mainPlanId));
+
+    for (const part of ["land", "blocks", "paths"]) {
+      const rest = Object.entries(plan(playerUid)).filter(([key]) => key !== part);
+
+      await assertFails(setDoc(main, Object.fromEntries(rest)));
+      await assertFails(setDoc(main, { ...plan(playerUid), [part]: [] }));
+    }
   });
 
   it("records who queued a task and keeps it through every change", async () => {

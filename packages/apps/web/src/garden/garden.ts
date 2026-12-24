@@ -1,9 +1,12 @@
 import type { QueuedTask } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
-import { gardenBed, type Vec2 } from "@cribbit/crib/ground";
+import type { Vec2 } from "@cribbit/crib/ground";
 
-const columns = 3;
-const rows = 8;
+const columns = 4;
+const rows = 4;
+
+/** How much ground the bed takes up, about the middle of its plot. */
+export const bedSize = { width: 1.12, depth: 1.12 } as const;
 
 /** How long a flower blooms after its task is done, so a busy week reads as a fuller bed. */
 export const bloomDays = 7;
@@ -11,7 +14,7 @@ export const bloomDays = 7;
 const dayMs = 24 * 60 * 60_000;
 
 /** How far a flower strays from the middle of its patch, so the bed looks sown by hand. */
-const stray = 0.08;
+const stray = 0.05;
 
 /** The petal colours flowers take, from the meadow's own. */
 const petalColours = ["#e98f9a", "#f1c96e", "#c992bd", "#8dbcc0"] as const;
@@ -22,6 +25,7 @@ export type Flower = {
   readonly title: string;
   readonly critterId: string;
   readonly finishedAtMs: number;
+  /** Where it stands, from the middle of the bed. */
   readonly at: Vec2;
   readonly petals: string;
   readonly keepsakes: readonly StoredKeepsake[];
@@ -38,12 +42,10 @@ const idHash = (id: string): number => {
   return hash >>> 0;
 };
 
-/** The middle of every patch in the bed, row by row. */
+/** The middle of every patch, from the middle of the bed, row by row. */
 const patches: readonly Vec2[] = Array.from({ length: columns * rows }, (_, patch) => ({
-  x: gardenBed.minX + ((patch % columns) + 0.5) * ((gardenBed.maxX - gardenBed.minX) / columns),
-  z:
-    gardenBed.minZ +
-    (Math.floor(patch / columns) + 0.5) * ((gardenBed.maxZ - gardenBed.minZ) / rows),
+  x: (((patch % columns) + 0.5) / columns - 0.5) * bedSize.width,
+  z: ((Math.floor(patch / columns) + 0.5) / rows - 0.5) * bedSize.depth,
 }));
 
 /** The most flowers the bed holds at once: one to a patch. */

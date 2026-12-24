@@ -3,11 +3,11 @@ import { type ComponentProps, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Tallies } from "@cribbit/crib";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
+import { bareHome, type HomePlan, type PlacedFurniture } from "@cribbit/crib/ground";
 
 import { AccountProvider } from "../account/AccountContext";
 import { pip } from "../account/fakeAccounts.test-utils";
-import type { BuildTool } from "../building/mode/buildTools";
+import type { BuildTool } from "../building/tools/buildTools";
 import { useSampleCrib } from "../crib/sampleCrib.test-utils";
 import type { HeldPiece } from "../furniture/buyMode";
 import { LifeHud } from "./LifeHud";
@@ -28,6 +28,8 @@ type HarnessProps = Pick<ComponentProps<typeof LifeHud>, "panStatus"> & {
   cribName?: string;
   /** What the crib holds, if not its starting acorns. */
   acorns?: number;
+  /** What the household has built, if not the sample crib's own. */
+  home?: HomePlan;
   /** What the crib has counted towards its treasures, if not nothing. */
   tallies?: Tallies;
 };
@@ -43,13 +45,14 @@ const Harness = ({
   petId,
   cribName,
   acorns,
+  home,
   tallies,
 }: HarnessProps) => {
   const [chosen, setChosen] = useState<PlacedFurniture | null>(piece ?? null);
   const [flower, setFlower] = useState<string | null>(flowerTask ?? null);
   const [critter, setCritter] = useState<string | null>(critterId ?? null);
   const [mode, setMode] = useState<HudMode>("live");
-  const [tool, setTool] = useState<BuildTool>("wall");
+  const [tool, setTool] = useState<BuildTool>("build");
   const [held, setHeld] = useState<HeldPiece | null>(null);
   const sample = useSampleCrib();
   const meadow = {
@@ -57,6 +60,7 @@ const Harness = ({
     crib: {
       ...sample.crib,
       name: cribName ?? sample.crib.name,
+      home: home ?? sample.crib.home,
       purse: acorns === undefined ? sample.crib.purse : { acorns, stored: true },
       tallies: tallies ?? sample.crib.tallies,
     },
@@ -69,11 +73,16 @@ const Harness = ({
         build={{
           tool,
           note: buildNote ?? `Using the ${tool} tool`,
-          onToolChange: setTool,
+          shape: "house",
+          paint: "cream",
+          chooseTool: setTool,
+          chooseShape: vi.fn(),
+          choosePaint: vi.fn(),
           canUndo: false,
           canRedo: false,
-          onUndo: vi.fn(),
-          onRedo: vi.fn(),
+          undo: vi.fn(),
+          redo: vi.fn(),
+          sound: { on: true, toggle: vi.fn() },
         }}
         buy={{
           held,
@@ -176,13 +185,30 @@ describe("LifeHud", () => {
     render(<Harness panStatus="idle" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Build" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Using the wall tool");
+    expect(screen.getByRole("status")).toHaveTextContent("Using the build tool");
 
-    fireEvent.click(screen.getByRole("button", { name: "Door" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Using the door tool");
+    fireEvent.click(screen.getByRole("button", { name: "Path" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Using the path tool");
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();
+  });
+
+  it("says how to start while it's all sea, until there's land or something else is up", () => {
+    const { rerender } = render(<Harness home={bareHome} panStatus="idle" />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "It's all sea so far. Pick Build to raise some land",
+    );
+
+    rerender(
+      <Harness
+        home={{ ...bareHome, town: { ...bareHome.town, land: { 7: true } } }}
+        panStatus="idle"
+      />,
+    );
+
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("raises the catalogue in Buy mode, an aisle at a time, and reports what's in hand", () => {

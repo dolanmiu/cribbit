@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
-import { outTray, standAt, taskBoard } from "@cribbit/crib/ground";
+import { bareHome, standAt, yardOf } from "@cribbit/crib/ground";
+import { island } from "@cribbit/crib/testing/sampleTown";
 import { olderTaskDefaults } from "@cribbit/models";
 
 import { stopsAfter, stopTarget } from "./trips";
@@ -43,16 +44,26 @@ describe("stopsAfter", () => {
 });
 
 describe("stopTarget", () => {
+  const yard = yardOf(island, [], 3);
+  const { taskBoard, outTray } = yard;
+
   it("stands a critter at the board or the tray, beside anyone else there", () => {
-    expect(stopTarget({ kind: "board" }, 0).spot).toEqual(standAt(taskBoard, 0));
-    expect(stopTarget({ kind: "tray", ok: true }, 1).spot).toEqual(standAt(outTray, 1));
-    expect(stopTarget({ kind: "board" }, 0).spot).not.toEqual(
-      stopTarget({ kind: "board" }, 1).spot,
-    );
+    const [first, second] = [0, 1].map((slot) => stopTarget({ kind: "board" }, slot, yard)?.spot);
+
+    expect(first).toEqual(standAt(taskBoard!, 0));
+    expect(second).not.toEqual(first);
+    expect(stopTarget({ kind: "tray", ok: true }, 1, yard)?.spot).toEqual(standAt(outTray!, 1));
   });
 
   it("cheers good work in and slumps over bad", () => {
-    expect(stopTarget({ kind: "tray", ok: true }, 0).pose).toBe("cheer");
-    expect(stopTarget({ kind: "tray", ok: false }, 0).pose).toBe("slump");
+    expect(stopTarget({ kind: "tray", ok: true }, 0, yard)?.pose).toBe("cheer");
+    expect(stopTarget({ kind: "tray", ok: false }, 0, yard)?.pose).toBe("slump");
+  });
+
+  it("stops nowhere while there's no land for a board or a tray", () => {
+    const afloat = yardOf(bareHome, [], 3);
+
+    expect(stopTarget({ kind: "board" }, 0, afloat)).toBeNull();
+    expect(stopTarget({ kind: "tray", ok: true }, 0, afloat)).toBeNull();
   });
 });

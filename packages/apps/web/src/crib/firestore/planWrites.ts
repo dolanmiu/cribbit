@@ -1,17 +1,16 @@
 import { doc, type Firestore, runTransaction, serverTimestamp } from "firebase/firestore";
 
-import { planOf } from "@cribbit/crib/firestore";
-import type { BuildPlan } from "@cribbit/crib/ground";
+import { homePlanOf } from "@cribbit/crib/firestore";
+import type { HomePlan } from "@cribbit/crib/ground";
 import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
-import type { BuildAction } from "../../building/plan/buildPlanReducer";
-import { type PlanChange, restoredOver, samePlan } from "../../building/plan/planHistory";
-import { rebaseEdit } from "../planEdits";
+import { actOnHome, type HomeAction } from "../../building/homeAction";
+import { applied, changeBetween, type HomeChange } from "../../building/homeChange";
 
 /**
  * The writes to a crib's build plan. The plan is one document, so each runs
- * as a transaction over the whole of it, replayed on the plan as it is stored
- * now, which other players may have moved on.
+ * as a transaction over the whole of it, made on the plan as it is stored now,
+ * which other players may have moved on.
  */
 export const createPlanWrites = (db: Firestore) => {
   const planRef = (cribId: string) => doc(db, cribChildPath(cribId, "plans", mainPlanId));
@@ -20,17 +19,21 @@ export const createPlanWrites = (db: Firestore) => {
   const rewrite = <Result>(
     cribId: string,
     uid: string,
-    change: (stored: BuildPlan) => { readonly plan: BuildPlan | null; readonly result: Result },
+    change: (stored: HomePlan) => { readonly home: HomePlan | null; readonly result: Result },
   ): Promise<Result> =>
     runTransaction(db, async (transaction) => {
       const ref = planRef(cribId);
-      const stored = planOf((await transaction.get(ref)).data() as PlanDocument | undefined);
-      const { plan, result } = change(stored);
+      const stored = homePlanOf((await transaction.get(ref)).data() as PlanDocument | undefined);
+      const { home, result } = change(stored);
 
-      if (plan !== null) {
-        const { nodes, walls, openings, nextId } = plan;
+      if (home !== null) {
+        const { land, blocks, paths } = home.town;
+        const { nodes, walls, openings, nextId } = home.drawn;
 
         transaction.set(ref, {
+          land,
+          blocks,
+          paths,
           nodes,
           walls,
           openings,
@@ -45,28 +48,28 @@ export const createPlanWrites = (db: Firestore) => {
 
   return {
     /**
-     * Replays one building gesture, and says what the plan was just before
-     * and just after, so the player can undo it. It's written even when the
-     * gesture no longer fits, so the plan comes back to the player who tried
-     * it and their screen drops what was refused.
+     * Makes one stroke of building, and says what it changed, so the player
+     * can undo it. It's written even when nothing in it fits any more, so the
+     * plan comes back to the player who tried it and their screen drops what
+     * was refused.
      */
-    edit: (cribId: string, uid: string, action: BuildAction): Promise<PlanChange> =>
+    edit: (cribId: string, uid: string, action: HomeAction): Promise<HomeChange> =>
       rewrite(cribId, uid, (before) => {
-        const after = rebaseEdit(before, action);
+        const after = actOnHome(before, action);
 
-        return { plan: after, result: { before, after } };
+        return { home: after, result: changeBetween(before, after) };
       }),
 
     /**
-     * Puts `to` back in place of `from`, as undo and redo do, but only while
-     * the stored plan is still `from`: once someone else has built over it,
-     * putting `to` back would take their work away too. Says whether it did.
+     * Makes a change again, or takes one back, as undo and redo do, wherever
+     * the stored plan is still as the change found it: what someone else has
+     * built since is left alone. Says whether any of it was made.
      */
-    restore: (cribId: string, uid: string, from: BuildPlan, to: BuildPlan): Promise<boolean> =>
+    restore: (cribId: string, uid: string, change: HomeChange): Promise<boolean> =>
       rewrite(cribId, uid, (stored) => {
-        const stillThere = samePlan(stored, from);
+        const home = applied(stored, change);
 
-        return { plan: stillThere ? restoredOver(to, stored) : null, result: stillThere };
+        return home === stored ? { home: null, result: false } : { home, result: true };
       }),
   };
 };

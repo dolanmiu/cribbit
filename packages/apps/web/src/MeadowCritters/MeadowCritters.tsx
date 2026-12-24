@@ -21,13 +21,14 @@ import {
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
 import {
-  type BuildPlan,
+  cribBlockers,
+  deskIn,
   furnishedHome,
-  groundBlockers,
+  type HomePlan,
   isStation,
-  navBlockers,
   type PlacedFurniture,
-  type Vec2,
+  standingPlan,
+  type Yard,
 } from "@cribbit/crib/ground";
 
 import { chattingAt } from "../chats/speech";
@@ -53,13 +54,17 @@ import { Stations } from "./Stations/Stations";
 import { TaskBoard } from "./TaskBoard/TaskBoard";
 import { useTrips } from "./useTrips";
 import { WalkingCritter } from "./WalkingCritter/WalkingCritter";
+import type { Whereabout } from "./whereabouts";
+import { Woods } from "./Woods/Woods";
 
 type MeadowCrittersProps = {
   readonly critters: readonly StoredCritter[];
   /** The crib's task queue, which fills the board, the desks and the out-tray. */
   readonly tasks: readonly QueuedTask[];
-  /** The walls they walk around, as well as the work yard. */
-  readonly plan: BuildPlan;
+  /** What's built: the walls they walk around, and the land they walk on. */
+  readonly built: HomePlan;
+  /** Where the household's own things are, desks and all. */
+  readonly yard: Yard;
   /** The shared clock, which says which needs the critters are away seeing to. */
   readonly clock: SharedClock;
   /** The furniture standing in the crib, which they use and walk round. */
@@ -90,6 +95,8 @@ type MeadowCrittersProps = {
   readonly consults?: readonly StoredConsult[];
   /** Each speech bubble showing, by the critter it's over, which this keeps over its head. */
   readonly bubbles: ReadonlyMap<string, HTMLElement>;
+  /** Where every critter has got to, which this keeps up to date; its own if left out. */
+  readonly whereabouts?: Map<string, Whereabout>;
   /** The blur ready over each critter, which this shows over one in the shower or the bath. */
   readonly blurs?: ReadonlyMap<string, HTMLElement>;
   /** Told who is using which piece whenever that changes, for the piece's card to say. */
@@ -130,9 +137,9 @@ const noBlurs: ReadonlyMap<string, HTMLElement> = new Map();
 const lookAgainMs = 1000;
 
 /**
- * The household out in the meadow, each critter with a desk in the work yard,
- * beside the board of waiting tasks and the out-tray of finished ones, and the
- * furniture it has to use. Where a critter goes follows from its status, its
+ * The household out in the meadow, each critter with a desk, the board of
+ * waiting tasks and the out-tray of finished ones, wherever there's land for
+ * them (`Yard`), and the furniture it has to use. Where a critter goes follows from its status, its
  * needs, the furniture and the clock (`critterPlaces`): it works at its desk,
  * goes to use each of its agent's tools where its runner sends it (the
  * calendar, or the yard's letterbox), comes to you when it needs you, brings you its finished work to look over once it's done, and otherwise
@@ -154,7 +161,8 @@ export const MeadowCritters = memo(
   ({
     critters,
     tasks,
-    plan,
+    built,
+    yard,
     clock,
     furniture,
     hooks,
@@ -175,22 +183,20 @@ export const MeadowCritters = memo(
     pets = noPets,
     petStock = noPetStock,
     onPet = null,
+    whereabouts: kept,
   }: MeadowCrittersProps) => {
-    const household = critters.length;
-    const blockers = useMemo(
-      () => [...navBlockers(plan), ...groundBlockers(household, furniture)],
-      [plan, household, furniture],
-    );
+    const { town } = built;
+    const blockers = useMemo(() => cribBlockers(built, furniture, yard), [built, furniture, yard]);
     // A piece in hand in Buy mode isn't anywhere to sit until it's put down.
     const home = useMemo(
       () =>
         furnishedHome(
           furniture.filter(({ id }) => id !== lifted),
-          plan,
+          standingPlan(built),
         ),
-      [furniture, lifted, plan],
+      [furniture, lifted, built],
     );
-    const haunts = useMemo(() => petHaunts(home, blockers), [home, blockers]);
+    const haunts = useMemo(() => petHaunts(home, blockers, town), [home, blockers, town]);
     const still = usePrefersReducedMotion();
     const nowMs = useWallClock(lookAgainMs);
     const minute = minuteAt(clock, nowMs);
@@ -208,6 +214,7 @@ export const MeadowCritters = memo(
         visitor: visitors.get(critter.id) ?? null,
         toLookOver: workToReview(tasks, critter.id).length > 0,
       })),
+      yard,
       still ? 0 : nowMs,
       home,
     );
@@ -237,7 +244,7 @@ export const MeadowCritters = memo(
       }),
     );
     const trips = useTrips(tasks);
-    const whereabouts = useMemo(() => new Map<string, Vec2>(), []);
+    const whereabouts = useMemo(() => kept ?? new Map<string, Whereabout>(), [kept]);
     const count = (keep: (task: QueuedTask) => boolean): number => tasks.filter(keep).length;
 
     return (
@@ -255,13 +262,22 @@ export const MeadowCritters = memo(
             chosen={chosen}
           />
         </HeldStill>
-        <BreakSpots still={still} />
-        <Stations busy={busy} />
-        <TaskBoard cards={count(({ state }) => state === "queued")} />
-        <OutTray finished={count(({ state }) => state === "done" || state === "failed")} />
+        <Woods trees={yard.trees} />
+        <BreakSpots breaks={yard.breaks} still={still} />
+        <Stations busy={busy} stations={yard.stations} />
+        {yard.taskBoard !== null && (
+          <TaskBoard cards={count(({ state }) => state === "queued")} place={yard.taskBoard} />
+        )}
+        {yard.outTray !== null && (
+          <OutTray
+            finished={count(({ state }) => state === "done" || state === "failed")}
+            place={yard.outTray}
+          />
+        )}
         {critters.map((critter, slot) => (
           <Desk
             key={`desk ${slot}`}
+            place={deskIn(yard, slot)}
             slot={slot}
             workstation={
               briefs.find(({ critterId }) => critterId === critter.id)?.workstation ?? "computer"
@@ -281,8 +297,10 @@ export const MeadowCritters = memo(
             slot={slot}
             species={critter.species}
             still={still}
+            town={town}
             trip={trips.get(critter.id) ?? null}
             whereabouts={whereabouts}
+            yard={yard}
           />
         ))}
         <MeadowPets
@@ -293,9 +311,10 @@ export const MeadowCritters = memo(
           petStock={petStock}
           pets={pets}
           still={still}
+          town={town}
         />
         <BathTime critters={critters} places={places} still={still} whereabouts={whereabouts} />
-        <PlayTime places={places} still={still} whereabouts={whereabouts} />
+        <PlayTime places={places} still={still} town={town} whereabouts={whereabouts} />
         <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
         <BlurAnchors blurs={blurs} critters={critters} places={places} whereabouts={whereabouts} />
       </group>

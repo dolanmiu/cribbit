@@ -20,7 +20,7 @@ invites/{code}                       InviteDocument
 servers/{serverId}                   ServerDocument (one of Cribbit's servers, while it runs)
 cribs/{cribId}                       CribDocument (name, owner, hosting, shared clock)
 cribs/{cribId}/members/{uid}         MemberDocument (id is the member's uid)
-cribs/{cribId}/plans/main            PlanDocument (every wall and fitting)
+cribs/{cribId}/plans/main            PlanDocument (the land, paths and blocks the household asked for)
 cribs/{cribId}/critters/{critterId}  CritterDocument
 cribs/{cribId}/tasks/{taskId}        TaskDocument (the crib's work queue, reports and reviews)
 cribs/{cribId}/furniture/{itemId}    FurnitureDocument (priced by furniturePrices)
@@ -49,8 +49,10 @@ cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
 What goes in one document and what gets a document of its own follows from who
 writes it and what must stay consistent:
 
-- The build plan is one document because walls form a graph. A gesture rewrites
-  several walls at once, so it runs as a transaction over the whole plan.
+- The build plan is one document because what a block looks like, and whether it
+  fits, depends on those round it, so a stroke runs as a transaction over the
+  whole plan. It holds only what people asked for; never store what can be
+  worked out from it, such as a wall or a roof.
 - Critters, tasks, furniture, hooks, keepsakes, cards, sheets, plugins and members each get a
   document per item. So does each grocery in the larder, so an order pays for one grocery
   at a time and the rules can price each payment without adding up a whole basket. They stand alone and are written by different people, often at the same time.

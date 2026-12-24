@@ -1,10 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { emptyPlan } from "@cribbit/crib/ground";
-
 import { AccountProvider } from "./account/AccountContext";
 import { pip } from "./account/fakeAccounts.test-utils";
+import { noChange } from "./building/homeChange";
 import { sampleCrib } from "./crib/sampleCrib.test-utils";
 import { IsometricRtsDemo } from "./IsometricRtsDemo";
 
@@ -35,7 +34,7 @@ const renderStage = () => {
     <AccountProvider value={{ account: pip, signOut: vi.fn(), mayHost: async () => false }}>
       <IsometricRtsDemo
         crib={sampleCrib()}
-        editPlan={vi.fn(async () => ({ before: emptyPlan, after: emptyPlan }))}
+        editPlan={vi.fn(async () => noChange)}
         restorePlan={vi.fn(async () => true)}
         queueTask={vi.fn(async () => {})}
         stopTask={vi.fn()}
@@ -155,20 +154,20 @@ describe("IsometricRtsDemo", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Build" }));
     expect(screen.getByRole("group", { name: "Build tools" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Wall" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "House" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Drag to draw a wall, or hold Shift for a straight one",
+      "Click the sea to raise land, then click the land to build on it",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Window" }));
+    fireEvent.click(screen.getByRole("button", { name: "Path" }));
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Click a wall to fit a window, and drag to slide it",
+      "Drag to lay a path, or a pier out over the sea",
     );
 
     fireEvent.keyDown(screen.getByRole("region", { name: "Interactive isometric meadow" }), {
       key: "Escape",
     });
-    expect(screen.getByRole("button", { name: "Window" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Path" })).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(screen.getByRole("button", { name: "Live" }));
     expect(screen.queryByRole("group", { name: "Build tools" })).not.toBeInTheDocument();

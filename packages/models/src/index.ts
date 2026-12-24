@@ -89,8 +89,17 @@ export type { MemberDocument, MemberRole } from "./member";
 export { memberRoles, memberSchema } from "./member";
 export type { CribCollection } from "./paths";
 export { collections, cribChildPath, cribPath, invitePath, serverPath, userPath } from "./paths";
-export type { OpeningKind, PlanDocument, StoredOpening, StoredWall, StoredWallNode } from "./plan";
-export { mainPlanId, openingKinds, planSchema } from "./plan";
+export type {
+  OpeningKind,
+  Paint,
+  Shape,
+  StoredBlock,
+  PlanDocument,
+  StoredOpening,
+  StoredWall,
+  StoredWallNode,
+} from "./plan";
+export { mainPlanId, openingKinds, paints, planSchema, shapes } from "./plan";
 export type {
   BooleanSpec,
   DocumentSchema,

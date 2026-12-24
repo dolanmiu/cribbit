@@ -1,12 +1,18 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it } from "vitest";
 
+import { emptyPlan, yardOf } from "@cribbit/crib/ground";
+import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { poolWater } from "../../FurnitureModel/PlayPieces/SwimmingPool";
 import { sceneLevels } from "../../sceneLevels";
 import { named } from "../../sceneQueries.test-utils";
 import { PlayTime } from "./PlayTime";
-import { pondSurfaceAt } from "./swimMotion";
+
+/** A small island, and a place in the water off its shore. */
+const town = townWith({}, [], nearPlots.slice(0, 40));
+const [inTheSea] = yardOf({ town, drawn: emptyPlan }, [], 1).swimming;
 
 const placedAt = (
   id: string,
@@ -16,7 +22,7 @@ const placedAt = (
   id,
   place: furnitureId === null ? "need" : "furniture",
   pose,
-  spot: { x: 2.8, z: -4.6 },
+  spot: furnitureId === null && pose === "swim" ? inTheSea : { x: 2.8, z: -4.6 },
   facing: 0,
   rise: furnitureId === null ? 0 : -0.36,
   furnitureId,
@@ -34,6 +40,7 @@ describe("PlayTime", () => {
           placedAt("fern", "cue", "table-1"),
         ]}
         still
+        town={town}
         whereabouts={new Map()}
       />,
     );
@@ -44,11 +51,12 @@ describe("PlayTime", () => {
     expect(renderer.scene.findAll(named("ripples"))).toHaveLength(2);
   });
 
-  it("lays the ripples on the pool's water, or on the pond's where it swims", async () => {
+  it("lays the ripples on the pool's water, or on the sea's where it swims", async () => {
     const renderer = await ReactThreeTestRenderer.create(
       <PlayTime
         places={[placedAt("pip", "swim", "pool-1"), placedAt("moss", "swim", null)]}
         still
+        town={town}
         whereabouts={new Map()}
       />,
     );
@@ -59,13 +67,18 @@ describe("PlayTime", () => {
     const justOver = (water: number) => (height: number) => height > water && height < water + 0.02;
 
     expect(justOver(sceneLevels.furniture + poolWater)(heightOf("pip"))).toBe(true);
-    expect(justOver(pondSurfaceAt(2.8, -4.6))(heightOf("moss"))).toBe(true);
+    expect(justOver(sceneLevels.sea)(heightOf("moss"))).toBe(true);
   });
 
   it("shows a critter's ripples only once it's in the water", async () => {
     const whereabouts = new Map([["pip", { x: 0, z: 0 }]]);
     const renderer = await ReactThreeTestRenderer.create(
-      <PlayTime places={[placedAt("pip", "swim", "pool-1")]} still whereabouts={whereabouts} />,
+      <PlayTime
+        places={[placedAt("pip", "swim", "pool-1")]}
+        still
+        town={town}
+        whereabouts={whereabouts}
+      />,
     );
     const [swim] = renderer.scene.findAll(named("swimming pip"));
 

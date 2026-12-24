@@ -1,13 +1,15 @@
-import { chatBench, needSpots } from "@cribbit/crib/ground";
+import { benchLength, type NeedSpot, type Yard } from "@cribbit/crib/ground";
 
 import { Butterflies } from "./Butterflies/Butterflies";
 
 const wood = "#d4a47c";
 const darkWood = "#a97c5a";
 
-/** The picnic table in the garden's back corner, where a hungry critter snacks on berries. */
-const PicnicTable = () => {
-  const table = needSpots.hunger.blocks;
+type SpotProps = { readonly spot: NeedSpot };
+
+/** The picnic table, where a hungry critter snacks on berries. */
+const PicnicTable = ({ spot }: SpotProps) => {
+  const table = spot.blocks;
 
   if (table === null) {
     return null;
@@ -40,15 +42,15 @@ const PicnicTable = () => {
 };
 
 /** The bench critters gather in front of for a chat. */
-const Bench = () => {
+const Bench = ({ spot }: SpotProps) => {
   return (
-    <group name="bench" position={[chatBench.at.x, -0.03, chatBench.at.z]}>
+    <group name="bench" position={[spot.at.x, -0.03, spot.at.z]}>
       <mesh castShadow position={[0, 0.26, 0]} receiveShadow>
-        <boxGeometry args={[0.3, 0.05, chatBench.length]} />
+        <boxGeometry args={[0.3, 0.05, benchLength]} />
         <meshToonMaterial color={wood} />
       </mesh>
       <mesh castShadow position={[-0.13, 0.46, 0]}>
-        <boxGeometry args={[0.04, 0.3, chatBench.length]} />
+        <boxGeometry args={[0.04, 0.3, benchLength]} />
         <meshToonMaterial color={wood} />
       </mesh>
       {[-0.45, 0.45].map((z) => (
@@ -62,10 +64,10 @@ const Bench = () => {
 };
 
 /** A mat with a pillow at each nap seat, for a tired critter to curl up on. */
-const NapMats = () => {
+const NapMats = ({ spot }: SpotProps) => {
   return (
     <group name="nap mats">
-      {needSpots.energy.seats.map(({ at, facing }) => (
+      {spot.seats.map(({ at, facing }) => (
         <group key={`${at.x},${at.z}`} position={[at.x, -0.02, at.z]} rotation-y={facing}>
           <mesh receiveShadow>
             <boxGeometry args={[0.62, 0.04, 0.78]} />
@@ -82,10 +84,10 @@ const NapMats = () => {
 };
 
 /** A plump cushion at each cosy seat. */
-const Cushions = () => {
+const Cushions = ({ spot }: SpotProps) => {
   return (
     <group name="cushions">
-      {needSpots.comfort.seats.map(({ at }, index) => (
+      {spot.seats.map(({ at }, index) => (
         <mesh key={`${at.x},${at.z}`} position={[at.x, 0, at.z]} receiveShadow scale={[1, 0.35, 1]}>
           <sphereGeometry args={[0.36, 12, 8]} />
           <meshToonMaterial color={index % 2 === 0 ? "#f1c96e" : "#e98f9a"} />
@@ -95,19 +97,26 @@ const Cushions = () => {
   );
 };
 
+type BreakSpotsProps = {
+  readonly breaks: Yard["breaks"];
+  readonly still: boolean;
+};
+
 /**
- * Where critters go on a break, one place for each need (see `needSpots`):
- * the picnic table, the nap mats, the butterflies over the flower bed, the
- * bench, and the cushions. The pond is already there for a splash.
+ * Where critters go on a break, one place for each need, wherever there's
+ * land for it: the picnic table, the nap mats, the flowers with butterflies
+ * over them, the bench, and the cushions. The sea is already there for a wash.
  */
-export const BreakSpots = ({ still }: { readonly still: boolean }) => {
+export const BreakSpots = ({ breaks, still }: BreakSpotsProps) => {
+  const { hunger, social, energy, comfort, fun } = breaks;
+
   return (
     <group name="break spots">
-      <PicnicTable />
-      <Bench />
-      <NapMats />
-      <Cushions />
-      <Butterflies still={still} />
+      {hunger !== undefined && <PicnicTable spot={hunger} />}
+      {social !== undefined && <Bench spot={social} />}
+      {energy !== undefined && <NapMats spot={energy} />}
+      {comfort !== undefined && <Cushions spot={comfort} />}
+      {fun !== undefined && <Butterflies at={fun.at} still={still} />}
     </group>
   );
 };

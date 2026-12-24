@@ -2,8 +2,9 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
 import { minuteAt, type PetStock, type StoredPet } from "@cribbit/crib";
-import { emptyPlan } from "@cribbit/crib/ground";
+import { yardOf } from "@cribbit/crib/ground";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
+import { island } from "@cribbit/crib/testing/sampleTown";
 
 import { named } from "../../sceneQueries.test-utils";
 import { MeadowCritters } from "../MeadowCritters";
@@ -36,6 +37,7 @@ const pets: readonly StoredPet[] = [
 const meadowWith = (petStock: PetStock, onPet: ((petId: string) => void) | null = null) => {
   return ReactThreeTestRenderer.create(
     <MeadowCritters
+      built={island}
       boards={{ layouts: [], cards: [] }}
       bubbles={new Map()}
       chats={[]}
@@ -50,11 +52,11 @@ const meadowWith = (petStock: PetStock, onPet: ((petId: string) => void) | null 
       onPiece={null}
       petStock={petStock}
       pets={pets}
-      plan={emptyPlan}
       plantings={[]}
       sheets={[]}
       tanks={[]}
       tasks={[]}
+      yard={yardOf(island, [], crib.critters.length)}
     />,
   );
 };

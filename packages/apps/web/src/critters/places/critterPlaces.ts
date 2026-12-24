@@ -1,12 +1,9 @@
 import type { BathStage, KitchenStep, NeedKind } from "@cribbit/crib";
 import {
-  clampToLot,
-  deskSpot,
+  deskIn,
   distance,
   type FurnishedHome,
   isTaken,
-  meadowLot,
-  meetingPoint,
   type Pose,
   poseAtPiece,
   poseInYard,
@@ -14,6 +11,7 @@ import {
   unfurnished,
   type Vec2,
   type WorldSeat,
+  type Yard,
 } from "@cribbit/crib/ground";
 import type { AgentActivity, AgentErrand, AgentStatus } from "@cribbit/models";
 
@@ -124,24 +122,18 @@ const placeOf = (critter: PlaceableCritter): "desk" | "you" | "bringing" | "rest
 /** Facing the camera, which looks across the meadow from the front right. */
 export const towardYou = Math.PI / 4;
 
+/** How far along another critter stands where the one before it already does. */
+const squeeze = 0.45;
+
 /**
- * Where critters waiting on someone gather: the front of the garden, nearest
- * the viewer and clear of the critter card. They line up shoulder to shoulder across the view, alternating
- * either side of the first, and a long wait forms rows behind, staggered so
- * nobody hides anyone.
+ * Where the `place`th critter in line waits on someone: the places nearest
+ * the viewer first, and then between those already waiting.
  */
-const meeting = { ...meetingPoint, shoulder: 0.75, perRow: 5, back: 0.6 };
+const meetingSpot = ({ meeting }: Yard, place: number): Vec2 => {
+  const { x, z } = meeting[place % meeting.length];
+  const lap = Math.floor(place / meeting.length) * squeeze;
 
-const meetingSpot = (place: number): Vec2 => {
-  const inRow = place % meeting.perRow;
-  const row = Math.floor(place / meeting.perRow);
-  const across = Math.ceil(inRow / 2) * (inRow % 2 === 0 ? 1 : -1) + (row % 2) * 0.5;
-  const step = across * meeting.shoulder;
-
-  return clampToLot(meadowLot, {
-    x: meeting.x + step - row * meeting.back,
-    z: meeting.z - step - row * meeting.back,
-  });
+  return { x: x + lap, z: z - lap };
 };
 
 /**
@@ -151,6 +143,7 @@ const meetingSpot = (place: number): Vec2 => {
  */
 const meetingSpots = (
   critters: readonly PlaceableCritter[],
+  yard: Yard,
   home: FurnishedHome,
 ): ReadonlyMap<string, Vec2> => {
   const coming = [
@@ -161,11 +154,11 @@ const meetingSpots = (
   let waiting = 0;
 
   for (const { id } of coming) {
-    while (isTaken(home, meetingSpot(waiting)) && waiting < critters.length + 20) {
+    while (isTaken(home, meetingSpot(yard, waiting)) && waiting < critters.length + 20) {
       waiting += 1;
     }
 
-    spots.set(id, meetingSpot(waiting));
+    spots.set(id, meetingSpot(yard, waiting));
     waiting += 1;
   }
 
@@ -248,7 +241,7 @@ const atSeat = (
 /**
  * Where each critter in the crib goes for what it is doing at `nowMs`. It is
  * worked out from the critters' statuses, the needs they are seeing to, the
- * furniture in `home` and the real clock alone, so every player's meadow
+ * land and furniture there is and the real clock alone, so every player's meadow
  * agrees without anyone writing where a critter stands. Slots follow the
  * crib's order of critters, which is the same for everyone. Leave out `nowMs`
  * and resting critters stay put.
@@ -264,16 +257,17 @@ const atSeat = (
  *
  * A critter seeing to a need goes where `needPlace` says: the piece for each
  * step of a meal, or the meadow's picnic table; the shower or the bath, the
- * towel rail and the basin, or the pond; wherever someone sent it; a piece
+ * towel rail and the basin, or the sea; wherever someone sent it; a piece
  * for fun it likes, watching a television from a sofa that faces it; or the
- * need's own spot in the meadow.
+ * need's own spot in the `yard`.
  */
 export const critterPlaces = (
   critters: readonly PlaceableCritter[],
+  yard: Yard,
   nowMs = 0,
   home: FurnishedHome = unfurnished,
 ): PlacedCritter[] => {
-  const meetings = meetingSpots(critters, home);
+  const meetings = meetingSpots(critters, yard, home);
   // A seat someone's agent uses a tool from is taken, whoever comes first in the crib.
   const seated = new Set<WorldSeat>(
     critters.flatMap((critter) => {
@@ -295,7 +289,7 @@ export const critterPlaces = (
 
     return seat;
   };
-  const placing = { takeSeat, pieces: home.pieces, outside: new Map() };
+  const placing = { takeSeat, pieces: home.pieces, yard, outside: new Map() };
 
   return critters.map((critter, slot): PlacedCritter => {
     const { id, activity } = critter;
@@ -310,7 +304,7 @@ export const critterPlaces = (
         return onErrand(critter, errand, home);
       }
 
-      const spot = deskSpot(slot);
+      const { spot } = deskIn(yard, slot);
       const caller = critters.find((other) => other.id === critter.visitor);
       const from = caller === undefined ? null : errandOf(caller);
 
@@ -335,7 +329,7 @@ export const critterPlaces = (
     }
 
     if (place === "you" || place === "bringing") {
-      const spot = meetings.get(id) ?? meetingSpot(0);
+      const spot = meetings.get(id) ?? meetingSpot(yard, 0);
 
       return { id, place, pose: "you", spot, facing: towardYou, ...standing };
     }
@@ -364,7 +358,7 @@ export const critterPlaces = (
       id,
       place,
       pose: "rest",
-      spot: restingSpot(home, slot, critters.length, round),
+      spot: restingSpot(yard.resting, home, slot, critters.length, round),
       facing: towardYou + (((slot + round) % 3) - 1) * 0.35,
       ...standing,
     };

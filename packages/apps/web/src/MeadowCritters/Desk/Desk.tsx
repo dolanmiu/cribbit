@@ -1,4 +1,4 @@
-import { deskReach, deskSize, deskSpot } from "@cribbit/crib/ground";
+import { type DeskPlace, deskReach, deskSize } from "@cribbit/crib/ground";
 import type { Workstation } from "@cribbit/models";
 
 import { PaperStack } from "../PaperStack/PaperStack";
@@ -14,6 +14,7 @@ const legs = [
 
 type DeskProps = {
   readonly slot: number;
+  readonly place: DeskPlace;
   /** How many of its critter's tasks are waiting their turn, stacked as paper beside the laptop. */
   readonly waiting: number;
   /** What its critter works at, which says what its agent can reach. */
@@ -28,8 +29,13 @@ type DeskProps = {
  * notebook and a lamp instead, so who can reach files and who can't shows
  * from across the meadow.
  */
-export const Desk = ({ slot, waiting, workstation }: DeskProps) => {
-  const spot = deskSpot(slot);
+export const Desk = ({ slot, place, waiting, workstation }: DeskProps) => {
+  const { spot, standing } = place;
+
+  // With no land to stand it on, its critter works treading water.
+  if (!standing) {
+    return null;
+  }
 
   return (
     <group name={`desk ${slot}`} position={[spot.x, -0.03, spot.z + deskReach]}>

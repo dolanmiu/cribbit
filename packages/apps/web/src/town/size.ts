@@ -1,0 +1,38 @@
+/** A house's proportions, in world units, on the same scale as the critters who live in it. */
+export const townSize = {
+  /** From one floor to the next: a little taller than a critter. */
+  storey: 1.25,
+  /** Half a wall's thickness, either side of the line between plots. */
+  wall: 0.06,
+  /** Sunk slightly into the meadow so no gap shows under a wall. */
+  sunk: -0.06,
+  /** How far down what stands in the sea goes, well under the water. */
+  seabed: -1.6,
+  /** The top of the water, as seen from the land. */
+  sea: -1.05,
+  /** The pale band round the top of each storey: how deep it is, and how far it stands out. */
+  band: { deep: 0.055, out: 0.085 },
+  /** The stone round a house's foot. */
+  footing: { high: 0.13, out: 0.1 },
+  frame: 0.05,
+  /** An upstairs of timber: how far it juts out over the storey below, and the beams it's framed in. */
+  timber: { juts: 0.1, post: 0.075, rail: 0.06, proud: 0.022 },
+  /** How far under the floor above a storey's walls stop, so a house can be opened up between the two. */
+  sliver: 0.004,
+  roof: {
+    /** How much higher a roof gets every half plot in from its edge. */
+    rise: 0.55,
+    /** After this many half plots a roof levels off, so a wide house doesn't grow a hill. */
+    steps: 3,
+    spire: 1.7,
+    /** How far it hangs over the walls, and how much it drops by its edge. */
+    over: 0.17,
+    drop: 0.1,
+    thick: 0.075,
+    /** Raised just clear of the top of the walls. */
+    lift: 0.07,
+  },
+} as const;
+
+/** How high the floor of a storey is. */
+export const footOf = (storey: number): number => storey * townSize.storey;

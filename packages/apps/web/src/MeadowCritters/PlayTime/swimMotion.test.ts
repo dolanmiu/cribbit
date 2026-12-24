@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pond } from "@cribbit/crib/ground";
-
-import { dropAt, pondSurfaceAt, rippleAt, ripples, splashes } from "./swimMotion";
+import { dropAt, rippleAt, ripples, splashes } from "./swimMotion";
 
 describe("rippleAt", () => {
   it("spreads each ring out from the swimmer as it fades", () => {
@@ -32,15 +30,5 @@ describe("dropAt", () => {
 
   it("hides the drops between splashes", () => {
     expect(dropAt(2, splashes.life + 0.1).size).toBe(0);
-  });
-});
-
-describe("pondSurfaceAt", () => {
-  it("is highest in the middle of the pond, as it's drawn as a low dome", () => {
-    const middle = pondSurfaceAt(pond.at.x, pond.at.z);
-    const edge = pondSurfaceAt(pond.at.x + pond.radiusX, pond.at.z);
-
-    expect(middle).toBeCloseTo(pond.height * 2);
-    expect(edge).toBeCloseTo(pond.height);
   });
 });

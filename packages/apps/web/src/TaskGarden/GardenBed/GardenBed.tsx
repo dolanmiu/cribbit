@@ -1,9 +1,8 @@
-import { gardenBed } from "@cribbit/crib/ground";
-
 import { furnitureColours } from "../../FurnitureModel/palette";
+import { bedSize } from "../../garden/garden";
 
 /** How far the bed's wooden edge stands round the patches. */
-const rim = 0.12;
+const rim = 0.06;
 const boardHeight = 0.16;
 const boardThickness = 0.07;
 
@@ -12,8 +11,8 @@ const boardThickness = 0.07;
  * boards, the furniture's wood, so it reads as made by the household.
  */
 export const GardenBed = () => {
-  const width = gardenBed.maxX - gardenBed.minX + 2 * rim;
-  const depth = gardenBed.maxZ - gardenBed.minZ + 2 * rim;
+  const width = bedSize.width + 2 * rim;
+  const depth = bedSize.depth + 2 * rim;
   const boards: readonly { at: [number, number]; size: [number, number] }[] = [
     { at: [0, -depth / 2], size: [width, boardThickness] },
     { at: [0, depth / 2], size: [width, boardThickness] },
@@ -22,10 +21,7 @@ export const GardenBed = () => {
   ];
 
   return (
-    <group
-      name="garden bed"
-      position={[(gardenBed.minX + gardenBed.maxX) / 2, 0, (gardenBed.minZ + gardenBed.maxZ) / 2]}
-    >
+    <group name="garden bed">
       <mesh position-y={0.05} receiveShadow>
         <boxGeometry args={[width, 0.1, depth]} />
         <meshToonMaterial color="#a8835f" />

@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import type { QueuedTask } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
-import { gardenBed } from "@cribbit/crib/ground";
 import { olderTaskDefaults } from "@cribbit/models";
 
-import { gardenFlowers, mostFlowers } from "./garden";
+import { bedSize, gardenFlowers, mostFlowers } from "./garden";
 
 const day = 24 * 60 * 60_000;
 const now = 30 * day;
@@ -59,17 +58,18 @@ describe("gardenFlowers", () => {
 
     expect(spots.size).toBe(12);
     for (const { at } of flowers) {
-      expect(at.x).toBeGreaterThan(gardenBed.minX);
-      expect(at.x).toBeLessThan(gardenBed.maxX);
-      expect(at.z).toBeGreaterThan(gardenBed.minZ);
-      expect(at.z).toBeLessThan(gardenBed.maxZ);
+      expect(Math.abs(at.x)).toBeLessThan(bedSize.width / 2);
+      expect(Math.abs(at.z)).toBeLessThan(bedSize.depth / 2);
     }
   });
 
   it("keeps a flower where it is as new ones come up", () => {
     const first = gardenFlowers([done("a", 2)], [], now)[0];
     const later = gardenFlowers(
-      [done("a", 2), ...Array.from({ length: 20 }, (_, index) => done(`n${index}`, 1))],
+      [
+        done("a", 2),
+        ...Array.from({ length: mostFlowers - 1 }, (_, index) => done(`n${index}`, 1)),
+      ],
       [],
       now,
     ).find(({ taskId }) => taskId === "a");

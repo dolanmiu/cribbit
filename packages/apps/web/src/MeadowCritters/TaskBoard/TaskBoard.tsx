@@ -1,4 +1,4 @@
-import { taskBoard } from "@cribbit/crib/ground";
+import type { YardFitting } from "@cribbit/crib/ground";
 
 /** How many cards fit on the board: three rows of three. */
 const shownCards = 9;
@@ -9,19 +9,20 @@ const cardSpots = Array.from({ length: shownCards }, (_, index) => ({
   tilt: ((index * 5) % 3) * 0.06 - 0.06,
 }));
 
+type TaskBoardProps = {
+  readonly place: YardFitting;
+  readonly cards: number;
+};
+
 /**
- * The household's noticeboard at the end of the work yard, with a card
+ * The household's noticeboard, with a card
  * pinned up for each task waiting its turn, up to as many as fit. A critter
  * starting a task comes and takes its card down, so the board empties as the
  * household gets through its work.
  */
-export const TaskBoard = ({ cards }: { readonly cards: number }) => {
+export const TaskBoard = ({ place, cards }: TaskBoardProps) => {
   return (
-    <group
-      name="task board"
-      position={[taskBoard.at.x, -0.03, taskBoard.at.z]}
-      rotation-y={taskBoard.facing}
-    >
+    <group name="task board" position={[place.at.x, -0.03, place.at.z]} rotation-y={place.facing}>
       {[-0.4, 0.4].map((across) => (
         <mesh castShadow key={across} position={[across, 0.45, 0]}>
           <boxGeometry args={[0.06, 0.9, 0.06]} />

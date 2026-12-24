@@ -2,6 +2,7 @@ import { memo, useMemo } from "react";
 
 import type { QueuedTask } from "@cribbit/crib";
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
+import type { Vec2 } from "@cribbit/crib/ground";
 
 import { gardenFlowers } from "../garden/garden";
 import { useWallClock } from "../useWallClock";
@@ -9,6 +10,8 @@ import { GardenBed } from "./GardenBed/GardenBed";
 import { TaskFlower } from "./TaskFlower/TaskFlower";
 
 type TaskGardenProps = {
+  /** The middle of its bed, or `null` while there's no land for one. */
+  readonly at: Vec2 | null;
   readonly tasks: readonly QueuedTask[];
   readonly keepsakes: readonly StoredKeepsake[];
   /** The task whose flower's card is open. */
@@ -21,16 +24,20 @@ type TaskGardenProps = {
 const lookAgainMs = 60 * 60_000;
 
 /**
- * Finished work, blooming in a raised bed beyond the work yard: a flower for
+ * Finished work, blooming in a raised bed: a flower for
  * each task done this week (`gardenFlowers`), so a busy week shows as a fuller
  * bed, each linking back to whatever its agent left in the world.
  */
-export const TaskGarden = memo(({ tasks, keepsakes, chosen, onFlower }: TaskGardenProps) => {
+export const TaskGarden = memo(({ at, tasks, keepsakes, chosen, onFlower }: TaskGardenProps) => {
   const nowMs = useWallClock(lookAgainMs);
   const flowers = useMemo(() => gardenFlowers(tasks, keepsakes, nowMs), [tasks, keepsakes, nowMs]);
 
+  if (at === null) {
+    return null;
+  }
+
   return (
-    <group name="task garden">
+    <group name="task garden" position={[at.x, 0, at.z]}>
       <GardenBed />
       {flowers.map((flower) => (
         <TaskFlower

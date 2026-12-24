@@ -27,7 +27,12 @@ describe("findRooms", () => {
   });
 
   it("splits a room in two with a wall drawn across it", () => {
-    const rooms = findRooms(built(square(0, 0, 2), [p(1, -1), p(1, 3)]));
+    const rooms = findRooms(
+      built(
+        [p(0, 0), p(1, 0), p(2, 0), p(2, 2), p(1, 2), p(0, 2), p(0, 0)],
+        [p(1, -1), p(1, 0), p(1, 2), p(1, 3)],
+      ),
+    );
 
     expect(rooms.map((room) => room.area).sort()).toEqual([2, 2]);
   });

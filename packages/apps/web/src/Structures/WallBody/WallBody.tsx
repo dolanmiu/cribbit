@@ -2,7 +2,7 @@ import { memo, useMemo } from "react";
 
 import type { Path } from "@cribbit/crib/ground";
 
-import type { WallView } from "../../building/mode/planViews";
+import type { WallView } from "../../building/plan/planView";
 import { joinRibbons, ribbonArrays } from "../../ribbon/ribbon";
 import { useGeometryOf } from "../../ribbon/useRibbonGeometry";
 import { type WallPart, type WallPiece, wallPieces, wallSize, wallTrim } from "../wallGeometry";
@@ -20,7 +20,7 @@ type PartMeshProps = {
 
 /** Every piece of a wall made of one thing, drawn in one go, since a window's frame alone is six. */
 const PartMesh = ({ path, house, pieces }: PartMeshProps) => {
-  const [{ part, tone }] = pieces;
+  const [{ part }] = pieces;
   const arrays = useMemo(
     () =>
       joinRibbons(
@@ -33,8 +33,8 @@ const PartMesh = ({ path, house, pieces }: PartMeshProps) => {
   const geometry = useGeometryOf(arrays);
 
   return (
-    <mesh castShadow={tone === "solid" && casting.has(part)} geometry={geometry} name={part}>
-      <WallMaterial house={house} part={part} tone={tone} />
+    <mesh castShadow={casting.has(part)} geometry={geometry} name={part}>
+      <WallMaterial house={house} part={part} />
     </mesh>
   );
 };
@@ -46,17 +46,16 @@ type WallBodyProps = {
 /**
  * One wall following its path, curved or straight, with its fittings cut in
  * and its trim round them. Walls cast shadows but do not receive them, which
- * would stripe their faces. Memoised, so walls a gesture leaves alone are not
+ * would stripe their faces. Memoised, so walls a stroke leaves alone are not
  * redrawn.
  */
 export const WallBody = memo(({ view }: WallBodyProps) => {
   const parts = useMemo(() => {
     const pieces = [...wallPieces(view), ...wallTrim(view)];
-    const madeOf = ({ part, tone }: WallPiece) => `${part} ${tone}`;
 
-    return [...new Set(pieces.map(madeOf))].map((key) => ({
-      key,
-      pieces: pieces.filter((piece) => madeOf(piece) === key),
+    return [...new Set(pieces.map(({ part }) => part))].map((part) => ({
+      key: part,
+      pieces: pieces.filter((piece) => piece.part === part),
     }));
   }, [view]);
 

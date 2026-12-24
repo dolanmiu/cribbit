@@ -50,7 +50,7 @@ describe("meadow life", () => {
     } as const;
     const household = [grubby, ...rest] as const;
 
-    expect(passMeadowMinute(openMeadow(household)).critters[0].doing).toBe("Splashing in the pond");
+    expect(passMeadowMinute(openMeadow(household)).critters[0].doing).toBe("Splashing in the sea");
     expect(
       passMeadowMinute(openMeadow(household), [{ id: "bath-1", kind: "bathtub" }]).critters[0]
         .doing,

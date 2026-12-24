@@ -88,6 +88,9 @@ export const foundCrib = async ({ db, uid }: Person): Promise<string> => {
     invite: null,
   });
   batch.set(doc(db, cribChildPath(cribId, "plans", mainPlanId)), {
+    land: {},
+    blocks: {},
+    paths: {},
     nodes: {},
     walls: {},
     openings: {},

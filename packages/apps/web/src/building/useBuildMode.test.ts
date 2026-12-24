@@ -2,242 +2,170 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { type BuildPlan, emptyPlan, type Lot } from "@cribbit/crib/ground";
+import { bareHome, type HomePlan } from "@cribbit/crib/ground";
+import { nearPlots } from "@cribbit/crib/testing/sampleTown";
 
-import { rebaseEdit } from "../crib/planEdits";
-import type { PlanPointerEvent } from "./mode/buildModeState";
-import type { BuildAction } from "./plan/buildPlanReducer";
-import { type PlanChange, restoredOver, samePlan } from "./plan/planHistory";
-import { built, p, square } from "./planFixtures.test-utils";
+import { contentsOf, pointerOver } from "./buildFixtures.test-utils";
+import { actOnHome, type HomeAction } from "./homeAction";
+import { applied, changeBetween, type HomeChange, noChange } from "./homeChange";
 import { useBuildMode } from "./useBuildMode";
 
-const lot: Lot = { minX: 0, minZ: 0, maxX: 6, maxZ: 6, fixtures: [] };
+const [first, second, third] = nearPlots;
+const nothingOut: ReadonlySet<number> = new Set();
 
 const renderBuildMode = (
   active = true,
-  onEdit = vi.fn<(action: BuildAction) => Promise<PlanChange>>(async () => ({
-    before: emptyPlan,
-    after: emptyPlan,
-  })),
-  plan: BuildPlan = emptyPlan,
+  onEdit = vi.fn<(action: HomeAction) => Promise<HomeChange>>(async () => noChange),
 ) => {
   const onRestore = vi.fn(async () => true);
   const view = renderHook(
-    ({ isActive, stored }) => useBuildMode(lot, isActive, { plan: stored, onEdit, onRestore }),
-    { initialProps: { isActive: active, stored: plan } },
+    ({ isActive, home }) => useBuildMode(isActive, { home, onEdit, onRestore }, nothingOut),
+    { initialProps: { isActive: active, home: bareHome } },
   );
 
   return { ...view, onEdit };
 };
 
 /**
- * Build mode over a plan stored in memory, the way Firestore keeps it: edits
- * and restores land there and come back as the plan, and someone else can
- * build over it too.
+ * Build mode over a plan stored in memory, the way Firestore keeps it: strokes
+ * land there and come back as the plan, and someone else can build on it too.
  */
 const renderShared = () => {
-  const store: { plan: BuildPlan; show: (plan: BuildPlan) => void } = {
-    plan: emptyPlan,
+  const store: { home: HomePlan; show: (home: HomePlan) => void } = {
+    home: bareHome,
     show: () => {},
   };
-  const land = (plan: BuildPlan) => {
-    store.plan = plan;
-    store.show(plan);
+  const land = (home: HomePlan) => {
+    store.home = home;
+    store.show(home);
   };
-  const onEdit = vi.fn(async (action: BuildAction): Promise<PlanChange> => {
-    const before = store.plan;
-    const after = rebaseEdit(before, action);
+  const onEdit = async (action: HomeAction): Promise<HomeChange> => {
+    const before = store.home;
 
-    land(after);
+    land(actOnHome(before, action));
 
-    return { before, after };
-  });
-  const onRestore = vi.fn(async (from: BuildPlan, to: BuildPlan) => {
-    const stillThere = samePlan(store.plan, from);
+    return changeBetween(before, store.home);
+  };
+  const onRestore = async (change: HomeChange): Promise<boolean> => {
+    const before = store.home;
 
-    if (stillThere) {
-      land(restoredOver(to, store.plan));
-    }
+    land(applied(before, change));
 
-    return stillThere;
-  });
+    return store.home !== before;
+  };
   const view = renderHook(() => {
-    const [plan, setPlan] = useState(emptyPlan);
+    const [home, setHome] = useState(bareHome);
 
-    store.show = setPlan;
+    store.show = setHome;
 
-    return useBuildMode(lot, true, { plan, onEdit, onRestore });
+    return useBuildMode(true, { home, onEdit, onRestore }, nothingOut);
   });
 
   return {
     ...view,
-    store,
-    onRestore,
-    someoneElseBuilds: (plan: BuildPlan) => act(() => land(plan)),
+    someoneElse: (action: HomeAction) => act(() => land(actOnHome(store.home, action))),
   };
 };
 
-const wallCount = (plan: BuildPlan): number => Object.keys(plan.walls).length;
+type Rendered = { current: ReturnType<typeof useBuildMode> };
 
-const drawWall = (result: { current: ReturnType<typeof useBuildMode> }) => {
-  act(() => result.current.onPointer?.(pointerAt(1, 1, "pointerDown")));
-  act(() => result.current.onPointer?.(pointerAt(3, 1, "pointerMove")));
-  act(() => result.current.onPointer?.({ type: "pointerUp" }));
+/** Clicks a plot, and waits for the stored plan to have taken it. */
+const click = async (result: Rendered, plot: number) => {
+  await act(async () => {
+    result.current.onPointer?.({ type: "pointerDown", pointer: pointerOver(plot) });
+  });
+  await act(async () => result.current.onPointer?.({ type: "pointerUp" }));
 };
 
-const pointerAt = (x: number, z: number, type: "pointerMove" | "pointerDown"): PlanPointerEvent => {
-  return { type, pointer: { at: p(x, z), wall: null, shiftKey: false } };
-};
+const landOf = (result: Rendered) => contentsOf(result.current.home).land;
 
 describe("useBuildMode", () => {
   it("listens to nothing outside build mode", () => {
     const { result } = renderBuildMode(false);
 
     expect(result.current.onPointer).toBeNull();
-    expect(result.current.marker).toBeNull();
+    expect(result.current.ghost).toBeNull();
+    expect(result.current.note).toBe("");
   });
 
-  it("previews a dragged wall as a ghost, then builds it on release", () => {
-    const { result } = renderBuildMode();
-
-    act(() => result.current.onPointer?.(pointerAt(1, 1, "pointerDown")));
-    act(() => result.current.onPointer?.(pointerAt(3, 1, "pointerMove")));
-
-    expect(result.current.marker).toEqual({ at: p(3, 1), joined: false });
-    expect(result.current.view.drafts.map((draft) => draft.tone)).toEqual(["add"]);
-    expect(result.current.view.posts).toHaveLength(2);
-
-    act(() => result.current.onPointer?.({ type: "pointerUp" }));
-
-    expect(result.current.view.drafts).toEqual([]);
-    expect(result.current.view.walls.map((wall) => wall.tone)).toEqual(["solid"]);
-    expect(Object.keys(result.current.plan.walls)).toHaveLength(1);
-  });
-
-  it("switches tools and puts the tool's hint in the note", () => {
-    const { result } = renderBuildMode();
-
-    act(() => result.current.selectTool("door"));
-
-    expect(result.current.tool).toBe("door");
-    expect(result.current.note).toBe("Click a wall to fit a door, and drag to slide it");
-  });
-
-  it("keeps what was built but hides the preview when build mode closes", () => {
-    const { result, rerender } = renderBuildMode();
-
-    act(() => result.current.onPointer?.(pointerAt(1, 1, "pointerDown")));
-    act(() => result.current.onPointer?.(pointerAt(3, 1, "pointerMove")));
-    rerender({ isActive: false, stored: emptyPlan });
-
-    expect(result.current.view.drafts).toEqual([]);
-
-    rerender({ isActive: true, stored: emptyPlan });
-    act(() => result.current.cancel());
-
-    expect(result.current.marker).toBeNull();
-  });
-
-  it("sends each change on to the stored plan once", () => {
+  it("shows a stroke as it's drawn, and sends it on once when it's done", async () => {
     const { result, onEdit } = renderBuildMode();
 
-    drawWall(result);
+    act(() => result.current.onPointer?.({ type: "pointerDown", pointer: pointerOver(first) }));
 
-    expect(onEdit).toHaveBeenCalledOnce();
-    expect(onEdit.mock.calls[0][0]).toMatchObject({ type: "buildWalls" });
+    expect(contentsOf(result.current.shown).land).toEqual([first]);
+    expect(landOf(result)).toEqual([]);
+    expect(onEdit).not.toHaveBeenCalled();
+
+    // Over the tray, say, where the meadow never hears of it.
+    await act(async () => window.dispatchEvent(new Event("pointerup")));
+
+    expect(landOf(result)).toEqual([first]);
+    expect(onEdit.mock.calls).toEqual([[{ type: "raise", plots: [first] }]]);
   });
 
-  it("takes the stored plan whenever it changes, other players' walls and all", () => {
-    const { result, rerender } = renderBuildMode();
-    const theirs = built(square(2, 2, 2));
-
-    rerender({ isActive: true, stored: theirs });
-
-    expect(result.current.plan).toBe(theirs);
-  });
-
-  it("puts the stored plan back when a change never reaches it", async () => {
-    const { result } = renderBuildMode(
+  it("takes the stored plan whenever it changes, and puts it back when a stroke never reaches it", async () => {
+    const { result, rerender } = renderBuildMode(
       true,
       vi.fn(async () => Promise.reject(new Error("offline"))),
     );
+    const theirs = actOnHome(bareHome, { type: "raise", plots: [second] });
 
-    drawWall(result);
+    rerender({ isActive: true, home: theirs });
+    expect(landOf(result)).toEqual([second]);
 
-    await waitFor(() => expect(result.current.plan).toBe(emptyPlan));
+    await click(result, first);
+
+    await waitFor(() => expect(landOf(result)).toEqual([second]));
   });
 
-  it("has nothing to undo until the player builds something", () => {
+  it("undoes the player's own strokes one at a time, and does them again", async () => {
     const { result } = renderShared();
 
     expect(result.current.canUndo).toBe(false);
+    await click(result, first);
+    await click(result, first);
+    expect(contentsOf(result.current.home).blocks).toHaveProperty(`${first}:0`);
+
+    await act(async () => result.current.undo());
+    expect(contentsOf(result.current.home)).toMatchObject({ land: [first], blocks: {} });
+
+    await act(async () => result.current.undo());
+    expect(landOf(result)).toEqual([]);
+    expect(result.current.canUndo).toBe(false);
+
+    await act(async () => result.current.redo());
+    expect(landOf(result)).toEqual([first]);
+    expect(result.current.canRedo).toBe(true);
+
+    // Building something else instead leaves nothing to do again.
+    await click(result, second);
     expect(result.current.canRedo).toBe(false);
   });
 
-  it("undoes the player's own building, and does it again", async () => {
-    const { result } = renderShared();
+  it("undoes only its own, and leaves what someone else has built meanwhile", async () => {
+    const { result, someoneElse } = renderShared();
 
-    drawWall(result);
-    await waitFor(() => expect(result.current.canUndo).toBe(true));
-    expect(wallCount(result.current.plan)).toBe(1);
+    await click(result, first);
+    someoneElse({ type: "raise", plots: [third] });
+    await act(async () => result.current.undo());
 
-    act(() => result.current.undo());
-    await waitFor(() => expect(result.current.canRedo).toBe(true));
-    expect(wallCount(result.current.plan)).toBe(0);
-    expect(result.current.canUndo).toBe(false);
-
-    act(() => result.current.redo());
-    await waitFor(() => expect(result.current.canUndo).toBe(true));
-    expect(wallCount(result.current.plan)).toBe(1);
-    expect(result.current.canRedo).toBe(false);
+    expect(landOf(result)).toEqual([third]);
+    expect(result.current.canRedo).toBe(true);
   });
 
-  it("never hands out an id twice, after undoing", async () => {
-    const { result, store } = renderShared();
+  it("says so when somebody has already changed all of what's being undone", async () => {
+    const { result, someoneElse } = renderShared();
 
-    drawWall(result);
-    await waitFor(() => expect(result.current.canUndo).toBe(true));
-    const counted = store.plan.nextId;
+    await click(result, first);
+    someoneElse({ type: "clear", land: [first], blocks: [], paths: [], walls: [] });
+    await act(async () => result.current.undo());
 
-    act(() => result.current.undo());
-    await waitFor(() => expect(result.current.canRedo).toBe(true));
-
-    expect(store.plan.nextId).toBe(counted);
-  });
-
-  it("won't undo over someone else's building, and says so", async () => {
-    const { result, onRestore, someoneElseBuilds } = renderShared();
-    const theirs = built(square(4, 4, 1));
-
-    drawWall(result);
-    await waitFor(() => expect(result.current.canUndo).toBe(true));
-    someoneElseBuilds(theirs);
-
-    act(() => result.current.undo());
-
-    await waitFor(() =>
-      expect(result.current.note).toBe("Someone else has built since, so that can't be undone"),
-    );
-    expect(onRestore).toHaveBeenCalledOnce();
-    expect(result.current.plan).toBe(theirs);
+    expect(result.current.note).toBe("Someone else has built there since, so that can't be undone");
     expect(result.current.canUndo).toBe(false);
 
-    act(() => result.current.selectTool("door"));
+    act(() => result.current.chooseTool("path"));
 
     expect(result.current.note).not.toContain("Someone else");
-  });
-
-  it("forgets what was undone once the player builds again", async () => {
-    const { result } = renderShared();
-
-    drawWall(result);
-    await waitFor(() => expect(result.current.canUndo).toBe(true));
-    act(() => result.current.undo());
-    await waitFor(() => expect(result.current.canRedo).toBe(true));
-
-    drawWall(result);
-
-    await waitFor(() => expect(result.current.canRedo).toBe(false));
-    expect(result.current.canUndo).toBe(true);
   });
 });

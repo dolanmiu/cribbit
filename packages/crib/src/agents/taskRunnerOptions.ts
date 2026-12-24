@@ -4,7 +4,7 @@ import type { StoredBrief } from "../briefs/briefs";
 import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
-import type { BuildPlan } from "../ground/plan/buildPlan";
+import type { HomePlan } from "../ground/town/homePlan";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
@@ -71,7 +71,7 @@ export type TaskRunnerOptions = {
    */
   readonly keepsakes?: Pick<KeepsakeStore, "leave">;
   /** The walls the household has built, which the critter walks round to its tools; none if left out. */
-  readonly plan?: () => BuildPlan;
+  readonly home?: () => HomePlan;
   readonly onWork: (work: WorkState) => void;
 };
 

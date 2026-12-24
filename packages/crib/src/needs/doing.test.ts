@@ -33,7 +33,7 @@ describe("what a critter does for fun", () => {
     expect(pastimeIn("pip", [])).toBe(outdoorPastime("pip"));
     expect(
       new Set(["pip", "clover", "bramble", "fern", "moss", "sorrel"].map(outdoorPastime)),
-    ).toEqual(new Set(["butterflies", "pond"]));
+    ).toEqual(new Set(["butterflies", "sea"]));
   });
 });
 

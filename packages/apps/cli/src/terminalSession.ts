@@ -28,7 +28,7 @@ import {
   type StoredPlugin,
   watchPlan,
 } from "@cribbit/crib/firestore";
-import { type BuildPlan, emptyPlan } from "@cribbit/crib/ground";
+import { bareHome, type HomePlan } from "@cribbit/crib/ground";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount } from "./account/terminalAccounts";
@@ -194,14 +194,14 @@ export const startTerminal = (
       () => (plugins = []),
     );
 
-    let plan: BuildPlan = emptyPlan;
+    let home: HomePlan = bareHome;
 
     // Critters walk round the walls the household builds; without them, they walk as if in the open.
     stopPlan = watchPlan(
       db,
       cribId,
-      (built) => (plan = built),
-      () => (plan = emptyPlan),
+      (built) => (home = built),
+      () => (home = bareHome),
     );
 
     const told = new Set<string>();
@@ -242,7 +242,7 @@ export const startTerminal = (
           setHook: createFurnishingsStore(db).setHook,
           queue: tasks.queue,
         },
-        plan: () => plan,
+        home: () => home,
         signInNote: (name) =>
           `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,
         told,

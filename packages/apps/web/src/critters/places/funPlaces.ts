@@ -11,7 +11,7 @@ import {
 /**
  * What a critter does at each pastime: plays with the toys, sits watching
  * the television, leans over the pool table with a cue, swims in the pool or
- * the pond, gazes into a fish tank or a terrarium, or chases the butterflies.
+ * the sea, gazes into a fish tank or a terrarium, or chases the butterflies.
  */
 export const pastimePoses: Readonly<Record<Pastime, Pose>> = {
   toys: "play",
@@ -21,7 +21,7 @@ export const pastimePoses: Readonly<Record<Pastime, Pose>> = {
   fish: "gaze",
   terrarium: "gaze",
   butterflies: "play",
-  pond: "swim",
+  sea: "swim",
 };
 
 /** How far away a seat can be to watch a television from, and how far off straight ahead it can face, in radians. */

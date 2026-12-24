@@ -6,7 +6,7 @@ title: The meadow
 # The meadow
 
 The meadow is Cribbit's web app, at [cribbit-app.web.app](https://cribbit-app.web.app): your crib
-seen from above, with its critters, the work yard and the garden. This page is a tour of
+seen from above, with its critters and the village they live in. This page is a tour of
 what you can see and do there.
 
 ## Signing in
@@ -26,9 +26,9 @@ look over (see [Looking work over](#looking-work-over)). Each turns up your firs
 
 ## Getting around
 
-The meadow is a little island you turn about like a model:
+The meadow is a little world you turn about like a model:
 
-- **Turn** and tilt it by dragging, or with **Q** and **E**. In Build, where dragging draws walls,
+- **Turn** and tilt it by dragging, or with **Q** and **E**. In Build, where dragging builds,
   and in Buy with a piece in hand, drag with the middle button instead.
 - **Slide** it by dragging with the right button, or with **WASD** or the arrow keys once you've
   clicked in it.
@@ -86,14 +86,14 @@ The chosen critter's card says who it is, then has three tabs.
 little frazzled_ or _Worn out_. When a need falls below about a fifth, the critter goes off to see
 to it, between tasks if it has an agent, and keeps at it until it's topped up.
 
-| Need    | Seeing to it                                 | Running low     |
-| ------- | -------------------------------------------- | --------------- |
-| Hunger  | Having a snack, or a meal                    | Getting peckish |
-| Energy  | Taking a nap                                 | Getting sleepy  |
-| Fun     | Chasing butterflies                          | Getting bored   |
-| Social  | Chatting with a neighbour                    | Getting lonely  |
-| Hygiene | Splashing in the pond, or a shower or a bath | Feeling grubby  |
-| Comfort | Resting somewhere cosy                       | Getting fidgety |
+| Need    | Seeing to it                                | Running low     |
+| ------- | ------------------------------------------- | --------------- |
+| Hunger  | Having a snack, or a meal                   | Getting peckish |
+| Energy  | Taking a nap                                | Getting sleepy  |
+| Fun     | Chasing butterflies                         | Getting bored   |
+| Social  | Chatting with a neighbour                   | Getting lonely  |
+| Hygiene | Splashing in the sea, or a shower or a bath | Feeling grubby  |
+| Comfort | Resting somewhere cosy                      | Getting fidgety |
 
 **Tasks** shows where the critter runs (on your computer, in someone's terminal, on Cribbit's
 servers, or waiting for one), the last task it finished, and what's queued. Type a task in **Give
@@ -222,7 +222,7 @@ read it, as with who it is.
 
 A critter with an agent and no work to do decides for itself what to do next. After half a minute
 with nothing to do, its agent is asked what it fancies, going by who it is, how it feels and what it
-did last. It might watch the television, have a bath, make a meal, go to the pond, potter about, or walk
+did last. It might watch the television, have a bath, make a meal, go for a swim, potter about, or walk
 over to a neighbour with an idea. What it's thinking shows over its head as it sets off.
 
 It then leaves it at least 10 minutes before it decides again, and work always comes first: anything
@@ -342,17 +342,17 @@ You can read the meadow without opening anything:
 - **Asking a neighbour**: a critter that needs to know something another looks after walks over to its
   desk and asks. Its question shows over its head, then the answer over the other's, and it goes back
   to work with it. See [Crib tools](./crib-tools.md#asking-another-critter).
-- **Needs you**: it comes to the front of the garden with a red dot over its head.
+- **Needs you**: it comes to the front of the village with a red dot over its head.
 - **Gone quiet**: it's working, but its agent hasn't said anything for 10 minutes. It may be stuck,
   or just on a long build. Its card says when its agent last spoke, with **Stop the work** to end
   the work in hand, and its portrait and the browser extension say **Gone quiet** instead of what
   it was doing.
-- **To look over**: it's done, and comes to the front of the garden with a still pond-teal dot over
+- **To look over**: it's done, and comes to the front of the village with a still blue dot over
   its head, behind anyone who needs you, bringing work for you to look over.
-- **Done**: it wanders the lawn, or goes off to do something it fancies, with what it's thinking
+- **Done**: it wanders about, or goes off to do something it fancies, with what it's thinking
   over its head as it sets off. See [A critter's own time](#a-critters-own-time).
 - **On a break**: it goes to the picnic table, the nap mats, the butterflies over the flower bed,
-  the bench, the edge of the pond or the cushions, or to furniture you've placed for that need.
+  the bench, the water's edge or the cushions, or to furniture you've placed for that need.
 - **Cooking**: a hungry critter with a kitchen and groceries makes a meal, going from the fridge
   to the counter, the stove and the table, then the sink. Critters eating at the same table chat.
   See [Cooking](./furniture.md#cooking).
@@ -361,7 +361,7 @@ You can read the meadow without opening anything:
   basin. A grubby critter trails stink, and a clean one sparkles. See
   [Washing](./furniture.md#washing).
 - **Playing**: a bored critter watches a cartoon on the television from the sofa, leans over the
-  pool table with a cue, swims in the pool or the pond with ripples spreading round it, or stands
+  pool table with a cue, swims in the pool or the sea with ripples spreading round it, or stands
   nose to the glass of a fish tank or terrarium, following what's inside. See
   [Playing](./furniture.md#playing).
 - **Sent somewhere**: click a piece in Live mode, pick a critter, and press what it should do
@@ -375,34 +375,83 @@ The crib's cats and dogs go about among them on their own: pottering, napping, p
 toys, and eating from a bowl when they're hungry, or sitting by an empty one when there's no food
 in. See [Pets](./furniture.md#pets).
 
-The work yard shows the queue too. Each waiting task is a card on the board at the yard's far end and a
+The yard shows the queue too. Each waiting task is a card on the task board and a
 sheet of paper on its critter's desk. A critter takes the card down as it starts the task, and hands
 the finished work into the out-tray: cheerfully when it went well, and slumped when it didn't.
 
 ## Build mode
 
-Build is for walls, doors and windows. The whole meadow is yours to build on: while you build, it
-shows pale, out to its edges. The meadow keeps a few things for itself, each ringed with a dashed
-line: the work yard, the places critters take their breaks, the garden bed, the pond, the hills and
-the trees. A wall you draw stops where it meets one of them, and the tray says which. Nothing else
-stands on the meadow when a crib is new, so the household's first home is whatever you build.
+A new crib is open sea. You say where something goes, and the village works out what it looks like:
+the shore, walls, doors, windows, roofs and everything holding them up. There's no plan to draw and
+nothing to line up.
 
-| Tool       | How it works                                                 |
-| ---------- | ------------------------------------------------------------ |
-| **Wall**   | Drag to draw a wall, or hold **Shift** for a straight one    |
-| **Door**   | Click a wall to fit a door, and drag to slide it             |
-| **Window** | Click a wall to fit a window, and drag to slide it           |
-| **Remove** | Click a wall or fitting to take it out, or drag across walls |
+1. **Click the sea** to raise land, or drag to raise more.
+2. **Click the land** to build on it.
+3. **Click a roof** to build higher, up to six storeys.
+4. **Click a wall** to build out from it, on the same storey.
 
-Walls follow your drag, smoothed out, and sharp turns become corners. An end near another wall
-snaps to it, and a ring shows where it will join. Walls that cross split each other, and any space
-they close in becomes a room with a board floor. Critters walk through doors, but not through
-windows or walls. A sage preview shows what you're adding, and a terracotta one what you're taking
-out or what won't fit.
+Drag to build a row. Before you click, a glassy block shows where the next one will go. Each block
+lands with a pop, and land with a splash; **Sound** turns them off.
 
-**Undo** and **Redo**, at the end of the tools, take back your own building and do it again, as far
-back as 50 steps. The plan is shared, so undo only takes back what you built while nobody else has
-built over it since; if someone has, it says so rather than take their work away too.
+| Tool       | How it works                                                              |
+| ---------- | ------------------------------------------------------------------------- |
+| **Build**  | Click to add land or a block, or drag to add several                      |
+| **Path**   | Drag to lay a path. Over the sea it's a pier, or a bridge between islands |
+| **Paint**  | Click a block to repaint it, or drag across several                       |
+| **Remove** | Click a block, a path or some land to take it away                        |
+
+Whatever tool you hold, a click with the right button takes away, as does holding **Shift**. On a
+touchscreen, pick **Remove**.
+
+### Shapes
+
+Pick a shape and one of ten colours. Each colour brings its own roof and doors.
+
+| Shape      | What it makes                               |
+| ---------- | ------------------------------------------- |
+| **House**  | Brick walls under a pitched, tiled roof     |
+| **Tower**  | A round tower with a pointed roof           |
+| **Castle** | Stone walls with a flat top and battlements |
+| **Keep**   | A round stone tower with battlements        |
+
+Blocks of the same shape and colour that touch become one building, sharing one roof and one
+inside. A different colour next door is a house of its own.
+
+### What it works out for you
+
+- **Over the sea or up in the air**: whatever has nothing under it gets something to stand on. A
+  house past the shore stands on arches in the water, one built out from a wall gets posts or
+  brackets, and a gap under a row of blocks becomes an archway to walk through.
+- **Upstairs**: the top of a taller house is timber-framed and juts out over the storey below.
+- **Roofs**: they follow the shape of the building. One tall block by itself comes to a spire with
+  a flag. Windows come up through the tiles where there's room, chimneys go up, and some of them
+  smoke.
+- **Castles**: a round block built high on a wall becomes a turret, a tower on a wider one gets a
+  skirt of tiles, and castle walls over a path become a gatehouse with a portcullis. For a moat,
+  leave the sea in.
+- **At street level**: doors open onto paths, awnings and lamps turn up beside them, bunting hangs
+  across narrow streets, bushes and climbers grow against walls, and pots stand out on paving.
+
+Buildings aren't only for show. Critters walk through the doors, round the walls and over the
+bridges, and swim where there's no other way. A house opens up when there's a critter inside, or
+when you rest the pointer on it, so you can always see in. In Buy, every house stands open for you
+to furnish.
+
+### The household's own things
+
+The desks, the task board, the out-tray, the picnic table, the trees and the rest find their own
+places on whatever land there is, and move out of the way when you build where they stand. With no
+land at all, the critters swim and the work still gets done. A little island has room for the desks
+and the board first, and the rest turn up as it grows.
+
+A crib from before there was sea to build on is land from edge to edge, with everything in it still
+standing. Walls drawn by hand back then stay until you **Remove** them.
+
+### Changing your mind
+
+**Undo** and **Redo** take back your own building and do it again, as far back as 100 steps. The
+village is shared, so undoing leaves alone whatever anyone else has built since. Land with furniture
+on it can't be taken away until the furniture is moved.
 
 ## Buy mode
 
@@ -412,8 +461,7 @@ piece, what it does and its price. An eighth aisle, **Treasures**, holds what th
 (see [Treasures](#treasures)).
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
-   doesn't. It has to go on the meadow, clear of the meadow's own things (the tray says which is in
-   the way), can't cross a wall, and can't sit on something else. A piece
+   doesn't. It has to go on land or a pier, can't cross a wall, and can't sit on something else. A piece
    the crib can't pay for yet shows faded on the shelf. You can still pick it up, but it won't go
    down, and the tray says how many more acorns it needs.
 2. Press **Turn** or **R** to turn it a quarter.
@@ -451,7 +499,7 @@ piece. One not found yet shows how far the crib has got. See
 ## Sharing your crib
 
 A crib is for a household: its owner and the people they ask in. Everyone in it sees the same
-critters, walls and furniture, and anyone can build, buy, give the critters work and answer what
+critters, village and furniture, and anyone can build, buy, give the critters work and answer what
 they ask. Only the owner renames the crib, chooses where it runs, invites people and takes them
 out.
 
@@ -528,7 +576,7 @@ of its own on the **Crib** page.
 | Q and E             | Any   | Turns the view                              |
 | + and -             | Any   | Comes closer or draws back                  |
 | Escape              | Any   | Closes a card, or drops what you're holding |
-| Shift               | Build | Draws a straight wall                       |
+| Shift               | Build | Takes away instead, while it's held         |
 | Ctrl+Z or ⌘Z        | Build | Undoes your latest building                 |
 | Ctrl+Shift+Z or ⌘⇧Z | Build | Does it again; Ctrl+Y does too              |
 | R                   | Buy   | Turns the piece in hand                     |

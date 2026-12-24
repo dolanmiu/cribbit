@@ -1,0 +1,97 @@
+import ReactThreeTestRenderer from "@react-three/test-renderer";
+import type { InstancedMesh } from "three";
+import { describe, expect, it, vi } from "vitest";
+
+import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+
+import { named, namedLike } from "../sceneQueries.test-utils";
+import { planTown } from "../town/raiseTown";
+import { ChimneySmoke } from "./ChimneySmoke/ChimneySmoke";
+import { TownHouses } from "./TownHouses";
+
+vi.mock("../town/raiseTown", { spy: true });
+
+const [first, second] = [nearPlots[0], nearPlots[60]];
+const shut = () => false;
+
+const createTown = (town: ReturnType<typeof townWith>) =>
+  ReactThreeTestRenderer.create(<TownHouses isOpen={shut} timeZone={null} town={town} />);
+
+describe("TownHouses", () => {
+  it("draws a house where one's asked for, and leaves the rest as they were", async () => {
+    const renderer = await createTown(townWith({ [first]: 1 }));
+    const housesIn = () => renderer.scene.findAll(namedLike("house "));
+
+    expect(housesIn()).toHaveLength(1);
+
+    const { name } = housesIn()[0].props;
+    const walls = () =>
+      (
+        renderer.scene.find(named(name as string)).find(named("brick")).instance as unknown as {
+          geometry: object;
+        }
+      ).geometry;
+    const before = walls();
+
+    await renderer.update(
+      <TownHouses isOpen={shut} timeZone={null} town={townWith({ [first]: 1, [second]: 1 })} />,
+    );
+
+    expect(housesIn()).toHaveLength(2);
+    expect(walls() === before).toBe(true);
+  });
+
+  it("frees a house's geometry when it's taken away", async () => {
+    const renderer = await createTown(townWith({ [first]: 1 }));
+    const { geometry } = renderer.scene.find(namedLike("house ")).find(named("brick"))
+      .instance as unknown as { geometry: { dispose: () => void } };
+    const dispose = vi.spyOn(geometry, "dispose");
+
+    await renderer.update(<TownHouses isOpen={shut} timeZone={null} town={townWith({})} />);
+
+    expect(dispose).toHaveBeenCalled();
+    expect(renderer.scene.findAll(namedLike("house "))).toEqual([]);
+    expect(planTown).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("ChimneySmoke", () => {
+  const building = {
+    id: "house 1",
+    opensWith: ["house 1"],
+    key: "",
+    raise: vi.fn(),
+    smoking: [[1, 3, 2]] as const,
+  };
+  /** How wide each puff is drawn. */
+  const sizesIn = (mesh: InstancedMesh) =>
+    Array.from({ length: mesh.count }, (_, puff) => mesh.instanceMatrix.array[puff * 16]);
+
+  it("puffs over each chimney with a fire lit, and stops while its roof is off", async () => {
+    const open = { current: false };
+    const renderer = await ReactThreeTestRenderer.create(
+      <ChimneySmoke buildings={[building]} darkness={0} isOpen={() => open.current} />,
+    );
+    const smoke = renderer.scene.find(named("smoke")).instance as unknown as InstancedMesh;
+
+    await renderer.advanceFrames(1, 0.1);
+
+    expect(sizesIn(smoke).some((size) => size > 0)).toBe(true);
+    expect(Array.from(smoke.instanceMatrix.array).filter((_, at) => at % 16 === 13)).toSatisfy(
+      (ups: number[]) => ups.every((y) => y > 3),
+    );
+
+    open.current = true;
+    await renderer.advanceFrames(1, 0.1);
+
+    expect(sizesIn(smoke).every((size) => size === 0)).toBe(true);
+  });
+
+  it("draws nothing with no fires lit", async () => {
+    const renderer = await ReactThreeTestRenderer.create(
+      <ChimneySmoke buildings={[{ ...building, smoking: [] }]} darkness={0} isOpen={shut} />,
+    );
+
+    expect(renderer.scene.children).toEqual([]);
+  });
+});

@@ -1,9 +1,10 @@
 import { Canvas } from "@react-three/fiber";
 import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 
-import { meadowLot, type PlacedFurniture } from "@cribbit/crib/ground";
+import { type PlacedFurniture, plotsUnder, yardOf } from "@cribbit/crib/ground";
 
 import { BathBlurs } from "./BathBlurs/BathBlurs";
+import { useBuildSounds } from "./building/sounds/useBuildSounds";
 import { useBuildMode } from "./building/useBuildMode";
 import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { BuyLayer } from "./BuyLayer/BuyLayer";
@@ -18,11 +19,15 @@ import { InkedPicture } from "./InkedPicture/InkedPicture";
 import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowCritters, type PieceUsers } from "./MeadowCritters/MeadowCritters";
+import type { Whereabout } from "./MeadowCritters/whereabouts";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
 import { useWaitingNotifications } from "./notifications/useWaitingNotifications";
 import { SceneBoundary } from "./SceneBoundary/SceneBoundary";
 import { Structures } from "./Structures/Structures";
 import { TaskGarden } from "./TaskGarden/TaskGarden";
+import { HouseWatch } from "./TownHouses/HouseWatch/HouseWatch";
+import { createOpenHouses } from "./TownHouses/openHouses";
+import { TownHouses } from "./TownHouses/TownHouses";
 
 import "./isometric.css";
 
@@ -95,18 +100,25 @@ export const IsometricRtsDemo = ({
 }: OpenCrib) => {
   useWaitingNotifications(crib);
   const [mode, setMode] = useState<HudMode>("live");
-  const build = useBuildMode(meadowLot, mode === "build", {
-    plan: crib.plan,
-    onEdit: editPlan,
-    onRestore: restorePlan,
-  });
-  const buy = useBuyMode(meadowLot, mode === "buy", crib, {
+  const furnished = useMemo(() => plotsUnder(crib.furniture), [crib.furniture]);
+  const build = useBuildMode(
+    mode === "build",
+    { home: crib.home, onEdit: editPlan, onRestore: restorePlan },
+    furnished,
+  );
+  const sound = useBuildSounds(mode === "build", build.shown);
+  const household = crib.critters.length;
+  const yard = useMemo(
+    () => yardOf(build.home, crib.furniture, household),
+    [build.home, crib.furniture, household],
+  );
+  const buy = useBuyMode(mode === "buy", crib, {
     placeFurniture,
     moveFurniture,
     removeFurniture,
   });
 
-  // The main button draws walls in Build and puts down whatever's in hand in Buy; otherwise it turns the view.
+  // The main button builds in Build and puts down whatever's in hand in Buy; otherwise it turns the view.
   const camera = useOrbitCamera({
     mainTurns: mode === "live" || (mode === "buy" && buy.held === null),
     onTwoFingers: build.cancel,
@@ -131,6 +143,9 @@ export const IsometricRtsDemo = ({
   const [users, setUsers] = useState<PieceUsers>(() => new Map());
   // The speech bubbles up over the meadow, which keeps each over its critter's head.
   const bubbles = useMemo(() => new Map<string, HTMLElement>(), []);
+  // Where everyone has got to, for a house to open up when someone goes in.
+  const whereabouts = useMemo(() => new Map<string, Whereabout>(), []);
+  const [houses] = useState(createOpenHouses);
   // The blurs over critters in the shower or the bath, which the meadow keeps over each.
   const blurs = useMemo(() => new Map<string, HTMLElement>(), []);
   const live = mode === "live";
@@ -202,8 +217,16 @@ export const IsometricRtsDemo = ({
             gl={{ antialias: false }}
             shadows="percentage"
           >
-            <MeadowScenery timeZone={crib.timeZone} />
-            <Structures onPointer={build.onPointer} view={build.view} />
+            <MeadowScenery timeZone={crib.timeZone} town={build.shown.town} />
+            <TownHouses isOpen={houses.isOpen} timeZone={crib.timeZone} town={build.shown.town} />
+            <Structures plan={build.shown.drawn} />
+            <HouseWatch
+              home={build.home}
+              houses={houses}
+              mode={mode}
+              piece={piece?.at ?? null}
+              whereabouts={whereabouts}
+            />
             <MeadowCritters
               clock={crib.clock}
               critters={crib.critters}
@@ -221,7 +244,9 @@ export const IsometricRtsDemo = ({
               chosen={piece?.id ?? null}
               onPiece={live ? choosePiece : buy.onPickUp}
               onCritter={live ? chooseCritter : null}
-              plan={crib.plan}
+              built={build.home}
+              yard={yard}
+              whereabouts={whereabouts}
               tasks={crib.tasks}
               briefs={crib.briefs}
               onUsers={setUsers}
@@ -230,17 +255,21 @@ export const IsometricRtsDemo = ({
               onPet={live ? choosePet : null}
             />
             <TaskGarden
+              at={yard.garden}
               chosen={flower}
               keepsakes={crib.keepsakes}
               onFlower={live ? chooseFlower : null}
               tasks={crib.tasks}
             />
             {build.onPointer !== null && (
-              <BuildLayer lot={meadowLot} marker={build.marker} onPointer={build.onPointer} />
+              <BuildLayer
+                ghost={build.ghost}
+                onPointer={build.onPointer}
+                paint={build.paint}
+                town={build.shown.town}
+              />
             )}
-            {buy.onPointer !== null && (
-              <BuyLayer ghost={buy.ghost} lot={meadowLot} onPointer={buy.onPointer} />
-            )}
+            {buy.onPointer !== null && <BuyLayer ghost={buy.ghost} onPointer={buy.onPointer} />}
             <CameraRig wishes={camera.wishes} />
             <InkedPicture />
           </Canvas>
@@ -257,15 +286,7 @@ export const IsometricRtsDemo = ({
       </section>
 
       <LifeHud
-        build={{
-          tool: build.tool,
-          note: build.note,
-          onToolChange: build.selectTool,
-          canUndo: build.canUndo,
-          canRedo: build.canRedo,
-          onUndo: build.undo,
-          onRedo: build.redo,
-        }}
+        build={{ ...build, sound }}
         buy={buy}
         meadow={{
           crib,

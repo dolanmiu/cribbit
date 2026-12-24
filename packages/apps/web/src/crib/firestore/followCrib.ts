@@ -30,7 +30,7 @@ import {
   createSheetStore,
   createTankStore,
   createViewStore,
-  planOf,
+  homePlanOf,
   type Purse,
   purseOf,
   purseRef,
@@ -41,7 +41,7 @@ import {
   talliesRef,
   watchRunningCrib,
 } from "@cribbit/crib/firestore";
-import type { BuildPlan, PlacedFurniture } from "@cribbit/crib/ground";
+import type { HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
 import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
 import type { CribMember } from "../cribMember";
@@ -78,7 +78,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   // freshly kept, and bare.
   return (cribId, onChange, onError) => {
     let running: RunningCrib | undefined;
-    let plan: BuildPlan | undefined;
+    let home: HomePlan | undefined;
     let furniture: readonly PlacedFurniture[] | undefined;
     let hooks: readonly StoredHook[] = [];
     let keepsakes: readonly StoredKeepsake[] = [];
@@ -100,14 +100,14 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
     const report = () => {
       if (
         running !== undefined &&
-        plan !== undefined &&
+        home !== undefined &&
         furniture !== undefined &&
         purse !== undefined &&
         tallies !== undefined
       ) {
         onChange({
           ...running,
-          plan,
+          home,
           furniture,
           hooks,
           boards,
@@ -142,7 +142,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
       onSnapshot(
         doc(db, cribChildPath(cribId, "plans", mainPlanId)),
         (snapshot: DocumentSnapshot) => {
-          plan = planOf(snapshot.data() as PlanDocument | undefined);
+          home = homePlanOf(snapshot.data() as PlanDocument | undefined);
           report();
         },
         onError,

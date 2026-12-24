@@ -1,11 +1,10 @@
-import type { Vec2 } from "@cribbit/crib/ground";
+import { isAfloat, type Town, type Vec2 } from "@cribbit/crib/ground";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { poolWater } from "../../FurnitureModel/PlayPieces/SwimmingPool";
 import { sceneLevels } from "../../sceneLevels";
 import { ArrivedAt } from "../ArrivedAt/ArrivedAt";
 import { Ripples } from "./Ripples";
-import { pondSurfaceAt } from "./swimMotion";
 
 /** The moment a still meadow holds its ripples at, for people who ask for less motion. */
 const stillMoment = 0.9;
@@ -18,21 +17,24 @@ type PlayTimeProps = {
   readonly places: readonly PlacedCritter[];
   /** Where every critter is, as each keeps it while it walks. */
   readonly whereabouts: ReadonlyMap<string, Vec2>;
+  /** What's land, and so who's in the sea. */
+  readonly town: Town;
   /** Hold the ripples still, for people who ask for less motion. */
   readonly still: boolean;
 };
 
 /**
- * The ripples and splashes of every critter swimming, in a swimming pool or
- * the pond. They lie on the water where the critter swims: the sunken pool's,
- * standing where furniture does, or the pond's, which is drawn as a low dome. They start once a
- * critter is in and stop when it gets out.
+ * The ripples and splashes of every critter in the water: a swimming pool's,
+ * sunken where furniture stands, or the sea's, whatever it's there for. They
+ * start once a critter gets to where it's going and stop when it sets off.
  */
-export const PlayTime = ({ places, whereabouts, still }: PlayTimeProps) => {
+export const PlayTime = ({ places, whereabouts, town, still }: PlayTimeProps) => {
   return (
     <group name="play time">
-      {places.map((placed) =>
-        placed.pose === "swim" ? (
+      {places.map((placed) => {
+        const inSea = placed.furnitureId === null && isAfloat(town, placed.spot);
+
+        return placed.pose === "swim" || inSea ? (
           <ArrivedAt
             key={placed.id}
             name={`swimming ${placed.id}`}
@@ -40,17 +42,13 @@ export const PlayTime = ({ places, whereabouts, still }: PlayTimeProps) => {
             whereabouts={whereabouts}
           >
             <group
-              position-y={
-                (placed.furnitureId === null
-                  ? pondSurfaceAt(placed.spot.x, placed.spot.z)
-                  : sceneLevels.furniture + poolWater) + onTop
-              }
+              position-y={(inSea ? sceneLevels.sea : sceneLevels.furniture + poolWater) + onTop}
             >
               <Ripples heldAt={still ? stillMoment : null} />
             </group>
           </ArrivedAt>
-        ) : null,
-      )}
+        ) : null;
+      })}
     </group>
   );
 };

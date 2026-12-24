@@ -1,7 +1,7 @@
 import { type FieldValue, serverTimestamp, type WithFieldValue } from "firebase/firestore";
 
 import { ownTimeZone } from "@cribbit/crib";
-import { emptyPlan } from "@cribbit/crib/ground";
+import { bareHome } from "@cribbit/crib/ground";
 import {
   type CribDocument,
   type CritterDocument,
@@ -29,7 +29,7 @@ export type Founding = {
 /** The name a new crib takes, which is also the meadow the tray is titled with. */
 export const foundingName = "Mossbell Meadow";
 
-/** Where the nth sample critter stands when the crib is founded: in a loose line across the lot. */
+/** Where the nth sample critter is when the crib is founded: in a loose line across the meadow. */
 const startingSpot = (index: number): { x: number; z: number } => {
   return { x: -1.5 + index * 2, z: 3 + index * 2 };
 };
@@ -73,7 +73,7 @@ const critterDocument = (
 };
 
 /**
- * A new crib for `account`: its owner's membership, an empty plot, and the
+ * A new crib for `account`: its owner's membership, open sea to build on, and the
  * sample household with each critter's task queued, and Bramble's finished
  * work to look over, all stamped by the server.
  * The household is sample data until real agents move in, and the tray says so.
@@ -100,7 +100,7 @@ export const foundCrib = (account: Account): Founding => {
       joinedAt: stamp,
       invite: null,
     },
-    plan: { ...emptyPlan, updatedBy: account.uid, updatedAt: stamp },
+    plan: { ...bareHome.town, ...bareHome.drawn, updatedBy: account.uid, updatedAt: stamp },
     critters: Object.fromEntries(
       sampleCritters.map((critter, index) => [critter.id, critterDocument(critter, index, stamp)]),
     ),

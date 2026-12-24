@@ -8,25 +8,6 @@ import {
 
 import { phaseOf } from "../phaseOf";
 
-/**
- * Sunny spots on the lawn between the garden and the hills, where a critter
- * with nothing to do sits, in view behind anyone waiting on you.
- */
-const restingSpots: readonly Vec2[] = [
-  { x: 0.4, z: 4.4 },
-  { x: -1.4, z: 3.6 },
-  { x: -2.8, z: 2.4 },
-  { x: -0.6, z: 5.4 },
-  { x: 1.6, z: 3 },
-  { x: -3.2, z: 4.6 },
-  { x: -2, z: 5.8 },
-  { x: -3.4, z: 6.6 },
-  { x: -3.8, z: 1.4 },
-  { x: 2.6, z: 1.4 },
-  { x: -0.3, z: 2.9 },
-  { x: -4, z: 5.6 },
-];
-
 /** How long a resting critter sits in one spot before it ambles to another, in seconds. */
 export const wanderEvery = 30;
 
@@ -44,20 +25,21 @@ const lapsToTry = 8;
 
 /**
  * The spot the critter in `slot` of `household` rests in on wandering round
- * `round`, out of the resting spots no furniture covers in `home`. Each
- * critter wanders between spots of its own, every `household`th one, so two
- * never sit in the same place however they wander. A household too big for
- * the lawn sits a little further along each lap, and further again where a
- * piece of furniture stands.
+ * `round`, out of `resting`, the open ground the crib has for it, that no
+ * furniture covers. Each critter wanders between spots of its own, every
+ * `household`th one, so two never sit in the same place however they wander.
+ * A household too big for the lawn sits a little further along each lap, and
+ * further again where a piece of furniture stands.
  */
 export const restingSpot = (
+  resting: readonly Vec2[],
   home: FurnishedHome,
   slot: number,
   household: number,
   round: number,
 ): Vec2 => {
-  const open = restingSpots.filter((spot) => !isTaken(home, spot));
-  const spots = open.length > 0 ? open : restingSpots;
+  const open = resting.filter((spot) => !isTaken(home, spot));
+  const spots = open.length > 0 ? open : resting;
   const ownSpots = Math.max(1, Math.floor(spots.length / household));
   const index = (slot % spots.length) + (round % ownSpots) * household;
   const spot = spots[index % spots.length];

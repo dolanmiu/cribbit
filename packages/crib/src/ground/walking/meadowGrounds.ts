@@ -1,26 +1,24 @@
 import type { PlacedFurniture } from "../furniture/footprint";
 import { furnitureBlockers } from "../furniture/furnitureBlockers";
 import type { Vec2 } from "../geometry/vec2";
-import { fixtureOutline } from "../lot/fixtures";
 import type { Area } from "../lot/lot";
-import { meadowLot, walkedRound } from "../lot/meadowLot";
-import type { NavBlocker } from "../navigation/navBlockers";
-import { needSpots, pondBeach } from "../places/needSpots";
-import { stations } from "../places/stations";
-import { deskReach, deskSize, deskSpot, outTray, taskBoard } from "../places/workYard";
+import { meadowLot } from "../lot/meadowLot";
+import { type NavBlocker, navBlockers } from "../navigation/navBlockers";
+import { clearance } from "../places/elbowRoom";
+import { deskReach, deskSize } from "../places/workYard";
+import type { Yard } from "../places/yard";
+import { meadowGrid } from "../town/grid/meadowGrid";
+import { type HomePlan, standingPlan } from "../town/homePlan";
+import { shoreOf } from "../town/shore";
 
 /**
- * The ground critters walk over: the whole meadow, as the lot is, round the
- * pond, the hills and the trees. Path-finding samples it, so a critter can
- * reach a room the household built anywhere.
+ * The ground critters go about over: the whole meadow, land and sea.
+ * Path-finding samples it, so a critter can reach a room built anywhere.
  */
 export const meadowGrounds: Area = meadowLot;
 
-/** How far a critter's middle keeps from anything it walks round, about half its width. */
-const clearance = 0.3;
-
-/** How far it keeps from the pond's edge, close enough to splash from the seats beside it. */
-const pondClearance = 0.12;
+/** Room to brush past a tree's trunk, under its boughs. */
+const trunk = 0.3;
 
 /** The four sides of a rectangle, pushed out by `clearance`, as walls nobody can cross. */
 const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
@@ -41,70 +39,40 @@ const outline = (centre: Vec2, width: number, depth: number): NavBlocker[] => {
   }));
 };
 
-/**
- * `blockers` with a gap cut out where they pass within `reach` of `at`, as a
- * way in: each side keeps whatever of it lies outside the gap.
- */
-const withGap = (blockers: readonly NavBlocker[], at: Vec2, reach: number): NavBlocker[] => {
-  return blockers.flatMap(({ from, to }) => {
-    const along = { x: to.x - from.x, z: to.z - from.z };
-    const off = { x: from.x - at.x, z: from.z - at.z };
-    // Where along the side it comes within `reach`, from |from + t·along - at| = reach.
-    const a = along.x ** 2 + along.z ** 2;
-    const b = 2 * (off.x * along.x + off.z * along.z);
-    const c = off.x ** 2 + off.z ** 2 - reach ** 2;
-    const discriminant = b ** 2 - 4 * a * c;
+/** What of the household's own things critters walk round: its desks, its fittings and the trees. */
+const yardBlockers = ({ desks, taskBoard, outTray, stations, breaks, trees }: Yard) => {
+  const fittings = [taskBoard, outTray, ...Object.values(stations)];
 
-    if (a === 0 || discriminant <= 0) {
-      return [{ from, to }];
-    }
-
-    const enters = (-b - Math.sqrt(discriminant)) / (2 * a);
-    const leaves = (-b + Math.sqrt(discriminant)) / (2 * a);
-    const point = (t: number): Vec2 => ({ x: from.x + along.x * t, z: from.z + along.z * t });
-
-    if (leaves <= 0 || enters >= 1) {
-      return [{ from, to }];
-    }
-
-    return [
-      ...(enters > 0 ? [{ from, to: point(enters) }] : []),
-      ...(leaves < 1 ? [{ from: point(leaves), to }] : []),
-    ];
-  });
+  return [
+    ...desks
+      .filter(({ standing }) => standing)
+      .flatMap(({ spot }) =>
+        outline({ x: spot.x, z: spot.z + deskReach }, deskSize.width, deskSize.depth),
+      ),
+    ...fittings.flatMap((fitting) =>
+      fitting === null ? [] : outline(fitting.at, fitting.size.width, fitting.size.depth),
+    ),
+    ...Object.values(breaks).flatMap(({ blocks }) =>
+      blocks === null ? [] : outline(blocks.at, blocks.width, blocks.depth),
+    ),
+    ...trees.flatMap(({ at }) => outline(at, trunk, trunk)),
+  ];
 };
 
 /**
- * What stands in the meadow besides the walls the household builds: the task
- * board, the out-tray, the stations, the picnic table, a desk for each of
- * `household` critters, the furniture they've placed, and the meadow's own
- * scenery. Critters walk round these as they do round walls, and skirt the
- * pond closely, since they splash at its edge, wading in only at its beach
- * for a swim.
+ * Everything critters go round: the walls people have built, the furniture
+ * they've put out, the household's own things wherever they've found a place,
+ * and the water's edge, which a critter crosses only when there's no other way.
  */
-export const groundBlockers = (
-  household: number,
-  furniture: readonly PlacedFurniture[] = [],
+export const cribBlockers = (
+  home: HomePlan,
+  furniture: readonly PlacedFurniture[],
+  yard: Yard,
 ): NavBlocker[] => {
-  const desks = Array.from({ length: household }, (_, slot) => {
-    const spot = deskSpot(slot);
-
-    return outline({ x: spot.x, z: spot.z + deskReach }, deskSize.width, deskSize.depth);
-  });
-
   return [
-    ...[taskBoard, outTray, ...Object.values(stations)].flatMap(({ at, size }) =>
-      outline(at, size.width, size.depth),
-    ),
-    ...Object.values(needSpots).flatMap(({ blocks }) =>
-      blocks === null ? [] : outline(blocks.at, blocks.width, blocks.depth),
-    ),
-    ...desks.flat(),
+    ...navBlockers(standingPlan(home)),
     ...furnitureBlockers(furniture, clearance),
-    ...walkedRound.flatMap((fixture) =>
-      fixture.name === "the pond"
-        ? withGap(fixtureOutline(fixture, pondClearance), pondBeach.at, pondBeach.reach)
-        : fixtureOutline(fixture, clearance),
-    ),
+    ...yardBlockers(yard),
+    ...shoreOf(meadowGrid, home.town),
   ];
 };
