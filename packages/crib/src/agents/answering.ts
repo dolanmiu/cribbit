@@ -1,7 +1,7 @@
 import { ownRole, type StoredBrief } from "../briefs/briefs";
 import { answerFrom, askedOf, consultPrompt, type StoredConsult } from "../consults/consults";
 import type { ConsultStore } from "../firestore/consultStore";
-import type { SheetStore } from "../firestore/sheetStore";
+import { ownMemory, type StoredMemory } from "../memories/memories";
 import type { RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { Errands } from "./errands";
@@ -22,8 +22,8 @@ export type AnsweringOptions = {
   /** An empty folder the agent answers from, so there's nothing in reach to look at. */
   readonly emptyFolder: () => Promise<string>;
   readonly consults: Pick<ConsultStore, "watch" | "answer">;
-  /** The crib's notes, one of which is what the critter remembers. */
-  readonly sheets: Pick<SheetStore, "read">;
+  /** What the critter remembers, as it now stands. */
+  readonly memory: () => Promise<StoredMemory | null>;
   /** Who the critter is, as it now stands. */
   readonly brief: () => Promise<StoredBrief | null>;
   /** Has the critter see to its visitor between tools (`Errands`). */
@@ -81,12 +81,12 @@ export const startAnswering = (options: AnsweringOptions): Answering => {
     command: readonly string[],
     signal: AbortSignal,
   ): Promise<string | null> => {
-    const [brief, sheets, cwd] = await Promise.all([
+    const [brief, memory, cwd] = await Promise.all([
       options.brief(),
-      options.sheets.read(cribId),
+      options.memory(),
       options.emptyFolder(),
     ]);
-    const prompt = consultPrompt(known, consult, sheets);
+    const prompt = consultPrompt(known, consult, ownMemory(memory, options.uid));
     const role = ownRole(nameOf(critterId), brief, options.uid) ?? undefined;
     const outcome = await options.runAgent(command, onlyTalk({ prompt, cwd, signal, role }));
 

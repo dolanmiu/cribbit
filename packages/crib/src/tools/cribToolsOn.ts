@@ -8,6 +8,7 @@ import {
   createFurnishingsStore,
   createHouseholdStore,
   createKeepsakeStore,
+  createMemoryStore,
   createSheetStore,
   createTaskWrites,
 } from "../firestore";
@@ -45,6 +46,7 @@ export const cribToolsOn = (
   const keepsakes = createKeepsakeStore(db);
   const boards = createBoardStore(db);
   const sheets = createSheetStore(db);
+  const memories = createMemoryStore(db);
   const household = createHouseholdStore(db);
   const tasks = createTaskWrites(db);
   const consults = createConsultStore(db);
@@ -56,6 +58,7 @@ export const cribToolsOn = (
       keepsakes,
       boards,
       sheets,
+      memories,
       household,
       tasks,
       consults,

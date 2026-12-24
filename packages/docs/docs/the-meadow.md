@@ -245,6 +245,25 @@ think only a little, where the agent has a setting for that, to keep each call s
 Only the person whose computer runs the critter can change this, as with its schedule. Working to a
 schedule, doing tasks and answering a neighbour's question don't count towards the limit.
 
+### What a critter remembers
+
+Each task starts a new agent, which knows nothing the earlier ones learned. So a critter has a memory
+of its own: its agent reads it as each task starts, and as one ends, keeps what a later task would
+want to know, such as when the boiler is serviced, or what it tried and ruled out.
+
+Open a critter's **Memory** to read it, just as its agent wrote it. Anyone in the crib can. The person
+whose computer runs the critter can change it too:
+
+- **Edit** puts right what it got wrong. Clear it all and press **Save** to have it start afresh.
+- **Tell it something**, on a critter that remembers nothing yet, gives it a start.
+
+If its agent writes its memory while you're editing, what you typed stays, and the card says saving
+will replace what the agent wrote. If you change it during a task, the agent is shown your change
+before it can write over it.
+
+A critter also answers its neighbours' questions from what it remembers. Everyone in the crib can
+read it, so don't have a critter remember a password.
+
 ### Looking work over
 
 When an agent finishes a task, its critter brings the work to you, and its card says **Pip

@@ -98,6 +98,7 @@ export const sampleCrib = (): InhabitedCrib => {
     briefs: [],
     schedules: [],
     freeWills: [],
+    memories: [],
     boards: { layouts: [], cards: [] },
     sheets: [],
     chats: [],
@@ -186,6 +187,7 @@ export const useSampleCrib = (
   | "writeBrief"
   | "editSchedule"
   | "limitFreeWill"
+  | "writeMemory"
   | "orderGroceries"
   | "sendCritter"
   | "keepTank"
@@ -382,6 +384,7 @@ export const useSampleCrib = (
       })),
     editSchedule: async () => {},
     limitFreeWill: async () => {},
+    writeMemory: async () => {},
     answerQuestion: async (critterId, questionId, answer) =>
       setCrib((current) => {
         const answered = (critter: StoredCritter): StoredCritter =>

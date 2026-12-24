@@ -30,7 +30,7 @@ const member = (role: "owner" | "player", joinedMs: number) => ({
 
 /** What a crib nobody has furnished or worked in yet has none of. */
 const bare = Object.fromEntries(
-  "furniture hooks keepsakes tanks sheets chats consults schedules freeWills"
+  "furniture hooks keepsakes tanks sheets chats consults schedules freeWills memories"
     .split(" ")
     .map((part) => [part, []]),
 );

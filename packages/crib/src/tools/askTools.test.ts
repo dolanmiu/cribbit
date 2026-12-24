@@ -10,6 +10,7 @@ import {
   boardsInMemory,
   connectAgent,
   errandsAtOnce,
+  memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
@@ -43,6 +44,7 @@ const connect = async (reply?: (consult: NewConsult) => string | null, walks = t
       keepsakes: { read: vi.fn(), leave: vi.fn(), taskInHand: vi.fn() },
       boards: boardsInMemory(),
       sheets: sheetsInMemory(),
+      memories: memoriesInMemory(),
       household: {
         read: async () => ({
           critters: [critter("pip"), critter("fern"), critter("moss"), critter("clover", null)],

@@ -312,7 +312,14 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       watch: vi.fn<CribStore["consults"]["watch"]>(() => () => {}),
       answer: vi.fn<CribStore["consults"]["answer"]>(async () => {}),
     },
-    sheets: { read: vi.fn<CribStore["sheets"]["read"]>(async () => [...current.sheets]) },
+    // Nor does anyone remember anything but what a test has them.
+    memories: {
+      read: vi.fn<CribStore["memories"]["read"]>(
+        async (_cribId, id) => current.memories.find(({ critterId }) => critterId === id) ?? null,
+      ),
+      write: vi.fn<CribStore["memories"]["write"]>(async () => {}),
+      unfile: vi.fn<CribStore["memories"]["unfile"]>(async () => {}),
+    },
     // Nobody chats in a fake crib unless a test starts one.
     chats: {
       watch: vi.fn<CribStore["chats"]["watch"]>(() => () => {}),

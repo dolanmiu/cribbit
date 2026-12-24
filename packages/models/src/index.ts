@@ -42,6 +42,8 @@ export type { ScheduleAsk, ScheduleDocument, ShiftDocument, Weekday } from "./sc
 export { scheduleSchema, scheduleSettings, weekdays } from "./schedule";
 export type { FreeWillDocument, WhimDocument } from "./freeWill";
 export { freeWillChoices, freeWillSchema, freeWillSettings } from "./freeWill";
+export type { MemoryDocument } from "./memory";
+export { memorySchema, memorySettings } from "./memory";
 export type { KeepsakeDocument, KeepsakePlace } from "./keepsake";
 export type { LarderChangeKind, LarderDocument } from "./larder";
 export { larderChangeKinds, larderSchema, mostOfOneGrocery } from "./larder";

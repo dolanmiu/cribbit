@@ -12,7 +12,7 @@ import type { BoardToolsContext } from "./boardAccess";
 import { registerBoardCopyTools } from "./boardCopyTools";
 import { registerBoardTools } from "./boardTools";
 import { type KeepsakeToolsContext, registerKeepsakeTools } from "./keepsakeTools";
-import { registerMemoryTools } from "./memoryTools";
+import { type MemoryToolsContext, registerMemoryTools } from "./memoryTools";
 import { type NoteToolsContext, registerNoteTools } from "./noteTools";
 import { said } from "./said";
 import { registerTaskTools, type TaskToolsContext } from "./taskTools";
@@ -21,7 +21,11 @@ import { withErrands } from "./withErrands";
 
 /** Who the tools act for, and where they read and write the crib. */
 export type CribToolsContext = Omit<
-  KeepsakeToolsContext & BoardToolsContext & NoteToolsContext & TaskToolsContext,
+  KeepsakeToolsContext &
+    BoardToolsContext &
+    NoteToolsContext &
+    MemoryToolsContext &
+    TaskToolsContext,
   "goTo"
 > & {
   /** The critter whose agent is using them, which looks its hooks up again. */

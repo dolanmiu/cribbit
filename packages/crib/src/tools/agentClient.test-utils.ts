@@ -1,9 +1,11 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 
 import type { ToolErrands } from "../agents/errands";
+import type { MemoryStore } from "../firestore/memoryStore";
 import type { BoardCard, BoardLayout, NewLayout } from "../furniture/board";
 import type { NewSheet, Sheet } from "../furniture/sheets";
 import type { Destination, Neighbour } from "../ground/places/toolPlaces";
+import type { StoredMemory } from "../memories/memories";
 
 /** A reply from the crib's tools, as an agent reads it. */
 export type Reply = {
@@ -125,4 +127,17 @@ export const sheetsInMemory = () => {
       held.sheets = held.sheets.filter(({ id }) => id !== sheetId);
     },
   };
+};
+
+/** What critters remember, held in memory. */
+export const memoriesInMemory = () => {
+  const held = new Map<string, StoredMemory>();
+
+  return {
+    held,
+    read: async (_cribId, critterId) => held.get(critterId) ?? null,
+    write: async (_cribId, writtenBy, critterId, text) => {
+      held.set(critterId, { critterId, text, writtenBy, writtenAtMs: 1 });
+    },
+  } satisfies Pick<MemoryStore, "read" | "write"> & { held: Map<string, StoredMemory> };
 };

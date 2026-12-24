@@ -14,6 +14,7 @@ import type {
   StoredConsult,
   StoredCritter,
   StoredFreeWill,
+  StoredMemory,
   StoredPlanting,
   StoredSchedule,
   StoredTank,
@@ -27,13 +28,13 @@ import type {
   Delivery,
   FreeWillStore,
   KeepsakeStore,
+  MemoryStore,
   NewBrief,
   NewPet,
   NewPlugin,
   Purse,
   RunnerWrites,
   ScheduleStore,
-  SheetStore,
   StoredHook,
   StoredKeepsake,
   StoredPlugin,
@@ -44,7 +45,6 @@ import type {
   AquaticPlantKind,
   CribHosting,
   Errand,
-  MemberRole,
   PermissionAnswer,
   PetCoat,
   PetSpecies,
@@ -54,16 +54,7 @@ import type {
 import type { Account } from "../account/account";
 import type { BuildAction } from "../building/plan/buildPlanReducer";
 import type { PlanChange } from "../building/plan/planHistory";
-
-/** Someone in the crib, as everyone in it sees them. */
-export type CribMember = {
-  readonly uid: string;
-  readonly role: MemberRole;
-  readonly displayName: string;
-  readonly photoUrl: string | null;
-  /** When they joined, by the server's clock (estimated until the server has stamped it). */
-  readonly joinedAtMs: number;
-};
+import type { CribMember } from "./cribMember";
 
 /**
  * Everything the meadow shows of a crib, as its listeners last reported it:
@@ -92,6 +83,8 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly schedules: readonly StoredSchedule[];
   /** What each critter does with its own time, once it or its person has said anything of it. */
   readonly freeWills: readonly StoredFreeWill[];
+  /** What each critter remembers from its earlier tasks, once it remembers anything. */
+  readonly memories: readonly StoredMemory[];
   readonly chats: readonly StoredChat[];
   /** What each critter last asked another, and the answer. */
   readonly consults: readonly StoredConsult[];
@@ -235,6 +228,8 @@ export type OpenCrib = {
   readonly editSchedule: (critterId: string, edit: ScheduleEdit) => Promise<void>;
   /** Says how many calls a day a critter's agent may make for itself, held to the same person. */
   readonly limitFreeWill: (critterId: string, dailyLimit: number) => Promise<void>;
+  /** Has a critter remember this and nothing else, held to the same person. */
+  readonly writeMemory: (critterId: string, text: string) => Promise<void>;
 };
 
 /**
@@ -253,8 +248,8 @@ export type CribStore = RunnerWrites &
      * answers for its own when the desktop app runs it.
      */
     readonly consults: Pick<ConsultStore, "watch" | "answer">;
-    /** The crib's notes, one of which is what a critter goes by as it answers. */
-    readonly sheets: Pick<SheetStore, "read">;
+    /** What each critter remembers, which its person can change here and it answers from. */
+    readonly memories: Pick<MemoryStore, "read" | "write" | "unfile">;
     /**
      * Where a checkout's agent leaves a keepsake of its work, such as the
      * pull request it was delivered in, when the desktop app runs it.

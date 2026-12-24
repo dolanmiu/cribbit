@@ -141,8 +141,12 @@ Crypto, which both have too.
   (`StoredConsult`): whether it's still waited on (`isWaitedOn`), who has
   been asked (`askedOf`), what the asked critter's agent is told
   (`consultPrompt`: what it remembers and finished lately) and how its answer
-  is tidied (`answerFrom`). `consults/memoryNote.ts` is the id of the note a
-  critter's memory is kept in.
+  is tidied (`answerFrom`).
+- `memories/memories.ts` is what a critter remembers between tasks
+  (`StoredMemory`): what its agent goes by (`ownMemory`: only what its own
+  person wrote or had it write), what the household reads (`memoryOf`) and why
+  one can't be kept (`memoryProblem`). `filedMemoryId` is the note one was kept
+  in before critters had their own, which `startCrewmate` moves out.
 - `keepsakes/keepsakes.ts` says where a keepsake is kept (`keepsakePlace`:
   a web address or a file's full path) and why one can't be left
   (`keepsakeProblem`).
@@ -265,9 +269,10 @@ Crypto, which both have too.
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on
   one (`set_hook`, checked by `hookFrom` so a wrong value goes back to the
-  agent with a reason), keeps boards, notes and whiteboards, keeps each
-  critter's memory in a note of its own (`memoryTools`: `read_memory` and
-  `write_memory`, which every task's prompt asks its agent to use), leaves
+  agent with a reason), keeps boards, notes and whiteboards, keeps what
+  the critter remembers (`memoryTools`: `read_memory` and `write_memory`,
+  which every task's prompt asks its agent to use, and which never writes over
+  what this agent hasn't read), leaves
   keepsakes, and shares work out (`taskTools`: `list_critters` reads the
   household through `householdStore`, and `queue_task` queues a task for
   another critter, marked `queuedBy`, within `sharingLimits`, perhaps
@@ -326,6 +331,8 @@ Crypto, which both have too.
   `createChatStore` follows chats, starts one and adds each line.
   `createFreeWillStore` follows what critters do with their own time and makes
   a change to one in a transaction, saying whether there was a call to take.
+  `createMemoryStore` reads, follows and writes what each critter remembers,
+  and moves one out of a filing cabinet (`unfile`).
   `createConsultStore` follows what critters ask each other, asks, answers and
   gives up, each only while the question is still the one open.
   `createLarderStore` follows the larder and delivers an order, a grocery at

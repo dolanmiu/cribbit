@@ -8,6 +8,7 @@ import {
   type StoredChat,
   type StoredConsult,
   type StoredFreeWill,
+  type StoredMemory,
   type StoredPlanting,
   type StoredSchedule,
   type StoredTank,
@@ -21,6 +22,7 @@ import {
   createFreeWillStore,
   createFurnishingsStore,
   createKeepsakeStore,
+  createMemoryStore,
   createPetStore,
   createPluginStore,
   createScheduleStore,
@@ -40,7 +42,8 @@ import {
 import type { BuildPlan, PlacedFurniture } from "@cribbit/crib/ground";
 import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
-import type { CribMember, CribStore } from "../cribSnapshot";
+import type { CribMember } from "../cribMember";
+import type { CribStore } from "../cribSnapshot";
 import { watchMembers } from "./members";
 
 /**
@@ -56,6 +59,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   const briefStore = createBriefStore(db);
   const scheduleStore = createScheduleStore(db);
   const freeWillStore = createFreeWillStore(db);
+  const memoryStore = createMemoryStore(db);
   const boardStore = createBoardStore(db);
   const sheetStore = createSheetStore(db);
   const tankStore = createTankStore(db);
@@ -66,8 +70,8 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   // so the meadow never opens half-loaded, buys from a purse it hasn't
   // heard, takes the tallies it first hears for treasures just found, or
   // orders into a larder it thinks is empty; hooks, boards, sheets,
-  // keepsakes, chats, consults, plugins, briefs, schedules, free wills, members, tanks and what's
-  // planted where only add to it, so they follow when heard: a tank not heard yet shows
+  // keepsakes, chats, consults, plugins, briefs, schedules, free wills, memories, members, tanks and
+  // what's planted where only add to it, so they follow when heard: a tank not heard yet shows
   // freshly kept, and bare.
   return (cribId, onChange, onError) => {
     let running: RunningCrib | undefined;
@@ -81,6 +85,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
     let briefs: readonly StoredBrief[] = [];
     let schedules: readonly StoredSchedule[] = [];
     let freeWills: readonly StoredFreeWill[] = [];
+    let memories: readonly StoredMemory[] = [];
     let boards: Boards = { layouts: [], cards: [] };
     let sheets: readonly Sheet[] = [];
     let members: readonly CribMember[] = [];
@@ -110,6 +115,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
           briefs,
           schedules,
           freeWills,
+          memories,
           members,
           purse,
           tallies,
@@ -197,6 +203,14 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
         cribId,
         (said) => {
           freeWills = said;
+          report();
+        },
+        onError,
+      ),
+      memoryStore.watch(
+        cribId,
+        (kept) => {
+          memories = kept;
           report();
         },
         onError,

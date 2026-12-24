@@ -23,6 +23,7 @@ import { KeepsakeItem } from "../KeepsakeItem/KeepsakeItem";
 import { BriefLine } from "./BriefLine/BriefLine";
 import { ConsultNote } from "./ConsultNote/ConsultNote";
 import { FreeWillPanel } from "./FreeWillPanel/FreeWillPanel";
+import { MemoryPanel } from "./MemoryPanel/MemoryPanel";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
 import { QuietNotice } from "./QuietNotice/QuietNotice";
 import { SchedulePanel } from "./SchedulePanel/SchedulePanel";
@@ -32,7 +33,7 @@ import { TasksPanel } from "./TasksPanel/TasksPanel";
 import "../hudCard.css";
 import "./critterCard.css";
 
-type CritterView = "needs" | "tasks" | "schedule";
+type CritterView = "needs" | "tasks" | "schedule" | "memory";
 
 type CritterCardProps = {
   critter: Critter;
@@ -47,6 +48,7 @@ type CritterCardProps = {
   onBrief: (critterId: string, brief: NewBrief) => Promise<void>;
   onSchedule: (critterId: string, edit: ScheduleEdit) => Promise<void>;
   onFreeWill: (critterId: string, dailyLimit: number) => Promise<void>;
+  onMemory: (critterId: string, text: string) => Promise<void>;
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */
@@ -74,7 +76,8 @@ const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
 /**
  * The selected critter, raised out of the tray while Live is the mode, as the
  * build palette is in Build: its needs, its tasks and a line to add one, or
- * when it works, a line to say so, and what it does with the rest of its time.
+ * when it works, a line to say so, and what it does with the rest of its time,
+ * or what it remembers.
  * The view stays put as the selection moves, so a player can go down the
  * household handing out work. Whatever its agent waits on someone to allow
  * sits above both, so it is answered whichever view is up, and then the
@@ -96,6 +99,7 @@ export const CritterCard = ({
   onBrief,
   onSchedule,
   onFreeWill,
+  onMemory,
 }: CritterCardProps) => {
   const titleId = useId();
   const { account } = useSignedIn();
@@ -113,8 +117,9 @@ export const CritterCard = ({
         value={view}
       >
         <header className="critter-card__header">
-          <h2 className="critter-card__title" id={titleId}>
-            {`${critter.name}'s ${view}`}
+          {/* The switch beside it shows which view is up, so only its label says so again. */}
+          <h2 aria-label={`${critter.name}'s ${view}`} className="critter-card__title" id={titleId}>
+            {critter.name}
           </h2>
           <TabsList aria-label="Show" className="critter-card__views">
             <TabsTrigger className="critter-card__view" value="needs">
@@ -134,6 +139,9 @@ export const CritterCard = ({
             </TabsTrigger>
             <TabsTrigger className="critter-card__view" value="schedule">
               Schedule
+            </TabsTrigger>
+            <TabsTrigger className="critter-card__view" value="memory">
+              Memory
             </TabsTrigger>
           </TabsList>
         </header>
@@ -191,7 +199,7 @@ export const CritterCard = ({
             place={agentPlace(crib, critter.id, account.uid)}
           />
         </TabsContent>
-        <TabsContent className="critter-card__panel critter-card__panel--tall" value="schedule">
+        <TabsContent className="critter-card__panel" value="schedule">
           <SchedulePanel
             crib={crib}
             critter={critter}
@@ -203,6 +211,14 @@ export const CritterCard = ({
             critter={critter}
             key={`${critter.id} free will`}
             onLimit={(dailyLimit) => onFreeWill(critter.id, dailyLimit)}
+          />
+        </TabsContent>
+        <TabsContent className="critter-card__panel" value="memory">
+          <MemoryPanel
+            crib={crib}
+            critter={critter}
+            key={critter.id}
+            onWrite={(text) => onMemory(critter.id, text)}
           />
         </TabsContent>
       </Tabs>

@@ -9,7 +9,12 @@ import type {
   StoredKeepsake,
   TaskInHand,
 } from "../firestore";
-import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
+import {
+  boardsInMemory,
+  connectAgent,
+  memoriesInMemory,
+  sheetsInMemory,
+} from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
 const calendar: StandingPiece = { id: "cal", kind: "calendar", at: { x: 0, z: 4 }, rotation: 0 };
@@ -45,6 +50,7 @@ const connect = async (
       keepsakes,
       boards: boardsInMemory(),
       sheets: sheetsInMemory(),
+      memories: memoriesInMemory(),
       household: { read: vi.fn() },
       tasks: { queue: vi.fn() },
       newId: () => `k${left.length + 1}`,

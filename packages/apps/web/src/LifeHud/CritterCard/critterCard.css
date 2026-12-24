@@ -5,6 +5,9 @@
    * The tasks view takes the same width, so switching views never resizes the card.
    */
   --critter-card-body: calc(2 * (10.3rem + 3 * 0.4rem) + 1.1rem);
+  /* What's asked, looked over and shown scrolls together, rather than run off a short screen. */
+  max-height: calc(100dvh - 13rem);
+  overflow: hidden auto;
 }
 
 /*
@@ -52,17 +55,6 @@
 
 .critter-card__panel.critter-card__panel {
   font-size: inherit;
-}
-
-/*
- * A full week over what it does with the rest scrolls on a short screen,
- * rather than push the card off the top. The bleed keeps focus rings whole.
- */
-.critter-card__panel--tall {
-  max-height: calc(100dvh - 17rem);
-  padding: 3px;
-  margin: -3px;
-  overflow: hidden auto;
 }
 
 /* The view switch rides the speed toggle's track, with labelled pills for items. */
@@ -116,15 +108,31 @@
   color: var(--hud-paper);
 }
 
+/* The compact tray (see lifeHud.css) stands in rows, so leaves the card less. */
+@media (max-width: 1120px) {
+  .critter-card {
+    max-height: calc(100dvh - 17rem);
+  }
+}
+
 /* On a phone the card spans the screen (see hudCard.css), and both views fill it. */
 @media (max-width: 480px) {
   .critter-card {
     --critter-card-body: auto;
+    /* The tray stands taller here, in rows. */
+    max-height: calc(100dvh - 21rem);
   }
 
-  /* The tray stands taller here, in rows. */
-  .critter-card__panel--tall {
-    max-height: calc(100dvh - 24rem);
+  /* The switch takes the row, and the tray right under the card says whose it is. */
+  .critter-card__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .critter-card__views.critter-card__views {
+    flex: 1;
   }
 
   /* No wider than the card, whatever line in it doesn't wrap, such as who the critter is. */

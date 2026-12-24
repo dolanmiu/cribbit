@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { pip } from "../../../account/fakeAccounts.test-utils";
-import type { CribMember, CribSnapshot } from "../../../crib/cribSnapshot";
+import type { CribMember } from "../../../crib/cribMember";
+import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import { sampleCrib } from "../../../crib/sampleCrib.test-utils";
 import { fakeCribChoice, InMeadow } from "../../../CribChooser/CribChoice.test-utils";
 import { createFakePeople } from "../../../people/fakePeople.test-utils";

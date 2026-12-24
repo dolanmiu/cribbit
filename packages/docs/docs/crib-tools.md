@@ -248,10 +248,13 @@ Takes a note away for good.
 Each task starts a new agent, which knows nothing the earlier ones learned. So every task's prompt
 ends by asking its agent to read what its critter remembers as it starts, and to keep what a later
 task would want to know as it ends, such as how the checkout builds and tests, or what it tried and
-ruled out. A critter's memory is a note in one of the crib's filing cabinets, called after it, such
-as **Pip's memory**, so anyone in the crib can read it on the cabinet's card. It's the same note
-whichever cabinet it was filed in, and another agent can rewrite it with `write_note` too. Without
-a filing cabinet, a critter remembers nothing between tasks.
+ruled out. It's the critter's own, so it needs no furniture, and using it takes the critter nowhere.
+Anyone in the crib can read it on the critter's card, under **Memory**, and only the person whose
+computer runs the critter, or its agent, can change it. See
+[What a critter remembers](./the-meadow.md#what-a-critter-remembers).
+
+Critters used to keep their memories as notes in a filing cabinet. The first time a critter runs on
+a newer Cribbit, its memory moves out of the cabinet to be its own.
 
 ### `read_memory`
 
@@ -259,9 +262,9 @@ Reads what the critter remembers, or says it remembers nothing yet. It takes no 
 
 ### `write_memory`
 
-Keeps what the critter remembers, replacing everything it remembered before. Its memory stays in
-the cabinet it was filed in, while that stands; a new memory goes in the first filing cabinet with
-room.
+Keeps what the critter remembers, replacing everything it remembered before. If it remembers
+something this agent hasn't read, such as what its person just told it, nothing is kept, and the
+reply says what that is, so the agent can write it again with both.
 
 | Input  | Type   | What it is                                             |
 | ------ | ------ | ------------------------------------------------------ |
