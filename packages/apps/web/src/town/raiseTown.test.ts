@@ -137,13 +137,12 @@ describe("what a block turns into", () => {
     const town = townWith(
       Object.fromEntries(nearPlots.filter((_, index) => index % 9 === 0).map((plot) => [plot, 3])),
     );
-    const over = planOf(town).reduce(
-      (sum, { raise }) => sum + glassOver(raise(), footOf(3) + townSize.roof.lift),
-      0,
+    const lifted = planOf(town).some(
+      ({ raise }) => glassOver(raise(), footOf(3) + townSize.roof.lift) > 0,
     );
 
     expect(glassOver(plain, footOf(3))).toBe(0);
-    expect(over).toBeGreaterThan(0);
+    expect(lifted).toBe(true);
   });
 
   it("puts something under whatever's built out in the air, down to the ground or the sea", () => {
@@ -176,6 +175,31 @@ describe("what a block turns into", () => {
     expect(wet.built).not.toHaveLength(0);
     expect(countOf(dry, "paving")).toBeGreaterThan(0);
   });
+});
+
+describe("a room as big as you like", () => {
+  const { corners } = meadowGrid.plots[first];
+  const round = meadowGrid.plots.filter((plot) => plot.corners.includes(corners[0]));
+
+  it.each(["house poppy", "castle stone"] as const)(
+    "raises a %s with no wall at all where its plots meet in the middle",
+    (block) => {
+      const hall = houseOf(
+        townWith(Object.fromEntries(round.map(({ id }) => [id, [block, block]]))),
+      ).raise();
+      const { x, z } = meadowGrid.points[corners[0]];
+      const { positions } = hall.arrays.cut;
+      const nearest = Math.min(
+        ...Array.from({ length: positions.length / 3 }, (_, at) =>
+          Math.hypot(positions[at * 3] - x, positions[at * 3 + 2] - z),
+        ),
+      );
+
+      expect(round.length).toBeGreaterThan(2);
+      expect(hall.built).toHaveLength(round.length * 2);
+      expect(nearest).toBeGreaterThan(townSize.wall * 2);
+    },
+  );
 });
 
 describe("what grows round a town", () => {

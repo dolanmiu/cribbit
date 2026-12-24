@@ -150,8 +150,9 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
       patch !== undefined && roof !== undefined && isBay(dormerOver(grid, patch, roof, plot, side))
     );
   };
+  // Only for sides with a wall on them: there's no next wall to find from the middle of a big room.
   const wallRuns = remembered((plot: PlotId) =>
-    sides.map((side) =>
+    remembered((side: Side) =>
       wallRun(
         grid,
         town,
@@ -175,7 +176,7 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
           ),
     run: (storey, plot, side) => runs(storey).get(sideKey({ plot, side })) ?? 0,
     isTimbered,
-    wallRun: (plot, side) => wallRuns(plot)[side],
+    wallRun: (plot, side) => wallRuns(plot)(side),
   };
 
   const raiseBlock = (sheets: Sheets, block: Block) => {
