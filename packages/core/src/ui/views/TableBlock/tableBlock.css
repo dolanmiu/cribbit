@@ -75,7 +75,7 @@
 
 .view-table td {
   padding: 0.45rem 0.75rem 0.45rem 0;
-  border-bottom: 1px solid var(--view-hairline);
+  border-bottom: 1px solid var(--hairline);
   white-space: nowrap;
 }
 

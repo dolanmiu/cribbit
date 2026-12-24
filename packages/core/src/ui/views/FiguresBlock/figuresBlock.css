@@ -41,11 +41,11 @@
 }
 
 .view-figures__change [data-state="good"] {
-  color: var(--view-good);
+  color: var(--good);
 }
 
 .view-figures__change [data-state="bad"] {
-  color: var(--view-bad);
+  color: var(--bad);
 }
 
 @container view (max-width: 640px) {

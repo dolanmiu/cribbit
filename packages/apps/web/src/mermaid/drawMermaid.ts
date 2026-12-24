@@ -1,12 +1,14 @@
 import type { Mermaid } from "mermaid";
 
-import { furnitureColours as colours } from "../FurnitureModel/palette";
+import { furnitureLettering } from "../FurnitureModel/palette";
 
 /**
  * Mermaid, loaded the first time a diagram is drawn: it's large, and only a
  * crib with a whiteboard needs it. Diagrams come from agents, so it runs at
  * its strictest, and its labels are plain SVG text, so a drawing can be
- * painted onto the whiteboard in the meadow as well as shown in its card.
+ * painted onto the whiteboard in the meadow as well as shown in its card. An
+ * SVG painted onto a canvas has no stylesheet to read, so it names its colours
+ * itself: Almanac's ink, navy and pale ground.
  */
 let loaded: Promise<Mermaid> | null = null;
 
@@ -18,13 +20,14 @@ const mermaidLoaded = (): Promise<Mermaid> => {
       htmlLabels: false,
       theme: "base",
       themeVariables: {
-        fontFamily: "Kalam, cursive",
-        primaryColor: colours.paper,
-        primaryBorderColor: colours.leaf,
-        primaryTextColor: colours.leaf,
-        lineColor: colours.leaf,
-        secondaryColor: colours.drawer,
-        tertiaryColor: colours.butter,
+        fontFamily: furnitureLettering,
+        primaryColor: "#eef2f8",
+        primaryBorderColor: "#1d2f55",
+        primaryTextColor: "#17233b",
+        lineColor: "#56637c",
+        secondaryColor: "#ffffff",
+        tertiaryColor: "#f1f4f8",
+        edgeLabelBackground: "#ffffff",
       },
     });
 

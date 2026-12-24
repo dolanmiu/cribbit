@@ -4,6 +4,7 @@ import type { PlanPointerEvent } from "../building/mode/buildModeState";
 import type { Anchor } from "../building/mode/snapping";
 import { GroundPicker } from "../GroundPicker/GroundPicker";
 import { LotPad } from "../LotPad/LotPad";
+import { sceneInk } from "../sceneInk";
 import { sceneLevels } from "../sceneLevels";
 
 type BuildLayerProps = {
@@ -23,12 +24,12 @@ const CursorMarker = ({ marker }: { marker: Anchor }) => {
     >
       <mesh>
         <ringGeometry args={[0.1, 0.17, 32]} />
-        <meshBasicMaterial color="#46604e" />
+        <meshBasicMaterial color={sceneInk} />
       </mesh>
       {marker.joined && (
         <mesh>
           <circleGeometry args={[0.06, 24]} />
-          <meshBasicMaterial color="#46604e" />
+          <meshBasicMaterial color={sceneInk} />
         </mesh>
       )}
     </group>

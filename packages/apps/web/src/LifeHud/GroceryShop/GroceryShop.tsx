@@ -51,8 +51,8 @@ const leftOver = (basket: Basket, delivered: Basket): Basket => {
 };
 
 /**
- * Ordering groceries online, for now: Mossbell Market opens on the crib's
- * shopping tablet, an aisle of shelves at a time. Checking out pays for it
+ * Ordering groceries online, for now: Mossbell Market, an aisle of shelves at
+ * a time. Checking out pays for it
  * all from the crib's acorns and has it put away in the fridge, the freezer
  * and the pantry, so it only goes through with room for everything and the
  * acorns to pay. The basket stays filled while the shop is closed, as a web
@@ -131,7 +131,6 @@ export const GroceryShop = ({ crib, open, onOpenChange, orderGroceries }: Grocer
             price={groceryPrices[kind]}
           />
         ))}
-      shop="market"
       tagline="Fresh to your door, paid in acorns"
     />
   );

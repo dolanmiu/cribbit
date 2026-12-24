@@ -19,7 +19,7 @@ type NeedMeterProps = {
 /**
  * One need as a life-sim bar. Length carries the level and the bar's colour
  * bands it, while a meter role gives assistive tech the same reading, so no
- * one has to judge a pastel shade to know a critter is running low. The fill is
+ * one has to judge a shade to know a critter is running low. The fill is
  * drawn by CSS rather than a child element, so the meter stays a single leaf.
  */
 export const NeedMeter = ({ kind, level, refilling }: NeedMeterProps) => {

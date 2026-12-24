@@ -6,13 +6,11 @@ browser-independent domain types (`src/domain`, imported as
 `@cribbit/core/domain`) portable to the CLI; keep DOM and React rendering
 concerns under `src/ui`.
 
-- `src/ui/meadow.css` (`@cribbit/core/meadow.css`) is the Mossbell Meadow theme
-  from `DESIGN.md`: Tailwind and the shadcn tokens, Kalam (its fonts live in
-  `src/ui/fonts`), and the meadow's utilities. An app imports it from its own
-  theme stylesheet.
-- `src/ui/almanac.css` (`@cribbit/core/almanac.css`) is Almanac, the look the
-  view kit wears and the apps are moving to: navy, white and one ribbon red in
-  Libre Franklin. It sets tokens only; a component never names a colour.
+- `src/ui/almanac.css` (`@cribbit/core/almanac.css`) is Almanac, the look
+  `packages/apps/web/DESIGN.md` describes: Tailwind and the shadcn tokens in
+  navy, white and one ribbon red, set in Libre Franklin. An app imports it from
+  its own theme stylesheet. It sets tokens only; a component never names a
+  colour.
 - `src/ui/views` (`@cribbit/core/ui/views/<Name>`) is the view kit: one
   component for each kind of block a saved view can hold (`BlockKind` in
   `@cribbit/crib/views`), `ViewBlocks`, which lays a reading out, and

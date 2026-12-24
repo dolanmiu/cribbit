@@ -40,12 +40,14 @@ export const ShopTile = ({
     <li className="shop-tile">
       <span className="shop-tile__picture">{picture}</span>
       <span className="shop-tile__name">{name}</span>
-      <span className="shop-tile__pack">{pack}</span>
+      <span className="shop-tile__pack">
+        {pack}
+        {atHome > 0 && <span className="shop-tile__home">{atHome} at home</span>}
+      </span>
       <span className="shop-tile__price">
         <AcornIcon />
         {price}
       </span>
-      {atHome > 0 && <span className="shop-tile__home">{atHome} at home</span>}
       {inBasket === 0 ? (
         <Button
           aria-label={`Add ${name} to the basket`}

@@ -30,8 +30,7 @@ type ReceiptProps = {
 };
 
 /**
- * The basket, printed as a till receipt beside the shelves: a line for each
- * product with what it comes to, the total against the crib's acorns, what
+ * The basket, beside the shelves: a line for each product with what it comes to, the total against the crib's acorns, what
  * the shop has to add, why it can't go through yet if it can't, and the
  * button that sends it.
  */

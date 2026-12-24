@@ -99,7 +99,7 @@ export const OptionsDialog = ({
               render={
                 <Button
                   aria-label="Options"
-                  className="life-hud__round-button"
+                  className="life-hud__tool"
                   size="icon-lg"
                   variant="outline"
                 />
@@ -113,14 +113,14 @@ export const OptionsDialog = ({
       </Tooltip>
 
       <DialogContent className="options-dialog" showCloseButton={false}>
-        <DialogHeader className="options-dialog__header">
-          <DialogTitle className="options-dialog__title">Options</DialogTitle>
+        <DialogHeader className="hud-head">
+          <DialogTitle className="hud-head__name">Options</DialogTitle>
           <DialogClose
             render={
               <Button
                 aria-label="Close options"
-                className="options-dialog__close"
-                size="icon"
+                className="hud-head__close"
+                size="icon-sm"
                 variant="ghost"
               />
             }

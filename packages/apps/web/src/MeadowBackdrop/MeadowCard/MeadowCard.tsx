@@ -50,7 +50,7 @@ const CardButton = ({ action }: { action: MeadowCardAction | MeadowCardGoogleAct
 };
 
 /**
- * A paper card over the still meadow, asking the visitor for one thing. The
+ * A card over the still meadow, asking the visitor for one thing. The
  * pages around the meadow (signing in, connecting a terminal, answering an
  * invite) all speak through one, so they read as the same place.
  */

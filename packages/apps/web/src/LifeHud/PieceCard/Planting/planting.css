@@ -1,7 +1,7 @@
 /*
  * An aquarium's plants on its card: a row for each, glyph, name and count
- * with the button that moves one, those growing on clear paper and those
- * waiting at home on a dashed slip, as a hook not wired up yet is.
+ * with the button that moves one, those growing apart from those waiting at
+ * home.
  */
 .planting {
   display: grid;
@@ -15,32 +15,31 @@
 }
 
 .planting__title {
-  color: var(--deep-leaf);
-  font-size: 0.95rem;
-  font-weight: 700;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .planting__room,
 .planting__empty,
 .planting__note {
   color: var(--muted-foreground);
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
 }
 
 .planting__list {
   display: grid;
   margin: 0;
   padding: 0.3rem 0.5rem;
-  border: 1px solid var(--hud-line);
-  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: var(--card);
   gap: 0.25rem;
   list-style: none;
 }
 
 .planting__list[data-home] {
-  border-style: dashed;
-  background: transparent;
+  background: var(--background);
 }
 
 .planting__item {
@@ -55,8 +54,8 @@
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
-  background: #d9eeec;
-  color: var(--deep-leaf);
+  background: transparent;
+  color: var(--foreground);
   place-items: center;
 }
 
@@ -66,27 +65,14 @@
 }
 
 .planting__name {
-  color: var(--hud-ink);
-  font-size: 0.9rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
 }
 
 .planting__count {
   color: var(--muted-foreground);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-}
-
-.planting__move.planting__move,
-.planting__shop.planting__shop {
-  border-color: var(--hairline);
-  background: var(--card);
-  color: var(--deep-leaf);
-}
-
-.planting__move.planting__move:hover,
-.planting__shop.planting__shop:hover {
-  background: var(--deep-leaf);
-  color: var(--card);
 }
 
 .planting__foot {

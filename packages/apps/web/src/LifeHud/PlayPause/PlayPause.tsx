@@ -36,7 +36,7 @@ export const PlayPause = ({ speed, onSpeedChange }: PlayPauseProps) => {
   return (
     <ToggleGroup
       aria-label="Pause or play the meadow"
-      className="play-pause"
+      className="hud-segments"
       onValueChange={handleSpeedChange}
       spacing={0}
       value={[speed]}
@@ -47,7 +47,7 @@ export const PlayPause = ({ speed, onSpeedChange }: PlayPauseProps) => {
             render={
               <ToggleGroupItem
                 aria-label={option.label}
-                className="play-pause__item"
+                className="hud-segment play-pause__item"
                 value={option.value}
               />
             }

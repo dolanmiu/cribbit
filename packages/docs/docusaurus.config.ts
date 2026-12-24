@@ -40,7 +40,9 @@ const config: Config = {
       },
     },
   ],
-  stylesheets: ["https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap"],
+  stylesheets: [
+    "https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400..700;1,400..700&display=swap",
+  ],
 
   presets: [
     [

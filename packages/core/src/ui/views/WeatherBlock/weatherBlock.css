@@ -4,7 +4,7 @@
 }
 
 .view-weather__sky {
-  --sky: var(--view-sky);
+  --sky: var(--sky);
   display: grid;
   gap: 0.75rem;
   padding: 1.1rem 1.25rem 0.9rem;
@@ -12,17 +12,17 @@
   background: linear-gradient(
     160deg,
     var(--sky),
-    color-mix(in oklab, var(--sky) 72%, var(--view-sky-far))
+    color-mix(in oklab, var(--sky) 72%, var(--sky-far))
   );
   color: #fff;
 }
 
 .view-weather__sky:is([data-sky="cloudy"], [data-sky="fog"], [data-sky="snow"]) {
-  --sky: color-mix(in oklab, var(--view-sky) 55%, #5b6675);
+  --sky: color-mix(in oklab, var(--sky) 55%, #5b6675);
 }
 
 .view-weather__sky:is([data-sky="rain"], [data-sky="drizzle"], [data-sky="storm"]) {
-  --sky: color-mix(in oklab, var(--view-sky) 60%, #2d3846);
+  --sky: color-mix(in oklab, var(--sky) 60%, #2d3846);
 }
 
 .view-weather__now {
@@ -106,7 +106,7 @@
   gap: 0.6rem;
   align-items: center;
   padding: 0.45rem 0;
-  border-bottom: 1px solid var(--view-hairline);
+  border-bottom: 1px solid var(--hairline);
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }

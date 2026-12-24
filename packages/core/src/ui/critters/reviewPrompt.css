@@ -1,16 +1,16 @@
 /*
  * Finished work brought to whoever is looking, wherever its critter's card
- * is. It wears the "Done" chip's pond-teal tint, so it reads as work handed
- * in rather than an agent waiting (which is terracotta's alone), with the
- * verdicts in the tray's own buttons.
+ * is. It wears the "Done" chip's blue tint, so it reads as work handed in
+ * rather than an agent waiting (which is red), with the verdicts in the
+ * tray's own buttons.
  */
 .review-prompt {
   display: grid;
   gap: 0.45rem;
   padding: 0.6rem 0.75rem 0.7rem;
-  border: 1px solid rgb(141 188 192 / 70%);
-  border-radius: 0.75rem;
-  background: rgb(141 188 192 / 16%);
+  border: 1px solid color-mix(in oklab, var(--chart-1) 20%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--chart-1) 8%, transparent);
 }
 
 .review-prompt__header {
@@ -23,31 +23,31 @@
 
 .review-prompt__title {
   margin: 0;
-  color: #3d5f63;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.2;
+  color: var(--ring);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .review-prompt__more {
   color: var(--muted-foreground);
-  font-size: 0.85rem;
-  line-height: 1.2;
+  font-size: 0.8125rem;
+  line-height: 1.35;
 }
 
 /* What the work cost sits quietly under what its agent said. */
 .review-prompt__spent {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .review-prompt__task {
   margin: 0;
   color: var(--foreground);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
@@ -56,11 +56,11 @@
   max-height: 7.5rem;
   overflow-y: auto;
   padding: 0.45rem 0.6rem;
-  border-radius: 0.5rem;
-  background: rgb(255 253 242 / 75%);
+  border-radius: var(--radius);
+  background: var(--card);
   color: var(--foreground);
-  font-size: 0.9rem;
-  line-height: 1.35;
+  font-size: 0.875rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -84,12 +84,12 @@
 .review-prompt__verdict.review-prompt__verdict {
   height: 2.1rem;
   padding: 0 0.95rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .review-prompt__note {
   margin: 0;
-  color: #84483f;
-  font-size: 0.85rem;
-  line-height: 1.3;
+  color: var(--bad);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }

@@ -9,7 +9,6 @@
     ".": "./src/index.ts",
     "./domain": "./src/domain/index.ts",
     "./almanac.css": "./src/ui/almanac.css",
-    "./meadow.css": "./src/ui/meadow.css",
     "./globals.css": "./src/ui/globals.css",
     "./ui/components/*": "./src/ui/components/*.tsx",
     "./ui/critters/*": "./src/ui/critters/*.tsx",

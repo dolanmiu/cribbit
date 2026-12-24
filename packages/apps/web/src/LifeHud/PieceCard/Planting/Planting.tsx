@@ -59,7 +59,7 @@ const PlantRow = ({
       <span className="planting__count">{counted}</span>
       <Button
         aria-label={`${action} ${name}`}
-        className="planting__move"
+
         disabled={disabled}
         onClick={onMove}
         size="sm"
@@ -157,7 +157,7 @@ export const Planting = ({
         <p aria-live="polite" className="planting__note">
           {note}
         </p>
-        <Button className="planting__shop" onClick={onShop} size="sm" variant="outline">
+        <Button onClick={onShop} size="sm" variant="outline">
           Buy plants
         </Button>
       </footer>

@@ -46,7 +46,7 @@ const moods: readonly (readonly [atLeast: number, mood: string])[] = [
  * One line on how a critter is. What it is doing about a need comes first,
  * because that explains a bar on the rise, and a meal it's making or its wash
  * (`doing`) says which step of it; then a need running low, which explains a
- * bar in terracotta; otherwise its overall mood.
+ * bar in red; otherwise its overall mood.
  */
 export const describeMood = (needs: CritterNeeds, doing: string | null = null): string => {
   if (doing !== null) {

@@ -1,9 +1,6 @@
-/**
- * The darkened terracotta DESIGN.md gives "Needs you" text: the One-Cue colour,
- * deep enough that the count on it reads in warm paper.
- */
-const needsYou = "#84483f";
-const warmPaper = "#fff9e8";
+/** Almanac's red for what waits on someone (`--bad`), which the popup gives "Needs you" too. */
+const needsYou = "#b52d24";
+const white = "#ffffff";
 
 /**
  * Shows on the toolbar button how many critters are waiting on someone to
@@ -12,6 +9,6 @@ const warmPaper = "#fff9e8";
  */
 export const showWaiting = (count: number): void => {
   void chrome.action.setBadgeBackgroundColor({ color: needsYou });
-  void chrome.action.setBadgeTextColor({ color: warmPaper });
+  void chrome.action.setBadgeTextColor({ color: white });
   void chrome.action.setBadgeText({ text: count === 0 ? "" : String(count) });
 };

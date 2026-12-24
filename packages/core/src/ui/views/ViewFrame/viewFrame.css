@@ -8,7 +8,7 @@
   background: var(--card);
   color: var(--foreground);
   font-family: var(--font-sans);
-  box-shadow: var(--view-lift);
+  box-shadow: var(--lift);
 }
 
 .view-frame > header {
@@ -17,8 +17,8 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.75rem 0.75rem 0.7rem 1.25rem;
-  background: var(--view-head);
-  color: var(--view-head-ink);
+  background: var(--head);
+  color: var(--head-ink);
 }
 
 .view-frame > header > div {
@@ -48,7 +48,7 @@
 }
 
 .view-frame__act:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--view-head-ink) 16%, transparent);
+  background: color-mix(in oklab, var(--head-ink) 16%, transparent);
 }
 
 .view-frame__act:disabled {
@@ -75,7 +75,7 @@
   right: 0;
   left: 0;
   height: 3px;
-  background: var(--view-mark);
+  background: var(--mark);
   content: "";
   transform: scaleX(var(--gone));
   transform-origin: left;
@@ -101,12 +101,12 @@
   align-items: center;
   gap: 0.5rem 0.75rem;
   padding: 0.75rem 1.25rem;
-  background: color-mix(in oklab, var(--view-bad) 10%, var(--card));
+  background: color-mix(in oklab, var(--bad) 10%, var(--card));
   font-size: 0.875rem;
 }
 
 .view-frame__broken > svg {
-  color: var(--view-bad);
+  color: var(--bad);
 }
 
 .view-frame__broken > div {

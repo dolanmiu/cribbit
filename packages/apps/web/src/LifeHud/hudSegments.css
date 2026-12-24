@@ -1,0 +1,39 @@
+/*
+ * One of a few views, or one of a few people, picked from a single strip: the
+ * one shown stands out white on the strip's pale ground, and navy is kept for
+ * the mode the whole tray is in and for the button that does something.
+ * Unlayered, as the tray is, to restyle shadcn's toggles and tabs, and named
+ * once, so whatever wears it can still set its own width.
+ */
+.hud-segments {
+  flex: none;
+  gap: 0;
+  height: auto;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.hud-segment {
+  min-width: 0;
+  height: 1.8rem;
+  gap: 0.35rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.75);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.hud-segment:hover {
+  color: var(--foreground);
+}
+
+.hud-segment:is([aria-pressed="true"], [data-active]) {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(16 28 54 / 22%);
+  color: var(--foreground);
+}

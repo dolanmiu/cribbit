@@ -1,45 +1,44 @@
-/* Meadow palette from packages/apps/web/DESIGN.md, mapped onto Infima. */
+/* Almanac, from packages/apps/web/DESIGN.md, mapped onto Infima. */
 :root {
-  --ifm-color-primary: #46604e;
-  --ifm-color-primary-dark: #3f5646;
-  --ifm-color-primary-darker: #3c5242;
-  --ifm-color-primary-darkest: #314337;
-  --ifm-color-primary-light: #4d6a56;
-  --ifm-color-primary-lighter: #516e5a;
-  --ifm-color-primary-lightest: #5b7d66;
-  --ifm-background-color: #fffdf5;
-  --ifm-navbar-background-color: #fff9e8;
-  --ifm-font-color-base: #2f3f36;
-  --ifm-heading-font-family: "Kalam", "Trebuchet MS", sans-serif;
+  --ifm-color-primary: #1d2f55;
+  --ifm-color-primary-dark: #1a2a4d;
+  --ifm-color-primary-darker: #192848;
+  --ifm-color-primary-darkest: #14213c;
+  --ifm-color-primary-light: #20345e;
+  --ifm-color-primary-lighter: #213662;
+  --ifm-color-primary-lightest: #263d6e;
+  --ifm-link-color: #2b62c4;
+  --ifm-background-color: #ffffff;
+  --ifm-navbar-background-color: #ffffff;
+  --ifm-font-color-base: #17233b;
+  --ifm-font-family-base: "Libre Franklin", system-ui, sans-serif;
+  --ifm-global-radius: 0.375rem;
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgb(125 157 124 / 18%);
-  --cribbit-sky: #d7e9e9;
-  --cribbit-meadow: #98c28d;
-  --cribbit-paper: #f4f0dc;
-  --cribbit-card: #fff9e8;
-  --cribbit-card-border: #e4dfc4;
+  --docusaurus-highlighted-code-line-bg: rgb(43 98 196 / 12%);
+  --cribbit-ground: #f1f4f8;
+  --cribbit-card: #ffffff;
+  --cribbit-card-border: #d5dce7;
 }
 
 [data-theme="dark"] {
-  --ifm-color-primary: #98c28d;
-  --ifm-color-primary-dark: #84b678;
-  --ifm-color-primary-darker: #7aaf6d;
-  --ifm-color-primary-darkest: #5f9551;
-  --ifm-color-primary-light: #a9cc9f;
-  --ifm-color-primary-lighter: #b2d1a9;
-  --ifm-color-primary-lightest: #cce1c6;
-  --ifm-background-color: #18201b;
-  --ifm-navbar-background-color: #1f2a23;
-  --ifm-font-color-base: #e7eee6;
-  --docusaurus-highlighted-code-line-bg: rgb(152 194 141 / 18%);
-  --cribbit-sky: #22312c;
-  --cribbit-meadow: #2f4535;
-  --cribbit-paper: #18201b;
-  --cribbit-card: #1f2a23;
-  --cribbit-card-border: #2f3d33;
+  --ifm-color-primary: #9db9ec;
+  --ifm-color-primary-dark: #7fa3e5;
+  --ifm-color-primary-darker: #7098e2;
+  --ifm-color-primary-darkest: #4376d8;
+  --ifm-color-primary-light: #bbcff3;
+  --ifm-color-primary-lighter: #cadaf6;
+  --ifm-color-primary-lightest: #f7f9fe;
+  --ifm-link-color: #9db9ec;
+  --ifm-background-color: #111a2c;
+  --ifm-navbar-background-color: #17233b;
+  --ifm-font-color-base: #e6ebf4;
+  --docusaurus-highlighted-code-line-bg: rgb(157 185 236 / 18%);
+  --cribbit-ground: #17233b;
+  --cribbit-card: #17233b;
+  --cribbit-card-border: #2b3b5c;
 }
 
 .navbar__title {
-  font-family: var(--ifm-heading-font-family);
-  font-size: 1.35rem;
+  font-size: 1.125rem;
+  font-weight: 600;
 }

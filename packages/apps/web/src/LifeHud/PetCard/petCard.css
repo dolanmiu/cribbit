@@ -34,8 +34,8 @@
 
 .pet-card__doing {
   margin: 0;
-  color: var(--hud-ink);
-  font-size: 0.9rem;
+  color: var(--foreground);
+  font-size: 0.875rem;
 }
 
 .pet-card__needs {
@@ -47,8 +47,8 @@
 }
 
 .pet-card__larder {
-  color: var(--hud-ink);
-  font-size: 0.85rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
 }
 
 .pet-card__larder p {
@@ -62,7 +62,7 @@
 
 .pet-card__rename.pet-card__rename {
   justify-self: start;
-  color: var(--hud-muted);
+  color: var(--muted-foreground);
 }
 
 .pet-card__rename-form {

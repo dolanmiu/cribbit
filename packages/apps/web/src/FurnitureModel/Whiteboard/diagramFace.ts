@@ -1,6 +1,6 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
 
-import { furnitureColours as colours } from "../palette";
+import { furnitureColours as colours, furnitureLettering } from "../palette";
 
 /** The whiteboard's face, in canvas pixels, in its proportions. */
 export const diagramFace = { width: 512, height: 320, title: 40, margin: 14 } as const;
@@ -45,7 +45,7 @@ export const drawDiagramFace = (title: string, drawing: HTMLImageElement): Canva
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, width, height);
   context.fillStyle = colours.leaf;
-  context.font = "bold 22px Kalam, cursive";
+  context.font = `bold 22px ${furnitureLettering}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(title, width / 2, titleHeight / 2 + 4, width - margin * 2);

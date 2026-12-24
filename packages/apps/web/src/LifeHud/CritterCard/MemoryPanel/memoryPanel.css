@@ -12,11 +12,11 @@
   max-height: min(18rem, 40dvh);
   overflow-y: auto;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--hud-line);
-  border-radius: 0.75rem;
-  background: rgb(255 253 242 / 75%);
-  color: var(--hud-ink);
-  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -31,14 +31,14 @@
 
 .memory-panel__note {
   margin: 0;
-  color: var(--hud-muted);
-  font-size: 0.85rem;
-  line-height: 1.3;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .memory-panel__edit.memory-panel__edit {
   flex: none;
   height: 2rem;
   padding: 0 0.9rem;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
 }

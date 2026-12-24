@@ -328,7 +328,7 @@ another, so the last one made is the one that stands. A task some earlier run le
 `blocked` is marked `failed` rather than run again over its half-made changes.
 
 The meadow shows each status where you can see it. A working critter walks to its desk, one whose
-agent is asking to act comes to the front of the garden with a terracotta dot over its head, and a
+agent is asking to act comes to the front of the garden with a red dot over its head, and a
 finished one wanders the lawn. Where a critter goes follows from its status and the real clock, so
 every player's meadow agrees and nothing is written as it walks.
 

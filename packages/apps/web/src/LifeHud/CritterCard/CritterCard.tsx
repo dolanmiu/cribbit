@@ -121,13 +121,13 @@ export const CritterCard = ({
           <h2 aria-label={`${critter.name}'s ${view}`} className="critter-card__title" id={titleId}>
             {critter.name}
           </h2>
-          <TabsList aria-label="Show" className="critter-card__views">
-            <TabsTrigger className="critter-card__view" value="needs">
+          <TabsList aria-label="Show" className="hud-segments critter-card__views">
+            <TabsTrigger className="hud-segment critter-card__view" value="needs">
               Needs
             </TabsTrigger>
             <TabsTrigger
               aria-label={tasks.open === 0 ? "Tasks" : `Tasks, ${tasks.open} open`}
-              className="critter-card__view"
+              className="hud-segment critter-card__view"
               value="tasks"
             >
               Tasks
@@ -137,10 +137,10 @@ export const CritterCard = ({
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger className="critter-card__view" value="schedule">
+            <TabsTrigger className="hud-segment critter-card__view" value="schedule">
               Schedule
             </TabsTrigger>
-            <TabsTrigger className="critter-card__view" value="memory">
+            <TabsTrigger className="hud-segment critter-card__view" value="memory">
               Memory
             </TabsTrigger>
           </TabsList>

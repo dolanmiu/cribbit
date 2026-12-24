@@ -1,7 +1,7 @@
 /*
  * The Crib page: its name, where the crib runs, as two choices, how long a
  * task may run, whether accepted work is merged, where each critter runs now,
- * and the person's other cribs. The lists sit in dashed hairline cards, like
+ * and the person's other cribs. The lists sit in outlined cards, like
  * the Account page's.
  */
 .crib-panel__name-row {
@@ -37,11 +37,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--deep-leaf);
+  color: var(--foreground);
 }
 
 .crib-panel__check input {
-  accent-color: #b4756b;
+  accent-color: var(--primary);
 }
 
 .crib-panel__limits {
@@ -51,10 +51,10 @@
 .crib-panel__heading {
   margin: 0 0 0.25rem;
   padding: 0;
-  color: var(--deep-leaf);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.1;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .crib-panel__choice {
@@ -64,8 +64,8 @@
   align-items: center;
   gap: 0.2rem 0.85rem;
   padding: 0.85rem 1rem;
-  border: 1px dashed var(--hairline);
-  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   transition:
     background-color 200ms ease-out,
     color 200ms ease-out;
@@ -80,35 +80,30 @@
   opacity: 0;
 }
 
-/* The Deep-Leaf Press Rule: the chosen place fills deep leaf with warm-paper content. */
+/* The chosen one takes a navy edge on the pale ground, and its words stay as easy to read. */
 .crib-panel__choice:has(.crib-panel__radio:checked) {
-  border-style: solid;
-  border-color: var(--deep-leaf);
-  background: var(--deep-leaf);
-  color: var(--card);
+  border-color: var(--primary);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
 .crib-panel__choice:has(.crib-panel__radio:focus-visible) {
-  outline: 3px solid var(--ring);
-  outline-offset: 3px;
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 
 .crib-panel__choice-name {
   grid-column: 1;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1.15;
 }
 
 .crib-panel__choice-note {
   grid-column: 1;
   color: var(--muted-foreground);
-  font-size: 0.95rem;
-  line-height: 1.3;
-}
-
-.crib-panel__choice:has(.crib-panel__radio:checked) .crib-panel__choice-note {
-  color: var(--card);
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
 .crib-panel__badge.crib-panel__badge {
@@ -119,8 +114,8 @@
 .crib-panel__places {
   margin: 0;
   padding: 0;
-  border: 1px dashed var(--hairline);
-  border-radius: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   list-style: none;
 }
 
@@ -134,12 +129,12 @@
 }
 
 .crib-panel__place + .crib-panel__place {
-  border-top: 1px dashed var(--hairline);
+  border-top: 1px solid var(--border);
 }
 
 .crib-panel__critter {
-  color: var(--deep-leaf);
-  font-weight: 700;
+  color: var(--foreground);
+  font-weight: 600;
 }
 
 .crib-panel__where {

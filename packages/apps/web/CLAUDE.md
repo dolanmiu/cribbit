@@ -42,7 +42,7 @@ signed-out play.
   Connect, `Accounts.googleIdToken` signs in with Google again, and the page
   posts the ID token to `127.0.0.1` as a form. It validates the port and code
   and never posts anywhere else. Both it and the sign-in page speak through
-  `src/MeadowBackdrop/MeadowCard`, the paper card over the still meadow.
+  `src/MeadowBackdrop/MeadowCard`, the card over the still meadow.
 - Every `Canvas` sits inside a `SceneBoundary` (`src/SceneBoundary`), so a
   browser that can't make a WebGL context loses the meadow, not the app:
   without it React would unmount everything, sign-in included.
@@ -202,19 +202,19 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   The tray owns the selection, so `CritterRoster` and the card always agree on
   who is in view. A piece clicked in the meadow pops up `src/LifeHud/PieceCard`
   in the critter card's place (`IsometricRtsDemo` holds which, and choosing a
-  critter closes it), drawn a little like the thing itself. A calendar,
+  critter closes it), what it holds written out in full. A calendar,
   letterbox or potted plant shows its hook as a face of its own
   (`CalendarFace`, `LetterboxFace`, `PlantFace`, by `hookFaces`); any other
-  hook is a slip (`HookItem`), each written out in full (`pieceHooks`). Under
+  hook is a slip (`HookItem`), each worded by `pieceHooks`. Under
   either, `HookWiring` says how it was wired and has buttons that queue a
-  critter's agent the task to wire it up. A kanban board is a cork board
-  (`BoardView`), a filing cabinet a drawer of folders (`NotesView`) and a
-  whiteboard a framed board (`WhiteboardView`). Every piece hangs a shop tag
-  (`PieceTag`, its lines from `pieceFacts`): what it's for, who's in it now
+  critter's agent the task to wire it up. A kanban board shows its columns
+  (`BoardView`), a filing cabinet its notes (`NotesView`) and a whiteboard its
+  diagrams (`WhiteboardView`). Every piece ends with what it is
+  (`PieceAbout`, its lines from `pieceFacts`): what it's for, who's in it now
   (`MeadowCritters` reports who sits where through `onUsers`), and what it's
   worth or what turned a treasure up. The meadow's calendar and plant share
   `src/furniture/calendarPage` and `plantGrowth` with the card, so both say
-  the same. Both cards share their paper shell, header and slips,
+  the same. Both cards share their shell, header and slips,
   `hudCard.css`. A flower clicked in
   the garden raises `src/LifeHud/FlowerCard` the same way: the finished task
   and each keepsake its agent left (`src/LifeHud/KeepsakeItem`, shared with the
@@ -229,7 +229,7 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   critter's `errand`, at the piece `workingAt` or the yard's own fitting,
   walked by `arrivingIn` so it's there as the tool starts); the front of the garden
   when it needs you, or, behind those, when done with work to look over, with
-  `NeedsYouCue` over it in terracotta or a still pond teal; a piece or the spot
+  `NeedsYouCue` over it in red or a still blue; a piece or the spot
   for the need it's seeing to on a break; wandering the lawn when done). Built furniture comes first:
   `furnishedHome` turns the crib's pieces into seats in the meadow (from the
   catalogue's `seats`, leaving out any a critter can't reach) and the ground
@@ -283,13 +283,12 @@ the tallies cross a milestone.
 
 Groceries are bought online, from the tray's basket button
 (`LifeHud/ShopButtons`, which opens one shop at a time): `src/LifeHud/GroceryShop`
-is the crib's grocery shop on a tablet, an aisle at a time (`grocerySpecs` in
-`@cribbit/crib`), with the basket as a till receipt that only checks out with
+is the crib's grocery shop, an aisle at a time (`grocerySpecs` in
+`@cribbit/crib`), with a basket that only checks out with
 room for everything (`RoomMeters`) and the acorns to pay (`orderHitches`).
 `shopWords` says what it says. Every shop is built from `LifeHud/Shop`: the
-tablet (`Shop`, its awning and aisle tints set per shop in CSS), a tile
-(`ShopTile`) and the receipt (`Receipt`), so a new shop brings only its
-catalogue, words and colours. The larder (`cribs/{cribId}/larder`, one
+dialog (`Shop`), a tile (`ShopTile`) and the basket's sums (`Receipt`), so a
+new shop brings only its catalogue and words. The larder (`cribs/{cribId}/larder`, one
 document per grocery) comes with the running crib as `larder`, since runners
 cook from it, and `orderGroceries` delivers it a grocery at a time, each paid for by
 its own write. A fridge, freezer or pantry's card opens it up
@@ -297,7 +296,7 @@ its own write. A fridge, freezer or pantry's card opens it up
 a button into the shop.
 
 The pet shop, behind the tray's paw button, is `LifeHud/PetShop`: Pondweed &
-Paws, the same tablet with cats and dogs to adopt, their food and toys, and
+Paws, the same dialog with cats and dogs to adopt, their food and toys, and
 aquatic plants (`petSupplySpecs`). Its Cats & dogs aisle has a tile for each
 coat (`AdoptTile`) and the adoption form in the receipt's place (`Adoption`);
 `adoptPet` brings the pet home (`cribs/{cribId}/pets`), paid for in the same
@@ -514,10 +513,13 @@ predicates in `src/sceneQueries.test-utils.ts`.
 Run `npm run dev --workspace @cribbit/web` from the repository root for local
 development.
 
-`src/theme.css` imports `@cribbit/core/meadow.css`, which maps `DESIGN.md` onto
-the shadcn theme, so shadcn components follow the Mossbell Meadow palette,
-Kalam and its radii, here and in the extension's popup. Update it and
-`DESIGN.md` together when the design system changes. The critter portrait, the
+`src/theme.css` imports `@cribbit/core/almanac.css`, which maps `DESIGN.md` onto
+the shadcn theme, so shadcn components follow Almanac's colours, type and
+corners, here and in the extension's popup. Update it and `DESIGN.md` together
+when the design system changes, and take every colour from its tokens. In the
+tray, `hudCard.css` holds what every raised card shares (`.hud-card`, the navy
+`.hud-head` across anything someone opened, `.hud-slip`) and `hudSegments.css`
+the strip one view, person or aisle is picked from. The critter portrait, the
 question prompt and the task form come from `@cribbit/core/ui/critters`, shared
 with the popup; their places in the tray (widths, the card around them) stay
 in this app's stylesheets.

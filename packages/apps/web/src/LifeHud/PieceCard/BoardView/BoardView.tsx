@@ -12,8 +12,8 @@ type BoardViewProps = {
 
 /**
  * A kanban board written out in full, since the meadow shows it too small to
- * read, as a cork board: each swim lane in turn, its columns side by side, and
- * every card a pinned note with whose agent is on it. Agents keep the board,
+ * read: each swim lane in turn, its columns side by side, and on every card
+ * whose agent is on it. Agents keep the board,
  * so it's here to read, not to change.
  */
 export const BoardView = ({ board, critters }: BoardViewProps) => {
@@ -24,9 +24,7 @@ export const BoardView = ({ board, critters }: BoardViewProps) => {
   if (board.cards.length === 0) {
     return (
       <div className="board-view">
-        <p className="board-view__card board-view__empty">
-          {`No cards yet, in ${board.columns.join(", ")}.`}
-        </p>
+        <p className="board-view__empty">{`No cards yet, in ${board.columns.join(", ")}.`}</p>
       </div>
     );
   }
@@ -42,7 +40,10 @@ export const BoardView = ({ board, critters }: BoardViewProps) => {
           >
             {board.columns.map((column) => (
               <div className="board-view__column" key={column}>
-                <h4 className="board-view__column-name">{column}</h4>
+                <h4 className="board-view__column-name">
+                  {column}
+                  <span className="board-view__count">{cardsIn(board, column, lane).length}</span>
+                </h4>
                 <ul
                   aria-label={lane === null ? column : `${lane}, ${column}`}
                   className="board-view__cards"

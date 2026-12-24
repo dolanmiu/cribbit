@@ -1,58 +1,88 @@
 /*
  * A card the tray raises over the household while Live is the mode: the
- * selected critter's, or a piece's. It sits inside the tray, so it shares the
- * tray's custom properties.
+ * selected critter's, or a piece's.
  */
 .hud-card {
+  --pad-y: 0.85rem;
+  --pad-x: 1rem;
+
   position: absolute;
   z-index: 1;
-  bottom: calc(100% + 1rem);
-  left: 1.15rem;
-  padding: 0.7rem 1rem 0.85rem;
-  border: 2px solid var(--ink);
-  border-radius: 1.1rem;
-  background: var(--hud-paper);
-  box-shadow:
-    0 14px 30px rgb(22 44 56 / 26%),
-    0 2px 6px rgb(22 44 56 / 18%);
-  animation: hud-card-rise 320ms var(--hud-ease);
+  bottom: calc(100% + 0.75rem);
+  left: 0;
+  padding: var(--pad-y) var(--pad-x) 1rem;
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+  box-shadow: var(--lift);
+  animation: hud-card-rise 220ms var(--ease);
 }
 
-/* A card about one thing, a piece or a flower: its name, and a × to close it. */
-.hud-card__header {
+/*
+ * What someone opened is named on a navy band across its top, with a way to
+ * close it, whether it's a card or a dialog. It stays put as what's under it
+ * scrolls. Whatever wears it says how far it's padded, so the band reaches
+ * the edges.
+ */
+.hud-head {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--pad-y) * -1);
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
+  margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0;
+  padding: 0.55rem 0.6rem 0.55rem var(--pad-x);
+  border-radius: calc(var(--radius) * 1.5) calc(var(--radius) * 1.5) 0 0;
+  background: var(--head);
+  color: var(--head-ink);
 }
 
-.hud-card__title {
+.hud-head__name.hud-head__name {
   margin: 0;
-  color: var(--hud-leaf);
+  color: inherit;
   font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
-.hud-card__close.hud-card__close {
-  color: var(--hud-muted);
+.hud-head__note.hud-head__note {
+  margin: 0;
+  color: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  opacity: 0.82;
+}
+
+.hud-head__close.hud-head__close {
+  flex: none;
+  color: inherit;
+}
+
+.hud-head__close.hud-head__close:hover {
+  background: color-mix(in oklab, var(--head-ink) 18%, transparent);
+  color: inherit;
+}
+
+.hud-head__close.hud-head__close:focus-visible {
+  outline-color: var(--head-ink);
 }
 
 .hud-card__lede {
   margin: 0;
-  color: var(--hud-muted);
-  font-size: 0.85rem;
-  line-height: 1.3;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
-/* A paper slip on the card, holding one of its things: a hook, a keepsake. */
+/* A part of the card set apart from the rest, holding one of its things: a hook, a keepsake. */
 .hud-slip {
   display: grid;
-  gap: 0.2rem;
-  padding: 0.55rem 0.7rem 0.4rem;
-  border: 1px solid var(--hud-line);
-  border-radius: 0.9rem;
-  background: #fffdf4;
+  gap: 0.25rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 @keyframes hud-card-rise {

@@ -1,105 +1,37 @@
-/*
- * A fridge, freezer or pantry opened up, a little like the thing itself:
- * the fridge cream outside and lit inside with glass shelves, the freezer
- * frosted with wire baskets, the pantry warm wood. Each grocery stands on a
- * shelf as a small packet with its glyph, and a count tag when there's more
- * than one.
- */
+/* What a fridge, freezer or pantry holds, a grocery to a line, two lines across. */
 .larder-face {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.6rem;
   margin: 0;
 }
 
-.larder-face__inside {
-  --shell: #f3eedc;
-  --inside: linear-gradient(#fbfffe, #e7f3f2);
-  --shelf: rgb(141 188 192 / 55%);
-  --shelf-edge: rgb(255 255 255 / 90%);
-
+.larder-face__items {
   display: grid;
-  padding: 0.55rem 0.6rem 0.4rem;
-  border: 0.5rem solid var(--shell);
-  border-radius: 1rem;
-  background: var(--inside);
-  box-shadow:
-    0 0 0 1px rgb(119 147 123 / 35%),
-    0 -1.2rem 1.6rem -1rem rgb(255 247 200 / 80%) inset,
-    0 3px 8px rgb(22 44 56 / 14%);
-  gap: 0.15rem;
-}
-
-.larder-face[data-keeping="frozen"] .larder-face__inside {
-  --shell: #e9eef0;
-  --inside:
-    radial-gradient(circle at 20% 10%, rgb(255 255 255 / 80%) 0 0.15rem, transparent 0.2rem) 0 0 /
-      1.3rem 1.1rem,
-    linear-gradient(#f4fbff, #dcebf3);
-  --shelf: transparent;
-  --shelf-edge: transparent;
-}
-
-.larder-face[data-keeping="dry"] .larder-face__inside {
-  --shell: #b88a63;
-  --inside: linear-gradient(#f7ead4, #efdcbc);
-  --shelf: #c99a70;
-  --shelf-edge: #a97c5a;
-
-  box-shadow:
-    0 0 0 1px rgb(110 80 52 / 35%),
-    0 3px 8px rgb(110 88 52 / 16%);
-}
-
-.larder-face__shelf {
-  display: flex;
-  align-items: end;
-  min-height: 2.6rem;
   margin: 0;
-  padding: 0 0.2rem 0.25rem;
-  border-bottom: 0.3rem solid var(--shelf);
-  box-shadow: 0 1px 0 var(--shelf-edge);
-  gap: 0.3rem;
+  padding: 0;
+  column-gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   list-style: none;
 }
 
-/* The freezer's shelves are wire baskets: dashed sides and a dashed floor. */
-.larder-face[data-keeping="frozen"] .larder-face__shelf {
-  border: 1px dashed rgb(95 153 162 / 60%);
-  border-radius: 0.4rem;
-  background: rgb(255 255 255 / 35%);
-  margin-bottom: 0.2rem;
-  padding: 0.2rem;
-}
-
 .larder-face__item {
-  position: relative;
   display: grid;
-  width: 2.3rem;
-  height: 2.3rem;
-  border: 1px solid rgb(119 147 123 / 30%);
-  border-radius: 0.55rem;
-  background: #fff;
-  color: var(--deep-leaf);
-  place-items: center;
+  align-items: center;
+  min-height: 2rem;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  gap: 0.5rem;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
 }
 
 .larder-face__item .hud-icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  color: var(--muted-foreground);
 }
 
 .larder-face__count {
-  position: absolute;
-  right: -0.35rem;
-  bottom: -0.3rem;
-  padding: 0 0.25rem;
-  border-radius: 999px;
-  background: var(--deep-leaf);
-  color: var(--card);
-  font-size: 0.7rem;
+  color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 1.3;
 }
 
 .larder-face__caption {
@@ -108,16 +40,5 @@
   justify-content: space-between;
   gap: 0.6rem;
   color: var(--muted-foreground);
-  font-size: 0.9rem;
-}
-
-.larder-face__shop.larder-face__shop {
-  border-color: var(--hairline);
-  background: var(--card);
-  color: var(--deep-leaf);
-}
-
-.larder-face__shop.larder-face__shop:hover {
-  background: var(--deep-leaf);
-  color: var(--card);
+  font-size: 0.8125rem;
 }

@@ -10,8 +10,8 @@
   gap: 0.4rem 1.1rem;
   padding: 0.9rem 1.1rem;
   border-radius: var(--radius);
-  background: var(--view-head);
-  color: var(--view-head-ink);
+  background: var(--head);
+  color: var(--head-ink);
 }
 
 .view-departures__next > time {
@@ -49,8 +49,8 @@
   min-width: 2.25rem;
   height: 2.25rem;
   border-radius: calc(var(--radius) * 0.8);
-  background: var(--view-head-ink);
-  color: var(--view-head);
+  background: var(--head-ink);
+  color: var(--head);
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -71,7 +71,7 @@
 
 .view-departures td {
   padding: 0.55rem 0.75rem 0.55rem 0;
-  border-bottom: 1px solid var(--view-hairline);
+  border-bottom: 1px solid var(--hairline);
   vertical-align: baseline;
 }
 
@@ -98,17 +98,17 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--view-good);
+  color: var(--good);
   font-size: 0.875rem;
   font-weight: 500;
 }
 
 .view-status[data-state="warn"] {
-  color: var(--view-warn);
+  color: var(--warn);
 }
 
 .view-status[data-state="bad"] {
-  color: var(--view-bad);
+  color: var(--bad);
 }
 
 @container view (max-width: 480px) {

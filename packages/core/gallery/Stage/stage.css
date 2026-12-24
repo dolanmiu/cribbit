@@ -38,8 +38,8 @@
 }
 
 .stage__tag[aria-pressed="true"] {
-  background: var(--view-head);
-  color: var(--view-head-ink);
+  background: var(--head);
+  color: var(--head-ink);
 }
 
 .stage__view {
@@ -98,7 +98,7 @@
   padding: 0.9rem 1rem 1rem;
   border-radius: calc(var(--radius) * 1.5);
   background: var(--card);
-  box-shadow: var(--view-lift);
+  box-shadow: var(--lift);
 }
 
 .critter header {
@@ -151,7 +151,7 @@
 }
 
 .critter__work .critter__answer {
-  color: var(--view-good);
+  color: var(--good);
   font-weight: 500;
 }
 
@@ -188,7 +188,7 @@
 
 .critter__list li {
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--view-hairline);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .critter__list small {
@@ -207,7 +207,7 @@
   min-height: 4.5rem;
   border-radius: calc(var(--radius) * 1.5);
   background: var(--card);
-  box-shadow: var(--view-lift);
+  box-shadow: var(--lift);
   transform: translateX(-50%);
 }
 

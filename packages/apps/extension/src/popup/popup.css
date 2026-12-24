@@ -1,5 +1,5 @@
 /*
- * The popup's frame: a sheet of the meadow's warm paper, as wide as Chrome
+ * The popup's frame: as wide as Chrome
  * comfortably shows a popup, growing with its critters up to Chrome's limit
  * and scrolling past it.
  */
@@ -22,10 +22,10 @@ body {
   margin: 0;
   padding: 1.25rem 1.1rem;
   color: var(--muted-foreground);
-  font-size: 0.95rem;
-  line-height: 1.35;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .crib-panel__note[role="alert"] {
-  color: #84483f;
+  color: var(--bad);
 }

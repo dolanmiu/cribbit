@@ -1,12 +1,13 @@
+/* The pages round the meadow load this file too, so it only sets what they all share. */
 :root {
-  font-family: "Kalam", "Trebuchet MS", sans-serif;
-  color: #475f54;
-  background: #f4f0dc;
+  font-family: "Libre Franklin Variable", system-ui, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  accent-color: #7d9d7c;
+  accent-color: var(--primary);
 }
 
 * {
@@ -29,8 +30,7 @@ body {
 }
 
 ::selection {
-  color: #334d45;
-  background: #d7e9c2;
+  background: color-mix(in oklab, var(--ring) 30%, transparent);
 }
 
 /* The meadow is the whole screen; the life-sim tray floats over it. */
@@ -53,7 +53,7 @@ body {
 
 /* Inset, because an outset ring around a full-screen stage would sit off-screen. */
 .valley-stage:focus-visible {
-  outline: 3px solid #b4756b;
+  outline: 2px solid var(--ring);
   outline-offset: -6px;
 }
 
@@ -76,10 +76,10 @@ body {
   max-width: min(32rem, calc(100% - 2rem));
   margin: 0;
   padding: 0.35rem 0.85rem;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--card);
   color: var(--muted-foreground);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   text-align: center;
   text-wrap: balance;
   transform: translateX(-50%);
