@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { consultSettings } from "@cribbit/models";
 
-import type { Sheet } from "../furniture/sheets";
-import type { QueuedTask, RunningCrib } from "../runningCrib";
+import type { QueuedTask } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
 import { answerFrom, askedOf, consultPrompt, isWaitedOn, type StoredConsult } from "./consults";
-import { memoryNoteId } from "./memoryNote";
 
 const nowMs = 1_000_000_000;
 
@@ -24,12 +22,9 @@ const consult = (more: Partial<StoredConsult> = {}): StoredConsult => ({
 
 const crib = sampleCrib();
 
-/** The sample crib with a filing cabinet, where Bramble has finished `done`, oldest first. */
+/** The sample crib, where Bramble has finished `done`, oldest first. */
 const cribWith = (done: readonly Partial<QueuedTask>[] = [], critterId = "bramble") => ({
   ...crib,
-  furniture: [
-    { id: "cabinet", kind: "filing-cabinet", at: { x: 0, z: 4 }, rotation: 0 },
-  ] satisfies RunningCrib["furniture"],
   tasks: done.map((task, index) => ({
     ...crib.tasks[0],
     id: `t${index}`,
@@ -38,17 +33,6 @@ const cribWith = (done: readonly Partial<QueuedTask>[] = [], critterId = "brambl
     updatedAtMs: index,
     ...task,
   })),
-});
-
-const memory = (more: Partial<Sheet> = {}): Sheet => ({
-  id: memoryNoteId("bramble"),
-  furnitureId: "cabinet",
-  title: "Bramble's memory",
-  text: "The boiler is serviced every March.",
-  keptIn: null,
-  critterId: "bramble",
-  writtenAtMs: 1,
-  ...more,
 });
 
 describe("isWaitedOn", () => {
@@ -91,7 +75,7 @@ describe("consultPrompt", () => {
       { title: "Pay the gas bill", report: "Paid £42." },
       { title: "Book the plumber", report: null },
     ];
-    const prompt = consultPrompt(cribWith(done), consult(), [memory()]);
+    const prompt = consultPrompt(cribWith(done), consult(), "The boiler is serviced every March.");
 
     expect(prompt).toMatch(/^You're Bramble,.* Pip, another critter's agent, has walked over/);
     expect(prompt).toContain("When is the boiler due its service?");
@@ -99,16 +83,12 @@ describe("consultPrompt", () => {
     expect(prompt).toContain("- Book the plumber\n- Pay the gas bill: Paid £42.");
   });
 
-  it("leaves out everyone else's work and memory, and what stands in no cabinet", () => {
+  it("leaves out everyone else's work, and says so when there's nothing to go by", () => {
     const others = cribWith([{ title: "Plan a surprise party" }], "pip");
-    const prompt = consultPrompt(others, consult(), [
-      memory({ id: memoryNoteId("pip"), text: "Pip's own memory." }),
-      memory({ furnitureId: "sold" }),
-      memory({ id: "note-1", text: "The household's passwords." }),
-    ]);
+    const prompt = consultPrompt(others, consult(), null);
 
     expect(prompt).toContain("You haven't finished any work yet.");
     expect(prompt).toContain("You don't remember anything from earlier tasks.");
-    expect(prompt).not.toMatch(/surprise party|Pip's own|passwords|every March/);
+    expect(prompt).not.toContain("surprise party");
   });
 });

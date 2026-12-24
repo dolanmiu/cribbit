@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { StoredBrief } from "../briefs/briefs";
 import type { StoredConsult } from "../consults/consults";
+import type { StoredMemory } from "../memories/memories";
 import type { RunningCrib } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import type { AgentOutcome, AgentTask } from "./agentTask";
@@ -43,6 +44,13 @@ const brief: StoredBrief = {
   writtenBy: "uid-1",
 };
 
+const memory: StoredMemory = {
+  critterId: "bramble",
+  text: "The boiler is serviced every March.",
+  writtenBy: "uid-1",
+  writtenAtMs: 1,
+};
+
 /**
  * Bramble answering over an in-memory store, whose agent says whatever `says`
  * gives, or with `hold`, keeps thinking until it's stopped.
@@ -54,6 +62,7 @@ const start = ({
   hold = false,
   launch = ["claude-agent-acp"] as readonly string[] | null,
   described = brief as StoredBrief | null,
+  remembered = null as StoredMemory | null,
 } = {}) => {
   let stored: readonly StoredConsult[] = asked;
   let report: (consults: readonly StoredConsult[]) => void = () => {};
@@ -91,7 +100,7 @@ const start = ({
         return () => {};
       },
     },
-    sheets: { read: async () => [] },
+    memory: async () => remembered,
     brief: async () => described,
     receive: createCallers().receive,
     onNote: (line) => notes.push(line),
@@ -126,14 +135,23 @@ describe("startAnswering", () => {
     ).toBe("no");
   });
 
-  it("doesn't go by who somebody else says it is", async () => {
+  it("answers from what the critter remembers", async () => {
+    const { tasks } = start({ asked: [consult("When")], remembered: memory });
+
+    await vi.waitFor(() => expect(tasks).toHaveLength(1));
+    expect(tasks[0].prompt).toContain("The boiler is serviced every March.");
+  });
+
+  it("doesn't go by who somebody else says it is, or what they had it remember", async () => {
     const { tasks } = start({
       asked: [consult("When")],
       described: { ...brief, writtenBy: "someone-else" },
+      remembered: { ...memory, writtenBy: "someone-else" },
     });
 
     await vi.waitFor(() => expect(tasks).toHaveLength(1));
     expect(tasks[0].role).toBeUndefined();
+    expect(tasks[0].prompt).toContain("You don't remember anything from earlier tasks.");
   });
 
   it("sees to one neighbour at a time, whoever asked first ahead", async () => {

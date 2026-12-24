@@ -1,53 +1,40 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { limits, sheetSettings } from "@cribbit/models";
+import { memorySettings } from "@cribbit/models";
 
-import { memoryNoteId } from "../consults/memoryNote";
-import type { HouseholdStore } from "../firestore/householdStore";
-import { type Sheet, sheetProblem, sheetsIn } from "../furniture/sheets";
-import type { NoteToolsContext } from "./noteTools";
-import { piecesKeeping } from "./pieceKeeping";
+import type { MemoryStore } from "../firestore/memoryStore";
+import { memoryProblem, ownMemory } from "../memories/memories";
 import { said } from "./said";
 
-/** Who the memory tools act for, and where its memory is kept. */
-export type MemoryToolsContext = NoteToolsContext & {
-  readonly household: Pick<HouseholdStore, "read">;
+/** Whose memory the tools read and write, and where it's kept. */
+export type MemoryToolsContext = {
+  readonly cribId: string;
+  readonly critterId: string;
+  readonly uid: string;
+  readonly memories: Pick<MemoryStore, "read" | "write">;
 };
-
-const nowhere =
-  "No filing cabinet stands in the crib, so there's nowhere to keep a memory: the household " +
-  "buys one in the meadow, in Buy mode.";
 
 /**
  * The tools for a critter's memory. Each task starts a new agent, which
  * knows nothing the earlier ones learned, such as how the checkout builds
  * and tests or what they ruled out. So each agent reads what the critter
  * remembers as it starts, and keeps what a later task would want to know
- * as it ends. The memory is a note in one of the crib's filing cabinets,
- * so the household can read what its critters have learned too.
+ * as it ends. It's the critter's own, so it's kept in its head: unlike the
+ * crib's other tools, these take it nowhere.
+ *
+ * A task can run for hours, and its person may change the memory meanwhile, so
+ * an agent about to write over anything it hasn't read is shown that first.
  */
 export const registerMemoryTools = (server: McpServer, context: MemoryToolsContext): void => {
-  const { cribId, critterId, uid, store, sheets, household, goTo } = context;
-  const id = memoryNoteId(critterId);
+  const { cribId, critterId, uid, memories } = context;
+  // What this agent last read or wrote, which is all it can be writing afresh.
+  let seen: string | null = null;
 
-  /** The cabinets standing, every note, and the memory if a cabinet standing keeps it. */
-  const look = async () => {
-    const [standing, all] = await Promise.all([
-      piecesKeeping(store, cribId, "notes"),
-      sheets.read(cribId),
-    ]);
-    const memory = all.find((sheet) => sheet.id === id && standing.includes(sheet.furnitureId));
+  const remembered = async (): Promise<string | null> => {
+    seen = ownMemory(await memories.read(cribId, critterId), uid);
 
-    return { standing, all, memory };
-  };
-
-  /** What a new memory is called, so the household can tell whose it is. */
-  const titleOf = async (): Promise<string> => {
-    const { critters } = await household.read(cribId);
-    const name = critters.find((critter) => critter.id === critterId)?.name;
-
-    return name === undefined ? "A critter's memory" : `${name}'s memory`.slice(0, limits.title);
+    return seen;
   };
 
   server.registerTool(
@@ -60,24 +47,12 @@ export const registerMemoryTools = (server: McpServer, context: MemoryToolsConte
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },
     },
-    async () => {
-      const kept = await look();
-
-      if (kept.memory !== undefined) {
-        await goTo?.({ furnitureId: kept.memory.furnitureId });
-      }
-
-      const { memory } = kept.memory === undefined || goTo === undefined ? kept : await look();
-
-      if (memory === undefined) {
-        return said(
+    async () =>
+      said(
+        (await remembered()) ??
           "You don't remember anything yet: keep what a later task would want to know with " +
             "write_memory.",
-        );
-      }
-
-      return said(memory.text);
-    },
+      ),
   );
 
   server.registerTool(
@@ -86,53 +61,45 @@ export const registerMemoryTools = (server: McpServer, context: MemoryToolsConte
       title: "Keep something in mind for later tasks",
       description:
         "Keeps what a later task of yours would want to know, such as how this checkout builds " +
-        "and tests, or what you tried and ruled out, in a note the household can read too. It " +
+        "and tests, or what you tried and ruled out. The household can read it on your card. It " +
         "replaces all you remembered, so keep what still holds from read_memory and drop what " +
         "doesn't. Write it as a task ends, if you learned something worth keeping.",
       inputSchema: z.object({
         text: z
           .string()
-          .describe(`All you remember, in up to ${sheetSettings.textLength} characters`),
+          .describe(`All you remember, in up to ${memorySettings.textLength} characters`),
       }),
     },
     async ({ text }) => {
-      const { standing, all, memory } = await look();
-      const hasRoom = (cabinet: string) =>
-        sheetsIn(cabinet, all).length < sheetSettings.mostPerPiece;
-      const cabinet = memory?.furnitureId ?? standing.find(hasRoom);
-
-      if (cabinet === undefined) {
-        return said(
-          standing.length === 0
-            ? nowhere
-            : `Every filing cabinet is full at ${sheetSettings.mostPerPiece} notes: take one away first.`,
-          true,
-        );
-      }
-
-      const words = { title: memory?.title ?? (await titleOf()), text };
-      const problem = sheetProblem(words);
+      const problem = memoryProblem(text);
 
       if (problem !== null) {
         return said(problem, true);
       }
 
-      await goTo?.({ furnitureId: cabinet });
+      const before = seen;
+      const now = await remembered();
 
-      // A memory left behind in a cabinet that's gone can't move, so it goes first.
-      if (memory === undefined && all.some((sheet: Sheet) => sheet.id === id)) {
-        await sheets.remove(cribId, id);
+      if (now !== null && now !== before) {
+        return said(
+          "Nothing's kept yet, since you remember something you haven't read in this task. " +
+            `Call write_memory again with whatever still holds of it:\n\n${now}`,
+        );
       }
 
-      await sheets.write(cribId, uid, {
-        id,
-        furnitureId: cabinet,
-        ...words,
-        keptIn: null,
-        critterId,
-      });
-
-      return said("Kept it in mind.");
+      return memories.write(cribId, uid, critterId, text).then(
+        () => {
+          seen = text;
+          return said("Kept it in mind.");
+        },
+        // The rules hold it to whoever's computer runs the critter, as they do who it is.
+        () =>
+          said(
+            "It couldn't be kept: only the person running you can change what you remember, while " +
+              "their terminal or desktop app is running you.",
+            true,
+          ),
+      );
     },
   );
 };

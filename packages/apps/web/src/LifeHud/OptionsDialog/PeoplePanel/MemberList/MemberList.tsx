@@ -12,7 +12,8 @@ import {
 } from "@cribbit/core/ui/components/item";
 
 import { useSignedIn } from "../../../../account/AccountContext";
-import type { CribMember, CribSnapshot } from "../../../../crib/cribSnapshot";
+import type { CribMember } from "../../../../crib/cribMember";
+import type { CribSnapshot } from "../../../../crib/cribSnapshot";
 import { useCribChoice } from "../../../../CribChooser/CribChoiceContext";
 import { AccountIcon } from "../../../HudIcon";
 

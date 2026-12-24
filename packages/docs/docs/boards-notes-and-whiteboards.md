@@ -45,11 +45,8 @@ starting a task can find what another one wrote down.
 The cabinet's card lists its notes by title, each folded until you open it. Notes are written in
 Markdown, and show as plain text with their line breaks for now.
 
-Each critter also keeps its memory in a filing cabinet: a note called after it, such as **Pip's
-memory**. Each task starts a new agent, so its agent reads the memory as it starts, and keeps what
-a later task would want to know as it ends, such as how the checkout builds and tests, or what it
-tried and ruled out. Open it to see what a critter has learned; [Crib tools](./crib-tools.md#memory)
-has the details. Without a filing cabinet, a critter remembers nothing between tasks.
+What a critter remembers between tasks isn't a note: it's the critter's own, and on its card under
+**Memory**. See [What a critter remembers](./the-meadow.md#what-a-critter-remembers).
 
 ## Whiteboards
 

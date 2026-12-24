@@ -15,6 +15,7 @@ import {
   createFreeWillStore,
   createFurnishingsStore,
   createKeepsakeStore,
+  createMemoryStore,
   createPluginStore,
   createRunnerWrites,
   createScheduleStore,
@@ -217,7 +218,7 @@ export const startTerminal = (
         briefs,
         emptyFolder: async () => services.chatFolder,
         consults,
-        sheets,
+        memories: createMemoryStore(db),
         schedules,
         ownTime: {
           freeWills,

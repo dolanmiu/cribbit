@@ -191,8 +191,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   back a task no agent has started, or when it works (`SchedulePanel`), which
   its own person sets in plain words and its agent turns into shifts.
   Under that, `FreeWillPanel` sets how many calls a day its agent may make for
-  itself, and lists what it chose lately. `whyNotDirect` says why someone else
-  can't change either, and for who it is
+  itself, and lists what it chose lately. `MemoryPanel` shows what it remembers
+  between tasks, as its agent wrote it, and lets its own person change it.
+  `whyNotDirect` says why someone else can't change any of these, or who it is
   (`BriefLine`). `taskList` decides which tasks it lists.
   Above every tab it asks what the critter's agent is asking, then brings the
   earliest of its finished work to look over (`ReviewPrompt`, with the

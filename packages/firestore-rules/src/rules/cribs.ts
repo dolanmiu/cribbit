@@ -32,6 +32,7 @@ import { createLarderRules } from "./larder";
 import { createLeasesRules } from "./leases";
 import { createMealsRules } from "./meals";
 import { createMembersRules } from "./members";
+import { createMemoriesRules } from "./memories";
 import { createOrdersRules } from "./orders";
 import { createPetsRules } from "./pets";
 import { createPetSuppliesRules } from "./petSupplies";
@@ -246,6 +247,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get freeWills(): void {
       return this.defineModel(createFreeWillsRules(root));
+    }
+
+    get memories(): void {
+      return this.defineModel(createMemoriesRules(root));
     }
 
     get plugins(): void {

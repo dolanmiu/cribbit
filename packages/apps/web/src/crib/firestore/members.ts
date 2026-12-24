@@ -9,7 +9,7 @@ import {
 import { estimate } from "@cribbit/crib/firestore";
 import { cribChildPath, type MemberDocument } from "@cribbit/models";
 
-import type { CribMember } from "../cribSnapshot";
+import type { CribMember } from "../cribMember";
 
 /** The crib's members, the owner first and then in the order they joined, as every player lists them. */
 export const membersOf = (docs: readonly QueryDocumentSnapshot[]): CribMember[] => {

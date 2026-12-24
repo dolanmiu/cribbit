@@ -9,6 +9,7 @@ export {
   type StoredFreeWill,
   usualFreeWill,
 } from "./freeWill/freeWill";
+export { memoryOf, memoryProblem, type StoredMemory } from "./memories/memories";
 export type { ScheduleEdit } from "./schedules/changeSchedule";
 export {
   type NewShift,

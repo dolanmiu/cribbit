@@ -18,6 +18,7 @@ import {
   leaseSchema,
   mealSchema,
   memberSchema,
+  memorySchema,
   orderSchema,
   petSchema,
   petSuppliesSchema,
@@ -178,6 +179,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isFreeWill(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), freeWillSchema)));
+  }
+
+  get isMemory(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), memorySchema)));
   }
 
   get isTask(): BooleanFunction {

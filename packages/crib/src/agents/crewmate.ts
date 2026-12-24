@@ -4,9 +4,9 @@ import { roleOffWork } from "../briefs/briefs";
 import type { Crewmate } from "../checkouts/crew";
 import type { BriefStore } from "../firestore/briefStore";
 import type { ConsultStore } from "../firestore/consultStore";
+import type { MemoryStore } from "../firestore/memoryStore";
 import type { StoredPlugin } from "../firestore/pluginStore";
 import type { ScheduleStore } from "../firestore/scheduleStore";
-import type { SheetStore } from "../firestore/sheetStore";
 import { furnitureSpecs } from "../furniture/catalogue";
 import type { BuildPlan } from "../ground/plan/buildPlan";
 import type { PluginRelay, RelayPlugins } from "../plugins/pluginRelay";
@@ -47,11 +47,11 @@ export type CrewmateOptions = {
   /** An empty folder on this computer, where a critter at a writing desk works. */
   readonly emptyFolder?: () => Promise<string>;
   /**
-   * What critters walk over and ask each other, and the notes a critter's
-   * memory is kept in. Without them, `briefs` and `emptyFolder`, it never answers.
+   * What critters walk over and ask each other, and what each remembers, to
+   * answer from. Without them, `briefs` and `emptyFolder`, it never answers.
    */
   readonly consults?: Pick<ConsultStore, "watch" | "answer">;
-  readonly sheets?: Pick<SheetStore, "read">;
+  readonly memories?: Pick<MemoryStore, "read" | "unfile">;
   /** When each critter works. Without it, and `emptyFolder`, it only does what it's given. */
   readonly schedules?: ScheduleStore;
   /** What a critter does with its own time. Without it, and `emptyFolder`, it only sees to its needs. */
@@ -214,11 +214,11 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     },
   );
 
-  const { consults, sheets, schedules, ownTime, emptyFolder, agent } = options;
+  const { consults, memories, schedules, ownTime, emptyFolder, agent } = options;
   const launch = agent.kind === "chosen" ? agent.launch : null;
   const answering =
     consults === undefined ||
-    sheets === undefined ||
+    memories === undefined ||
     briefs === undefined ||
     emptyFolder === undefined
       ? null
@@ -231,7 +231,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           runAgent: options.runAgent,
           emptyFolder,
           consults,
-          sheets,
+          memory: () => memories.read(cribId, crewmate.id),
           brief: () => briefs.read(cribId, crewmate.id),
           receive: taskRunner.errands.receive,
           onNote: taskRunner.note,
@@ -268,9 +268,24 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           onNote: taskRunner.note,
         });
 
+  let unfiled = false;
+
   return {
     look: (crib) => {
-      name = crib.critters.find(({ id }) => id === crewmate.id)?.name ?? name;
+      const critter = crib.critters.find(({ id }) => id === crewmate.id);
+
+      name = critter?.name ?? name;
+
+      // Only whoever holds the critter may change what it remembers.
+      if (!unfiled && critter?.runner === options.runner.id) {
+        unfiled = true;
+        memories
+          ?.unfile(cribId, uid, crewmate.id)
+          .catch((error: unknown) =>
+            taskRunner.note(`Couldn't move its memory out of the cabinet: ${messageOf(error)}`),
+          );
+      }
+
       taskRunner.look(crib);
       answering?.look(crib);
       scheduling?.look(crib);

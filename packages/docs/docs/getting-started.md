@@ -75,6 +75,8 @@ back** with what's left, and it takes that up next. See
   8, tell me what's on today". See [When a critter works](./the-meadow.md#when-a-critter-works).
   Under it, **Free will** says how many AI calls a day it may make on
   [its own time](./the-meadow.md#a-critters-own-time).
+- **Memory** beside it is what the critter has learned. Read it, put it right, or tell it something.
+  See [What a critter remembers](./the-meadow.md#what-a-critter-remembers).
 - **Build** walls, doors and windows, and close in rooms.
 - **Buy** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).
 - Put up a **kanban board**, **filing cabinet** or **whiteboard** for agents to keep work, notes and

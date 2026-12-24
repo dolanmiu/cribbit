@@ -107,6 +107,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       editSchedule: async (critterId, edit) => {
         await cribs.schedules.change(cribId, uid, critterId, edit);
       },
+      writeMemory: (critterId, text) => cribs.memories.write(cribId, uid, critterId, text),
       limitFreeWill: async (critterId, dailyLimit) => {
         await cribs.freeWills.change(cribId, uid, critterId, { kind: "limit", dailyLimit });
       },

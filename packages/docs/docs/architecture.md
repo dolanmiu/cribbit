@@ -95,6 +95,7 @@ and the rules are generated from those schemas.
 | `briefs/{critterId}`    | Who a critter is, as its agent's system prompt, and where it works                 |
 | `schedules/{critterId}` | When a critter works and what at, and what someone last asked it to be             |
 | `freeWills/{critterId}` | What a critter chose to do with its own time, and how many calls a day it may make |
+| `memories/{critterId}`  | What a critter remembers between tasks, as its agent wrote it                      |
 | `tasks/{id}`            | One piece of work in a critter's queue, what its agent said of it, and its review  |
 | `furniture/{id}`        | One placed piece of furniture, paid for in the same write                          |
 | `purses/main`           | The crib's acorns, and what last changed them, which the rules check them against  |

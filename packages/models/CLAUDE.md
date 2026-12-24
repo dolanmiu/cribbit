@@ -37,6 +37,7 @@ cribs/{cribId}/plugins/{pluginId}    PluginDocument (a remote MCP server critter
 cribs/{cribId}/chats/{chatId}        ChatDocument (two critters' agents chatting on the bench)
 cribs/{cribId}/schedules/{critterId} ScheduleDocument (when a critter works and what at)
 cribs/{cribId}/freeWills/{critterId} FreeWillDocument (what a critter does with its own time, and its limit)
+cribs/{cribId}/memories/{critterId}  MemoryDocument (what a critter remembers between tasks)
 cribs/{cribId}/consults/{critterId}  ConsultDocument (what a critter last asked another, and the answer)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
@@ -116,6 +117,10 @@ A critter's free will is one document too, under its own id: its person's
 daily limit, the calls it has made since midnight (`callsUntilMs` is the next
 one, so nothing has to reset the count) and its last few choices, newest
 first. `freeWillSettings` holds how often it decides and what it's allowed.
+
+What a critter remembers is one document under its own id (`memories`), all of
+it in one text, since its agent reads it whole and writes it whole. A blank
+one is a critter that has been made to forget; nothing deletes one.
 
 A keepsake is written once and never changed, so it lives in a collection of
 its own rather than on its task, which runners and players keep moving along.

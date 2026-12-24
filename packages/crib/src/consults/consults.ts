@@ -1,9 +1,7 @@
 import { consultSettings } from "@cribbit/models";
 
-import type { Sheet } from "../furniture/sheets";
 import { cutTo } from "../runner/reviews";
 import type { RunningCrib } from "../runningCrib";
-import { memoryNoteId } from "./memoryNote";
 
 /** One critter asking another something, as every reader sees it. */
 export type StoredConsult = {
@@ -54,19 +52,6 @@ export const answerFrom = (said: string): string | null => {
   return answer === "" ? null : cutTo(answer, consultSettings.answerLength);
 };
 
-/** What a critter remembers, if a filing cabinet still standing in `crib` keeps it. */
-const memoryIn = (
-  crib: Pick<RunningCrib, "furniture">,
-  sheets: readonly Sheet[],
-  critterId: string,
-): string | null => {
-  const memory = sheets.find(({ id }) => id === memoryNoteId(critterId));
-
-  return memory !== undefined && crib.furniture.some(({ id }) => id === memory.furnitureId)
-    ? memory.text
-    : null;
-};
-
 /** What a critter finished lately and what its agent said of it, newest first. */
 const workOf = ({ tasks }: Pick<RunningCrib, "tasks">, critterId: string): string[] =>
   tasks
@@ -86,14 +71,14 @@ const workOf = ({ tasks }: Pick<RunningCrib, "tasks">, critterId: string): strin
  * that it would take looking up instead, which is a task to give it.
  */
 export const consultPrompt = (
-  crib: Pick<RunningCrib, "critters" | "tasks" | "furniture">,
+  crib: Pick<RunningCrib, "critters" | "tasks">,
   consult: Pick<StoredConsult, "from" | "to" | "question">,
-  sheets: readonly Sheet[],
+  /** What the critter asked remembers, or `null` with nothing yet. */
+  memory: string | null,
 ): string => {
   const nameOf = (critterId: string): string =>
     crib.critters.find(({ id }) => id === critterId)?.name ?? "a neighbour";
   const asker = nameOf(consult.from);
-  const memory = memoryIn(crib, sheets, consult.to);
   const work = workOf(crib, consult.to);
 
   return [

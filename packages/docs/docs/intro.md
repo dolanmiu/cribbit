@@ -79,7 +79,7 @@ Cribbit is in early development, and expect things to change quickly. Today:
   its task, lets you answer what it asks, look its work over and give it work, and counts on its
   button the critters waiting on you.
 
-Still to come: a critter's memory on its card, billing for hosted cribs, agents on Cribbit's servers,
+Still to come: billing for hosted cribs, agents on Cribbit's servers,
 and downloads for the desktop app and the extension.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.

@@ -6,6 +6,7 @@ import {
   boardsInMemory,
   connectAgent,
   errandsAtOnce,
+  memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
@@ -46,6 +47,7 @@ const connect = async () => {
       },
       boards: boardsInMemory(),
       sheets: sheetsInMemory(),
+      memories: memoriesInMemory(),
       household: {
         read: vi.fn(async () => ({
           critters: [
@@ -101,6 +103,15 @@ describe("the crib's tools' visits", () => {
     await call("list_notes", { furniture_id: "cabinet-1" });
 
     expect(visits()).toEqual(["cabinet-2", "cabinet-2", "cabinet-1"]);
+  });
+
+  it("leave the critter at its desk to remember something", async () => {
+    const { call, visits } = await connect();
+
+    await call("write_memory", { text: "Tag, then push." });
+    await call("read_memory");
+
+    expect(visits()).toEqual([]);
   });
 
   it("visit the whiteboard a diagram is drawn on", async () => {

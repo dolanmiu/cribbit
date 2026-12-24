@@ -214,10 +214,13 @@ again asks for the same agent. Tasks stored before this lack `agent`, which read
 each write fills it in.
 
 Every task's prompt ends by asking its agent to read what its critter remembers with `read_memory`
-as it starts, and to keep what a later task would want to know with `write_memory` as it ends. A
-critter's memory is a note of its own in a filing cabinet (see
+as it starts, and to keep what a later task would want to know with `write_memory` as it ends (see
 [Crib tools](./crib-tools.md#memory)), so what one task's agent learns about the checkout reaches
-the next, which starts a new agent knowing nothing.
+the next, which starts a new agent knowing nothing. A critter's memory is a document of its own,
+`cribs/{cribId}/memories/{critterId}`. It steers an agent on somebody's computer, so the rules let
+only that person change it, as with its description, and an agent goes by it only if its own person
+wrote it (`ownMemory`). A memory kept in a filing cabinet, as they all once were, is moved out by the
+critter's runner the first time it holds the critter (`unfile`), if its own person wrote it.
 
 A task may be a question to look into rather than a change (`scout`), set as it's queued and kept by
 the rules. Its agent is told it can't change anything and to file what it found as a note with

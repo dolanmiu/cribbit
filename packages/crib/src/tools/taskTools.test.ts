@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Household, HouseholdCritter, NewTask } from "../firestore";
 import type { QueuedTask, StoredRunner } from "../runningCrib";
-import { boardsInMemory, connectAgent, sheetsInMemory } from "./agentClient.test-utils";
+import {
+  boardsInMemory,
+  connectAgent,
+  memoriesInMemory,
+  sheetsInMemory,
+} from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 import { sharingLimits } from "./taskTools";
 
@@ -65,6 +70,7 @@ const connect = async (start: Partial<Household> = {}) => {
       keepsakes: { read: vi.fn(), leave: vi.fn(), taskInHand: vi.fn() },
       boards: boardsInMemory(),
       sheets: sheetsInMemory(),
+      memories: memoriesInMemory(),
       household: {
         read: async () => ({
           critters: [critter("pip"), critter("fern"), critter("sample", null)],

@@ -59,6 +59,7 @@ const renderStage = () => {
         writeBrief={vi.fn(async () => {})}
         editSchedule={vi.fn(async () => {})}
         limitFreeWill={vi.fn(async () => {})}
+        writeMemory={vi.fn(async () => {})}
         setHosting={vi.fn(async () => {})}
         setTaskLimit={vi.fn(async () => {})}
         setMergeOnAccept={vi.fn(async () => {})}
@@ -79,7 +80,7 @@ describe("IsometricRtsDemo", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual([
       "Mossbell Meadow",
-      "Pip's needs",
+      "Pip",
     ]);
   });
 
