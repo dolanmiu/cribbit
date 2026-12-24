@@ -12,6 +12,7 @@ export { type Tone, tones } from "./fields";
 export {
   type BlockProblem,
   type BlockReading,
+  describeReading,
   readView,
   type SourceAnswers,
   type ViewReading,
@@ -25,3 +26,5 @@ export {
   type ViewSpec,
   viewSpec,
 } from "./viewSpec";
+export { type ReadSources, SourceTrouble } from "./sourceTrouble";
+export { blocksFrom, chatPageFrom, specFrom } from "./storedText";

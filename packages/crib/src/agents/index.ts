@@ -46,6 +46,7 @@ export {
   type Workplace,
   type Workplaces,
 } from "./workplace";
+export type { ViewKeepingMeans } from "./viewKeeping";
 export { idleWork, type WorkState } from "./workState";
 export { type Gh, type Machine, type Ran } from "./worktrees/machine";
 export { oneAtATime } from "./worktrees/oneAtATime";

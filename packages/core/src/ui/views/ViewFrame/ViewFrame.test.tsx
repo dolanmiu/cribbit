@@ -28,10 +28,34 @@ const show = (state: ViewState, minutesOn = 4) => {
 };
 
 describe("ViewFrame", () => {
+  it("says a service can't be reached, without asking anyone to mend what isn't broken", () => {
+    show({ is: "unreachable", reason: "It needs signing in to." });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Trello couldn’t be reached.");
+    expect(screen.getByRole("alert")).toHaveTextContent("It needs signing in to.");
+    expect(screen.queryByRole("button", { name: /fix/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled();
+  });
+
+  it("promises no next reading while nobody's computer is there to do it", () => {
+    show({ is: "asleep" }, 24 * 60);
+
+    expect(
+      screen.getByText(/^Read at 09:30 on .*24.*Pip’s computer is closed/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Refresh" })).toBeDisabled();
+  });
+
   it("says how fresh the view is, and when it's next read", () => {
     show({ is: "ready" });
 
     expect(screen.getByText("Read 4 min ago, next at 09:45")).toBeInTheDocument();
+  });
+
+  it("names no time gone by for a reading that's late", () => {
+    show({ is: "ready" }, 20);
+
+    expect(screen.getByText("Read 20 min ago, due again now")).toBeInTheDocument();
   });
 
   it("refreshes and builds again when asked, but not while it's busy", async () => {

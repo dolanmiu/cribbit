@@ -1,4 +1,4 @@
-import { type ComponentType, useId } from "react";
+import { type ComponentType, lazy, Suspense, useId } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
 import {
@@ -11,9 +11,9 @@ import {
   tankOf,
 } from "@cribbit/crib";
 import type { PlacedFurniture } from "@cribbit/crib/ground";
-import type { FurnitureKind } from "@cribbit/models";
+import { type FurnitureKind, type PluginPiece, pluginPieces } from "@cribbit/models";
 
-import type { InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
+import type { InhabitedCrib, OpenCrib, PieceViews } from "../../crib/cribSnapshot";
 import type { Household } from "../../critters/critter";
 import { CloseIcon } from "../HudIcon";
 import { BoardKeeping } from "./BoardKeeping/BoardKeeping";
@@ -27,8 +27,10 @@ import { LetterboxFace } from "./LetterboxFace/LetterboxFace";
 import { NotesView } from "./NotesView/NotesView";
 import { PieceAbout } from "./PieceAbout/PieceAbout";
 import { askers, pieceHooks } from "./pieceHooks";
+import type { PieceViewProps } from "./PieceView/PieceView";
 import { PlantFace } from "./PlantFace/PlantFace";
 import { Planting } from "./Planting/Planting";
+import { ShowPlugin } from "./ShowPlugin/ShowPlugin";
 import { TankFace } from "./TankFace/TankFace";
 import { WhiteboardView } from "./WhiteboardView/WhiteboardView";
 
@@ -57,7 +59,32 @@ type PieceCardProps = {
   /** Plants one of the crib's plants in an aquarium, or takes one out. */
   onPlant: OpenCrib["plant"];
   onTakeOutPlant: OpenCrib["takeOutPlant"];
+  /** Follows and changes what pieces show from the crib's plugins. */
+  views: PieceViews;
   onClose: () => void;
+};
+
+/** Stands in for the views' part of the app when it can't be fetched, as after a new version. */
+const Unopened = ({ heading }: PieceViewProps) => (
+  <>
+    {heading}
+    <p className="hud-card__lede">This view couldn't be opened. Reload the page to try again.</p>
+  </>
+);
+
+/** Fetched once a view is first opened, since most of a visit never needs its charts and tables. */
+const PieceView = lazy(() =>
+  import("./PieceView/PieceView").then(
+    (loaded) => ({ default: loaded.PieceView }),
+    () => ({ default: Unopened }),
+  ),
+);
+
+/** Whether a piece can show a plugin: any that a plugin's tools can be used at. */
+const takesViews = (
+  piece: PlacedFurniture,
+): piece is PlacedFurniture & { readonly kind: PluginPiece } => {
+  return (pluginPieces as readonly FurnitureKind[]).includes(piece.kind);
 };
 
 /** The pieces whose hook has a face of its own, drawn as the thing it is. */
@@ -85,7 +112,8 @@ const keepersLede = {
  * read: a calendar's today, a letterbox's letters, a plant's progress, a
  * board's cards, a filing cabinet's notes, a whiteboard's diagrams, what's
  * in a fridge, freezer or pantry, and how well a tank is kept and what's
- * planted in it. Under that is what the piece is for, who's at it and what
+ * planted in it. A piece with a view shows that instead, and whatever the
+ * crib keeps there under it. Under that is what the piece is for, who's at it and what
  * it's worth, or for a treasure, what turned it up.
  *
  * A hook's face also says how an agent wired it and asks a critter's agent to
@@ -107,11 +135,18 @@ export const PieceCard = ({
   onKeepTank,
   onPlant,
   onTakeOutPlant,
+  views,
   onClose,
 }: PieceCardProps) => {
   const titleId = useId();
-  const { name, keeps, holds, habitat } = furnitureSpecs[piece.kind];
-  const rows = pieceHooks(piece, crib);
+  const { name, holds, habitat, ...spec } = furnitureSpecs[piece.kind];
+  const view = crib.views.find(({ furnitureId }) => furnitureId === piece.id);
+  const keepsAny = [...crib.boards.cards, ...crib.sheets].some(
+    ({ furnitureId }) => furnitureId === piece.id,
+  );
+  // A view stands in for a board or cabinet with nothing in it, and for a hook, which it fills in.
+  const keeps = view === undefined || keepsAny ? spec.keeps : undefined;
+  const rows = view === undefined ? pieceHooks(piece, crib) : [];
   const canAsk = askers(crib.critters);
   const board = boardOf(piece.id, crib.boards);
   const Face = hookFaces[piece.kind];
@@ -119,30 +154,50 @@ export const PieceCard = ({
     (id) => crib.critters.find((critter) => critter.id === id)?.name ?? [],
   );
 
+  const heading = (
+    <header className="hud-head">
+      <h2 className="hud-head__name" id={titleId}>
+        {name}
+      </h2>
+      <Button
+        aria-label={`Close the ${name}'s card`}
+        className="hud-head__close"
+        onClick={onClose}
+        size="icon-sm"
+        variant="ghost"
+      >
+        <CloseIcon />
+      </Button>
+    </header>
+  );
+  const ownFace =
+    Face !== undefined
+      ? piece.kind
+      : (keeps ?? (holds !== undefined ? "larder" : habitat !== undefined ? "tank" : "none"));
+
   return (
     <section
-      aria-labelledby={titleId}
+      aria-label={view === undefined ? undefined : name}
+      aria-labelledby={view === undefined ? titleId : undefined}
       className="hud-card piece-card"
-      data-face={
-        Face !== undefined
-          ? piece.kind
-          : (keeps ?? (holds !== undefined ? "larder" : habitat !== undefined ? "tank" : "none"))
-      }
+      data-face={view === undefined ? ownFace : "view"}
     >
-      <header className="hud-head">
-        <h2 className="hud-head__name" id={titleId}>
-          {name}
-        </h2>
-        <Button
-          aria-label={`Close the ${name}'s card`}
-          className="hud-head__close"
-          onClick={onClose}
-          size="icon-sm"
-          variant="ghost"
-        >
-          <CloseIcon />
-        </Button>
-      </header>
+      {view === undefined ? (
+        heading
+      ) : (
+        <Suspense fallback={heading}>
+          <PieceView
+            askers={canAsk}
+            crib={crib}
+            heading={heading}
+            onClose={onClose}
+            onQueue={onQueue}
+            piece={piece}
+            view={view}
+            views={views}
+          />
+        </Suspense>
+      )}
 
       {keeps === "board" && (
         <>
@@ -228,6 +283,10 @@ export const PieceCard = ({
               : "Wiring a hook, and looking it up again, are tasks for that critter's agent."}
           </p>
         </>
+      )}
+
+      {view === undefined && takesViews(piece) && (
+        <ShowPlugin askers={canAsk} crib={crib} onQueue={onQueue} piece={piece} />
       )}
 
       <Errands

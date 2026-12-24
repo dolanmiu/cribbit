@@ -4,7 +4,8 @@ import { checkoutCritter } from "@cribbit/crib";
 import { type AgentChoice, knownAgents, type WorkState } from "@cribbit/crib/agents";
 
 import type { Account } from "../account/account";
-import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
+import type { CribSnapshot } from "../crib/cribSnapshot";
+import type { CribStore } from "../crib/cribStore";
 import { type AddedCheckout, type Checkouts, CheckoutsContext } from "./CheckoutsContext";
 import {
   rememberAgent,
@@ -184,6 +185,7 @@ export const ComputerCheckouts = ({
           cribs={cribs}
           machine={computer.machine}
           hostCribTools={computer.hostCribTools}
+          readPlugins={computer.readPlugins}
           relayPlugins={computer.relayPlugins}
           signIntoPlugins={computer.signIntoPlugins}
           worktreesFolder={computer.worktreesFolder}

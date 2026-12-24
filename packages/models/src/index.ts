@@ -139,3 +139,5 @@ export {
 } from "./task";
 export type { UserDocument } from "./user";
 export { userSchema } from "./user";
+export type { ViewAskDocument, ViewDocument, ViewReadingDocument, ViewTrouble } from "./view";
+export { viewAskSchema, viewReadingSchema, viewSchema, viewSettings, viewTroubles } from "./view";

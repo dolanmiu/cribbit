@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
-import type { CribStore, OpenCrib } from "../../crib/cribSnapshot";
+import type { OpenCrib } from "../../crib/cribSnapshot";
+import type { CribStore } from "../../crib/cribStore";
 import { createFakeCribs } from "../../crib/fakeCribs.test-utils";
 import { sampleCrib } from "../../crib/sampleCrib.test-utils";
 import { createFakePeople } from "../../people/fakePeople.test-utils";

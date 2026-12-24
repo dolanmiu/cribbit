@@ -12,6 +12,7 @@ import {
   type StoredPlanting,
   type StoredSchedule,
   type StoredTank,
+  type StoredView,
   type Tallies,
 } from "@cribbit/crib";
 import {
@@ -28,6 +29,7 @@ import {
   createScheduleStore,
   createSheetStore,
   createTankStore,
+  createViewStore,
   planOf,
   type Purse,
   purseOf,
@@ -43,7 +45,7 @@ import type { BuildPlan, PlacedFurniture } from "@cribbit/crib/ground";
 import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
 
 import type { CribMember } from "../cribMember";
-import type { CribStore } from "../cribSnapshot";
+import type { CribStore } from "../cribStore";
 import { watchMembers } from "./members";
 
 /**
@@ -64,13 +66,14 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   const sheetStore = createSheetStore(db);
   const tankStore = createTankStore(db);
   const petStore = createPetStore(db);
+  const viewStore = createViewStore(db);
 
   // The crib as runners see it (its larder too), its plan, its furniture,
   // its purse and its tallies are held back until all have reported once,
   // so the meadow never opens half-loaded, buys from a purse it hasn't
   // heard, takes the tallies it first hears for treasures just found, or
   // orders into a larder it thinks is empty; hooks, boards, sheets,
-  // keepsakes, chats, consults, plugins, briefs, schedules, free wills, memories, members, tanks and
+  // keepsakes, chats, consults, plugins, briefs, schedules, free wills, memories, members, tanks, views and
   // what's planted where only add to it, so they follow when heard: a tank not heard yet shows
   // freshly kept, and bare.
   return (cribId, onChange, onError) => {
@@ -91,6 +94,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
     let members: readonly CribMember[] = [];
     let tanks: readonly StoredTank[] = [];
     let plantings: readonly StoredPlanting[] = [];
+    let views: readonly StoredView[] = [];
     let purse: Purse | undefined;
     let tallies: Tallies | undefined;
     const report = () => {
@@ -121,6 +125,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
           tallies,
           tanks,
           plantings,
+          views,
         });
       }
     };
@@ -243,6 +248,14 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
         cribId,
         (planted) => {
           plantings = planted;
+          report();
+        },
+        onError,
+      ),
+      viewStore.watch(
+        cribId,
+        (built) => {
+          views = built;
           report();
         },
         onError,

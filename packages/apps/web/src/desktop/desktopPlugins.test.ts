@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { StoredPlugin } from "@cribbit/crib/firestore";
+import { viewSpec } from "@cribbit/crib/views";
+
 /** The desktop app's side, in the test: the sign-ins file, and the app's own `fetch`. */
 const tauri = vi.hoisted(() => {
   let stored: string | null = null;
@@ -110,6 +113,24 @@ describe("desktopPlugins", () => {
     expect(tauri.fetch).toHaveBeenCalledWith(
       notion.url,
       expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("reads a plugin for a view through the app's own fetch, saying when it needs signing in to", async () => {
+    const spec = viewSpec.parse({
+      title: "The week",
+      everyMinutes: 15,
+      sources: { events: { plugin: "Notion", tool: "list_events" } },
+      blocks: [{ kind: "list", data: `{ "items": [] }` }],
+    });
+    const plugin = { id: "p1", name: "Notion", url: notion.url, piece: "calendar", addedAtMs: 1 };
+
+    await expect(desktopPlugins().readPlugins([plugin as StoredPlugin], spec)).rejects.toThrow(
+      /sign/i,
+    );
+    expect(tauri.fetch).toHaveBeenCalledWith(
+      expect.stringContaining(notion.url),
+      expect.anything(),
     );
   });
 

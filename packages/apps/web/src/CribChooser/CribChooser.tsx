@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useSignedIn } from "../account/AccountContext";
-import type { CribStore } from "../crib/cribSnapshot";
+import type { CribStore } from "../crib/cribStore";
 import { MeadowNotice } from "../MeadowBackdrop/MeadowBackdrop";
 import type { People } from "../people/people";
 import { type CribChoice, CribChoiceProvider } from "./CribChoiceContext";

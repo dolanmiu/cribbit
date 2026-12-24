@@ -127,7 +127,14 @@ Crypto, which both have too.
   `blockData.ts` is what each component is given, forgiving about how a
   service writes a date or a number; `readView` works a recipe out within
   limits and either reads every block or says why it's broken, so a renamed
-  field is never drawn as an empty calendar.
+  field is never drawn as an empty calendar (`lostNames.ts` tells that from a
+  list with nothing in it). `takeReading` reads one end to end from a
+  `ReadSources`, filling in its arguments' dates (`sourceArguments.ts`), and
+  says whether trouble means it has `changed` or is only `unreachable`.
+  `viewGuide` is what an agent reads to build one, its shapes written out from
+  the checks themselves (`shapeOf`), and `viewTasks.ts` the tasks that ask it
+  to. `storedText.ts` reads what's stored, which needs zod;
+  `storedView.ts` doesn't, so the store and the web app's main bundle use only that.
   `@cribbit/crib/testing/sampleViews` is seven made-up services with their
   recipes.
 - `treasures/treasures.ts` says which treasures a crib has found from its
@@ -301,6 +308,13 @@ Crypto, which both have too.
   and back. `lineTransport` is the tools' end of that pipe, one message a
   line, whichever runner reads the lines off it. Test the tools over a real
   MCP exchange with the server SDK's `InMemoryTransport`.
+- `plugins/sourceReader.ts` reads a view's sources from the crib's plugins
+  (`createSourceReader`), signed in as this computer is, and only ever with
+  tools that read (`readingTools.ts`: what the plugin says of a tool, or else
+  its name). `agents/viewKeeping.ts` keeps a critter's views current with it
+  (`startViewKeeping`, from `startCrewmate`), answers what people ask of them,
+  and queues a task to mend one whose service has changed.
+  `firestore/viewStore.ts` writes a recipe, its readings and those asks.
 - `plugins/pluginRelay.ts` passes the crib's plugins on to an agent through
   its critter (`createPluginRelay`): it connects to each server, and hosts
   one of its own offering the same tools, each used once the critter is at

@@ -8,7 +8,8 @@ import type { Account } from "../../account/account";
 import { useSignedIn } from "../../account/AccountContext";
 import { ComputerCheckouts } from "../../checkouts/ComputerCheckouts";
 import { useThisComputer } from "../../checkouts/thisComputer";
-import type { CribStore, InhabitedCrib, OpenCrib } from "../../crib/cribSnapshot";
+import type { InhabitedCrib, OpenCrib, PieceViews } from "../../crib/cribSnapshot";
+import type { CribStore } from "../../crib/cribStore";
 import { useCribRunner } from "../../crib/runner/useCribRunner";
 import { type CribState, useCrib } from "../../crib/useCrib";
 import { useOwnersTimeZone } from "../../crib/useOwnersTimeZone";
@@ -87,6 +88,16 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
 
   useCribRunner(cribs, crib, account);
   useOwnersTimeZone(cribs, crib, uid);
+  // Apart from the rest, which change as the crib does: an open view follows its reading through these.
+  const views = useMemo(
+    (): PieceViews => ({
+      follow: (furnitureId, onChange) =>
+        cribs.views.watchReading(cribId, furnitureId, onChange, reportFailedWrite),
+      ask: (view, older) => cribs.views.ask(cribId, uid, view, older),
+      takeDown: (view) => cribs.views.remove(cribId, view),
+    }),
+    [cribs, cribId, uid],
+  );
   const writes = useMemo(
     (): Omit<OpenCrib, "crib" | "queueTask" | "reviewTask"> => ({
       setClock: (clock) => {
@@ -108,6 +119,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
         await cribs.schedules.change(cribId, uid, critterId, edit);
       },
       writeMemory: (critterId, text) => cribs.memories.write(cribId, uid, critterId, text),
+      views,
       limitFreeWill: async (critterId, dailyLimit) => {
         await cribs.freeWills.change(cribId, uid, critterId, { kind: "limit", dailyLimit });
       },

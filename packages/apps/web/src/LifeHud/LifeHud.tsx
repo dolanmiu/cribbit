@@ -92,6 +92,7 @@ export type HudMeadow = Pick<
   | "takeOutPlant"
   | "adoptPet"
   | "renamePet"
+  | "views"
 >;
 
 /**
@@ -234,6 +235,7 @@ export const LifeHud = ({
             piece={chosen.piece}
             sender={selected.id}
             using={chosen.using}
+            views={meadow.views}
           />
         )}
         {mode === "live" && chosen.piece === null && chosen.flower !== null && (

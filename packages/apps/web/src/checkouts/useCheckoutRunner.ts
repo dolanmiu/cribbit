@@ -21,7 +21,8 @@ import {
 import { runnerSettings } from "@cribbit/models";
 
 import type { Account } from "../account/account";
-import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
+import type { CribSnapshot } from "../crib/cribSnapshot";
+import type { CribStore } from "../crib/cribStore";
 import type { BeyondTasks } from "./rememberedCheckouts";
 import type { ThisComputer } from "./thisComputer";
 
@@ -43,6 +44,7 @@ export type CheckoutRunnerOptions = {
   readonly hostCribTools: ThisComputer["hostCribTools"];
   readonly signIntoPlugins: ThisComputer["signIntoPlugins"];
   readonly relayPlugins: ThisComputer["relayPlugins"];
+  readonly readPlugins: ThisComputer["readPlugins"];
   /** Git and the rest, to measure what each task did and keep worktrees for pull requests. */
   readonly machine: ThisComputer["machine"];
   readonly worktreesFolder: ThisComputer["worktreesFolder"];
@@ -98,6 +100,7 @@ export const useCheckoutRunner = ({
   hostCribTools,
   signIntoPlugins,
   relayPlugins,
+  readPlugins,
   machine,
   worktreesFolder,
   chatFolder,
@@ -182,6 +185,8 @@ export const useCheckoutRunner = ({
         plugins: () => latest.current.plugins,
         signIntoPlugins,
         relayPlugins,
+        readPlugins,
+        viewKeeping: { views: cribs.views, setHook: cribs.setHook, queue: cribs.queue },
         plan: () => latest.current.plan,
         signInNote: (name) =>
           `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}" in a terminal on this computer.`,
@@ -259,6 +264,7 @@ export const useCheckoutRunner = ({
     hostCribTools,
     signIntoPlugins,
     relayPlugins,
+    readPlugins,
     machine,
     worktreesFolder,
     chatFolder,

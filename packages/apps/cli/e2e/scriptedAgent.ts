@@ -6,6 +6,8 @@
  * - **"Fix the clock"** asks to run a command. Allowed, it starts a program
  *   in the background, as an agent starting a dev server does, appends to
  *   `clock.txt`, commits it, and says it's done. Refused, it says so.
+ * - **A task about a view** builds it from the plugin Post, with the crib's
+ *   own tools, and says what they said.
  * - **Anything else** starts a program in the background and says it's
  *   waiting, then works until it's stopped. A
  *   message someone sends it is its next prompt, which it answers with what
@@ -19,6 +21,7 @@
 import {
   agent,
   type AgentContext,
+  type McpServer,
   methods,
   ndJsonStream,
   PROTOCOL_VERSION,
@@ -28,8 +31,13 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { Readable, Writable } from "node:stream";
 
+import { buildView, isAboutView } from "./buildView.ts";
+
 /** Where each session works, from `session/new`. */
 const folders = new Map<string, string>();
+
+/** The tools each session was given, from the same. */
+const toolsOf = new Map<string, readonly McpServer[]>();
 
 /** Ends the turn under way as cancelled, once the client asks. */
 let onCancel = (): void => {};
@@ -103,6 +111,7 @@ const app = agent({ name: "scripted" })
     const sessionId = `session-${folders.size + 1}`;
 
     folders.set(sessionId, params.cwd);
+    toolsOf.set(sessionId, params.mcpServers);
     return { sessionId };
   })
   .onNotification(methods.agent.session.cancel, () => onCancel())
@@ -118,6 +127,11 @@ const app = agent({ name: "scripted" })
 
     if (prompt.includes("Fix the clock")) {
       await fixTheClock(client, sessionId, folders.get(sessionId) ?? ".");
+      return { stopReason: "end_turn" as const };
+    }
+
+    if (isAboutView(prompt)) {
+      await say(client, sessionId, await buildView(prompt, toolsOf.get(sessionId) ?? []));
       return { stopReason: "end_turn" as const };
     }
 

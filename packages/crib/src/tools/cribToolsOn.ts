@@ -11,7 +11,9 @@ import {
   createMemoryStore,
   createSheetStore,
   createTaskWrites,
+  createViewStore,
 } from "../firestore";
+import type { ReadSources } from "../views/sourceTrouble";
 import { createCribTools } from "./cribTools";
 import type { HostedTools } from "./toolsBridge";
 
@@ -27,9 +29,14 @@ export type CribToolsFor = {
  * Hosts the crib's tools on this computer for the agent working for
  * `who.critterId`, and says how the agent reaches them. The terminal and the
  * desktop app each host them their own way, and each tool waits on the
- * critter's `errands` to be used.
+ * critter's `errands` to be used. `readSources` reads the crib's plugins as
+ * this computer is signed in to them, for the agent to build views with.
  */
-export type HostCribTools = (who: CribToolsFor, errands: ToolErrands) => Promise<HostedTools>;
+export type HostCribTools = (
+  who: CribToolsFor,
+  errands: ToolErrands,
+  readSources?: ReadSources,
+) => Promise<HostedTools>;
 
 /**
  * Makes the crib's tools afresh for each agent that connects, reading and
@@ -41,6 +48,7 @@ export const cribToolsOn = (
   db: Firestore,
   who: CribToolsFor,
   errands?: ToolErrands,
+  readSources?: ReadSources,
 ): (() => McpServer) => {
   const store = createFurnishingsStore(db);
   const keepsakes = createKeepsakeStore(db);
@@ -50,6 +58,7 @@ export const cribToolsOn = (
   const household = createHouseholdStore(db);
   const tasks = createTaskWrites(db);
   const consults = createConsultStore(db);
+  const views = createViewStore(db);
 
   return () =>
     createCribTools({
@@ -62,6 +71,8 @@ export const cribToolsOn = (
       household,
       tasks,
       consults,
+      views,
+      readSources,
       newId: () => crypto.randomUUID(),
       errands,
     });

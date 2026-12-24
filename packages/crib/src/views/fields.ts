@@ -38,7 +38,8 @@ export const when = z
   .string()
   .refine((value) => /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(Date.parse(value)), {
     message: "Expected a date such as 2026-12-24 or 2026-12-24T09:30:00Z",
-  });
+  })
+  .describe("date");
 
 export const maybeWhen = z.preprocess(
   (value) => (value === null || value === "" ? undefined : value),

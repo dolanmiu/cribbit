@@ -5,7 +5,7 @@ import { AccountProvider } from "./account/AccountContext";
 import { type AccountState, useAccount } from "./account/useAccount";
 import { type ThisComputer, ThisComputerContext } from "./checkouts/thisComputer";
 import { ConnectPage } from "./ConnectPage/ConnectPage";
-import type { CribStore } from "./crib/cribSnapshot";
+import type { CribStore } from "./crib/cribStore";
 import { CribChooser } from "./CribChooser/CribChooser";
 import { inviteCodeIn } from "./people/inviteLinks";
 import type { People } from "./people/people";

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 title: Crib tools
 ---
 
@@ -72,6 +72,34 @@ where it comes from and it can be looked up again.
 
 A **text** hook takes a short line, a **count** hook a whole number, and a **level** hook a whole
 number from 0 to 100.
+
+## Views
+
+A [view](./views.md) shows what a plugin holds on a piece of furniture. The agent builds it once, as
+a recipe, and the runner reads it from then on with no agent.
+
+### `view_guide`
+
+Says how to build a view for one piece: what a recipe is, what each kind of block draws and the
+fields it wants, and an example. Read-only.
+
+### `read_view`
+
+Gives a piece's view as it stands: what it was asked to show, its recipe and what went wrong if it
+couldn't be read, for mending it. Read-only.
+
+### `show_view`
+
+Puts a view up on a piece, in place of any it had. It's read for real first. If that fails, nothing
+changes, and the agent is told why and shown the start of what the service answered.
+
+| Input          | Type   | What it is                                               |
+| -------------- | ------ | -------------------------------------------------------- |
+| `furniture_id` | string | The piece's id, from `list_furniture`                    |
+| `asked`        | string | What it was asked to show, for building it again by      |
+| `view`         | object | The recipe: `title`, `everyMinutes`, `sources`, `blocks` |
+
+`cribbit mcp` doesn't serve these three, since it reads no plugins of its own.
 
 ## Keepsakes
 

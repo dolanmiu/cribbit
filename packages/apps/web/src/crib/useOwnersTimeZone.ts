@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { ownTimeZone, type RunningCrib } from "@cribbit/crib";
 
-import type { CribStore } from "./cribSnapshot";
+import type { CribStore } from "./cribStore";
 
 /**
  * Keeps the crib's daylight on its owner's own clock. While the owner has the

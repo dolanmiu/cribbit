@@ -17,6 +17,7 @@ import {
   createScheduleStore,
   createTankStore,
   createTaskWrites,
+  createViewStore,
   freshTank,
   homeCrib,
   listMemberships,
@@ -36,7 +37,7 @@ import {
 } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
-import type { CribStore } from "../cribSnapshot";
+import type { CribStore } from "../cribStore";
 import { followCrib } from "./followCrib";
 import { foundCrib } from "./founding";
 import { createPlanWrites } from "./planWrites";
@@ -79,6 +80,8 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
     schedules: createScheduleStore(db),
     freeWills: createFreeWillStore(db),
     memories: createMemoryStore(db),
+    views: createViewStore(db),
+    setHook: furnishings.setHook,
     async openCrib(account, preferred) {
       const memberships = await listMemberships(db, account.uid);
       const chosen =

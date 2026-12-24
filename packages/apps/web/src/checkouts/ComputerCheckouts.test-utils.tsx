@@ -6,7 +6,8 @@ import { vi } from "vitest";
 import type { AgentTurns, Machine } from "@cribbit/crib/agents";
 
 import { pip } from "../account/fakeAccounts.test-utils";
-import type { CribSnapshot, CribStore } from "../crib/cribSnapshot";
+import type { CribSnapshot } from "../crib/cribSnapshot";
+import type { CribStore } from "../crib/cribStore";
 import { createFakeCribs } from "../crib/fakeCribs.test-utils";
 import { whereCrittersRun } from "../crib/runner/whereCrittersRun";
 import { sampleCrib, sampleRunner } from "../crib/sampleCrib.test-utils";
@@ -44,6 +45,7 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
       needSignIn: [],
     })),
     // Each plugin answers, and is passed on just as it is.
+    readPlugins: vi.fn<ThisComputer["readPlugins"]>(async () => ({})),
     relayPlugins: vi.fn<ThisComputer["relayPlugins"]>(async (plugins) => ({
       servers: plugins.map(({ server }) => server),
       problems: [],

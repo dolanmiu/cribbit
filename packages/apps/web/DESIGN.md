@@ -210,7 +210,7 @@ What a piece of furniture holds, written out in full. The card isn't drawn to lo
 
 ### Views
 
-A piece wired to a service shows a view: blocks from the kit in `packages/core/src/ui/views`, laid out by an agent and filled with the service's data. The blocks are headline figures, a calendar, a board, a table, a chat, charts, departures, weather and a list. They're Almanac's own components, so a view is never styled by whoever built it. Its frame says how fresh the data is, and has the button that asks for it to be built again. See `npm run gallery --workspace @cribbit/core`.
+A piece wired to a service shows a view: blocks from the kit in `packages/core/src/ui/views`, laid out by an agent and filled with the service's data. The blocks are headline figures, a calendar, a board, a table, a chat, charts, departures, weather and a list. They're Almanac's own components, so a view is never styled by whoever built it. Its frame says how fresh the data is, and has the button that asks for it to be built again. In a piece's card the frame is the card's own top, reaching its edges, and stays put as the card scrolls; under it, in the crib's own voice, is who built it and what it was asked to show. See `npm run gallery --workspace @cribbit/core`.
 
 ### Shops
 

@@ -262,6 +262,7 @@ describe("startTerminal", () => {
     expect(host).toHaveBeenCalledWith(
       expect.objectContaining({ critterId: checkout.home }),
       expect.objectContaining({ goTo: expect.any(Function) }),
+      expect.any(Function),
     );
 
     await stop();

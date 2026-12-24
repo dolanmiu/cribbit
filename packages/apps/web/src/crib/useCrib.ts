@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 import type { Account } from "../account/account";
-import { type CribStore, type InhabitedCrib, isInhabited } from "./cribSnapshot";
+import { type InhabitedCrib, isInhabited } from "./cribSnapshot";
+import type { CribStore } from "./cribStore";
 
 /** Where opening a person's crib has got to. */
 export type CribState =

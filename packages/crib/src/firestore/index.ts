@@ -88,6 +88,7 @@ export {
   type TaskReviewing,
   type TaskWrites,
 } from "./taskWrites";
+export { createViewStore, type FailedTry, viewsOf, type ViewStore } from "./viewStore";
 export { planOf, watchPlan } from "./planStore";
 export { watchRunningCrib } from "./watchRunningCrib";
 export type { StandingPiece } from "../runningCrib";

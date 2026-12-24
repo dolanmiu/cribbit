@@ -10,8 +10,10 @@ import type { ScheduleStore } from "../firestore/scheduleStore";
 import { furnitureSpecs } from "../furniture/catalogue";
 import type { BuildPlan } from "../ground/plan/buildPlan";
 import type { PluginRelay, RelayPlugins } from "../plugins/pluginRelay";
+import type { ReadPlugins } from "../plugins/sourceReader";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { HostCribTools } from "../tools/cribToolsOn";
+import type { ReadSources } from "../views/sourceTrouble";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
 import { startAnswering } from "./answering";
@@ -21,6 +23,7 @@ import { pluginServers } from "./pluginServers";
 import { startScheduling } from "./scheduling";
 import { createTaskRunner } from "./taskRunner";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
+import { startViewKeeping, type ViewKeepingMeans } from "./viewKeeping";
 import { ownPlace, type Workplaces } from "./workplace";
 import type { WorkState } from "./workState";
 
@@ -66,6 +69,10 @@ export type CrewmateOptions = {
   readonly signIntoPlugins?: (servers: readonly McpServer[]) => Promise<SignedIn>;
   /** Passes the plugins on through the critter, which walks to where each is used. */
   readonly relayPlugins: RelayPlugins;
+  /** Reads what the crib's plugins hold for the views its agent builds, from this computer. */
+  readonly readPlugins: ReadPlugins;
+  /** What keeps the views its agent builds current. Without it, nothing reads them again. */
+  readonly viewKeeping?: ViewKeepingMeans;
   /** The walls the household has built, as they now stand, which the critter walks round. */
   readonly plan?: () => BuildPlan;
   /** What to tell someone of a plugin that needs them to sign in, by the runner's own means. */
@@ -102,8 +109,9 @@ const messageOf = (error: unknown): string => {
  *
  * It answers its neighbours too, when their critters walk over to ask
  * something (`startAnswering`), whether or not it has a task in hand, keeps
- * to the schedule its person gave it (`startScheduling`), and with nothing to
- * do, decides for itself what to do about it (`startOwnTime`).
+ * to the schedule its person gave it (`startScheduling`), keeps the views its
+ * agent built current (`startViewKeeping`), and with nothing to do, decides
+ * for itself what to do about it (`startOwnTime`).
  */
 export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
   const { cribId, uid, crewmate, briefs } = options;
@@ -201,9 +209,12 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
       options.onWork(work);
     },
   });
+  const readSources: ReadSources = (spec, older) =>
+    options.readPlugins(options.plugins?.() ?? [], spec, older);
   const hosting = options.hostCribTools(
     { cribId, critterId: crewmate.id, uid },
     taskRunner.errands,
+    readSources,
   );
   // Tools that couldn't be hosted leave the agent with its plugins, and say so once.
   const cribTools = hosting.then(
@@ -268,6 +279,18 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           onNote: taskRunner.note,
         });
 
+  const keepingViews =
+    options.viewKeeping === undefined
+      ? null
+      : startViewKeeping({
+          ...options.viewKeeping,
+          cribId,
+          critterId: crewmate.id,
+          uid,
+          runnerId: options.runner.id,
+          readSources,
+          onNote: taskRunner.note,
+        });
   let unfiled = false;
 
   return {
@@ -290,10 +313,12 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
       answering?.look(crib);
       scheduling?.look(crib);
       onItsOwn?.look(crib);
+      keepingViews?.look(crib);
     },
     answer: taskRunner.answer,
     note: taskRunner.note,
     stop: async () => {
+      keepingViews?.stop();
       await Promise.all([
         taskRunner.stop(),
         answering?.stop(),

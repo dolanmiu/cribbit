@@ -31,6 +31,9 @@ export type RootFunctions = {
   readonly isTask: BooleanFunction;
   readonly isFurniture: BooleanFunction;
   readonly isHook: BooleanFunction;
+  readonly isView: BooleanFunction;
+  readonly isViewReading: BooleanFunction;
+  readonly isViewAsk: BooleanFunction;
   readonly isKeepsake: BooleanFunction;
   readonly isBoard: BooleanFunction;
   readonly isCard: BooleanFunction;

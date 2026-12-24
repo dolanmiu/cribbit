@@ -35,6 +35,9 @@ import {
   tankSchema,
   taskSchema,
   userSchema,
+  viewAskSchema,
+  viewReadingSchema,
+  viewSchema,
 } from "@cribbit/models";
 
 import { type BooleanFunction, documentPath, rule, signedInUid, source } from "./conditions";
@@ -231,6 +234,18 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isHook(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), hookSchema)));
+  }
+
+  get isView(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), viewSchema)));
+  }
+
+  get isViewReading(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), viewReadingSchema)));
+  }
+
+  get isViewAsk(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), viewAskSchema)));
   }
 
   get isKeepsake(): BooleanFunction {

@@ -1,26 +1,12 @@
-import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { promisify } from "node:util";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { rm } from "node:fs/promises";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { answerQuestion, createTaskWrites } from "@cribbit/crib/firestore";
 import type { AgentQuestion, TaskDocument } from "@cribbit/models";
 
+import { git, makeRunFolder, until } from "./checkout";
 import { crittersOf, foundCrib, type Person, signUp, taskOf } from "./emulators";
 import { isRunning, marked, type RunningTerminal, startTerminal } from "./terminal";
-
-const run = promisify(execFile);
-
-const git = async (cwd: string, args: readonly string[]): Promise<string> =>
-  (
-    await run("git", ["-c", "user.name=Sam", "-c", "user.email=sam@example.com", ...args], { cwd })
-  ).stdout.trim();
-
-/** Checks `check` until it passes, for what the terminal does in its own time. */
-const until = <T>(check: () => Promise<T>, timeout = 60_000): Promise<T> =>
-  vi.waitFor(check, { timeout, interval: 250 });
 
 let folder = "";
 let checkout = "";
@@ -89,17 +75,7 @@ const allStopped = async (before: readonly number[] = []): Promise<void> => {
 };
 
 beforeAll(async () => {
-  folder = await realpath(await mkdtemp(join(tmpdir(), "cribbit-e2e-")));
-  checkout = join(folder, "meadow");
-  trail = join(folder, "trail");
-  await mkdir(trail);
-  await git(folder, ["init", "-q", "-b", "main", "meadow"]);
-  await writeFile(join(checkout, "clock.txt"), "ticks\n");
-  await git(checkout, ["add", "."]);
-  await git(checkout, ["commit", "-qm", "First"]);
-
-  configDir = join(folder, "config");
-
+  ({ folder, checkout, trail, configDir } = await makeRunFolder());
   person = await signUp(configDir);
   cribId = await foundCrib(person);
   terminal = startTerminal(["--crew", "3", "--no-refresh", "--no-chats"], {

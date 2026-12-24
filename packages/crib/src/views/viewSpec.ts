@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { limits } from "@cribbit/models";
+
 import { blockKinds, formats } from "./blockData";
 
 /** How much of a view's width a block takes, when there's width to share. */
@@ -10,14 +12,14 @@ export const chartForms = ["line", "columns", "ranking"] as const;
 
 const source = z.object({
   /** The plugin the tool belongs to, by the name the crib knows it by. */
-  plugin: z.string().max(80),
-  tool: z.string().max(120),
+  plugin: z.string().max(80).describe("The plugin, by the name its tools are listed under"),
+  tool: z.string().max(120).describe("One of its tools that only reads"),
   /**
    * What the tool is called with. Text such as `{{today}}` or `{{today+7}}` is
-   * worked out at each reading, so a view of this week is still of this week
-   * next week.
+   * worked out at each reading (`fillArguments`), so a view of this week is
+   * still of this week next week.
    */
-  arguments: z.record(z.string(), z.unknown()),
+  arguments: z.record(z.string(), z.unknown()).default({}),
 });
 
 const block = z.object({
@@ -25,13 +27,23 @@ const block = z.object({
   title: z.string().max(80).optional(),
   width: z.enum(blockWidths).default("full"),
   /** A JSONata expression over the sources' answers, giving what this kind draws. */
-  data: z.string().max(6000),
+  data: z.string().max(6000).describe("JSONata over the sources, by name, giving the kind's shape"),
   /** Only for a calendar: how it opens. */
   opens: z.enum(["week", "month", "agenda"]).optional(),
   /** Only for a chart. */
   form: z.enum(chartForms).optional(),
   /** Only for a chart: how its amounts are written. */
   format: z.enum(formats).optional(),
+});
+
+/**
+ * What the piece itself shows in the meadow, worked out at each reading: one
+ * of its hooks, such as today's events on the calendar's page. It keeps a hook
+ * current without an agent's turn each time.
+ */
+const glance = z.object({
+  hook: z.string().max(limits.name),
+  data: z.string().max(2000).describe("JSONata over the sources, giving the hook's value"),
 });
 
 /**
@@ -46,6 +58,7 @@ export const viewSpec = z.object({
   everyMinutes: z.number().int().min(1).max(1440),
   /** The currency its money is in, as a code such as `GBP`. */
   currency: z.string().length(3).optional(),
+  glance: glance.optional(),
   sources: z.record(z.string().regex(/^[a-z][a-zA-Z0-9]*$/), source),
   blocks: z.array(block).min(1).max(12),
 });
