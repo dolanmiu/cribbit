@@ -11,7 +11,8 @@ import {
 } from "@cribbit/models";
 
 import { restoredOver, samePlan } from "../building/plan/planHistory";
-import type { CribSnapshot, CribStore } from "./cribSnapshot";
+import type { CribSnapshot } from "./cribSnapshot";
+import type { CribStore } from "./cribStore";
 import { rebaseEdit } from "./planEdits";
 import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
 
@@ -320,6 +321,24 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       write: vi.fn<CribStore["memories"]["write"]>(async () => {}),
       unfile: vi.fn<CribStore["memories"]["unfile"]>(async () => {}),
     },
+    // Nor does any piece show a view.
+    views: {
+      watch: vi.fn<CribStore["views"]["watch"]>((_cribId, onChange) => {
+        onChange(current.views);
+        return () => {};
+      }),
+      watchReading: vi.fn<CribStore["views"]["watchReading"]>(() => () => {}),
+      readReading: vi.fn<CribStore["views"]["readReading"]>(async () => null),
+      show: vi.fn<CribStore["views"]["show"]>(async () => {}),
+      keep: vi.fn<CribStore["views"]["keep"]>(async () => {}),
+      fail: vi.fn<CribStore["views"]["fail"]>(async () => {}),
+      remove: vi.fn<CribStore["views"]["remove"]>(async () => {}),
+      ask: vi.fn<CribStore["views"]["ask"]>(async () => null),
+      watchAsks: vi.fn<CribStore["views"]["watchAsks"]>(() => () => {}),
+      answer: vi.fn<CribStore["views"]["answer"]>(async () => {}),
+      forget: vi.fn<CribStore["views"]["forget"]>(async () => {}),
+    },
+    setHook: vi.fn<CribStore["setHook"]>(async () => {}),
     // Nobody chats in a fake crib unless a test starts one.
     chats: {
       watch: vi.fn<CribStore["chats"]["watch"]>(() => () => {}),

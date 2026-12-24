@@ -4,6 +4,7 @@ import type { BlockData } from "@cribbit/crib/views";
 
 import { clockTime, dayName } from "../words";
 import { runsOf } from "./chatRuns";
+import { withNewest, withOlder } from "./heldChat";
 
 import "./chatBlock.css";
 
@@ -14,7 +15,8 @@ export type FetchOlder = (older: string) => Promise<Chat>;
 
 /**
  * A conversation, opened at its newest. Scrolling up brings older messages a
- * page at a time, holding what's being read where it is as they arrive.
+ * page at a time, holding what's being read where it is as they arrive. New
+ * ones join the end as it's read again, followed only by someone who's there.
  */
 export const ChatBlock = ({
   data,
@@ -25,23 +27,37 @@ export const ChatBlock = ({
   now: Date;
   fetchOlder?: FetchOlder;
 }) => {
-  const [pages, setPages] = useState<readonly Chat[]>([]);
+  const [read, setRead] = useState(data);
+  const [held, setHeld] = useState(data);
   const [hasFailed, setHasFailed] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const tall = useRef(0);
-  const older = (pages[0] ?? data).older;
-  const messages = [...pages.flatMap((page) => page.messages), ...data.messages];
+  const isAtEnd = useRef(true);
+  const { older, messages } = held;
+  const oldest = messages[0]?.id;
+  const wasOldest = useRef(oldest);
+
+  if (read !== data) {
+    setRead(data);
+    setHeld(withNewest(held, data));
+  }
 
   useLayoutEffect(() => {
     const box = scroller.current;
 
     if (box) {
-      // Pinned to the end at first, then moved by just what was added above.
-      box.scrollTop += box.scrollHeight - tall.current;
+      if (isAtEnd.current) {
+        box.scrollTop = box.scrollHeight;
+      } else if (wasOldest.current !== oldest) {
+        // Moved by just what was added above, so what's being read stays put.
+        box.scrollTop += box.scrollHeight - tall.current;
+      }
+
       tall.current = box.scrollHeight;
+      wasOldest.current = oldest;
     }
-  }, [pages]);
+  }, [messages, oldest]);
 
   useEffect(() => {
     if (!older || !fetchOlder || hasFailed || !top.current) {
@@ -53,7 +69,7 @@ export const ChatBlock = ({
         if (entry.isIntersecting) {
           watcher.disconnect();
           fetchOlder(older).then(
-            (page) => setPages((held) => [page, ...held]),
+            (page) => setHeld((now) => withOlder(now, page)),
             () => setHasFailed(true),
           );
         }
@@ -70,6 +86,9 @@ export const ChatBlock = ({
     <div
       aria-label="Messages"
       className="view-chat"
+      onScroll={({ currentTarget: box }) => {
+        isAtEnd.current = box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
+      }}
       ref={scroller}
       role="log"
       // Focusable, so the keyboard can scroll it too.

@@ -93,9 +93,9 @@ only then shows the stage, so the meadow only ever draws a crib Firestore has
 reported. Every change goes back to Firestore and returns through its
 listeners, for every player in the crib at once.
 
-- `src/crib/cribSnapshot.ts` is the seam: `CribStore` opens, watches and writes
-  a crib, and `CribSnapshot` is the crib as the meadow sees it. `firestore/`
-  implements it over the documents in `@cribbit/models`; tests use
+- `src/crib/cribStore.ts` is the seam: `CribStore` opens, watches and writes
+  a crib, and `CribSnapshot` (`cribSnapshot.ts`) is the crib as the meadow
+  sees it. `firestore/` implements it over the documents in `@cribbit/models`; tests use
   `createFakeCribs()` or `sampleCrib()` instead.
 - Someone's first crib is founded at their own uid in one batch (crib, owner
   membership, plan, the sample household and their tasks), so two tabs racing
@@ -209,7 +209,12 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   either, `HookWiring` says how it was wired and has buttons that queue a
   critter's agent the task to wire it up. A kanban board shows its columns
   (`BoardView`), a filing cabinet its notes (`NotesView`) and a whiteboard its
-  diagrams (`WhiteboardView`). Every piece ends with what it is
+  diagrams (`WhiteboardView`). A piece with a view of a plugin
+  (`CribSnapshot.views`) shows that in place of its hooks (`PieceView`, loaded
+  only then, with core's view kit): it follows the view's reading while it's
+  open, `viewStanding` says how it's doing, and refreshing goes through
+  `OpenCrib.views` to the computer that reads it. One without offers to show a
+  plugin (`ShowPlugin`), which queues a critter's agent the task. Every piece ends with what it is
   (`PieceAbout`, its lines from `pieceFacts`): what it's for, who's in it now
   (`MeadowCritters` reports who sits where through `onUsers`), and what it's
   worth or what turned a treasure up. The meadow's calendar and plant share

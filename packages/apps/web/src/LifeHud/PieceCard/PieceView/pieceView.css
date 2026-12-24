@@ -1,0 +1,56 @@
+/*
+ * A view in a piece's card. Its frame is the card's own top, reaching the
+ * card's edges, and the card scrolls rather than the frame, so there's one
+ * thing to scroll whatever a view holds.
+ */
+.piece-card[data-face="view"] {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(54rem, 100vw - 3rem);
+}
+
+.piece-card .view-frame {
+  max-height: none;
+  margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5) calc(var(--radius) * 1.5) 0 0;
+  box-shadow: none;
+}
+
+.piece-card .view-frame > header {
+  position: sticky;
+  z-index: 2;
+  top: calc(var(--pad-y) * -1);
+}
+
+.piece-card .view-frame__body {
+  overflow-y: visible;
+}
+
+.piece-view__note {
+  margin: 0;
+  color: var(--bad);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.piece-view__note:empty {
+  display: none;
+}
+
+.piece-view__asked {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.piece-view__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (max-width: 480px) {
+  .piece-card[data-face="view"] {
+    width: calc(100vw - 1.5rem);
+  }
+}

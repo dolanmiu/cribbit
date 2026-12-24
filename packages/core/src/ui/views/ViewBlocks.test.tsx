@@ -57,7 +57,11 @@ const show = async (name: keyof typeof sampleViews, fetchOlder?: FetchOlder) => 
     throw new Error(reading.problems[0].reason);
   }
 
-  render(<ViewBlocks fetchOlder={fetchOlder} now={now} readings={reading.blocks} spec={spec} />);
+  const { rerender } = render(
+    <ViewBlocks fetchOlder={fetchOlder} now={now} readings={reading.blocks} spec={spec} />,
+  );
+
+  return { rerender, spec, readings: reading.blocks };
 };
 
 describe("a calendar", () => {
@@ -74,6 +78,18 @@ describe("a calendar", () => {
     expect(
       within(screen.getByRole("list", { name: "Tuesday" })).getByText("Car service"),
     ).toBeInTheDocument();
+  });
+
+  it("marks now only while it's among the hours drawn", async () => {
+    const { rerender, spec, readings } = await show("calendar");
+
+    expect(screen.getByRole("listitem", { name: /^Now, / })).toBeInTheDocument();
+
+    const early = new Date(now);
+
+    early.setHours(5, 30);
+    rerender(<ViewBlocks now={early} readings={readings} spec={spec} />);
+    expect(screen.queryByRole("listitem", { name: /^Now, / })).not.toBeInTheDocument();
   });
 
   it("opens as a list of what's next where a week can't fit", async () => {

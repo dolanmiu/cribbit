@@ -1,7 +1,7 @@
 import { RefreshCw, TriangleAlert, Wrench, X } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { clockTime } from "../words";
+import { clockTime, dayOf, shortDate } from "../words";
 
 import "./viewFrame.css";
 
@@ -13,7 +13,11 @@ export type ViewState =
   | { readonly is: "ready" }
   | { readonly is: "reading" }
   | { readonly is: "building"; readonly words: string }
-  | { readonly is: "broken"; readonly reason: string; readonly since: Date };
+  | { readonly is: "broken"; readonly reason: string; readonly since: Date }
+  /** Its service can't be reached for now, which may pass by itself. */
+  | { readonly is: "unreachable"; readonly reason: string }
+  /** No computer that could read it is open. */
+  | { readonly is: "asleep" };
 
 export type ViewFrameProps = {
   title: string;
@@ -34,6 +38,11 @@ export type ViewFrameProps = {
   children: ReactNode;
 };
 
+/** The time, with its day when that isn't today. */
+const timeOf = (at: Date, now: Date): string => {
+  return dayOf(at) === dayOf(now) ? clockTime(at) : `${clockTime(at)} on ${shortDate(at)}`;
+};
+
 const ago = (from: Date, now: Date): string => {
   const minutes = Math.floor((now.getTime() - from.getTime()) / 60_000);
 
@@ -41,10 +50,10 @@ const ago = (from: Date, now: Date): string => {
     return "just now";
   }
 
-  return minutes < 60 ? `${minutes} min ago` : `at ${clockTime(from)}`;
+  return minutes < 60 ? `${minutes} min ago` : `at ${timeOf(from, now)}`;
 };
 
-const freshness = ({ readAt, everyMinutes, now, state }: ViewFrameProps): string => {
+const freshness = ({ readAt, everyMinutes, now, state, builder }: ViewFrameProps): string => {
   if (state.is === "building") {
     return state.words;
   }
@@ -53,13 +62,19 @@ const freshness = ({ readAt, everyMinutes, now, state }: ViewFrameProps): string
     return "Reading now";
   }
 
-  if (state.is === "broken") {
-    return `Last read well at ${clockTime(readAt)}`;
+  if (state.is === "broken" || state.is === "unreachable") {
+    return `Last read well at ${timeOf(readAt, now)}`;
+  }
+
+  if (state.is === "asleep") {
+    return `Read ${ago(readAt, now)}. ${builder}’s computer is closed, so it isn’t being read`;
   }
 
   const next = new Date(readAt.getTime() + everyMinutes * 60_000);
 
-  return `Read ${ago(readAt, now)}, next at ${clockTime(next)}`;
+  return next > now
+    ? `Read ${ago(readAt, now)}, next at ${clockTime(next)}`
+    : `Read ${ago(readAt, now)}, due again now`;
 };
 
 /**
@@ -81,7 +96,7 @@ export const ViewFrame = (props: ViewFrameProps) => {
         </div>
         <button
           className="view-frame__act"
-          disabled={isBusy}
+          disabled={isBusy || state.is === "asleep"}
           onClick={props.onRefresh}
           type="button"
         >
@@ -128,6 +143,17 @@ export const ViewFrame = (props: ViewFrameProps) => {
           <button className="view-button" data-main onClick={props.onFix} type="button">
             Ask {builder} to fix it
           </button>
+        </div>
+      )}
+      {state.is === "unreachable" && (
+        <div className="view-frame__broken" role="alert">
+          <TriangleAlert aria-hidden size={18} />
+          <div>
+            <p>
+              <b>{from} couldn’t be reached.</b> You’re seeing the last good reading.
+            </p>
+            <p className="view-frame__reason">{state.reason}</p>
+          </div>
         </div>
       )}
       <div className="view-frame__body" data-state={state.is}>

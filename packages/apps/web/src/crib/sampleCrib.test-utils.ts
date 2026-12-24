@@ -99,6 +99,7 @@ export const sampleCrib = (): InhabitedCrib => {
     schedules: [],
     freeWills: [],
     memories: [],
+    views: [],
     boards: { layouts: [], cards: [] },
     sheets: [],
     chats: [],
@@ -168,40 +169,17 @@ const keptRunning = <Crib extends CribSnapshot>(crib: Crib): Crib => {
  */
 export const useSampleCrib = (
   kept = true,
-): Pick<
+): Omit<
   OpenCrib,
-  | "crib"
-  | "setClock"
-  | "queueTask"
-  | "withdrawTask"
-  | "tellTask"
-  | "stopTask"
-  | "undoTask"
-  | "reviewTask"
-  | "setHosting"
-  | "setTaskLimit"
-  | "setMergeOnAccept"
-  | "answerQuestion"
-  | "addPlugin"
-  | "removePlugin"
-  | "writeBrief"
-  | "editSchedule"
-  | "limitFreeWill"
-  | "writeMemory"
-  | "orderGroceries"
-  | "sendCritter"
-  | "keepTank"
-  | "buyPetSupplies"
-  | "plant"
-  | "takeOutPlant"
-  | "adoptPet"
-  | "renamePet"
+  "editPlan" | "restorePlan" | "placeFurniture" | "moveFurniture" | "removeFurniture"
 > => {
   const keep = kept ? keptRunning<InhabitedCrib> : (crib: InhabitedCrib) => crib;
   const [crib, setCrib] = useState(() => keep(sampleCrib()));
 
   return {
     crib,
+    // Nothing's read in a sample crib unless a test has it.
+    views: { follow: () => () => {}, ask: async () => null, takeDown: async () => {} },
     setClock: (clock) => setCrib((current) => keep(applyClock(current, clock))),
     setHosting: async (hosting) => setCrib((current) => ({ ...current, hosting })),
     setTaskLimit: async (taskLimitMinutes) =>

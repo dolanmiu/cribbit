@@ -5,7 +5,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
-import { createPluginRelay, createPluginSignIns } from "@cribbit/crib/plugins";
+import { createPluginRelay, createPluginSignIns, createSourceReader } from "@cribbit/crib/plugins";
 import { cribToolsOn } from "@cribbit/crib/tools";
 
 import { startBrowserSignIn } from "./account/browserSignIn";
@@ -135,9 +135,11 @@ const run = async (args: readonly string[]): Promise<number> => {
         settings: () => readAgentsSettings(agentsFile(settings.configDir)),
         folder: turnsFolder(settings.configDir),
       }),
-      hostCribTools: (who, errands) => hostTools("cribbit", cribToolsOn(firebase.db, who, errands)),
+      hostCribTools: (who, errands, readSources) =>
+        hostTools("cribbit", cribToolsOn(firebase.db, who, errands, readSources)),
       signIntoPlugins: signIns.attach,
       relayPlugins: createPluginRelay({ host: hostTools }),
+      readPlugins: createSourceReader({ signIntoPlugins: signIns.attach }),
       // Crewmates' worktrees are this computer's own, beside its other settings.
       crew: {
         size: command.crew,

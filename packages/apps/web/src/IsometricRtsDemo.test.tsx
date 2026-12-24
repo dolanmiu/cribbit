@@ -65,6 +65,7 @@ const renderStage = () => {
         setMergeOnAccept={vi.fn(async () => {})}
         withdrawTask={vi.fn()}
         reviewTask={vi.fn(async () => {})}
+        views={{ follow: () => () => {}, ask: async () => null, takeDown: async () => {} }}
       />
     </AccountProvider>,
   );

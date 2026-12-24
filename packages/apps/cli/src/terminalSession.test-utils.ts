@@ -48,6 +48,7 @@ export const fakeServices = (
     runAgent: vi.fn(),
     hostCribTools: async () => ({ servers: [], stop: async () => {} }),
     // Every plugin answers, and is passed on just as it is.
+    readPlugins: async () => ({}),
     relayPlugins: async (plugins) => ({
       servers: plugins.map(({ server }) => server),
       problems: [],

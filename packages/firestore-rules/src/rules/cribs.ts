@@ -45,6 +45,7 @@ import { createBoardsRules, createCardsRules, createSheetsRules } from "./storag
 import { createTalliesRules } from "./tallies";
 import { createTanksRules } from "./tanks";
 import { createTasksRules } from "./tasks";
+import { createViewAsksRules, createViewReadingsRules, createViewsRules } from "./views";
 
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
@@ -223,6 +224,18 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get keepsakes(): void {
       return this.defineModel(createKeepsakesRules(root));
+    }
+
+    get views(): void {
+      return this.defineModel(createViewsRules(root));
+    }
+
+    get viewReadings(): void {
+      return this.defineModel(createViewReadingsRules(root));
+    }
+
+    get viewAsks(): void {
+      return this.defineModel(createViewAsksRules(root));
     }
 
     get boards(): void {

@@ -78,6 +78,7 @@ const Harness = ({
       onQueue={onQueue ?? meadow.queueTask}
       onShop={onShop ?? vi.fn()}
       onPetShop={vi.fn()}
+      views={meadow.views}
       household={householdAt(crib, crib.clock.minute)}
       minute={crib.clock.minute}
       onSend={meadow.sendCritter}

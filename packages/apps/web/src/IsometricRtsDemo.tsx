@@ -91,6 +91,7 @@ export const IsometricRtsDemo = ({
   takeOutPlant,
   adoptPet,
   renamePet,
+  views,
 }: OpenCrib) => {
   useWaitingNotifications(crib);
   const [mode, setMode] = useState<HudMode>("live");
@@ -293,6 +294,7 @@ export const IsometricRtsDemo = ({
           takeOutPlant,
           adoptPet,
           renamePet,
+          views,
         }}
         mode={mode}
         onModeChange={handleModeChange}

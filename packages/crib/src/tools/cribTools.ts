@@ -16,6 +16,7 @@ import { type MemoryToolsContext, registerMemoryTools } from "./memoryTools";
 import { type NoteToolsContext, registerNoteTools } from "./noteTools";
 import { said } from "./said";
 import { registerTaskTools, type TaskToolsContext } from "./taskTools";
+import { registerViewTools, type ViewToolsContext } from "./viewTools";
 import { registerWhiteboardTools } from "./whiteboardTools";
 import { withErrands } from "./withErrands";
 
@@ -41,6 +42,9 @@ export type CribToolsContext = Omit<
   readonly errands?: ToolErrands;
   /** What critters ask each other, which only one with `errands` to walk it over can add to. */
   readonly consults?: AskToolsContext["consults"];
+  readonly views?: ViewToolsContext["views"];
+  /** Reads the plugins from this computer, which only a critter's runner can, to build views with. */
+  readonly readSources?: ViewToolsContext["readSources"];
 };
 
 /** What an agent sends to show something on a hook. */
@@ -111,7 +115,13 @@ export const hookFrom = (
  * feed the meadow. Each is used by the critter itself, where it stands in
  * the crib (`withErrands`).
  */
-export const createCribTools = ({ errands, consults, ...given }: CribToolsContext): McpServer => {
+export const createCribTools = ({
+  errands,
+  consults,
+  views,
+  readSources,
+  ...given
+}: CribToolsContext): McpServer => {
   const context = { ...given, goTo: errands?.goTo };
   const { cribId, critterId, uid, store } = context;
   const server = new McpServer({ name: "cribbit", version: "1.0.0" });
@@ -213,6 +223,10 @@ export const createCribTools = ({ errands, consults, ...given }: CribToolsContex
   registerMemoryTools(server, context);
   registerWhiteboardTools(server, context);
   registerTaskTools(server, context);
+
+  if (views !== undefined && readSources !== undefined) {
+    registerViewTools(server, { ...context, views, readSources });
+  }
 
   if (errands !== undefined && consults !== undefined) {
     registerAskTools(server, { ...given, goTo: errands.goTo, consults });

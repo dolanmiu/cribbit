@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 9
 title: Running a crib
 ---
 
@@ -703,6 +703,20 @@ a terminal or the desktop app, its runner queues it a task to look the hook up a
 due (`hooksDue`, through `createHookAsker`), unless it's a terminal started with `--no-refresh` or
 the desktop app has refreshes turned off. Only the runner holding the critter asks,
 and never while one such task is still to do, so the same refresh is never queued twice.
+
+### Views
+
+A [view](./views.md) shows what a plugin holds on a piece of furniture. Its critter's agent builds it
+once, as a recipe in the crib's `views` collection, and from then on the runner holding that critter
+reads it with no agent (`startViewKeeping`): it calls the recipe's tools, works its expressions out
+and writes what they give to `viewReadings`, which only an open card follows. A reading that fails
+is tried again after five minutes, and one that fails because the service changed how it answers
+twice running queues its critter a task to mend it, at most once a day.
+
+Only the person whose critter built a view can write its recipe or its readings, since the recipe is
+what calls tools with their sign-ins. Anyone in the crib can take a view down, or ask for it to be
+read now or for an older page of a chat, by leaving a document in `viewAsks` that the runner
+answers. So asking can only ever have the recipe that's there read again.
 
 ### Kanban boards
 

@@ -32,6 +32,8 @@ export const WeekGrid = ({
   const shown = days.map((day) => ({ day, events: eventsOn(events, day) }));
   const hours = hoursShown(shown.flatMap((one) => one.events));
   const at = (time: Date): number => hoursOf(time) - hours[0];
+  // Before breakfast or late at night, now is off the hours drawn, and so has no place on them.
+  const isNowShown = at(now) >= 0 && at(now) <= hours.length;
 
   return (
     <div className="view-week" style={{ "--hours": hours.length } as CSSProperties}>
@@ -60,7 +62,7 @@ export const WeekGrid = ({
         </ol>
         {shown.map(({ day, events: held }) => (
           <ul aria-label={day.toLocaleDateString(undefined, { weekday: "long" })} key={dayOf(day)}>
-            {dayOf(day) === dayOf(now) && (
+            {isNowShown && dayOf(day) === dayOf(now) && (
               <li
                 aria-label={`Now, ${clockTime(now)}`}
                 className="view-week__now"

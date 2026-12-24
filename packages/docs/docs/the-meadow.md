@@ -305,6 +305,9 @@ Clicking furniture opens its card, which says what's in it:
   whiteboard's diagrams. See
   [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).
 - **Food**: a fridge, freezer or pantry lists the groceries in it and says how full it is, with a button to order more.
+- **A plugin's data**: a calendar, letterbox, filing cabinet, kanban board, whiteboard, bookshelf or
+  workbench can show what one of your plugins holds, such as your week or a Trello board, or offers
+  to. See [Views](./views.md).
 - **Life**: a fish tank or terrarium shows its fish or creature going about its day, with how well
   it's fed or misted and how clean it is, and buttons to feed, mist or clean it. An aquarium also
   shows what's planted in it and what the crib has at home to plant. See

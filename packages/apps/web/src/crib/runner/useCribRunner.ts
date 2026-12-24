@@ -4,7 +4,8 @@ import { createDutyPerformer, type RunnerIdentity } from "@cribbit/crib";
 import { runnerSettings } from "@cribbit/models";
 
 import type { Account } from "../../account/account";
-import type { CribSnapshot, CribStore } from "../cribSnapshot";
+import type { CribSnapshot } from "../cribSnapshot";
+import type { CribStore } from "../cribStore";
 
 /**
  * A write the rules refused was overtaken by another runner, or by this one

@@ -101,4 +101,27 @@ describe("readView", () => {
       problems: [{ reason: expect.stringContaining("items › at: Expected a date") }],
     });
   });
+
+  it("reads an empty list as empty, whatever else its service sends", async () => {
+    const { spec } = sampleViews.calendar;
+    const quietWeek = { items: [], defaultReminders: [{ method: "popup", minutes: 10 }] };
+
+    await expect(read(spec, { calendar: quietWeek })).resolves.toMatchObject({
+      state: "read",
+      blocks: [{ data: { events: [] } }],
+    });
+  });
+
+  it("reads a list with nothing due on it as empty, not broken", async () => {
+    const recipe = listing(`{ "items": post[due = $today].{ "title": subject } }`);
+    const answers = { post: [{ subject: "Bill", due: "2026-12-30" }] };
+    const spec = viewSpec.parse(recipe);
+
+    await expect(readView(spec, answers, { today: "2026-12-24" })).resolves.toMatchObject({
+      blocks: [{ data: { items: [] } }],
+    });
+    await expect(readView(spec, answers, { today: "2026-12-30" })).resolves.toMatchObject({
+      blocks: [{ data: { items: [{ title: "Bill" }] } }],
+    });
+  });
 });

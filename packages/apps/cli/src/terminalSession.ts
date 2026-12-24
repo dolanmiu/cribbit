@@ -21,6 +21,7 @@ import {
   createScheduleStore,
   createSheetStore,
   createTaskWrites,
+  createViewStore,
   moveIn,
   runCrib,
   sendCritter,
@@ -235,6 +236,12 @@ export const startTerminal = (
         plugins: () => plugins,
         signIntoPlugins: services.signIntoPlugins,
         relayPlugins: services.relayPlugins,
+        readPlugins: services.readPlugins,
+        viewKeeping: {
+          views: createViewStore(db),
+          setHook: createFurnishingsStore(db).setHook,
+          queue: tasks.queue,
+        },
         plan: () => plan,
         signInNote: (name) =>
           `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,

@@ -297,3 +297,17 @@ export type {
   StoredRunner,
 } from "./runningCrib";
 export { ownTimeZone } from "./timeZone";
+export {
+  glanceHookOf,
+  type NewView,
+  type StoredView,
+  type StoredViewAsk,
+  type StoredViewReading,
+} from "./views/storedView";
+export {
+  mendViewTitle,
+  rebuildViewTitle,
+  roomToAsk,
+  showViewTitle,
+  viewTaskInHand,
+} from "./views/viewTasks";

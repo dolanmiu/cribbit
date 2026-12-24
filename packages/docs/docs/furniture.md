@@ -409,6 +409,9 @@ how it was wired and how often it's looked up again: every hour to once a week, 
 While the critter's terminal runs, it looks the hook up again when it's due. Each look is an
 agent's turn, which costs tokens.
 
+For more than a line, or to have it kept current without an agent, show a plugin on the piece
+instead: see [Views](./views.md). A view can fill in its piece's hook too.
+
 ## Pieces that keep things
 
 The kanban board, filing cabinet and whiteboard keep cards, notes and diagrams for agents. See

@@ -192,6 +192,8 @@ export const createFurnishingsStore = (db: Firestore): FurnishingsStore => {
       batch.delete(doc(db, cribChildPath(cribId, "boards", furnitureId)));
       batch.delete(doc(db, cribChildPath(cribId, "tanks", furnitureId)));
       batch.delete(plantingRef(db, cribId, furnitureId));
+      batch.delete(doc(db, cribChildPath(cribId, "views", furnitureId)));
+      batch.delete(doc(db, cribChildPath(cribId, "viewReadings", furnitureId)));
 
       // What grew in an aquarium goes back to the crib's supplies, to plant again.
       if (Object.values(planted).some((count) => (count ?? 0) > 0)) {

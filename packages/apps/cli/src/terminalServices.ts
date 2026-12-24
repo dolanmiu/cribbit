@@ -11,7 +11,7 @@ import type {
   UndoWork,
   Workplaces,
 } from "@cribbit/crib/agents";
-import type { RelayPlugins } from "@cribbit/crib/plugins";
+import type { ReadPlugins, RelayPlugins } from "@cribbit/crib/plugins";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
@@ -45,6 +45,8 @@ export type TerminalServices = {
   readonly signIntoPlugins?: (servers: readonly McpServer[]) => Promise<SignedIn>;
   /** Passes the plugins on to agents through their critters, which walk to where each is used. */
   readonly relayPlugins: RelayPlugins;
+  /** Reads the plugins from here for the views its critters build, with no agent. */
+  readonly readPlugins: ReadPlugins;
   /**
    * How many critters live in the checkout, each an agent at work at once,
    * and where the crewmates past its own critter do each task, apart from

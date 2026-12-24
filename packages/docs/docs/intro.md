@@ -64,7 +64,8 @@ Cribbit is in early development, and expect things to change quickly. Today:
 - **You say who each critter is.** A critter's card has a prompt for its agent, and where it works:
   at a writing desk with the village's tools alone, or at a computer with your files too.
 - **Agents use the crib**, through its own tools: they wire furniture up to show your calendar or
-  inbox, keep kanban boards, file notes, draw diagrams, and reach your other tools through plugins.
+  inbox, keep kanban boards, file notes, draw diagrams, and reach your other tools through plugins,
+  which your furniture can [show and keep current](./views.md).
 - **People share a crib.** Its owner sends friends a link to join, and everyone in it sees the
   same meadow and gives the critters work. You can be in several cribs and move between them.
 - **Finished work comes back to you.** A critter brings its agent's finished work to look over,

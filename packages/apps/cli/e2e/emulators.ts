@@ -45,9 +45,9 @@ export type Person = { readonly db: Firestore; readonly uid: string };
 /**
  * Signs a new person up and in, keeping their session in `configDir` as the
  * terminal does, so a terminal started with that folder is already signed in
- * as them and needs no browser.
+ * as them and needs no browser. Each file of tests signs up someone of its own.
  */
-export const signUp = async (configDir: string): Promise<Person> => {
+export const signUp = async (configDir: string, email = "sam@example.com"): Promise<Person> => {
   const app = initializeApp(demoProject);
   const auth = initializeAuth(app, { persistence: fileSession(sessionFile(configDir)) });
   const db = getFirestore(app);
@@ -55,7 +55,7 @@ export const signUp = async (configDir: string): Promise<Person> => {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   connectFirestoreEmulator(db, "127.0.0.1", 8080);
 
-  const { user } = await createUserWithEmailAndPassword(auth, "sam@example.com", "a-password");
+  const { user } = await createUserWithEmailAndPassword(auth, email, "a-password");
 
   // Saved in the session too, as the name the terminal greets them by.
   await updateProfile(user, { displayName: "Sam" });

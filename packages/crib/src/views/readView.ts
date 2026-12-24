@@ -2,6 +2,7 @@ import jsonata from "jsonata";
 import { z } from "zod";
 
 import { type BlockData, blockData, type BlockKind } from "./blockData";
+import { lostNames } from "./lostNames";
 import type { ViewBlock, ViewSpec } from "./viewSpec";
 
 /** What each source answered, by the name the view gave it. */
@@ -37,7 +38,7 @@ const placeOf = (path: readonly PropertyKey[]): string => {
  * What was wrong with a reading, each thing said once however many rows it's
  * wrong in, since a renamed field is one mistake and not three hundred.
  */
-const inWords = (error: unknown): string => {
+export const inWords = (error: unknown): string => {
   if (error instanceof z.ZodError) {
     const said = error.issues.map(({ path, message }) =>
       message.endsWith("received undefined")
@@ -78,32 +79,55 @@ const held = ({ kind, data }: BlockReading): number => {
 };
 
 /**
- * Whether a reading that fits is still an empty one, though its source sent
- * something. A renamed field reads as nothing at all rather than as an error,
- * which would leave a calendar looking free on a busy day.
+ * What a recipe knows beyond its sources' answers: `$today`, the date where
+ * the view is read, since JSONata's own clock only tells UTC.
  */
-const lostEverything = (recipe: string, reading: BlockReading, answers: SourceAnswers): boolean => {
-  const used = Object.entries(answers).filter(([name]) => new RegExp(`\\b${name}\\b`).test(recipe));
+export type RecipeWords = { readonly today?: string };
 
-  return held(reading) === 0 && used.some(([, answer]) => holdsThings(answer));
+/** What a recipe's expression gives for `answers`, within its limits. */
+const workOut = (
+  expression: string,
+  answers: SourceAnswers,
+  words: RecipeWords,
+): Promise<unknown> => {
+  return jsonata(expression, recipeLimits).evaluate(answers, { ...words });
 };
 
-const holdsThings = (answer: unknown): boolean => {
-  if (Array.isArray(answer)) {
-    return answer.length > 0;
-  }
-
-  return typeof answer === "object" && answer !== null && Object.values(answer).some(holdsThings);
+/** How much each block of a reading holds, said for the agent that built it. */
+export const describeReading = (blocks: readonly BlockReading[]): string => {
+  return blocks.map((block) => `${block.kind} (${held(block)} in it)`).join(", ");
 };
 
-const readBlock = async (block: ViewBlock, answers: SourceAnswers): Promise<BlockReading> => {
-  const given: unknown = await jsonata(block.data, recipeLimits).evaluate(answers);
+/**
+ * What a view's glance gives for its piece's hook, as text, or an empty text
+ * when it gives nothing.
+ */
+export const readGlance = async (
+  data: string,
+  answers: SourceAnswers,
+  words: RecipeWords = {},
+): Promise<string> => {
+  const given = await workOut(data, answers, words);
+
+  return given === undefined || given === null ? "" : String(given).trim();
+};
+
+const readBlock = async (
+  block: ViewBlock,
+  answers: SourceAnswers,
+  words: RecipeWords,
+): Promise<BlockReading> => {
+  const given = await workOut(block.data, answers, words);
   // JSONata's own lists carry extra marks, which a plain copy leaves behind.
   const plain: unknown = given === undefined ? {} : JSON.parse(JSON.stringify(given));
   const reading = { kind: block.kind, data: blockData[block.kind].parse(plain) } as BlockReading;
 
-  if (lostEverything(block.data, reading, answers)) {
-    throw new Error("The service answered, but nothing in its answer matched this recipe");
+  const lost = held(reading) === 0 ? lostNames(block.data, answers) : [];
+
+  if (lost.length > 0) {
+    throw new Error(
+      `The service answered, but nothing in its answer matched this recipe: it has no ${lost.join(", ")}`,
+    );
   }
 
   return reading;
@@ -114,8 +138,14 @@ const readBlock = async (block: ViewBlock, answers: SourceAnswers): Promise<Bloc
  * block reads or the view is broken: half a view that looks whole is worse
  * than the last good reading, which whoever shows it keeps.
  */
-export const readView = async (spec: ViewSpec, answers: SourceAnswers): Promise<ViewReading> => {
-  const readings = await Promise.allSettled(spec.blocks.map((block) => readBlock(block, answers)));
+export const readView = async (
+  spec: ViewSpec,
+  answers: SourceAnswers,
+  words: RecipeWords = {},
+): Promise<ViewReading> => {
+  const readings = await Promise.allSettled(
+    spec.blocks.map((block) => readBlock(block, answers, words)),
+  );
 
   const problems = readings.flatMap((reading, block) =>
     reading.status === "rejected" ? [{ block, reason: inWords(reading.reason) }] : [],

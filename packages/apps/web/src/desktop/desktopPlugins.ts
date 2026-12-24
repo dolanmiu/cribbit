@@ -102,8 +102,8 @@ const signInHere = async (url: string): Promise<void> => {
 /**
  * The crib's plugins as this computer is signed in to them: handed to
  * agents as the terminal hands them (`signIntoPlugins`), through their
- * critters (`relayPlugins`), and signed in to and out of from the Plugins
- * page (`pluginSignIns`). The sign-ins, the MCP
+ * critters (`relayPlugins`), read for views (`readPlugins`), and signed in
+ * to and out of from the Plugins page (`pluginSignIns`). The sign-ins, the MCP
  * client and the app's own `fetch`, which reaches a plugin's servers
  * through the Rust side, since they send no CORS a web view would need,
  * load only once a plugin is first needed, and whether each plugin needs
@@ -111,7 +111,7 @@ const signInHere = async (url: string): Promise<void> => {
  */
 export const desktopPlugins = (): Pick<
   ThisComputer,
-  "signIntoPlugins" | "relayPlugins" | "pluginSignIns"
+  "signIntoPlugins" | "relayPlugins" | "readPlugins" | "pluginSignIns"
 > => {
   let signIns: Promise<PluginSignIns> | null = null;
   const loaded = (): Promise<PluginSignIns> =>
@@ -130,8 +130,16 @@ export const desktopPlugins = (): Pick<
     signOut: (url) => desktopPluginLogins.forget(url),
   };
 
+  const signIntoPlugins: ThisComputer["signIntoPlugins"] = async (servers) =>
+    (await loaded()).attach(servers);
+
   return {
-    signIntoPlugins: async (servers) => (await loaded()).attach(servers),
+    signIntoPlugins,
+    readPlugins: async (plugins, spec, older) => {
+      const [{ createSourceReader }, { fetch }] = await loadPlugins();
+
+      return createSourceReader({ signIntoPlugins, fetchFn: fetch })(plugins, spec, older);
+    },
     relayPlugins: async (plugins, errands) => {
       const [[{ createPluginRelay }, { fetch }], { hostTools }] = await Promise.all([
         loadPlugins(),

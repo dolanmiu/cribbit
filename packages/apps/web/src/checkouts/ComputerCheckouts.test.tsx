@@ -91,6 +91,7 @@ describe("ComputerCheckouts", () => {
     expect(computer.hostCribTools).toHaveBeenCalledWith(
       { cribId: "crib-1", critterId: home, uid: pip.uid },
       expect.objectContaining({ goTo: expect.any(Function) }),
+      expect.any(Function),
     );
     // It took this computer's turn to run an agent first, shared with its terminals.
     expect(computer.turns.take).toHaveBeenCalledOnce();

@@ -16,7 +16,8 @@ concerns under `src/ui`.
   `@cribbit/crib/views`), `ViewBlocks`, which lays a reading out, and
   `ViewFrame`, the panel round it with its freshness line and its buttons.
   They're given data that's been checked already, so they never fetch, parse or
-  guess. Add a kind of block to `blockData.ts` in `packages/crib` first, then
+  guess. The web app loads them, with the zod and JSONata behind them, only once
+  a view is opened. Add a kind of block to `blockData.ts` in `packages/crib` first, then
   draw it here.
 - `gallery/` shows every component on a page of its own with made-up services,
   so the kit can be worked on without a crib: `npm run gallery --workspace
