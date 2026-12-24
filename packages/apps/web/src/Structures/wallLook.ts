@@ -1,11 +1,9 @@
 import { hashOf } from "@cribbit/crib";
 
-import type { Tone } from "../building/mode/planViews";
 import type { WallPart } from "./wallGeometry";
 
 /**
- * The colours houses are painted, bright as a harbour town's. Terracotta is
- * left out, since it means "remove" while building.
+ * The colours houses drawn by hand are painted, bright as a harbour town's.
  */
 const housePaints = [
   "#4fb8c4",
@@ -49,12 +47,3 @@ export const partDepths: Readonly<Record<WallPart, number>> = {
 
 /** Indoor floors are warm boards, apart from the meadow so rooms read as rooms. */
 export const floorColour = "#dcb27c";
-
-/** Ghost tones: sage for what will be built, terracotta for what will go or cannot. */
-export const ghostLooks: Readonly<
-  Record<Exclude<Tone, "solid">, { readonly colour: string; readonly opacity: number }>
-> = {
-  add: { colour: "#7d9d7c", opacity: 0.75 },
-  remove: { colour: "#b4756b", opacity: 0.7 },
-  blocked: { colour: "#b4756b", opacity: 0.45 },
-};

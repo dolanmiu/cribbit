@@ -2,16 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { petDoingAt, type StoredPet } from "@cribbit/crib";
 import {
+  cribBlockers,
   distance,
   emptyPlan,
-  fixtureUnder,
   furnishedHome,
-  groundBlockers,
+  isAfloat,
+  isStepBlocked,
   isTaken,
-  meadowLot,
   type PlacedFurniture,
   unfurnished,
+  yardOf,
 } from "@cribbit/crib/ground";
+import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import { towardYou } from "../critters/places/critterPlaces";
 import { petHaunts, petPlaces } from "./petPlaces";
@@ -28,28 +30,41 @@ const pet = (id: string, fedAt = 0): StoredPet => ({
   ate: "tuna-tin",
 });
 
+/** A small island at the front of the meadow, with a house on it. */
+const home = {
+  town: townWith({ [nearPlots[8]]: 1 }, [], nearPlots.slice(0, 90)),
+  drawn: emptyPlan,
+};
+
+/** Where pets go about on it, with `pieces` out. */
+const hauntsWith = (pieces: readonly PlacedFurniture[]) =>
+  petHaunts(
+    pieces.length === 0 ? unfurnished : furnishedHome(pieces, emptyPlan),
+    cribBlockers(home, pieces, yardOf(home, pieces, 3)),
+    home.town,
+  );
+
 describe("petHaunts", () => {
-  it("keeps to open ground near the home's furniture, off the meadow's fixtures", () => {
-    const home = furnishedHome([sofa], emptyPlan);
-    const haunts = petHaunts(home, groundBlockers(3, [sofa]));
-    const bare = petHaunts(unfurnished, groundBlockers(3));
+  it("keeps to dry, open ground near the home's furniture, clear of everything", () => {
+    const furnished = furnishedHome([sofa], emptyPlan);
+    const blockers = cribBlockers(home, [sofa], yardOf(home, [sofa], 3));
+    const haunts = hauntsWith([sofa]);
 
     expect(haunts.length).toBeGreaterThan(8);
     for (const spot of haunts) {
-      expect(isTaken(home, spot)).toBe(false);
+      expect(isTaken(furnished, spot)).toBe(false);
+      expect(isAfloat(home.town, spot)).toBe(false);
+      // Room to sit, with nothing within a paw's reach either way.
       expect(
-        fixtureUnder(
-          { minX: spot.x - 0.3, maxX: spot.x + 0.3, minZ: spot.z - 0.3, maxZ: spot.z + 0.3 },
-          meadowLot.fixtures,
-        ),
-      ).toBeNull();
+        isStepBlocked(blockers, { x: spot.x - 0.2, z: spot.z }, { x: spot.x + 0.2, z: spot.z }),
+      ).toBe(false);
     }
-    expect(distance(haunts[0], sofa.at)).toBeLessThan(distance(bare[0], sofa.at));
+    expect(distance(haunts[0], sofa.at)).toBeLessThan(distance(hauntsWith([])[0], sofa.at));
   });
 });
 
 describe("petPlaces", () => {
-  const haunts = petHaunts(unfurnished, groundBlockers(3));
+  const haunts = hauntsWith([]);
 
   it("puts a pet that's eating at its bowl, facing you, with its food", () => {
     const [mochi] = [pet("mochi", 100)];

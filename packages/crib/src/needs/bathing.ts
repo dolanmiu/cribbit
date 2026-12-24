@@ -10,8 +10,8 @@ import { type CritterNeeds, needSpecs, tendUntil } from "./needs";
  */
 export type BathStage = "wash" | "dry" | "teeth";
 
-/** Where a critter washes: in a shower or a bath, or with neither, in the pond. */
-export type WashPlace = "shower" | "bath" | "pond";
+/** Where a critter washes: in a shower or a bath, or with neither, in the sea. */
+export type WashPlace = "shower" | "bath" | "sea";
 
 /** How many meadow minutes drying off and brushing teeth each take, at the end of a wash. */
 export const bathStageMinutes = { dry: 5, teeth: 4 } as const;
@@ -69,15 +69,15 @@ const hasBasin = (kinds: readonly FurnitureKind[]): boolean => {
   );
 };
 
-/** Where `critterId` washes in a crib of `kinds`: what it would rather, what there is, or the pond. */
+/** Where `critterId` washes in a crib of `kinds`: what it would rather, what there is, or the sea. */
 export const washPlaceIn = (critterId: string, kinds: readonly FurnitureKind[]): WashPlace => {
-  return washOrder(critterId).find((place) => hasStep(kinds, place)) ?? "pond";
+  return washOrder(critterId).find((place) => hasStep(kinds, place)) ?? "sea";
 };
 
 const washWords: Readonly<Record<WashPlace, string>> = {
   shower: "Taking a shower",
   bath: "Having a bubble bath",
-  pond: needSpecs.hygiene.activity,
+  sea: needSpecs.hygiene.activity,
 };
 
 /**
@@ -100,7 +100,7 @@ export const bathWords = (
 /**
  * What a critter seeing to its hygiene in a crib of `kinds` is doing, in the
  * HUD's words, or `null` when it isn't, so the web app and the terminal say
- * alike that it's in the bath rather than in the pond.
+ * alike that it's in the bath rather than in the sea.
  */
 export const bathActivity = (
   critterId: string,

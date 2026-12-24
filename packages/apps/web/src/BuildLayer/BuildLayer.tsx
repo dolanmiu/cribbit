@@ -1,48 +1,30 @@
-import type { Lot } from "@cribbit/crib/ground";
+import type { Town } from "@cribbit/crib/ground";
+import type { Paint } from "@cribbit/models";
 
-import type { PlanPointerEvent } from "../building/mode/buildModeState";
-import type { Anchor } from "../building/mode/snapping";
+import type { BuildPointerEvent } from "../building/tools/buildState";
+import type { Ghost } from "../building/tools/buildView";
 import { GroundPicker } from "../GroundPicker/GroundPicker";
-import { LotPad } from "../LotPad/LotPad";
-import { sceneInk } from "../sceneInk";
-import { sceneLevels } from "../sceneLevels";
+import { GhostBlock } from "./GhostBlock/GhostBlock";
+import { PlotLines } from "./PlotLines/PlotLines";
 
 type BuildLayerProps = {
-  lot: Lot;
-  /** Where a wall would start or end, if one is being drawn. */
-  marker: Anchor | null;
-  onPointer: (event: PlanPointerEvent) => void;
+  readonly town: Town;
+  readonly ghost: Ghost | null;
+  /** The paint in hand, which what's about to be built or painted glows with. */
+  readonly paint: Paint;
+  readonly onPointer: (event: BuildPointerEvent) => void;
 };
 
-/** A ring where a wall would end, filled in when the wall would join something there. */
-const CursorMarker = ({ marker }: { marker: Anchor }) => {
-  return (
-    <group
-      name={marker.joined ? "joined marker" : "cursor marker"}
-      position={[marker.at.x, sceneLevels.marker, marker.at.z]}
-      rotation-x={-Math.PI / 2}
-    >
-      <mesh>
-        <ringGeometry args={[0.1, 0.17, 32]} />
-        <meshBasicMaterial color={sceneInk} />
-      </mesh>
-      {marker.joined && (
-        <mesh>
-          <circleGeometry args={[0.06, 24]} />
-          <meshBasicMaterial color={sceneInk} />
-        </mesh>
-      )}
-    </group>
-  );
-};
-
-/** The scene overlays that exist only in build mode: the lot pad, the cursor and the ground picker. */
-export const BuildLayer = ({ lot, marker, onPointer }: BuildLayerProps) => {
+/**
+ * The scene overlays that exist only in build mode: the lie of the plots, the
+ * outline of what a click would do, and what hears the pointer.
+ */
+export const BuildLayer = ({ town, ghost, paint, onPointer }: BuildLayerProps) => {
   return (
     <group name="build layer">
-      <LotPad lot={lot} />
+      <PlotLines town={town} />
       <GroundPicker onPointer={onPointer} />
-      {marker !== null && <CursorMarker marker={marker} />}
+      {ghost !== null && <GhostBlock ghost={ghost} paint={paint} />}
     </group>
   );
 };

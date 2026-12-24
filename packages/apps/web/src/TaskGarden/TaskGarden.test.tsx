@@ -35,7 +35,13 @@ const tasks = [task("done-1", "done"), task("done-2", "done"), task("busy", "act
 describe("TaskGarden", () => {
   it("blooms a flower for each finished task, tagging those with a keepsake", async () => {
     const renderer = await ReactThreeTestRenderer.create(
-      <TaskGarden chosen={null} keepsakes={[notes]} onFlower={null} tasks={tasks} />,
+      <TaskGarden
+        at={{ x: 2, z: 3 }}
+        chosen={null}
+        keepsakes={[notes]}
+        onFlower={null}
+        tasks={tasks}
+      />,
     );
 
     expect(renderer.scene.findAll(named("garden bed"))).toHaveLength(1);
@@ -51,9 +57,25 @@ describe("TaskGarden", () => {
     );
   });
 
+  it("lies where there's land for it, and nowhere while there's none", async () => {
+    const renderer = await ReactThreeTestRenderer.create(
+      <TaskGarden at={{ x: 2, z: 3 }} chosen={null} keepsakes={[]} onFlower={null} tasks={tasks} />,
+    );
+    const { x, z } = renderer.scene.children[0].instance.position;
+
+    expect({ x, z }).toEqual({ x: 2, z: 3 });
+
+    await renderer.update(
+      <TaskGarden at={null} chosen={null} keepsakes={[]} onFlower={null} tasks={tasks} />,
+    );
+
+    expect(renderer.scene.children).toHaveLength(0);
+  });
+
   it("lets go of flowers past their week", async () => {
     const renderer = await ReactThreeTestRenderer.create(
       <TaskGarden
+        at={{ x: 2, z: 3 }}
         chosen={null}
         keepsakes={[]}
         onFlower={null}
@@ -67,7 +89,13 @@ describe("TaskGarden", () => {
   it("opens a flower's card when clicked, and rings the one that's open", async () => {
     const onFlower = vi.fn();
     const renderer = await ReactThreeTestRenderer.create(
-      <TaskGarden chosen="done-2" keepsakes={[]} onFlower={onFlower} tasks={tasks} />,
+      <TaskGarden
+        at={{ x: 2, z: 3 }}
+        chosen="done-2"
+        keepsakes={[]}
+        onFlower={onFlower}
+        tasks={tasks}
+      />,
     );
 
     await renderer.fireEvent(renderer.scene.find(named("flower done-1")), "onClick", {

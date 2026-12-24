@@ -39,21 +39,29 @@ const station = (
 /** The pieces the yard keeps for everyone, whether or not the household builds its own. */
 export type StationKind = Extract<YardPlace, FurnitureKind>;
 
+/** How far each side of the middle of its plot a station and whoever's using it stand. */
+const eitherSide = 0.32;
+
+const poses: Readonly<Record<StationKind, Pose>> = {
+  bookshelf: "read",
+  "filing-cabinet": "rummage",
+  workbench: "hammer",
+  letterbox: "post",
+};
+
 /**
- * The stations along the far side of the work yard, past the last desks, and
- * the letterbox out behind the task board, where a critter goes to use a tool
- * its household has built no piece of its own for. Each faces the viewer, with
- * its user standing on the near side, so a tall bookshelf never hides the
+ * One of the stations a critter goes to, to use a tool its household has built
+ * no piece of its own for, on the plot about `middle`. Each faces the viewer,
+ * with its user standing on the near side, so a tall bookshelf never hides the
  * critter at it and you see the books, the drawer and the lamp.
  */
-export const stations: Readonly<Record<StationKind, Station>> = {
-  bookshelf: station("bookshelf", "read", { x: 7, z: -2.3 }, Math.PI / 2, 0.65, { x: 0, z: 0.4 }),
-  "filing-cabinet": station("filing-cabinet", "rummage", { x: 7, z: -0.9 }, Math.PI / 2, 0.65, {
-    x: 0,
-    z: 0.4,
-  }),
-  workbench: station("workbench", "hammer", { x: 7, z: 0.4 }, Math.PI / 2, 0.65, { x: 0, z: 0.4 }),
-  letterbox: station("letterbox", "post", { x: -1.2, z: -3.25 }, 0, 0.65, { x: 0.45, z: 0 }),
+export const stationAt = (kind: StationKind, { x, z }: Vec2): Station => {
+  return kind === "letterbox"
+    ? station(kind, poses[kind], { x, z: z - eitherSide }, 0, eitherSide * 2, { x: 0.4, z: 0 })
+    : station(kind, poses[kind], { x: x - eitherSide, z }, Math.PI / 2, eitherSide * 2, {
+        x: 0,
+        z: 0.36,
+      });
 };
 
 /** Every station, in the order the yard lists them. */
@@ -84,10 +92,10 @@ const piecePoses: Partial<Readonly<Record<FurnitureKind, Pose>>> = {
 
 /** What a critter does at a piece of `kind` its agent uses a tool at. */
 export const poseAtPiece = (kind: FurnitureKind): Pose => {
-  return piecePoses[kind] ?? (isStation(kind) ? stations[kind].pose : "read");
+  return piecePoses[kind] ?? (isStation(kind) ? poses[kind] : "read");
 };
 
 /** What a critter does at one of the yard's own fittings. */
 export const poseInYard = (place: YardPlace): Pose => {
-  return isStation(place) ? stations[place].pose : "post";
+  return isStation(place) ? poses[place] : "post";
 };

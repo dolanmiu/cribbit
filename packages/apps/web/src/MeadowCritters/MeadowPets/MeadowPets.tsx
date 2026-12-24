@@ -1,5 +1,5 @@
 import { mealsFor, petDoingAt, type PetStock, type StoredPet, toysOwned } from "@cribbit/crib";
-import type { NavBlocker, Vec2 } from "@cribbit/crib/ground";
+import type { NavBlocker, Town, Vec2 } from "@cribbit/crib/ground";
 
 import { petPlaces } from "../../pets/petPlaces";
 import { WalkingPet } from "./WalkingPet/WalkingPet";
@@ -13,6 +13,8 @@ type MeadowPetsProps = {
   /** The spots they go about between, near the heart of the home. */
   readonly haunts: readonly Vec2[];
   readonly blockers: readonly NavBlocker[];
+  /** What's land, and so where they have to swim. */
+  readonly town: Town;
   readonly still: boolean;
   /** What clicking a pet does in this mode, if anything: in Live, it opens its card. */
   readonly onPet: ((petId: string) => void) | null;
@@ -30,6 +32,7 @@ export const MeadowPets = ({
   minute,
   haunts,
   blockers,
+  town,
   still,
   onPet,
 }: MeadowPetsProps) => {
@@ -49,6 +52,7 @@ export const MeadowPets = ({
           placed={places[slot]}
           species={pet.species}
           still={still}
+          town={town}
         />
       ))}
     </group>

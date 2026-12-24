@@ -1,5 +1,5 @@
 import type { QueuedTask } from "@cribbit/crib";
-import { outTray, standAt, type Target, taskBoard } from "@cribbit/crib/ground";
+import { standAt, type Target, type Yard } from "@cribbit/crib/ground";
 
 import { lingerFor } from "../walking/poses";
 
@@ -70,24 +70,33 @@ export const stopsAfter = (
 /**
  * Where the critter in `slot` goes for a stop, and what it does there: takes
  * its card down at the board, or hands its work in at the tray, with a cheer
- * if it went well and a slump if it didn't.
+ * if it went well and a slump if it didn't. `null` when there's no land to
+ * have a board or a tray on, and so nowhere to stop.
  */
-export const stopTarget = (stop: Stop, slot: number): Target => {
+export const stopTarget = (
+  stop: Stop,
+  slot: number,
+  { taskBoard, outTray }: Pick<Yard, "taskBoard" | "outTray">,
+): Target | null => {
   if (stop.kind === "board") {
-    return {
-      spot: standAt(taskBoard, slot),
-      facing: taskBoard.standFacing,
-      linger: lingerFor.board,
-      pose: "board",
-    };
+    return taskBoard === null
+      ? null
+      : {
+          spot: standAt(taskBoard, slot),
+          facing: taskBoard.standFacing,
+          linger: lingerFor.board,
+          pose: "board",
+        };
   }
 
   const pose = stop.ok ? "cheer" : "slump";
 
-  return {
-    spot: standAt(outTray, slot),
-    facing: outTray.standFacing,
-    linger: lingerFor[pose],
-    pose,
-  };
+  return outTray === null
+    ? null
+    : {
+        spot: standAt(outTray, slot),
+        facing: outTray.standFacing,
+        linger: lingerFor[pose],
+        pose,
+      };
 };

@@ -1,11 +1,12 @@
 import { hashOf, type PetDoing, type StoredPet } from "@cribbit/crib";
 import {
   distance,
-  fixtureUnder,
   type FurnishedHome,
+  isAfloat,
   isTaken,
   meadowLot,
   type NavBlocker,
+  type Town,
   type Vec2,
 } from "@cribbit/crib/ground";
 import type { PetFoodKind, PetToyKind } from "@cribbit/models";
@@ -31,11 +32,10 @@ export type PlacedPet = {
 const hauntStep = 0.9;
 const mostHaunts = 16;
 
-/** How much room a pet takes, about its middle, and how far it keeps from a wall. */
-const petRoom = 0.3;
+/** How far a pet keeps from a wall or the water's edge. */
 const wallRoom = 0.35;
 
-/** The middle of the lawn, where a crib with no furniture yet has its pets about. */
+/** The front of the meadow, where a crib with no furniture yet has its pets about. */
 const lawn: Vec2 = { x: -1.2, z: 4 };
 
 /** How far `spot` is from the wall or edge `blocker`. */
@@ -55,12 +55,16 @@ const distanceTo = (spot: Vec2, { from, to }: NavBlocker): number => {
 
 /**
  * The spots a pet goes about between, nearest the heart of the home (the
- * middle of its furniture, or the lawn before there is any): open ground off
- * the meadow's own fixtures, clear of furniture and walls, so a pet never sits
- * in the pond or on a desk. Everyone works out the same spots from the same
+ * middle of its furniture, or the front of the meadow before there is any):
+ * dry land clear of furniture, walls and the household's things, so a pet
+ * never sits in the sea or on a desk. Everyone works out the same spots from the same
  * crib, so every player sees a pet in the same place.
  */
-export const petHaunts = (home: FurnishedHome, blockers: readonly NavBlocker[]): Vec2[] => {
+export const petHaunts = (
+  home: FurnishedHome,
+  blockers: readonly NavBlocker[],
+  town: Town,
+): Vec2[] => {
   const pieces = home.pieces;
   const heart =
     pieces.length === 0
@@ -79,17 +83,9 @@ export const petHaunts = (home: FurnishedHome, blockers: readonly NavBlocker[]):
     (spot) =>
       spot.x < meadowLot.maxX &&
       spot.z < meadowLot.maxZ &&
-      fixtureUnder(
-        {
-          minX: spot.x - petRoom,
-          maxX: spot.x + petRoom,
-          minZ: spot.z - petRoom,
-          maxZ: spot.z + petRoom,
-        },
-        meadowLot.fixtures,
-      ) === null &&
       !isTaken(home, spot) &&
-      blockers.every((blocker) => distanceTo(spot, blocker) > wallRoom),
+      blockers.every((blocker) => distanceTo(spot, blocker) > wallRoom) &&
+      !isAfloat(town, spot),
   );
 
   return open
@@ -97,7 +93,7 @@ export const petHaunts = (home: FurnishedHome, blockers: readonly NavBlocker[]):
     .slice(0, mostHaunts);
 };
 
-/** The haunt numbered `index`, among however many there are, or the lawn with none. */
+/** The haunt numbered `index`, among however many there are, or the lawn's place with none. */
 const hauntAt = (haunts: readonly Vec2[], index: number): Vec2 => {
   return haunts.length === 0 ? lawn : haunts[index % haunts.length];
 };

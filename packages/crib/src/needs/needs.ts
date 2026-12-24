@@ -61,7 +61,7 @@ export const needSpecs: Readonly<Record<NeedKind, NeedSpec>> = {
     label: "Hygiene",
     drainPerHour: 3,
     refillPerHour: 150,
-    activity: "Splashing in the pond",
+    activity: "Splashing in the sea",
     lowMood: "Feeling grubby",
   },
   comfort: {

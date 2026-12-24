@@ -41,11 +41,11 @@ describe("washOrder", () => {
 });
 
 describe("washPlaceIn", () => {
-  it("washes where it would rather, then wherever there is, then in the pond", () => {
+  it("washes where it would rather, then wherever there is, then in the sea", () => {
     expect(washPlaceIn(soaker, ["shower", "bathtub"])).toBe("bath");
     expect(washPlaceIn(inTheShower, ["shower", "bathtub"])).toBe("shower");
     expect(washPlaceIn(soaker, ["shower"])).toBe("shower");
-    expect(washPlaceIn(soaker, ["bed", "basin"])).toBe("pond");
+    expect(washPlaceIn(soaker, ["bed", "basin"])).toBe("sea");
   });
 });
 
@@ -55,7 +55,7 @@ describe("bathActivity", () => {
 
     expect(bathActivity(inTheShower, washing(30), kinds)).toBe("Taking a shower");
     expect(bathActivity(soaker, washing(30), kinds)).toBe("Having a bubble bath");
-    expect(bathActivity(soaker, washing(30), [])).toBe("Splashing in the pond");
+    expect(bathActivity(soaker, washing(30), [])).toBe("Splashing in the sea");
     expect(bathActivity(soaker, washing(80), kinds)).toBe("Drying off with a towel");
     expect(bathActivity(soaker, washing(90), kinds)).toBe("Brushing its teeth");
     expect(bathActivity(soaker, washing(90), ["sink"])).toBe("Brushing its teeth");

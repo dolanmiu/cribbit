@@ -32,7 +32,7 @@ Crypto, which both have too.
   need it was sent for, a meal first (`orderedNeedAt`). `critterNeedsAt`
   replays a critter with everything it carries. `needs/fun.ts` says what a
   critter does for fun (`Pastime`): its favourite of the pieces for fun
-  (`funOrder`, from its id), or swimming in the pond or chasing butterflies
+  (`funOrder`, from its id), or swimming in the sea or chasing butterflies
   with none (`outdoorPastime`). `needs/doing.ts` says what a critter is doing
   in words (`activityOf`): a meal's step, its wash, its pastime, or what it
   was sent to do, for the web app and the terminal alike.
@@ -141,16 +141,27 @@ Crypto, which both have too.
   tallies (`hasFound`, `foundTreasures`), how far it has got towards one
   (`treasureProgress`), and which just turned up (`newlyFound`).
 - `ground/` (imported as `@cribbit/crib/ground`) is the meadow as critters
-  walk it: plane geometry (`geometry/`), the stored plan's walls and fittings
-  (`plan/`, `openings/`), the lot and the meadow's own fixtures (`lot/`,
-  `meadow/sceneryLayout.ts`), the ground each piece covers (`furniture/`),
-  where the work yard, its stations, the break spots and built seats stand
-  (`places/`), path-finding round all of it (`navigation/`, with
-  `walking/meadowGrounds.ts` saying what's in the way), and a critter's
-  journey along the way it finds (`walking/journey.ts`). It's here rather than
+  walk it: plane geometry (`geometry/`), the lot (`lot/`), walls and fittings
+  (`plan/`, `openings/`), the ground each piece covers (`furniture/`), and a
+  critter's journey along the way it finds (`navigation/`, `walking/`, with
+  `walking/meadowGrounds.ts` saying what's in the way). It's here rather than
   in the web app so any runner can work out where a critter stands and how
   long a walk takes; the web app draws it. It never decides where a critter
   should go: `critterPlaces` in the web app does.
+  - `town/` is what the household has built. `Town` is only what they asked for
+    (land, paths, blocks by `plot:storey`), read off a stored plan by `townOf`,
+    which leaves out anything it doesn't know. `grid/` is the uneven grid of
+    plots, made from a fixed seed: plots are stored by number, so changing
+    anything about how it's made would move everyone's houses. `areas.ts` groups
+    blocks into houses, `doorways.ts` gives each its doors, `floorPlan.ts` its
+    walls as a `BuildPlan`, and `standingPlan` joins those to any walls drawn by
+    hand from before building was by the block (`drawn`).
+  - `places/yard.ts` (`yardOf`) lays out the household's own things (desks, task
+    board, out-tray, garden, stations, the place for each need, trees) one to a
+    plot, on whatever land is free. It's worked out, never stored, so it must
+    come out the same everywhere. Each thing has its own liking for each plot,
+    so a new house moves what stood there and little else, and
+    `elbowRoom.ts` turns down any plot that would shut something in.
 - `chats/chats.ts` is how critters' agents chat: whose turn it is
   (`whoseTurn`), whether a chat is still going (`chatIsLive`), who a critter
   could chat with (`chatPartners`), what its agent is asked for a line

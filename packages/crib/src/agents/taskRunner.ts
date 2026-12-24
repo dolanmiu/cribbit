@@ -133,7 +133,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   const errands = createErrands({
     critterId,
     crib: () => latest,
-    plan: options.plan,
+    home: options.home,
     send: (errand, workingAt) => {
       write(() => options.writes.setErrand(cribId, runner, critterId, errand, workingAt));
 

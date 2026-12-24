@@ -1,4 +1,4 @@
-import type { PostView } from "../../building/mode/planViews";
+import type { PostView } from "../../building/plan/planView";
 import { trimSize, wallSize } from "../wallGeometry";
 import { partDepths } from "../wallLook";
 import { WallMaterial } from "../WallMaterial";
@@ -24,23 +24,18 @@ export const WallPost = ({ post }: WallPostProps) => {
 
   return (
     <group position={[post.at.x, 0, post.at.z]}>
-      <mesh
-        castShadow={post.tone === "solid"}
-        name={`post ${post.id}`}
-        position={[0, height / 2, 0]}
-      >
+      <mesh castShadow name={`post ${post.id}`} position={[0, height / 2, 0]}>
         <cylinderGeometry args={[radius, radius, height, 16]} />
-        <WallMaterial house={post.house} part="wall" tone={post.tone} />
+        <WallMaterial house={post.house} part="wall" />
       </mesh>
-      {post.tone === "solid" &&
-        bands.map(({ part, from, to }) => (
-          <mesh key={part} name={part} position={[0, (from + to) / 2, 0]}>
-            <cylinderGeometry
-              args={[radius * partDepths[part], radius * partDepths[part], to - from, 16]}
-            />
-            <WallMaterial house={null} part={part} tone="solid" />
-          </mesh>
-        ))}
+      {bands.map(({ part, from, to }) => (
+        <mesh key={part} name={part} position={[0, (from + to) / 2, 0]}>
+          <cylinderGeometry
+            args={[radius * partDepths[part], radius * partDepths[part], to - from, 16]}
+          />
+          <WallMaterial house={null} part={part} />
+        </mesh>
+      ))}
     </group>
   );
 };

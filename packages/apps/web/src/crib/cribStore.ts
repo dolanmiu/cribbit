@@ -24,12 +24,12 @@ import type {
   TaskWrites,
   ViewStore,
 } from "@cribbit/crib/firestore";
-import type { BuildPlan, FurnitureSetting, PlacedFurniture } from "@cribbit/crib/ground";
+import type { FurnitureSetting, PlacedFurniture } from "@cribbit/crib/ground";
 import type { AquaticPlantKind, CribHosting, Errand, PermissionAnswer } from "@cribbit/models";
 
 import type { Account } from "../account/account";
-import type { BuildAction } from "../building/plan/buildPlanReducer";
-import type { PlanChange } from "../building/plan/planHistory";
+import type { HomeAction } from "../building/homeAction";
+import type { HomeChange } from "../building/homeChange";
 import type { ClockSetting, CribSnapshot } from "./cribSnapshot";
 
 /**
@@ -127,9 +127,9 @@ export type CribStore = RunnerWrites &
     /** Stores a new plugin under `plugin.id`, added by `uid`. */
     addPlugin(cribId: string, uid: string, plugin: NewPlugin): Promise<void>;
     removePlugin(cribId: string, pluginId: string): Promise<void>;
-    /** Applies one building gesture to the stored plan, as a transaction. */
-    editPlan(cribId: string, uid: string, action: BuildAction): Promise<PlanChange>;
-    restorePlan(cribId: string, uid: string, from: BuildPlan, to: BuildPlan): Promise<boolean>;
+    /** Makes one stroke of building on the stored plan, as a transaction. */
+    editPlan(cribId: string, uid: string, action: HomeAction): Promise<HomeChange>;
+    restorePlan(cribId: string, uid: string, change: HomeChange): Promise<boolean>;
     /**
      * Stores a new piece of furniture under `piece.id`, placed by `uid`, and
      * pays its price from `purse`, the crib's acorns as last heard, in the

@@ -20,8 +20,12 @@ Wherever these docs say `cribbit`, run your build.
 ## 1. Open your crib
 
 Go to [cribbit-app.web.app](https://cribbit-app.web.app) and press **Continue with Google**. Your
-crib is made the first time, with a sample household of three critters to show you around. See
-[The meadow](./the-meadow.md) for a tour.
+crib is made the first time, with a sample household of three critters to show you around.
+
+It starts as open sea, with the critters swimming in it. Pick **Build**, then click or drag on the sea
+to raise some land. The critters come ashore, and their desks and task board turn up by themselves.
+Click the land to build on it. See [Build mode](./the-meadow.md#build-mode), and
+[The meadow](./the-meadow.md) for a tour of the rest.
 
 ## 2. Bring a critter home
 
@@ -77,7 +81,7 @@ back** with what's left, and it takes that up next. See
   [its own time](./the-meadow.md#a-critters-own-time).
 - **Memory** beside it is what the critter has learned. Read it, put it right, or tell it something.
   See [What a critter remembers](./the-meadow.md#what-a-critter-remembers).
-- **Build** walls, doors and windows, and close in rooms.
+- **Build** a village up out of the sea, a click at a time: land, houses, towers, castles and bridges.
 - **Buy** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).
 - Put up a **kanban board**, **filing cabinet** or **whiteboard** for agents to keep work, notes and
   diagrams on. See [Boards, notes and whiteboards](./boards-notes-and-whiteboards.md).

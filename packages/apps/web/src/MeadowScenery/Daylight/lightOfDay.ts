@@ -160,3 +160,11 @@ const hourIn = (timeZone: string | null, nowMs: number): number => {
 export const daylightIn = (timeZone: string | null, nowMs: number): Daylight => {
   return daylightAt(hourIn(timeZone, nowMs));
 };
+
+/**
+ * How dark it is, from 0 for broad daylight to 1 once every lamp is lit, which
+ * is as the sun goes down rather than when it's gone.
+ */
+export const darknessOf = ({ sunIntensity }: Daylight): number => {
+  return Math.min(1, Math.max(0, (1.5 - sunIntensity) / 0.5));
+};

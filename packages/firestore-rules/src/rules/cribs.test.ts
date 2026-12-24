@@ -57,6 +57,9 @@ describe("cribs", () => {
       newMembership(ownerUid, "owner"),
     );
     batch.set(doc(db, cribChildPath(cribId, "plans", mainPlanId)), {
+      land: {},
+      blocks: {},
+      paths: {},
       nodes: {},
       walls: {},
       openings: {},

@@ -4,13 +4,14 @@ import { cloneElement } from "react";
 import type { QueuedTask } from "@cribbit/crib";
 import {
   distance,
-  emptyPlan,
   type PlacedFurniture,
   type StationKind,
-  stations,
   type Vec2,
+  type Yard,
+  yardOf,
 } from "@cribbit/crib/ground";
 import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
+import { island } from "@cribbit/crib/testing/sampleTown";
 import {
   type AgentActivity,
   type AgentErrand,
@@ -23,6 +24,12 @@ import { named } from "../sceneQueries.test-utils";
 import { MeadowCritters } from "./MeadowCritters";
 
 export const household = sampleCrib().critters;
+/** Where the household's things are on an island of their own, round any furniture out. */
+export const yardWith = (furniture: readonly PlacedFurniture[] = []): Yard =>
+  yardOf(island, furniture, household.length);
+
+export const yard = yardWith();
+
 export const pip = household.find((critter) => critter.name === "Pip");
 
 /** The household with Pip's status and activity changed, as its agent moves it along. */
@@ -33,8 +40,12 @@ export const withPip = (status: AgentStatus, activity: AgentActivity | null = nu
 export const pipSlot = household.findIndex((critter) => critter === pip);
 
 export const spotOf = (status: AgentStatus): Vec2 => {
-  return critterPlaces(withPip(status).map((critter) => ({ ...critter, tending: null })))[pipSlot]
-    .spot;
+  const placed = critterPlaces(
+    withPip(status).map((critter) => ({ ...critter, tending: null })),
+    yard,
+  );
+
+  return placed[pipSlot].spot;
 };
 
 /** One of Pip's tasks, in the state given. */
@@ -65,6 +76,7 @@ export const meadowOf = (
 ) => {
   return (
     <MeadowCritters
+      built={island}
       clock={sampleCrib().clock}
       critters={withPip(status, activity)}
       furniture={furniture}
@@ -79,19 +91,19 @@ export const meadowOf = (
       chosen={null}
       onPiece={null}
       onCritter={onCritter}
-      plan={emptyPlan}
       tasks={tasks}
+      yard={yardWith(furniture)}
     />
   );
 };
 
 /** An errand to use a tool at one of the yard's stations, with `seconds` to get there. */
-export const errandIn = (yard: StationKind, seconds: number): AgentErrand => {
-  const { stand, standFacing } = stations[yard];
+export const errandIn = (station: StationKind, seconds: number): AgentErrand => {
+  const { stand, standFacing } = yard.stations[station]!;
 
   return {
     tool: "Docs: Search",
-    yard,
+    yard: station,
     spot: stand,
     facing: standFacing,
     seconds,
@@ -135,11 +147,11 @@ export const createMeadow = async (
     return { x: position.x, z: position.z };
   };
 
-  /** Steps the meadow on a frame at a time, saying how close Pip came to `spot`. */
+  /** Steps the meadow on a frame at a time until Pip's at `spot`, or it has had long enough, saying how close it came. */
   const closestTo = async (spot: Vec2, frames: number): Promise<number> => {
     let closest = Infinity;
 
-    for (let frame = 0; frame < frames; frame += 1) {
+    for (let frame = 0; frame < frames && closest >= 0.05; frame += 1) {
       await renderer.advanceFrames(1, 0.1);
       closest = Math.min(closest, distance(whereIsPip(), spot));
     }

@@ -13,8 +13,9 @@ import {
   standingAt,
   type Target,
   targetsAhead,
+  type Town,
   turnToward,
-  type Vec2,
+  type Yard,
 } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
@@ -24,6 +25,7 @@ import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { stopTarget, type Trip } from "../../critters/trips/trips";
 import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
 import { pressHandlers } from "../../pressHandlers";
+import { depthAt, settling, type Whereabout } from "../whereabouts";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
 import { Freshness } from "./Freshness/Freshness";
@@ -71,10 +73,14 @@ type WalkingCritterProps = {
   readonly slot: number;
   /** Where it calls on the way: the task board, the out-tray, or nowhere. */
   readonly trip: Trip | null;
-  /** Everything it walks around: walls, the desks, the board and the tray. */
+  /** Where the board and the tray are for it to call at. */
+  readonly yard: Yard;
+  /** What's land, and so where it has to swim. */
+  readonly town: Town;
+  /** Everything it walks around: walls, the desks, the board, the tray and the water's edge. */
   readonly blockers: readonly NavBlocker[];
   /** Where every critter is, which each keeps up to date, so passers-by can nod to each other. */
-  readonly whereabouts: Map<string, Vec2>;
+  readonly whereabouts: Map<string, Whereabout>;
   /** Skip walking, bobbing and small moments, for people who ask for less motion. */
   readonly still: boolean;
   /** What clicking it does in this mode, if anything: in Live, it opens its card. */
@@ -97,7 +103,8 @@ type WalkingCritterProps = {
  * belongs when the meadow opens, and a new journey always starts from
  * wherever it has got to, even halfway along another, keeping any calls it
  * hasn't made yet unless it's hurrying to you. Off to use one of its agent's
- * tools, it gets there just as its runner lets the tool start. Making a meal, it carries
+ * tools, it gets there just as its runner lets the tool start. With no way
+ * there on land it swims, up to its shoulders in the sea. Making a meal, it carries
  * what one step left it (groceries, a bowl, a pan, a plate) on its way to the
  * next, and sets it down once there. A step the clock moves it on from
  * before it gets there it still calls at, briefly, so it never skips the
@@ -110,6 +117,8 @@ export const WalkingCritter = ({
   placed,
   slot,
   trip,
+  yard,
+  town,
   blockers,
   whereabouts,
   still,
@@ -124,6 +133,7 @@ export const WalkingCritter = ({
   const routed = useRef({ to: placed.spot, trip: trip?.id ?? null, step: placed.step });
   const lastNod = useRef(-Infinity);
   const pointedAt = useRef(false);
+  const sunk = useRef<number | null>(null);
   const [start] = useState(placed);
   const phase = phaseOf(placed.id, 10);
 
@@ -161,7 +171,7 @@ export const WalkingCritter = ({
           : [
               ...targetsAhead(journey.current, here),
               ...lateFor,
-              ...newStops.map((stop) => stopTarget(stop, slot)),
+              ...newStops.flatMap((stop) => stopTarget(stop, slot, yard) ?? []),
             ];
 
       const way = planJourney(blockers, here.at, [...calls, destination], now);
@@ -183,13 +193,20 @@ export const WalkingCritter = ({
     // Only once it's where it belongs does it climb up into a seat.
     const settled = arrived && point.leg === legs.length - 1;
     const rise = settled ? placed.rise * Math.min(1, (point.since ?? 0) / climbFor) : 0;
-    const posture = still || !arrived ? restingPosture : postureAt(pose, point.since ?? 0, phase);
+    const depth = depthAt(town, point.at, figureHeights[species]);
+    // In the sea it treads water, whatever it would do there on land.
+    const doing = depth === 0 || pose === "splash" ? pose : "swim";
+    const posture =
+      still || (!arrived && depth === 0)
+        ? restingPosture
+        : postureAt(doing, arrived ? (point.since ?? 0) : now, phase);
     const looking = arrived && pointedAt.current;
     const facing = looking
       ? Math.atan2(camera.position.x - point.at.x, camera.position.z - point.at.z)
       : point.facing + (arrived ? posture.turn : 0);
 
-    whereabouts.set(placed.id, point.at);
+    sunk.current = still || sunk.current === null ? depth : settling(sunk.current, depth, delta);
+    whereabouts.set(placed.id, { ...point.at, sunk: sunk.current });
 
     if (carried.current !== null) {
       carried.current.visible = !settled;
@@ -212,7 +229,7 @@ export const WalkingCritter = ({
 
     group.position.set(
       point.at.x,
-      ground + (still ? placed.rise : point.lift + posture.lift + rise),
+      ground + sunk.current + (still ? placed.rise : point.lift + posture.lift + rise),
       point.at.z,
     );
     group.rotation.y = still ? facing : turnToward(group.rotation.y, facing, delta);

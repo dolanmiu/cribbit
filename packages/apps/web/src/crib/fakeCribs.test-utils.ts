@@ -10,10 +10,10 @@ import {
   type TallyKind,
 } from "@cribbit/models";
 
-import { restoredOver, samePlan } from "../building/plan/planHistory";
+import { actOnHome } from "../building/homeAction";
+import { applied, changeBetween } from "../building/homeChange";
 import type { CribSnapshot } from "./cribSnapshot";
 import type { CribStore } from "./cribStore";
-import { rebaseEdit } from "./planEdits";
 import { applyClock, sampleCrib } from "./sampleCrib.test-utils";
 
 /**
@@ -92,23 +92,20 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       watcher?.(current);
     }),
     editPlan: vi.fn<CribStore["editPlan"]>(async (_cribId, _uid, action) => {
-      const before = current.plan;
-      const after = rebaseEdit(before, action);
+      const before = current.home;
 
-      current = { ...current, plan: after };
+      current = { ...current, home: actOnHome(before, action) };
       watcher?.(current);
 
-      return { before, after };
+      return changeBetween(before, current.home);
     }),
-    restorePlan: vi.fn<CribStore["restorePlan"]>(async (_cribId, _uid, from, to) => {
-      if (!samePlan(current.plan, from)) {
-        return false;
-      }
+    restorePlan: vi.fn<CribStore["restorePlan"]>(async (_cribId, _uid, change) => {
+      const before = current.home;
 
-      current = { ...current, plan: restoredOver(to, current.plan) };
+      current = { ...current, home: applied(before, change) };
       watcher?.(current);
 
-      return true;
+      return current.home !== before;
     }),
     placeFurniture: vi.fn<CribStore["placeFurniture"]>(async (_cribId, _uid, piece) =>
       changeFurniture((furniture) => [...furniture, piece], -costOf(piece.kind)),

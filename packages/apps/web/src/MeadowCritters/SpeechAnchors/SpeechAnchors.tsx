@@ -2,10 +2,10 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { Vector3 } from "three";
 
-import type { Vec2 } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
 import { figureHeights } from "../WalkingCritter/CritterFigure/figureHeights";
+import type { Whereabouts } from "../whereabouts";
 import { bubbleLean, type ScreenPoint } from "./bubbleLean";
 
 /** How far above a critter's head the tail of its speech bubble points. */
@@ -15,7 +15,7 @@ type SpeechAnchorsProps = {
   /** Each speech bubble showing, by the critter it's over. */
   readonly bubbles: ReadonlyMap<string, HTMLElement>;
   /** Where every critter is, as each keeps it while it walks. */
-  readonly whereabouts: ReadonlyMap<string, Vec2>;
+  readonly whereabouts: Whereabouts;
   readonly critters: readonly { readonly id: string; readonly species: CritterSpecies }[];
 };
 
@@ -47,7 +47,7 @@ export const SpeechAnchors = ({ bubbles, whereabouts, critters }: SpeechAnchorsP
         continue;
       }
 
-      head.set(at.x, height, at.z).project(camera);
+      head.set(at.x, height + (at.sunk ?? 0), at.z).project(camera);
 
       // Behind the camera, once it's in close, where it would come out upside down.
       if (head.z > 1) {

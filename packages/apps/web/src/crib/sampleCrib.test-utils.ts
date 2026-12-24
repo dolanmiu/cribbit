@@ -19,7 +19,7 @@ import {
   tankOf,
 } from "@cribbit/crib";
 import { startingPurse } from "@cribbit/crib/firestore";
-import { emptyPlan } from "@cribbit/crib/ground";
+import { island } from "@cribbit/crib/testing/sampleTown";
 import {
   type AquaticPlantKind,
   olderTaskDefaults,
@@ -86,7 +86,7 @@ export const sampleCrib = (): InhabitedCrib => {
       updatedAtMs: Date.now(),
       ...olderTaskDefaults,
     })),
-    plan: emptyPlan,
+    home: island,
     furniture: [],
     hooks: [],
     keepsakes: [],

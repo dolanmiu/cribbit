@@ -2,7 +2,7 @@ import { distance, type Vec2 } from "../geometry/vec2";
 import { type Area, clampToLot } from "../lot/lot";
 import { indexBlockers, isStepBlockedIn } from "./blockerIndex";
 import type { NavBlocker } from "./navBlockers";
-import { type NavCell, navCellAt, navCellCentre, navCellKey } from "./navGrid";
+import { containsCell, type NavCell, navCellAt, navCellCentre, navCellKey } from "./navGrid";
 import { neighboursOf, type StepCheck } from "./navNeighbours";
 import { createVisitQueue } from "./visitQueue";
 
@@ -45,14 +45,29 @@ const pullTaut = (blocked: StepCheck, points: readonly Vec2[]): Vec2[] => {
 };
 
 /**
- * The way to walk from `from` to `to` across `area`, around every wall, as a
- * few straight legs. Where nothing stands between them it is one; otherwise A*
- * finds the shortest way over the nav grid, and the path is pulled taut. It is
- * `null` when walls shut `to` away, as a room with no door does. The blockers
- * are sorted by where they lie first, and the cheapest visit kept on a heap,
- * so even a search of the whole meadow stays quick.
+ * The cell a path to or from a place goes by: its own, unless what it's up
+ * against covers the middle of that, in which case the nearest it can step to.
  */
-export const findPath = (
+const cellFor = (blocked: StepCheck, area: Area, at: Vec2): NavCell => {
+  const own = navCellAt(area, clampToLot(area, at));
+  const [nearest] = [-1, 0, 1]
+    .flatMap((across) => [-1, 0, 1].map((down) => ({ col: own.col + across, row: own.row + down })))
+    .filter((cell) => containsCell(area, cell))
+    .map((cell) => ({ cell, centre: navCellCentre(area, cell) }))
+    .filter(({ centre }) => !blocked(centre, at))
+    .sort((a, b) => distance(a.centre, at) - distance(b.centre, at));
+
+  return nearest?.cell ?? own;
+};
+
+/**
+ * The way from `from` to `to` across `area`, round every blocker, as a few
+ * straight legs. Where nothing stands between them it is one; otherwise A*
+ * finds the shortest way over the nav grid, and the path is pulled taut. The
+ * blockers are sorted by where they lie first, and the cheapest visit kept on
+ * a heap, so even a search of the whole meadow stays quick.
+ */
+const wayRound = (
   blockers: readonly NavBlocker[],
   area: Area,
   from: Vec2,
@@ -65,8 +80,8 @@ export const findPath = (
     return [from, to];
   }
 
-  const start = navCellAt(area, clampToLot(area, from));
-  const goal = navCellKey(navCellAt(area, clampToLot(area, to)));
+  const start = cellFor(blocked, area, from);
+  const goal = navCellKey(cellFor(blocked, area, to));
   const toGoal = (cell: NavCell) => distance(navCellCentre(area, cell), to);
   const visits = new Map<string, Visit>();
   const settled = new Set<string>();
@@ -106,4 +121,28 @@ export const findPath = (
   }
 
   return null;
+};
+
+/**
+ * The way to go from `from` to `to`, as a few straight legs: on foot, over
+ * land, piers and bridges, where there is one, and otherwise swimming whatever
+ * water lies between. It is `null` when walls shut `to` away, as a room with
+ * no door does.
+ */
+export const findPath = (
+  blockers: readonly NavBlocker[],
+  area: Area,
+  from: Vec2,
+  to: Vec2,
+): Vec2[] | null => {
+  const onFoot = wayRound(blockers, area, from, to);
+
+  return onFoot !== null || !blockers.some(({ shore }) => shore)
+    ? onFoot
+    : wayRound(
+        blockers.filter(({ shore }) => !shore),
+        area,
+        from,
+        to,
+      );
 };

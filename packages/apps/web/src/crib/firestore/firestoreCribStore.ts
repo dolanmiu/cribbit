@@ -158,7 +158,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
 
     editPlan: (cribId, uid, action) => planWrites.edit(cribId, uid, action),
 
-    restorePlan: (cribId, uid, from, to) => planWrites.restore(cribId, uid, from, to),
+    restorePlan: (cribId, uid, change) => planWrites.restore(cribId, uid, change),
 
     // A batch, not a transaction, so the piece shows at once: the purse moves
     // by the price on the server, and the rules refuse the whole write if the

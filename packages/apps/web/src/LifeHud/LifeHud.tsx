@@ -7,14 +7,13 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@cribbit/core/ui/components/tooltip";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
+import type { HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
 
-import type { BuildTool } from "../building/mode/buildTools";
 import type { OpenCrib } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";
 import type { BuyMode } from "../furniture/useBuyMode";
 import { useMeadowLife } from "../meadowLife/useMeadowLife";
-import { BuildPalette } from "./BuildPalette/BuildPalette";
+import { type BuildControls, BuildPalette } from "./BuildPalette/BuildPalette";
 import { BuyPalette } from "./BuyPalette/BuyPalette";
 import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
@@ -47,17 +46,10 @@ const panMessages: Record<PanStatus, string | null> = {
   centred: "Camera centred",
 };
 
-/** What the tray needs to show and switch build tools. */
-export type HudBuildControls = {
-  tool: BuildTool;
-  /** The active tool's hint, or why the pending change will not go ahead. */
-  note: string;
-  onToolChange: (tool: BuildTool) => void;
-  /** Whether the player has building of their own to take back, or to do again. */
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
+/** Build mode as the tray drives it: what's in hand, and the line for the status. */
+export type HudBuildControls = BuildControls & {
+  /** What a click would do where the pointer is, or why it would do nothing. */
+  readonly note: string;
 };
 
 /** Buy mode as the tray drives it: the piece in hand, the line for the status, and what to do with it. */
@@ -126,14 +118,20 @@ type LifeHudProps = {
   chosen: HudChosen;
 };
 
+/** What a new crib says, until there's somewhere to stand. */
+const openSea = "It's all sea so far. Pick Build to raise some land";
+
 /** Build and Buy each say what to do next, or why the change in hand won't go. */
 const getModeNote = (
   mode: HudMode,
+  { town }: HomePlan,
   build: HudBuildControls,
   buy: HudBuyControls,
 ): string | null => {
   const notes: Record<HudMode, string | null> = {
-    live: null,
+    live: [town.land, town.paths].every((plots) => Object.keys(plots).length === 0)
+      ? openSea
+      : null,
     build: build.note,
     buy: buy.note,
   };
@@ -158,7 +156,7 @@ export const LifeHud = ({
 }: LifeHudProps) => {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
   const selected = findCritter(life.critters, chosen.critter ?? life.critters[0].id);
-  const modeNote = getModeNote(mode, build, buy);
+  const modeNote = getModeNote(mode, meadow.crib.home, build, buy);
   const found = useFoundTreasure(meadow.crib);
   const statusMessage = panMessages[panStatus] ?? modeNote ?? found;
   const [shop, setShop] = useState<ShopName | null>(null);
@@ -273,10 +271,15 @@ export const LifeHud = ({
           <BuildPalette
             canRedo={build.canRedo}
             canUndo={build.canUndo}
-            onRedo={build.onRedo}
-            onToolChange={build.onToolChange}
-            onUndo={build.onUndo}
+            choosePaint={build.choosePaint}
+            chooseShape={build.chooseShape}
+            chooseTool={build.chooseTool}
+            paint={build.paint}
+            redo={build.redo}
+            shape={build.shape}
+            sound={build.sound}
             tool={build.tool}
+            undo={build.undo}
           />
         )}
         {mode === "buy" && (

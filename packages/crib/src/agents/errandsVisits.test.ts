@@ -4,9 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentErrand } from "@cribbit/models";
 
 import { distance } from "../ground/geometry/vec2";
-import { deskSpot } from "../ground/places/workYard";
+import { yardOf } from "../ground/places/yard";
+import { island } from "../ground/town/town.test-utils";
 import { sampleCrib } from "../sampleCrib.test-utils";
 import { createErrands } from "./errands";
+
+/** Where the sample household works. */
+const { desks } = yardOf(island, sampleCrib().furniture, sampleCrib().critters.length);
 
 const signal = () => new AbortController().signal;
 
@@ -20,6 +24,7 @@ const atWork = async (critterId = "pip") => {
   const errands = createErrands({
     critterId,
     crib: () => crib,
+    home: () => island,
     send: async (errand) => {
       sent.push(errand);
     },
@@ -70,7 +75,7 @@ describe("a critter asking another something", () => {
     const [errand] = sent;
 
     expect(errand).toMatchObject({ tool: "Asking Bramble", yard: null, over: false });
-    expect(distance(errand?.spot ?? { x: 0, z: 0 }, deskSpot(2))).toBeLessThan(0.7);
+    expect(distance(errand?.spot ?? { x: 0, z: 0 }, desks[2].spot)).toBeLessThan(0.7);
     expect(errand?.seconds).toBeGreaterThan(0.5);
 
     await vi.advanceTimersByTimeAsync((errand?.seconds ?? 0) * 1000 - 50);

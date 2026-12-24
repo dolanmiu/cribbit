@@ -1,18 +1,19 @@
 import { type NeedKind, outdoorPastime } from "@cribbit/crib";
 import {
   atPiece,
+  needPoses,
   type NeedSeat,
-  needSeat,
-  needSpots,
   type PlacedFurniture,
   type Pose,
-  swimSeat,
+  seatAt,
   type TakeSeat,
   usedFor,
+  type Vec2,
   type WorldSeat,
+  type Yard,
 } from "@cribbit/crib/ground";
 
-import { pondPoses, takeBathSeat } from "./bathPlaces";
+import { seaPoses, takeBathSeat } from "./bathPlaces";
 import type { PlaceableCritter } from "./critterPlaces";
 import { pastimePoses, takeFunSeat, takePastimeSeat } from "./funPlaces";
 import { type Cooking, stepsFor } from "./kitchenPlaces";
@@ -35,8 +36,10 @@ export type NeedPlace =
 export type NeedPlacing = {
   readonly takeSeat: TakeSeat;
   readonly pieces: readonly PlacedFurniture[];
-  /** How many critters are already out in the meadow for each need, or for a swim in the pond. */
-  readonly outside: Map<NeedKind | "swim", number>;
+  /** The household's own spots for a break, and the sea. */
+  readonly yard: Yard;
+  /** How many critters are already out in the meadow for each need, or in the sea. */
+  readonly outside: Map<NeedKind | "sea", number>;
 };
 
 /** The first free seat for a step of a meal, or for what will do instead. */
@@ -60,21 +63,52 @@ const takeSentSeat = (takeSeat: TakeSeat, piece: PlacedFurniture, tending: NeedK
 
   const seat = takeSeat(atPiece(piece.id));
 
-  return seat === null ? null : { seat, pose: needSpots[tending].pose };
+  return seat === null ? null : { seat, pose: needPoses[tending] };
 };
 
-/** The next spot out in the meadow for `place`, which the critter then takes. */
-const goOutside = (
-  { outside }: NeedPlacing,
-  place: NeedKind | "swim",
-  spotFor: (turn: number) => NeedSeat,
-  pose: Pose,
-): NeedPlace => {
+/** Facing the camera, which looks across the meadow from the front right. */
+const towardYou = Math.PI / 4;
+
+/** The `turn`th of `places`, squeezing in a little further along once they've all been taken. */
+const placeIn = (places: readonly Vec2[], turn: number): NeedSeat => {
+  const { x, z } = places[turn % places.length];
+  const lap = Math.floor(turn / places.length) * 0.4;
+
+  return { at: { x: x + lap, z: z + lap }, facing: towardYou };
+};
+
+/** How many critters went to `place` before this one, which it then joins. */
+const turnAt = ({ outside }: NeedPlacing, place: NeedKind | "sea"): number => {
   const turn = outside.get(place) ?? 0;
 
   outside.set(place, turn + 1);
 
-  return { spot: spotFor(turn), pose };
+  return turn;
+};
+
+/**
+ * The next place out in the meadow to see to a need: its own spot, or
+ * wherever there is to sit until there's land enough for one.
+ */
+const goOutside = (placing: NeedPlacing, need: NeedKind): NeedPlace => {
+  const { breaks, resting } = placing.yard;
+  const spot = need === "hygiene" ? undefined : breaks[need];
+  const turn = turnAt(placing, need);
+
+  return {
+    spot: spot === undefined ? placeIn(resting, turn) : seatAt(spot, turn),
+    pose: needPoses[need],
+  };
+};
+
+/** The next bit of sea to swim or wash in, or somewhere dry where it has all been built over. */
+const goToSea = (placing: NeedPlacing, pose: Pose): NeedPlace => {
+  const { swimming, resting } = placing.yard;
+
+  return {
+    spot: placeIn(swimming.length > 0 ? swimming : resting, turnAt(placing, "sea")),
+    pose,
+  };
 };
 
 /**
@@ -84,7 +118,7 @@ const goOutside = (
  * there if there's room, watching a television from a sofa that faces it.
  * Otherwise it takes the first free seat at a piece for the need, for fun at
  * the kind of piece it likes best; and with none free, it goes out into the
- * meadow: to the need's spot, the pond to wash or swim, or the butterflies.
+ * meadow: to the need's spot, the sea to wash or swim, or the butterflies.
  */
 export const needPlace = (
   critter: PlaceableCritter,
@@ -105,9 +139,7 @@ export const needPlace = (
   if (bathing !== null) {
     const bath = takeBathSeat(takeSeat, id, bathing, sentTo);
 
-    return bath === null
-      ? goOutside(placing, "hygiene", (turn) => needSeat("hygiene", turn), pondPoses[bathing])
-      : { ...bath, cooking: null };
+    return bath === null ? goToSea(placing, seaPoses[bathing]) : { ...bath, cooking: null };
   }
 
   const piece = pieces.find((candidate) => candidate.id === sentTo);
@@ -124,16 +156,16 @@ export const needPlace = (
       return { ...fun, cooking: null };
     }
 
-    const outdoors = outdoorPastime(id);
-
-    return outdoors === "pond"
-      ? goOutside(placing, "swim", swimSeat, pastimePoses.pond)
-      : goOutside(placing, "fun", (turn) => needSeat("fun", turn), pastimePoses.butterflies);
+    return outdoorPastime(id) === "sea" && placing.yard.swimming.length > 0
+      ? goToSea(placing, pastimePoses.sea)
+      : goOutside(placing, "fun");
   }
 
   const built = takeSeat(usedFor((use) => "need" in use && use.need === tending));
 
   return built === null
-    ? goOutside(placing, tending, (turn) => needSeat(tending, turn), needSpots[tending].pose)
-    : { seat: built, pose: needSpots[tending].pose, cooking: null };
+    ? tending === "hygiene"
+      ? goToSea(placing, needPoses.hygiene)
+      : goOutside(placing, tending)
+    : { seat: built, pose: needPoses[tending], cooking: null };
 };

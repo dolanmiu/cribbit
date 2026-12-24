@@ -30,7 +30,7 @@ import type {
   StoredKeepsake,
   StoredPlugin,
 } from "@cribbit/crib/firestore";
-import type { BuildPlan, FurnitureSetting, PlacedFurniture } from "@cribbit/crib/ground";
+import type { FurnitureSetting, HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
 import type {
   AquaticPlantKind,
   CribHosting,
@@ -41,13 +41,13 @@ import type {
   ReviewVerdict,
 } from "@cribbit/models";
 
-import type { BuildAction } from "../building/plan/buildPlanReducer";
-import type { PlanChange } from "../building/plan/planHistory";
+import type { HomeAction } from "../building/homeAction";
+import type { HomeChange } from "../building/homeChange";
 import type { CribMember } from "./cribMember";
 
 /**
  * Everything the meadow shows of a crib, as its listeners last reported it:
- * the crib as every runner sees it, plus the walls and furniture it draws,
+ * the crib as every runner sees it, plus the town and furniture it draws,
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
  * what they ask each other, the plugins they're given, the people who share it,
@@ -58,7 +58,8 @@ import type { CribMember } from "./cribMember";
 export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   /** The owner first, then everyone else in the order they joined. */
   readonly members: readonly CribMember[];
-  readonly plan: BuildPlan;
+  /** The land, houses and paths the household has built. */
+  readonly home: HomePlan;
   /** The furniture standing in the crib, with where it stands, which running it doesn't need. */
   readonly furniture: readonly PlacedFurniture[];
   readonly hooks: readonly StoredHook[];
@@ -130,13 +131,13 @@ export type SetClock = (clock: ClockSetting) => void;
 export type OpenCrib = {
   readonly crib: InhabitedCrib;
   readonly setClock: SetClock;
-  /** Builds as the signed-in player, saying what the plan was before and after, to undo. */
-  readonly editPlan: (action: BuildAction) => Promise<PlanChange>;
+  /** Builds as the signed-in player, saying what it changed, to undo. */
+  readonly editPlan: (action: HomeAction) => Promise<HomeChange>;
   /**
-   * Puts `to` back in place of `from`, for undo and redo, only while the
-   * stored plan is still `from`; says whether it did.
+   * Makes a change to the stored plan, for undo and redo, wherever nobody has
+   * built since; says whether any of it was made.
    */
-  readonly restorePlan: (from: BuildPlan, to: BuildPlan) => Promise<boolean>;
+  readonly restorePlan: (change: HomeChange) => Promise<boolean>;
   /**
    * Adds a task to the end of a critter's queue, as the signed-in player,
    * asking what `asks` says of its agent and whether it only looks; left out,

@@ -1,0 +1,127 @@
+import type { Drum } from "@cribbit/crib/ground";
+
+import type { Stand } from "../sheet/shapes";
+import type { Sheets, Stuff, Vec3 } from "../sheet/sheet";
+
+/** How many flat faces go round anything round: enough that it reads as a curve under the ink. */
+export const facets = 20;
+
+/** Somewhere about a drum's middle: how far round, how high and how far out. */
+export const aboutDrum = ({ at }: Drum, turn: number, y: number, radius: number): Vec3 => {
+  return [at.x + Math.cos(turn) * radius, y, at.z + Math.sin(turn) * radius];
+};
+
+/** Where to stand something on a drum's wall at an angle: along it anticlockwise, and out from it. */
+export const standOnDrum = ({ at, radius }: Drum, turn: number): Stand => {
+  const out = { x: Math.cos(turn), z: Math.sin(turn) };
+
+  return {
+    at: { x: at.x + out.x * radius, z: at.z + out.z * radius },
+    along: { x: -out.z, z: out.x },
+    out,
+  };
+};
+
+type Ring = {
+  /** Its lower edge and its upper one: how high each is, and how far out. */
+  readonly from: { readonly y: number; readonly radius: number };
+  readonly to: { readonly y: number; readonly radius: number };
+  readonly stuff: Stuff;
+  readonly colour: string;
+  /** Seen from the middle rather than from outside. */
+  readonly inward?: boolean;
+  /** Which of its faces to draw, for a ring with teeth. */
+  readonly isThere?: (facet: number) => boolean;
+  /** What to leave out of it, for a door. */
+  readonly gaps?: readonly Gap[];
+};
+
+/** Part of the way round a drum: the angle it's about, and how far it goes either side of that. */
+export type Gap = { readonly turn: number; readonly half: number };
+
+const wholeTurn = Math.PI * 2;
+
+/** The parts of a stretch from one angle to the next that are clear of every gap. */
+const clearOf = (stretch: readonly [number, number], gaps: readonly Gap[]) => {
+  return gaps.reduce<readonly (readonly [number, number])[]>(
+    (parts, { turn, half }) =>
+      parts.flatMap(([a, b]) => {
+        // The same gap a whole turn on, so one lying across the start of the ring is still found.
+        const lap = Math.round(((a + b) / 2 - turn) / wholeTurn) * wholeTurn;
+        const [from, to] = [turn + lap - half, turn + lap + half];
+
+        return [
+          [a, Math.min(b, from)],
+          [Math.max(a, to), b],
+        ].flatMap(([start, end]) => (end - start > 1e-4 ? [[start, end] as const] : []));
+      }),
+    [stretch],
+  );
+};
+
+/**
+ * A band round a drum: a wall, a slope, or, with both edges at one height, a
+ * flat ring. Its faces are shaded as one curve, so it reads as round.
+ */
+export const ring = (
+  sheets: Sheets,
+  drum: Drum,
+  { from, to, stuff, colour, inward = false, isThere = () => true, gaps = [] }: Ring,
+): void => {
+  const [rise, run] = [to.y - from.y, to.radius - from.radius];
+  const slant = Math.hypot(rise, run);
+
+  if (slant < 1e-6) {
+    return;
+  }
+
+  // Square on to the band, seen from the side: out as it rises, and up as it narrows.
+  const way = inward ? -1 : 1;
+  const [out, up] = [(rise / slant) * way, (-run / slant) * way];
+  const normalAt = (turn: number): Vec3 => [Math.cos(turn) * out, up, Math.sin(turn) * out];
+  const middle = Math.max(from.radius, to.radius);
+
+  const stretches = Array.from({ length: facets }, (_, facet) => facet)
+    .filter(isThere)
+    .flatMap((facet) =>
+      clearOf([(facet / facets) * wholeTurn, ((facet + 1) / facets) * wholeTurn], gaps),
+    );
+
+  for (const [a, b] of stretches) {
+    const isPoint = to.radius < 1e-6;
+    const corners = [
+      aboutDrum(drum, a, from.y, from.radius),
+      aboutDrum(drum, b, from.y, from.radius),
+      ...(isPoint
+        ? [aboutDrum(drum, (a + b) / 2, to.y, 0)]
+        : [aboutDrum(drum, b, to.y, to.radius), aboutDrum(drum, a, to.y, to.radius)]),
+    ];
+    const turns = isPoint ? [a, b, (a + b) / 2] : [a, b, b, a];
+    const [low, high] = [0, slant].map((along) => (rise === 0 ? along : from.y + along));
+
+    sheets.face(stuff, {
+      corners,
+      facing: normalAt((a + b) / 2),
+      colour,
+      normals: turns.map(normalAt),
+      uvs: turns.map((turn, index) => [turn * middle, index < 2 ? low : high]),
+    });
+  }
+};
+
+/** A flat disc over a drum, looking up. */
+export const disc = (
+  sheets: Sheets,
+  drum: Drum,
+  y: number,
+  radius: number,
+  colour: string,
+): void => {
+  sheets.face("plain", {
+    corners: Array.from({ length: facets }, (_, step) =>
+      aboutDrum(drum, (step / facets) * Math.PI * 2, y, radius),
+    ),
+    facing: [0, 1, 0],
+    colour,
+  });
+};

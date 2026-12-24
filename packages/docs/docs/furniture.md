@@ -80,7 +80,7 @@ The fridge, freezer and pantry hold the groceries the household orders (see
 | Toy chest     |    25 | Play with its toys                                           |
 | Television    |    40 | Watch a cartoon, from a sofa or chair facing it or the floor |
 | Pool table    |    50 | Play pool, three to a table, leaning in with a cue           |
-| Swimming pool |    60 | Swim, sunk into the lawn, three at a time                    |
+| Swimming pool |    60 | Swim, sunk into the ground, three at a time                  |
 
 See [Playing](#playing) for how critters choose between them.
 
@@ -228,14 +228,14 @@ grocery it names.
 
 ## Washing
 
-A grubby critter washes in the crib's bathroom rather than splashing in the pond. Each critter
+A grubby critter washes in the crib's bathroom rather than splashing in the sea. Each critter
 would rather a shower or a bath, and keeps to it, so a household with both has some that shower and
 some that soak. Then, step by step:
 
 1. **Wash**: under the shower, with the water running and the glass misting over, or sat in the
    bath to its middle, with the foam heaped up and a rubber duck bobbing about. Soap bubbles float
    off it and steam rises, and a soft blur covers it while it's in the water, for its modesty. If
-   its favourite is taken it uses the other; with neither, it splashes in the pond.
+   its favourite is taken it uses the other; with neither, it splashes in the sea.
 2. **Dry off** at the towel rail, rubbing its head with the towel it takes off it. Without a towel
    rail it dries off where it washed.
 3. **Brush its teeth** at the basin, frothing at the mouth, or at the kitchen sink without one.
@@ -268,7 +268,7 @@ television" or "Playing pool".
   "Peering into the terrarium".
 
 With nothing built for fun, a critter goes out into the meadow: some chase the butterflies over the
-flower bed, and some wade into the pond at its beach for a swim.
+flower bed, and some go for a swim in the sea.
 
 ## Sending a critter
 
@@ -383,7 +383,7 @@ A critter on a break goes to furniture for the need it's seeing to: a bed to nap
 something to play with (see [Playing](#playing)), a tea table, or an armchair, sofa or beanbag to get
 cosy. Without one, it goes to the
 meadow's own place for that need: the picnic table, the nap mats, the butterflies over the flower
-bed, the bench, the edge of the pond or the cushions. A hungry critter that can cook goes round the
+bed, the bench, the water's edge or the cushions. A hungry critter that can cook goes round the
 kitchen instead (see [Cooking](#cooking)), and a grubby one round the bathroom (see
 [Washing](#washing)).
 

@@ -67,30 +67,86 @@ export const BuildIcon = () => {
   );
 };
 
-export const WallIcon = () => {
+export const BlockIcon = () => {
   return (
     <HudIcon>
-      <path d="M4 6.5h16v11H4z" />
-      <path d="M4 12h16M9.5 6.5V12M15 6.5V12M7 12v5.5M12.2 12v5.5M17.2 12v5.5" />
+      <path d="m12 3.8 7.4 4.1v8.2L12 20.2l-7.4-4.1V7.9L12 3.8Z" />
+      <path d="m4.6 7.9 7.4 4.1 7.4-4.1M12 12v8.2" />
     </HudIcon>
   );
 };
 
-export const DoorIcon = () => {
+export const PathIcon = () => {
   return (
     <HudIcon>
-      <path d="M7 20V5.6C7 4.7 7.7 4 8.6 4h6.8c.9 0 1.6.7 1.6 1.6V20" />
-      <path d="M4.5 20h15" />
-      <circle cx="14" cy="12.5" r=".9" />
+      <path d="M8.4 20.2c-.6-4 5.8-4.6 5.8-8.2 0-3-4.2-3.4-3.8-8.2" />
+      <path d="M17.4 20.2c.2-3.6 3-4.4 3-8.2 0-3.4-3.6-4-3.6-8.2" transform="translate(-1.4)" />
     </HudIcon>
   );
 };
 
-export const WindowIcon = () => {
+export const PaintIcon = () => {
   return (
     <HudIcon>
-      <rect height="14" rx="1.6" width="14" x="5" y="5" />
-      <path d="M12 5v14M5 12h14" />
+      <path d="M5 5.2h12.4v4.6H5z" />
+      <path d="M17.4 7.4h2.2v4.4H12v3.2" />
+      <path d="M10.6 15h2.8v5.2h-2.8z" />
+    </HudIcon>
+  );
+};
+
+export const HouseIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M5.4 11v8.6h13.2V11" />
+      <path d="M3.6 12 12 4.4l8.4 7.6" />
+      <path d="M10.2 19.6v-4.4h3.6v4.4" />
+    </HudIcon>
+  );
+};
+
+export const TowerIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M12 3 6.4 10.6h11.2L12 3Z" />
+      <path d="M7.8 10.6v9.6h8.4v-9.6" />
+      <path d="M12 13.4v2.4" />
+    </HudIcon>
+  );
+};
+
+export const CastleIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M4.4 20V7.2h3v2.4h3V7.2h3.2v2.4h3V7.2h3V20Z" />
+      <path d="M9.8 20v-3.4a2.2 2.2 0 0 1 4.4 0V20" />
+    </HudIcon>
+  );
+};
+
+export const KeepIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M7.4 20.2v-9.4L6 9V5h2.6v1.8h2.2V5h2.4v1.8h2.2V5H18v4l-1.4 1.8v9.4Z" />
+      <path d="M12 13v2.6" />
+    </HudIcon>
+  );
+};
+
+export const SoundIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M4.4 9.8v4.4h3l4.2 3.6V6.2L7.4 9.8Z" />
+      <path d="M15 9.4a4 4 0 0 1 0 5.2M17.6 7a7.4 7.4 0 0 1 0 10" />
+    </HudIcon>
+  );
+};
+
+export const MutedIcon = () => {
+  return (
+    <HudIcon>
+      <path d="M4.4 9.8v4.4h3l4.2 3.6V6.2L7.4 9.8Z" />
+      <path d="m15.4 9.8 4.4 4.4M19.8 9.8l-4.4 4.4" />
     </HudIcon>
   );
 };

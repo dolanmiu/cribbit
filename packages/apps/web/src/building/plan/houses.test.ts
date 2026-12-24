@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { BuildPlan } from "@cribbit/crib/ground";
 
-import { built, p, sides } from "../planFixtures.test-utils";
+import { built, p, square } from "../planFixtures.test-utils";
 import { housesIn } from "./houses";
 
 const houseAt = (plan: BuildPlan, x: number, z: number): string | undefined => {
@@ -13,7 +13,7 @@ const houseAt = (plan: BuildPlan, x: number, z: number): string | undefined => {
 
 describe("housesIn", () => {
   it("makes one house of walls that join up, and another of those that stand apart", () => {
-    const plan = built(...sides(0, 0, 2), ...sides(5, 0, 2));
+    const plan = built(square(0, 0, 2), square(5, 0, 2));
 
     expect(houseAt(plan, 0, 0)).toBe(houseAt(plan, 2, 2));
     expect(houseAt(plan, 5, 0)).toBe(houseAt(plan, 7, 2));
@@ -21,7 +21,7 @@ describe("housesIn", () => {
   });
 
   it("keeps the older house when a wall joins a newer one to it", () => {
-    const apart = [...sides(0, 0, 2), ...sides(5, 0, 2)];
+    const apart = [square(0, 0, 2), square(5, 0, 2)];
     const joined = built(...apart, [p(2, 0), p(5, 0)]);
 
     expect(houseAt(joined, 7, 2)).toBe(houseAt(built(...apart), 0, 0));

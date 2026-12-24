@@ -2,7 +2,7 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { Color, type DirectionalLight, Fog, type Scene } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { treePositions } from "@cribbit/crib/ground";
+import { emptyTown } from "@cribbit/crib/ground";
 
 import { named } from "../sceneQueries.test-utils";
 import { MeadowScenery } from "./MeadowScenery";
@@ -12,11 +12,13 @@ afterEach(() => {
 });
 
 describe("MeadowScenery", () => {
-  it("plants every tree from the layout", async () => {
-    const renderer = await ReactThreeTestRenderer.create(<MeadowScenery timeZone={null} />);
-    const meadow = renderer.scene.find(named("meadow"));
+  it("is open sea before anybody has built anything", async () => {
+    const renderer = await ReactThreeTestRenderer.create(
+      <MeadowScenery timeZone={null} town={emptyTown} />,
+    );
 
-    expect(meadow.findAll(named("tree"))).toHaveLength(treePositions.length);
+    expect(renderer.scene.findAll(named("surround"))).toHaveLength(1);
+    expect(renderer.scene.findAll(named("tree"))).toEqual([]);
   });
 
   it("lights the meadow for the time of day where its owner is", async () => {
@@ -24,7 +26,9 @@ describe("MeadowScenery", () => {
     vi.setSystemTime(Date.UTC(2026, 11, 10, 13, 0));
 
     const sunlightIn = async (timeZone: string): Promise<number> => {
-      const renderer = await ReactThreeTestRenderer.create(<MeadowScenery timeZone={timeZone} />);
+      const renderer = await ReactThreeTestRenderer.create(
+        <MeadowScenery timeZone={timeZone} town={emptyTown} />,
+      );
 
       return (renderer.scene.find(named("sunlight")).instance as DirectionalLight).intensity;
     };
@@ -34,7 +38,9 @@ describe("MeadowScenery", () => {
   });
 
   it("gives the whole scene its sky and haze, so the sea fades out before it ends", async () => {
-    const renderer = await ReactThreeTestRenderer.create(<MeadowScenery timeZone={null} />);
+    const renderer = await ReactThreeTestRenderer.create(
+      <MeadowScenery timeZone={null} town={emptyTown} />,
+    );
     const scene = renderer.scene.instance as unknown as Scene;
 
     await renderer.advanceFrames(1, 1 / 60);

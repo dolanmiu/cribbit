@@ -6,6 +6,7 @@ export type PatternName =
   | "quayStone"
   | "paving"
   | "boards"
+  | "tiles"
   | "planks"
   | "grass"
   | "leaves"
@@ -23,6 +24,7 @@ const tints: Readonly<Record<PatternName, { readonly on: "uv" | "world"; readonl
     quayStone: { on: "uv", tint: "coursed(base, at, vec2(0.62, 0.23), 0.22, 0.42, 0.72)" },
     paving: { on: "world", tint: "crazed(base, at, 0.46, 0.2, 0.76)" },
     boards: { on: "world", tint: "coursed(base, at, vec2(1.3, 0.2), 0.16, 0.12, 0.8)" },
+    tiles: { on: "uv", tint: "coursed(base, at, vec2(0.19, 0.15), 0.13, 0.16, 0.7)" },
     planks: { on: "uv", tint: "coursed(base, at.yx, vec2(9.0, 0.104), 0.14, 0.1, 0.6)" },
     grass: { on: "world", tint: "bladed(patched(base, at, 0.95, 0.07), at)" },
     water: { on: "world", tint: "patched(base, at, 0.7, 0.045)" },
@@ -162,6 +164,7 @@ export const patternPatches: Readonly<Record<PatternName, Patch>> = {
   quayStone: patchFor("quayStone"),
   paving: patchFor("paving"),
   boards: patchFor("boards"),
+  tiles: patchFor("tiles"),
   planks: patchFor("planks"),
   grass: patchFor("grass"),
   leaves: patchFor("leaves"),

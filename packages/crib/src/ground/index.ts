@@ -32,21 +32,8 @@ export {
   turnBetween,
   type Vec2,
 } from "./geometry/vec2";
-export { type Fixture, fixtureEdge, fixtureUnder, stopAtFixtures } from "./lot/fixtures";
-export { clampToLot, type Lot } from "./lot/lot";
+export { type Area, clampToLot } from "./lot/lot";
 export { meadowLot } from "./lot/meadowLot";
-export {
-  flowerPositions,
-  gullPerches,
-  gardenBed,
-  hills,
-  meadowGround,
-  pathStones,
-  pond,
-  quay,
-  shrubs,
-  treePositions,
-} from "./meadow/sceneryLayout";
 export { findPath } from "./navigation/findPath";
 export { type NavBlocker, navBlockers } from "./navigation/navBlockers";
 export { isStepBlocked } from "./navigation/navNeighbours";
@@ -63,13 +50,12 @@ export {
   type WorldSeat,
 } from "./places/furnishedHome";
 export {
-  chatBench,
-  flowerBed,
-  needSeat,
+  benchLength,
+  type BreakKind,
+  needPoses,
   type NeedSeat,
-  needSpots,
-  pondBeach,
-  swimSeat,
+  type NeedSpot,
+  seatAt,
 } from "./places/needSpots";
 export {
   isStation,
@@ -78,24 +64,18 @@ export {
   type Station,
   type StationKind,
   stationKinds,
-  stations,
 } from "./places/stations";
 export {
   type Destination,
   type Neighbour,
+  type ToolGround,
   type ToolPlace,
   toolPlaceAt,
   visitorPlace,
 } from "./places/toolPlaces";
-export {
-  deskReach,
-  deskSize,
-  deskSpot,
-  meetingPoint,
-  outTray,
-  standAt,
-  taskBoard,
-} from "./places/workYard";
+export { deskReach, deskSize, standAt, type YardFitting } from "./places/workYard";
+export { plotsUnder } from "./places/openPlots";
+export { deskIn, type DeskPlace, type MeadowTree, type Yard, yardOf } from "./places/yard";
 export {
   type BuildPlan,
   emptyPlan,
@@ -110,6 +90,42 @@ export {
   type WallNode,
   wallsAt,
 } from "./plan/buildPlan";
+export { areasAt, groupsOf, housesOf, openMeadow, type TownArea } from "./town/areas";
+export { type Doorway, doorwaysOf } from "./town/doorways";
+export { type Drum, drumArc, drumFront, drumOf } from "./town/drums";
+export { meadowGrid } from "./town/grid/meadowGrid";
+export { chanceOf } from "./town/grid/random";
+export {
+  oppositeSide,
+  outOf,
+  type Plot,
+  plotAt,
+  type PlotId,
+  type Side,
+  sideEnds,
+  sides,
+  type TownGrid,
+} from "./town/grid/townGrid";
+export { bareHome, type HomePlan, isWalled, standingPlan } from "./town/homePlan";
+export { isAfloat, shoreOf } from "./town/shore";
+export {
+  type Block,
+  type BlockId,
+  blockId,
+  blockOf,
+  emptyTown,
+  heightOf,
+  isBuilt,
+  isDry,
+  isJoined,
+  isLand,
+  isPaved,
+  type Look,
+  lookAt,
+  mostStoreys,
+  type Town,
+  townOf,
+} from "./town/town";
 export {
   arrivingIn,
   endNotReached,
@@ -121,6 +137,6 @@ export {
   targetsAhead,
   walkSeconds,
 } from "./walking/journey";
-export { groundBlockers, meadowGrounds } from "./walking/meadowGrounds";
+export { cribBlockers, meadowGrounds } from "./walking/meadowGrounds";
 export type { Pose } from "./walking/pose";
 export { turnToward } from "./walking/walking";

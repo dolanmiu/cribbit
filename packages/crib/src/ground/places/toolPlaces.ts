@@ -5,8 +5,9 @@ import type { PlacedFurniture } from "../furniture/footprint";
 import { distance, type Vec2 } from "../geometry/vec2";
 import type { BuildPlan } from "../plan/buildPlan";
 import { furnishedHome } from "./furnishedHome";
-import { isStation, stations } from "./stations";
-import { deskSpot, outTray, standAt, taskBoard, type YardFitting } from "./workYard";
+import { isStation } from "./stations";
+import { standAt, type YardFitting } from "./workYard";
+import type { DeskPlace, Yard } from "./yard";
 
 /**
  * Where a tool is used: at one piece of furniture, such as the kanban board it
@@ -39,16 +40,34 @@ const elbowRoom = 0.3;
 /** How far along a critter stands when every seat at a piece is taken. */
 const besideBy = 0.4;
 
-const yardFitting = (place: YardPlace): YardFitting => {
-  if (isStation(place)) {
-    return stations[place];
-  }
-
-  return place === "task-board" ? taskBoard : outTray;
+/** What of the crib finding a tool's place goes by: its walls, its furniture, and where its yard is laid out. */
+export type ToolGround = {
+  readonly plan: BuildPlan;
+  readonly furniture: readonly PlacedFurniture[];
+  readonly yard: Yard;
+  /** The desk of the critter whose tool it is, where it uses anything there's no room out for. */
+  readonly desk: DeskPlace;
 };
 
-const inYard = (place: YardPlace, isFree: (spot: Vec2) => boolean): ToolPlace => {
-  const fitting = yardFitting(place);
+const yardFitting = (yard: Yard, place: YardPlace): YardFitting | null => {
+  if (isStation(place)) {
+    return yard.stations[place] ?? null;
+  }
+
+  return place === "task-board" ? yard.taskBoard : yard.outTray;
+};
+
+const inYard = (
+  place: YardPlace,
+  { yard, desk }: ToolGround,
+  isFree: (spot: Vec2) => boolean,
+): ToolPlace => {
+  const fitting = yardFitting(yard, place);
+
+  if (fitting === null) {
+    return { furnitureId: null, yard: place, visiting: null, spot: desk.spot, facing: 0 };
+  }
+
   const spots = [1, 0, 2].map((slot) => standAt(fitting, slot));
 
   return {
@@ -64,15 +83,14 @@ const inYard = (place: YardPlace, isFree: (spot: Vec2) => boolean): ToolPlace =>
 const visitorBeside = 0.55;
 
 /**
- * Where a critter stands to ask `critterId`, whose desk is the `slot`th,
- * something: beside it, turned towards it, on whichever side is free.
+ * Where a critter stands to ask `critterId`, who works at `desk`, something:
+ * beside it, turned towards it, on whichever side is free.
  */
 export const visitorPlace = (
   critterId: string,
-  slot: number,
+  { spot: desk }: DeskPlace,
   taken: readonly Vec2[] = [],
 ): ToolPlace => {
-  const desk = deskSpot(slot);
   const sides = [visitorBeside, -visitorBeside];
   const isFree = (side: number): boolean =>
     taken.every((other) => distance(other, { x: desk.x + side, z: desk.z }) > elbowRoom);
@@ -93,19 +111,20 @@ export const visitorPlace = (
  * the household can act on. A piece of the household's own comes before the
  * yard's, and the nearest of several before the rest, so where they put things
  * decides how far their critters walk. A piece with every seat taken has one
- * more stand beside, since two agents may read one board at once.
+ * more stand beside, since two agents may read one board at once. Anything of
+ * the yard's that isn't out yet, for want of land, is used from its own desk.
  */
 export const toolPlaceAt = (
   to: Destination,
   from: Vec2,
-  furniture: readonly PlacedFurniture[],
-  plan: BuildPlan,
+  ground: ToolGround,
   taken: readonly Vec2[] = [],
 ): ToolPlace | string => {
+  const { furniture, plan } = ground;
   const isFree = (spot: Vec2): boolean => taken.every((other) => distance(other, spot) > elbowRoom);
 
   if ("yard" in to) {
-    return inYard(to.yard, isFree);
+    return inYard(to.yard, ground, isFree);
   }
 
   const isWanted = (piece: { readonly id: string; readonly kind: FurnitureKind }): boolean =>
@@ -128,7 +147,7 @@ export const toolPlaceAt = (
   }
 
   if ("kind" in to && isStation(to.kind)) {
-    return inYard(to.kind, isFree);
+    return inYard(to.kind, ground, isFree);
   }
 
   const kind = "kind" in to ? to.kind : standing[0]?.kind;

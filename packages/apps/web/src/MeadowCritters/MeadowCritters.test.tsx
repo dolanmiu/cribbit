@@ -2,15 +2,8 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { cloneElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  deskSpot,
-  distance,
-  meadowLot,
-  needSeat,
-  outTray,
-  standAt,
-  taskBoard,
-} from "@cribbit/crib/ground";
+import { distance, isAfloat, seatAt, standAt } from "@cribbit/crib/ground";
+import { island } from "@cribbit/crib/testing/sampleTown";
 
 import { named, namedLike } from "../sceneQueries.test-utils";
 import {
@@ -21,7 +14,14 @@ import {
   pipSlot,
   pipTask,
   spotOf,
+  yard,
 } from "./MeadowCritters.test-utils";
+
+const outTray = yard.outTray!;
+const taskBoard = yard.taskBoard!;
+
+/** Where Pip works. */
+const pipDesk = yard.desks[pipSlot].spot;
 
 const preferLessMotion = () => {
   vi.stubGlobal(
@@ -104,7 +104,7 @@ describe("MeadowCritters", () => {
     await renderer.advanceFrames(1, 0.016);
 
     expect(whereIsPip()).toEqual(spotOf("working"));
-    expect(whereIsPip()).toEqual(deskSpot(pipSlot));
+    expect(whereIsPip()).toEqual(pipDesk);
   });
 
   it("pins a card on the board for each waiting task, and stacks them on their critter's desk", async () => {
@@ -135,7 +135,7 @@ describe("MeadowCritters", () => {
 
     await renderer.advanceFrames(150, 0.1);
 
-    expect(whereIsPip().z).toBeGreaterThanOrEqual(meadowLot.minZ);
+    expect(isAfloat(island.town, whereIsPip())).toBe(false);
     expect(distance(whereIsPip(), standAt(outTray, pipSlot))).toBeGreaterThan(0.5);
   });
 
@@ -148,12 +148,12 @@ describe("MeadowCritters", () => {
     await renderer.update(meadowOf("working", [pipTask("a", "done"), pipTask("b", "active", 1)]));
 
     expect(await closestTo(standAt(outTray, pipSlot), 80)).toBeLessThan(0.05);
-    expect(await closestTo(standAt(taskBoard, pipSlot), 120)).toBeLessThan(0.05);
+    expect(await closestTo(standAt(taskBoard, pipSlot), 200)).toBeLessThan(0.05);
 
-    await renderer.advanceFrames(100, 0.1);
+    await renderer.advanceFrames(200, 0.1);
 
-    expect(whereIsPip().x).toBeCloseTo(deskSpot(pipSlot).x);
-    expect(whereIsPip().z).toBeCloseTo(deskSpot(pipSlot).z);
+    expect(whereIsPip().x).toBeCloseTo(pipDesk.x);
+    expect(whereIsPip().z).toBeCloseTo(pipDesk.z);
   });
 
   it("drops its calls and comes straight to you when it needs you", async () => {
@@ -173,7 +173,7 @@ describe("MeadowCritters", () => {
     };
 
     expect(bramble?.needs.tending).toBe("hunger");
-    expect({ x: position.x, z: position.z }).toEqual(needSeat("hunger", 0).at);
+    expect({ x: position.x, z: position.z }).toEqual(seatAt(yard.breaks.hunger!, 0).at);
     expect(renderer.scene.findAll(named("picnic table"))).toHaveLength(1);
   });
 
@@ -187,7 +187,7 @@ describe("MeadowCritters", () => {
     await renderer.update(meadowOf("working", [], "thinking"));
     await renderer.advanceFrames(10, 0.1);
 
-    expect(whereIsPip()).toEqual(deskSpot(pipSlot));
+    expect(whereIsPip()).toEqual(pipDesk);
     expect(pipFigure().rotation.x).toBeLessThan(-0.1);
   });
 

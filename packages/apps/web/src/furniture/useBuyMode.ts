@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 
-import type { Lot, PlacedFurniture } from "@cribbit/crib/ground";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 import type { FurnitureKind } from "@cribbit/models";
 
-import type { PlanPointerEvent } from "../building/mode/buildModeState";
+import { downTo } from "../building/pick/prism";
+import type { BuildPointerEvent } from "../building/tools/buildState";
 import type { CribSnapshot, OpenCrib } from "../crib/cribSnapshot";
 import {
   type BuyCommit,
@@ -26,7 +27,7 @@ export type BuyMode = {
   readonly lifted: string | null;
   readonly note: string;
   /** Ground pointer events in Buy mode, or `null` while it's closed. */
-  readonly onPointer: ((event: PlanPointerEvent) => void) | null;
+  readonly onPointer: ((event: BuildPointerEvent) => void) | null;
   /** Picks a placed piece up, in Buy mode with nothing in hand. */
   readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
   readonly choose: (kind: FurnitureKind) => void;
@@ -39,12 +40,21 @@ export type BuyMode = {
  * The ground's pointer, as Buy mode hears it: where it is, a click, or gone.
  * A click points there first, since a touch screen has no pointer to follow.
  */
-const buyEventsOf = (event: PlanPointerEvent): BuyEvent[] => {
+const buyEventsOf = (event: BuildPointerEvent): BuyEvent[] => {
   switch (event.type) {
     case "pointerMove":
-      return [{ type: "point", at: event.pointer.at }];
-    case "pointerDown":
-      return [{ type: "point", at: event.pointer.at }, { type: "drop" }];
+    case "pointerDown": {
+      const at = downTo(event.pointer.ray, 0);
+
+      if (at === null) {
+        return [{ type: "leave" }];
+      }
+
+      return [
+        { type: "point", at },
+        ...(event.type === "pointerDown" ? [{ type: "drop" as const }] : []),
+      ];
+    }
     case "pointerLeave":
       return [{ type: "leave" }];
     case "pointerUp":
@@ -61,15 +71,14 @@ type FurnitureWrites = Pick<OpenCrib, "placeFurniture" | "moveFurniture" | "remo
  * has it.
  */
 export const useBuyMode = (
-  lot: Lot,
   active: boolean,
-  crib: Pick<CribSnapshot, "plan" | "furniture" | "purse" | "tallies">,
+  crib: Pick<CribSnapshot, "home" | "furniture" | "purse" | "tallies">,
   writes: FurnitureWrites,
 ): BuyMode => {
   const [state, setState] = useState(idleBuy);
   // Steps read the latest state and crib, so events arriving between renders build on each other.
-  const { plan, furniture, purse, tallies } = crib;
-  const world: BuyWorld = { lot, plan, furniture, acorns: purse.acorns, tallies };
+  const { home, furniture, purse, tallies } = crib;
+  const world: BuyWorld = { home, furniture, acorns: purse.acorns, tallies };
   const latest = useRef({ state, world, writes });
 
   latest.current = { ...latest.current, world, writes };

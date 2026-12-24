@@ -1,0 +1,215 @@
+import { describe, expect, it } from "vitest";
+
+import { meadowGrid, type PlotId, type Town } from "@cribbit/crib/ground";
+import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import type { StoredBlock } from "@cribbit/models";
+
+import { type Building, planTown } from "./raiseTown";
+import type { FinishedSheets, Stuff } from "./sheet/sheet";
+import { footOf, townSize } from "./size";
+
+const [first] = nearPlots;
+
+const planOf = (town: Town) => planTown(meadowGrid, town);
+
+const byId = (town: Town, id: string): Building => {
+  const building = planOf(town).find((each) => each.id === id);
+
+  if (building === undefined) {
+    throw new Error(`No ${id}`);
+  }
+
+  return building;
+};
+
+const houseOf = (town: Town): Building =>
+  planOf(town).find(({ id }) => id.startsWith("house ")) ?? byId(town, "house");
+
+/** How high each corner of one stuff is. */
+const heights = ({ arrays }: FinishedSheets, stuff: Stuff): number[] =>
+  Array.from(arrays[stuff].positions).filter((_, index) => index % 3 === 1);
+
+const countOf = ({ arrays }: FinishedSheets, stuff: Stuff): number =>
+  arrays[stuff].indices.length / 3;
+
+const highest = (sheets: FinishedSheets, stuff: Stuff) => Math.max(...heights(sheets, stuff));
+const lowest = (sheets: FinishedSheets, stuff: Stuff) => Math.min(...heights(sheets, stuff));
+
+/** A house as it's raised, `blocks` high on the first plot. */
+const raisedOf = (...blocks: readonly StoredBlock[]) =>
+  houseOf(townWith({ [first]: blocks })).raise();
+
+/** The first plot and those next door to it on the shared side, in a row. */
+const rowOf = (count: number): PlotId[] =>
+  Array.from({ length: count - 1 }).reduce<PlotId[]>(
+    (row) => {
+      const [last, before] = [row[row.length - 1], row[row.length - 2]];
+      const { beside } = meadowGrid.plots[last];
+      const back = beside.indexOf(before ?? -1);
+
+      return [...row, beside[back === -1 ? 0 : (back + 2) % 4] as PlotId];
+    },
+    [first],
+  );
+
+describe("planTown", () => {
+  it("is nothing but open sea until something's asked for", () => {
+    const town = townWith({}, [], []);
+
+    expect(planOf(town).every(({ raise }) => raise().built.length === 0)).toBe(true);
+  });
+
+  it("makes the same town the same way every time, on every screen", () => {
+    const town = townWith({ [first]: 3, [nearPlots[5]]: ["keep stone", "keep stone"] });
+    const keys = (buildings: readonly Building[]) => buildings.map(({ id, key }) => [id, key]);
+
+    expect(keys(planOf(town))).toEqual(keys(planOf(structuredClone(town))));
+    expect(houseOf(town).raise().arrays.brick.positions).toEqual(
+      houseOf(town).raise().arrays.brick.positions,
+    );
+  });
+
+  it("raises a house again only when something round it changes", () => {
+    const town = townWith({ [first]: 1 });
+    const far = nearPlots[nearPlots.length - 1];
+    const keyWith = (blocks: Parameters<typeof townWith>[0]) => houseOf(townWith(blocks)).key;
+
+    expect(keyWith({ [first]: 1, [far]: 1 })).toBe(houseOf(town).key);
+    expect(keyWith({ [first]: 2 })).not.toBe(houseOf(town).key);
+    expect(keyWith({ [first]: 1, [meadowGrid.plots[first].beside[0] as PlotId]: 1 })).not.toBe(
+      houseOf(town).key,
+    );
+  });
+
+  it("makes one house of blocks side by side, and two of blocks apart", () => {
+    const housesIn = (...plots: PlotId[]) =>
+      planOf(townWith(Object.fromEntries(plots.map((plot) => [plot, 1])))).filter(({ id }) =>
+        id.startsWith("house "),
+      ).length;
+
+    expect(housesIn(...rowOf(3))).toBe(1);
+    expect(housesIn(first, nearPlots[60])).toBe(2);
+  });
+});
+
+describe("what a block turns into", () => {
+  it("roofs whatever has nothing on it, higher the more there is under it", () => {
+    const [low, tall] = [raisedOf("house teal"), raisedOf("house teal", "house teal")];
+
+    expect(highest(low, "tiles")).toBeGreaterThan(footOf(1));
+    expect(lowest(tall, "tiles")).toBeGreaterThan(footOf(1));
+    expect(highest(tall, "tiles")).toBeGreaterThan(footOf(2));
+  });
+
+  it("builds the top of a house over a storey in timber, and one storey by itself in brick", () => {
+    /** How much of a storey's wall, between its floor and its ceiling, is brick. */
+    const brickIn = (sheets: FinishedSheets, storey: number) =>
+      heights(sheets, "brick").filter(
+        (y) => y > footOf(storey) + 0.1 && y < footOf(storey + 1) - 0.05,
+      ).length;
+    const [low, tall] = [raisedOf("house teal"), raisedOf("house teal", "house teal")];
+
+    expect(brickIn(low, 0)).toBeGreaterThan(0);
+    expect(brickIn(tall, 0)).toBeGreaterThan(0);
+    expect(brickIn(tall, 1)).toBe(0);
+    expect(countOf(tall, "plaster")).toBeGreaterThan(countOf(low, "plaster"));
+  });
+
+  it("gives castle walls and keeps a flat top to walk on, with battlements in place of tiles", () => {
+    for (const shape of ["castle", "keep"] as const) {
+      const sheets = raisedOf(`${shape} stone`);
+
+      expect(countOf(sheets, "tiles")).toBe(0);
+      expect(highest(sheets, "stone")).toBeGreaterThan(footOf(1));
+    }
+  });
+
+  it("brings a tower to a point, well over a house of the same height", () => {
+    expect(highest(raisedOf("tower teal"), "tiles")).toBeGreaterThan(
+      highest(raisedOf("house teal"), "tiles") + 0.3,
+    );
+  });
+
+  it("lifts windows up through steep and long roofs, somewhere in a town", () => {
+    const plain = raisedOf("house teal", "house teal");
+    const glassOver = (sheets: FinishedSheets, height: number) =>
+      heights(sheets, "glass").filter((y) => y > height).length;
+    const town = townWith(
+      Object.fromEntries(nearPlots.filter((_, index) => index % 9 === 0).map((plot) => [plot, 3])),
+    );
+    const over = planOf(town).reduce(
+      (sum, { raise }) => sum + glassOver(raise(), footOf(3) + townSize.roof.lift),
+      0,
+    );
+
+    expect(glassOver(plain, footOf(3))).toBe(0);
+    expect(over).toBeGreaterThan(0);
+  });
+
+  it("puts something under whatever's built out in the air, down to the ground or the sea", () => {
+    const [, out] = rowOf(2);
+    const down = (land: readonly PlotId[]) => {
+      const town = townWith({ [first]: 2 }, [], land);
+      const sheets = planOf({
+        ...town,
+        blocks: { ...town.blocks, [`${out}:1`]: "house teal" },
+      }).map(({ raise }) => raise());
+
+      return Math.min(...sheets.flatMap((sheet) => heights(sheet, "stone")));
+    };
+
+    expect(down([first, out])).toBeLessThan(footOf(1) - 0.2);
+    expect(down([first])).toBeLessThan(townSize.sea);
+  });
+
+  it("stands a house built out over the sea on arches in the water", () => {
+    const sheets = houseOf(townWith({ [first]: 1 }, [], [])).raise();
+    const piers = byId(townWith({ [first]: 1 }, [], []), "piers").raise();
+
+    expect(Math.min(lowest(sheets, "stone"), lowest(piers, "stone"))).toBeLessThan(townSize.sea);
+  });
+
+  it("carries a path over the sea on a pier, and paves it on land", () => {
+    const wet = byId(townWith({}, [first], []), "piers").raise();
+    const dry = byId(townWith({}, [first], [first]), "land").raise();
+
+    expect(wet.built).not.toHaveLength(0);
+    expect(countOf(dry, "paving")).toBeGreaterThan(0);
+  });
+});
+
+describe("what grows round a town", () => {
+  const street = Object.fromEntries(
+    nearPlots.filter((_, index) => index % 7 === 0).map((plot) => [plot, 2]),
+  );
+  const trimmed = (town: Town) => byId(town, "trimmings");
+  const kindsIn = (town: Town) =>
+    new Set(
+      trimmed(town)
+        .key.split(";")
+        .map((each) => each.split(" ")[0]),
+    );
+
+  it("plants bushes and flowers along the feet of walls on grass, and none with no houses", () => {
+    expect(kindsIn(townWith(street))).toEqual(new Set(["bush", "flowers", "spires"]));
+    expect(trimmed(townWith({})).key).toBe("");
+  });
+
+  it("stands pots out where it's paved, and nothing at all where the wall drops to the sea", () => {
+    const [first, next] = rowOf(2);
+    const paths = nearPlots.filter((plot) => !(plot in street));
+
+    expect(kindsIn(townWith(street, paths)).has("pot")).toBe(true);
+    expect(kindsIn(townWith(street, paths)).has("bush")).toBe(false);
+    expect(trimmed(townWith({ [first]: 1, [next]: 1 }, [], [first, next])).key).toBe("");
+  });
+
+  it("smokes from some of the chimneys, each up over its roof", () => {
+    const buildings = planOf(townWith(street));
+    const smoking = buildings.flatMap((building) => building.smoking);
+
+    expect(smoking.length).toBeGreaterThan(0);
+    expect(smoking.length).toBeLessThan(Object.keys(street).length);
+    expect(smoking.every(([, y]) => y > footOf(2))).toBe(true);
+  });
+});

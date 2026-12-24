@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  deskSpot,
-  distance,
-  emptyPlan,
-  furnishedHome,
-  type PlacedFurniture,
-  stations,
-} from "@cribbit/crib/ground";
+import { distance, emptyPlan, furnishedHome, type PlacedFurniture } from "@cribbit/crib/ground";
 
 import { named } from "../sceneQueries.test-utils";
-import { createMeadow, errandIn, meadowOf, meadowOn, pipSlot } from "./MeadowCritters.test-utils";
+import {
+  createMeadow,
+  errandIn,
+  meadowOf,
+  meadowOn,
+  pipSlot,
+  yard,
+} from "./MeadowCritters.test-utils";
 
 describe("MeadowCritters, using their agents' tools", () => {
   it("walks a critter to where its agent's tool is used, to be there just as the tool starts", async () => {
     const { renderer, whereIsPip } = await createMeadow("working");
-    const { stand } = stations.bookshelf;
+    const { stand } = yard.stations.bookshelf!;
 
     expect(renderer.scene.findAll(named("book out"))).toHaveLength(0);
 
@@ -32,7 +32,7 @@ describe("MeadowCritters, using their agents' tools", () => {
     await renderer.update(meadowOf("working"));
     await renderer.advanceFrames(120, 0.1);
 
-    expect(whereIsPip()).toEqual(deskSpot(pipSlot));
+    expect(whereIsPip()).toEqual(yard.desks[pipSlot].spot);
   });
 
   it("uses a tool at the piece the household built, and shows that one in use", async () => {

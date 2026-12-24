@@ -2,14 +2,12 @@ import {
   type BuildPlan,
   distance,
   emptyPlan,
-  nextOpeningId,
+  type NodeId,
   type OpeningKind,
   type Path,
   type Vec2,
   type WallId,
 } from "@cribbit/crib/ground";
-
-import { buildPlanReducer } from "./plan/buildPlanReducer";
 
 export const p = (x: number, z: number): Vec2 => {
   return { x, z };
@@ -20,54 +18,65 @@ export const square = (x: number, z: number, size: number): Path => {
   return [p(x, z), p(x + size, z), p(x + size, z + size), p(x, z + size), p(x, z)];
 };
 
-/** A square's four sides as separate walls, the way a room drawn in one stroke is split. */
-export const sides = (x: number, z: number, size: number): Path[] => {
-  const corners = square(x, z, size);
+const isNear = (a: Vec2, b: Vec2): boolean => distance(a, b) < 1e-6;
 
-  return corners.slice(1).map((corner, index) => [corners[index], corner]);
+/** The joint at a place, made if the plan has none there. */
+const withNode = (plan: BuildPlan, at: Vec2): readonly [BuildPlan, NodeId] => {
+  const found = Object.values(plan.nodes).find((node) => isNear(node.at, at));
+
+  if (found !== undefined) {
+    return [plan, found.id];
+  }
+
+  const id: NodeId = `n${plan.nextId}`;
+
+  return [{ ...plan, nodes: { ...plan.nodes, [id]: { id, at } }, nextId: plan.nextId + 1 }, id];
 };
 
-/** Builds each path as its own drag, one after another. */
+/**
+ * A plan of walls drawn by hand, as cribs from before building was by the
+ * block have stored. Each path is a wall for each straight piece of it, and
+ * they share a joint only where their ends meet.
+ */
 export const built = (...paths: readonly Path[]): BuildPlan => {
-  return paths.reduce(
-    (plan, path) => buildPlanReducer(plan, { type: "buildWalls", paths: [path] }),
-    emptyPlan,
-  );
+  return paths
+    .flatMap((path) => path.slice(1).map((to, index): Path => [path[index], to]))
+    .reduce((plan, path) => {
+      const [started, from] = withNode(plan, path[0]);
+      const [ended, to] = withNode(started, path[1]);
+      const id: WallId = `w${ended.nextId}`;
+
+      return {
+        ...ended,
+        walls: { ...ended.walls, [id]: { id, from, to, path } },
+        nextId: ended.nextId + 1,
+      };
+    }, emptyPlan);
 };
 
 /** The wall running between two points, either way round. */
 export const wallBetween = (plan: BuildPlan, a: Vec2, b: Vec2): WallId => {
-  const near = (point: Vec2, target: Vec2) => distance(point, target) < 1e-6;
-  const [wall] = Object.values(plan.walls).filter((candidate) => {
-    const [start, end] = [candidate.path[0], candidate.path[candidate.path.length - 1]];
+  const [wall] = Object.values(plan.walls).filter(({ path }) => {
+    const [start, end] = [path[0], path[path.length - 1]];
 
-    return (near(start, a) && near(end, b)) || (near(start, b) && near(end, a));
+    return (isNear(start, a) && isNear(end, b)) || (isNear(start, b) && isNear(end, a));
   });
 
   return wall.id;
 };
 
-/** Fits a fitting into a wall. */
+/** Fits a door or a window into a wall. */
 export const fitted = (
   plan: BuildPlan,
   wall: WallId,
   kind: OpeningKind,
   offset: number,
 ): BuildPlan => {
-  return buildPlanReducer(plan, {
-    type: "fitOpening",
-    id: nextOpeningId(plan),
-    wall,
-    kind,
-    offset,
-  });
-};
+  const id = `o${plan.nextId}`;
 
-/** The walls of a plan as their paths' end points, so tests read as geometry. */
-export const wallEnds = (plan: BuildPlan): string[] => {
-  const label = (point: Vec2) => `${+point.x.toFixed(3)},${+point.z.toFixed(3)}`;
-
-  return Object.values(plan.walls)
-    .map((wall) => `${label(wall.path[0])} → ${label(wall.path[wall.path.length - 1])}`)
-    .sort();
+  return {
+    ...plan,
+    openings: { ...plan.openings, [id]: { id, wall, kind, offset } },
+    nextId: plan.nextId + 1,
+  };
 };

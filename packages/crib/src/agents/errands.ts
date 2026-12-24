@@ -2,20 +2,14 @@ import type { AgentErrand } from "@cribbit/models";
 import { limits } from "@cribbit/models";
 
 import type { Vec2 } from "../ground/geometry/vec2";
-import { navBlockers } from "../ground/navigation/navBlockers";
-import {
-  type Destination,
-  type Neighbour,
-  type ToolPlace,
-  toolPlaceAt,
-  visitorPlace,
-} from "../ground/places/toolPlaces";
-import { deskSpot, meetingPoint, taskBoard } from "../ground/places/workYard";
-import { type BuildPlan, emptyPlan } from "../ground/plan/buildPlan";
+import type { Destination, Neighbour, ToolPlace } from "../ground/places/toolPlaces";
+import { deskIn, type Yard, yardOf } from "../ground/places/yard";
+import { bareHome, type HomePlan } from "../ground/town/homePlan";
 import { type Journey, journeyAt, planJourney, walkSeconds } from "../ground/walking/journey";
-import { groundBlockers } from "../ground/walking/meadowGrounds";
+import { cribBlockers } from "../ground/walking/meadowGrounds";
 import type { RunningCrib } from "../runningCrib";
 import { type Callers, createCallers } from "./callers";
+import { errandPlace } from "./errandPlace";
 import { waitAtMost } from "./waitAtMost";
 
 /**
@@ -64,8 +58,8 @@ export type ErrandOptions = {
   readonly critterId: string;
   /** The crib as it now stands, or `null` before it's been read. */
   readonly crib: () => RunningCrib | null;
-  /** The walls the household has built, which the critter walks round. */
-  readonly plan?: () => BuildPlan;
+  /** What the household has built, which the critter walks over and round. */
+  readonly home?: () => HomePlan;
   /** Writes the errand, for everyone's meadow to walk, settling once it's written. */
   readonly send: (errand: AgentErrand | null, workingAt: string | null) => Promise<void>;
 };
@@ -116,7 +110,7 @@ const unlessAborted = <Result>(work: Promise<Result>, signal: AbortSignal): Prom
 export const createErrands = ({
   critterId,
   crib,
-  plan = () => emptyPlan,
+  home = () => bareHome,
   send,
 }: ErrandOptions): Errands => {
   const callers = createCallers();
@@ -134,18 +128,25 @@ export const createErrands = ({
   let shown: AgentErrand | null = null;
   let leaving: ReturnType<typeof setTimeout> | undefined;
 
+  /** Where the household's own things are now, which moves as they build. */
+  const yard = (): Yard => {
+    const known = crib();
+
+    return yardOf(home(), known?.furniture ?? [], known?.critters.length ?? 0);
+  };
+
+  /** Its own place in the household, or the first before it's been read. */
+  const ownSlot = (): number =>
+    Math.max(0, crib()?.critters.findIndex(({ id }) => id === critterId) ?? 0);
+
   const here = (): Vec2 =>
     walk === null
-      ? taskBoard.stand
+      ? (yard().taskBoard?.stand ?? deskIn(yard(), ownSlot()).spot)
       : journeyAt(walk.journey, (Date.now() - walk.setOffMs) / 1000).at;
 
   /** Sets off for `spot` from wherever it is, giving how many seconds that takes. */
   const walkTo = (spot: Vec2, facing = 0): number => {
-    const known = crib();
-    const blockers = [
-      ...navBlockers(plan()),
-      ...groundBlockers(known?.critters.length ?? 0, known?.furniture ?? []),
-    ];
+    const blockers = cribBlockers(home(), crib()?.furniture ?? [], yard());
     const target = { spot, facing, linger: 0, pose: "desk" } as const;
     const journey = planJourney(blockers, here(), [target], 0);
 
@@ -155,11 +156,9 @@ export const createErrands = ({
   };
 
   const goToDesk = (): void => {
-    const slot = crib()?.critters.findIndex(({ id }) => id === critterId) ?? 0;
-
     clearTimeout(leaving);
     at = null;
-    walkTo(deskSpot(Math.max(0, slot)));
+    walkTo(deskIn(yard(), ownSlot()).spot);
   };
 
   const show = (errand: AgentErrand | null, workingAt: string | null): Promise<void> => {
@@ -169,26 +168,8 @@ export const createErrands = ({
   };
 
   /** Where the tool at `to` is used from here, or why it can't be. */
-  const placeAt = (to: Destination | Neighbour): ToolPlace | string => {
-    const known = crib();
-    const household = known?.critters ?? [];
-    const taken = household.flatMap(({ id, errand }) =>
-      id === critterId || errand === null || errand.over ? [] : [errand.spot],
-    );
-
-    if ("critterId" in to) {
-      const slot = household.findIndex(({ id }) => id === to.critterId);
-      const desks = household.flatMap(({ id }, other) =>
-        id === critterId || other === slot ? [] : [deskSpot(other)],
-      );
-
-      return slot === -1
-        ? "That critter has left the crib."
-        : visitorPlace(to.critterId, slot, [...taken, ...desks]);
-    }
-
-    return toolPlaceAt(to, here(), known?.furniture ?? [], plan(), taken);
-  };
+  const placeAt = (to: Destination | Neighbour): ToolPlace | string =>
+    errandPlace(to, { critterId, slot: ownSlot(), from: here() }, crib(), home(), yard());
 
   /** What the household reads it's doing: the tool in hand, or who it's asking. */
   const saying = (tool: string, visiting: string | null): string => {
@@ -258,7 +239,7 @@ export const createErrands = ({
         clearTimeout(leaving);
         at = null;
         shown = null;
-        walkTo(meetingPoint);
+        walkTo(yard().meeting[0]);
 
         try {
           return await ask();

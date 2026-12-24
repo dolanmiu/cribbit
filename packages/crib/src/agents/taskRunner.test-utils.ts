@@ -6,6 +6,7 @@ import type { StoredBrief } from "../briefs/briefs";
 import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
+import { island } from "../ground/town/town.test-utils";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
@@ -110,6 +111,7 @@ export const startRunner = (
     critterId: "burrow",
     runner,
     cwd: "/work/burrow",
+    home: () => island,
     workplace,
     brief,
     emptyFolder: async () => "/empty",

@@ -1,19 +1,20 @@
-import { outTray } from "@cribbit/crib/ground";
+import type { YardFitting } from "@cribbit/crib/ground";
 
 import { PaperStack } from "../PaperStack/PaperStack";
 
+type OutTrayProps = {
+  readonly place: YardFitting;
+  readonly finished: number;
+};
+
 /**
- * The out-tray on its little table by the garden, where critters hand in
+ * The out-tray on its little table, where critters hand in
  * finished work: a sheet in the tray for each task the household has done,
  * so the pile grows as the work gets done.
  */
-export const OutTray = ({ finished }: { readonly finished: number }) => {
+export const OutTray = ({ place, finished }: OutTrayProps) => {
   return (
-    <group
-      name="out tray"
-      position={[outTray.at.x, -0.03, outTray.at.z]}
-      rotation-y={outTray.facing}
-    >
+    <group name="out tray" position={[place.at.x, -0.03, place.at.z]} rotation-y={place.facing}>
       <mesh castShadow position={[0, 0.5, 0]} receiveShadow>
         <cylinderGeometry args={[0.26, 0.26, 0.05, 14]} />
         <meshToonMaterial color="#d4a47c" />

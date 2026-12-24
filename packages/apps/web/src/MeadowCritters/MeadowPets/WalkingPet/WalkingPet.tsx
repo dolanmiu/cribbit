@@ -10,6 +10,7 @@ import {
   planJourney,
   standingAt,
   type Target,
+  type Town,
   turnToward,
 } from "@cribbit/crib/ground";
 import type { PetCoat, PetSpecies } from "@cribbit/models";
@@ -17,6 +18,7 @@ import type { PetCoat, PetSpecies } from "@cribbit/models";
 import { phaseOf } from "../../../critters/phaseOf";
 import type { PlacedPet } from "../../../pets/petPlaces";
 import { pressHandlers } from "../../../pressHandlers";
+import { depthAt, settling } from "../../whereabouts";
 import { PetBowl } from "./PetBowl";
 import { PetFigure } from "./PetFigure/PetFigure";
 import { petPostureAt } from "./petPosture";
@@ -27,6 +29,9 @@ const ground = -0.03;
 
 /** How far behind its middle a pet's hindquarters are, which it sits back on. */
 const haunches = 0.18;
+
+/** How tall a pet is, to how much of it shows above the water when it swims. */
+const tall = { cat: 0.5, dog: 0.62 } as const;
 
 /** How far in front of it a pet's bowl or toy is set down. */
 const reach = { cat: 0.4, dog: 0.48 } as const;
@@ -42,6 +47,8 @@ type WalkingPetProps = {
   readonly placed: PlacedPet;
   /** Everything it walks around, as the critters do. */
   readonly blockers: readonly NavBlocker[];
+  /** What's land, and so where it has to swim. */
+  readonly town: Town;
   /** Skip walking, bobbing and wagging, for people who ask for less motion. */
   readonly still: boolean;
   /** What clicking it does in this mode, if anything: in Live, it opens its card. */
@@ -62,6 +69,7 @@ export const WalkingPet = ({
   coat,
   placed,
   blockers,
+  town,
   still,
   onChoose,
 }: WalkingPetProps) => {
@@ -72,6 +80,7 @@ export const WalkingPet = ({
   const clock = useRef(0);
   const journey = useRef<Journey>(standingAt(destinationOf(placed)));
   const routed = useRef(placed.spot);
+  const sunk = useRef<number | null>(null);
   const [start] = useState(placed);
   const phase = phaseOf(placed.id, 10);
 
@@ -99,7 +108,10 @@ export const WalkingPet = ({
     const arrived = point.since !== null;
     const posture = petPostureAt(arrived ? placed.pose : "walk", point.since ?? now, phase, still);
 
-    group.position.set(point.at.x, ground + posture.lift, point.at.z);
+    const depth = depthAt(town, point.at, tall[species]);
+
+    sunk.current = still || sunk.current === null ? depth : settling(sunk.current, depth, delta);
+    group.position.set(point.at.x, ground + sunk.current + posture.lift, point.at.z);
     group.rotation.y = still ? point.facing : turnToward(group.rotation.y, point.facing, delta);
     pivot.current.rotation.set(posture.pitch, 0, posture.roll);
     pivot.current.scale.setScalar(posture.breath);

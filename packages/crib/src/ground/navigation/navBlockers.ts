@@ -4,10 +4,12 @@ import { openingSpan } from "../openings/openingFit";
 import { openingSpecs } from "../openings/openingKind";
 import { type BuildPlan, openingsOn } from "../plan/buildPlan";
 
-/** A straight piece of wall nobody can step across. */
+/** A straight piece of wall nobody can step across, or of shore nobody steps off if they can help it. */
 export type NavBlocker = {
   readonly from: Vec2;
   readonly to: Vec2;
+  /** Whether it's only the water's edge, which a critter crosses, swimming, where there's no way round. */
+  readonly shore?: true;
 };
 
 const piecesOf = (path: Path): NavBlocker[] => {

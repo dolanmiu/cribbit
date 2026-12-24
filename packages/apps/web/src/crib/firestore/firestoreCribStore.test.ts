@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { startingPurse } from "@cribbit/crib/firestore";
-import { emptyPlan } from "@cribbit/crib/ground";
+import { bareHome } from "@cribbit/crib/ground";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
 import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
 import { acornSettings } from "@cribbit/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
-import { built, p, wallBetween } from "../../building/planFixtures.test-utils";
+import { p } from "../../building/planFixtures.test-utils";
 import { createFirestoreCribStore } from "./firestoreCribStore";
 import { watchCrib } from "./watchCrib.test-utils";
 
@@ -144,7 +144,7 @@ describe("createFirestoreCribStore", () => {
       clock: { speed: "play", setAtMs: firestore.stampedAt, keptAtMs: firestore.stampedAt },
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       runners: [],
-      plan: emptyPlan,
+      home: bareHome,
       boards: { layouts: [], cards: [] },
       ...bare,
     });
@@ -200,55 +200,6 @@ describe("createFirestoreCribStore", () => {
     const { errors } = watchCrib("missing");
 
     expect(errors).toEqual([new Error("This crib no longer exists.")]);
-  });
-
-  it("replays each building gesture on the plan as it is stored", async () => {
-    const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
-    const walls = built([p(0, 0), p(4, 0)]);
-    const wall = wallBetween(walls, p(0, 0), p(4, 0));
-
-    await store.editPlan(pip.uid, pip.uid, { type: "buildWalls", paths: [[p(0, 0), p(4, 0)]] });
-    const nextId = latest()?.plan.nextId;
-    await store.editPlan(pip.uid, pip.uid, {
-      type: "fitOpening",
-      id: "o99",
-      wall,
-      kind: "door",
-      offset: 2,
-    });
-
-    expect(Object.keys(latest()?.plan.openings ?? {})).toEqual([`o${nextId}`]);
-    expect(firestore.docs.get(`cribs/${pip.uid}/plans/main`)).toMatchObject({ updatedBy: pip.uid });
-  });
-
-  it("says what each gesture changed, and puts it back only while nobody has built over it", async () => {
-    const store = createFirestoreCribStore(db);
-    const cribId = await store.openCrib(pip, null);
-    const stored = () => firestore.docs.get(`cribs/${cribId}/plans/main`);
-
-    const change = await store.editPlan(cribId, pip.uid, {
-      type: "buildWalls",
-      paths: [[p(0, 0), p(4, 0)]],
-    });
-
-    expect(change.before).toEqual(emptyPlan);
-    expect(Object.keys(change.after.walls)).toHaveLength(1);
-
-    expect(await store.restorePlan(cribId, pip.uid, change.after, change.before)).toBe(true);
-    expect(stored()).toMatchObject({ walls: {}, nextId: change.after.nextId, updatedBy: pip.uid });
-
-    // The wall is gone now, so taking it back again would undo nothing of the player's own.
-    expect(await store.restorePlan(cribId, pip.uid, change.after, change.before)).toBe(false);
-    expect(await store.restorePlan(cribId, pip.uid, change.before, change.after)).toBe(true);
-    expect(Object.keys(stored()?.walls ?? {})).toHaveLength(1);
-  });
-
-  it("starts from an empty plan if the stored one is missing", async () => {
-    const store = createFirestoreCribStore(db);
-
-    await store.editPlan("bare", pip.uid, { type: "buildWalls", paths: [[p(0, 0), p(4, 0)]] });
-
-    expect(Object.keys(firestore.docs.get("cribs/bare/plans/main")?.walls ?? {})).toHaveLength(1);
   });
 
   it("buys, moves and puts away furniture, paying for each piece and getting it back", async () => {

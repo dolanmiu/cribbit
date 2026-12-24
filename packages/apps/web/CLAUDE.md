@@ -232,17 +232,17 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while
   working, or where its runner sent it to use one of its agent's tools (the
   critter's `errand`, at the piece `workingAt` or the yard's own fitting,
-  walked by `arrivingIn` so it's there as the tool starts); the front of the garden
+  walked by `arrivingIn` so it's there as the tool starts); the front of the village
   when it needs you, or, behind those, when done with work to look over, with
   `NeedsYouCue` over it in red or a still blue; a piece or the spot
-  for the need it's seeing to on a break; wandering the lawn when done). Built furniture comes first:
+  for the need it's seeing to on a break; wandering about when done). Built furniture comes first:
   `furnishedHome` turns the crib's pieces into seats in the meadow (from the
   catalogue's `seats`, leaving out any a critter can't reach) and the ground
-  they cover, which resting and waiting critters keep off. `workYard` lays out
-  the desks, the task board and the out-tray, `stations` the yard's
-  bookshelf, filing cabinet, workbench and letterbox where tools are used
-  when the household has no piece for them, and `needSpots` the place for
-  each need. The HUD names the tool, or the activity at its desk, in place of
+  they cover, which resting and waiting critters keep off. `yardOf` finds
+  the desks, the task board, the out-tray, the stations (the yard's
+  bookshelf, filing cabinet, workbench and letterbox, where tools are used
+  when the household has no piece for them) and the place for each need a plot
+  each on whatever land there is. The HUD names the tool, or the activity at its desk, in place of
   "Working", and `ChatBubbles` says why a tool didn't work over its critter's
   head (`errand.problem`). `MeadowCritters` replays each critter's needs to the clock's
   minute every second to see who is on a break.
@@ -252,7 +252,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   The yard, the stations, the break spots and the walking itself are in
   `@cribbit/crib/ground`, and `src/critters/walking` is what a critter does:
   `planJourney`/`journeyAt` walk it through its targets along `findPath`
-  routes over `meadowGrounds`, around walls and `groundBlockers`, and
+  routes over `meadowGrounds`, around whatever `cribBlockers` finds (walls,
+  furniture, the yard, and the shore, which is only crossed where there's no
+  way on land), and
   `postureAt` gives each pose its small moments. `src/MeadowCritters` draws
   them, moving each in `useFrame` from refs so walking never re-renders React,
   and honours reduced motion.
@@ -311,7 +313,7 @@ write. `buyPetSupplies` brings a basket home
 
 The crib's pets go about the home on their own (`MeadowCritters/MeadowPets`):
 `pets/petPlaces` picks the spots they haunt near the middle of the furniture,
-off the meadow's fixtures and clear of furniture and walls (`petHaunts`), and
+on dry land clear of furniture, walls and the yard (`petHaunts`), and
 where each goes for what `petDoingAt` says it's doing (`petPlaces`).
 `WalkingPet` trots there round the same blockers as the critters and holds a
 pose (`petPosture`): sitting, eating over its bowl, waiting by an empty one,
@@ -338,7 +340,7 @@ Critters wash the same way, with nothing stored: `bathStageOf` (in
 `@cribbit/crib`) says from a critter's hygiene whether it's washing, drying
 off or brushing its teeth, and `critters/places/bathPlaces` sends it to the
 shower or the bath it would rather, the towel rail and the basin, or what
-will do instead, and to the pond with nothing free. `MeadowCritters/BathTime`
+will do instead, and to the sea with nothing free. `MeadowCritters/BathTime`
 draws the spray, suds and steam about a critter washing, from the moment alone
 (`bathMotion`). The blur over a critter in the water is on the page
 (`BathBlurs`), since only the page can blur what's behind it, one ready for
@@ -350,8 +352,8 @@ terminal say what it's doing alike (`activityOf` in `@cribbit/crib`).
 
 Critters play the same way: `critters/places/funPlaces` sends a bored critter
 to its favourite piece for fun (`funOrder`), a television's watchers to a
-comfy seat facing the screen first, and `needPlaces` sends it into the pond
-(through the beach cut in the pond's outline, `pondBeach`) or after the
+comfy seat facing the screen first, and `needPlaces` sends it for a swim in the sea
+(the yard's `swimming`) or after the
 butterflies with nothing built. The television's cartoon and the pool table's
 rolling balls run only while someone's there, and hold still for less motion
 (`FurnitureModel/heldStill`). `MeadowCritters/PlayTime` draws a swimmer's
@@ -383,8 +385,8 @@ meal, a line at a time from the real clock, shown with the agents' chats in
 
 - `src/furniture` is browser-free, over `@cribbit/crib/ground`, whose
   `footprintOf` works out the square-cornered ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
-  says why a piece can't go somewhere (off the lot, on a fixture, across a
-  wall, on another piece), and `buyMode` is Buy mode as one pure step function over
+  says why a piece can't go somewhere (off the land, across a wall, on another
+  piece), and `buyMode` is Buy mode as one pure step function over
   `BuyEvent`s, giving the next state and any write. A new piece the crib
   can't pay for is one more hitch (`short of acorns`), so it won't go down,
   and the note says how many acorns it needs. `useBuyMode` wires it to
@@ -398,9 +400,9 @@ meal, a line at a time from the real clock, shown with the agents' chats in
   mode, showing which are in use. Clicking a piece (`onPiece`) picks it up in
   Buy mode or opens its card in Live, and the piece whose card is open stands
   in a `ChosenRing`.
-  It's drawn with the critters, since only they know who's using what. `src/BuyLayer` adds the lot pad, the ground
-  picker and the ghost while Buy mode is open. `src/GroundPicker` and
-  `src/LotPad` are shared with build mode.
+  It's drawn with the critters, since only they know who's using what. `src/BuyLayer` adds the ground
+  picker and the ghost while Buy mode is open. `src/GroundPicker` is shared
+  with build mode.
 - `src/LifeHud/BuyPalette` is the catalogue in the tray, an aisle at a time,
   with each piece's price, or for a treasure whether it's found, out, or how
   far the crib has got (`shelfTag`). `src/FurnitureModel/Treasures` draws
@@ -409,8 +411,7 @@ meal, a line at a time from the real clock, shown with the agents' chats in
 
 ## The garden
 
-Finished work blooms in a raised bed beyond the work yard, which the meadow
-keeps for itself, so nothing is built over it and critters walk round it. `src/garden` is browser-free: `gardenFlowers` turns
+Finished work blooms in a raised bed on a plot the yard finds it (`garden`). `src/garden` is browser-free: `gardenFlowers` turns
 the tasks done in the last `bloomDays` into flowers, each in the patch its
 task's id points to (older flowers choose first, so none moves as new ones
 come up), with the keepsakes its agent left (the crib's `keepsakes`, in the
@@ -447,11 +448,11 @@ latest exchange on both critters' cards for an hour, whole.
 
 ## Scene
 
-The look is Townscaper's: an inked island in a mirrored sea. `DESIGN.md` says
+The look is Townscaper's: an inked village in a mirrored sea. `DESIGN.md` says
 what it should look like; this is how it's made.
 
 - `src/InkedPicture` takes over drawing each canvas. It draws the scene to a
-  picture with its depths, then inks the edges, mirrors the island in the sea
+  picture with its depths, then inks the edges, mirrors the village in the sea
   and washes the colours from those two alone. Nothing in the scene opts in, so
   don't outline a model by hand. It finds the sea by its height
   (`sceneLevels.sea`), so nothing else may lie flat at that level.
@@ -463,9 +464,10 @@ what it should look like; this is how it's made.
   shader (brick, paving, planks, grass), in world units and with no textures.
   Patterns laid `on: "uv"` need a geometry whose UVs are in world units, as
   `src/ribbon` builds.
-- `src/MeadowScenery` holds the island. `Daylight` gives the whole scene its sky
-  and haze, so it must stay outside any group. `ovals` cuts the hills into
-  terraces, and `landAt` says how high the land is at a place.
+- `src/MeadowScenery` is what's there before anyone builds: the light, the sky,
+  the sea and the gulls. `Daylight` gives the whole scene its sky and haze, so
+  it must stay outside any group. `Sea/shoreField` draws how far every bit of
+  sea is from whatever stands in it, which the foam and the shallows follow.
 - `src/camera` is the camera as an `Orbit` (what it looks at, its turn, tilt and
   distance). `orbit` is the pure maths, `useOrbitCamera` turns the pointer,
   wheel and keys into a goal held in a ref, and `CameraRig` eases towards it
@@ -474,43 +476,54 @@ what it should look like; this is how it's made.
 
 ## Build mode
 
-Build mode lets the household draw walls freely on `meadowLot` (straight,
-curved or closed into loops), then fit doors and windows anywhere along them.
-There is no grid. It is layered so that the logic is pure and the scene is a
-thin event source:
+Building is declarative, as in Townscaper and Tiny Glade: a click says where
+something goes, and everything about how it looks is worked out. Only what
+people ask for is stored (`HomePlan`'s `town`: land, paths, and blocks with a
+shape and a paint, by plot and storey), so anything new a building does is a
+rule in `src/town`, never a field in the plan. It's layered so that the logic
+is pure and the scene is a thin event source:
 
 - What the ground is lives in `@cribbit/crib/ground`, since every runner can
-  work out a walk over it: points, paths and crossings; the buildable area,
-  which is the whole meadow (`meadowLot`), and the fixtures on it that the
-  meadow keeps for itself (the work yard, the break spots, the garden bed, the
-  pond, the hills and the trees), which walls stop at (`stopAtFixtures`) and
-  furniture keeps off; fittings as data and where they fit (`openingSpecs`,
-  `fitOpening`); and the immutable `BuildPlan`: a graph of joints (nodes) and
-  walls (paths between them), plus fittings at offsets along walls.
-- `src/building` holds the browser-free code that changes a plan. `geometry`
-  smooths strokes and `walls` turns a hand-drawn one into wall paths.
-- `src/building/plan` is the plan's reducer, which joins new walls into what
-  stands (splitting where they cross or end on a wall, merging walls that carry
-  on smoothly), and `findRooms` traces the enclosed faces of the graph as
-  indoor rooms.
-- `src/building/mode` is build mode's interaction as one pure reducer over
-  `BuildModeEvent`s. `pendingAction` says what letting go would do; previews
-  (`previewAction`) and commits both derive from it. Each commit is recorded as
-  the latest `edit` for the stored plan, and `planChanged` takes the stored plan
-  back. `useBuildMode` wires it to React and to the crib.
+  work out a walk over it: the fixed grid of plots (`meadowGrid`), the town
+  read off a stored plan, which blocks join (`isJoined`, `housesOf`), where the
+  doors are (`doorwaysOf`), and the walls critters walk round (`standingPlan`).
+- `src/building` changes a plan. `homeAction` is every stroke as data and
+  `actOnHome` carries one out, on this player's plan at once and on the stored
+  one in a transaction. `homeChange` is what a stroke did, entry by entry, so
+  undo (`useBuildHistory`) puts back only what nobody else has touched.
+- `src/building/pick` finds what's under the pointer by following the line of
+  sight through the plan (`pickTarget`), not the drawn models, so a flower box
+  never changes what a click means. Land is storey -1 (`landStorey`), so "on top
+  of" and "next door to" (`nextTo`) work alike for sea, land and houses.
+- `src/building/tools` is build mode as one pure reducer over `BuildEvent`s.
+  `stroke` says what a tool does where it starts and on every plot it's drawn
+  over, `buildView` what shows (`shownHome`, `ghostOf`) and the status line
+  (`describeBuild`). `useBuildMode` wires it to React and to the crib.
+- `src/building/sounds` is the pop of each block, from what changed
+  (`soundsBetween`).
+- `src/town` turns a town into buildings, with no Three.js: `planTown` gives
+  each with a `key` of everything its look depends on, so only those near a
+  change are raised again, and `raise` draws it onto `sheets` of faces, one to a
+  material. `outline` and `walls/wallLines` find the runs of wall,
+  `walls/facades` what's fitted where, `walls/timbered` which storeys are
+  timber, `walls/arches` what holds things up, `roofs/roofLattice` the shape of
+  a roof from its outline, `roofs/dormers` the windows up through it, `rounds`
+  the towers, `land` the shore and piers, and `trimmings` what's hung and
+  planted about. Anything that looks chosen comes from `chanceOf` a plot's own
+  name, never `Math.random`, or two screens would show different towns.
+- `src/TownHouses` draws them. `landings` remembers when each block landed, for
+  the shader to spring it up (`townMaterials`), and `HouseWatch` says which
+  houses are open to look in (`openHouses`), kept outside React.
+- `src/Structures` draws walls drawn by hand, from before building was by the
+  block (`drawn`). Nothing adds to them; Remove takes them down.
+- `src/BuildLayer` adds the lines between plots, the ghost of the next click and
+  the ground picker, only while building.
 - `navigation` in `@cribbit/crib/ground` is path-finding. Walls run at any angle, so the
   ground is sampled as a fine grid of nav cells and a step is blocked when it
   crosses a wall. `findPath` walks straight where it can, and otherwise runs A*
   over the cells' neighbours and pulls the path taut into a few straight legs.
   Critters walk the whole meadow, so a search sorts the blockers into buckets
   first (`indexBlockers`) and keeps its open cells on a heap (`visitQueue`).
-  Doors are passable and windows are not, as `openingSpecs` declares.
-- `src/Structures` draws the plan in every mode: walls as ribbon meshes along
-  their paths, joined into one mesh per material, round posts at joints and
-  floors for rooms. `building/plan/houses` names the house each wall belongs
-  to by its oldest joint, which picks its paint. `src/BuildLayer` adds
-  the lot pad (`LotPad`, which rings each fixture with a dashed line), cursor
-  marker and invisible ground picker only while building.
 
 Test scene components with `@react-three/test-renderer`, querying with the
 predicates in `src/sceneQueries.test-utils.ts`.

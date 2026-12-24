@@ -1,33 +1,17 @@
-import type { Tone } from "../building/mode/planViews";
 import { PatternMaterial } from "../PatternMaterial/PatternMaterial";
 import type { WallPart } from "./wallGeometry";
-import { ghostLooks, housePaint, partColours } from "./wallLook";
+import { housePaint, partColours } from "./wallLook";
 
 type WallMaterialProps = {
-  readonly tone: Tone;
   readonly part: WallPart;
   /** The house it's part of, which its walls are painted by. */
   readonly house: string | null;
 };
 
 /**
- * Standing walls are brick in their house's own paint, on a stone footing;
- * previews are flat, see-through ghosts so they never read as already built.
+ * Walls are brick in their house's own paint, on a stone footing.
  */
-export const WallMaterial = ({ tone, part, house }: WallMaterialProps) => {
-  if (tone !== "solid") {
-    const look = ghostLooks[tone];
-
-    return (
-      <meshBasicMaterial
-        color={look.colour}
-        depthWrite={false}
-        opacity={look.opacity}
-        transparent
-      />
-    );
-  }
-
+export const WallMaterial = ({ part, house }: WallMaterialProps) => {
   if (part === "wall") {
     return <PatternMaterial color={housePaint(house)} pattern="brick" />;
   }

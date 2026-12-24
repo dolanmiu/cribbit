@@ -1,26 +1,26 @@
 import {
-  type BuildPlan,
-  fixtureUnder,
   type Footprint,
   footprintOf,
-  type Lot,
+  type HomePlan,
+  isAfloat,
+  meadowLot,
   overlaps,
   type PlacedFurniture,
   segmentCrossing,
+  standingPlan,
   type Vec2,
 } from "@cribbit/crib/ground";
 
 import { wallSize } from "../Structures/wallGeometry";
 
-/** What a piece has to fit round: the lot's edge and fixtures, the walls and the other pieces. */
+/** What a piece has to fit in: the land there is, its walls, and the other pieces. */
 export type FurnitureWorld = {
-  readonly lot: Lot;
-  readonly plan: BuildPlan;
+  readonly home: HomePlan;
   readonly furniture: readonly PlacedFurniture[];
 };
 
 /** Why a piece can't go somewhere. */
-export type Misfit = "off the lot" | "on a fixture" | "across a wall" | "on another piece";
+export type Misfit = "off the land" | "across a wall" | "on another piece";
 
 /** A new piece, or one being moved, as it would stand. */
 export type FurnitureSpot = Omit<PlacedFurniture, "id"> & {
@@ -60,31 +60,41 @@ const crosses = (a: Vec2, b: Vec2, footprint: Footprint): boolean => {
   );
 };
 
+/** How far apart the places checked for land under a piece are. */
+const footing = 0.3;
+
+/** Whether there's something dry to stand on under the whole of `footprint`. */
+const isAllDry = ({ town }: HomePlan, { minX, maxX, minZ, maxZ }: Footprint): boolean => {
+  const across = Math.max(1, Math.ceil((maxX - minX) / footing));
+  const down = Math.max(1, Math.ceil((maxZ - minZ) / footing));
+
+  return Array.from({ length: (across + 1) * (down + 1) }, (_, index) => ({
+    x: minX + ((maxX - minX) * (index % (across + 1))) / across,
+    z: minZ + ((maxZ - minZ) * Math.floor(index / (across + 1))) / down,
+  })).every((at) => !isAfloat(town, at));
+};
+
 /**
- * Why `spot` can't take its piece, or `null` where it fits: wholly on the
- * lot and off the meadow's own things, clear of every wall (doors and
+ * Why `spot` can't take its piece, or `null` where it fits: wholly on land or
+ * a pier, clear of every wall (doors and
  * windows included, so nothing blocks a doorway), and clear of every other
  * piece.
  */
 export const misfitOf = (spot: FurnitureSpot, world: FurnitureWorld): Misfit | null => {
   const footprint = footprintOf(spot);
-  const { lot } = world;
 
   if (
-    footprint.minX < lot.minX ||
-    footprint.maxX > lot.maxX ||
-    footprint.minZ < lot.minZ ||
-    footprint.maxZ > lot.maxZ
+    footprint.minX < meadowLot.minX ||
+    footprint.maxX > meadowLot.maxX ||
+    footprint.minZ < meadowLot.minZ ||
+    footprint.maxZ > meadowLot.maxZ ||
+    !isAllDry(world.home, footprint)
   ) {
-    return "off the lot";
-  }
-
-  if (fixtureUnder(footprint, lot.fixtures) !== null) {
-    return "on a fixture";
+    return "off the land";
   }
 
   const clearOfWalls = grow(footprint, wallSize.thickness / 2);
-  const onAWall = Object.values(world.plan.walls).some(({ path }) =>
+  const onAWall = Object.values(standingPlan(world.home).walls).some(({ path }) =>
     path.slice(1).some((to, index) => crosses(path[index], to, clearOfWalls)),
   );
 

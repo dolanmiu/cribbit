@@ -105,7 +105,10 @@
     "fulfillment",
     "Hanken",
     "jsonata",
-    "Meteo"
+    "Meteo",
+    "merlons",
+    "raycaster",
+    "emissivemap"
   ],
   "ignorePaths": [
     "**/dist/**",
