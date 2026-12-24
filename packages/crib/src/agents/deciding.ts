@@ -162,13 +162,17 @@ export const startDeciding = (options: DecidingOptions): Deciding => {
         return true;
       }
       case "chat":
-        // Its neighbour may have found something to do while it was thinking.
-        if (!neighbours(known).some(({ id }) => id === choice.critterId)) {
-          return false;
-        }
-
-        await options.chats.start(cribId, uid, critterId, choice.critterId, opening ?? undefined);
-        return true;
+        // Its neighbour may have found something to do, or come to chat, while it was thinking.
+        return (
+          neighbours(known).some(({ id }) => id === choice.critterId) &&
+          (await options.chats.start(
+            cribId,
+            uid,
+            critterId,
+            choice.critterId,
+            opening ?? undefined,
+          ))
+        );
       case "potter":
         return true;
     }

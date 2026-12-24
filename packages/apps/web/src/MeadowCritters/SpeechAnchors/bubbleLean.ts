@@ -4,8 +4,11 @@ export type Lean = "left" | "right" | "centre";
 /** A point on screen, in pixels. */
 export type ScreenPoint = { readonly x: number; readonly y: number };
 
-/** How near two heads come on screen, in pixels, before their bubbles lean apart. */
-const crowded = { across: 160, up: 60 } as const;
+/**
+ * How near two heads come on screen, in pixels, before their bubbles lean
+ * apart: across, as wide as a bubble gets, since each is centred on its head.
+ */
+const crowded = { across: 240, up: 60 } as const;
 
 /**
  * Which way the bubble over `id`'s head leans, given every head with a

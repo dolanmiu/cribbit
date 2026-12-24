@@ -60,6 +60,26 @@ describe("createChatStore", () => {
     expect(firestore.docs.get("cribs/crib-1/chats/clover_pip")).toMatchObject({ over: true });
   });
 
+  it("starts none over a chat the two have going, so neither writes over the other", async () => {
+    const store = createChatStore(db);
+
+    vi.useFakeTimers({ toFake: ["Date"], now: firestore.stampedAt + 1_000 });
+
+    try {
+      expect(await store.start("crib-1", "uid-1", "pip", "clover", "Tea?")).toBe(true);
+      expect(await store.start("crib-1", "uid-2", "clover", "pip", "Cake?")).toBe(false);
+      expect(firestore.docs.get("cribs/crib-1/chats/clover_pip")).toMatchObject({
+        critters: ["pip", "clover"],
+        lines: ["Tea?"],
+      });
+
+      await store.end("crib-1", "clover_pip");
+      expect(await store.start("crib-1", "uid-2", "clover", "pip", "Cake?")).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("ends a chat cut short", async () => {
     const store = createChatStore(db);
 

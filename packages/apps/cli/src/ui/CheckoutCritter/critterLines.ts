@@ -1,5 +1,4 @@
 import {
-  activityOf,
   critterNeedsAt,
   isLive,
   minuteAt,
@@ -10,6 +9,7 @@ import {
 import type { AgentStatus } from "@cribbit/models";
 
 import type { Checkout } from "../../home/checkout";
+import { doingOf } from "../doingOf";
 
 /** What the checkout's critter is up to, as words. */
 const statusWords: Readonly<Record<AgentStatus, string>> = {
@@ -75,15 +75,13 @@ export const critterLines = (
   }
 
   const minute = minuteAt(crib.clock, nowMs);
-  const needs = critterNeedsAt(critter, minute);
-  const { levels, tending } = needs;
-  const doing = activityOf(critter, needs, minute, crib.furniture);
+  const { levels } = critterNeedsAt(critter, minute);
 
   return {
     name: critter.name,
     species: critter.species,
     place: placeOf(crib, runnerId, critter.runner, nowMs),
-    status: doing ?? (tending === null ? statusWords[critter.status] : needSpecs[tending].activity),
+    status: doingOf(crib, critter, nowMs) ?? statusWords[critter.status],
     needs: needOrder.map((need) => {
       const level = Math.round(levels[need]);
 

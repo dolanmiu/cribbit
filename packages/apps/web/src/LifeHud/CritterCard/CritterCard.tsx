@@ -191,7 +191,7 @@ export const CritterCard = ({
             place={agentPlace(crib, critter.id, account.uid)}
           />
         </TabsContent>
-        <TabsContent className="critter-card__panel" value="schedule">
+        <TabsContent className="critter-card__panel critter-card__panel--tall" value="schedule">
           <SchedulePanel
             crib={crib}
             critter={critter}

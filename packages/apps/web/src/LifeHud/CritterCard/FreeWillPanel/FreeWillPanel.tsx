@@ -79,22 +79,6 @@ export const FreeWillPanel = ({ critter, crib, onLimit }: FreeWillPanelProps) =>
       </h3>
       <p className="critter-card__lede">{summaryOf(name, freeWill, callsLeft(freeWill, nowMs))}</p>
 
-      {lately.length > 0 && (
-        <ul aria-label={`What ${name} chose lately`} className="free-will__lately">
-          {lately.slice(0, mostShown).map(({ did, thought, atMs }) => (
-            <li className="whim" key={atMs}>
-              <span className="whim__did">
-                <time className="whim__when" dateTime={new Date(atMs).toISOString()}>
-                  {clock.format(atMs)}
-                </time>{" "}
-                {did}
-              </span>
-              {thought !== "" && <span className="whim__thought">{`“${thought}”`}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-
       <div className="free-will__limit">
         <span className="free-will__label" id={limitId}>
           AI calls a day
@@ -119,6 +103,22 @@ export const FreeWillPanel = ({ critter, crib, onLimit }: FreeWillPanelProps) =>
           ? "That didn't save. Try again."
           : `${callsToday(freeWill, nowMs)} used today. Each choice, and each line of a chat, is one.`}
       </p>
+
+      {lately.length > 0 && (
+        <ul aria-label={`What ${name} chose lately`} className="free-will__lately">
+          {lately.slice(0, mostShown).map(({ did, thought, atMs }) => (
+            <li className="whim" key={atMs}>
+              <span className="whim__did">
+                <time className="whim__when" dateTime={new Date(atMs).toISOString()}>
+                  {clock.format(atMs)}
+                </time>{" "}
+                {did}
+              </span>
+              {thought !== "" && <span className="whim__thought">{`“${thought}”`}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 };

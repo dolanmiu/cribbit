@@ -75,6 +75,7 @@ const start = (
     start: vi.fn(async (_cribId: string, _uid: string, critterId: string, otherId: string) => {
       stored = [chat([], [critterId, otherId])];
       report(stored);
+      return true;
     }),
     say: vi.fn(async (_cribId: string, said: StoredChat, line: string) => {
       stored = [{ ...said, lines: [...said.lines, line] }];

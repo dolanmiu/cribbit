@@ -18,7 +18,7 @@
 .free-will__lately {
   display: grid;
   padding: 0;
-  margin: 0;
+  margin: 0.35rem 0 0;
   gap: 0.35rem;
   list-style: none;
 }
