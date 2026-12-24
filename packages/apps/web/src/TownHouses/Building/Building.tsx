@@ -1,12 +1,12 @@
 import { useFrame } from "@react-three/fiber";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { BufferAttribute, BufferGeometry, type Group } from "three";
+import { BufferAttribute, BufferGeometry, type Mesh, Vector2 } from "three";
 
-import { blockId, type Town } from "@cribbit/crib/ground";
+import { blockId, meadowGrid, type Town } from "@cribbit/crib/ground";
 
 import type { Building as BuildingPlan } from "../../town/raiseTown";
 import { type FinishedSheets, type SheetArrays, type Stuff, stuffs } from "../../town/sheet/sheet";
-import { footOf, townSize } from "../../town/size";
+import { crownOf } from "../../town/size";
 import { usePrefersReducedMotion } from "../../usePrefersReducedMotion";
 import type { Landings } from "../landings";
 import { createBuildingMaterials, type TownDials } from "../townMaterials";
@@ -14,14 +14,10 @@ import { createBuildingMaterials, type TownDials } from "../townMaterials";
 /** What casts a building's shadow; its woodwork is too fine to change the shape of it. */
 const casting: ReadonlySet<Stuff> = new Set(["brick", "stone", "plaster", "tiles"]);
 
-/** What the walls of a ground floor are put up in, which show solid where they're cut through. */
-const cutThrough: ReadonlySet<Stuff> = new Set(["brick", "stone", "plaster", "plain"]);
+const scratch = new Vector2();
 
-/**
- * How high an opened building is drawn: up to the ground floor's ceiling, and
- * low enough to look over between you and its rooms.
- */
-const openedTo = { far: footOf(1) - townSize.sliver / 2, near: townSize.opened };
+/** How quickly a house opens and shuts: most of the way in a third of a second. */
+const openRate = 7;
 
 /** This near to shut, it is. */
 const asGoodAsShut = 0.002;
@@ -36,6 +32,9 @@ const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   geometry.setAttribute("spring", new BufferAttribute(arrays.springs, 3));
   geometry.setAttribute("outward", new BufferAttribute(arrays.outwards, 2));
   geometry.setAttribute("solid", new BufferAttribute(arrays.solids, 1));
+  geometry.setAttribute("meets", new BufferAttribute(arrays.meets, 4));
+  geometry.setAttribute("ends", new BufferAttribute(arrays.ends, 2));
+  geometry.setAttribute("crowns", new BufferAttribute(arrays.crowns, 3));
   geometry.setAttribute(
     "landed",
     new BufferAttribute(new Float32Array(arrays.blocks.length * 3), 3),
@@ -44,6 +43,22 @@ const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   geometry.computeBoundingSphere();
 
   return geometry;
+};
+
+/** How high a building goes, and how far out from its middle, with a little to spare. */
+const sizeAbout = (middle: Vector2, { arrays }: FinishedSheets): Vector2 => {
+  const size = new Vector2();
+
+  for (const stuff of stuffs) {
+    const { positions } = arrays[stuff];
+
+    for (let at = 0; at < positions.length; at += 3) {
+      size.x = Math.max(size.x, positions[at + 1]);
+      size.y = Math.max(size.y, Math.hypot(positions[at] - middle.x, positions[at + 2] - middle.y));
+    }
+  }
+
+  return size.addScalar(0.1);
 };
 
 /** Writes when each corner's block landed, for the shader to spring it up from. */
@@ -69,18 +84,20 @@ type BuildingProps = {
   readonly dials: TownDials;
   /** Whether it should be opened up to look in, asked every frame. */
   readonly isOpen: (id: string) => boolean;
+  /** Whether its back walls then stand to the top of it, asked every frame. */
+  readonly isUpstairsShown: () => boolean;
 };
 
 /**
  * One building, drawn in a handful of goes however many blocks it's made of. It's
- * raised again only when something it depends on changes, and slides open from
- * the roof down to show its ground floor, with the walls nearest you lowest of
- * all, so nothing in its rooms is behind them.
+ * raised again only when something it depends on changes, and opens as if cut
+ * through from the front, leaving the walls at the back with what's left of
+ * every floor on them, and nothing between you and its rooms.
  */
 export const Building = memo(
-  ({ building, town, landings, dials, isOpen }: BuildingProps) => {
+  ({ building, town, landings, dials, isOpen, isUpstairsShown }: BuildingProps) => {
     const still = usePrefersReducedMotion();
-    const core = useRef<Group>(null);
+    const tops = useRef<Mesh>(null);
     /** How far open it is, from 0 to 1. */
     const opened = useRef(0);
     const sheets = useMemo(() => building.raise(), [building]);
@@ -92,13 +109,20 @@ export const Building = memo(
       [sheets],
     );
     const materials = useMemo(() => createBuildingMaterials(dials), [dials]);
-    const tallest = useMemo(
-      () =>
-        footOf(Math.max(0, ...sheets.built.map(({ storey }) => storey)) + 1) +
-        townSize.roof.spire +
-        1,
-      [sheets],
-    );
+    // The middle of what it stands on, which is where its walls are in front of or behind, and how far it goes.
+    useLayoutEffect(() => {
+      const spots = sheets.built.map(({ plot }) => plot).filter((plot) => plot >= 0);
+
+      for (const plot of spots) {
+        const { x, z } = meadowGrid.plots[plot].middle;
+
+        materials.cut.middle.value.add(scratch.set(x, z).divideScalar(spots.length));
+      }
+
+      materials.cut.size.value.copy(sizeAbout(materials.cut.middle.value, sheets));
+
+      return () => void materials.cut.middle.value.set(0, 0);
+    }, [materials, sheets]);
 
     // Before it's first drawn, or a new block would show at full height for a frame.
     useLayoutEffect(() => {
@@ -116,7 +140,7 @@ export const Building = memo(
 
     useFrame((_, delta) => {
       const goal = building.opensWith.some(isOpen) ? 1 : 0;
-      const share = still ? 1 : 1 - Math.exp(-9 * Math.min(delta, 0.1));
+      const share = still ? 1 : 1 - Math.exp(-openRate * Math.min(delta, 0.1));
 
       opened.current += (goal - opened.current) * share;
 
@@ -124,12 +148,15 @@ export const Building = memo(
         opened.current = 0;
       }
 
-      for (const wall of ["far", "near"] as const) {
-        materials.cut[wall].value = tallest + (openedTo[wall] - tallest) * opened.current;
-      }
+      const crown = isUpstairsShown() ? materials.cut.size.value.x : crownOf(1);
+      const { cut } = materials;
 
-      if (core.current !== null) {
-        core.current.visible = opened.current > 0;
+      // Shut, there's nothing to see change.
+      cut.crown.value += (crown - cut.crown.value) * (opened.current === 0 ? 1 : share);
+      cut.opened.value = opened.current;
+
+      if (tops.current !== null) {
+        tops.current.visible = opened.current > 0;
       }
     });
 
@@ -144,20 +171,10 @@ export const Building = memo(
             material={materials.drawn[stuff]}
             name={stuff}
             receiveShadow={stuff !== "glass"}
+            ref={stuff === "cut" ? tops : undefined}
+            visible={stuff !== "cut"}
           />
         ))}
-        <group ref={core} visible={false}>
-          {geometries
-            .filter(({ stuff }) => cutThrough.has(stuff))
-            .map(({ stuff, geometry }) => (
-              <mesh
-                geometry={geometry}
-                key={stuff}
-                material={materials.core}
-                name={`core of ${stuff}`}
-              />
-            ))}
-        </group>
       </group>
     );
   },

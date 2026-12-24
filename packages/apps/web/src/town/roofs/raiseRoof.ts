@@ -14,7 +14,7 @@ import { footOf, townSize } from "../size";
 import type { Site } from "../walls/raiseWalls";
 import { sideLength } from "../walls/wallLines";
 import { dormerGap, dormerOver, raiseDormer } from "./dormers";
-import { raiseGable } from "./gables";
+import { partyGable, raiseGable } from "./gables";
 import { hangOver } from "./hangOver";
 import type { RoofPatch, RoofPlot } from "./roofLattice";
 import { slope } from "./tiles";
@@ -89,6 +89,10 @@ export const raiseRoof = (
 
     if (dormer !== null) {
       raiseDormer(sheets, site, patch, own, { plot, side }, dormer);
+    }
+
+    if (own.edges[side] === "wall") {
+      partyGable(sheets, site, patch, own, plot, side);
     }
 
     if (own.gables[side] && own.middles[side] > 0) {

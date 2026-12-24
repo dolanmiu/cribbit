@@ -84,7 +84,7 @@ export const narrowWindow = (sheets: Sheets, stand: Stand, { kind, along, up }: 
     up,
     out: [-0.012, 0.02],
     colour: townColours.trim,
-    without: ["top", "bottom"],
+    without: ["bottom"],
   });
 };
 
@@ -105,7 +105,7 @@ export const wideWindow = (
       up: tall,
       out: [-0.012, 0.02],
       colour: townColours.trim,
-      without: ["top", "bottom"],
+      without: ["bottom"],
     });
 
   pane(sheets, stand, along, up, 0);

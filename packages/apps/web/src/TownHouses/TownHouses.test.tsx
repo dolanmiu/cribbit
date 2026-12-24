@@ -54,13 +54,13 @@ describe("TownHouses", () => {
     expect(planTown).toHaveBeenCalledTimes(2);
   });
 
-  it("shows what its walls are made of only while it's open, and has cut them through", async () => {
+  it("puts tops on its walls where they're cut through, only while it's open", async () => {
     const open = { current: true };
     const renderer = await ReactThreeTestRenderer.create(
       <TownHouses isOpen={() => open.current} timeZone={null} town={townWith({ [first]: 2 })} />,
     );
     const isSolid = () =>
-      renderer.scene.find(namedLike("house ")).find(named("core of brick")).parent?.instance
+      renderer.scene.find(namedLike("house ")).find(named("cut")).instance
         .visible as unknown as boolean;
 
     expect(isSolid()).toBe(false);

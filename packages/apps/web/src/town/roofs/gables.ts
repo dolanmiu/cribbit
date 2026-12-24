@@ -5,9 +5,9 @@ import { beam, box, placeOn, type Span, type Stand, wayFrom } from "../sheet/sha
 import { litPane, type Sheets, type Uv } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
 import { pointedHead } from "../walls/openings/frames";
-import { alongOf, type Site } from "../walls/raiseWalls";
+import { alongOf, type Site, standOn } from "../walls/raiseWalls";
 import { juttedStand } from "../walls/timberWall";
-import type { RoofPatch } from "./roofLattice";
+import type { RoofPatch, RoofPlot } from "./roofLattice";
 
 const { lift } = townSize.roof;
 const { proud, rail } = townSize.timber;
@@ -58,6 +58,49 @@ export const atticWindow = (
   }
 };
 
+/**
+ * Closes the side of a roof that leans on a taller house next door, carrying
+ * the brick of the wall between them on up to the tiles. The taller wall hides
+ * it until that house is opened up, when there'd be nothing between you and
+ * the backs of the tiles.
+ */
+export const partyGable = (
+  sheets: Sheets,
+  { grid, town, lines, run }: Site,
+  { storey }: RoofPatch,
+  { corners, middles }: RoofPlot,
+  plot: PlotId,
+  side: Side,
+): void => {
+  const look = lookAt(town, plot, storey);
+
+  if (look === null) {
+    return;
+  }
+
+  const stand = standOn(grid, plot, side);
+  const foot = footOf(storey + 1) - townSize.sliver;
+  const [from, to] = lines(storey)
+    .face(plot, side, 0)
+    .map((at) => alongOf(stand, at));
+  const eaves = footOf(storey + 1) + lift;
+  const outline: readonly Uv[] = [
+    [from, foot],
+    [to, foot],
+    [to, eaves + corners[(side + 1) % 4]],
+    [(from + to) / 2, eaves + middles[side]],
+    [from, eaves + corners[side]],
+  ];
+
+  sheets.face("brick", {
+    corners: outline.map(([u, y]) => placeOn(stand, u, y, 0)),
+    facing: wayFrom(stand, 0, 0, 1),
+    colour: wallsOf(look).colour,
+    uvs: outline.map(([u, y]) => [u + run(storey, plot, side), y]),
+    solid: true,
+  });
+};
+
 /** The upright end of a roof: the wall carried on up to the ridge, with a little window in it. */
 export const raiseGable = (
   sheets: Sheets,
@@ -98,6 +141,7 @@ export const raiseGable = (
     facing: wayFrom(stand, 0, 0, 1),
     colour: timbered ? plasterOf(look.paint) : wallsOf(look).colour,
     uvs: outline.map(([u, y]) => [u + run(storey, plot, side), y]),
+    solid: true,
   });
 
   if (timbered) {

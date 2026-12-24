@@ -232,7 +232,12 @@ export const IsometricRtsDemo = ({
             shadows="percentage"
           >
             <MeadowScenery timeZone={crib.timeZone} town={build.shown.town} />
-            <TownHouses isOpen={houses.isOpen} timeZone={crib.timeZone} town={build.shown.town} />
+            <TownHouses
+              isOpen={houses.isOpen}
+              isUpstairsShown={houses.isUpstairsShown}
+              timeZone={crib.timeZone}
+              town={build.shown.town}
+            />
             <Structures plan={build.shown.drawn} />
             <HouseWatch
               home={build.home}

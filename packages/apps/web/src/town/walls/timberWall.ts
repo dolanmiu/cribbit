@@ -177,7 +177,7 @@ export const timberWall = (sheets: Sheets, site: Site, block: Block, side: Side)
   cheeks(sheets, site, block, side, up);
 
   for (const fitting of windows) {
-    fillOpening(sheets, stand, fitting, { base, paint: look.paint, inside: false });
+    fillOpening(sheets, stand, fitting, { base, paint: look.paint, behind: wall + juts });
   }
 
   if (!isTimbered({ plot, storey: storey - 1 })) {

@@ -162,6 +162,11 @@ Crypto, which both have too.
     come out the same everywhere. Each thing has its own liking for each plot,
     so a new house moves what stood there and little else, and
     `elbowRoom.ts` turns down any plot that would shut something in.
+  - Critters keep clear of walls by their own width: `critterReach` (as
+    modelled, in `scale.ts`) past `wallHalf` (`town/walls.ts`). `furnishedHome`
+    shuffles seats over by it, and `roomBlockers` keeps walks off walls and in
+    the middle of doorways. Those lines are only a wish: `findPath` tries again
+    without them (`compromises`) before it gives up on a way.
 - `chats/chats.ts` is how critters' agents chat: whose turn it is
   (`whoseTurn`), whether a chat is still going (`chatIsLive`), who a critter
   could chat with (`chatPartners`), what its agent is asked for a line

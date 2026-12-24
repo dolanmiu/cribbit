@@ -70,6 +70,7 @@ export const box = (
         corners,
         facing,
         colour,
+        foot: low,
         uvs:
           stuff === "glass"
             ? litPane(1)
@@ -102,8 +103,9 @@ export const beam = (
     placeOn(stand, to[0] + du * way, to[1] + dy * way, depth),
   ];
   const [[a, b], [d, c]] = [edge(-1, far), edge(1, far)];
+  const foot = Math.min(a[1], b[1], c[1], d[1]);
 
-  sheets.face("plain", { corners: [a, b, c, d], facing: wayFrom(stand, 0, 0, 1), colour });
+  sheets.face("plain", { corners: [a, b, c, d], facing: wayFrom(stand, 0, 0, 1), colour, foot });
 
   for (const way of [1, -1] as const) {
     const [outer, inner] = [edge(way, far), edge(way, near)];
@@ -112,6 +114,7 @@ export const beam = (
       corners: [outer[0], outer[1], inner[1], inner[0]],
       facing: wayFrom(stand, du * way, dy * way, 0),
       colour,
+      foot,
     });
   }
 };
@@ -134,6 +137,7 @@ export const blob = (sheets: Sheets, [x, y, z]: Vec3, size: number, colour: stri
         corners: [corner, next, [x, y + size * tip, z]],
         facing: [facing[0], size * tip * 0.5, facing[2]],
         colour,
+        foot: y - size,
       });
     }
   });
@@ -161,6 +165,7 @@ export const ball = (sheets: Sheets, [x, y, z]: Vec3, size: number, colour: stri
       corners: ways.map((way): Vec3 => [x + way[0] * size, y + way[1] * size, z + way[2] * size]),
       facing: ways[0],
       colour,
+      foot: y,
       normals: ways,
     });
   const [low, high] = rings;

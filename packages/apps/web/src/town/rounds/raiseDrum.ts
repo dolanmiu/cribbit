@@ -13,12 +13,14 @@ import {
 } from "@cribbit/crib/ground";
 
 import { townColours, wallsOf } from "../look/paints";
-import type { Sheets } from "../sheet/sheet";
-import { footOf, townSize } from "../size";
+import { roundWall, type Sheets } from "../sheet/sheet";
+import { crownOf, footOf, townSize } from "../size";
+import { cutTops } from "../walls/cutTops";
+import { ledge } from "../walls/ledges";
 import type { Site } from "../walls/raiseWalls";
 import { aboveDoor, doorCase, fitOnDrum } from "./drumFittings";
 import { raiseCone, raiseCrown, raiseSkirt } from "./drumTops";
-import { type Gap, ring } from "./ring";
+import { cutRound, type Gap, ring, roundLedge } from "./ring";
 
 const { wall, sliver, band, footing } = townSize;
 
@@ -100,6 +102,17 @@ const doorGaps = ({ grid, fittings }: Site, plot: number, radius: number): Gap[]
     .map((side) => ({ turn: drumFront(grid, plot, side), half: doorCase(radius) }));
 };
 
+/** How many round storeys stand one on another from the ground up. */
+const roundStoreys = (town: Site["town"], plot: number): number => {
+  let storeys = 0;
+
+  while (lookAt(town, plot, storeys)?.round === true) {
+    storeys += 1;
+  }
+
+  return storeys;
+};
+
 /** Puts up one storey of a round tower or keep, and whatever tops it. */
 export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
   const { grid, town } = site;
@@ -123,7 +136,12 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
     holdUp(sheets, site, block);
   }
 
-  sheets.wall(({ x, z }) => normalise(sub({ x, z }, drum.at)));
+  const standing = roundStoreys(town, plot);
+  const stands = storey < standing;
+
+  sheets.wall(
+    roundWall(({ x, z }) => normalise(sub({ x, z }, drum.at)), stands ? crownOf(standing) : 0),
+  );
 
   ring(sheets, drum, {
     from: { y: foot, radius },
@@ -156,16 +174,34 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
     colour: townColours.trim,
   });
 
-  if (storey === 0) {
+  if (stands) {
+    const inner = radius - wall * 2;
+    const base = footOf(storey);
+
     ring(sheets, drum, {
-      from: { y: 0, radius: radius - wall * 2 },
-      to: { y: top, radius: radius - wall * 2 },
+      from: { y: base, radius: inner },
+      to: { y: top, radius: inner },
       stuff: "plain",
       colour: townColours.plaster,
       inward: true,
       gaps,
     });
+    ring(sheets, drum, {
+      from: { y: aboveDoor, radius: inner },
+      to: { y: top, radius: inner },
+      stuff: "plain",
+      colour: townColours.plaster,
+      inward: true,
+      isThere: () => gaps.length > 0,
+    });
+    cutTops(sheets, cutRound(drum, [radius, radius - wall, inner], gaps, aboveDoor), colour);
 
+    if (storey > 0) {
+      ledge(sheets, storey, roundLedge(drum, inner));
+    }
+  }
+
+  if (storey === 0) {
     // It stands on a round stone foot, which goes on down to the seabed where there's no land under it.
     const base = {
       stuff: isAshore ? ("plain" as const) : ("stone" as const),

@@ -123,11 +123,19 @@ const wayRound = (
   return null;
 };
 
+/** What a critter puts up with to get somewhere, a little more each time it finds no way. */
+const compromises: readonly ((blocker: NavBlocker) => boolean)[] = [
+  () => true,
+  ({ room }) => room !== true,
+  ({ shore }) => shore !== true,
+  ({ room, shore }) => room !== true && shore !== true,
+];
+
 /**
  * The way to go from `from` to `to`, as a few straight legs: on foot, over
- * land, piers and bridges, where there is one, and otherwise swimming whatever
- * water lies between. It is `null` when walls shut `to` away, as a room with
- * no door does.
+ * land, piers and bridges, where there is one, squeezing along beside a wall if
+ * that's all the room there is, and otherwise swimming whatever water lies
+ * between. It is `null` when walls shut `to` away, as a room with no door does.
  */
 export const findPath = (
   blockers: readonly NavBlocker[],
@@ -135,14 +143,19 @@ export const findPath = (
   from: Vec2,
   to: Vec2,
 ): Vec2[] | null => {
-  const onFoot = wayRound(blockers, area, from, to);
+  let tried = Infinity;
 
-  return onFoot !== null || !blockers.some(({ shore }) => shore)
-    ? onFoot
-    : wayRound(
-        blockers.filter(({ shore }) => !shore),
-        area,
-        from,
-        to,
-      );
+  for (const minds of compromises) {
+    const minded = blockers.filter(minds);
+    // With nothing given up there's nothing new to find.
+    const path = minded.length === tried ? null : wayRound(minded, area, from, to);
+
+    if (path !== null) {
+      return path;
+    }
+
+    tried = minded.length;
+  }
+
+  return null;
 };

@@ -18,38 +18,45 @@ type TownHousesProps = {
   readonly timeZone: string | null;
   /** Whether a building should be opened up to look in, asked every frame. */
   readonly isOpen: (id: string) => boolean;
+  /** Whether one that is shows what's upstairs too, asked every frame; it does unless told otherwise. */
+  readonly isUpstairsShown?: () => boolean;
 };
+
+const always = () => true;
 
 /**
  * The town the household has built: every house, arch and path worked out from
  * the blocks and paths people asked for. New blocks spring up as they land,
  * whoever laid them.
  */
-export const TownHouses = memo(({ town, timeZone, isOpen }: TownHousesProps) => {
-  const buildings = useMemo(() => planTown(meadowGrid, town), [town]);
-  const [landings] = useState(createLandings);
-  const [dials] = useState<TownDials>(() => ({ now: { value: 0 }, dark: { value: 0 } }));
-  const darkness = darknessOf(useDaylight(timeZone));
+export const TownHouses = memo(
+  ({ town, timeZone, isOpen, isUpstairsShown = always }: TownHousesProps) => {
+    const buildings = useMemo(() => planTown(meadowGrid, town), [town]);
+    const [landings] = useState(createLandings);
+    const [dials] = useState<TownDials>(() => ({ now: { value: 0 }, dark: { value: 0 } }));
+    const darkness = darknessOf(useDaylight(timeZone));
 
-  useFrame(({ clock }) => {
-    dials.now.value = clock.elapsedTime;
-    dials.dark.value = darkness;
-  });
+    useFrame(({ clock }) => {
+      dials.now.value = clock.elapsedTime;
+      dials.dark.value = darkness;
+    });
 
-  return (
-    <group name="town">
-      <TownGround town={town} />
-      {buildings.map((building) => (
-        <Building
-          building={building}
-          isOpen={isOpen}
-          key={building.id}
-          landings={landings}
-          dials={dials}
-          town={town}
-        />
-      ))}
-      <ChimneySmoke buildings={buildings} darkness={darkness} isOpen={isOpen} />
-    </group>
-  );
-});
+    return (
+      <group name="town">
+        <TownGround town={town} />
+        {buildings.map((building) => (
+          <Building
+            building={building}
+            isOpen={isOpen}
+            isUpstairsShown={isUpstairsShown}
+            key={building.id}
+            landings={landings}
+            dials={dials}
+            town={town}
+          />
+        ))}
+        <ChimneySmoke buildings={buildings} darkness={darkness} isOpen={isOpen} />
+      </group>
+    );
+  },
+);

@@ -1,9 +1,11 @@
+import { wallHalf } from "@cribbit/crib/ground";
+
 /** A house's proportions, in world units, on the same scale as the critters who live in it. */
 export const townSize = {
   /** From one floor to the next: room over the tallest critter's ears, and over its bookcase. */
   storey: 1.25,
   /** Half a wall's thickness, either side of the line between plots. */
-  wall: 0.06,
+  wall: wallHalf,
   /** Sunk slightly into the meadow so no gap shows under a wall. */
   sunk: -0.06,
   /** How far down what stands in the sea goes, well under the water. */
@@ -17,9 +19,16 @@ export const townSize = {
   frame: 0.05,
   /** An upstairs of timber: how far it juts out over the storey below, and the beams it's framed in. */
   timber: { juts: 0.1, post: 0.075, rail: 0.06, proud: 0.022 },
-  /** How high the walls between you and the rooms of an opened house stand, just under its window sills. */
-  opened: 0.34,
-  /** How far under the floor above a storey's walls stop, so a house can be opened up between the two. */
+  /**
+   * Where an opened house's walls are cut through: at the back this far under
+   * its topmost ceiling, over every door, and between you and its rooms just
+   * under the window sills. The cut waves up and down this much either way, and comes
+   * down off a back wall over this far along it at the most.
+   */
+  opened: { under: 0.1, near: 0.3, wave: 0.045, sweep: 0.5 },
+  /** What's left of an upstairs floor by the back walls of an opened house, and how wavy its edge is. */
+  ledge: { reach: 0.32, thick: 0.09, wave: 0.05 },
+  /** How far under the floor above a storey's walls stop, so nothing upstairs is ever level with the top of them. */
   sliver: 0.004,
   roof: {
     /** How much higher a roof gets every half plot in from its edge. */
@@ -38,3 +47,7 @@ export const townSize = {
 
 /** How high the floor of a storey is. */
 export const footOf = (storey: number): number => storey * townSize.storey;
+
+/** How high a back wall so many storeys high is cut through, just under its topmost ceiling; one of none at all goes. */
+export const crownOf = (storeys: number): number =>
+  storeys === 0 ? 0 : footOf(storeys) - townSize.opened.under;

@@ -9,6 +9,13 @@
  */
 export const householdScale = 0.6;
 
+/**
+ * How far a critter comes out to any side of where it stands, as modelled: the
+ * roundest of them, so whoever finds somewhere for one to sit leaves the whole
+ * of it clear of the walls.
+ */
+export const critterReach = 0.35;
+
 /** Something's measurements as it's modelled, made the size it stands in the meadow. */
 export const toScale = <Measured extends Readonly<Record<string, number>>>(
   modelled: Measured,

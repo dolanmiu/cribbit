@@ -2,7 +2,13 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { Box3, type Object3D, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 
-import { deskReach, groundSize, openingSpecs } from "@cribbit/crib/ground";
+import {
+  critterReach,
+  deskReach,
+  groundSize,
+  householdScale,
+  openingSpecs,
+} from "@cribbit/crib/ground";
 import { furnitureKinds } from "@cribbit/models";
 
 import { named, namedLike } from "../sceneQueries.test-utils";
@@ -30,10 +36,12 @@ describe("the household's scale", () => {
 
       critter.rotation.set(0, 0, 0);
 
-      const { x, y } = roomOf(figure);
+      const { x, y, z } = roomOf(figure);
 
       expect(x).toBeLessThan(openingSpecs.door.width);
       expect(y).toBeLessThan(openingSpecs.door.head);
+      // No wider than whoever finds it a seat by a wall takes it to be.
+      expect(Math.max(x, z) / 2).toBeLessThanOrEqual(critterReach * householdScale + 0.01);
       // And still big enough to look at home in one.
       expect(y).toBeGreaterThan(openingSpecs.door.head / 2);
     }
