@@ -20,13 +20,30 @@ export const addDays = (at: Date, days: number): Date => {
   return new Date(at.getFullYear(), at.getMonth(), at.getDate() + days);
 };
 
-export const clockTime = (at: Date): string => {
-  return at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
-};
+/*
+ * Each way of writing a date, made once: making one costs far more than using
+ * it, and a long chat or table writes hundreds every time it's drawn.
+ */
+const clock = new Intl.DateTimeFormat(undefined, {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+const dayAndMonth = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+const fullDate = new Intl.DateTimeFormat(undefined, {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+const namedDay = new Intl.DateTimeFormat(undefined, {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
 
-export const shortDate = (at: Date): string => {
-  return at.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-};
+export const clockTime = (at: Date): string => clock.format(at);
+
+export const shortDate = (at: Date): string => dayAndMonth.format(at);
 
 /** A place along the bottom in words: a date said shortly, or whatever it's called. */
 export const placeName = (place: string): string => {
@@ -41,10 +58,7 @@ export const dayName = (at: Date, now: Date): string => {
     [dayOf(addDays(now, -1)), "Yesterday"],
   ]);
 
-  return (
-    nearby.get(dayOf(at)) ??
-    at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
-  );
+  return nearby.get(dayOf(at)) ?? namedDay.format(at);
 };
 
 const amount = (value: number, options: Intl.NumberFormatOptions): string => {
@@ -93,9 +107,7 @@ export const written = (
   if (format === "date" || format === "time") {
     const at = dateOf(value);
 
-    return format === "date"
-      ? at.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
-      : clockTime(at);
+    return format === "date" ? fullDate.format(at) : clockTime(at);
   }
 
   return value;

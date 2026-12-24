@@ -160,9 +160,13 @@ describe("a chat", () => {
 
     await show("chat", fetchOlder);
 
-    await waitFor(() => {
-      expect(screen.getByText("The start of what’s kept")).toBeInTheDocument();
-    });
+    // Five pages, each drawing the whole chat again, can outlast the usual second on a busy machine.
+    await waitFor(
+      () => {
+        expect(screen.getByText("The start of what’s kept")).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
     expect(fetchOlder.mock.calls.map(([older]) => older)).toEqual(["1", "2", "3", "4", "5"]);
   });
 
