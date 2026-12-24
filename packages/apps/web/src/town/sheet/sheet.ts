@@ -234,28 +234,30 @@ export const startSheets = (): Sheets => {
       const outward = dot3(normal, facing) >= 0;
       const light = lightOf(colour);
       const stands = solid ? lid : Math.max(lid, foot ?? Math.min(...corners.map(([, y]) => y)));
-      const meets = run.meets.flatMap(({ x, z }) => [x, z]);
+      const flat: Vec3 = outward ? normal : [-normal[0], -normal[1], -normal[2]];
+      const [before, after] = run.meets;
 
-      corners.forEach((corner, index) => {
-        into.positions.push(...corner);
-        into.normals.push(
-          ...(normals?.[index] ?? (outward ? normal : normal.map((part) => -part))),
-        );
-        into.uvs.push(...(uvs?.[index] ?? [0, 0]));
-        into.colours.push(...light);
-        into.springs.push(...spring);
+      // A town has hundreds of thousands of these, so nothing's made or spread that needn't be.
+      for (const [index, [x, y, z]] of corners.entries()) {
+        const at = { x, z };
+        const out = run.outAt(at);
+        const ends = run.fromEnds(at);
+        const looks = normals?.[index] ?? flat;
+        const uv = uvs?.[index];
+
+        into.positions.push(x, y, z);
+        into.normals.push(looks[0], looks[1], looks[2]);
+        into.uvs.push(uv?.[0] ?? 0, uv?.[1] ?? 0);
+        into.colours.push(light[0], light[1], light[2]);
+        into.springs.push(spring[0], spring[1], spring[2]);
         into.blocks.push(built.length - 1);
         into.lids.push(stands);
-
-        const at = { x: corner[0], z: corner[2] };
-        const out = run.outAt(at);
-
         into.outwards.push(out.x, out.z);
         into.solids.push(solid ? 1 : 0);
-        into.meets.push(...meets);
-        into.ends.push(...run.fromEnds(at));
-        into.crowns.push(...run.crowns);
-      });
+        into.meets.push(before.x, before.z, after.x, after.z);
+        into.ends.push(ends[0], ends[1]);
+        into.crowns.push(run.crowns[0], run.crowns[1], run.crowns[2]);
+      }
 
       for (let corner = 2; corner < corners.length; corner += 1) {
         const [b, c] = outward ? [corner - 1, corner] : [corner, corner - 1];

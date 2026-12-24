@@ -9,7 +9,7 @@ import type { Sheets } from "../sheet/sheet";
  * waves in it, and finer by a corner, where it can come down steeply. The part
  * of a wall between its corner and its first window is never as long as `corner`.
  */
-const fine = { along: 0.12, corner: 0.6, byCorner: 0.025 } as const;
+const fine = { along: 0.12, corner: 0.6, byCorner: 0.035 } as const;
 
 /** How much paler a wall is inside than the paint on it. */
 const freshlyCut = 0.45;
@@ -79,6 +79,10 @@ export const cutPieces = (
   ];
 };
 
+/** Whether a place is as good as on the straight line between two others. */
+const isBetween = (at: Vec2, a: Vec2, b: Vec2): boolean =>
+  Math.abs((at.x - a.x) * (b.z - a.z) - (at.z - a.z) * (b.x - a.x)) < 1e-6;
+
 /** No cut ever comes between these. */
 const unbroken: Span = [0, 0];
 
@@ -96,17 +100,21 @@ export const cutTops = (sheets: Sheets, pieces: readonly CutPiece[], built: stri
       ...from.map((at, rail) => Math.hypot(to[rail].x - at.x, to[rail].z - at.z)),
     );
     const steps = Math.max(1, Math.ceil(long / (long < fine.corner ? fine.byCorner : fine.along)));
+    // Square across, all of it but the plaster is one strip; a mitre bends at the line it's built on.
+    const isSquare = [from, to].every(([outer, middle, inner]) => isBetween(middle, outer, inner));
     const railsAt = (step: number): readonly Vec2[] => {
       const [outer, middle, inner] = from.map((at, rail) => between(at, to[rail], step / steps));
+      const plaster = between(middle, inner, 1 - plastered);
 
-      return [outer, middle, between(middle, inner, 1 - plastered), inner];
+      return isSquare ? [outer, plaster, inner] : [outer, middle, plaster, inner];
     };
+    const colours = [...(isSquare ? [core] : [core, core]), townColours.trim];
     const uvs = Array.from({ length: 4 }, () => hole ?? unbroken);
 
     for (let step = 0; step < steps; step += 1) {
       const [near, far] = [railsAt(step), railsAt(step + 1)];
 
-      for (const [rail, colour] of [core, core, townColours.trim].entries()) {
+      for (const [rail, colour] of colours.entries()) {
         sheets.face("cut", {
           corners: [near[rail], far[rail], far[rail + 1], near[rail + 1]].map(
             ({ x, z }) => [x, 0, z] as const,

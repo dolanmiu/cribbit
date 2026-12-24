@@ -9,7 +9,7 @@ import { holesOver, type Site, standOn, wallFace } from "./raiseWalls";
 import { sideLength } from "./wallLines";
 
 /** How far apart along a wall the places are that the wavy edge of a floor is drawn between. */
-const ledgeStep = 0.08;
+const ledgeStep = 0.12;
 
 /** What's left of the floor along the inside of an upstairs wall, meeting the next wall's in the corner. */
 const wallLedge = (
