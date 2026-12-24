@@ -1,0 +1,162 @@
+.view-blocks {
+  --view-gutter: 1.25rem;
+  container: view / inline-size;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding: 1rem var(--view-gutter) 1.25rem;
+  color: var(--foreground);
+}
+
+.view-blocks > section {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.view-blocks > section > .view-block__title {
+  margin-bottom: 0.5rem;
+}
+
+.view-block__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+@media (min-width: 720px) {
+  .view-blocks > [data-width="half"] {
+    grid-column: span 3;
+  }
+
+  .view-blocks > [data-width="third"] {
+    grid-column: span 2;
+  }
+
+  .view-blocks > [data-width="two-thirds"] {
+    grid-column: span 4;
+  }
+}
+
+.view-nothing {
+  padding: 0.75rem 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.view-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.view-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.view-key__swatch {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 3px;
+  background: var(--hue, var(--chart-1));
+}
+
+.view-key__line {
+  display: inline-block;
+  width: 0.75rem;
+  height: 2px;
+  margin-right: 0.35rem;
+  background: var(--hue);
+  vertical-align: middle;
+}
+
+.view-blocks [data-hue="1"] {
+  --hue: var(--chart-1);
+}
+
+.view-blocks [data-hue="2"] {
+  --hue: var(--chart-2);
+}
+
+.view-blocks [data-hue="3"] {
+  --hue: var(--chart-3);
+}
+
+.view-blocks [data-hue="4"] {
+  --hue: var(--chart-4);
+}
+
+.view-blocks [data-hue="5"] {
+  --hue: var(--chart-5);
+}
+
+.view-segments {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.view-segments button {
+  height: 1.8rem;
+  padding: 0 0.7rem;
+  border-radius: calc(var(--radius) * 0.75);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.view-segments button:hover {
+  color: var(--foreground);
+}
+
+.view-segments [aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(12 22 40 / 18%);
+  color: var(--foreground);
+}
+
+.view-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.1rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.view-button:hover {
+  background: var(--accent);
+}
+
+.view-button[data-main] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.view-button[data-main]:hover {
+  background: color-mix(in oklab, var(--primary) 88%, var(--card));
+}
+
+.view-link {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.25em;
+}
+
+.view-link:hover {
+  color: var(--foreground);
+  text-decoration-color: currentcolor;
+}

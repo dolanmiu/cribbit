@@ -1,0 +1,61 @@
+/*
+ * Almanac, Cribbit's look: navy, white and one ribbon red, set in Libre
+ * Franklin. The navy is the ink the meadow is drawn with, so the interface
+ * reads as printed matter laid over the scene. It only sets the app's own
+ * tokens, so a component never names a colour of its own.
+ *
+ * It imports core's Tailwind entry so these @theme overrides join the same
+ * build; an app imports this from a theme file of its own.
+ */
+@import "./globals.css";
+@import "@fontsource-variable/libre-franklin";
+
+:root {
+  --radius: 0.375rem;
+
+  --background: #f1f4f8;
+  --foreground: #17233b;
+  --card: #ffffff;
+  --card-foreground: #17233b;
+  --popover: #ffffff;
+  --popover-foreground: #17233b;
+  --primary: #1d2f55;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #17233b;
+  --muted: #eef2f8;
+  --muted-foreground: #56637c;
+  --accent: #eef2f8;
+  --accent-foreground: #17233b;
+  --destructive: #b52d24;
+  --border: #d5dce7;
+  --input: #b9c4d4;
+  --ring: #2b62c4;
+
+  /* Told apart by every reader on white, in this order. */
+  --chart-1: #2b62c4;
+  --chart-2: #d1483f;
+  --chart-3: #16876f;
+  --chart-4: #a9760a;
+  --chart-5: #7a4fb0;
+
+  /* What the kit's components need that shadcn has no role for. */
+  --view-hairline: #e6ebf2;
+  --view-head: #1d2f55;
+  --view-head-ink: #ffffff;
+  --view-mark: #c8352b;
+  --view-mark-ink: #ffffff;
+  --view-mark-text: #b52d24;
+  --view-good: #0f6f5a;
+  --view-warn: #875b00;
+  --view-bad: #b52d24;
+  --view-sky: #2f6fb8;
+  --view-sky-far: #7fb4dc;
+  --view-lift: 0 1px 2px rgb(16 28 54 / 20%), 0 14px 34px rgb(16 28 54 / 28%);
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: "Libre Franklin Variable", system-ui, sans-serif;
+}

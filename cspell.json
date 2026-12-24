@@ -100,7 +100,12 @@
     "appspot",
     "tasklist",
     "EPERM",
-    "committerdate"
+    "committerdate",
+    "Beko",
+    "fulfillment",
+    "Hanken",
+    "jsonata",
+    "Meteo"
   ],
   "ignorePaths": [
     "**/dist/**",

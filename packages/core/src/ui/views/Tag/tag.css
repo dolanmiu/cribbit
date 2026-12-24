@@ -1,0 +1,34 @@
+.view-tag {
+  --tone: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.05rem 0.4rem;
+  border-radius: calc(var(--radius) * 0.6);
+  background: color-mix(in oklab, var(--tone) 14%, var(--card));
+  color: color-mix(in oklab, var(--tone) 45%, var(--foreground));
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.view-tag[data-tone="blue"] {
+  --tone: var(--chart-1);
+}
+
+.view-tag[data-tone="red"] {
+  --tone: var(--chart-2);
+}
+
+.view-tag[data-tone="green"] {
+  --tone: var(--chart-3);
+}
+
+.view-tag[data-tone="amber"] {
+  --tone: var(--chart-4);
+}
+
+.view-tag[data-tone="violet"] {
+  --tone: var(--chart-5);
+}

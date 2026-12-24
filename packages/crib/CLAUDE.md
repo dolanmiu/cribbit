@@ -119,6 +119,17 @@ Crypto, which both have too.
   minute, so every runner chooses alike. `food/mealWords.ts` says what a
   critter is doing at each stage (`mealActivity`), for the web app and the
   terminal alike.
+- `views/` (imported as `@cribbit/crib/views`) is how a piece of furniture
+  shows a service's answer without an AI at each reading. A `ViewSpec` is a
+  saved recipe: the tools to call (`sources`) and the components to draw
+  (`blocks`), each with a JSONata expression over the answers. It is data and
+  never code, since an agent writes it from what a stranger's service sent.
+  `blockData.ts` is what each component is given, forgiving about how a
+  service writes a date or a number; `readView` works a recipe out within
+  limits and either reads every block or says why it's broken, so a renamed
+  field is never drawn as an empty calendar.
+  `@cribbit/crib/testing/sampleViews` is seven made-up services with their
+  recipes.
 - `treasures/treasures.ts` says which treasures a crib has found from its
   tallies (`hasFound`, `foundTreasures`), how far it has got towards one
   (`treasureProgress`), and which just turned up (`newlyFound`).

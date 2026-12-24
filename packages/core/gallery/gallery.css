@@ -1,0 +1,80 @@
+@import "../src/ui/almanac.css";
+
+@source "./**/*.tsx";
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:is(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--ring) 30%, transparent);
+}
+
+.gallery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--card);
+}
+
+.gallery-bar h1 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.gallery-bar p {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.gallery-views {
+  display: flex;
+  flex: 1 1 32rem;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+
+.gallery-views a {
+  flex: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.gallery-views a:hover {
+  background: var(--accent);
+}
+
+.gallery-views a[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@media (max-width: 780px) {
+  .gallery-views {
+    order: 1;
+    flex-basis: 100%;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+  }
+}

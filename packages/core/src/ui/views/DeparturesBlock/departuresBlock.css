@@ -1,0 +1,122 @@
+.view-departures {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.view-departures__next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--view-head);
+  color: var(--view-head-ink);
+}
+
+.view-departures__next > time {
+  font-size: 2.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.view-departures__next > div {
+  flex: 1 1 10rem;
+}
+
+.view-departures__next > div p:first-child {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.view-departures__next > div p:last-child {
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+.view-departures__platform {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.view-departures__platform b {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  border-radius: calc(var(--radius) * 0.8);
+  background: var(--view-head-ink);
+  color: var(--view-head);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.view-departures table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.view-departures th {
+  padding: 0 0.75rem 0.4rem 0;
+  border-bottom: 1px solid var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.view-departures td {
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-bottom: 1px solid var(--view-hairline);
+  vertical-align: baseline;
+}
+
+.view-departures td time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-departures td b {
+  display: block;
+  font-weight: 500;
+}
+
+.view-departures td small {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.view-departures [data-cancelled] :is(time, b) {
+  text-decoration: line-through;
+}
+
+.view-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--view-good);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.view-status[data-state="warn"] {
+  color: var(--view-warn);
+}
+
+.view-status[data-state="bad"] {
+  color: var(--view-bad);
+}
+
+@container view (max-width: 480px) {
+  .view-departures :is(th, td):nth-child(3) {
+    text-align: center;
+  }
+
+  .view-departures :is(th, td) {
+    padding-right: 0.5rem;
+  }
+}

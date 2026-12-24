@@ -1,0 +1,129 @@
+.view-chart {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.view-chart__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.view-plot {
+  position: relative;
+  border-radius: calc(var(--radius) * 0.6);
+  touch-action: pan-y;
+}
+
+.view-plot svg {
+  display: block;
+  max-width: 100%;
+}
+
+.view-plot text {
+  fill: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-plot__grid {
+  stroke: var(--view-hairline);
+}
+
+.view-plot__at {
+  stroke: var(--muted-foreground);
+}
+
+.view-plot__column {
+  fill: var(--hue);
+}
+
+.view-plot__column[data-at] {
+  fill: color-mix(in oklab, var(--hue) 70%, var(--foreground));
+}
+
+.view-plot__line {
+  fill: none;
+  stroke: var(--hue);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.view-plot__dot {
+  fill: var(--hue);
+  stroke: var(--card);
+  stroke-width: 2px;
+}
+
+.view-plot__tip {
+  position: absolute;
+  top: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: calc(var(--radius) * 0.8);
+  background: var(--foreground);
+  color: var(--card);
+  font-size: 0.75rem;
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.view-plot__tip b {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.view-ranking {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.view-ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.view-ranking b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-ranking i {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-1);
+}
+
+.view-chart__table {
+  max-height: 15rem;
+  overflow: auto;
+}
+
+.view-chart__table table {
+  width: 100%;
+  font-size: 0.8125rem;
+}
+
+.view-chart__table :is(th, td) {
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  border-bottom: 1px solid var(--view-hairline);
+  font-weight: 400;
+  text-align: start;
+}
+
+.view-chart__table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  font-weight: 600;
+}
+
+.view-chart__table :is(td, thead th:not(:first-child)) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
