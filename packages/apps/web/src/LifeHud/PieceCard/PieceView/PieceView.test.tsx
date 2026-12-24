@@ -19,6 +19,9 @@ import { householdAt } from "../../../crib/householdAt";
 import { sampleCrib } from "../../../crib/sampleCrib.test-utils";
 import { PieceCard } from "../PieceCard";
 
+// Loaded ahead, since the card fetches it only once it's needed, which a busy machine makes a wait.
+import "./PieceView";
+
 const board = {
   id: "board-1",
   kind: "kanban-board",
