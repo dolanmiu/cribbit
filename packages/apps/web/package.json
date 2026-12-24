@@ -22,7 +22,7 @@
     "@react-three/fiber": "^9.8.2",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-http": "^2.10.0",
-    "mermaid": "^12.4.1",
+    "mermaid": "^13.0.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
