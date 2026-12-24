@@ -9,7 +9,7 @@ import type { Sheets } from "../sheet/sheet";
  * waves in it, and finer by a corner, where it can come down steeply. The part
  * of a wall between its corner and its first window is never as long as `corner`.
  */
-const fine = { along: 0.05, corner: 0.6, byCorner: 0.02 } as const;
+const fine = { along: 0.12, corner: 0.6, byCorner: 0.025 } as const;
 
 /** How much paler a wall is inside than the paint on it. */
 const freshlyCut = 0.45;

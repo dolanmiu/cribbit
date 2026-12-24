@@ -22,5 +22,5 @@ export const tiled = (corners: readonly Vec3[]): Uv[] => {
 
 /** A flat piece of roof, tiled in level courses. */
 export const slope = (sheets: Sheets, corners: readonly Vec3[], colour: string): void => {
-  sheets.face("tiles", { corners, facing: [0, 1, 0], colour, uvs: tiled(corners) });
+  sheets.face("tiles", { corners, facing: [0, 1, 0], colour, uvs: tiled(corners), solid: true });
 };

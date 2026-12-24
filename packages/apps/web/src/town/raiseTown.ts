@@ -36,9 +36,10 @@ import { type Bunting, buntingIn, hangBunting } from "./trimmings/bunting";
 import { plantTrimming, type Trimming, trimmingsIn } from "./trimmings/greenery";
 import { raiseArches } from "./walls/arches";
 import { doorSides, fittingsIn } from "./walls/facades";
-import { raiseWalls, type Site } from "./walls/raiseWalls";
+import { holesOver, raiseWalls, type Site } from "./walls/raiseWalls";
 import { timberedBlocks } from "./walls/timbered";
 import { isSquare, wallLines } from "./walls/wallLines";
+import { standingOver, wallRun } from "./walls/wallRun";
 
 /**
  * Part of the town that's drawn, and opened up to look in, as one: the land,
@@ -149,6 +150,19 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
       patch !== undefined && roof !== undefined && isBay(dormerOver(grid, patch, roof, plot, side))
     );
   };
+  const wallRuns = remembered((plot: PlotId) =>
+    sides.map((side) =>
+      wallRun(
+        grid,
+        town,
+        plot,
+        side,
+        Array.from({ length: standingOver(grid, town, plot, side) }, (_, storey) =>
+          holesOver(site, { plot, storey }, side),
+        ).flat(),
+      ),
+    ),
+  );
   const site: Site = {
     grid,
     town,
@@ -161,6 +175,7 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
           ),
     run: (storey, plot, side) => runs(storey).get(sideKey({ plot, side })) ?? 0,
     isTimbered,
+    wallRun: (plot, side) => wallRuns(plot)[side],
   };
 
   const raiseBlock = (sheets: Sheets, block: Block) => {

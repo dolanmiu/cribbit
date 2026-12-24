@@ -1,4 +1,8 @@
 import {
+  BackSide,
+  Color,
+  DoubleSide,
+  FrontSide,
   type Material,
   MeshDepthMaterial,
   MeshToonMaterial,
@@ -8,14 +12,15 @@ import {
 } from "three";
 
 import { type PatternName, patternPatches } from "../PatternMaterial/patterns";
+import { townColours } from "../town/look/paints";
 import { type Stuff, stuffs } from "../town/sheet/sheet";
 import { createCutTops, type Cut, cutThrough, type Dial } from "./cutaway";
 
 /**
  * What every part of a building does as it's drawn. A block that has just
  * landed starts squashed flat on its foot and springs up past its height and
- * back, and the building opens up as its `cut` says. It all happens on the graphics card, so a town of any size costs no more
- * to animate than one house.
+ * back, and the building opens up as its `cut` says. It all happens on the
+ * graphics card, so a town of any size costs no more to animate than one house.
  */
 const springVertex = /* glsl */ `
 attribute vec3 spring;
@@ -61,6 +66,20 @@ totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * 0.95 * dark * vLit;`,
     );
 };
 
+/**
+ * What's behind a face, seen only as the cut goes through what it's on: rafters
+ * and boards under tiles, and plaster or a fresh cut inside anything else.
+ */
+const withLining = (shader: WebGLProgramParametersWithUniforms, stuff: Stuff): void => {
+  const { r, g, b } = new Color(stuff === "tiles" ? townColours.timber : townColours.plaster);
+
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <lights_toon_fragment>",
+    `if (!gl_FrontFacing) diffuseColor.rgb = vec3(${[r, g, b].map((light) => light.toFixed(4)).join()});
+#include <lights_toon_fragment>`,
+  );
+};
+
 /** What the whole town goes by: the time, in seconds, for springing, and how dark it is, up to 1. */
 export type TownDials = { readonly now: Dial; readonly dark: Dial };
 
@@ -86,10 +105,17 @@ const patterns: Partial<Readonly<Record<Stuff, PatternName>>> = {
 export const createBuildingMaterials = ({ now, dark }: TownDials): BuildingMaterials => {
   const cut: Cut = {
     opened: { value: 0 },
+    crown: { value: 0 },
     middle: { value: new Vector2() },
+    size: { value: new Vector2() },
   };
   const material = (stuff: Stuff): Material => {
-    const toon = new MeshToonMaterial({ vertexColors: true });
+    const toon = new MeshToonMaterial({
+      vertexColors: true,
+      side: stuff === "glass" ? FrontSide : DoubleSide,
+      // As for anything seen from one side, or what it's made of would shade itself.
+      shadowSide: BackSide,
+    });
     const pattern = patterns[stuff];
 
     toon.onBeforeCompile = (shader) => {
@@ -101,6 +127,7 @@ export const createBuildingMaterials = ({ now, dark }: TownDials): BuildingMater
         withLamplight(shader, dark);
       }
 
+      withLining(shader, stuff);
       withSpring(shader, now, cut);
     };
     toon.customProgramCacheKey = () => `town ${stuff}`;

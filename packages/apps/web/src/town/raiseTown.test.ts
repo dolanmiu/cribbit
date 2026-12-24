@@ -6,7 +6,7 @@ import type { StoredBlock } from "@cribbit/models";
 
 import { type Building, planTown } from "./raiseTown";
 import type { FinishedSheets, Stuff } from "./sheet/sheet";
-import { footOf, townSize } from "./size";
+import { crownOf, footOf, townSize } from "./size";
 
 const [first] = nearPlots;
 
@@ -251,7 +251,7 @@ describe("what grows round a town", () => {
   });
 
   it("tops every ground floor wall right across, with a hole for whatever's in it", () => {
-    const { cut } = raisedOf("house poppy", "house poppy").arrays;
+    const { cut } = raisedOf("house poppy").arrays;
     const at = (corner: number) => [cut.positions[corner * 3], cut.positions[corner * 3 + 2]];
     const faces = Array.from({ length: cut.positions.length / 12 }, (_, face) => face * 4);
     const area = (first: number) => {
@@ -276,6 +276,44 @@ describe("what grows round a town", () => {
     expect(holes).toContain("0 0");
     expect([...holes].some((hole) => hole.startsWith("0 0.9"))).toBe(true);
     expect(heights(raisedOf("house poppy"), "cut").every((y) => y === 0)).toBe(true);
+  });
+
+  it("leaves a ledge of every floor along the walls that stand to the top of a house", () => {
+    const [, next] = rowOf(2);
+    const poppy = (storeys: number) =>
+      Array.from({ length: storeys }, () => "house poppy" as const);
+    const { boards, cut } = houseOf(townWith({ [first]: poppy(1), [next]: poppy(3) })).raise()
+      .arrays;
+    const floors = new Set(
+      Array.from(boards.positions)
+        .filter((_, index) => index % 3 === 1)
+        .map((y) => Number(y.toFixed(2))),
+    );
+    const { corners, beside, middle } = meadowGrid.plots[next];
+    const shared = beside.indexOf(first);
+    const [from, to] = [corners[shared], corners[(shared + 1) % 4]].map(
+      (each) => meadowGrid.points[each],
+    );
+    /** How near each corner of the boards is to the middle of a place. */
+    const nearest = ({ x, z }: { x: number; z: number }) =>
+      Math.min(
+        ...Array.from({ length: boards.positions.length / 3 }, (_, at) =>
+          Math.hypot(boards.positions[at * 3] - x, boards.positions[at * 3 + 2] - z),
+        ),
+      );
+    const crowns = Array.from({ length: cut.crowns.length / 3 }, (_, at) =>
+      [0, 1, 2].map((part) => cut.crowns[at * 3 + part].toFixed(2)),
+    );
+    const [low, high] = [crownOf(1), crownOf(3)].map((crown) => crown.toFixed(2));
+
+    expect(floors).toEqual(new Set([footOf(1), footOf(2)]));
+    // Not in the middle of the room, nor where there's no wall under it to stand on.
+    expect(nearest(middle)).toBeGreaterThan(0.2);
+    expect(nearest({ x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 })).toBeGreaterThan(0.1);
+    // The tall part comes down to the low one where they meet, and the low one stays as it is.
+    expect(crowns).toContainEqual([low, low, low]);
+    expect(crowns.some(([own, ...ends]) => own === high && ends.includes(low))).toBe(true);
+    expect(crowns.some(([own, ...ends]) => own === low && ends.includes(high))).toBe(false);
   });
 
   it("closes a roof off from a taller house next door, for when that one's opened up", () => {

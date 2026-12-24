@@ -23,8 +23,8 @@ const fills: Readonly<Record<Exclude<FittingKind, "banner">, Fill>> = {
 /**
  * Everything that fills one hole in a wall, from the ground floor's door to
  * the flowers under a window upstairs, or a banner hung over where one might
- * have been. `base` is how high its storey's floor is; `inside` says the wall
- * is seen from both sides, as only the ground floor's ever is.
+ * have been. `base` is how high its storey's floor is, and `behind` how
+ * far back the wall goes, to its face inside.
  */
 export const fillOpening = (
   sheets: Sheets,
@@ -33,8 +33,8 @@ export const fillOpening = (
   {
     base,
     paint,
-    inside,
-  }: { readonly base: number; readonly paint: Paint; readonly inside: boolean },
+    behind,
+  }: { readonly base: number; readonly paint: Paint; readonly behind: number },
 ): void => {
   const up: Span = [fitting.up[0] + base, fitting.up[1] + base];
   const { wall } = townSize;
@@ -44,6 +44,6 @@ export const fillOpening = (
     return;
   }
 
-  reveal(sheets, stand, fitting.along, up, inside ? [-wall, wall] : [-0.02, wall]);
+  reveal(sheets, stand, fitting.along, up, [-behind, wall]);
   fills[fitting.kind](sheets, stand, { ...fitting, up }, paint);
 };

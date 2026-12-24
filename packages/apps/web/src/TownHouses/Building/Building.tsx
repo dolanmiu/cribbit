@@ -6,6 +6,7 @@ import { blockId, meadowGrid, type Town } from "@cribbit/crib/ground";
 
 import type { Building as BuildingPlan } from "../../town/raiseTown";
 import { type FinishedSheets, type SheetArrays, type Stuff, stuffs } from "../../town/sheet/sheet";
+import { crownOf } from "../../town/size";
 import { usePrefersReducedMotion } from "../../usePrefersReducedMotion";
 import type { Landings } from "../landings";
 import { createBuildingMaterials, type TownDials } from "../townMaterials";
@@ -33,6 +34,7 @@ const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   geometry.setAttribute("solid", new BufferAttribute(arrays.solids, 1));
   geometry.setAttribute("meets", new BufferAttribute(arrays.meets, 4));
   geometry.setAttribute("ends", new BufferAttribute(arrays.ends, 2));
+  geometry.setAttribute("crowns", new BufferAttribute(arrays.crowns, 3));
   geometry.setAttribute(
     "landed",
     new BufferAttribute(new Float32Array(arrays.blocks.length * 3), 3),
@@ -41,6 +43,22 @@ const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   geometry.computeBoundingSphere();
 
   return geometry;
+};
+
+/** How high a building goes, and how far out from its middle, with a little to spare. */
+const sizeAbout = (middle: Vector2, { arrays }: FinishedSheets): Vector2 => {
+  const size = new Vector2();
+
+  for (const stuff of stuffs) {
+    const { positions } = arrays[stuff];
+
+    for (let at = 0; at < positions.length; at += 3) {
+      size.x = Math.max(size.x, positions[at + 1]);
+      size.y = Math.max(size.y, Math.hypot(positions[at] - middle.x, positions[at + 2] - middle.y));
+    }
+  }
+
+  return size.addScalar(0.1);
 };
 
 /** Writes when each corner's block landed, for the shader to spring it up from. */
@@ -66,16 +84,18 @@ type BuildingProps = {
   readonly dials: TownDials;
   /** Whether it should be opened up to look in, asked every frame. */
   readonly isOpen: (id: string) => boolean;
+  /** Whether its back walls then stand to the top of it, asked every frame. */
+  readonly isUpstairsShown: () => boolean;
 };
 
 /**
  * One building, drawn in a handful of goes however many blocks it's made of. It's
- * raised again only when something it depends on changes, and slides open from
- * the roof down to show its ground floor, with the walls nearest you lowest of
- * all, so nothing in its rooms is behind them.
+ * raised again only when something it depends on changes, and opens as if cut
+ * through from the front, leaving the walls at the back with what's left of
+ * every floor on them, and nothing between you and its rooms.
  */
 export const Building = memo(
-  ({ building, town, landings, dials, isOpen }: BuildingProps) => {
+  ({ building, town, landings, dials, isOpen, isUpstairsShown }: BuildingProps) => {
     const still = usePrefersReducedMotion();
     const tops = useRef<Mesh>(null);
     /** How far open it is, from 0 to 1. */
@@ -89,7 +109,7 @@ export const Building = memo(
       [sheets],
     );
     const materials = useMemo(() => createBuildingMaterials(dials), [dials]);
-    // The middle of what it stands on, which is where its walls are in front of or behind.
+    // The middle of what it stands on, which is where its walls are in front of or behind, and how far it goes.
     useLayoutEffect(() => {
       const spots = sheets.built.map(({ plot }) => plot).filter((plot) => plot >= 0);
 
@@ -98,6 +118,8 @@ export const Building = memo(
 
         materials.cut.middle.value.add(scratch.set(x, z).divideScalar(spots.length));
       }
+
+      materials.cut.size.value.copy(sizeAbout(materials.cut.middle.value, sheets));
 
       return () => void materials.cut.middle.value.set(0, 0);
     }, [materials, sheets]);
@@ -126,7 +148,12 @@ export const Building = memo(
         opened.current = 0;
       }
 
-      materials.cut.opened.value = opened.current;
+      const crown = isUpstairsShown() ? materials.cut.size.value.x : crownOf(1);
+      const { cut } = materials;
+
+      // Shut, there's nothing to see change.
+      cut.crown.value += (crown - cut.crown.value) * (opened.current === 0 ? 1 : share);
+      cut.opened.value = opened.current;
 
       if (tops.current !== null) {
         tops.current.visible = opened.current > 0;

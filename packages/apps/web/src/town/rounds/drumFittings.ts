@@ -98,7 +98,7 @@ export const fitOnDrum = (
       const letIn = standOnDrum({ ...drum, radius: drum.radius - wall + 0.02 }, turn);
 
       doorCheeks(sheets, letIn, along, up);
-      fillOpening(sheets, letIn, { ...fitting, along }, { base, paint, inside: true });
+      fillOpening(sheets, letIn, { ...fitting, along }, { base, paint, behind: wall });
     } else if (fitting.kind === "banner") {
       hangBanner(sheets, onWall, { along }, up, paint);
     } else {

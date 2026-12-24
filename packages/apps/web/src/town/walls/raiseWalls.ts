@@ -15,20 +15,16 @@ import {
 
 import { townColours, wallsOf } from "../look/paints";
 import { placeOn, type Span, type Stand, wayFrom } from "../sheet/shapes";
-import type { Sheets, Stuff } from "../sheet/sheet";
+import type { Sheets, Stuff, WallRun } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
 import { hasClimber, raiseClimber } from "./climber";
-import { cutPieces, cutTops } from "./cutTops";
 import type { Fitting } from "./facades";
+import { innerWall } from "./innerWall";
 import { fillOpening } from "./openings/fillOpening";
 import { partyEnds } from "./partyEnds";
 import { timberWall } from "./timberWall";
 import { type FaceEnds, type WallLines, wallOver } from "./wallLines";
-import { wallRun } from "./wallRun";
-
-/** What there are holes in a wall for, which is all but what's hung on it. */
-const holesIn = (fittings: readonly Fitting[]): Fitting[] =>
-  fittings.filter(({ kind }) => kind !== "banner");
+import { standingOver } from "./wallRun";
 
 /** What raising any wall of a house needs to know of the town round it. */
 export type Site = {
@@ -41,6 +37,31 @@ export type Site = {
   readonly run: (storey: number, plot: PlotId, side: Side) => number;
   /** Whether a block is an upstairs framed in timber, which juts out over what's below. */
   readonly isTimbered: (block: Block) => boolean;
+  /** How the wall over a plot's side runs, for cutting through all its storeys as one. */
+  readonly wallRun: (plot: PlotId, side: Side) => WallRun;
+};
+
+/** What's fitted in a wall, or hung on it. One shared with the neighbours has nothing upstairs. */
+const fittedOver = (
+  { grid, town, fittings }: Pick<Site, "grid" | "town" | "fittings">,
+  { plot, storey }: Block,
+  side: Side,
+): readonly Fitting[] =>
+  storey > 0 && wallOver(grid, town, storey, plot, side) === "party"
+    ? []
+    : fittings(storey, plot, side);
+
+/** The holes in a wall, by how high they are in the house: for all that's fitted but what's only hung on it. */
+export const holesOver = (
+  site: Pick<Site, "grid" | "town" | "fittings">,
+  block: Block,
+  side: Side,
+): { readonly along: Span; readonly up: Span }[] => {
+  const base = footOf(block.storey);
+
+  return fittedOver(site, block, side)
+    .filter(({ kind }) => kind !== "banner")
+    .map(({ along, up: [low, high] }) => ({ along, up: [low + base, high + base] }));
 };
 
 /** A plot's side to build on: along it anticlockwise, and out over it. */
@@ -160,7 +181,7 @@ const band = (
 
 /** An outside wall of a house, from the ground or on top of the storey below. */
 const outerWall = (sheets: Sheets, site: Site, block: Block, side: Side): void => {
-  const { grid, town, lines, fittings, run } = site;
+  const { grid, town, lines, run } = site;
   const { plot, storey } = block;
   const look = lookAt(town, plot, storey);
 
@@ -176,11 +197,8 @@ const outerWall = (sheets: Sheets, site: Site, block: Block, side: Side): void =
     footOf(storey + 1) - townSize.sliver,
   ];
   const party = wallOver(grid, town, storey, plot, side) === "party";
-  const inWall = party && storey > 0 ? [] : fittings(storey, plot, side);
-  const holes = holesIn(inWall).map((fitting): { along: Span; up: Span } => ({
-    along: fitting.along,
-    up: [fitting.up[0] + base, fitting.up[1] + base],
-  }));
+  const inWall = fittedOver(site, block, side);
+  const holes = holesOver(site, block, side);
 
   // A wall shared with the neighbours is theirs from the line between them.
   const depth = party ? 0 : townSize.wall;
@@ -200,7 +218,7 @@ const outerWall = (sheets: Sheets, site: Site, block: Block, side: Side): void =
   }
 
   for (const fitting of inWall) {
-    fillOpening(sheets, stand, fitting, { base, paint: look.paint, inside: storey === 0 });
+    fillOpening(sheets, stand, fitting, { base, paint: look.paint, behind: townSize.wall });
   }
 
   band(sheets, site, block, side, {
@@ -233,44 +251,6 @@ const outerWall = (sheets: Sheets, site: Site, block: Block, side: Side): void =
   }
 };
 
-/**
- * The inside of a ground floor wall, plastered, and what it looks like cut
- * through: what's seen of a house once it's opened up to look in.
- */
-const innerWall = (
-  sheets: Sheets,
-  { grid, town, lines, fittings }: Site,
-  { plot }: Block,
-  side: Side,
-  party: boolean,
-): void => {
-  const stand = standOn(grid, plot, side);
-  const walls = lines(0);
-  const inside = walls.face(plot, side, -townSize.wall);
-  const holes = holesIn(fittings(0, plot, side));
-  const look = lookAt(town, plot, 0);
-
-  wallFace(sheets, stand, {
-    ends: inside,
-    depth: -townSize.wall,
-    up: [0, footOf(1) - townSize.sliver],
-    holes,
-    colour: townColours.plaster,
-    stuff: "plain",
-    run: 0,
-  });
-
-  if (look !== null) {
-    const outside = walls.face(plot, side, party ? 0 : townSize.wall);
-
-    cutTops(
-      sheets,
-      cutPieces(stand, [outside, sideEnds(grid, plot, side), inside], holes),
-      wallsOf(look).colour,
-    );
-  }
-};
-
 /** Puts up the walls of one block, outside and in. */
 export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
   const { grid, town, fittings } = site;
@@ -283,7 +263,10 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
       continue;
     }
 
-    sheets.wall(wallRun(grid, town, storey, plot, side, holesIn(fittings(storey, plot, side))));
+    // A wall with nothing under it to stand on goes with the rest of the upstairs.
+    const stands = storey < standingOver(grid, town, plot, side);
+
+    sheets.wall(stands ? site.wallRun(plot, side) : null);
 
     if (wall === "party") {
       partyEnds(sheets, site, block, side);
@@ -295,9 +278,11 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
       outerWall(sheets, site, block, side);
     }
 
-    if (storey === 0) {
+    if (stands) {
       innerWall(sheets, site, block, side, wall === "party");
+    }
 
+    if (storey === 0) {
       // Neighbours share a wall, so whichever counts first hangs the door in it.
       const beside = grid.plots[plot].beside[side];
       const look = lookAt(town, plot, 0);
@@ -307,7 +292,7 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
           fillOpening(sheets, standOn(grid, plot, side), fitting, {
             base: 0,
             paint: look.paint,
-            inside: true,
+            behind: townSize.wall,
           });
         }
       }

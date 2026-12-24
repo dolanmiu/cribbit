@@ -1,5 +1,7 @@
 import type { Block, Vec2 } from "@cribbit/crib/ground";
 
+import { crownOf } from "../size";
+
 export type Vec3 = readonly [number, number, number];
 export type Uv = readonly [number, number];
 
@@ -29,15 +31,16 @@ export type Stuff = (typeof stuffs)[number];
  * middle of its plot, then how high its block's foot is. `blocks` says which
  * block each belongs to, by its place in the sheets' `built`.
  *
- * The rest is for opening a house up. `solids` is 1 for a wall itself, which is
- * cut through, and 0 for whatever's fitted to one, which is cut down to what's
- * left of it. `lids` is how high up a wall counts as being at the least, or how
+ * The rest is for opening a house up. `solids` is 1 for a wall, a floor or a
+ * roof, which is cut through, and 0 for whatever's fitted to one, which is cut
+ * down to what's left of it. `lids` is how high up a wall counts as being at the least, or how
  * high the foot of what's fitted to it is: anything standing wholly over the
  * cut goes, and a roof hangs down past the tops of the walls it sits on, so it
  * must go with everything above. `outwards` is which way the wall it's part of
  * looks, over the ground, or nothing for what isn't part of one; `meets` which
  * way the walls at its two ends look, and `ends` how far off each of them is, as
- * a share of the way the cut takes to come down to it.
+ * a share of the way the cut takes to come down to it. `crowns` is how high it's
+ * cut at the back of a house, and what that comes down to by either end.
  */
 export type SheetArrays = {
   readonly positions: Float32Array;
@@ -51,6 +54,7 @@ export type SheetArrays = {
   readonly solids: Float32Array;
   readonly meets: Float32Array;
   readonly ends: Float32Array;
+  readonly crowns: Float32Array;
   readonly indices: number[];
 };
 
@@ -70,7 +74,7 @@ export type Face = {
   readonly colour: string;
   /** Where each corner is on its pattern, in world units; left out for a plain colour. */
   readonly uvs?: readonly Uv[];
-  /** Whether it's a face of a wall itself, rather than of something fitted to one. */
+  /** Whether it's a face of a wall, a floor or a roof itself, rather than of something fitted to one. */
   readonly solid?: boolean;
   /** How high the foot of the thing it's a face of is, if that's lower than its own. */
   readonly foot?: number;
@@ -86,19 +90,22 @@ export type WallRun = {
   readonly outAt: (at: Vec2) => Vec2;
   /** Which way the walls it meets at either end look, for the cut to run on into them. */
   readonly meets: readonly [Vec2, Vec2];
+  /** How high it's cut where it's at the back, then how high the walls at either end are, where they're lower. */
+  readonly crowns: Vec3;
   /** How far a place on it is from each end, as a share of the way the cut takes to come down to there. */
   readonly fromEnds: (at: Vec2) => readonly [number, number];
 };
 
-/** A wall with no ends, all the way round something. */
-export const roundWall = (outAt: WallRun["outAt"]): WallRun => ({
+/** A wall with no ends, all the way round something, and how high it's cut where it's at the back. */
+export const roundWall = (outAt: WallRun["outAt"], crown: number): WallRun => ({
   outAt,
   meets: [nowhere, nowhere],
+  crowns: [crown, crown, crown],
   fromEnds: () => [0, 0],
 });
 
-/** What isn't part of a wall looks no way at all. */
-const noWall = roundWall(() => nowhere);
+/** What isn't part of a wall looks no way at all, and stays only if it's on the ground floor. */
+const noWall = roundWall(() => nowhere, crownOf(1));
 
 /** Where to put faces as a house goes up. */
 export type Sheets = {
@@ -176,6 +183,7 @@ type Filling = {
   readonly solids: number[];
   readonly meets: number[];
   readonly ends: number[];
+  readonly crowns: number[];
   readonly indices: number[];
 };
 
@@ -191,6 +199,7 @@ const emptyFilling = (): Filling => ({
   solids: [],
   meets: [],
   ends: [],
+  crowns: [],
   indices: [],
 });
 
@@ -245,6 +254,7 @@ export const startSheets = (): Sheets => {
         into.solids.push(solid ? 1 : 0);
         into.meets.push(...meets);
         into.ends.push(...run.fromEnds(at));
+        into.crowns.push(...run.crowns);
       });
 
       for (let corner = 2; corner < corners.length; corner += 1) {
@@ -269,6 +279,7 @@ export const startSheets = (): Sheets => {
             solids,
             meets,
             ends,
+            crowns,
             indices,
           } = filling[stuff];
 
@@ -286,6 +297,7 @@ export const startSheets = (): Sheets => {
               solids: new Float32Array(solids),
               meets: new Float32Array(meets),
               ends: new Float32Array(ends),
+              crowns: new Float32Array(crowns),
               indices,
             },
           ];

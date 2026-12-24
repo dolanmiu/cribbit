@@ -3,6 +3,7 @@ import type { Drum } from "@cribbit/crib/ground";
 import type { Stand } from "../sheet/shapes";
 import type { Sheets, Stuff, Vec3 } from "../sheet/sheet";
 import type { CutPiece, Rails } from "../walls/cutTops";
+import { type LedgePlace, ledgeReach, ledgeWave } from "../walls/ledges";
 
 /** How many flat faces go round anything round: enough that it reads as a curve under the ink. */
 export const facets = 20;
@@ -148,6 +149,20 @@ export const cutRound = (
     );
   });
 };
+
+/** The places along the ledge of floor all the way round the inside of a tower. */
+export const roundLedge = (drum: Drum, inner: number): LedgePlace[] =>
+  Array.from({ length: facets * 2 + 1 }, (_, step) => {
+    const turn = (step / (facets * 2)) * wholeTurn;
+    const placeAt = (radius: number) => {
+      const [x, , z] = aboutDrum(drum, turn, 0, radius);
+
+      return { x, z };
+    };
+    const edge = placeAt(inner - ledgeReach);
+
+    return { wall: placeAt(inner), edge: placeAt(inner - ledgeReach - ledgeWave(edge)) };
+  });
 
 /** A flat disc over a drum, looking up. */
 export const disc = (

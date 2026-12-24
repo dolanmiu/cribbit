@@ -97,6 +97,7 @@ export const partyGable = (
     facing: wayFrom(stand, 0, 0, 1),
     colour: wallsOf(look).colour,
     uvs: outline.map(([u, y]) => [u + run(storey, plot, side), y]),
+    solid: true,
   });
 };
 
@@ -140,6 +141,7 @@ export const raiseGable = (
     facing: wayFrom(stand, 0, 0, 1),
     colour: timbered ? plasterOf(look.paint) : wallsOf(look).colour,
     uvs: outline.map(([u, y]) => [u + run(storey, plot, side), y]),
+    solid: true,
   });
 
   if (timbered) {

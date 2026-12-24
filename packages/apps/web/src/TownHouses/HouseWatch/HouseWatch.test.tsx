@@ -47,4 +47,14 @@ describe("HouseWatch", () => {
     expect(await openIn({ mode: "buy" })).toEqual([true, true]);
     expect(await openIn({ mode: "build", whereabouts })).toEqual([false, false]);
   });
+
+  it("shows what's upstairs unless every house is open, when it would hide the rooms behind", () => {
+    const houses = createOpenHouses();
+
+    houses.open(new Set([idOn(first)]));
+    expect(houses.isUpstairsShown()).toBe(true);
+
+    houses.open("all");
+    expect(houses.isUpstairsShown()).toBe(false);
+  });
 });

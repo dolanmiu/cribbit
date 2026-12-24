@@ -20,12 +20,14 @@ export const townSize = {
   /** An upstairs of timber: how far it juts out over the storey below, and the beams it's framed in. */
   timber: { juts: 0.1, post: 0.075, rail: 0.06, proud: 0.022 },
   /**
-   * Where an opened house's walls are cut through: at the back just under the
-   * ceiling, over every door, and between you and its rooms just under the
-   * window sills. The cut waves up and down this much either way, and comes
+   * Where an opened house's walls are cut through: at the back this far under
+   * its topmost ceiling, over every door, and between you and its rooms just
+   * under the window sills. The cut waves up and down this much either way, and comes
    * down off a back wall over this far along it at the most.
    */
-  opened: { far: 1.15, near: 0.3, wave: 0.045, sweep: 0.5 },
+  opened: { under: 0.1, near: 0.3, wave: 0.045, sweep: 0.5 },
+  /** What's left of an upstairs floor by the back walls of an opened house, and how wavy its edge is. */
+  ledge: { reach: 0.32, thick: 0.09, wave: 0.05 },
   /** How far under the floor above a storey's walls stop, so nothing upstairs is ever level with the top of them. */
   sliver: 0.004,
   roof: {
@@ -45,3 +47,7 @@ export const townSize = {
 
 /** How high the floor of a storey is. */
 export const footOf = (storey: number): number => storey * townSize.storey;
+
+/** How high a back wall so many storeys high is cut through, just under its topmost ceiling; one of none at all goes. */
+export const crownOf = (storeys: number): number =>
+  storeys === 0 ? 0 : footOf(storeys) - townSize.opened.under;
