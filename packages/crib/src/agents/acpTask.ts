@@ -17,8 +17,9 @@ import { agentFailure } from "./acpFailure";
 import { sessionRole } from "./acpRole";
 import { openSession } from "./acpSessions";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
-import { keptFrom, lookingMode } from "./onlyLooking";
+import { keptFrom } from "./onlyLooking";
 import { usableServers } from "./pluginServers";
+import { settleSession } from "./settleSession";
 import { keepSpending } from "./spending";
 import { stepDetail } from "./stepDetail";
 import { type Unanswered, waitAtMost } from "./waitAtMost";
@@ -300,7 +301,6 @@ export const runAcpTask = async (
       }
 
       const { sessionId, resumed } = session;
-      const looking = changesNothing ? lookingMode(session.modes) : null;
 
       task.onSession?.(sessionId);
 
@@ -309,17 +309,15 @@ export const runAcpTask = async (
         task.report("Picked its earlier conversation up.");
       }
 
-      // Refusals still keep an agent that won't switch from changing anything it asks to.
-      if (looking !== null) {
-        const switched = await handshake(
-          connection
-            .request(methods.agent.session.setMode, { sessionId, modeId: looking })
-            .catch(() => null),
-        );
+      const unsettled = await settleSession(
+        connection,
+        session,
+        { changesNothing, thinksLittle: task.thinksLittle === true },
+        handshake,
+      );
 
-        if (typeof switched === "string") {
-          return unanswered[switched];
-        }
+      if (unsettled !== null) {
+        return unanswered[unsettled];
       }
 
       const cancel = (): void => {

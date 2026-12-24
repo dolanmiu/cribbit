@@ -1,7 +1,7 @@
 import type { ScheduleDocument, ShiftDocument } from "@cribbit/models";
 
+import { goesBy } from "../briefs/mayDirect";
 import { stillToDo } from "../furniture/hookTasks";
-import { isLive } from "../runner/runnerDuties";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import { lastStart } from "./shiftTimes";
 
@@ -17,25 +17,13 @@ export type StoredSchedule = Pick<ScheduleDocument, "ask" | "timeZone" | "writte
 /** A shift as a critter's agent works it out, before it's kept. */
 export type NewShift = Pick<ShiftDocument, "days" | "times" | "task">;
 
-/**
- * The schedule a critter goes by at `nowMs`, or `null` when it has none: one
- * its own person wrote. While a computer runs the critter, that's whoever's
- * computer it is, and otherwise whoever wrote it last.
- */
+/** The schedule a critter goes by at `nowMs`, or `null` when it has none: one its own person wrote. */
 export const scheduleOf = (
   crib: Pick<RunningCrib, "critters" | "runners">,
   schedules: readonly StoredSchedule[],
   critterId: string,
   nowMs: number,
-): StoredSchedule | null => {
-  const held = crib.critters.find(({ id }) => id === critterId)?.runner ?? null;
-  const runner = crib.runners.find(({ id }) => id === held);
-  const written = schedules.find((each) => each.critterId === critterId) ?? null;
-
-  return runner !== undefined && isLive(runner, nowMs) && runner.uid !== written?.writtenBy
-    ? null
-    : written;
-};
+): StoredSchedule | null => goesBy(crib, schedules, critterId, nowMs);
 
 /** A shift whose time has come, and when that was. */
 export type DueShift = { readonly shift: StoredShift; readonly atMs: number };

@@ -28,7 +28,8 @@ Each critter is the one to ask about what it looks after. When one needs to know
 knows, it walks over, asks, and goes back to its desk with the answer.
 
 A critter can keep a schedule too. Say when it should work and what at, and it goes to its desk at
-those times by itself.
+those times by itself. With no work to do, it decides for itself what to do next: watch the
+television, have a bath, or go and talk an idea over with a neighbour.
 
 ## Why Cribbit?
 
@@ -78,8 +79,7 @@ Cribbit is in early development, and expect things to change quickly. Today:
   its task, lets you answer what it asks, look its work over and give it work, and counts on its
   button the critters waiting on you.
 
-Still to come for the village: critters that ask each other for help, work to a schedule and choose
-what to do with their free time. Still to come elsewhere: billing for hosted cribs, agents on Cribbit's servers, and downloads for the desktop
-app and the extension.
+Still to come: a critter's memory on its card, billing for hosted cribs, agents on Cribbit's servers,
+and downloads for the desktop app and the extension.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.

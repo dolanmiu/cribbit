@@ -14,7 +14,6 @@ export {
   keepCheckpoint,
   undoIn,
 } from "./checkpoints";
-export { type Chatter, type ChatterOptions, startChatter } from "./chatter";
 export {
   type CrewmateAtWork,
   type CrewmateOptions,
@@ -36,6 +35,7 @@ export { type AgentChoice, type KnownAgent, knownAgents } from "./knownAgents";
 export { type Paced, paced } from "./paced";
 export { isRemote, pluginServers, type RemoteSupport, usableServers } from "./pluginServers";
 export type { AgentTurns, GiveBack } from "./agentTurns";
+export type { OwnTimeMeans } from "./ownTime";
 export { createTaskRunner, type TaskRunner, type TaskRunnerOptions } from "./taskRunner";
 export type { UndoWork } from "./undoing";
 export type { MergeWork } from "./merging";

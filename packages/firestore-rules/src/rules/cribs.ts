@@ -27,6 +27,7 @@ import {
   createPlansRules,
   createPluginsRules,
 } from "./cribContents";
+import { createFreeWillsRules } from "./freeWills";
 import { createLarderRules } from "./larder";
 import { createLeasesRules } from "./leases";
 import { createMealsRules } from "./meals";
@@ -241,6 +242,10 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
 
     get schedules(): void {
       return this.defineModel(createSchedulesRules(root));
+    }
+
+    get freeWills(): void {
+      return this.defineModel(createFreeWillsRules(root));
     }
 
     get plugins(): void {

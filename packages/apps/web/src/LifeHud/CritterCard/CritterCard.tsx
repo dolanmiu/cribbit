@@ -22,6 +22,7 @@ import type { Critter } from "../../critters/critter";
 import { KeepsakeItem } from "../KeepsakeItem/KeepsakeItem";
 import { BriefLine } from "./BriefLine/BriefLine";
 import { ConsultNote } from "./ConsultNote/ConsultNote";
+import { FreeWillPanel } from "./FreeWillPanel/FreeWillPanel";
 import { NeedsPanel } from "./NeedsPanel/NeedsPanel";
 import { QuietNotice } from "./QuietNotice/QuietNotice";
 import { SchedulePanel } from "./SchedulePanel/SchedulePanel";
@@ -45,6 +46,7 @@ type CritterCardProps = {
   onReview: (taskId: string, verdict: ReviewVerdict, followUp: string | null) => Promise<void>;
   onBrief: (critterId: string, brief: NewBrief) => Promise<void>;
   onSchedule: (critterId: string, edit: ScheduleEdit) => Promise<void>;
+  onFreeWill: (critterId: string, dailyLimit: number) => Promise<void>;
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */
@@ -72,7 +74,7 @@ const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
 /**
  * The selected critter, raised out of the tray while Live is the mode, as the
  * build palette is in Build: its needs, its tasks and a line to add one, or
- * when it works and a line to say so.
+ * when it works, a line to say so, and what it does with the rest of its time.
  * The view stays put as the selection moves, so a player can go down the
  * household handing out work. Whatever its agent waits on someone to allow
  * sits above both, so it is answered whichever view is up, and then the
@@ -93,6 +95,7 @@ export const CritterCard = ({
   onReview,
   onBrief,
   onSchedule,
+  onFreeWill,
 }: CritterCardProps) => {
   const titleId = useId();
   const { account } = useSignedIn();
@@ -188,12 +191,18 @@ export const CritterCard = ({
             place={agentPlace(crib, critter.id, account.uid)}
           />
         </TabsContent>
-        <TabsContent className="critter-card__panel" value="schedule">
+        <TabsContent className="critter-card__panel critter-card__panel--tall" value="schedule">
           <SchedulePanel
             crib={crib}
             critter={critter}
             key={critter.id}
             onEdit={(edit) => onSchedule(critter.id, edit)}
+          />
+          <FreeWillPanel
+            crib={crib}
+            critter={critter}
+            key={`${critter.id} free will`}
+            onLimit={(dailyLimit) => onFreeWill(critter.id, dailyLimit)}
           />
         </TabsContent>
       </Tabs>

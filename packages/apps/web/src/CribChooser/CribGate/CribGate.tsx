@@ -107,6 +107,9 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       editSchedule: async (critterId, edit) => {
         await cribs.schedules.change(cribId, uid, critterId, edit);
       },
+      limitFreeWill: async (critterId, dailyLimit) => {
+        await cribs.freeWills.change(cribId, uid, critterId, { kind: "limit", dailyLimit });
+      },
       withdrawTask: (taskId) => {
         cribs.withdraw(cribId, taskId).catch(reportFailedWrite);
       },

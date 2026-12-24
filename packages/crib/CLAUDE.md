@@ -135,7 +135,7 @@ Crypto, which both have too.
   should go: `critterPlaces` in the web app does.
 - `chats/chats.ts` is how critters' agents chat: whose turn it is
   (`whoseTurn`), whether a chat is still going (`chatIsLive`), who a critter
-  could chat with (`chatPartner`), what its agent is asked for a line
+  could chat with (`chatPartners`), what its agent is asked for a line
   (`chatPrompt`), and how its answer is tidied into one (`chatLine`).
 - `consults/consults.ts` is one critter asking another something
   (`StoredConsult`): whether it's still waited on (`isWaitedOn`), who has
@@ -150,6 +150,13 @@ Crypto, which both have too.
   prompt it makes for its agent (`roleOf`). `briefs/mayDirect.ts` says who may
   write that, or when it works, as the rules have it. One is never deleted, only blanked (`asItComes`), since a
   critter with none has its checkout's files.
+- `freeWill/` is what a critter with an agent does with its own time.
+  `freeWill.ts` says how many calls a day it may make and has made
+  (`freeWillOf`: only its own person's say, `callsLeft`), and is every change
+  to that as a pure reducer (`changeFreeWill`). `freeChoices.ts` lists what it
+  could do, none of it work. `whimPrompt.ts` asks its agent to pick one, and
+  makes nothing of a reply that isn't one of them (`whimFrom`).
+  `runner/leisure.ts` says when it has nothing to do (`isAtLeisure`).
 - `schedules/` is when a critter works. `schedules.ts` says which schedule it
   goes by (`scheduleOf`: only its own person's) and which shifts to start
   (`shiftsDue`: the latest start gone by that nothing has seen to, so a week
@@ -222,10 +229,15 @@ Crypto, which both have too.
   each shift's task is queued as its time comes.
   Starting the agent is the
   runner's own (`runAgent`), since a terminal spawns it and the desktop app
-  asks its Rust side to. Beyond its tasks, `startChatter` has the critter's
-  agent chat with a neighbour's on its social breaks (`chatPartner`, then a
-  line on its turn from `chatPrompt`), from an empty folder, with no tools
-  and every permission refused, and `createHookAsker` queues its agent a
+  asks its Rust side to. `startOwnTime` is what every crewmate does beyond
+  its tasks: `startDeciding` has its agent choose what to do when it has
+  nothing to, and `startChatter` chat with a neighbour's, on its social breaks
+  (`chatPartners`) or when it chose to, a line on its turn from `chatPrompt`.
+  Each is a call counted in the crib before it's made (`followOwnCalls`), and
+  goes through `onlyTalk`, as answering and scheduling do: an empty folder, no
+  tools and every permission refused. A task with `thinksLittle` has its
+  session set to the agent's low thought level (`littleThought`), where it has
+  one. `createHookAsker` queues its agent a
   task to look up a hook, or copy a board or note, again when it's due
   (`hooksDue`, `boardsDue`, `sheetsDue`), asking only while this runner
   holds the critter. `startCrewmate` puts one of a checkout's crew to work,
@@ -312,6 +324,8 @@ Crypto, which both have too.
   (`changeSchedule`, in a transaction, started afresh over somebody else's),
   and queues a shift's task as it marks that start seen to.
   `createChatStore` follows chats, starts one and adds each line.
+  `createFreeWillStore` follows what critters do with their own time and makes
+  a change to one in a transaction, saying whether there was a call to take.
   `createConsultStore` follows what critters ask each other, asks, answers and
   gives up, each only while the question is still the one open.
   `createLarderStore` follows the larder and delivers an order, a grocery at

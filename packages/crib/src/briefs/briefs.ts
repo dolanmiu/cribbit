@@ -18,6 +18,11 @@ const atWritingDesk =
   "of your own. If a task needs something none of your tools can do, say so plainly rather than " +
   "guessing or making something up.";
 
+/** What every critter's agent is told it is, before anything its person says of it. */
+const villager = (name: string): string =>
+  `You are ${name}, a critter in a Cribbit household: a village where each critter is an AI agent ` +
+  "with a life of its own.";
+
 /**
  * Who a critter is, as its agent's system prompt: its name, what the person
  * running it wrote, and how it works. It's worked out afresh for each task,
@@ -28,8 +33,7 @@ export const roleOf = (
   { prompt, workstation }: Pick<StoredBrief, "prompt" | "workstation">,
 ): string =>
   [
-    `You are ${name}, a critter in a Cribbit household: a village where each critter is an AI agent ` +
-      "with a life of its own. The person you work for describes you like this:",
+    `${villager(name)} The person you work for describes you like this:`,
     prompt.trim(),
     ...(workstation === "writing-desk" ? [atWritingDesk] : []),
   ].join("\n\n");
@@ -41,3 +45,11 @@ export const roleOf = (
  */
 export const ownRole = (name: string, brief: StoredBrief | null, uid: string): string | null =>
   isDescribed(brief) && brief.writtenBy === uid ? roleOf(name, brief) : null;
+
+/**
+ * Who a critter is to its agent off work, when it decides what to do or
+ * chats. One nobody has described is still a villager then, not the coding
+ * agent it comes as, which also keeps each of those calls to a few words.
+ */
+export const roleOffWork = (name: string, brief: StoredBrief | null, uid: string): string =>
+  ownRole(name, brief, uid) ?? villager(name);

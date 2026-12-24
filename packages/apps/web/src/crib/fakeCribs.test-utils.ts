@@ -299,6 +299,14 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       change: vi.fn<CribStore["schedules"]["change"]>(async () => true),
       start: vi.fn<CribStore["schedules"]["start"]>(async () => true),
     },
+    // Nor has anyone said what a critter does with its own time, so it has the usual calls.
+    freeWills: {
+      watch: vi.fn<CribStore["freeWills"]["watch"]>((_cribId, onChange) => {
+        onChange([]);
+        return () => {};
+      }),
+      change: vi.fn<CribStore["freeWills"]["change"]>(async () => true),
+    },
     // Nor does anyone ask anyone anything.
     consults: {
       watch: vi.fn<CribStore["consults"]["watch"]>(() => () => {}),
@@ -308,7 +316,7 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
     // Nobody chats in a fake crib unless a test starts one.
     chats: {
       watch: vi.fn<CribStore["chats"]["watch"]>(() => () => {}),
-      start: vi.fn<CribStore["chats"]["start"]>(async () => {}),
+      start: vi.fn<CribStore["chats"]["start"]>(async () => true),
       say: vi.fn<CribStore["chats"]["say"]>(async () => {}),
       end: vi.fn<CribStore["chats"]["end"]>(async () => {}),
     },

@@ -9,6 +9,7 @@ import {
   consultSchema,
   cribSchema,
   critterSchema,
+  freeWillSchema,
   furnitureSchema,
   hookSchema,
   inviteSchema,
@@ -173,6 +174,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isSchedule(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), scheduleSchema)));
+  }
+
+  get isFreeWill(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), freeWillSchema)));
   }
 
   get isTask(): BooleanFunction {

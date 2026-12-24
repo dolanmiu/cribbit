@@ -36,6 +36,7 @@ cribs/{cribId}/sheets/{sheetId}      SheetDocument (a filing cabinet's note or a
 cribs/{cribId}/plugins/{pluginId}    PluginDocument (a remote MCP server critters use, by address and piece only)
 cribs/{cribId}/chats/{chatId}        ChatDocument (two critters' agents chatting on the bench)
 cribs/{cribId}/schedules/{critterId} ScheduleDocument (when a critter works and what at)
+cribs/{cribId}/freeWills/{critterId} FreeWillDocument (what a critter does with its own time, and its limit)
 cribs/{cribId}/consults/{critterId}  ConsultDocument (what a critter last asked another, and the answer)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
@@ -110,6 +111,11 @@ A critter keeps one schedule document, under its own id. Its shifts are a map
 in it, since an agent works them all out at once and a start is marked seen to
 on the shift itself. The rules can't look inside a map, so `workedOutFrom` in
 `@cribbit/crib` holds each shift to `scheduleSettings` before it's written.
+
+A critter's free will is one document too, under its own id: its person's
+daily limit, the calls it has made since midnight (`callsUntilMs` is the next
+one, so nothing has to reset the count) and its last few choices, newest
+first. `freeWillSettings` holds how often it decides and what it's allowed.
 
 A keepsake is written once and never changed, so it lives in a collection of
 its own rather than on its task, which runners and players keep moving along.

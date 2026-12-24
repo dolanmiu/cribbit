@@ -8,6 +8,8 @@ import { PermissionPrompt } from "./PermissionPrompt";
 type WorkPanelProps = {
   critterName: string;
   work: WorkState;
+  /** What the critter is doing in the meadow, in words, if it's anything in particular. */
+  doing?: string | null;
   /** How many more of the critter's tasks are waiting. */
   waiting: number;
   onAnswer: (answer: PermissionAnswer) => void;
@@ -30,6 +32,7 @@ type WorkPanelProps = {
 export const WorkPanel = ({
   critterName,
   work,
+  doing = null,
   waiting,
   onAnswer,
   answersHere = true,
@@ -48,7 +51,7 @@ export const WorkPanel = ({
       </Text>
       {work.task === null && work.onBreak !== null ? (
         <Text>
-          On a break: {needSpecs[work.onBreak].activity.toLowerCase()}
+          On a break: {(doing ?? needSpecs[work.onBreak].activity).toLowerCase()}
           {waiting > 0 ? ". The next task waits until it's back." : "."}
         </Text>
       ) : work.task === null ? (

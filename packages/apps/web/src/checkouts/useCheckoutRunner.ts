@@ -12,7 +12,6 @@ import {
   checkpointsIn,
   createHookAsker,
   mergeIn,
-  startChatter,
   startCrewmate,
   undoIn,
   type Workplaces,
@@ -47,7 +46,7 @@ export type CheckoutRunnerOptions = {
   /** Git and the rest, to measure what each task did and keep worktrees for pull requests. */
   readonly machine: ThisComputer["machine"];
   readonly worktreesFolder: ThisComputer["worktreesFolder"];
-  /** The empty folder the agent chats from on the bench. */
+  /** The empty folder an agent talks from, with nothing in reach. */
   readonly chatFolder: ThisComputer["chatFolder"];
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: ThisComputer["turns"];
@@ -81,9 +80,9 @@ const messageOf = (error: unknown): string => {
  * terminal to answer in, the agent's questions are answered in the meadow.
  * Work asking for a pull request is done in a worktree of its own too, and
  * opened as one with `gh`, left as the task's keepsake. As the terminal's
- * does, the checkout's own critter's agent chats on the bench on its
- * social breaks, and asks for the hooks it wired, and the boards and notes it
- * copies, to be looked up again when they come due.
+ * do, its critters decide what to do with their own time and chat with their
+ * neighbours, and the checkout's own asks for the hooks it wired, and the
+ * boards and notes it copies, to be looked up again when they come due.
  *
  * Stopping lets the task under way make its last writes while the runner
  * still holds the critter, and only then takes the runner out, freeing the
@@ -168,6 +167,14 @@ export const useCheckoutRunner = ({
         consults: cribs.consults,
         sheets: cribs.sheets,
         schedules: cribs.schedules,
+        ownTime: {
+          freeWills: cribs.freeWills,
+          chats: cribs.chats,
+          willChat: () => beyond.current.chats,
+          send: (critterId, furnitureId, errand) =>
+            cribs.sendCritter(cribId, uid, critterId, furnitureId, errand),
+          writes: cribs,
+        },
         agent,
         runAgent,
         turns,
@@ -187,20 +194,6 @@ export const useCheckoutRunner = ({
     );
     const [own] = atWork;
     const { home } = checkout;
-    const chatter = startChatter({
-      cribId,
-      critterId: home,
-      uid,
-      runnerId: runner.id,
-      launch: agent.kind === "chosen" ? agent.launch : null,
-      runAgent,
-      cwd: chatFolder,
-      chats: cribs.chats,
-      willChat: () => beyond.current.chats,
-      now: Date.now,
-      lookEveryMs: runnerSettings.dutyTickSeconds * 1000,
-      onNote: (line) => own.note(line),
-    });
     const askForRefreshes = createHookAsker({
       cribId,
       critterId: home,
@@ -238,7 +231,6 @@ export const useCheckoutRunner = ({
 
       performDuties(now, Date.now());
       atWork.forEach((crewmate) => crewmate.look(now));
-      chatter.look(now);
       refresh(now);
     };
     look.current(latest.current);
@@ -252,11 +244,9 @@ export const useCheckoutRunner = ({
     return () => {
       look.current = null;
       window.clearInterval(timer);
-      void Promise.all([...atWork.map((crewmate) => crewmate.stop()), chatter.stop()]).finally(
-        () => {
-          cribs.stopRunner(cribId, runner.id).catch(overtaken);
-        },
-      );
+      void Promise.all(atWork.map((crewmate) => crewmate.stop())).finally(() => {
+        cribs.stopRunner(cribId, runner.id).catch(overtaken);
+      });
     };
   }, [
     cribs,

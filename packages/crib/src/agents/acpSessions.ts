@@ -4,6 +4,7 @@ import {
   type McpServer,
   methods,
   type NewSessionRequest,
+  type SessionConfigOption,
   type SessionModeState,
 } from "@agentclientprotocol/sdk";
 
@@ -15,6 +16,8 @@ import type { Unanswered } from "./waitAtMost";
 export type OpenSession = {
   readonly sessionId: string;
   readonly modes: SessionModeState | null | undefined;
+  /** What the agent lets its session be set to, such as how hard it thinks. */
+  readonly configOptions: readonly SessionConfigOption[] | null | undefined;
   readonly resumed: boolean;
 };
 
@@ -70,7 +73,12 @@ export const openSession = async (
     }
 
     if (picked !== null) {
-      return { sessionId, modes: picked.modes, resumed: true };
+      return {
+        sessionId,
+        modes: picked.modes,
+        configOptions: picked.configOptions,
+        resumed: true,
+      };
     }
 
     task.report("Its earlier conversation couldn't be picked up, so it starts afresh.");
@@ -80,5 +88,10 @@ export const openSession = async (
 
   return typeof session === "string"
     ? session
-    : { sessionId: session.sessionId, modes: session.modes, resumed: false };
+    : {
+        sessionId: session.sessionId,
+        modes: session.modes,
+        configOptions: session.configOptions,
+        resumed: false,
+      };
 };

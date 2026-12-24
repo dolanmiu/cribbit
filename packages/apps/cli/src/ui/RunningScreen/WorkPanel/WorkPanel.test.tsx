@@ -41,6 +41,20 @@ describe("WorkPanel", () => {
     expect(frame).toContain("On a break: having a snack. The next task waits until it's back.");
   });
 
+  it("says what it's really doing on its break, where it's more than its need", () => {
+    const { lastFrame } = render(
+      <WorkPanel
+        critterName="Bun"
+        doing="Watching the television"
+        onAnswer={vi.fn()}
+        waiting={0}
+        work={{ ...working, task: null, onBreak: "fun" }}
+      />,
+    );
+
+    expect(lastFrame()).toContain("On a break: watching the television.");
+  });
+
   it("says how to set an agent up when there is none", () => {
     const frame = panel({
       ...working,

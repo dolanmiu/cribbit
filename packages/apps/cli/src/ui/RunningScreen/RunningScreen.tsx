@@ -6,6 +6,7 @@ import type { PermissionAnswer } from "@cribbit/crib/agents";
 
 import type { Steered, Steering, TerminalStep } from "../../terminalSession";
 import { CheckoutCritter } from "../CheckoutCritter/CheckoutCritter";
+import { doingOf } from "../doingOf";
 import { type AtWork, noticeOf, steer, steeredOf, steeringStart } from "./steering";
 import { SteeringLine } from "./SteeringLine/SteeringLine";
 import { WorkPanel } from "./WorkPanel/WorkPanel";
@@ -24,6 +25,13 @@ const runnersLine = ({ crib }: Running): string => {
 /** A crewmate's name, as the crib now has it. */
 const critterName = ({ crib, checkout }: Running, critterId: string): string => {
   return crib.critters.find(({ id }) => id === critterId)?.name ?? checkout.name;
+};
+
+/** What a crewmate is doing in the meadow, in words. */
+const critterDoing = ({ crib }: Running, critterId: string): string | null => {
+  const critter = crib.critters.find(({ id }) => id === critterId);
+
+  return critter === undefined ? null : doingOf(crib, critter, Date.now());
 };
 
 /** How many of a crewmate's tasks wait behind the one under way. */
@@ -97,6 +105,7 @@ export const RunningScreen = ({ step, onAnswer, onSteer }: RunningScreenProps) =
         <WorkPanel
           answersHere={critterId === answeredHere(step)}
           critterName={critterName(step, critterId)}
+          doing={critterDoing(step, critterId)}
           key={critterId}
           listening={steering.mode === "keys"}
           named={step.crew.length > 1}

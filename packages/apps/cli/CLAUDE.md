@@ -114,11 +114,13 @@ Three.js into the CLI.
   the critter wired up current: when one is due (`hooksDue`), it queues the
   agent a task to look it up again. Each is an agent's turn and costs
   tokens, so it asks at most once per hook per `everyMinutes`, only while
-  this runner holds the critter, and not at all with `--no-refresh`. The
-  crib's `startChatter` has the critter's agent chat with a neighbour's on
-  its social breaks, from the `chat` folder beside the terminal's files, and
-  `--no-chats` ends any it's drawn into. Its lines show among the agent's
-  work, through the task runner's `note`. The desktop app runs both too.
+  this runner holds the critter, and not at all with `--no-refresh`. Each
+  crewmate's `ownTime` has its agent decide what to do with nothing to, and
+  chat with its neighbours, from the `chat` folder beside the terminal's
+  files, up to the calls a day set on its card. `--no-chats` keeps it from
+  choosing a chat and ends any it's drawn into. What it chose and its lines
+  show among the agent's work, through the task runner's `note`. The desktop
+  app runs both too.
 - `ui/` is the Ink screen, a pure function of the current step, except
   `RunningScreen`, which keeps what the keys are doing to the work under
   way: telling an agent something or stopping its task (`steering.ts`, a

@@ -30,6 +30,7 @@ const Harness = ({ editSchedule }: HarnessProps) => {
         onQueue={meadow.queueTask}
         onReview={meadow.reviewTask}
         onSchedule={editSchedule}
+        onFreeWill={async () => {}}
         onStop={meadow.stopTask}
         onTell={meadow.tellTask}
         onUndo={meadow.undoTask}

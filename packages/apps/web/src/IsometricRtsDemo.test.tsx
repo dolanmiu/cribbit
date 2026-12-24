@@ -58,6 +58,7 @@ const renderStage = () => {
         removePlugin={vi.fn()}
         writeBrief={vi.fn(async () => {})}
         editSchedule={vi.fn(async () => {})}
+        limitFreeWill={vi.fn(async () => {})}
         setHosting={vi.fn(async () => {})}
         setTaskLimit={vi.fn(async () => {})}
         setMergeOnAccept={vi.fn(async () => {})}

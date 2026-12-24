@@ -54,6 +54,17 @@
   font-size: inherit;
 }
 
+/*
+ * A full week over what it does with the rest scrolls on a short screen,
+ * rather than push the card off the top. The bleed keeps focus rings whole.
+ */
+.critter-card__panel--tall {
+  max-height: calc(100dvh - 17rem);
+  padding: 3px;
+  margin: -3px;
+  overflow: hidden auto;
+}
+
 /* The view switch rides the speed toggle's track, with labelled pills for items. */
 .critter-card__views.critter-card__views {
   flex: 0 0 auto;
@@ -109,6 +120,11 @@
 @media (max-width: 480px) {
   .critter-card {
     --critter-card-body: auto;
+  }
+
+  /* The tray stands taller here, in rows. */
+  .critter-card__panel--tall {
+    max-height: calc(100dvh - 24rem);
   }
 
   /* No wider than the card, whatever line in it doesn't wrap, such as who the critter is. */

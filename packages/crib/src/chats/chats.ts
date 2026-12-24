@@ -54,25 +54,28 @@ export const chatWith = (
 };
 
 /**
- * Who `critterId` could chat with at `nowMs`, or `null`: another critter with
- * an agent (one with a home, held by a terminal still running), done with
- * its work and in no other chat. Every line is a turn of the speaker's own
- * agent, asked by its own terminal, so a critter no terminal runs can't
- * answer. The one it chatted with longest ago comes first, so chats go round
- * the household.
+ * Who `critterId` could chat with at `nowMs`: every other critter with an
+ * agent (one with a home, held by a terminal still running), done with its
+ * work and in no other chat, that `mayAnswer`. Every line is a turn of the
+ * speaker's own agent, asked by its own terminal, so a critter no terminal
+ * runs can't answer, nor can one that has made all its calls for the day.
+ * The one it chatted with longest ago comes first, so chats go round the
+ * household.
  */
-export const chatPartner = (
+export const chatPartners = (
   crib: RunningCrib,
   chats: readonly StoredChat[],
   critterId: string,
   nowMs: number,
-): string | null => {
+  mayAnswer: (critterId: string) => boolean = () => true,
+): StoredCritter[] => {
   const running = new Set(
     crib.runners.filter((runner) => isLive(runner, nowMs)).map(({ id }) => id),
   );
   const lastChatted = (otherId: string): number =>
     chats.find(({ id }) => id === chatDocumentId(critterId, otherId))?.updatedAtMs ?? 0;
-  const [partner] = crib.critters
+
+  return crib.critters
     .filter(
       ({ id, home, runner, status }) =>
         id !== critterId &&
@@ -80,11 +83,10 @@ export const chatPartner = (
         runner !== null &&
         running.has(runner) &&
         status === "complete" &&
-        chatWith(chats, id, nowMs) === null,
+        chatWith(chats, id, nowMs) === null &&
+        mayAnswer(id),
     )
     .sort((a, b) => lastChatted(a.id) - lastChatted(b.id) || (a.id < b.id ? -1 : 1));
-
-  return partner?.id ?? null;
 };
 
 /** A line wrapped whole in quotes, which the chat doesn't need. */
@@ -118,7 +120,7 @@ export const chatLine = (said: string, name: string): string | null => {
 };
 
 /** What a critter finished most recently, newest first, as its agent might mention it. */
-const finishedBy = (crib: RunningCrib, critterId: string): string => {
+export const finishedBy = (crib: Pick<RunningCrib, "tasks">, critterId: string): string => {
   const titles = crib.tasks
     .filter(({ critterId: owner, state }) => owner === critterId && state === "done")
     .sort((a, b) => b.updatedAtMs - a.updatedAtMs)
@@ -159,7 +161,7 @@ export const chatPrompt = (crib: RunningCrib, chat: StoredChat, critterId: strin
     `You're playing ${name}, a ${speaker?.species ?? "critter"} who lives in a little meadow with other critters. Each critter stands for an AI agent doing real work for its people, and you're ${name}'s. ${name} is on a break, chatting on the bench with ${other} the ${partner?.species ?? "critter"}.`,
     `Lately ${name} finished: ${finishedBy(crib, critterId)}. Lately ${other} finished: ${finishedBy(crib, partnerId)}.`,
     soFar,
-    `Say ${name}'s next line to ${other}${last ? ", the last of the chat, so say goodbye" : ""}: a sentence or two, warm and in character, no more than ${chatSettings.lineLength} characters.`,
+    `Say ${name}'s next line to ${other}${last ? ", the last of the chat, so say goodbye" : ""}: a sentence or two, warm and in character, no more than ${chatSettings.lineLength} characters. Talk about your work, bat an idea for the household about, or just have some fun.`,
     "Reply with the line alone, without a name or quotes around it. Don't use any tools or look at any files: this is only a chat.",
   ].join("\n\n");
 };

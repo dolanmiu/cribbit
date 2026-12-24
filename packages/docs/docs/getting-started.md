@@ -73,6 +73,8 @@ back** with what's left, and it takes that up next. See
 
 - **Schedule** on the critter's card has it work at set times without being asked, such as "weekdays at
   8, tell me what's on today". See [When a critter works](./the-meadow.md#when-a-critter-works).
+  Under it, **Free will** says how many AI calls a day it may make on
+  [its own time](./the-meadow.md#a-critters-own-time).
 - **Build** walls, doors and windows, and close in rooms.
 - **Buy** for furniture your critters use as they work and rest. See [Furniture](./furniture.md).
 - Put up a **kanban board**, **filing cabinet** or **whiteboard** for agents to keep work, notes and

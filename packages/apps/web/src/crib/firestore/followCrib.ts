@@ -7,6 +7,7 @@ import {
   type StoredBrief,
   type StoredChat,
   type StoredConsult,
+  type StoredFreeWill,
   type StoredPlanting,
   type StoredSchedule,
   type StoredTank,
@@ -17,6 +18,7 @@ import {
   createBriefStore,
   createChatStore,
   createConsultStore,
+  createFreeWillStore,
   createFurnishingsStore,
   createKeepsakeStore,
   createPetStore,
@@ -53,6 +55,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   const pluginStore = createPluginStore(db);
   const briefStore = createBriefStore(db);
   const scheduleStore = createScheduleStore(db);
+  const freeWillStore = createFreeWillStore(db);
   const boardStore = createBoardStore(db);
   const sheetStore = createSheetStore(db);
   const tankStore = createTankStore(db);
@@ -63,7 +66,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
   // so the meadow never opens half-loaded, buys from a purse it hasn't
   // heard, takes the tallies it first hears for treasures just found, or
   // orders into a larder it thinks is empty; hooks, boards, sheets,
-  // keepsakes, chats, consults, plugins, briefs, schedules, members, tanks and what's
+  // keepsakes, chats, consults, plugins, briefs, schedules, free wills, members, tanks and what's
   // planted where only add to it, so they follow when heard: a tank not heard yet shows
   // freshly kept, and bare.
   return (cribId, onChange, onError) => {
@@ -77,6 +80,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
     let plugins: readonly StoredPlugin[] = [];
     let briefs: readonly StoredBrief[] = [];
     let schedules: readonly StoredSchedule[] = [];
+    let freeWills: readonly StoredFreeWill[] = [];
     let boards: Boards = { layouts: [], cards: [] };
     let sheets: readonly Sheet[] = [];
     let members: readonly CribMember[] = [];
@@ -105,6 +109,7 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
           plugins,
           briefs,
           schedules,
+          freeWills,
           members,
           purse,
           tallies,
@@ -184,6 +189,14 @@ export const followCrib = (db: Firestore): CribStore["watch"] => {
         cribId,
         (set) => {
           schedules = set;
+          report();
+        },
+        onError,
+      ),
+      freeWillStore.watch(
+        cribId,
+        (said) => {
+          freeWills = said;
           report();
         },
         onError,

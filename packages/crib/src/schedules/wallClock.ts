@@ -100,3 +100,7 @@ export const dayAfter = ({ year, month, day }: CalendarDay, days: number): Calen
 export const weekdayOf = (day: CalendarDay): Weekday =>
   // JavaScript's weeks start on Sunday, and a schedule's on Monday.
   weekdays[(new Date(asUtc(day, 0)).getUTCDay() + 6) % 7];
+
+/** The next midnight in `timeZone` after `atMs`, when a new day starts there. */
+export const midnightAfter = (timeZone: string, atMs: number): number =>
+  momentAt(timeZone, dayAfter(wallClockAt(timeZone, atMs), 1), 0);

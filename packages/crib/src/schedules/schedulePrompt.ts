@@ -1,5 +1,6 @@
 import { limits, scheduleSettings, type Weekday, weekdays } from "@cribbit/models";
 
+import { isRecord, jsonIn } from "../jsonIn";
 import { cutTo } from "../runner/reviews";
 import type { NewShift, StoredSchedule } from "./schedules";
 import { clockWords } from "./shiftWords";
@@ -56,20 +57,6 @@ const problem = (said: string): WorkedOut => ({
   kind: "problem",
   problem: cutTo(said, limits.problem),
 });
-
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** The JSON an agent said, whatever it said around it, or `null` if there's none to read. */
-const jsonIn = (said: string): Readonly<Record<string, unknown>> | null => {
-  try {
-    const read: unknown = JSON.parse(said.slice(said.indexOf("{"), said.lastIndexOf("}") + 1));
-
-    return isRecord(read) ? read : null;
-  } catch {
-    return null;
-  }
-};
 
 /** A time on a 24-hour clock in minutes since midnight, or `null` if it isn't one. */
 const minutesOf = (time: unknown): number | null => {

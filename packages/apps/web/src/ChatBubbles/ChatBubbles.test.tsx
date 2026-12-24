@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { StoredChat } from "@cribbit/crib";
+import { type StoredChat, usualFreeWill } from "@cribbit/crib";
 
 import { ChatBubbles } from "./ChatBubbles";
 
@@ -38,6 +38,28 @@ describe("ChatBubbles", () => {
     expect(said.getByText("Pip is thinking what to say")).toBeInTheDocument();
     expect(said.queryByText("Morning!")).not.toBeInTheDocument();
     expect([...bubbles.keys()].sort()).toEqual(["clover", "pip"]);
+  });
+
+  it("shows what a critter's thinking as it sets off to do as it chose, for a little while", () => {
+    const chose = (atMs: number) => [
+      {
+        ...usualFreeWill,
+        critterId: "clover",
+        writtenBy: "ada",
+        lately: [{ did: "Having a bath", thought: "Bubbles would be lovely.", atMs }],
+      },
+    ];
+    const at = (atMs: number) => (
+      <ChatBubbles bubbles={new Map()} chats={[]} critters={critters} freeWills={chose(atMs)} />
+    );
+    const { rerender } = render(at(Date.now()));
+
+    expect(screen.getByText("Bubbles would be lovely.")).toHaveTextContent(
+      "Clover thinks: Bubbles would be lovely.",
+    );
+
+    rerender(at(Date.now() - 60_000));
+    expect(screen.queryByText("Bubbles would be lovely.")).not.toBeInTheDocument();
   });
 
   it("has critters sat at a table together talk over their meal", () => {

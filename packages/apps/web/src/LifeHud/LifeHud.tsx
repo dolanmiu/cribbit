@@ -80,6 +80,7 @@ export type HudMeadow = Pick<
   | "removePlugin"
   | "writeBrief"
   | "editSchedule"
+  | "limitFreeWill"
   | "orderGroceries"
   | "sendCritter"
   | "keepTank"
@@ -251,6 +252,7 @@ export const LifeHud = ({
             onAnswer={meadow.answerQuestion}
             onBrief={meadow.writeBrief}
             onSchedule={meadow.editSchedule}
+            onFreeWill={meadow.limitFreeWill}
             onQueue={meadow.queueTask}
             onReview={meadow.reviewTask}
             onStop={meadow.stopTask}

@@ -13,6 +13,7 @@ import type {
   StoredChat,
   StoredConsult,
   StoredCritter,
+  StoredFreeWill,
   StoredPlanting,
   StoredSchedule,
   StoredTank,
@@ -24,6 +25,7 @@ import type {
   ChatStore,
   ConsultStore,
   Delivery,
+  FreeWillStore,
   KeepsakeStore,
   NewBrief,
   NewPet,
@@ -68,11 +70,10 @@ export type CribMember = {
  * the crib as every runner sees it, plus the walls and furniture it draws,
  * what the furniture's hooks show, the kanban boards and notes agents keep, the
  * keepsakes finished work left, the chats critters' agents have on the bench,
- * what they ask each other,
- * the plugins they're given, the people who share it, the acorns it holds,
- * the tallies that turn up its treasures, the groceries in its larder,
- * how its fish tanks and terrariums have been kept, and what it has from the
- * pet shop, at home or planted.
+ * what they ask each other, the plugins they're given, the people who share it,
+ * the acorns it holds, the tallies that turn up its treasures, the groceries in
+ * its larder, how its fish tanks and terrariums have been kept, and what it has
+ * from the pet shop, at home or planted.
  */
 export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   /** The owner first, then everyone else in the order they joined. */
@@ -89,6 +90,8 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly briefs: readonly StoredBrief[];
   /** When each critter somebody has given a schedule works. */
   readonly schedules: readonly StoredSchedule[];
+  /** What each critter does with its own time, once it or its person has said anything of it. */
+  readonly freeWills: readonly StoredFreeWill[];
   readonly chats: readonly StoredChat[];
   /** What each critter last asked another, and the answer. */
   readonly consults: readonly StoredConsult[];
@@ -230,6 +233,8 @@ export type OpenCrib = {
   readonly writeBrief: (critterId: string, brief: NewBrief) => Promise<void>;
   /** Changes when a critter works, as the signed-in player, held to the same person. */
   readonly editSchedule: (critterId: string, edit: ScheduleEdit) => Promise<void>;
+  /** Says how many calls a day a critter's agent may make for itself, held to the same person. */
+  readonly limitFreeWill: (critterId: string, dailyLimit: number) => Promise<void>;
 };
 
 /**
@@ -262,6 +267,8 @@ export type CribStore = RunnerWrites &
     readonly briefs: Pick<BriefStore, "read" | "write">;
     /** When each critter works, which its person sets here and the desktop app keeps it to. */
     readonly schedules: ScheduleStore;
+    /** What each critter does with its own time, which the desktop app has it decide. */
+    readonly freeWills: FreeWillStore;
     /**
      * The crib to open for this person: `preferred` if they're still in it,
      * otherwise the one they own, or else the one they joined first. Someone

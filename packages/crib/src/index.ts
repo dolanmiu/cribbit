@@ -1,6 +1,14 @@
 export { clockStopsAt, millisecondsPerMinute, minuteAt } from "./clock";
 export { asItComes, isDescribed, roleOf, type StoredBrief } from "./briefs/briefs";
 export { mayDirect } from "./briefs/mayDirect";
+export {
+  callsLeft,
+  callsToday,
+  type FreeWillChange,
+  freeWillOf,
+  type StoredFreeWill,
+  usualFreeWill,
+} from "./freeWill/freeWill";
 export type { ScheduleEdit } from "./schedules/changeSchedule";
 export {
   type NewShift,
@@ -228,7 +236,7 @@ export {
 export {
   chatIsLive,
   chatLine,
-  chatPartner,
+  chatPartners,
   chatPrompt,
   chatWith,
   speakerOf,

@@ -4,7 +4,6 @@ import { crewOf, leastBusy, nextOrder, type RunningCrib } from "@cribbit/crib";
 import {
   idleWork,
   type PermissionAnswer,
-  startChatter,
   startCrewmate,
   type WorkState,
 } from "@cribbit/crib/agents";
@@ -13,6 +12,7 @@ import {
   createBriefStore,
   createChatStore,
   createConsultStore,
+  createFreeWillStore,
   createFurnishingsStore,
   createKeepsakeStore,
   createPluginStore,
@@ -22,6 +22,7 @@ import {
   createTaskWrites,
   moveIn,
   runCrib,
+  sendCritter,
   type StoredPlugin,
   watchPlan,
 } from "@cribbit/crib/firestore";
@@ -64,9 +65,6 @@ export type CrewWork = {
 
 /** How often the terminal sees whether a wired-up hook is due, since time passing writes nothing. */
 const lookForHooksEveryMs = 60_000;
-
-/** How often the terminal sees whether its critter has gone off for a chat, for the same reason. */
-const lookForChatsEveryMs = 5000;
 
 /** The running terminal: stopped to leave, and answered when one of its crew's agents asks. */
 /** What the person at the terminal says to a crewmate's work under way. */
@@ -116,12 +114,13 @@ export const startTerminal = (
   const consults = createConsultStore(db);
   const sheets = createSheetStore(db);
   const schedules = createScheduleStore(db);
+  const freeWills = createFreeWillStore(db);
+  const chats = createChatStore(db);
   let stopped = false;
   let signIn: BrowserSignIn | null = null;
   let stopRunning: (() => Promise<void>) | null = null;
   let stopWorking: (() => Promise<void>) | null = null;
   let stopRefreshing: (() => void) | null = null;
-  let stopChatting: (() => Promise<void>) | null = null;
   let stopPlugins: (() => void) | null = null;
   let stopPlan: (() => void) | null = null;
   let answer: (critterId: string, answer: PermissionAnswer) => void = () => {};
@@ -220,6 +219,14 @@ export const startTerminal = (
         consults,
         sheets,
         schedules,
+        ownTime: {
+          freeWills,
+          chats,
+          willChat: () => services.chats,
+          send: (critterId, furnitureId, errand) =>
+            sendCritter(db, cribId, critterId, furnitureId, errand, account.uid),
+          writes,
+        },
         agent: services.agent,
         runAgent: services.runAgent,
         turns: services.turns,
@@ -240,7 +247,6 @@ export const startTerminal = (
         },
       }),
     );
-    const [own] = atWork;
 
     const refresher = services.refresh
       ? startHookRefresher({
@@ -258,21 +264,6 @@ export const startTerminal = (
           onError: fail,
         })
       : null;
-
-    const chatter = startChatter({
-      cribId,
-      critterId: checkout.home,
-      uid: account.uid,
-      runnerId: runner.id,
-      launch: services.agent.kind === "chosen" ? services.agent.launch : null,
-      runAgent: services.runAgent,
-      cwd: async () => services.chatFolder,
-      chats: createChatStore(db),
-      willChat: () => services.chats,
-      now: Date.now,
-      lookEveryMs: lookForChatsEveryMs,
-      onNote: own.note,
-    });
 
     answer = (critterId, given) =>
       atWork[crew.findIndex(({ id }) => id === critterId)]?.answer(given);
@@ -292,7 +283,6 @@ export const startTerminal = (
 
       return left ? "sent" : "busy";
     };
-    stopChatting = chatter.stop;
     stopWorking = async () => {
       await Promise.all(atWork.map((crewmate) => crewmate.stop()));
     };
@@ -327,7 +317,6 @@ export const startTerminal = (
         show();
         atWork.forEach((crewmate) => crewmate.look(crib));
         refresher?.look(crib);
-        chatter.look(crib);
       },
       onError: fail,
     });
@@ -344,7 +333,6 @@ export const startTerminal = (
       stopRefreshing?.();
       stopPlugins?.();
       stopPlan?.();
-      await stopChatting?.();
       await stopWorking?.();
       await stopRunning?.();
     },

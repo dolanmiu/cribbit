@@ -40,6 +40,8 @@ export type { ConsultDocument } from "./consult";
 export { consultSchema, consultSettings } from "./consult";
 export type { ScheduleAsk, ScheduleDocument, ShiftDocument, Weekday } from "./schedule";
 export { scheduleSchema, scheduleSettings, weekdays } from "./schedule";
+export type { FreeWillDocument, WhimDocument } from "./freeWill";
+export { freeWillChoices, freeWillSchema, freeWillSettings } from "./freeWill";
 export type { KeepsakeDocument, KeepsakePlace } from "./keepsake";
 export type { LarderChangeKind, LarderDocument } from "./larder";
 export { larderChangeKinds, larderSchema, mostOfOneGrocery } from "./larder";
