@@ -99,6 +99,9 @@ const keep = (crib = cribWith()) => {
 
 const pass = (minutes: number) => vi.advanceTimersByTimeAsync(minutes * minute);
 
+/** Puts the clock on without playing every tick between, which takes real seconds over a day. */
+const skip = (minutes: number) => vi.setSystemTime(Date.now() + minutes * minute);
+
 beforeEach(async () => {
   vi.useFakeTimers({ now: start });
   await store.show("crib-1", "uid-1", view, "[]");
@@ -182,7 +185,13 @@ describe("startViewKeeping", () => {
       }),
     ]);
 
-    await pass(viewSettings.mendAgainHours * 60);
+    // Three hours on already, so this is an hour short of when it may ask again.
+    skip((viewSettings.mendAgainHours - 4) * 60);
+    await pass(10);
+    expect(queued()).toHaveLength(1);
+
+    skip(60);
+    await pass(10);
     expect(queued()).toHaveLength(2);
   });
 
