@@ -55,6 +55,7 @@ export {
   needPoses,
   type NeedSeat,
   type NeedSpot,
+  picnicTableSize,
   seatAt,
 } from "./places/needSpots";
 export {
@@ -90,6 +91,7 @@ export {
   type WallNode,
   wallsAt,
 } from "./plan/buildPlan";
+export { householdScale, toScale } from "./scale";
 export { areasAt, groupsOf, housesOf, openMeadow, type TownArea } from "./town/areas";
 export { type Doorway, doorwaysOf } from "./town/doorways";
 export { type Drum, drumArc, drumFront, drumOf } from "./town/drums";

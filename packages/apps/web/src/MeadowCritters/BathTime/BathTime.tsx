@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { furnitureSpecs } from "@cribbit/crib";
-import type { Vec2 } from "@cribbit/crib/ground";
+import { householdScale, type Vec2 } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
@@ -18,10 +18,11 @@ const stillMoment = 1.7;
 /** Where the bath's water is from a critter sat in it: back to the tub's middle. */
 const tubMiddle = -furnitureSpecs.bathtub.seats[0].z;
 
+/** How high a shower's tray stands whoever's in it. */
+const trayTop = furnitureSpecs.shower.seats[0].rise;
+
 type WashProps = {
   readonly species: CritterSpecies;
-  /** How high it stands, as on a shower's tray. */
-  readonly rise: number;
   readonly heldAt: number | null;
 };
 
@@ -32,12 +33,12 @@ type WashProps = {
  * where the critter does, turned the way it faces.
  */
 const washes = {
-  shower: ({ rise, heldAt }: WashProps) => (
+  shower: ({ heldAt }: WashProps) => (
     <>
       <group position={[0, showerHead.height, -showerHead.behind]}>
         <ShowerSpray fall={showerHead.height - 0.06} heldAt={heldAt} />
       </group>
-      <group position={[0, rise, 0]}>
+      <group position={[0, trayTop, 0]}>
         <Suds heldAt={heldAt} kind="shower" />
       </group>
       <group position={[0, 1, -0.1]}>
@@ -79,7 +80,9 @@ const WashingAt = ({ placed, species, whereabouts, still }: WashingAtProps) => {
 
   return (
     <ArrivedAt name={`washing ${placed.id}`} placed={placed} whereabouts={whereabouts}>
-      <Wash heldAt={still ? stillMoment : null} rise={placed.rise} species={species} />
+      <group scale={householdScale}>
+        <Wash heldAt={still ? stillMoment : null} species={species} />
+      </group>
     </ArrivedAt>
   );
 };

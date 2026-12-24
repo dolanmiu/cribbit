@@ -37,12 +37,8 @@ export const CritterRoster = ({ critters, selected, onSelect }: CritterRosterPro
   const selectedStatus = statusLabelOf(selected);
 
   const handleValueChange = (value: string[]) => {
-    const [id] = value;
-
-    // Pressing the selected portrait again would empty the group; keep someone in view.
-    if (id !== undefined) {
-      onSelect(id);
-    }
+    // Pressing the selected portrait again empties the group, but means that critter all the same.
+    onSelect(value[0] ?? selected.id);
   };
 
   return (

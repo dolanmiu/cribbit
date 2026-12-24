@@ -1,12 +1,16 @@
 import { directionAlong, pathLength, pointAlong } from "../geometry/polyline";
 import type { Vec2 } from "../geometry/vec2";
 
-/** How fast a critter walks, in meadow units a second: an unhurried amble. */
-export const walkSpeed = 1.6;
+/**
+ * How fast a critter walks, in meadow units a second. Its agent's tools wait
+ * on it, so it trots along as briskly as something its size can without
+ * looking rushed.
+ */
+export const walkSpeed = 1.3;
 
 /** How far a critter goes in one hop, and how high it lifts. */
-const hopLength = 0.42;
-const hopHeight = 0.12;
+const hopLength = 0.32;
+const hopHeight = 0.08;
 
 /** How fast a critter turns to face somewhere new, in radians a second. */
 const turnSpeed = 9;

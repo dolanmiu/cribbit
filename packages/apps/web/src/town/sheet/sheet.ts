@@ -25,6 +25,10 @@ export type Stuff = (typeof stuffs)[number];
  * block each belongs to, by its place in the sheets' `built`. `lids` is how
  * high each counts as being when a house is opened up: a roof hangs down past
  * the tops of the walls it sits on, and must come off with everything above.
+ * `outwards` is which way the wall it's part of looks, over the ground, or
+ * nothing for what isn't part of one: the walls between you and an opened
+ * house's rooms come down lower than the rest. `solids` is 1 for the wall
+ * itself, which looks solid where it's cut through, and 0 for what's on it.
  */
 export type SheetArrays = {
   readonly positions: Float32Array;
@@ -34,6 +38,8 @@ export type SheetArrays = {
   readonly springs: Float32Array;
   readonly blocks: Uint16Array;
   readonly lids: Float32Array;
+  readonly outwards: Float32Array;
+  readonly solids: Float32Array;
   readonly indices: number[];
 };
 
@@ -53,9 +59,17 @@ export type Face = {
   readonly colour: string;
   /** Where each corner is on its pattern, in world units; left out for a plain colour. */
   readonly uvs?: readonly Uv[];
+  /** Whether it's a face of a wall itself, rather than of something fitted to one. */
+  readonly solid?: boolean;
   /** Which way each corner looks by itself, for a face that's part of something round. */
   readonly normals?: readonly Vec3[];
 };
+
+/** Which way a wall looks at a place on it, over the ground: the same all along a straight one. */
+export type OutAt = (at: Vec2) => Vec2;
+
+/** What isn't part of a wall looks no way at all. */
+const noWay: OutAt = () => ({ x: 0, z: 0 });
 
 /** Where to put faces as a house goes up. */
 export type Sheets = {
@@ -63,6 +77,8 @@ export type Sheets = {
   readonly on: (block: Block, middle: Vec2, foot: number) => void;
   /** Counts what follows as at least this high when its house is opened up, until the next block. */
   readonly under: (lid: number) => void;
+  /** Says which way the wall that what follows is part of looks at each place along it, or `null` once it's done. */
+  readonly wall: (outAt: OutAt | null) => void;
   readonly face: (stuff: Stuff, face: Face) => void;
   readonly finish: () => FinishedSheets;
 };
@@ -127,6 +143,8 @@ type Filling = {
   readonly springs: number[];
   readonly blocks: number[];
   readonly lids: number[];
+  readonly outwards: number[];
+  readonly solids: number[];
   readonly indices: number[];
 };
 
@@ -138,6 +156,8 @@ const emptyFilling = (): Filling => ({
   springs: [],
   blocks: [],
   lids: [],
+  outwards: [],
+  solids: [],
   indices: [],
 });
 
@@ -150,17 +170,22 @@ export const startSheets = (): Sheets => {
   const built: Block[] = [];
   let spring: Vec3 = [0, 0, 0];
   let lid = -1;
+  let outAt = noWay;
 
   return {
     on: (block, middle, foot) => {
       built.push(block);
       spring = [middle.x, middle.z, foot];
       lid = -1;
+      outAt = noWay;
     },
     under: (height) => {
       lid = height;
     },
-    face: (stuff, { corners, facing, colour, uvs, normals }) => {
+    wall: (looking) => {
+      outAt = looking ?? noWay;
+    },
+    face: (stuff, { corners, facing, colour, uvs, normals, solid = false }) => {
       const into = filling[stuff];
       const first = into.blocks.length;
       const normal = normalOf(corners);
@@ -177,6 +202,11 @@ export const startSheets = (): Sheets => {
         into.springs.push(...spring);
         into.blocks.push(built.length - 1);
         into.lids.push(lid);
+
+        const out = outAt({ x: corner[0], z: corner[2] });
+
+        into.outwards.push(out.x, out.z);
+        into.solids.push(solid ? 1 : 0);
       });
 
       for (let corner = 2; corner < corners.length; corner += 1) {
@@ -189,8 +219,18 @@ export const startSheets = (): Sheets => {
       built,
       arrays: Object.fromEntries(
         stuffs.map((stuff): [Stuff, SheetArrays] => {
-          const { positions, normals, uvs, colours, springs, blocks, lids, indices } =
-            filling[stuff];
+          const {
+            positions,
+            normals,
+            uvs,
+            colours,
+            springs,
+            blocks,
+            lids,
+            outwards,
+            solids,
+            indices,
+          } = filling[stuff];
 
           return [
             stuff,
@@ -202,6 +242,8 @@ export const startSheets = (): Sheets => {
               springs: new Float32Array(springs),
               blocks: new Uint16Array(blocks),
               lids: new Float32Array(lids),
+              outwards: new Float32Array(outwards),
+              solids: new Float32Array(solids),
               indices,
             },
           ];

@@ -1,4 +1,4 @@
-import type { YardFitting } from "@cribbit/crib/ground";
+import { householdScale, type YardFitting } from "@cribbit/crib/ground";
 
 import { PaperStack } from "../PaperStack/PaperStack";
 
@@ -14,7 +14,12 @@ type OutTrayProps = {
  */
 export const OutTray = ({ place, finished }: OutTrayProps) => {
   return (
-    <group name="out tray" position={[place.at.x, -0.03, place.at.z]} rotation-y={place.facing}>
+    <group
+      name="out tray"
+      position={[place.at.x, -0.03, place.at.z]}
+      rotation-y={place.facing}
+      scale={householdScale}
+    >
       <mesh castShadow position={[0, 0.5, 0]} receiveShadow>
         <cylinderGeometry args={[0.26, 0.26, 0.05, 14]} />
         <meshToonMaterial color="#d4a47c" />

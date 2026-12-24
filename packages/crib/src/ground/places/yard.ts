@@ -1,5 +1,6 @@
 import type { PlacedFurniture } from "../furniture/footprint";
 import { distance, type Vec2 } from "../geometry/vec2";
+import { toScale } from "../scale";
 import { chanceOf } from "../town/grid/random";
 import type { Plot, PlotId } from "../town/grid/townGrid";
 import type { HomePlan } from "../town/homePlan";
@@ -87,7 +88,7 @@ const asStanding = (fitting: YardFitting): Standing => ({
 /** Each of the household's things as it would stand on the plot about `middle`, for finding it room. */
 const standings: Readonly<Record<string, (middle: Vec2) => Standing>> = {
   desk: ({ x, z }) => ({
-    blocks: { at: { x, z: z + deskReach / 2 }, ...deskSize },
+    blocks: { at: { x, z: z + deskReach / 2 }, ...toScale(deskSize) },
     stands: [{ x, z: z - deskReach / 2 }],
   }),
   tree: (at) => ({ blocks: { at, width: trunk, depth: trunk }, stands: [] }),

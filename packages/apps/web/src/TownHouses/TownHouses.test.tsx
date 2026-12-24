@@ -53,6 +53,28 @@ describe("TownHouses", () => {
     expect(renderer.scene.findAll(namedLike("house "))).toEqual([]);
     expect(planTown).toHaveBeenCalledTimes(2);
   });
+
+  it("shows what its walls are made of only while it's open, and has cut them through", async () => {
+    const open = { current: true };
+    const renderer = await ReactThreeTestRenderer.create(
+      <TownHouses isOpen={() => open.current} timeZone={null} town={townWith({ [first]: 2 })} />,
+    );
+    const isSolid = () =>
+      renderer.scene.find(namedLike("house ")).find(named("core of brick")).parent?.instance
+        .visible as unknown as boolean;
+
+    expect(isSolid()).toBe(false);
+
+    await renderer.advanceFrames(5, 0.1);
+    expect(isSolid()).toBe(true);
+
+    open.current = false;
+    await renderer.advanceFrames(2, 0.1);
+    expect(isSolid()).toBe(true);
+
+    await renderer.advanceFrames(20, 0.1);
+    expect(isSolid()).toBe(false);
+  });
 });
 
 describe("ChimneySmoke", () => {

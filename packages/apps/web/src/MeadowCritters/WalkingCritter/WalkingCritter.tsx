@@ -6,6 +6,7 @@ import {
   arrivingIn,
   distance,
   endNotReached,
+  householdScale,
   type Journey,
   journeyAt,
   type NavBlocker,
@@ -25,6 +26,7 @@ import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { stopTarget, type Trip } from "../../critters/trips/trips";
 import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
 import { pressHandlers } from "../../pressHandlers";
+import { PressArea } from "../PressArea/PressArea";
 import { depthAt, settling, type Whereabout } from "../whereabouts";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
@@ -37,10 +39,10 @@ import { NeedsYouCue } from "./NeedsYouCue/NeedsYouCue";
 const ground = -0.03;
 
 /** How far above a critter's head its "needs you" or "work to look over" dot floats. */
-const cueGap = 0.3;
+const cueGap = 0.24;
 
 /** How close a passing critter comes before the two nod hello, and how long before they nod again. */
-const nodReach = 1;
+const nodReach = 0.7;
 const nodAgainAfter = 5;
 
 /** How quickly a critter leans into or out of a pose, per second. */
@@ -52,9 +54,12 @@ const climbFor = 0.3;
 /** How long a critter making a meal stops at a step it was late for, on its way to the next, in seconds. */
 const catchUpFor = 1.2;
 
-/** Where a critter holds what it carries: in front of it, at this much of its height. */
+/** Where a critter holds what it carries, as it's modelled: in front of it, at this much of its height. */
 const carryReach = 0.34;
 const carryHeight = 0.38;
+
+/** How near its middle a press has to be, as it's modelled: a little wider than it is. */
+const pressRadius = 0.7;
 
 /** Where a critter is finally going, and what it does once there. */
 const destinationOf = (placed: PlacedCritter): Target => {
@@ -193,7 +198,7 @@ export const WalkingCritter = ({
     // Only once it's where it belongs does it climb up into a seat.
     const settled = arrived && point.leg === legs.length - 1;
     const rise = settled ? placed.rise * Math.min(1, (point.since ?? 0) / climbFor) : 0;
-    const depth = depthAt(town, point.at, figureHeights[species]);
+    const depth = depthAt(town, point.at, figureHeights[species] * householdScale);
     // In the sea it treads water, whatever it would do there on land.
     const doing = depth === 0 || pose === "splash" ? pose : "swim";
     const posture =
@@ -229,12 +234,16 @@ export const WalkingCritter = ({
 
     group.position.set(
       point.at.x,
-      ground + sunk.current + (still ? placed.rise : point.lift + posture.lift + rise),
+      ground +
+        sunk.current +
+        (still ? placed.rise : point.lift + posture.lift * householdScale + rise),
       point.at.z,
     );
     group.rotation.y = still ? facing : turnToward(group.rotation.y, facing, delta);
     group.rotation.x += (pitch - group.rotation.x) * (still ? 1 : ease);
-    group.scale.set(1 - posture.stretch / 2, 1 + posture.stretch, 1 - posture.stretch / 2);
+    group.scale
+      .set(1 - posture.stretch / 2, 1 + posture.stretch, 1 - posture.stretch / 2)
+      .multiplyScalar(householdScale);
   });
 
   return (
@@ -250,8 +259,10 @@ export const WalkingCritter = ({
       ref={body}
       rotation-order="YXZ"
       rotation-y={start.facing}
+      scale={householdScale}
     >
       <CritterFigure species={species} />
+      {onChoose !== null && <PressArea height={figureHeights[species]} radius={pressRadius} />}
       <group name="held kit" ref={kit} visible={false}>
         <HeldKit pose={placed.pose} species={species} />
       </group>
@@ -267,7 +278,7 @@ export const WalkingCritter = ({
       )}
       {(placed.place === "you" || placed.place === "bringing") && (
         <NeedsYouCue
-          height={figureHeights[species] + cueGap}
+          height={figureHeights[species] + cueGap / householdScale}
           reason={placed.place === "you" ? "needs you" : "work to look over"}
           still={still}
         />

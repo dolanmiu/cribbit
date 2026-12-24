@@ -246,12 +246,13 @@ The meadow is where the colour is. Its houses, trees and sea are strong flat pai
 
 ### Camera
 
-- **Character:** A model you turn in your hands, as Townscaper's is: a long 36° lens, and a view that follows where it's sent a little behind, settling in about a quarter of a second. With reduced motion it goes straight there.
+- **Character:** A model you turn in your hands, as Townscaper's is: a long 36° lens, and a view that follows where it's sent a little behind, settling in about a quarter of a second, or about twice that when it goes somewhere by itself. With reduced motion it goes straight there.
 - **Opening view:** 25 units off and 41° over the horizon, close enough to count bricks, with the household in the middle. A tall, narrow screen stands further off.
 - **Turning:** Dragging the main button, or one finger, turns the view and tilts it, from nearly down at the water to nearly overhead. While the main button is busy building or placing a piece, the middle one turns instead.
 - **Sliding:** Dragging the right button, or two fingers, takes hold of the ground, which stays under the pointer. The view never looks off the island.
 - **Zooming:** Scrolling or pinching goes from one critter filling the screen to the whole island with sea round it.
-- **Pressing:** A critter, pet, piece or flower answers when the button comes up where it went down, so a drag can start on one.
+- **Close-up:** Choosing a critter, in the meadow or by its portrait, brings the view in to a little over half its opening distance (14 units off), with the critter a little up the screen from the tray, or well up a phone's, whose tray and card cover the lower half. It keeps to the side it was on, unless something built is in the way, when it goes round or up only as far as it takes to see the critter. It never backs away from a critter it's already nearer to, doesn't follow one about, and stays put in Build and Buy.
+- **Pressing:** A critter, pet, piece or flower answers when the button comes up where it went down, so a drag can start on one. Critters, pets and flowers have an unseen margin round them, since each is narrower than a fingertip from the opening view.
 
 ### Village and sea
 
@@ -274,6 +275,10 @@ The meadow is where the colour is. Its houses, trees and sea are strong flat pai
 
 - **Bed:** A raised bed that finds itself a plot, as all the household's things do: warm soil (#a8835f) boxed in by four boards of the furniture's wood.
 - **Flowers:** Each task done in the last week blooms there, drawn as the meadow's own flowers are: a sage stem and a round head in pink, butter, lilac or teal. A flower whose agent left a keepsake carries a small paper tag on a dark-wood stake beside it. The chosen flower stands in a navy ring.
+
+### Scale
+
+One scale runs through the village, set by its doors: 0.62 wide and 0.95 high, under a storey of 1.25. Critters and everything of theirs (desks, stations, furniture, pets, the board and tray, picnic things and flowers) are modelled larger than that, to suit themselves, and stand at 0.6 of their modelled size (`householdScale`). The widest critter then goes in at a door and the tallest keeps its ears clear of the frame, a fridge is lower than the door beside it, and the tallest piece, a shower, fits under a ceiling. Everything of the household's shrinks together, so a critter still fits its chair. Buildings, trees, lamps and the plants round walls are drawn at their own size, and so are the dot over a critter's head and the bed of finished work, which have to be seen and pressed from across the village.
 
 ### Furniture
 
@@ -301,7 +306,7 @@ The meadow is where the colour is. Its houses, trees and sea are strong flat pai
 - **Greenery:** Bushes, foxgloves and flowers along the feet of walls on grass, pots on paving, always clear of doors, and climbers up about a third of the walls that stand in grass, some leaves already turning (#e08b4a, #c96348). Bunting crosses narrow streets.
 - **Landing:** A new block springs up out of what it lands on, overshoots a little and settles in under half a second, and its neighbours give slightly. A stroke lands block by block. Each has a soft pop, higher the higher up it is; land has a splash. Reduced motion puts everything straight in place.
 - **Ghost:** What a click would do, before it's done: a glassy block with navy edges in the paint in hand, or terracotta round what would go.
-- **Looking in:** A house slides open from the roof down to its ground floor while there's a critter in it, while the piece whose card is open stands in it, or once the pointer rests on it. In Buy every house is open, and in Build every one is shut. Floors are warm boards (#dcb27c).
+- **Looking in:** A house slides open from the roof down to its ground floor while there's a critter in it, while the piece whose card is open stands in it, or once the pointer rests on it. The walls between you and its rooms come down lower still, to just under the window sills, and rise again as you turn the view and others take their place; a wall shows solid and pale where it's cut. In Buy every house is open, and in Build every one is shut. Floors are warm boards (#dcb27c).
 - **Old walls:** Walls drawn by hand, from before building was by the block, still stand: brick on a grey footing under a pale coping, with round posts at their joints.
 
 ### Critters
@@ -314,7 +319,7 @@ The meadow is where the colour is. Its houses, trees and sea are strong flat pai
 - **Stations:** Where a working critter goes for what its agent is doing: the catalogue's own work pieces, facing the viewer with the critter on the near side, so you see both: the bookshelf, one book pulled out while someone reads; the filing cabinet (#9fb59a, drawers #c3d4bc), whose top drawer slides out full of paper while someone searches; and the workbench, whose lamp glows warm (#ffcf6b) while someone runs a command; and the letterbox, whose flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.
 - **Break spots:** One place for each need, on a plot of its own, taken seat by seat: a wooden picnic table with a bowl of terracotta berries (hunger), lilac nap mats with warm-paper pillows (energy), three butterflies in butter, lilac and paper looping over the flower bed (fun), a wooden bench to gather in front of (social), the sea by the shore (hygiene), and plump butter and pink cushions (comfort).
 - **Calls on the way:** A critter whose task ends walks to the out-tray and hands it in, hopping twice if it went well and hanging its head if it failed; one starting a task takes its card down from the board (a hop and a reach) before settling at its desk. Both together go in that order. They are moments seen as the queue moves, not stored, and a critter hurrying to you drops them.
-- **Walking:** An unhurried amble of 1.6 units a second, in small hops, around walls, the desks, the board and the tray, turning the short way round. Where only the sea will do it swims, up to its shoulders, with ripples round it. A critter starts out standing where it belongs when the meadow opens, rather than walking there. Critters passing within a unit of each other nod hello, at most every 5s.
+- **Walking:** An unhurried amble of 1.3 units a second, in small hops, around walls, the desks, the board and the tray, turning the short way round. Where only the sea will do it swims, up to its shoulders, with ripples round it. A critter starts out standing where it belongs when the meadow opens, rather than walking there. Critters passing within 0.7 units of each other nod hello, at most every 5s.
 - **At a station:** A critter reads with small turns of the page, rummages with its head down in the drawer, hammers at the bench, and bobs up on its toes to post. While its agent thinks it stays at its desk, looking up and slowly about, or ponders in a built armchair.
 - **On a break:** A critter munches at the table, curls up breathing slowly on a mat, hops and spins after the butterflies, turns and bobs as it chats, wiggles and splashes in the sea, and settles squashed into a cushion.
 - **Small moments:** A working critter patters at its desk, and every 10s glances one way, stretches, then glances the other way, each critter on its own beat. One that needs you hops every 1.8s to catch your eye. A done one sits still and looks about every 9s. Point at any critter that has arrived and it turns to look at you.

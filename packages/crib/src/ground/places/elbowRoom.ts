@@ -1,10 +1,11 @@
 import type { Vec2 } from "../geometry/vec2";
+import { householdScale } from "../scale";
 import { meadowGrid } from "../town/grid/meadowGrid";
 import { outOf, type Plot, type PlotId, sides } from "../town/grid/townGrid";
 import type { OpenPlots } from "./openPlots";
 
-/** How far a critter's middle keeps from anything it walks round, about half its width. */
-export const clearance = 0.3;
+/** How far a critter's middle keeps from anything it walks round, near enough half its width. */
+export const clearance = 0.3 * householdScale;
 
 /** Something of the household's as it would stand: the ground it covers, and where critters go to use it. */
 export type Standing = {

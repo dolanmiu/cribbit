@@ -30,8 +30,8 @@ describe("furnishedHome", () => {
       { furnitureId: "f1", uses: [] },
     ]);
     // Turned a quarter, the shelf faces +x, so its readers stand on that side looking back at it.
-    expect(seats[0].at.x).toBeCloseTo(0.55);
-    expect(seats[0].at.z).toBeCloseTo(5.25);
+    expect(seats[0].at.x).toBeCloseTo(0.33);
+    expect(seats[0].at.z).toBeCloseTo(5.15);
     expect(Math.sin(seats[0].facing)).toBeCloseTo(-1);
   });
 
@@ -46,14 +46,14 @@ describe("furnishedHome", () => {
   it("leaves out seats pushed against a wall or into another piece", () => {
     const shelf = piece("f1", "bookshelf", 0, 5);
 
-    expect(furnishedHome([shelf], built([p(-2, 5.6), p(2, 5.6)])).seats).toHaveLength(0);
-    expect(furnishedHome([shelf, piece("f2", "toy-chest", 0.25, 5.8)], emptyPlan).seats).toEqual(
-      furnishedHome([piece("f2", "toy-chest", 0.25, 5.8)], emptyPlan).seats,
+    expect(furnishedHome([shelf], built([p(-2, 5.36), p(2, 5.36)])).seats).toHaveLength(0);
+    expect(furnishedHome([shelf, piece("f2", "toy-chest", 0.15, 5.48)], emptyPlan).seats).toEqual(
+      furnishedHome([piece("f2", "toy-chest", 0.15, 5.48)], emptyPlan).seats,
     );
   });
 
   it("gives no seat in a bed with no room in front to get in", () => {
-    const walled = built([p(-2, 5.75), p(2, 5.75)]);
+    const walled = built([p(-2, 5.45), p(2, 5.45)]);
 
     expect(furnishedHome([piece("f1", "bed", 0, 5)], walled).seats).toHaveLength(0);
     expect(furnishedHome([piece("f1", "bed", 0, 5, Math.PI)], walled).seats).toHaveLength(1);

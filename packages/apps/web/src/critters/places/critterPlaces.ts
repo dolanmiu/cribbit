@@ -3,6 +3,7 @@ import {
   deskIn,
   distance,
   type FurnishedHome,
+  householdScale,
   isTaken,
   type Pose,
   poseAtPiece,
@@ -123,7 +124,7 @@ const placeOf = (critter: PlaceableCritter): "desk" | "you" | "bringing" | "rest
 export const towardYou = Math.PI / 4;
 
 /** How far along another critter stands where the one before it already does. */
-const squeeze = 0.45;
+const squeeze = 0.45 * householdScale;
 
 /**
  * Where the `place`th critter in line waits on someone: the places nearest

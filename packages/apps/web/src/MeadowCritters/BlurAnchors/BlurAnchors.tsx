@@ -2,25 +2,29 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { Vector3 } from "three";
 
-import { distance, type Pose, type Vec2 } from "@cribbit/crib/ground";
+import { furnitureSpecs } from "@cribbit/crib";
+import { distance, type Pose, toScale, type Vec2 } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { waterLine } from "../../FurnitureModel/BathroomPieces/Washing";
 import { figureParts } from "../WalkingCritter/CritterFigure/figureParts";
 
+/** How high a shower's tray stands whoever's in it. */
+const trayTop = furnitureSpecs.shower.seats[0].rise;
+
 /** How near where it's going a critter has to be before it's blurred: once it's in. */
 const arrivedWithin = 0.15;
 
 /**
- * Where the blur sits over a critter washing, and how far it reaches, by
- * how it washes: over its body in the shower, leaving its face out, and over
+ * Where the blur sits over a critter washing, and how far it reaches, as
+ * it's modelled, by how it washes: over its body in the shower, leaving its face out, and over
  * what of it shows above the water in the bath.
  */
 const blurOver: Partial<
-  Record<Pose, (body: number, rise: number) => { readonly middle: number; readonly reach: number }>
+  Record<Pose, (body: number) => { readonly middle: number; readonly reach: number }>
 > = {
-  shower: (body, rise) => ({ middle: rise + body + 0.04, reach: body + 0.2 }),
+  shower: (body) => ({ middle: trayTop + body + 0.04, reach: body + 0.2 }),
   soak: () => ({ middle: waterLine + 0.1, reach: 0.34 }),
 };
 
@@ -72,7 +76,7 @@ export const BlurAnchors = ({ blurs, places, critters, whereabouts }: BlurAnchor
         continue;
       }
 
-      const { middle: height, reach } = over(body, placed.rise);
+      const { middle: height, reach } = toScale(over(body));
 
       middle.set(at.x, height, at.z);
       edge.copy(middle).addScaledVector(across, reach);

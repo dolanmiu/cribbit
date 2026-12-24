@@ -2,6 +2,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent as ReactPointerEvent,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -9,7 +10,18 @@ import {
 
 import type { PanStatus } from "../LifeHud/LifeHud";
 import { cameraKeyOf } from "./cameraKeys";
-import { dragged, homeFor, homeOrbit, type Orbit, scrolled, turned, zoomed } from "./orbit";
+import {
+  closeUp,
+  dragged,
+  homeFor,
+  homeOrbit,
+  type InSight,
+  type Orbit,
+  type Screen,
+  scrolled,
+  turned,
+  zoomed,
+} from "./orbit";
 
 type Point = { readonly x: number; readonly y: number };
 
@@ -32,6 +44,8 @@ const dragOf = (button: number, mainTurns: boolean): Drag => {
 export type CameraWishes = {
   goal: Orbit;
   readonly held: Set<string>;
+  /** Set while it's going somewhere by itself, rather than following a hand. */
+  gliding: boolean;
   /** Set until the camera has opened on a view that suits the screen. */
   opening: boolean;
 };
@@ -50,6 +64,12 @@ const spreadOf = ([a, b]: readonly Point[]): number => {
   return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
 };
 
+/** The shape of the screen the meadow is on, or none before it's on one. */
+const screenOf = (stage: HTMLElement | null): Screen => ({
+  width: stage?.clientWidth ?? 0,
+  height: stage?.clientHeight ?? 0,
+});
+
 type OrbitCameraOptions = {
   /** Whether the main button, or one finger, turns the view, rather than being needed for something else. */
   readonly mainTurns: boolean;
@@ -65,7 +85,12 @@ type OrbitCameraOptions = {
  */
 export const useOrbitCamera = ({ mainTurns, onTwoFingers }: OrbitCameraOptions) => {
   const stage = useRef<HTMLElement>(null);
-  const wishes = useRef<CameraWishes>({ goal: homeOrbit, held: new Set(), opening: true });
+  const wishes = useRef<CameraWishes>({
+    goal: homeOrbit,
+    held: new Set(),
+    gliding: false,
+    opening: true,
+  });
   /** Every button or finger down on the meadow, and where it was last. */
   const pointers = useRef(new Map<number, Held>());
   const [isPanning, setIsPanning] = useState(false);
@@ -87,6 +112,7 @@ export const useOrbitCamera = ({ mainTurns, onTwoFingers }: OrbitCameraOptions) 
       const to = { ...from, x: event.clientX, y: event.clientY };
 
       down.set(event.pointerId, to);
+      wishes.current.gliding = false;
 
       if (before.length === 1) {
         const [dx, dy] = [to.x - from.x, to.y - from.y];
@@ -131,6 +157,7 @@ export const useOrbitCamera = ({ mainTurns, onTwoFingers }: OrbitCameraOptions) 
 
       const lines = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? pixelsPerLine : 1;
 
+      wishes.current.gliding = false;
       wishes.current.goal = scrolled(
         wishes.current.goal,
         event.deltaY * lines * (event.ctrlKey ? pinchGain : 1),
@@ -167,6 +194,7 @@ export const useOrbitCamera = ({ mainTurns, onTwoFingers }: OrbitCameraOptions) 
     }
 
     event.preventDefault();
+    wishes.current.gliding = false;
     wishes.current.held.add(key);
     setHasReset(false);
     setIsPanning(true);
@@ -187,16 +215,26 @@ export const useOrbitCamera = ({ mainTurns, onTwoFingers }: OrbitCameraOptions) 
   };
 
   const recentre = () => {
-    const { clientWidth = 0, clientHeight = 0 } = stage.current ?? {};
-    const home = homeFor(clientWidth, clientHeight);
+    const { width, height } = screenOf(stage.current);
+    const home = homeFor(width, height);
     // Back the short way round, however many times it's been turned.
     const laps = Math.round((wishes.current.goal.turn - home.turn) / (2 * Math.PI));
 
+    wishes.current.gliding = true;
     wishes.current.goal = { ...home, turn: home.turn + laps * 2 * Math.PI };
     wishes.current.held.clear();
     setIsPanning(false);
     setHasReset(true);
   };
+
+  const comeCloserTo = useCallback(
+    (at: { readonly x: number; readonly z: number }, isInSight?: InSight) => {
+      wishes.current.gliding = true;
+      wishes.current.goal = closeUp(wishes.current.goal, at, screenOf(stage.current), isInSight);
+      setHasReset(false);
+    },
+    [],
+  );
 
   const panStatus: PanStatus = isPanning ? "panning" : hasReset ? "centred" : "idle";
 
@@ -214,5 +252,7 @@ export const useOrbitCamera = ({ mainTurns, onTwoFingers }: OrbitCameraOptions) 
     },
     panStatus,
     recentre,
+    /** Brings the view a little nearer to somebody, as when they're chosen, from wherever they're in sight. */
+    comeCloserTo,
   };
 };

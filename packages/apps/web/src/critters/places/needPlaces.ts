@@ -1,6 +1,7 @@
 import { type NeedKind, outdoorPastime } from "@cribbit/crib";
 import {
   atPiece,
+  householdScale,
   needPoses,
   type NeedSeat,
   type PlacedFurniture,
@@ -69,10 +70,13 @@ const takeSentSeat = (takeSeat: TakeSeat, piece: PlacedFurniture, tending: NeedK
 /** Facing the camera, which looks across the meadow from the front right. */
 const towardYou = Math.PI / 4;
 
+/** How far along another critter stands where one already does. */
+const squeeze = 0.4 * householdScale;
+
 /** The `turn`th of `places`, squeezing in a little further along once they've all been taken. */
 const placeIn = (places: readonly Vec2[], turn: number): NeedSeat => {
   const { x, z } = places[turn % places.length];
-  const lap = Math.floor(turn / places.length) * 0.4;
+  const lap = Math.floor(turn / places.length) * squeeze;
 
   return { at: { x: x + lap, z: z + lap }, facing: towardYou };
 };

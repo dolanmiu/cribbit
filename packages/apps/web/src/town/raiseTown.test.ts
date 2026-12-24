@@ -204,6 +204,52 @@ describe("what grows round a town", () => {
     expect(trimmed(townWith({ [first]: 1, [next]: 1 }, [], [first, next])).key).toBe("");
   });
 
+  it("says which way each wall looks, square or round, so the ones in the way can come down", () => {
+    const { middle } = meadowGrid.plots[first];
+    /** How far out from the middle of its plot each corner of a wall is, the way that wall looks. */
+    const reaches = (blocks: readonly StoredBlock[]): number[] => {
+      const { positions, outwards } = raisedOf(...blocks).arrays.brick;
+
+      return Array.from({ length: outwards.length / 2 }, (_, corner) => corner)
+        .filter((corner) => positions[corner * 3 + 1] < footOf(1))
+        .map((corner) => {
+          const [x, z] = [outwards[corner * 2], outwards[corner * 2 + 1]];
+          const [across, along] = [positions[corner * 3], positions[corner * 3 + 2]];
+
+          expect(Math.hypot(x, z)).toBeCloseTo(1, 5);
+
+          return (across - middle.x) * x + (along - middle.z) * z;
+        });
+    };
+
+    for (const blocks of [["house poppy"], ["tower poppy"]] as const) {
+      const out = reaches(blocks);
+
+      expect(out.length).toBeGreaterThan(0);
+      expect(Math.min(...out)).toBeGreaterThan(0.3);
+    }
+  });
+
+  it("closes the ends of a wall two houses share, so opening one leaves no slit by the other", () => {
+    const [own, next] = rowOf(2);
+    /** How many plain faces stand the whole height of the ground storey. */
+    const ends = (town: Town): number => {
+      const tall = heights(houseOf(town).raise(), "plain").map(
+        (y) => Math.abs(y - (footOf(1) - townSize.sliver)) < 1e-5,
+      );
+      const low = heights(houseOf(town).raise(), "plain").map(
+        (y) => Math.abs(y - (footOf(0) - townSize.sliver)) < 1e-5,
+      );
+
+      return Array.from({ length: tall.length / 4 }, (_, face) => face * 4).filter(
+        (from) => low[from] && low[from + 1] && tall[from + 2] && tall[from + 3],
+      ).length;
+    };
+
+    expect(ends(townWith({ [own]: ["house poppy"] }))).toBe(0);
+    expect(ends(townWith({ [own]: ["house poppy"], [next]: ["house cream"] }))).toBeGreaterThan(1);
+  });
+
   it("smokes from some of the chimneys, each up over its roof", () => {
     const buildings = planOf(townWith(street));
     const smoking = buildings.flatMap((building) => building.smoking);

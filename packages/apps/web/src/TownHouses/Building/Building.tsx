@@ -1,6 +1,6 @@
 import { useFrame } from "@react-three/fiber";
-import { memo, useEffect, useLayoutEffect, useMemo } from "react";
-import { BufferAttribute, BufferGeometry } from "three";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { BufferAttribute, BufferGeometry, type Group } from "three";
 
 import { blockId, type Town } from "@cribbit/crib/ground";
 
@@ -14,8 +14,17 @@ import { createBuildingMaterials, type TownDials } from "../townMaterials";
 /** What casts a building's shadow; its woodwork is too fine to change the shape of it. */
 const casting: ReadonlySet<Stuff> = new Set(["brick", "stone", "plaster", "tiles"]);
 
-/** How high an opened building is drawn: up to the ground floor's ceiling. */
-const openedTo = footOf(1) - townSize.sliver / 2;
+/** What the walls of a ground floor are put up in, which show solid where they're cut through. */
+const cutThrough: ReadonlySet<Stuff> = new Set(["brick", "stone", "plaster", "plain"]);
+
+/**
+ * How high an opened building is drawn: up to the ground floor's ceiling, and
+ * low enough to look over between you and its rooms.
+ */
+const openedTo = { far: footOf(1) - townSize.sliver / 2, near: townSize.opened };
+
+/** This near to shut, it is. */
+const asGoodAsShut = 0.002;
 
 const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   const geometry = new BufferGeometry();
@@ -25,6 +34,8 @@ const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   geometry.setAttribute("uv", new BufferAttribute(arrays.uvs, 2));
   geometry.setAttribute("color", new BufferAttribute(arrays.colours, 3));
   geometry.setAttribute("spring", new BufferAttribute(arrays.springs, 3));
+  geometry.setAttribute("outward", new BufferAttribute(arrays.outwards, 2));
+  geometry.setAttribute("solid", new BufferAttribute(arrays.solids, 1));
   geometry.setAttribute(
     "landed",
     new BufferAttribute(new Float32Array(arrays.blocks.length * 3), 3),
@@ -63,11 +74,15 @@ type BuildingProps = {
 /**
  * One building, drawn in a handful of goes however many blocks it's made of. It's
  * raised again only when something it depends on changes, and slides open from
- * the roof down to show its ground floor.
+ * the roof down to show its ground floor, with the walls nearest you lowest of
+ * all, so nothing in its rooms is behind them.
  */
 export const Building = memo(
   ({ building, town, landings, dials, isOpen }: BuildingProps) => {
     const still = usePrefersReducedMotion();
+    const core = useRef<Group>(null);
+    /** How far open it is, from 0 to 1. */
+    const opened = useRef(0);
     const sheets = useMemo(() => building.raise(), [building]);
     const geometries = useMemo(
       () =>
@@ -100,13 +115,22 @@ export const Building = memo(
     useEffect(() => () => materials.dispose(), [materials]);
 
     useFrame((_, delta) => {
-      const { cut } = materials;
-      const goal = building.opensWith.some(isOpen) ? openedTo : tallest;
+      const goal = building.opensWith.some(isOpen) ? 1 : 0;
+      const share = still ? 1 : 1 - Math.exp(-9 * Math.min(delta, 0.1));
 
-      cut.value = still
-        ? goal
-        : Math.min(tallest, cut.value) +
-          (goal - Math.min(tallest, cut.value)) * (1 - Math.exp(-9 * Math.min(delta, 0.1)));
+      opened.current += (goal - opened.current) * share;
+
+      if (goal === 0 && opened.current < asGoodAsShut) {
+        opened.current = 0;
+      }
+
+      for (const wall of ["far", "near"] as const) {
+        materials.cut[wall].value = tallest + (openedTo[wall] - tallest) * opened.current;
+      }
+
+      if (core.current !== null) {
+        core.current.visible = opened.current > 0;
+      }
     });
 
     return (
@@ -122,6 +146,18 @@ export const Building = memo(
             receiveShadow={stuff !== "glass"}
           />
         ))}
+        <group ref={core} visible={false}>
+          {geometries
+            .filter(({ stuff }) => cutThrough.has(stuff))
+            .map(({ stuff, geometry }) => (
+              <mesh
+                geometry={geometry}
+                key={stuff}
+                material={materials.core}
+                name={`core of ${stuff}`}
+              />
+            ))}
+        </group>
       </group>
     );
   },

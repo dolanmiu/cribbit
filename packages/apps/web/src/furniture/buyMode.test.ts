@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { startingTallies } from "@cribbit/crib";
-import { type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
+import { groundSize, type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
 import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import { p } from "../building/planFixtures.test-utils";
@@ -63,7 +63,7 @@ describe("buyStep", () => {
       runIn(
         within,
         { type: "choose", kind: "garden-gnome" },
-        { type: "point", at: p(-1, 7) },
+        { type: "point", at: p(-1.2, 6.9) },
         { type: "drop" },
       );
     const someFound: BuyWorld = {
@@ -80,7 +80,7 @@ describe("buyStep", () => {
     const found: BuyWorld = { ...someFound, tallies: { ...someFound.tallies, done: 10 } };
 
     expect(putOut(found).commits).toEqual([
-      { type: "place", piece: { kind: "garden-gnome", at: p(-1, 7), rotation: 0 } },
+      { type: "place", piece: { kind: "garden-gnome", at: p(-1.2, 6.9), rotation: 0 } },
     ]);
 
     const gnome: PlacedFurniture = {
@@ -103,7 +103,7 @@ describe("buyStep", () => {
     const bought = runIn(
       poor,
       { type: "choose", kind: "bed" },
-      { type: "point", at: p(-1, 7) },
+      { type: "point", at: p(-1.2, 6.9) },
       { type: "drop" },
     );
 
@@ -115,26 +115,48 @@ describe("buyStep", () => {
     const moved = runIn(
       { ...poor, acorns: 0 },
       { type: "pickUp", piece: armchair },
-      { type: "point", at: p(-1, 7) },
+      { type: "point", at: p(-1.2, 6.9) },
       { type: "drop" },
     );
 
     expect(moved.commits).toEqual([
-      { type: "move", id: "f1", setting: { at: p(-1, 7), rotation: 0 } },
+      { type: "move", id: "f1", setting: { at: p(-1.2, 6.9), rotation: 0 } },
     ]);
   });
 
-  it("puts a new piece down where it's pointed, on the quarter-unit grid", () => {
+  it("puts a new piece down where it's pointed, on a grid pieces line up by", () => {
     const { state, commits } = run(
       { type: "choose", kind: "bed" },
-      { type: "point", at: p(-1.13, 6.9) },
+      { type: "point", at: p(-1.16, 6.92) },
       { type: "drop" },
     );
 
     expect(commits).toEqual([
-      { type: "place", piece: { kind: "bed", at: p(-1.25, 7), rotation: 0 } },
+      { type: "place", piece: { kind: "bed", at: p(-1.2, 6.9), rotation: 0 } },
     ]);
     expect(state.held).toBeNull();
+  });
+
+  it("lets counters stand flush in a row, and never one in another", () => {
+    const counter: PlacedFurniture = {
+      id: "f2",
+      kind: "kitchen-counter",
+      at: p(-3, 6),
+      rotation: 0,
+    };
+    const { width } = groundSize("kitchen-counter", 0);
+    const beside = (gap: number) =>
+      runIn(
+        { ...world, acorns: 500, furniture: [counter] },
+        { type: "choose", kind: "kitchen-counter" },
+        { type: "point", at: p(-3 + width + gap, 6) },
+        { type: "drop" },
+      ).commits;
+
+    expect(beside(0.02)).toEqual([
+      { type: "place", piece: { kind: "kitchen-counter", at: p(-3 + width, 6), rotation: 0 } },
+    ]);
+    expect(beside(-0.1)).toEqual([]);
   });
 
   it("turns the piece in hand a quarter at a time, all the way round", () => {
@@ -166,12 +188,12 @@ describe("buyStep", () => {
     const { state, commits } = run(
       { type: "pickUp", piece: armchair },
       { type: "turn" },
-      { type: "point", at: p(-2, 3) },
+      { type: "point", at: p(-2.1, 3) },
       { type: "drop" },
     );
 
     expect(commits).toEqual([
-      { type: "move", id: "f1", setting: { at: p(-2, 3), rotation: quarterTurn } },
+      { type: "move", id: "f1", setting: { at: p(-2.1, 3), rotation: quarterTurn } },
     ]);
     expect(state.held).toBeNull();
   });

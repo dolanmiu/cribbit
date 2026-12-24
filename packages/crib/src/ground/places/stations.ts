@@ -2,6 +2,7 @@ import type { FurnitureKind, YardPlace } from "@cribbit/models";
 
 import { groundSize } from "../furniture/footprint";
 import type { Vec2 } from "../geometry/vec2";
+import { householdScale, toScale } from "../scale";
 import type { Pose } from "../walking/pose";
 import type { YardFitting } from "./workYard";
 
@@ -40,7 +41,7 @@ const station = (
 export type StationKind = Extract<YardPlace, FurnitureKind>;
 
 /** How far each side of the middle of its plot a station and whoever's using it stand. */
-const eitherSide = 0.32;
+const eitherSide = 0.32 * householdScale;
 
 const poses: Readonly<Record<StationKind, Pose>> = {
   bookshelf: "read",
@@ -57,11 +58,22 @@ const poses: Readonly<Record<StationKind, Pose>> = {
  */
 export const stationAt = (kind: StationKind, { x, z }: Vec2): Station => {
   return kind === "letterbox"
-    ? station(kind, poses[kind], { x, z: z - eitherSide }, 0, eitherSide * 2, { x: 0.4, z: 0 })
-    : station(kind, poses[kind], { x: x - eitherSide, z }, Math.PI / 2, eitherSide * 2, {
-        x: 0,
-        z: 0.36,
-      });
+    ? station(
+        kind,
+        poses[kind],
+        { x, z: z - eitherSide },
+        0,
+        eitherSide * 2,
+        toScale({ x: 0.4, z: 0 }),
+      )
+    : station(
+        kind,
+        poses[kind],
+        { x: x - eitherSide, z },
+        Math.PI / 2,
+        eitherSide * 2,
+        toScale({ x: 0, z: 0.36 }),
+      );
 };
 
 /** Every station, in the order the yard lists them. */

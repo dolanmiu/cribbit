@@ -10,6 +10,7 @@ import { BuildLayer } from "./BuildLayer/BuildLayer";
 import { BuyLayer } from "./BuyLayer/BuyLayer";
 import { CameraRig } from "./camera/CameraRig";
 import { eyeOf, homeOrbit, lens } from "./camera/orbit";
+import { useCloseUp } from "./camera/useCloseUp";
 import { useOrbitCamera } from "./camera/useOrbitCamera";
 import { ChatBubbles } from "./ChatBubbles/ChatBubbles";
 import { diningTables } from "./chats/tableTalk";
@@ -134,10 +135,6 @@ export const IsometricRtsDemo = ({
   const choosePet = useCallback((petId: string) => setChosen({ kind: "pet", petId }), []);
   // The critter whose card shows when no piece's or flower's does.
   const [critter, setCritter] = useState<string | null>(null);
-  const chooseCritter = useCallback((critterId: string) => {
-    setChosen(null);
-    setCritter(critterId);
-  }, []);
   const closeCard = useCallback(() => setChosen(null), []);
   // Who the meadow has using each piece, for a piece's card to say who's in it.
   const [users, setUsers] = useState<PieceUsers>(() => new Map());
@@ -145,10 +142,27 @@ export const IsometricRtsDemo = ({
   const bubbles = useMemo(() => new Map<string, HTMLElement>(), []);
   // Where everyone has got to, for a house to open up when someone goes in.
   const whereabouts = useMemo(() => new Map<string, Whereabout>(), []);
+  const closeUpOn = useCloseUp({
+    comeCloserTo: camera.comeCloserTo,
+    home: build.home,
+    whereabouts,
+  });
+  const live = mode === "live";
+  // The view stays put for whoever's building or furnishing.
+  const chooseCritter = useCallback(
+    (critterId: string) => {
+      setChosen(null);
+      setCritter(critterId);
+
+      if (live) {
+        closeUpOn(critterId);
+      }
+    },
+    [closeUpOn, live],
+  );
   const [houses] = useState(createOpenHouses);
   // The blurs over critters in the shower or the bath, which the meadow keeps over each.
   const blurs = useMemo(() => new Map<string, HTMLElement>(), []);
-  const live = mode === "live";
   const piece =
     live && chosen?.kind === "piece"
       ? (crib.furniture.find(({ id }) => id === chosen.id) ?? null)

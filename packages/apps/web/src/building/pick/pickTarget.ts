@@ -47,8 +47,14 @@ export type Pick = {
 /** The height of a hand-drawn wall, and how thick a target it is. */
 const drawnWall = { high: 1.9, wide: 0.4 } as const;
 
-/** How much of a roof there is to point at: how high it goes, and how far in from the walls. */
-const roofs = { pitched: { high: 0.5, inset: 0.3 }, pointed: { high: 0.95, inset: 0.45 } } as const;
+/** How much of a roof there is to point at, in steps up it: how high each goes, and how far in from the walls. */
+const roofs = {
+  pitched: [{ high: 0.5, inset: 0.3 }],
+  pointed: [
+    { high: 0.95, inset: 0.45 },
+    { high: 1.5, inset: 0.75 },
+  ],
+} as const;
 
 /** How many sides a round tower has, to the pointer. */
 const roundSides = 12;
@@ -101,19 +107,24 @@ const blocksOf = ({ town }: HomePlan, plot: PlotId): Thing[] => {
       { prism: { outline, low, high }, targetOn: target },
       ...(isBuilt(town, plot, storey + 1) || look.battlements
         ? []
-        : [
-            {
-              prism: {
-                outline: drawnIn(outline, plot, roof.inset),
-                low: high,
-                high: high + roof.high,
-              },
-              // Anywhere on a roof is the top of what it's on.
-              targetOn: () => target(null),
+        : roof.map((step) => ({
+            prism: {
+              outline: drawnIn(outline, plot, step.inset),
+              low: high,
+              high: high + step.high,
             },
-          ]),
+            // Anywhere on a roof is the top of what it's on.
+            targetOn: () => target(null),
+          }))),
     ];
   });
+};
+
+/** The shapes of everything that's built, to see past, but for the houses `isOpen` says are opened up. */
+export const builtShapes = (home: HomePlan, isOpen: (plot: PlotId) => boolean): Prism[] => {
+  return meadowGrid.plots
+    .filter(({ id }) => !isOpen(id))
+    .flatMap(({ id }) => blocksOf(home, id).map(({ prism }) => prism));
 };
 
 const drawnWalls = ({ drawn }: HomePlan): Thing[] => {

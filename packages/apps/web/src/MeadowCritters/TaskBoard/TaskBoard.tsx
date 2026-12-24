@@ -1,4 +1,4 @@
-import type { YardFitting } from "@cribbit/crib/ground";
+import { householdScale, type YardFitting } from "@cribbit/crib/ground";
 
 /** How many cards fit on the board: three rows of three. */
 const shownCards = 9;
@@ -22,7 +22,12 @@ type TaskBoardProps = {
  */
 export const TaskBoard = ({ place, cards }: TaskBoardProps) => {
   return (
-    <group name="task board" position={[place.at.x, -0.03, place.at.z]} rotation-y={place.facing}>
+    <group
+      name="task board"
+      position={[place.at.x, -0.03, place.at.z]}
+      rotation-y={place.facing}
+      scale={householdScale}
+    >
       {[-0.4, 0.4].map((across) => (
         <mesh castShadow key={across} position={[across, 0.45, 0]}>
           <boxGeometry args={[0.06, 0.9, 0.06]} />

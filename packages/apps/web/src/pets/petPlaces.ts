@@ -2,6 +2,7 @@ import { hashOf, type PetDoing, type StoredPet } from "@cribbit/crib";
 import {
   distance,
   type FurnishedHome,
+  householdScale,
   isAfloat,
   isTaken,
   meadowLot,
@@ -33,7 +34,10 @@ const hauntStep = 0.9;
 const mostHaunts = 16;
 
 /** How far a pet keeps from a wall or the water's edge. */
-const wallRoom = 0.35;
+const wallRoom = 0.35 * householdScale;
+
+/** How far apart pets sharing a haunt sit. */
+const apart = 0.25 * householdScale;
 
 /** The front of the meadow, where a crib with no furniture yet has its pets about. */
 const lawn: Vec2 = { x: -1.2, z: 4 };
@@ -124,7 +128,7 @@ export const petPlaces = (
     const doing = doings[slot];
     const at = (index: number): Vec2 => {
       const haunt = hauntAt(haunts, index);
-      const nudge = (slot % 3) * 0.25;
+      const nudge = (slot % 3) * apart;
 
       return { x: haunt.x + nudge, z: haunt.z + nudge };
     };
