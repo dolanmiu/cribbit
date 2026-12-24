@@ -1,0 +1,272 @@
+.view-calendar {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.view-calendar__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.view-calendar__turn {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: clip;
+}
+
+.view-calendar__turn button {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.view-calendar__turn button + button {
+  border-left: 1px solid var(--border);
+}
+
+.view-calendar__turn button:hover {
+  background: var(--accent);
+}
+
+.view-calendar__when {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.view-week__heads,
+.view-week__days {
+  display: grid;
+  grid-template-columns: 3rem repeat(7, minmax(0, 1fr));
+}
+
+.view-week__heads > div {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 0 0.15rem 0.4rem;
+  text-align: center;
+}
+
+.view-week__heads p {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.view-week__heads b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: calc(var(--radius) * 0.8);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.view-week__heads [data-today] b {
+  background: var(--view-mark);
+  color: var(--view-mark-ink);
+}
+
+.view-week__days {
+  --hour: 2.6rem;
+  height: calc(var(--hours) * var(--hour));
+  border-top: 1px solid var(--border);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--hour) - 1px),
+    var(--view-hairline) calc(var(--hour) - 1px) var(--hour)
+  );
+}
+
+.view-week__hours li {
+  height: var(--hour);
+  padding-top: 0.15rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-week__days > ul {
+  position: relative;
+  border-left: 1px solid var(--view-hairline);
+}
+
+.view-event {
+  --hue: var(--chart-1);
+  position: absolute;
+  top: calc(var(--at) * var(--hour) + 1px);
+  left: calc(var(--lane) / var(--lanes) * 100% + 2px);
+  width: calc(100% / var(--lanes) - 4px);
+  height: calc(var(--long) * var(--hour) - 3px);
+  min-height: 1.15rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: calc(var(--radius) * 0.6);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--hue) 18%, var(--card));
+  color: color-mix(in oklab, var(--hue) 40%, var(--foreground));
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.view-event p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  line-clamp: var(--lines);
+  overflow-wrap: anywhere;
+}
+
+.view-event b {
+  font-weight: 600;
+}
+
+.view-event[data-past] {
+  background: color-mix(in oklab, var(--hue) 9%, var(--card));
+}
+
+.view-week__now {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--at) * var(--hour));
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--view-mark);
+}
+
+.view-event-chip {
+  --hue: var(--chart-1);
+  display: flex;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0 0.3rem;
+  border-radius: calc(var(--radius) * 0.5);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--hue) 18%, var(--card));
+  color: color-mix(in oklab, var(--hue) 40%, var(--foreground));
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.view-event-chip i {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+
+.view-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-width: 0 1px 1px 0;
+}
+
+.view-month__name {
+  padding: 0 0.35rem 0.3rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.view-month button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-height: 6rem;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-width: 1px 0 0 1px;
+  text-align: start;
+}
+
+.view-month button:hover {
+  background: var(--accent);
+}
+
+.view-month b {
+  display: grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  border-radius: calc(var(--radius) * 0.8);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.view-month [data-today] b {
+  background: var(--view-mark);
+  color: var(--view-mark-ink);
+}
+
+.view-month [data-other] b {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+.view-month small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.view-agenda {
+  display: grid;
+  gap: 1rem;
+}
+
+.view-agenda h4 {
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.view-agenda [data-today] h4 {
+  color: var(--view-mark-text);
+}
+
+.view-agenda ul > li {
+  display: grid;
+  grid-template-columns: 6.75rem auto minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  font-size: 0.875rem;
+}
+
+.view-agenda time {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.view-agenda small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+@container view (max-width: 560px) {
+  .view-month button {
+    min-height: 3.4rem;
+  }
+
+  .view-month .view-event-chip {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    background: var(--hue);
+  }
+
+  .view-month .view-event-chip > * {
+    display: none;
+  }
+}

@@ -1,0 +1,63 @@
+.view-chat {
+  height: min(32rem, 62vh);
+  margin-inline: calc(var(--view-gutter) * -1);
+  padding: 0 var(--view-gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  font-size: 0.9375rem;
+}
+
+.view-chat__top {
+  padding: 0.75rem 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.view-chat__day {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.view-chat__run {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  padding: 0.5rem 0;
+}
+
+.view-chat__run[data-mine] {
+  justify-items: end;
+}
+
+.view-chat__who {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.view-chat__who b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.view-chat__said {
+  max-width: min(34rem, 85%);
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radius);
+  background: var(--background);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.view-chat__run[data-mine] .view-chat__said {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}

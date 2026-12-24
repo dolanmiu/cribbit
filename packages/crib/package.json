@@ -15,7 +15,9 @@
     "./tools": "./src/tools/index.ts",
     "./testing/fakeFirestore": "./src/firestore/fakeFirestore.test-utils.ts",
     "./testing/seedCrib": "./src/firestore/seedCrib.test-utils.ts",
-    "./testing/sampleCrib": "./src/sampleCrib.test-utils.ts"
+    "./testing/sampleCrib": "./src/sampleCrib.test-utils.ts",
+    "./views": "./src/views/index.ts",
+    "./testing/sampleViews": "./src/views/samples/sampleViews.test-utils.ts"
   },
   "scripts": {
     "format": "oxfmt --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
@@ -26,6 +28,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@cribbit/models": "0.1.0"
+    "@cribbit/models": "0.1.0",
+    "jsonata": "^2.3.3"
   }
 }

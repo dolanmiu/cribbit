@@ -8,15 +8,19 @@
   "exports": {
     ".": "./src/index.ts",
     "./domain": "./src/domain/index.ts",
+    "./almanac.css": "./src/ui/almanac.css",
     "./meadow.css": "./src/ui/meadow.css",
     "./globals.css": "./src/ui/globals.css",
     "./ui/components/*": "./src/ui/components/*.tsx",
     "./ui/critters/*": "./src/ui/critters/*.tsx",
     "./ui/google/*": "./src/ui/google/*.tsx",
     "./ui/hooks/*": "./src/ui/hooks/*.ts",
-    "./ui/lib/*": "./src/ui/lib/*.ts"
+    "./ui/lib/*": "./src/ui/lib/*.ts",
+    "./ui/views/*": "./src/ui/views/*.tsx"
   },
   "scripts": {
+    "gallery": "vite --config gallery/vite.config.ts",
+    "gallery:build": "vite build --config gallery/vite.config.ts",
     "format": "oxfmt --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
     "format:check": "oxfmt --check --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
     "lint": "eslint .",
@@ -28,6 +32,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@cribbit/models": "0.1.0",
+    "@fontsource-variable/libre-franklin": "^5.3.1",
     "@fontsource-variable/nunito-sans": "^5.3.1",
     "@fontsource/google-sans": "^5.3.5",
     "class-variance-authority": "^0.7.1",

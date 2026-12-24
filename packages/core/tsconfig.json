@@ -6,5 +6,5 @@
       "@cribbit/core/ui/*": ["./src/ui/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "gallery"]
 }
