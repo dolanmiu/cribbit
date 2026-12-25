@@ -4,9 +4,6 @@ import {
   acornSettings,
   collections,
   type FurnitureDocument,
-  furniturePrices,
-  groceryKinds,
-  groceryPrices,
   type LarderDocument,
   mainPurseId,
   type PetDocument,
@@ -14,15 +11,11 @@ import {
   petSpecies,
   type PetSuppliesDocument,
   petSuppliesId,
-  type PetSupplyKind,
-  petSupplyKinds,
-  petSupplyPrices,
   type PurseDocument,
-  shopKinds,
   type TaskDocument,
 } from "@cribbit/models";
 
-import { allOf, anyOf, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
+import { allOf, anyOf, call, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
 import { createContentRules } from "./contentRules";
 import type { RootFunctions } from "./rootFunctions";
 
@@ -34,39 +27,75 @@ export const inCrib = (collection: string, segment: string): string => {
 /** The crib's purse, for rules on what changes it alongside. */
 const purse = inCrib(collections.purses, mainPurseId);
 
-/**
- * What a piece of `kind` (rules source) costs, from the price list in
- * `@cribbit/models`. A treasure has no price, so looking one up fails the
- * rule: nothing buys a treasure or sells one back for acorns.
- */
-const priceOf = (kind: string): string => {
-  const prices = shopKinds.map((each) => `'${each}': ${furniturePrices[each]}`).join(", ");
-
-  return `{${prices}}[${kind}]`;
-};
+/** How `purseMoves` works out what each thing cost, as the root declares them. */
+type Prices = Pick<RootFunctions, "furniturePrice" | "groceryPrice" | "basketCost">;
 
 /**
- * What one of grocery `kind` (rules source) costs, from the price list in
- * `@cribbit/models`. Anything that isn't a grocery has no price, so looking
- * one up fails the rule.
+ * Whether a purse that held `before` acorns and holds `acorns` now moved by
+ * just what `change` says happened elsewhere in the same write (rules source
+ * for each). It's the body of a function rather than written into the purse's
+ * rules, which would hold every price twice, for a crib's first change and
+ * for those after.
  */
-const groceryPriceOf = (kind: string): string => {
-  const prices = groceryKinds.map((each) => `'${each}': ${groceryPrices[each]}`).join(", ");
+export const purseMovesBy = (
+  { furniturePrice, groceryPrice, basketCost }: Prices,
+  change: string,
+  acorns: string,
+  before: string,
+): string => {
+  const task = inCrib(collections.tasks, `$(${change}.id)`);
+  const piece = inCrib(collections.furniture, `$(${change}.id)`);
+  const kindOf = (data: string): string => field<FurnitureDocument>(data, "kind");
+  const grocery = inCrib(collections.larder, `$(${change}.id)`);
+  const delivered = field<LarderDocument>(`getAfter(${grocery}).data`, "count");
+  // None, for the first of a grocery the crib has ever had.
+  const hadBefore = `(exists(${grocery}) ? ${field<LarderDocument>(`get(${grocery}).data`, "count")} : 0)`;
+  const supplies = inCrib(collections.petSupplies, petSuppliesId);
+  const suppliesAfter = `getAfter(${supplies}).data`;
+  // Nothing, for the crib's first basket from the pet shop.
+  const stockBefore = `(exists(${supplies}) ? ${field<PetSuppliesDocument>(`get(${supplies}).data`, "stock")} : {})`;
+  const pet = inCrib(collections.pets, `$(${change}.id)`);
+  const petPrice = `{${petSpecies.map((species) => `'${species}': ${petPrices[species]}`).join(", ")}}[${field<PetDocument>(`getAfter(${pet}).data`, "species")}]`;
+  const stateOf = (data: string): string => field<TaskDocument>(data, "state");
 
-  return `{${prices}}[${kind}]`;
-};
-
-/**
- * What a basket from the pet shop cost, from how much more of each supply the
- * crib has after the write than `before` (rules source for each) says it had.
- */
-const petSuppliesCost = (after: string, before: (kind: PetSupplyKind) => string): string => {
-  const stockOf = (data: string, kind: PetSupplyKind): string =>
-    `${field<PetSuppliesDocument>(data, "stock")}['${kind}']`;
-
-  return `(${petSupplyKinds
-    .map((kind) => `${petSupplyPrices[kind]} * (${stockOf(after, kind)} - ${before(kind)})`)
-    .join(" + ")})`;
+  return anyOf(
+    allOf(
+      `${change}.kind == 'earned'`,
+      `${stateOf(`get(${task}).data`)} != 'done'`,
+      `${stateOf(`getAfter(${task}).data`)} == 'done'`,
+      `${acorns} == ${before} + ${acornSettings.perTask}`,
+    ),
+    allOf(
+      `${change}.kind == 'bought'`,
+      `!exists(${piece})`,
+      `existsAfter(${piece})`,
+      `${acorns} == ${before} - ${call(furniturePrice, kindOf(`getAfter(${piece}).data`))}`,
+    ),
+    allOf(
+      `${change}.kind == 'sold'`,
+      `exists(${piece})`,
+      `!existsAfter(${piece})`,
+      `${acorns} == ${before} + ${call(furniturePrice, kindOf(`get(${piece}).data`))}`,
+    ),
+    allOf(
+      `${change}.kind == 'groceries'`,
+      `${delivered} > ${hadBefore}`,
+      `${acorns} == ${before} - ${call(groceryPrice, `${change}.id`)} * (${delivered} - ${hadBefore})`,
+    ),
+    allOf(
+      `${change}.kind == 'adopted'`,
+      `!exists(${pet})`,
+      `existsAfter(${pet})`,
+      `${acorns} == ${before} - ${petPrice}`,
+    ),
+    allOf(
+      `${change}.kind == 'pet-supplies'`,
+      `${change}.id == '${petSuppliesId}'`,
+      `${field<PetSuppliesDocument>(suppliesAfter, "change")}.kind == 'bought'`,
+      `${field<PetSuppliesDocument>(suppliesAfter, "changedAt")} == request.time`,
+      `${acorns} == ${before} - ${call(basketCost, field<PetSuppliesDocument>(suppliesAfter, "stock"), stockBefore)}`,
+    ),
+  );
 };
 
 /**
@@ -81,77 +110,13 @@ const petSuppliesCost = (after: string, before: (kind: PetSupplyKind) => string)
  * nobody takes the purse away, since that would start it over.
  */
 export const createPursesRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
-  const change = field<PurseDocument>(incoming, "change");
-  const acorns = field<PurseDocument>(incoming, "acorns");
-  const task = inCrib(collections.tasks, `$(${change}.id)`);
-  const piece = inCrib(collections.furniture, `$(${change}.id)`);
-  const kindOf = (data: string): string => field<FurnitureDocument>(data, "kind");
-  const grocery = inCrib(collections.larder, `$(${change}.id)`);
-  const delivered = field<LarderDocument>(`getAfter(${grocery}).data`, "count");
-  const hadBefore = field<LarderDocument>(`get(${grocery}).data`, "count");
-  const groceryPrice = groceryPriceOf(`${change}.id`);
-  const supplies = inCrib(collections.petSupplies, petSuppliesId);
-  const suppliesAfter = `getAfter(${supplies}).data`;
-  const suppliesBefore = `get(${supplies}).data`;
-  const pet = inCrib(collections.pets, `$(${change}.id)`);
-  const petPrice = `{${petSpecies.map((species) => `'${species}': ${petPrices[species]}`).join(", ")}}[${field<PetDocument>(`getAfter(${pet}).data`, "species")}]`;
-  const boughtSupplies = allOf(
-    `${change}.kind == 'pet-supplies'`,
-    `${change}.id == '${petSuppliesId}'`,
-    `${field<PetSuppliesDocument>(suppliesAfter, "change")}.kind == 'bought'`,
-    `${field<PetSuppliesDocument>(suppliesAfter, "changedAt")} == request.time`,
-  );
-  const stateOf = (data: string): string => field<TaskDocument>(data, "state");
   const movedFrom = (before: string): string =>
-    anyOf(
-      allOf(
-        `${change}.kind == 'earned'`,
-        `${stateOf(`get(${task}).data`)} != 'done'`,
-        `${stateOf(`getAfter(${task}).data`)} == 'done'`,
-        `${acorns} == ${before} + ${acornSettings.perTask}`,
-      ),
-      allOf(
-        `${change}.kind == 'bought'`,
-        `!exists(${piece})`,
-        `existsAfter(${piece})`,
-        `${acorns} == ${before} - ${priceOf(kindOf(`getAfter(${piece}).data`))}`,
-      ),
-      allOf(
-        `${change}.kind == 'sold'`,
-        `exists(${piece})`,
-        `!existsAfter(${piece})`,
-        `${acorns} == ${before} + ${priceOf(kindOf(`get(${piece}).data`))}`,
-      ),
-      // The first of a grocery the crib has ever had, and more of one it has had before.
-      allOf(
-        `${change}.kind == 'groceries'`,
-        `!exists(${grocery})`,
-        `${delivered} > 0`,
-        `${acorns} == ${before} - ${groceryPrice} * ${delivered}`,
-      ),
-      allOf(
-        `${change}.kind == 'groceries'`,
-        `exists(${grocery})`,
-        `${delivered} > ${hadBefore}`,
-        `${acorns} == ${before} - ${groceryPrice} * (${delivered} - ${hadBefore})`,
-      ),
-      allOf(
-        `${change}.kind == 'adopted'`,
-        `!exists(${pet})`,
-        `existsAfter(${pet})`,
-        `${acorns} == ${before} - ${petPrice}`,
-      ),
-      // The crib's first basket from the pet shop, and every one after.
-      allOf(
-        boughtSupplies,
-        `!exists(${supplies})`,
-        `${acorns} == ${before} - ${petSuppliesCost(suppliesAfter, () => "0")}`,
-      ),
-      allOf(
-        boughtSupplies,
-        `exists(${supplies})`,
-        `${acorns} == ${before} - ${petSuppliesCost(suppliesAfter, (kind) => `${field<PetSuppliesDocument>(suppliesBefore, "stock")}['${kind}']`)}`,
-      ),
+    call(
+      root.purseMoves,
+      "cribId",
+      field<PurseDocument>(incoming, "change"),
+      field<PurseDocument>(incoming, "acorns"),
+      before,
     );
   const stamped = [
     `purseId == '${mainPurseId}'`,

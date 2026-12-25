@@ -41,10 +41,21 @@ import {
   viewSchema,
 } from "@cribbit/models";
 
-import { type BooleanFunction, documentPath, rule, signedInUid, source } from "./conditions";
+import {
+  amount,
+  type BooleanFunction,
+  documentPath,
+  type NumberFunction,
+  rule,
+  signedInUid,
+  source,
+} from "./conditions";
 import { createCribsRules } from "./cribs";
 import { createInvitesRules } from "./invites";
 import { createMembershipsRules } from "./memberships";
+import { plantsAddUpIn, suppliesGrewFrom } from "./petSupplies";
+import { basketCostOf, furniturePriceOf, groceryPriceOf } from "./prices";
+import { purseMovesBy } from "./purses";
 import { matchesSchema } from "./schemaRules";
 import { createServersRules } from "./servers";
 import { createUsersRules } from "./users";
@@ -147,6 +158,48 @@ export default class RootRules extends FirestoreRulesModel {
         `(${source(this.isCribMember.call([cribId]))} || ${source(this.isHostingServer.call([cribId]))})`,
       ),
     );
+  }
+
+  get furniturePrice(): NumberFunction {
+    return this.defineFunc(amount(furniturePriceOf(source(this.args("kind")))));
+  }
+
+  get groceryPrice(): NumberFunction {
+    return this.defineFunc(amount(groceryPriceOf(source(this.args("kind")))));
+  }
+
+  get basketCost(): NumberFunction {
+    const after = source(this.args("after"));
+    const before = source(this.args("before"));
+
+    return this.defineFunc(amount(basketCostOf(after, before)));
+  }
+
+  get purseMoves(): BooleanFunction {
+    // Its paths name the crib, though nothing here does.
+    this.args("cribId");
+
+    const change = source(this.args("change"));
+    const acorns = source(this.args("acorns"));
+    const before = source(this.args("before"));
+
+    return this.defineFunc(rule(purseMovesBy(this, change, acorns, before)));
+  }
+
+  get suppliesGrew(): BooleanFunction {
+    const after = source(this.args("after"));
+    const before = source(this.args("before"));
+
+    return this.defineFunc(rule(suppliesGrewFrom(after, before)));
+  }
+
+  get plantsAddUp(): BooleanFunction {
+    const after = source(this.args("after"));
+    const before = source(this.args("before"));
+    const plantedAfter = source(this.args("plantedAfter"));
+    const plantedBefore = source(this.args("plantedBefore"));
+
+    return this.defineFunc(rule(plantsAddUpIn(after, before, plantedAfter, plantedBefore)));
   }
 
   get isUser(): BooleanFunction {

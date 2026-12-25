@@ -135,6 +135,39 @@ describe("the pet shop's supplies", () => {
     );
   });
 
+  it("sells to a crib whose supplies were counted before the shop sold everything it does now", async () => {
+    await seedCrib(environment());
+    await seed(environment(), {
+      [suppliesPath]: {
+        ...supplies(ownerUid, "bought", ownerUid, {}),
+        stock: { eelgrass: 2 },
+        changedAt: yesterday,
+      },
+      [pursePath]: {
+        ...pursed(ownerUid, 100, "pet-supplies", petSuppliesId),
+        changedAt: yesterday,
+      },
+    });
+    const player = signedInAs(environment(), playerUid).firestore();
+    const buying = (acorns: number, stock: DocumentData) => {
+      const batch = writeBatch(player);
+
+      batch.set(doc(player, suppliesPath), {
+        ...supplies(playerUid, "bought", playerUid, {}),
+        stock,
+      });
+      batch.set(doc(player, pursePath), pursed(playerUid, acorns, "pet-supplies", petSuppliesId));
+
+      return batch.commit();
+    };
+    const everything = supplies(playerUid, "bought", playerUid, { eelgrass: 3, hornwort: 1 }).stock;
+
+    // One more eelgrass at 4 and a first hornwort at 3, with every supply counted from now on.
+    await assertFails(buying(100, everything));
+    await assertFails(buying(93, { eelgrass: 3, hornwort: 1 }));
+    await assertSucceeds(buying(93, everything));
+  });
+
   it("plants only what the crib has, in a standing aquarium with room for it", async () => {
     await seedCrib(environment());
     await seed(environment(), {

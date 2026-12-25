@@ -15,6 +15,13 @@ tests here can still fail live: add its index in the same change. Today that is
 the collection-group index on `members.uid`, which finds the cribs someone
 belongs to.
 
+Rules also have to stay small. Firebase refuses any that compile to over 250 KB,
+and only as a deploy makes them live, with an error about something else ("409,
+Release already exists"), so the site and its rules both stay as they were. The
+build fails well before that (`largest` in `src/build.ts`). Compiled rules hold
+every name and path in full wherever it's written, so put a list or a long check
+that's needed twice in a rules function: `prices.ts` holds every price once.
+
 ## Typed against `@cribbit/models`
 
 - Every document's shape check (`isCritter`, `isPlan` and the rest) is generated

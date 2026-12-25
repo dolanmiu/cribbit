@@ -89,9 +89,21 @@ export const documentPath = (...segments: readonly string[]): Type["Path"] => {
 /** A rules `function` that answers yes or no. */
 export type BooleanFunction = func.FirestoreRulesDefineFunctionStatement<Condition>;
 
+/**
+ * A rules `function` that works out a number, such as a price. A list the
+ * rules look something up in belongs in one of these: whatever is written
+ * out where it's used counts again, each time, towards the size rules may be.
+ */
+export type NumberFunction = func.FirestoreRulesDefineFunctionStatement<Type["Integer"]>;
+
+/** A number written as rules source, for the body of a `NumberFunction`. */
+export const amount = (source: string): Type["Integer"] => {
+  return new type.Integer(new base.FirestoreRulesVariable(source));
+};
+
 /** Rules source calling `fn`, with arguments given as source or as generator expressions. */
 export const call = (
-  fn: BooleanFunction,
+  fn: BooleanFunction | NumberFunction,
   ...args: readonly (string | base.IFirestoreRulesElement)[]
 ): string => {
   return source(
