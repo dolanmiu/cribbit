@@ -6,6 +6,7 @@ import type { QueuedTask, StoredRunner } from "../runningCrib";
 import {
   boardsInMemory,
   connectAgent,
+  hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
@@ -77,10 +78,12 @@ const connect = async (start: Partial<Household> = {}) => {
           runners: [fernsRunner],
           holders: new Map([["fern", fernsRunner.id]]),
           briefs: [],
+          hires: [],
           ...start,
           tasks,
         }),
       },
+      hires: hiresInMemory(),
       tasks: {
         queue: async (_cribId, task) => {
           queued.push(task);

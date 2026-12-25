@@ -12,6 +12,7 @@ import { cribChildPath, cribPath } from "@cribbit/models";
 import type { StoredMeal } from "../food/meal";
 import type { StoredOrder } from "../orders/order";
 import type { RunningCrib, StoredCritter } from "../runningCrib";
+import { hiresOf } from "./hireStore";
 import { petsOf, stockFrom, suppliesRef } from "./petStore";
 import {
   cribOf,
@@ -36,6 +37,7 @@ type CribParts = {
   meals?: ReadonlyMap<string, StoredMeal>;
   orders?: ReadonlyMap<string, StoredOrder>;
   tasks?: RunningCrib["tasks"];
+  hires?: RunningCrib["hires"];
   furniture?: RunningCrib["furniture"];
   larder?: RunningCrib["larder"];
   pets?: RunningCrib["pets"];
@@ -45,7 +47,7 @@ type CribParts = {
 /** The whole crib, once every listener has reported. */
 const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => {
   const { crib, runners, critters, holders, meals, orders, tasks, furniture, larder } = parts;
-  const { pets, petStock } = parts;
+  const { pets, petStock, hires } = parts;
 
   if (
     !crib ||
@@ -55,6 +57,7 @@ const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => 
     !meals ||
     !orders ||
     !tasks ||
+    !hires ||
     !furniture ||
     !larder ||
     !pets ||
@@ -74,6 +77,7 @@ const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => 
       runner: holders.get(critter.id) ?? null,
     })),
     tasks,
+    hires,
     furniture,
     larder,
     pets,
@@ -83,7 +87,7 @@ const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => 
 
 /**
  * Calls back with the crib as a runner needs it whenever any part of it
- * changes, and returns how to stop. Eleven listeners feed one crib, which is
+ * changes, and returns how to stop. Twelve listeners feed one crib, which is
  * held back until each has reported once, so nobody acts on a crib half-loaded.
  * The documents' shapes come from `@cribbit/models`, and the rules refuse any
  * write that strays from them, so what is read back is trusted to have that
@@ -122,6 +126,7 @@ export const watchRunningCrib = (
       | "meals"
       | "orders"
       | "tasks"
+      | "hires"
       | "furniture"
       | "larder"
       | "pets",
@@ -159,6 +164,11 @@ export const watchRunningCrib = (
     onSnapshot(
       children("tasks"),
       (snapshot: QuerySnapshot) => report({ tasks: snapshot.docs.map(taskOf) }),
+      onError,
+    ),
+    onSnapshot(
+      children("hires"),
+      (snapshot: QuerySnapshot) => report({ hires: hiresOf(snapshot.docs) }),
       onError,
     ),
     onSnapshot(

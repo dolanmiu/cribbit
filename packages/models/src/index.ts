@@ -38,6 +38,8 @@ export type { ChatDocument } from "./chat";
 export { chatDocumentId, chatSchema, chatSettings } from "./chat";
 export type { ConsultDocument } from "./consult";
 export { consultSchema, consultSettings } from "./consult";
+export type { HireAnswer, HireDocument } from "./hire";
+export { hireDocumentId, hireSchema, hireSettings } from "./hire";
 export type { ScheduleAsk, ScheduleDocument, ShiftDocument, Weekday } from "./schedule";
 export { scheduleSchema, scheduleSettings, weekdays } from "./schedule";
 export type { FreeWillDocument, WhimDocument } from "./freeWill";

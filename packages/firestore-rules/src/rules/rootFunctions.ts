@@ -50,6 +50,7 @@ export type RootFunctions = {
   readonly isPet: BooleanFunction;
   readonly isChat: BooleanFunction;
   readonly isConsult: BooleanFunction;
+  readonly isHire: BooleanFunction;
   readonly isRunner: BooleanFunction;
   readonly isLease: BooleanFunction;
 };

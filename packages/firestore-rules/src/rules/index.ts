@@ -11,6 +11,7 @@ import {
   critterSchema,
   freeWillSchema,
   furnitureSchema,
+  hireSchema,
   hookSchema,
   inviteSchema,
   keepsakeSchema,
@@ -274,6 +275,10 @@ export default class RootRules extends FirestoreRulesModel {
 
   get isConsult(): BooleanFunction {
     return this.defineFunc(rule(matchesSchema(source(this.args("data")), consultSchema)));
+  }
+
+  get isHire(): BooleanFunction {
+    return this.defineFunc(rule(matchesSchema(source(this.args("data")), hireSchema)));
   }
 
   get isRunner(): BooleanFunction {

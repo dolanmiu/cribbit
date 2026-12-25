@@ -168,6 +168,7 @@ export const useCheckoutRunner = ({
         briefs: cribs.briefs,
         emptyFolder: chatFolder,
         consults: cribs.consults,
+        hires: cribs.hires,
         memories: cribs.memories,
         schedules: cribs.schedules,
         ownTime: {

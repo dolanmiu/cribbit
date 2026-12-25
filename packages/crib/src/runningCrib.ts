@@ -18,6 +18,7 @@ import type {
 
 import type { Larder } from "./food/larder";
 import type { StoredMeal } from "./food/meal";
+import type { StoredHire } from "./hires/hires";
 import type { StoredOrder } from "./orders/order";
 import type { StoredPet } from "./pets/pets";
 import type { PetStock } from "./pets/petSupplies";
@@ -170,6 +171,8 @@ export type RunningCrib = {
   readonly runners: readonly StoredRunner[];
   readonly critters: readonly StoredCritter[];
   readonly tasks: readonly QueuedTask[];
+  /** Which critters work for which, and the offers of it still to be answered. */
+  readonly hires: readonly StoredHire[];
   /** The pieces standing in the crib, where critters cook and use their agents' tools. */
   readonly furniture: readonly StandingPiece[];
   /** The groceries the crib has, which its critters cook with. */

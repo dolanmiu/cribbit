@@ -7,6 +7,7 @@ import { knownAgents } from "../agents/knownAgents";
 import { isDescribed } from "../briefs/briefs";
 import type { TaskWrites } from "../firestore";
 import type { Household, HouseholdCritter, HouseholdStore } from "../firestore/householdStore";
+import { managersOf, type StoredHire, teamOf } from "../hires/hires";
 import { cutTo } from "../runner/reviews";
 import { isLive } from "../runner/runnerDuties";
 import type { CritterGoes } from "./pieceKeeping";
@@ -59,6 +60,10 @@ const aboutOf = (
     : null;
 };
 
+/** Critters at one end of some hires, and what each job is, as an agent reads them. */
+const jobsWith = (hires: readonly StoredHire[], other: "manager" | "hired") =>
+  hires.map((hire) => ({ critter_id: hire[other], job: hire.job }));
+
 /** How a critter stands for work, as an agent reads it. */
 const critterLine = (
   household: Household,
@@ -77,6 +82,8 @@ const critterLine = (
     name: critter.name,
     you: critter.id === own,
     about: aboutOf(household, critter.id, runner?.uid),
+    works_for: jobsWith(managersOf(household.hires, critter.id), "manager"),
+    manages: jobsWith(teamOf(household.hires, critter.id), "hired"),
     takes_tasks: critter.home !== null,
     run_by: runner !== undefined && isLive(runner, nowMs) ? runner.displayName : null,
     status: critter.status,
@@ -103,7 +110,7 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
       description:
         "Lists the critters in the household's Cribbit crib, each the agent of one checkout: its " +
         "id, its name (usually its checkout's folder), what it's there for if anyone has said, " +
-        "whether it takes tasks, whose computer " +
+        "who it works for and manages, whether it takes tasks, whose computer " +
         "runs it now (null when nobody's does, so its tasks wait), its status, what it's " +
         "working on, and the tasks waiting in its queue. `you` marks your own critter.",
       inputSchema: z.object({}),

@@ -310,6 +310,12 @@ export const createFakeCribs = (crib: CribSnapshot = sampleCrib()) => {
       watch: vi.fn<CribStore["consults"]["watch"]>(() => () => {}),
       answer: vi.fn<CribStore["consults"]["answer"]>(async () => {}),
     },
+    // Nor does anyone offer anyone a job.
+    hires: {
+      offer: vi.fn<CribStore["hires"]["offer"]>(async () => {}),
+      answer: vi.fn<CribStore["hires"]["answer"]>(async () => true),
+      end: vi.fn<CribStore["hires"]["end"]>(async () => {}),
+    },
     // Nor does anyone remember anything but what a test has them.
     memories: {
       read: vi.fn<CribStore["memories"]["read"]>(

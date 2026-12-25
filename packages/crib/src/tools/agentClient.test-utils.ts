@@ -1,10 +1,14 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 
+import type { HireAnswer } from "@cribbit/models";
+
 import type { ToolErrands } from "../agents/errands";
+import type { HireStore } from "../firestore/hireStore";
 import type { MemoryStore } from "../firestore/memoryStore";
 import type { BoardCard, BoardLayout, NewLayout } from "../furniture/board";
 import type { NewSheet, Sheet } from "../furniture/sheets";
 import type { Destination, Neighbour } from "../ground/places/toolPlaces";
+import type { StoredHire } from "../hires/hires";
 import type { StoredMemory } from "../memories/memories";
 
 /** A reply from the crib's tools, as an agent reads it. */
@@ -140,4 +144,42 @@ export const memoriesInMemory = () => {
       held.set(critterId, { critterId, text, writtenBy, writtenAtMs: 1 });
     },
   } satisfies Pick<MemoryStore, "read" | "write"> & { held: Map<string, StoredMemory> };
+};
+
+/**
+ * Who works for whom, held in memory. An offer is answered by whatever
+ * `decides` says of it, at once, or never when it says nothing.
+ */
+export const hiresInMemory = (
+  start: readonly StoredHire[] = [],
+  decides: (hire: StoredHire) => HireAnswer | null = () => null,
+) => {
+  const held: { hires: readonly StoredHire[] } = { hires: start };
+  const others = (manager: string, hired: string) =>
+    held.hires.filter((each) => each.manager !== manager || each.hired !== hired);
+
+  return {
+    held,
+    watch: (_cribId, manager, hired, onChange) => {
+      const report = () =>
+        onChange(
+          held.hires.find((each) => each.manager === manager && each.hired === hired) ?? null,
+        );
+      const timer = setInterval(report, 1);
+
+      report();
+
+      return () => clearInterval(timer);
+    },
+    offer: async (_cribId, _uid, { managerAnswer = null, ...offered }) => {
+      const hire = { ...offered, managerAnswer, hiredAnswer: null, offeredAtMs: 1 };
+
+      held.hires = [...others(hire.manager, hire.hired), { ...hire, hiredAnswer: decides(hire) }];
+    },
+    end: async (_cribId, manager, hired) => {
+      held.hires = others(manager, hired);
+    },
+  } satisfies Pick<HireStore, "watch" | "offer" | "end"> & {
+    held: { hires: readonly StoredHire[] };
+  };
 };

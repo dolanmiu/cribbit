@@ -104,6 +104,7 @@ export const sampleCrib = (): InhabitedCrib => {
     sheets: [],
     chats: [],
     consults: [],
+    hires: [],
     purse: startingPurse,
     tallies: startingTallies,
     larder: emptyLarder,

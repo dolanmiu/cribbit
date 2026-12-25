@@ -21,6 +21,17 @@ export { nextStart } from "./schedules/shiftTimes";
 export { shiftWords, startWords } from "./schedules/shiftWords";
 export { isWaitedOn, type StoredConsult } from "./consults/consults";
 export {
+  answerOf,
+  everyoneUnder,
+  type HireSide,
+  type HireStanding,
+  hireStanding,
+  managersOf,
+  type StoredHire,
+  teamOf,
+  whyNotHire,
+} from "./hires/hires";
+export {
   type CritterNeeds,
   findLowestNeed,
   lowBelow,

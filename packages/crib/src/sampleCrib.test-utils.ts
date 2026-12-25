@@ -99,6 +99,7 @@ export const sampleCrib = (): RunningCrib => {
     runners: [],
     critters,
     tasks: [],
+    hires: [],
     furniture: [],
     larder: {},
     pets: [],

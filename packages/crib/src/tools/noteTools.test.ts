@@ -5,6 +5,7 @@ import type { StandingPiece } from "../firestore";
 import {
   boardsInMemory,
   connectAgent,
+  hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
@@ -32,6 +33,7 @@ const connect = async (furniture: readonly StandingPiece[]) => {
       sheets,
       memories: memoriesInMemory(),
       household: { read: vi.fn() },
+      hires: hiresInMemory(),
       tasks: { queue: vi.fn() },
       newId: () => `n${(made += 1)}`,
     }),
