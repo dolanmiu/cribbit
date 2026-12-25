@@ -215,9 +215,15 @@ export const holderOf = (snapshot: StoredSnapshot): [string, string] => {
 
 /** A piece of furniture, as running the crib needs it: what it is and where it stands. */
 export const pieceOf = (snapshot: StoredSnapshot): StandingPiece => {
-  const { kind, at, rotation } = snapshot.data() as FurnitureDocument;
+  const { kind, at, rotation, storey = 0 } = snapshot.data() as FurnitureDocument;
 
-  return { id: snapshot.id, kind, at: { x: at.x, z: at.z }, rotation };
+  return {
+    id: snapshot.id,
+    kind,
+    at: { x: at.x, z: at.z },
+    rotation,
+    ...(storey > 0 ? { storey } : {}),
+  };
 };
 
 /** The meal a critter last made, under the critter's id. */

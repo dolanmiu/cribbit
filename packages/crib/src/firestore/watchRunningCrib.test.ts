@@ -93,6 +93,35 @@ describe("watchRunningCrib", () => {
     expect(crib?.critters.find(({ id }) => id === "clover")?.meal).toBeNull();
   });
 
+  // An agent's tool waits while its critter walks to the piece, so a runner has to know its floor.
+  it("says which floor each piece stands on", () => {
+    seedCrib();
+    const at = { x: 0, z: 5 };
+
+    firestore.docs.set("cribs/crib-1/furniture/chair-1", {
+      kind: "armchair",
+      at,
+      rotation: 0,
+      storey: 0,
+      placedBy: owner.uid,
+    });
+    firestore.docs.set("cribs/crib-1/furniture/shelf-1", {
+      kind: "bookshelf",
+      at,
+      rotation: 1,
+      storey: 2,
+      placedBy: owner.uid,
+    });
+    const { seen, stop } = watch("crib-1");
+
+    stop();
+
+    expect(seen.at(-1)?.furniture).toEqual([
+      { id: "chair-1", kind: "armchair", at, rotation: 0 },
+      { id: "shelf-1", kind: "bookshelf", at, rotation: 1, storey: 2 },
+    ]);
+  });
+
   it("says when the crib it is watching is gone, and reports nothing", () => {
     const { seen, errors } = watch("missing");
 

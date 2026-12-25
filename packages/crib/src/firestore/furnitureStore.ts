@@ -29,6 +29,7 @@ import { furnitureSpecs } from "../furniture/catalogue";
 import type { StandingPiece } from "../runningCrib";
 import { plantingRef, suppliesChange, suppliesRef } from "./petStore";
 import { purseChange, purseOf, purseRef } from "./purse";
+import { pieceOf } from "./readCrib";
 
 /** What one of a piece's hooks shows, and how it was wired up. */
 export type StoredHook = Omit<HookDocument, "setBy" | "setAt"> & {
@@ -50,15 +51,8 @@ const byId = <Item extends { readonly id: string }>(a: Item, b: Item): number =>
  */
 export const furnitureOf = (docs: readonly QueryDocumentSnapshot[]): StandingPiece[] => {
   return docs
-    .map((snapshot) => ({ id: snapshot.id, ...(snapshot.data() as FurnitureDocument) }))
+    .map(pieceOf)
     .filter(({ kind }) => (furnitureKinds as readonly string[]).includes(kind))
-    .map(({ id, kind, at, rotation, storey = 0 }) => ({
-      id,
-      kind,
-      at: { x: at.x, z: at.z },
-      rotation,
-      ...(storey > 0 ? { storey } : {}),
-    }))
     .sort(byId);
 };
 
