@@ -452,6 +452,16 @@ turns to its visitor. `ChatBubbles` puts it ahead of chats and table talk,
 behind a tool that didn't work. `LifeHud/CritterCard/ConsultNote` keeps the
 latest exchange on both critters' cards for an hour, whole.
 
+## Who works for whom
+
+`src/LifeHud/OrgChart` draws the crib's `hires` as an org chart, behind a
+button of its own in the tray. `chartLayout` works out where everyone stands
+from the hires alone, as `spread` untangles each row, so nothing about the
+chart is stored and nobody arranges it. A critter picked there is the one
+picked in the tray. `CritterTeam` beside it has the jobs in full, what an
+offer waits on (`hireWords`) and the form to offer another, and
+`CritterCard/TeamLine` says who a critter works with on its card.
+
 ## Scene
 
 The look is Townscaper's: an inked village in a mirrored sea. `DESIGN.md` says

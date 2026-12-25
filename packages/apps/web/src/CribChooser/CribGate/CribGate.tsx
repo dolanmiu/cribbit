@@ -8,7 +8,7 @@ import type { Account } from "../../account/account";
 import { useSignedIn } from "../../account/AccountContext";
 import { ComputerCheckouts } from "../../checkouts/ComputerCheckouts";
 import { useThisComputer } from "../../checkouts/thisComputer";
-import type { InhabitedCrib, OpenCrib, PieceViews } from "../../crib/cribSnapshot";
+import type { CritterHires, InhabitedCrib, OpenCrib, PieceViews } from "../../crib/cribSnapshot";
 import type { CribStore } from "../../crib/cribStore";
 import { useCribRunner } from "../../crib/runner/useCribRunner";
 import { type CribState, useCrib } from "../../crib/useCrib";
@@ -98,6 +98,16 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
     }),
     [cribs, cribId, uid],
   );
+  const hires = useMemo(
+    (): CritterHires => ({
+      offer: (manager, hired, job) =>
+        cribs.hires.offer(cribId, uid, { offerId: crypto.randomUUID(), manager, hired, job }),
+      end: (manager, hired) => {
+        cribs.hires.end(cribId, manager, hired).catch(reportFailedWrite);
+      },
+    }),
+    [cribs, cribId, uid],
+  );
   const writes = useMemo(
     (): Omit<OpenCrib, "crib" | "queueTask" | "reviewTask"> => ({
       setClock: (clock) => {
@@ -120,6 +130,7 @@ const OpenMeadow = ({ account, crib, cribs }: OpenMeadowProps) => {
       },
       writeMemory: (critterId, text) => cribs.memories.write(cribId, uid, critterId, text),
       views,
+      hires,
       limitFreeWill: async (critterId, dailyLimit) => {
         await cribs.freeWills.change(cribId, uid, critterId, { kind: "limit", dailyLimit });
       },

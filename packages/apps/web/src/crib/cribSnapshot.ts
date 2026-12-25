@@ -12,6 +12,7 @@ import type {
   StoredConsult,
   StoredCritter,
   StoredFreeWill,
+  StoredHire,
   StoredMemory,
   StoredPlanting,
   StoredSchedule,
@@ -80,6 +81,8 @@ export type CribSnapshot = Omit<RunningCrib, "furniture"> & {
   readonly views: readonly StoredView[];
   /** What each critter last asked another, and the answer. */
   readonly consults: readonly StoredConsult[];
+  /** Who works for whom, and every offer of a job that's waiting or was turned down. */
+  readonly hires: readonly StoredHire[];
   /** The acorns finished tasks have earned the crib, less what its furniture cost. */
   readonly purse: Purse;
   /** The work done and looked over that turns up the crib's treasures. */
@@ -104,6 +107,17 @@ export type PieceViews = {
   readonly ask: (view: StoredView, older: string | null) => Promise<string | null>;
   /** Takes a view down for everyone, leaving the piece as it was before it had one. */
   readonly takeDown: (view: StoredView) => Promise<void>;
+};
+
+/** What the signed-in player can do about who works for whom. */
+export type CritterHires = {
+  /**
+   * Suggests `hired` does `job` for `manager`, in place of any earlier offer
+   * between them. Both their agents are asked, so it settles nothing itself.
+   */
+  readonly offer: (manager: string, hired: string, job: string) => Promise<void>;
+  /** Has `hired` not work for `manager` any more, or takes back an offer of it. */
+  readonly end: (manager: string, hired: string) => void;
 };
 
 /** A crib with somebody living in it, which is all the meadow can show. */
@@ -239,4 +253,5 @@ export type OpenCrib = {
   /** Has a critter remember this and nothing else, held to the same person. */
   readonly writeMemory: (critterId: string, text: string) => Promise<void>;
   readonly views: PieceViews;
+  readonly hires: CritterHires;
 };

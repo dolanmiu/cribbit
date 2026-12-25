@@ -1,12 +1,6 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@cribbit/core/ui/components/tooltip";
+import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
 import type { HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
 
 import type { OpenCrib } from "../crib/cribSnapshot";
@@ -21,11 +15,14 @@ import { FlowerCard } from "./FlowerCard/FlowerCard";
 import { RecentreIcon } from "./HudIcon";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
 import { OptionsDialog } from "./OptionsDialog/OptionsDialog";
+import { OrgChart } from "./OrgChart/OrgChart";
+import { OrgChartIcon } from "./OrgChart/OrgChartIcon";
 import { PetCard } from "./PetCard/PetCard";
 import { PieceCard } from "./PieceCard/PieceCard";
 import { PlayPause } from "./PlayPause/PlayPause";
 import { Purse } from "./Purse/Purse";
 import { ShopButtons, type ShopName } from "./ShopButtons/ShopButtons";
+import { ToolButton } from "./ToolButton/ToolButton";
 import { useFoundTreasure } from "./useFoundTreasure";
 
 import "./hudCard.css";
@@ -79,6 +76,7 @@ export type HudMeadow = Pick<
   | "editSchedule"
   | "limitFreeWill"
   | "writeMemory"
+  | "hires"
   | "orderGroceries"
   | "sendCritter"
   | "keepTank"
@@ -163,6 +161,7 @@ export const LifeHud = ({
   const found = useFoundTreasure(meadow.crib);
   const statusMessage = panMessages[panStatus] ?? modeNote ?? found;
   const [shop, setShop] = useState<ShopName | null>(null);
+  const [charted, setCharted] = useState(false);
   const pet = meadow.crib.pets.find(({ id }) => id === chosen.pet) ?? null;
   const showsCritter = chosen.piece === null && chosen.flower === null && pet === null;
 
@@ -190,22 +189,12 @@ export const LifeHud = ({
 
         <div className="life-hud__controls">
           <div className="life-hud__buttons">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label="Recentre camera"
-                    className="life-hud__tool"
-                    onClick={onRecentre}
-                    size="icon-lg"
-                    variant="outline"
-                  />
-                }
-              >
-                <RecentreIcon />
-              </TooltipTrigger>
-              <TooltipContent>Recentre camera</TooltipContent>
-            </Tooltip>
+            <ToolButton label="Recentre camera" onClick={onRecentre}>
+              <RecentreIcon />
+            </ToolButton>
+            <ToolButton label="See who works for whom" onClick={() => setCharted(true)}>
+              <OrgChartIcon />
+            </ToolButton>
             <ShopButtons meadow={meadow} onShopChange={setShop} shop={shop} />
             <OptionsDialog
               addPlugin={meadow.addPlugin}
@@ -218,6 +207,15 @@ export const LifeHud = ({
           </div>
           <ModeSwitch mode={mode} onModeChange={onModeChange} />
         </div>
+        <OrgChart
+          chosen={selected.id}
+          crib={meadow.crib}
+          hires={meadow.hires}
+          household={life.critters}
+          onChoose={chosen.chooseCritter}
+          onOpenChange={setCharted}
+          open={charted}
+        />
 
         {mode === "live" && chosen.piece !== null && (
           <PieceCard
@@ -263,6 +261,7 @@ export const LifeHud = ({
             onFreeWill={meadow.limitFreeWill}
             onMemory={meadow.writeMemory}
             onQueue={meadow.queueTask}
+            onTeam={() => setCharted(true)}
             onReview={meadow.reviewTask}
             onStop={meadow.stopTask}
             onUndo={meadow.undoTask}

@@ -1,0 +1,48 @@
+/* Who would work for the critter, and what they'd do. */
+.offer-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.offer-form :is(select, textarea) {
+  width: 100%;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.offer-form select {
+  height: 2.25rem;
+  padding: 0 0.5rem;
+}
+
+.offer-form textarea {
+  padding: 0.45rem 0.6rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.offer-form textarea::placeholder {
+  color: var(--muted-foreground);
+}
+
+.offer-form :is(select, textarea):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* It holds its line, so a message never shifts the form. */
+.offer-form__note {
+  min-height: 1.45em;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.offer-form__note[data-tone="failed"] {
+  color: var(--bad);
+}

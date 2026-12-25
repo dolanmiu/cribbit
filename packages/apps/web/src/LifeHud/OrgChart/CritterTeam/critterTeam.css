@@ -1,0 +1,24 @@
+/* The critter picked in the chart: its jobs, its team, then the form to find it someone. */
+.critter-team {
+  display: grid;
+  align-content: start;
+  min-height: 0;
+  gap: 1rem;
+  /* Room for a focus ring, and for the scrollbar. */
+  padding: 2px 0.5rem 2px 2px;
+  overflow-y: auto;
+}
+
+.critter-team h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.critter-team .offer-form,
+.critter-team > .hud-card__lede:last-child:not(h3 + *) {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}

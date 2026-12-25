@@ -29,6 +29,7 @@ import { QuietNotice } from "./QuietNotice/QuietNotice";
 import { SchedulePanel } from "./SchedulePanel/SchedulePanel";
 import { taskList } from "./TasksPanel/taskList";
 import { TasksPanel } from "./TasksPanel/TasksPanel";
+import { TeamLine } from "./TeamLine/TeamLine";
 
 import "../hudCard.css";
 import "./critterCard.css";
@@ -49,6 +50,8 @@ type CritterCardProps = {
   onSchedule: (critterId: string, edit: ScheduleEdit) => Promise<void>;
   onFreeWill: (critterId: string, dailyLimit: number) => Promise<void>;
   onMemory: (critterId: string, text: string) => Promise<void>;
+  /** Opens the org chart, to see who the critter works with. */
+  onTeam: () => void;
 };
 
 /** Where a critter's agent runs, or `null` when it has none: only a checkout's critters do. */
@@ -83,7 +86,8 @@ const keepsakesOf = (crib: InhabitedCrib, task: QueuedTask) => {
  * sits above both, so it is answered whichever view is up, and then the
  * earliest of its finished work nobody has looked over yet, one at a time.
  * An agent gone quiet at work is said there too, with a way to stop it. Who
- * the critter is heads the card, since it's what its agent goes by. What it
+ * the critter is heads the card, since it's what its agent goes by, with who it
+ * works with. What it
  * last asked another critter, or was asked, comes after whatever waits on you.
  */
 export const CritterCard = ({
@@ -100,6 +104,7 @@ export const CritterCard = ({
   onSchedule,
   onFreeWill,
   onMemory,
+  onTeam,
 }: CritterCardProps) => {
   const titleId = useId();
   const { account } = useSignedIn();
@@ -147,6 +152,7 @@ export const CritterCard = ({
         </header>
 
         <BriefLine crib={crib} critter={critter} key={critter.id} onBrief={onBrief} />
+        <TeamLine crib={crib} critter={critter} onOpen={onTeam} />
 
         {question !== null && (
           <QuestionPrompt

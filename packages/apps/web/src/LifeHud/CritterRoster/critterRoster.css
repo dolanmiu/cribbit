@@ -3,7 +3,16 @@
  * Unlayered for the same reason as the tray: it restyles shadcn toggles.
  */
 .critter-roster.critter-roster {
+  /* What a portrait wears at its corners, which scrolling would cut off at the edge. */
+  --worn: 0.5rem;
+
   gap: 0.5rem;
+  min-width: 0;
+  margin: calc(var(--worn) * -1);
+  padding: var(--worn);
+  /* A big household scrolls, rather than run over the crib's name. */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .critter-portrait.critter-portrait {
@@ -74,7 +83,7 @@
   display: grid;
   grid-template-columns: minmax(0, auto);
   gap: 0.1rem;
-  min-width: 0;
+  min-width: 5.5rem;
   max-width: 16rem;
 }
 

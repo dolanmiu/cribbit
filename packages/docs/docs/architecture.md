@@ -111,6 +111,7 @@ and the rules are generated from those schemas.
 | `viewAsks/{id}`          | Someone asking for a view to be read now, or an older page of a chat, answered     |
 | `chats/{id}`             | Two critters' agents chatting on the bench, one document per pair                  |
 | `consults/{id}`          | What a critter last asked another, and the answer, one document per critter asking |
+| `hires/{id}`             | One critter working for another, or the offer of it, and what each said to it      |
 | `runners/{id}`           | One copy of Cribbit running the crib, alive while it beats                         |
 | `leases/{critterId}`     | Which runner runs a critter                                                        |
 

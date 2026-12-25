@@ -42,6 +42,7 @@ cribs/{cribId}/schedules/{critterId} ScheduleDocument (when a critter works and 
 cribs/{cribId}/freeWills/{critterId} FreeWillDocument (what a critter does with its own time, and its limit)
 cribs/{cribId}/memories/{critterId}  MemoryDocument (what a critter remembers between tasks)
 cribs/{cribId}/consults/{critterId}  ConsultDocument (what a critter last asked another, and the answer)
+cribs/{cribId}/hires/{hireId}        HireDocument (one critter working for another, or the offer of it)
 cribs/{cribId}/runners/{runnerId}    RunnerDocument (a computer running the crib)
 cribs/{cribId}/leases/{critterId}    LeaseDocument (which runner runs a critter)
 ```
@@ -112,6 +113,10 @@ items, so the rules hold each line to `chatSettings.lineLength` themselves.
 A critter keeps one consult document, under its own id, which its next
 question to another critter writes over. `askId` tells the two apart, so an
 answer never lands on a question it wasn't given to.
+
+A pair of critters keeps one hire document (`hireDocumentId`), named for the
+manager first. It holds each side's answer and never says outright that a
+critter is hired, since that follows from the two of them.
 
 A critter keeps one schedule document, under its own id. Its shifts are a map
 in it, since an agent works them all out at once and a start is marked seen to

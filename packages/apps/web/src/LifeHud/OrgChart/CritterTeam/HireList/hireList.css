@@ -1,0 +1,56 @@
+/* A critter's jobs, or its team's, ruled between. */
+.hire-list h4 {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.hire-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hire-list li {
+  display: grid;
+  align-items: center;
+  padding: 0.5rem 0;
+  column-gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.hire-list li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.hire-list__name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hire-list__job,
+.hire-list__words {
+  margin: 0;
+  grid-column: 1 / -1;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.hire-list__job {
+  font-size: 0.875rem;
+}
+
+.hire-list__words {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.hire-list__words[data-standing="refused"] {
+  color: var(--bad);
+}
