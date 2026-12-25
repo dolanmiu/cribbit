@@ -139,22 +139,23 @@ describe("doorwaysOf", () => {
     expect(canReach(town, middle)).toBe(true);
   });
 
-  it("leaves every house of a crowded town a way in", () => {
+  describe("in a crowded town", () => {
     const paints = ["house teal", "tower poppy", "castle cream"] as const;
     const town = townWith(
       Object.fromEntries(nearPlots.map((plot) => [plot, [paints[(plot * 7) % 3]]])),
     );
-    const plan = floorPlanOf(meadowGrid, town);
-    const blockers = navBlockers(plan);
-
+    const blockers = navBlockers(floorPlanOf(meadowGrid, town));
     // Looking for a way across a whole town takes a while, so every twelfth house speaks for the rest.
-    for (const { plots: rooms } of housesOf(meadowGrid, town).filter((_, nth) => nth % 12 === 0)) {
-      const [first] = rooms;
+    const chosen = housesOf(meadowGrid, town).filter((_, nth) => nth % 12 === 0);
 
-      expect(
-        findPath(blockers, meadowGrounds, { x: 3, z: -1 }, plots[first].middle),
-        `house on plot ${first}`,
-      ).not.toBeNull();
-    }
+    // One house to a test, as a slow computer can't look for them all in the time one has.
+    it.each(chosen.map(({ plots: [first] }) => first))(
+      "leaves the house on plot %i a way in",
+      (plot) => {
+        expect(
+          findPath(blockers, meadowGrounds, { x: 3, z: -1 }, plots[plot].middle),
+        ).not.toBeNull();
+      },
+    );
   });
 });
