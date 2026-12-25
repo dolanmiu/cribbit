@@ -1,4 +1,4 @@
-import type { BooleanFunction } from "./conditions";
+import type { BooleanFunction, NumberFunction } from "./conditions";
 
 /**
  * The functions declared at the database root, as the collection modules see
@@ -18,6 +18,12 @@ export type RootFunctions = {
   readonly isServerEntry: BooleanFunction;
   readonly isHostingServer: BooleanFunction;
   readonly isCribRunner: BooleanFunction;
+  readonly furniturePrice: NumberFunction;
+  readonly groceryPrice: NumberFunction;
+  readonly basketCost: NumberFunction;
+  readonly purseMoves: BooleanFunction;
+  readonly suppliesGrew: BooleanFunction;
+  readonly plantsAddUp: BooleanFunction;
   readonly isUser: BooleanFunction;
   readonly isInvite: BooleanFunction;
   readonly isCrib: BooleanFunction;
