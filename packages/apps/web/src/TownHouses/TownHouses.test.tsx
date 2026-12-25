@@ -94,6 +94,39 @@ describe("TownHouses", () => {
   });
 });
 
+describe("a house opening up", () => {
+  it("says how far it has got, floor by floor, and nothing while it's shut", async () => {
+    const looking: { at: Opening | null } = { at: null };
+    const reached = vi.fn<(id: string, level: number) => void>();
+    const renderer = await ReactThreeTestRenderer.create(
+      <TownHouses
+        flights={[]}
+        onLevel={reached}
+        openingOf={() => looking.at}
+        timeZone={null}
+        town={townWith({ [first]: 2 })}
+      />,
+    );
+    const { name } = renderer.scene.find(namedLike("house ")).props;
+    const levels = () => reached.mock.calls.filter(([id]) => id === name).map(([, level]) => level);
+
+    await renderer.advanceFrames(2, 0.02);
+    expect(levels()).toEqual([]);
+
+    looking.at = inside;
+    await renderer.advanceFrames(2, 0.02);
+    expect(levels().at(-1)).toBe(0);
+
+    looking.at = { floor: 1, capped: false };
+    await renderer.advanceFrames(2, 0.02);
+    expect(levels().at(-1)).toBeGreaterThan(0);
+    expect(levels().at(-1)).toBeLessThan(0.5);
+
+    await renderer.advanceFrames(100, 0.05);
+    expect(levels().at(-1)).toBe(1);
+  });
+});
+
 describe("ChimneySmoke", () => {
   const building = {
     id: "house 1",

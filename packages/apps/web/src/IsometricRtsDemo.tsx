@@ -159,7 +159,7 @@ export const IsometricRtsDemo = ({
     [closeUpOn, live],
   );
   const [houses] = useState(createOpenHouses);
-  const inView = useMemo(() => floorsInView(build.home, houses.openingOf), [build.home, houses]);
+  const inView = useMemo(() => floorsInView(build.home, houses), [build.home, houses]);
   const { flights } = stairsOf(build.shown, crib.furniture);
   // The blurs over critters in the shower or the bath, which the meadow keeps over each.
   const blurs = useMemo(() => new Map<string, HTMLElement>(), []);
@@ -239,6 +239,7 @@ export const IsometricRtsDemo = ({
             <MeadowScenery timeZone={crib.timeZone} town={build.shown.town} />
             <TownHouses
               flights={flights}
+              onLevel={houses.reached}
               openingOf={houses.openingOf}
               timeZone={crib.timeZone}
               town={build.shown.town}

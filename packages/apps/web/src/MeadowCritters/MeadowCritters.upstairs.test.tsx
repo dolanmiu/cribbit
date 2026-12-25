@@ -33,10 +33,12 @@ const calendar = Array.from({ length: 81 }, (_, index): PlacedFurniture => ({
 
 const furniture = [calendar];
 const [seat] = furnishedHome(furniture, home).seats;
-const opened = { floor: null as number | null };
-const inView = floorsInView(home, () =>
-  opened.floor === null ? null : { floor: opened.floor, capped: false },
-);
+/** The floor the house is open at, and how far that one has come out if it's still on its way. */
+const opened = { floor: null as number | null, level: null as number | null };
+const inView = floorsInView(home, {
+  openingOf: () => (opened.floor === null ? null : { floor: opened.floor, capped: false }),
+  levelOf: () => opened.level ?? opened.floor,
+});
 const lived = { built: home, furniture, inView, yard: yardOf(home, furniture, household.length) };
 
 type Drawn = { position: { x: number; y: number; z: number }; visible: boolean };
@@ -83,6 +85,28 @@ describe("MeadowCritters, upstairs", () => {
     expect(pipIs().position.x).toBeCloseTo(seat.at.x, 1);
     expect(pipIs().position.z).toBeCloseTo(seat.at.z, 1);
     expect(pipIs().position.y).toBeCloseTo(storeyHeight, 1);
+  });
+
+  it("never loses sight of a critter that's up the stairs before its floor is out, though a piece waits", async () => {
+    Object.assign(opened, { floor: 1, level: 0.4 });
+
+    const { renderer, pipIs, calendarIs } = await createLived();
+    const seen: boolean[] = [];
+
+    await renderer.update(cloneElement(meadowOn(errand, "f1", furniture), lived));
+
+    for (let frame = 0; frame < 80; frame += 1) {
+      await renderer.advanceFrames(1, 0.1);
+      seen.push(pipIs().visible);
+    }
+
+    expect(pipIs().position.y).toBeCloseTo(storeyHeight, 1);
+    expect(seen).not.toContain(false);
+    expect(calendarIs().visible).toBe(false);
+
+    opened.level = null;
+    await renderer.advanceFrames(1, 0.1);
+    expect(calendarIs().visible).toBe(true);
   });
 
   it("stands a piece on its floor, and leaves it out while that floor's cut away", async () => {
