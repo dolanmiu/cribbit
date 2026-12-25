@@ -14,24 +14,54 @@ import {
   type PlantingDocument,
 } from "@cribbit/models";
 
-import { allOf, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
+import { allOf, call, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
 import { createContentRules } from "./contentRules";
 import { inCrib, paidForPetSupplies } from "./purses";
 import type { RootFunctions } from "./rootFunctions";
 
-/**
- * How many of `kind` the supplies in `data` (rules source) hold: none if
- * there's no count for it, as in supplies stored before the shop sold it.
- */
-const stockIn = (data: string, kind: PetSupplyKind): string => {
-  return `${field<PetSuppliesDocument>(data, "stock")}.get('${kind}', 0)`;
-};
+/** How many of `kind` are in `counts` (rules source): none if it isn't counted, as before the shop sold it. */
+const countIn = (counts: string, kind: PetSupplyKind): string => `${counts}.get('${kind}', 0)`;
 
-/** How many of `kind` grow in the planting at `path` (rules source), none if it isn't there. */
-const plantedIn = (path: string, when: "before" | "after", kind: PetSupplyKind): string => {
+/**
+ * Whether no supply went down between the counts `before` and `after` (rules
+ * source for each), or past the most a crib may hold.
+ */
+export const suppliesGrewFrom = (after: string, before: string): string =>
+  allOf(
+    ...petSupplyKinds.map((kind) =>
+      allOf(
+        `${countIn(after, kind)} is int`,
+        `${countIn(after, kind)} >= ${countIn(before, kind)}`,
+        `${countIn(after, kind)} <= ${mostOfOneSupply}`,
+      ),
+    ),
+  );
+
+/**
+ * Whether every plant counts the same in the crib's supplies and a tank
+ * together, before and after a write (rules source for the counts in each),
+ * so none is made or lost on the way between them.
+ */
+export const plantsAddUpIn = (
+  after: string,
+  before: string,
+  plantedAfter: string,
+  plantedBefore: string,
+): string =>
+  allOf(
+    ...aquaticPlantKinds.map((kind) =>
+      allOf(
+        `${countIn(after, kind)} >= 0`,
+        `${countIn(after, kind)} + ${countIn(plantedAfter, kind)} == ${countIn(before, kind)} + ${countIn(plantedBefore, kind)}`,
+      ),
+    ),
+  );
+
+/** What grows in the planting at `path` (rules source): nothing if it isn't there. */
+const plantedIn = (path: string, when: "before" | "after"): string => {
   const [exists, get] = when === "before" ? ["exists", "get"] : ["existsAfter", "getAfter"];
 
-  return `(${exists}(${path}) ? ${field<PlantingDocument>(`${get}(${path}).data`, "plants")}['${kind}'] : 0)`;
+  return `(${exists}(${path}) ? ${field<PlantingDocument>(`${get}(${path}).data`, "plants")} : {})`;
 };
 
 /** Which pet each food and toy is for, as a rules map. */
@@ -62,31 +92,28 @@ export const createPetSuppliesRules = (root: RootFunctions): IFirestoreRulesMode
     `${field<PetSuppliesDocument>(incoming, "changedBy")} == ${signedInUid}`,
     stampedNow<PetSuppliesDocument>("changedAt"),
   ];
-  const bought = (before: (kind: PetSupplyKind) => string): string =>
+  const stock = field<PetSuppliesDocument>(incoming, "stock");
+  const stockBefore = field<PetSuppliesDocument>(stored, "stock");
+  const bought = (before: string): string =>
     allOf(
       `${change}.kind == 'bought'`,
       `${change}.id == ${signedInUid}`,
-      ...petSupplyKinds.map((kind) =>
-        allOf(
-          `${stockIn(incoming, kind)} is int`,
-          `${stockIn(incoming, kind)} >= ${before(kind)}`,
-          `${stockIn(incoming, kind)} <= ${mostOfOneSupply}`,
-        ),
-      ),
+      call(root.suppliesGrew, stock, before),
       paidForPetSupplies,
     );
   // One check that nothing else moved, rather than one for each supply, keeps
   // a write well inside the thousand expressions the rules may evaluate.
   const onlyMoved = (kinds: string): string =>
-    `${field<PetSuppliesDocument>(incoming, "stock")}.diff(${field<PetSuppliesDocument>(stored, "stock")}).affectedKeys().hasOnly(${kinds})`;
+    `${stock}.diff(${stockBefore}).affectedKeys().hasOnly(${kinds})`;
   const moved = allOf(
     `${change}.kind in ['planted', 'unplanted']`,
     onlyMoved(`[${aquaticPlantKinds.map((kind) => `'${kind}'`).join(", ")}]`),
-    ...aquaticPlantKinds.map((kind) =>
-      allOf(
-        `${stockIn(incoming, kind)} >= 0`,
-        `${stockIn(incoming, kind)} + ${plantedIn(planting, "after", kind)} == ${stockIn(stored, kind)} + ${plantedIn(planting, "before", kind)}`,
-      ),
+    call(
+      root.plantsAddUp,
+      stock,
+      stockBefore,
+      plantedIn(planting, "after"),
+      plantedIn(planting, "before"),
     ),
   );
 
@@ -96,18 +123,15 @@ export const createPetSuppliesRules = (root: RootFunctions): IFirestoreRulesMode
     `{${supplyFor}}[${ate}] == ${field<PetDocument>(petAfter, "species")}`,
     `${ate} in [${petFoodKinds.map((kind) => `'${kind}'`).join(", ")}]`,
     onlyMoved(`[${ate}]`),
-    `${field<PetSuppliesDocument>(stored, "stock")}.get(${ate}, 0) >= 1`,
-    `${field<PetSuppliesDocument>(incoming, "stock")}[${ate}] == ${field<PetSuppliesDocument>(stored, "stock")}[${ate}] - 1`,
+    `${stockBefore}.get(${ate}, 0) >= 1`,
+    `${stock}[${ate}] == ${stockBefore}[${ate}] - 1`,
   );
 
   return createContentRules(root, {
     path: `/${collections.petSupplies}/{suppliesId}`,
     isValid: root.isPetSupplies,
-    onCreate: [...stamped, bought(() => "0")],
-    onUpdate: [
-      ...stamped,
-      `(${bought((kind) => stockIn(stored, kind))}) || (${moved}) || (${eaten})`,
-    ],
+    onCreate: [...stamped, bought("{}")],
+    onUpdate: [...stamped, `(${bought(stockBefore)}) || (${moved}) || (${eaten})`],
     onDelete: ["false"],
   });
 };
