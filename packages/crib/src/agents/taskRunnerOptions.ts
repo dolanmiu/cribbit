@@ -53,7 +53,14 @@ export type TaskRunnerOptions = {
   >;
   readonly tasks: Pick<
     TaskWrites,
-    "setState" | "end" | "heard" | "keepSession" | "answerUndo" | "answerMerge"
+    | "setState"
+    | "end"
+    | "heard"
+    | "keepSession"
+    | "answerUndo"
+    | "answerMerge"
+    | "withdraw"
+    | "askToStop"
   >;
   /**
    * Takes a finished task's changes back where the critter works, when

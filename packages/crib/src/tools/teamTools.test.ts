@@ -14,6 +14,7 @@ import {
   hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
+  taskWritesSeen,
 } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
@@ -52,7 +53,7 @@ const connect = async (
           holders: new Map([["fern", "ferns"]]),
         }),
       },
-      tasks: { queue: vi.fn() },
+      tasks: taskWritesSeen(),
       hires,
       newId: () => "offer-1",
       errands,

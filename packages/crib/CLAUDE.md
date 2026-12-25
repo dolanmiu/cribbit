@@ -50,9 +50,15 @@ Crypto, which both have too.
   still reach it (its runner is live), and `waitingCount` counts the critters
   asking or with work to look over, for the extension's toolbar. `reviews`
   says which finished work awaits a review (`awaitsReview`, `workToReview`),
-  where work sent back goes in the queue (`firstOrder`), what a task's report
-  is (`reportOf`, cut to `limits.report`), and what a follow-up's agent is
-  told of the task before it (`promptFor`). All are pure.
+  where work sent back goes in the queue (`firstOrder`) and what a task's report
+  is (`reportOf`, cut to `limits.report`). `taskPrompt` is what a task's agent
+  is asked (`promptFor`): the work, what came of an earlier try, whose job
+  it's a part of, and the team it could share the work out among. `parts` is
+  a job shared out: its parts (`partsOf`, the latest try at each), which are
+  still to come in (`partsAwaited`), and whether it's to be left alone till
+  they are (`waitsForParts`). `partsNews` tells a manager's agent how they
+  came out, and `pickingUp` says which session a task carries on in. All are
+  pure.
 - `furniture/catalogue.ts` is the shop's catalogue (`furnitureSpecs`): each
   piece's name, the ground it covers, which sides critters walk round, what
   they do there (an agent's step or a need) and the seats they take, in the
@@ -253,7 +259,11 @@ Crypto, which both have too.
   one task over any ACP `Stream`, turning permission requests into
   `PermissionQuestion`s and handing an agent each message from its
   `Inbox` as the next prompt of the same session; `createTaskRunner` takes
-  up the critter's tasks one at a time, each in a `Workplace` of its own
+  up the critter's tasks one at a time (**an agent never waits for its
+  critter's team**: a turn that ends with parts still out puts its job back in
+  the queue with its session, and `nextTask` takes it up once they're in;
+  `createJobs` keeps what a job needs from one go to the next, and stops its
+  parts with it), each in a `Workplace` of its own
   when given one (a crewmate's git worktree), moving each task and the critter's
   status along together, asking in the crib as well as wherever it runs,
   and following what people ask of the task in hand (`steering`: a message
@@ -331,7 +341,10 @@ Crypto, which both have too.
   another critter, marked `queuedBy`, within `sharingLimits`, perhaps
   waiting for other tasks it names in `after`), and asks another critter
   something (`askTools`: `ask_critter`, only for an agent with a critter to
-  walk over), and takes on a team (`teamTools`: `offer_job` and `end_job`). `cribToolsOn` makes them afresh for each agent, on a Firestore
+  walk over), and takes on a team (`teamTools`: `offer_job` and `end_job`) and
+  runs it (`delegateTools` and `partTools`: `delegate`, `send_back`,
+  `tell_part` and `stop_part`, each only for the critter's own job in hand,
+  within `delegationSettings`). `cribToolsOn` makes them afresh for each agent, on a Firestore
   connection, as whoever runs the critter, and `withErrands` wraps every tool so it takes its turn as one of the
   critter's errands: a tool that works at a piece awaits `goTo` first, then
   reads afresh what it's about to change, since the walk took a while. An

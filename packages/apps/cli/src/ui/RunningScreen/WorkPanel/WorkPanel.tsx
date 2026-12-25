@@ -5,6 +5,14 @@ import type { PermissionAnswer, WorkState } from "@cribbit/crib/agents";
 
 import { PermissionPrompt } from "./PermissionPrompt";
 
+/** A job a critter has shared out among its team, and is waiting for. */
+export type SharedJob = {
+  readonly id: string;
+  readonly title: string;
+  /** Who still has parts of it, in words. */
+  readonly waitsFor: string;
+};
+
 type WorkPanelProps = {
   critterName: string;
   work: WorkState;
@@ -12,6 +20,8 @@ type WorkPanelProps = {
   doing?: string | null;
   /** How many more of the critter's tasks are waiting. */
   waiting: number;
+  /** The jobs its team has parts of, which it takes up again once they're in. */
+  sharedOut?: readonly SharedJob[];
   onAnswer: (answer: PermissionAnswer) => void;
   /**
    * Whether the keys answer this critter's question. Only one crewmate's
@@ -26,7 +36,8 @@ type WorkPanelProps = {
 
 /**
  * What one of the checkout's agents is doing: the task under way, its latest
- * steps, and the question it is waiting on. Without an agent set up, it says
+ * steps, the question it is waiting on, and what its critter has out with its
+ * team. Without an agent set up, it says
  * how to set one up instead.
  */
 export const WorkPanel = ({
@@ -34,6 +45,7 @@ export const WorkPanel = ({
   work,
   doing = null,
   waiting,
+  sharedOut = [],
   onAnswer,
   answersHere = true,
   named = false,
@@ -54,7 +66,7 @@ export const WorkPanel = ({
           On a break: {(doing ?? needSpecs[work.onBreak].activity).toLowerCase()}
           {waiting > 0 ? ". The next task waits until it's back." : "."}
         </Text>
-      ) : work.task === null ? (
+      ) : work.task === null && sharedOut.length > 0 ? null : work.task === null ? (
         <Text dimColor>
           No task right now. Give {critterName} one in the meadow, or run cribbit "…" here.
         </Text>
@@ -63,6 +75,11 @@ export const WorkPanel = ({
           Working on: <Text bold>{work.task.title}</Text>
         </Text>
       )}
+      {sharedOut.map(({ id, title, waitsFor }) => (
+        <Text key={id}>
+          Shared out: <Text bold>{title}</Text>, waiting for {waitsFor}
+        </Text>
+      ))}
       {work.activity.map((line, index) => (
         <Text dimColor key={`${index}-${line}`} wrap="truncate-end">
           {line}

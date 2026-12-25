@@ -88,3 +88,39 @@ describe("steering work under way", () => {
     expect(firestore.docs.get(path)).not.toHaveProperty("stop");
   });
 });
+
+describe("steering a job that waits for its parts", () => {
+  const session = { id: "session-1", agent: "claude-acp" };
+
+  /** A job its agent has started, shared out, and put back in the queue. */
+  const waitingJob = async () => {
+    const tasks = createTaskWrites(db);
+
+    storeTask("active");
+    await tasks.keepSession("crib-1", "t1", session);
+    await tasks.setState("crib-1", "t1", "queued");
+
+    return tasks;
+  };
+
+  it("can be told something, or stopped, like work under way", async () => {
+    const tasks = await waitingJob();
+
+    expect(await tasks.tell("crib-1", "t1", { text: "Leave the gas", uid: "sam-uid" })).toBe(true);
+    await tasks.askToStop("crib-1", "t1", "sam-uid");
+
+    expect(firestore.docs.get(path)).toMatchObject({
+      state: "queued",
+      message: { text: "Leave the gas" },
+      stop: { by: "sam-uid" },
+    });
+  });
+
+  it("can't be taken back as if nobody had started on it", async () => {
+    const tasks = await waitingJob();
+
+    await tasks.withdraw("crib-1", "t1");
+
+    expect(firestore.docs.has(path)).toBe(true);
+  });
+});

@@ -24,11 +24,21 @@ export type Steering = {
  * Follows one task under way for what people ask of it. The crib may show
  * a message or a stop more than once before the runner's own writes land,
  * so each message goes to the agent once, by its id, and a stop stops it once.
+ * One left while the task waited for its parts is `inPrompt`: the agent is
+ * woken with it, so it only needs clearing.
  */
-export const createSteering = (actions: SteeringActions): Steering => {
+export const createSteering = (
+  actions: SteeringActions,
+  inPrompt: StoredMessage | null = null,
+): Steering => {
   const inbox = createInbox();
   const handed = new Set<string>();
   let stopped = false;
+
+  if (inPrompt !== null) {
+    handed.add(inPrompt.id);
+    actions.heard(inPrompt);
+  }
 
   return {
     inbox,

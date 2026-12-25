@@ -1,10 +1,8 @@
-import { Button } from "@cribbit/core/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import { type TaskAsks, TaskForm } from "@cribbit/core/ui/critters/TaskForm";
 import { knownAgents } from "@cribbit/crib/agents";
 
 import type { Critter } from "../../../critters/critter";
-import { CloseIcon, StopIcon, UndoIcon } from "../../HudIcon";
+import { TaskLine } from "./TaskLine/TaskLine";
 import type { TaskList } from "./taskList";
 
 import "./tasksPanel.css";
@@ -23,15 +21,12 @@ type TasksPanelProps = {
   onUndo: (taskId: string) => void;
 };
 
-/** What a question to look into says on its row. */
-const justLooking = "Just looking, changing nothing";
-const openingPullRequest = "Opens a pull request when it's done";
-
 /**
  * The selected critter's queue, and where to add to it. Anyone in the crib
  * can give any critter work; its agent picks it up in turn, wherever it runs.
- * A task no agent has started can be taken back; one under way can be
- * stopped, or its agent told something as it works, to change its course.
+ * A task no agent has started can be taken back; one under way, or shared out
+ * among the critter's team, can be stopped, or its agent told something, to
+ * change its course.
  * Finished work's changes can be taken back, which the computer that did it
  * answers, saying what it put back.
  */
@@ -58,91 +53,13 @@ export const TasksPanel = ({
       ) : (
         <ol className="tasks-panel__list">
           {list.rows.map((row) => (
-            <li className="task-row" data-state={row.state} key={row.id}>
-              <span aria-hidden="true" className="task-row__dot" />
-              <span
-                className="task-row__title"
-                title={[
-                  row.from === null ? row.title : `${row.from} asked: ${row.title}`,
-                  row.scout ? justLooking : null,
-                  row.pullRequest ? openingPullRequest : null,
-                  row.agent,
-                  row.after,
-                  row.undo,
-                  row.merge,
-                ]
-                  .filter((line) => line !== null)
-                  .join("\n")}
-              >
-                {row.from === null ? null : (
-                  <span className="task-row__from">{`${row.from} asked`}</span>
-                )}
-                {row.scout ? <span className="task-row__from">{justLooking}</span> : null}
-                {row.pullRequest ? (
-                  <span className="task-row__from">{openingPullRequest}</span>
-                ) : null}
-                {row.agent === null ? null : <span className="task-row__from">{row.agent}</span>}
-                {row.after === null ? null : <span className="task-row__from">{row.after}</span>}
-                {row.undo === null ? null : <span className="task-row__from">{row.undo}</span>}
-                {row.merge === null ? null : <span className="task-row__from">{row.merge}</span>}
-                {row.title}
-              </span>
-              <span className="task-row__state">{row.label}</span>
-              {row.canWithdraw ? (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        aria-label={`Take back "${row.title}"`}
-                        className="task-row__withdraw"
-                        onClick={() => onWithdraw(row.id)}
-                        size="icon-xs"
-                        variant="ghost"
-                      />
-                    }
-                  >
-                    <CloseIcon />
-                  </TooltipTrigger>
-                  <TooltipContent>Take back</TooltipContent>
-                </Tooltip>
-              ) : null}
-              {row.canStop ? (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        aria-label={`Stop "${row.title}"`}
-                        className="task-row__withdraw"
-                        onClick={() => onStop(row.id)}
-                        size="icon-xs"
-                        variant="ghost"
-                      />
-                    }
-                  >
-                    <StopIcon />
-                  </TooltipTrigger>
-                  <TooltipContent>Stop</TooltipContent>
-                </Tooltip>
-              ) : null}
-              {row.canUndo ? (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        aria-label={`Undo "${row.title}"`}
-                        className="task-row__withdraw"
-                        onClick={() => onUndo(row.id)}
-                        size="icon-xs"
-                        variant="ghost"
-                      />
-                    }
-                  >
-                    <UndoIcon />
-                  </TooltipTrigger>
-                  <TooltipContent>Undo its changes</TooltipContent>
-                </Tooltip>
-              ) : null}
-            </li>
+            <TaskLine
+              key={row.id}
+              onStop={onStop}
+              onUndo={onUndo}
+              onWithdraw={onWithdraw}
+              row={row}
+            />
           ))}
         </ol>
       )}

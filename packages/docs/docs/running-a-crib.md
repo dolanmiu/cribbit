@@ -710,6 +710,41 @@ hold one while it waits. The rules let anyone in the crib offer a job or end one
 a critter answer for it, and only an offer made by a manager's own agent come with the manager's
 answer.
 
+### Sharing a job out
+
+A task whose critter manages others tells its agent who they are, what each does, and to share the
+work out only if it's too big or too vague for one agent (`promptFor`). Each part it gives out is a
+task like any other, in the queue of the critter that has it, with two more fields, set as it's
+queued and kept by the rules: `partOf`, the job it's a part of, and `instructions`, what its agent
+needs to know besides the title. The rules let a part be queued only by the runner holding the
+manager, under a job of that manager's which is under way, for a critter that works for it.
+
+A manager's agent never sits waiting, since that would hold one of its computer's turns to run an
+agent, perhaps the one a part needs:
+
+1. When its turn ends with parts still to come in, its job goes back to `queued`, keeping the
+   agent's `session`, what it said and what it has cost so far. Its critter is free.
+2. `nextTask` passes the job over (`waitsForParts`) until every part is settled: done, failed, or
+   held up for good behind work that didn't finish. A message from a person wakes it sooner.
+3. The runner takes the job up again in the same session (`session/load` or `session/resume`) and
+   prompts the agent with how each part came out (`partsNews`). An agent that can't pick its session
+   up is given the whole job afresh, with the same news.
+4. The agent finishes the job, or sends parts back or gives out more, and ends its turn again.
+
+A part's report goes to the manager, so it doesn't wait for a person to look it over
+(`awaitsReview`). A part with a pull request does once the job at the top is over, since the rules
+let nobody but a person merge one, and so does a part that ended after that job did, which no agent
+is left to read.
+
+Stopping a job stops all of it. The manager's runner takes back the parts nobody has started and
+asks for the rest to stop, and each of those does the same for its own parts. A job that a runner
+left behind goes back in the queue if it has parts, rather than fail, since the parts carry on
+without it.
+
+`delegationSettings` in `@cribbit/models` holds the limits: 20 parts to a job, and work handed down
+4 times. Tasks stored before this lack `partOf` and `instructions`, which read as `null`, and each
+write fills them in.
+
 ### Hooks
 
 Some furniture shows things from outside the crib: a calendar what's on today, a letterbox how

@@ -1,6 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
-import { Client } from "@modelcontextprotocol/client";
-import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+
+import { useCribTools } from "./cribTool.ts";
 
 /** How every task about a view names its piece, and what comes after it. */
 const aboutView = /^.*with show_view \(piece ([^)]+)\): (.*)$/m;
@@ -17,24 +17,8 @@ export const isAboutView = (prompt: string): boolean => aboutView.test(prompt);
 export const buildView = async (prompt: string, servers: readonly McpServer[]): Promise<string> => {
   const [line = "", furnitureId = "", asked = ""] = aboutView.exec(prompt) ?? [];
   const field = line.includes("Mend the view") ? "heading" : "subject";
-  const tools = servers.find(({ name }) => name === "cribbit");
-
-  if (tools === undefined || !("command" in tools)) {
-    return "I wasn't given the crib's tools.";
-  }
-
-  const client = new Client({ name: "scripted", version: "1.0.0" });
-
-  await client.connect(
-    new StdioClientTransport({
-      command: tools.command,
-      args: [...tools.args],
-      env: Object.fromEntries(tools.env.map(({ name, value }) => [name, value])),
-    }),
-  );
-
-  try {
-    const { content } = await client.callTool({
+  const said = await useCribTools(servers, [
+    {
       name: "show_view",
       arguments: {
         furniture_id: furnitureId,
@@ -47,10 +31,8 @@ export const buildView = async (prompt: string, servers: readonly McpServer[]): 
           blocks: [{ kind: "list", data: `{ "items": post.letters.{ "title": ${field} } }` }],
         },
       },
-    });
+    },
+  ]);
 
-    return content.map((block) => (block.type === "text" ? block.text : "")).join("");
-  } finally {
-    await client.close();
-  }
+  return said.join("");
 };

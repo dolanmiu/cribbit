@@ -1,5 +1,6 @@
 import { consultSettings } from "@cribbit/models";
 
+import { workLeft } from "../runner/partsNews";
 import { cutTo } from "../runner/reviews";
 import type { RunningCrib } from "../runningCrib";
 
@@ -63,6 +64,32 @@ const workOf = ({ tasks }: Pick<RunningCrib, "tasks">, critterId: string): strin
     );
 
 /**
+ * The part of `manager`'s work that `hired` is at, if any, and the job it's
+ * from, since whoever's asked about a part is most often who gave it out.
+ */
+const partGiven = (
+  { tasks }: Pick<RunningCrib, "tasks">,
+  manager: string,
+  hired: string,
+): string[] => {
+  const part = tasks.find(
+    ({ critterId, queuedBy, partOf, state }) =>
+      critterId === hired &&
+      queuedBy === manager &&
+      partOf !== null &&
+      (state === "active" || state === "blocked"),
+  );
+  const job = tasks.find(({ id }) => id === part?.partOf);
+
+  return part === undefined
+    ? []
+    : [
+        `They work for you, and are at a part of your work you gave them: ${workLeft(part)}`,
+        ...(job === undefined ? [] : [`It's a part of this job of yours: ${workLeft(job)}`]),
+      ];
+};
+
+/**
  * What the agent of the critter asked is given to answer `consult`. It goes
  * by who it is (its system prompt), what it remembers and what it did lately,
  * all of which the household can read already, and nothing else: it has no
@@ -84,6 +111,7 @@ export const consultPrompt = (
   return [
     `You're ${nameOf(consult.to)}, a critter in a Cribbit household where each critter is an AI agent. ${asker}, another critter's agent, has walked over to your desk to ask you something:`,
     consult.question,
+    ...partGiven(crib, consult.to, consult.from),
     memory === null
       ? "You don't remember anything from earlier tasks."
       : `What you remember from earlier tasks:\n\n${memory}`,

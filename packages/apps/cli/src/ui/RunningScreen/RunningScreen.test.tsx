@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { WorkState } from "@cribbit/crib/agents";
 import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import type { Steered, Steering, TerminalStep } from "../../terminalSession";
 import { TerminalScreen } from "../TerminalScreen";
@@ -154,5 +155,37 @@ describe("steering the work under way from the terminal", () => {
     await vi.waitFor(() => expect(busy.lastFrame()).toContain(`[t] Tell ${pip.name} something`));
     expect(onSteer).not.toHaveBeenCalled();
     expect(busy.onSteer).not.toHaveBeenCalled();
+  });
+});
+
+describe("a job shared out among a critter's team", () => {
+  const job = {
+    ...olderTaskDefaults,
+    id: "job",
+    critterId: pip.id,
+    title: "Sort the bills out",
+    state: "queued",
+    order: 90,
+    updatedAtMs: 0,
+    session: { id: "session-1", agent: "claude-acp" },
+  } as const;
+  const part = {
+    ...job,
+    id: "part",
+    critterId: clover.id,
+    title: "Read the meter",
+    session: null,
+    queuedBy: pip.id,
+    partOf: "job",
+  } as const;
+
+  it("says who it waits for, rather than that there's nothing to do", () => {
+    const resting: WorkState = { ...working("rest"), task: null };
+    const step = runningStep(resting) as Extract<TerminalStep, { kind: "running" }>;
+    const { lastFrame } = screen({ ...step, crib: { ...step.crib, tasks: [job, part] } });
+
+    expect(lastFrame()).toContain(`Shared out: Sort the bills out, waiting for ${clover.name}`);
+    expect(lastFrame()).not.toContain("No task right now");
+    expect(lastFrame()).not.toContain("more task");
   });
 });

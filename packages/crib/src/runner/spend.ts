@@ -13,6 +13,34 @@ export const spentSince = (startedMs: number, said: AgentSpend | undefined): Tas
   cost: said?.cost ?? null,
 });
 
+/**
+ * Costs added up, in the currency the first says, since two can't be added
+ * together; `null` where nobody said any.
+ */
+export const addCosts = (said: readonly (SpendCost | null)[]): SpendCost | null => {
+  const costs = said.filter((cost) => cost !== null);
+  const currency = costs[0]?.currency;
+
+  return currency === undefined
+    ? null
+    : {
+        amount: costs
+          .filter((cost) => cost.currency === currency)
+          .reduce((sum, { amount }) => sum + amount, 0),
+        currency,
+      };
+};
+
+/** What two stretches of work on one task cost between them. */
+export const addSpends = (before: TaskSpend, since: TaskSpend): TaskSpend => ({
+  seconds: before.seconds + since.seconds,
+  tokens:
+    before.tokens === null && since.tokens === null
+      ? null
+      : (before.tokens ?? 0) + (since.tokens ?? 0),
+  cost: addCosts([before.cost, since.cost]),
+});
+
 /** How long an agent worked, briefly: "under a minute", "12 min", "1 h 30 min". */
 const timeWords = (seconds: number): string => {
   const minutes = Math.round(seconds / 60);

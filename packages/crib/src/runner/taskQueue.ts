@@ -6,6 +6,7 @@ import { critterNeedsAt } from "../needs/needsAt";
 import { breaksOf, findNeglectedNeed, mayStartBreak } from "../needs/passMinute";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import { awaitedBy } from "./awaited";
+import { waitsForParts } from "./parts";
 
 const byOrder = (a: QueuedTask, b: QueuedTask): number => a.order - b.order;
 
@@ -17,12 +18,24 @@ const tasksOf = (crib: RunningCrib, critterId: string): QueuedTask[] => {
 /**
  * The task a critter should take up next: its first one still waiting that
  * waits for no other work, if any. One held up by another critter's work is
- * passed over until that's done, so the rest of the queue keeps moving.
+ * passed over until that's done, so the rest of the queue keeps moving, and
+ * so is a job whose parts are still to come in, or that someone has stopped
+ * as it waited for them. `passesOver` leaves out any its runner has already
+ * seen to, which the crib may not show yet.
  */
-export const nextTask = (crib: RunningCrib, critterId: string): QueuedTask | null => {
+export const nextTask = (
+  crib: RunningCrib,
+  critterId: string,
+  passesOver: (task: QueuedTask) => boolean = () => false,
+): QueuedTask | null => {
   return (
     tasksOf(crib, critterId).find(
-      (task) => task.state === "queued" && awaitedBy(task, crib).length === 0,
+      (task) =>
+        task.state === "queued" &&
+        task.stop === null &&
+        !passesOver(task) &&
+        awaitedBy(task, crib).length === 0 &&
+        !waitsForParts(task, crib),
     ) ?? null
   );
 };

@@ -1,45 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { limits, olderTaskDefaults } from "@cribbit/models";
+import { limits } from "@cribbit/models";
 
-import type { QueuedTask } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
 import {
   awaitsReview,
   firstOrder,
-  firstTryOf,
   mergesWhenAccepted,
-  promptFor,
   reportOf,
   stoppedReport,
   workToReview,
 } from "./reviews";
+import { finished, part, task } from "./tasks.test-utils";
 
-const task = (id: string, more: Partial<QueuedTask> = {}): QueuedTask => ({
-  id,
-  critterId: "pip",
-  title: `Task ${id}`,
-  state: "queued",
-  order: 0,
-  updatedAtMs: 0,
-  ...olderTaskDefaults,
-  ...more,
-});
-
-const finished = (id: string, more: Partial<QueuedTask> = {}): QueuedTask =>
-  task(id, { state: "done", report: "Done it.", ...more });
+/** No other work in the crib. */
+const alone = { tasks: [] };
 
 describe("awaitsReview", () => {
   it("asks for a look at work that ended with something said and nobody's verdict", () => {
-    expect(awaitsReview(finished("a"))).toBe(true);
-    expect(awaitsReview(finished("b", { state: "failed" }))).toBe(true);
+    expect(awaitsReview(finished("a"), alone)).toBe(true);
+    expect(awaitsReview(finished("b", { state: "failed" }), alone)).toBe(true);
   });
 
   it("doesn't ask of work under way, work nobody said anything of, or work looked over", () => {
-    expect(awaitsReview(task("a", { state: "active", report: "Halfway." }))).toBe(false);
-    expect(awaitsReview(finished("b", { report: null }))).toBe(false);
+    expect(awaitsReview(task("a", { state: "active", report: "Halfway." }), alone)).toBe(false);
+    expect(awaitsReview(finished("b", { report: null }), alone)).toBe(false);
     expect(
-      awaitsReview(finished("c", { review: { verdict: "accepted", by: "sam", atMs: 1 } })),
+      awaitsReview(finished("c", { review: { verdict: "accepted", by: "sam", atMs: 1 } }), alone),
     ).toBe(false);
   });
 
@@ -50,10 +37,43 @@ describe("awaitsReview", () => {
       stop: { by: "sam", atMs: 1 },
     });
 
-    expect(awaitsReview(stopped)).toBe(false);
+    expect(awaitsReview(stopped, alone)).toBe(false);
     expect(stopped.report).toBe(
       "Stopped before it finished, so its changes may be half made. Its agent had said:\n\nHalfway through the clock.",
     );
+  });
+});
+
+describe("awaitsReview, of a part of a manager's job", () => {
+  const report = { state: "done", report: "It's £1,840." } as const;
+
+  it("leaves it to the manager, and people hear of the whole job", () => {
+    const done = part("a", { ...report, updatedAtMs: 5 });
+    const pullRequest = part("b", { ...report, pullRequest: true, updatedAtMs: 5 });
+    const underWay = { tasks: [task("job", { state: "active", updatedAtMs: 1 })] };
+    const over = { tasks: [finished("job", { updatedAtMs: 9 })] };
+
+    expect(awaitsReview(done, underWay)).toBe(false);
+    expect(awaitsReview(pullRequest, underWay)).toBe(false);
+    expect(awaitsReview(done, over)).toBe(false);
+  });
+
+  it("asks a person once the job's over, of a pull request, or of a part that came in too late", () => {
+    const over = { tasks: [finished("job", { updatedAtMs: 9 })] };
+
+    expect(awaitsReview(part("a", { ...report, pullRequest: true, updatedAtMs: 5 }), over)).toBe(
+      true,
+    );
+    expect(awaitsReview(part("b", { ...report, updatedAtMs: 12 }), over)).toBe(true);
+    expect(awaitsReview(part("c", report), { tasks: [] })).toBe(true);
+  });
+
+  it("waits for what a person asked for, however far down the part is", () => {
+    const middle = finished("middle", { partOf: "job", updatedAtMs: 6 });
+    const deep = part("deep", { ...report, partOf: "middle", pullRequest: true, updatedAtMs: 5 });
+
+    expect(awaitsReview(deep, { tasks: [middle, task("job", { state: "queued" })] })).toBe(false);
+    expect(awaitsReview(deep, { tasks: [middle, finished("job", { updatedAtMs: 9 })] })).toBe(true);
   });
 });
 
@@ -115,103 +135,5 @@ describe("reportOf", () => {
     expect(reportOf({ ok: false, summary: "Stopped before it finished." })).toBe(
       "Stopped before it finished.",
     );
-  });
-});
-
-describe("promptFor", () => {
-  it("asks for new work in its own words, then to read and keep what its critter remembers", () => {
-    expect(promptFor(task("a", { title: "Fix the flaky test" }), { tasks: [], critters: [] })).toBe(
-      "Fix the flaky test\n\nBefore you start, read what you remember from earlier tasks with " +
-        "read_memory. Before you end, if you learned something a later task would want to know, " +
-        "keep it with write_memory.",
-    );
-  });
-
-  it("says it can ask the others, where another critter has an agent to answer", () => {
-    const { critters, tasks } = sampleCrib();
-    const housing = (homes: Record<string, string>) => ({
-      tasks,
-      critters: critters.map((critter) => ({ ...critter, home: homes[critter.id] ?? null })),
-    });
-    const mine = task("a", { critterId: "pip" });
-
-    expect(promptFor(mine, housing({ pip: "h1", bramble: "h2" }))).toMatch(/ask_critter asks one/);
-    expect(promptFor(mine, housing({ pip: "h1" }))).not.toMatch(/ask_critter/);
-  });
-
-  it("tells the agent which critter's agent queued work for it", () => {
-    const crib = sampleCrib();
-    const [pip] = crib.critters;
-    const asked = task("a", { title: "Add the API route", queuedBy: pip.id });
-
-    expect(promptFor(asked, crib)).toMatch(
-      new RegExp(
-        `^${pip.name}, another critter's agent in this Cribbit household, queued this task for you: Add the API route\n\n`,
-      ),
-    );
-  });
-
-  it("tells a follow-up's agent what the earlier work was, what came of it, and what's left", () => {
-    const earlier = finished("a", {
-      title: "Fix the flaky test",
-      state: "failed",
-      report: "Ran out of room.",
-    });
-    const prompt = promptFor(task("b", { title: "Try a smaller fix", followUpOf: "a" }), {
-      tasks: [earlier],
-      critters: [],
-    });
-
-    expect(prompt).toContain("The earlier task was: Fix the flaky test");
-    expect(prompt).toContain("It didn't finish:\n\nRan out of room.");
-    expect(prompt).toContain("Look at what it left before you start");
-    expect(prompt).toContain("What's left to do: Try a smaller fix");
-  });
-
-  it("asks a follow-up of finished work to carry on, with nothing to look for first", () => {
-    const prompt = promptFor(task("b", { title: "Cover the timer too", followUpOf: "a" }), {
-      tasks: [finished("a", { title: "Fix the flaky test", report: "Fixed the race." })],
-      critters: [],
-    });
-
-    expect(prompt).toContain("When it finished, its agent said:\n\nFixed the race.");
-    expect(prompt).not.toContain("Look at what it left");
-  });
-
-  it("passes on a message the earlier work's agent never heard", () => {
-    const earlier = finished("a", {
-      state: "failed",
-      report: "Cut short.",
-      message: { id: "m1", text: "Use the fake clock", by: "sam", atMs: 5 },
-    });
-    const prompt = promptFor(task("b", { title: "Fix the flaky test", followUpOf: "a" }), {
-      tasks: [earlier],
-      critters: [],
-    });
-
-    expect(prompt).toContain(
-      "Someone also told its agent this, which it never heard: Use the fake clock",
-    );
-  });
-});
-
-describe("firstTryOf", () => {
-  it("goes back along the work a follow-up takes up again to its first try", () => {
-    const tasks = [
-      finished("a", { state: "failed" }),
-      finished("b", { followUpOf: "a" }),
-      task("c", { followUpOf: "b" }),
-    ];
-
-    expect(firstTryOf(tasks[2], { tasks }).id).toBe("a");
-    expect(firstTryOf(tasks[0], { tasks }).id).toBe("a");
-  });
-
-  it("stops at the earliest try the crib still has, and never goes round in a loop", () => {
-    const gone = task("c", { followUpOf: "long-gone" });
-    const looped = [task("x", { followUpOf: "y" }), task("y", { followUpOf: "x" })];
-
-    expect(firstTryOf(gone, { tasks: [gone] }).id).toBe("c");
-    expect(firstTryOf(looped[0], { tasks: looped }).id).toBe("y");
   });
 });

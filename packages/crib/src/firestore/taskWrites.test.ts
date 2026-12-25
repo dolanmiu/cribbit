@@ -246,7 +246,7 @@ describe("createTaskWrites", () => {
     expect(undoOf()).toMatchObject({ by: "sam-uid", said: null });
   });
 
-  it("keeps the conversation of work under way, once", async () => {
+  it("keeps the conversation the agent of work under way has open", async () => {
     const tasks = createTaskWrites(db);
     const session = { id: "session-1", agent: "claude-acp" };
 
@@ -263,9 +263,15 @@ describe("createTaskWrites", () => {
 
     await tasks.setState("crib-1", "t1", "active");
     await tasks.keepSession("crib-1", "t1", session);
-    await tasks.keepSession("crib-1", "t1", { ...session, id: "session-2" });
 
     expect(firestore.docs.get("cribs/crib-1/tasks/t1")).toMatchObject({ session });
+
+    // An agent that couldn't pick that one up opens another.
+    await tasks.keepSession("crib-1", "t1", { ...session, id: "session-2" });
+
+    expect(firestore.docs.get("cribs/crib-1/tasks/t1")).toMatchObject({
+      session: { id: "session-2" },
+    });
   });
 
   it("takes back a task that still waits, but not one under way", async () => {

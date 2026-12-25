@@ -33,6 +33,8 @@ export type Critter = AgentSummary & {
   doing: string | null;
   /** Whether finished work of its waits for someone to look it over; absent for none. */
   toLookOver?: boolean;
+  /** Whether critters that work for it are still at parts of its work; absent for none. */
+  teamAtWork?: boolean;
 };
 
 /** A household always has someone in it, so the HUD always has a critter in view. */

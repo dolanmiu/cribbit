@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { statusLabelOf } from "@cribbit/core/domain";
+import { statusLabelOf, statusToneOf } from "@cribbit/core/domain";
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
 import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
@@ -74,7 +74,7 @@ export const CritterRoster = ({ critters, selected, onSelect }: CritterRosterPro
                     )}
                     className="critter-portrait"
                     data-species={critter.species}
-                    data-status={critter.status}
+                    data-status={statusToneOf(critter)}
                     value={critter.id}
                   />
                 }
@@ -96,7 +96,7 @@ export const CritterRoster = ({ critters, selected, onSelect }: CritterRosterPro
       <div className="critter-caption">
         <p className="critter-caption__name">
           <span className="critter-caption__who">{selected.name}</span>
-          <span className="critter-caption__status" data-status={selected.status}>
+          <span className="critter-caption__status" data-status={statusToneOf(selected)}>
             {selectedStatus}
           </span>
         </p>

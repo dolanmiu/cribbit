@@ -9,6 +9,7 @@ import {
   hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
+  taskWritesSeen,
 } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
@@ -62,7 +63,7 @@ const connect = async () => {
         })),
       },
       hires: hiresInMemory(),
-      tasks: { queue: vi.fn() },
+      tasks: taskWritesSeen(),
       newId: () => `id-${(made += 1)}`,
       errands,
     }),

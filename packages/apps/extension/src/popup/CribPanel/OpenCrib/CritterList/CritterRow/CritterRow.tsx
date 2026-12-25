@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import { statusLabelOf } from "@cribbit/core/domain";
+import { statusLabelOf, statusToneOf } from "@cribbit/core/domain";
 import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
 import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
 import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
@@ -15,6 +15,8 @@ type CritterRowProps = {
   readonly critter: StoredCritter;
   /** The task it is on, or next to do, in a line. */
   readonly task: string;
+  /** Whether critters that work for it are still at parts of its work. */
+  readonly teamAtWork: boolean;
   /** What it is asking, while an answer can still reach it; `null` otherwise. */
   readonly question: AgentQuestion | null;
   /** The earliest of its finished work waiting to be looked over, and how much more; `null` for none. */
@@ -41,6 +43,7 @@ type CritterRowProps = {
 export const CritterRow = ({
   critter,
   task,
+  teamAtWork,
   question,
   review,
   open,
@@ -50,9 +53,10 @@ export const CritterRow = ({
   onReview,
 }: CritterRowProps) => {
   const formId = useId();
+  const glanced = { ...critter, toLookOver: review !== null, teamAtWork };
 
   return (
-    <li className="critter-row" data-status={critter.status}>
+    <li className="critter-row" data-status={statusToneOf(glanced)}>
       <button
         aria-controls={formId}
         aria-expanded={open}
@@ -67,9 +71,7 @@ export const CritterRow = ({
         <span className="critter-row__text">
           <span className="critter-row__name">
             {critter.name}
-            <span className="critter-row__status">
-              {statusLabelOf({ ...critter, toLookOver: review !== null })}
-            </span>
+            <span className="critter-row__status">{statusLabelOf(glanced)}</span>
           </span>
           <span className="critter-row__task">{task}</span>
         </span>

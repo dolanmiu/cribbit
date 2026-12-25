@@ -89,6 +89,13 @@
   max-width: 16rem;
 }
 
+/* With room for it, enough for a name and a short status such as "Needs you". */
+@media (min-width: 1100px) {
+  .critter-caption {
+    min-width: 9rem;
+  }
+}
+
 .critter-caption p {
   margin: 0;
 }

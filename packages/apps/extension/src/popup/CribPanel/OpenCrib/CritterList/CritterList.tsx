@@ -3,6 +3,7 @@ import { useState } from "react";
 import { currentTask } from "@cribbit/core/domain";
 import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
 import {
+  isTeamAtWork,
   mergesWhenAccepted,
   openQuestion,
   type QueuedTask,
@@ -72,6 +73,7 @@ export const CritterList = ({ crib, nowMs, onQueue, onAnswer, onReview }: Critte
                   }
             }
             task={currentTask(crib.tasks, critter.id)}
+            teamAtWork={isTeamAtWork(critter.id, crib)}
           />
         );
       })}

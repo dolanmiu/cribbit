@@ -114,6 +114,10 @@ A critter keeps one consult document, under its own id, which its next
 question to another critter writes over. `askId` tells the two apart, so an
 answer never lands on a question it wasn't given to.
 
+A part of a manager's job is a task document like any other, which names the
+job in `partOf` and never the other way round, so giving parts out never
+touches the job. How a job stands follows from its parts, and is never stored.
+
 A pair of critters keeps one hire document (`hireDocumentId`), named for the
 manager first. It holds each side's answer and never says outright that a
 critter is hired, since that follows from the two of them.

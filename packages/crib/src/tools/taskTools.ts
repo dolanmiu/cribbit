@@ -1,9 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { limits, mostWaitedFor } from "@cribbit/models";
+import { limits } from "@cribbit/models";
 
-import { knownAgents } from "../agents/knownAgents";
 import { isDescribed } from "../briefs/briefs";
 import type { TaskWrites } from "../firestore";
 import type { Household, HouseholdCritter, HouseholdStore } from "../firestore/householdStore";
@@ -12,6 +11,7 @@ import { cutTo } from "../runner/reviews";
 import { isLive } from "../runner/runnerDuties";
 import type { CritterGoes } from "./pieceKeeping";
 import { said } from "./said";
+import { askProblem, lastInQueue, takerProblem, taskAskFields, waitingAtMost } from "./taskAsk";
 
 /** Who the task tools act for, and where they read the household and queue its work. */
 export type TaskToolsContext = CritterGoes & {
@@ -35,11 +35,8 @@ export const sharingLimits = {
   /** The most tasks one agent queues, across everything it does with one set of tools. */
   queuedByOneAgent: 10,
   /** How many tasks may wait for a critter before agents stop adding to its queue. */
-  waitingAtMost: 20,
+  waitingAtMost,
 } as const;
-
-/** The agents a task may ask for, by name, as an agent names them. */
-const agentIds = knownAgents.map(({ id }) => id).join(", ");
 
 /** How much of what a critter is there for an agent reads, choosing who to ask or give work. */
 const aboutLength = 300;
@@ -153,34 +150,14 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         title: z
           .string()
           .describe(`The task, as its agent will read it, in up to ${limits.title} characters`),
-        after: z
-          .array(z.string())
-          .optional()
-          .describe(
-            `Up to ${mostWaitedFor} tasks it waits for, by the task_id queue_task gave back: ` +
-              "it isn't started until each is done, whichever critter does it",
-          ),
-        agent: z
-          .string()
-          .optional()
-          .describe(
-            `The agent that does it, one of ${agentIds}; left out, the critter's own agent does`,
-          ),
-        scout: z
-          .boolean()
-          .optional()
-          .describe("True for a question to look into, which its agent answers changing nothing"),
-        pull_request: z
-          .boolean()
-          .optional()
-          .describe("True to have the work pushed and opened as a pull request once it's done"),
+        ...taskAskFields,
       }),
     },
-    async ({ critter_id, title, after = [], agent, scout = false, pull_request = false }) => {
-      const words = title.trim();
+    async ({ critter_id, ...ask }) => {
+      const problem = askProblem(ask);
 
-      if (words.length === 0 || words.length > limits.title) {
-        return said(`Say what to do in 1 to ${limits.title} characters.`, true);
+      if (problem !== null) {
+        return said(problem, true);
       }
 
       if (queued >= sharingLimits.queuedByOneAgent) {
@@ -190,47 +167,13 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
         );
       }
 
-      if (agent !== undefined && !knownAgents.some(({ id }) => id === agent)) {
-        return said(`There's no agent called "${agent}". Name one of ${agentIds}.`, true);
-      }
-
-      if (scout && pull_request) {
-        return said("A scout task changes nothing, so it has no pull request to open.", true);
-      }
-
+      const { title, after = [], agent, scout = false, pull_request = false } = ask;
       const waitsFor = [...new Set(after)];
-
-      if (waitsFor.length > mostWaitedFor) {
-        return said(`A task waits for at most ${mostWaitedFor} others.`, true);
-      }
-
       const read = await household.read(cribId);
-      const unknown = waitsFor.find((id) => !read.tasks.some((task) => task.id === id));
+      const cannot = takerProblem(read, critter_id, waitsFor);
 
-      if (unknown !== undefined) {
-        return said(
-          `No task has the id ${unknown}: name tasks by the task_id you were given.`,
-          true,
-        );
-      }
-
-      const critter = read.critters.find(({ id }) => id === critter_id);
-
-      if (critter === undefined) {
-        return said(`No critter has the id ${critter_id}: list_critters lists them.`, true);
-      }
-
-      if (critter.home === null) {
-        return said(`${critter.name} has no agent, so nobody would take the task up.`, true);
-      }
-
-      const theirs = read.tasks.filter((task) => task.critterId === critter.id);
-
-      if (theirs.filter(({ state }) => state === "queued").length >= sharingLimits.waitingAtMost) {
-        return said(
-          `${critter.name} already has ${sharingLimits.waitingAtMost} tasks waiting: let it catch up first.`,
-          true,
-        );
+      if (cannot !== null) {
+        return said(cannot, true);
       }
 
       const id = newId();
@@ -239,9 +182,9 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
       await goTo?.({ yard: "task-board" });
       await tasks.queue(cribId, {
         id,
-        critterId: critter.id,
-        title: words,
-        order: Math.max(-1, ...theirs.map(({ order }) => order)) + 1,
+        critterId: critter_id,
+        title: title.trim(),
+        order: lastInQueue(read, critter_id),
         createdBy: uid,
         queuedBy: critterId,
         after: waitsFor,
@@ -251,7 +194,7 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
       });
       queued += 1;
 
-      return said(JSON.stringify({ task_id: id, critter_id: critter.id }));
+      return said(JSON.stringify({ task_id: id, critter_id }));
     },
   );
 };

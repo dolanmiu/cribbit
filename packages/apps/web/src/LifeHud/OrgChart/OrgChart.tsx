@@ -48,7 +48,7 @@ export const OrgChart = ({
           <div>
             <DialogTitle className="hud-head__name">Who works for whom</DialogTitle>
             <DialogDescription className="hud-head__note">
-              A critter can have a team of its own, and more than one manager.
+              Give a manager something big, and it shares it out among its team.
             </DialogDescription>
           </div>
           <DialogClose
@@ -65,7 +65,13 @@ export const OrgChart = ({
           </DialogClose>
         </header>
         <div className="org-chart__body">
-          <ChartWeb chosen={chosen} hires={crib.hires} household={household} onChoose={onChoose} />
+          <ChartWeb
+            chosen={chosen}
+            hires={crib.hires}
+            household={household}
+            onChoose={onChoose}
+            tasks={crib.tasks}
+          />
           <CritterTeam crib={crib} critterId={chosen} hires={hires} />
         </div>
       </DialogContent>

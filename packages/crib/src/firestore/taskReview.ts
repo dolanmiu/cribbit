@@ -27,6 +27,10 @@ export type TaskReviewing = {
     readonly id: string;
     readonly title: string;
     readonly order: number;
+    /** What its agent needs to know beyond the title; left out when the title says it all. */
+    readonly instructions?: string;
+    /** The job it's a part of now, where its manager is on another try at that; the same one if left out. */
+    readonly partOf?: string;
   } | null;
 };
 
@@ -90,6 +94,10 @@ export const reviewTask =
           updatedAt: now,
           ...olderTaskDefaults,
           followUpOf: taskId,
+          // A part of somebody's job stays one, for the same manager, whoever sent it back.
+          partOf: followUp.partOf ?? stored.partOf ?? null,
+          instructions: followUp.instructions ?? null,
+          queuedBy: (stored.partOf ?? null) === null ? null : (stored.queuedBy ?? null),
           // Another try asks for the agent the work asked for, and is delivered as it was.
           agent: stored.agent ?? null,
           scout: stored.scout ?? false,

@@ -40,6 +40,7 @@ export type { ConsultDocument } from "./consult";
 export { consultSchema, consultSettings } from "./consult";
 export type { HireAnswer, HireDocument } from "./hire";
 export { hireDocumentId, hireSchema, hireSettings } from "./hire";
+export { delegationSettings } from "./delegation";
 export type { ScheduleAsk, ScheduleDocument, ShiftDocument, Weekday } from "./schedule";
 export { scheduleSchema, scheduleSettings, weekdays } from "./schedule";
 export type { FreeWillDocument, WhimDocument } from "./freeWill";
