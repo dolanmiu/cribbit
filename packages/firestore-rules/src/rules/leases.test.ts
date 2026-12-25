@@ -147,6 +147,10 @@ describe("leases", () => {
     await assertFails(updateDoc(owner, { activity: "dancing" }));
     await assertFails(updateDoc(owner, { workingAt: 7 }));
     await assertSucceeds(updateDoc(owner, { errand, workingAt: "cal-1" }));
+    await assertSucceeds(
+      updateDoc(owner, { errand: { ...errand, storey: 2 }, workingAt: "cal-1" }),
+    );
+    await assertFails(updateDoc(owner, { errand: { ...errand, storey: -1 } }));
     await assertFails(updateDoc(owner, { errand: { ...errand, yard: "pond" } }));
     await assertFails(updateDoc(owner, { errand: { ...errand, given: "what it was asked" } }));
     await assertSucceeds(updateDoc(owner, { errand: { ...errand, over: true, problem: "No." } }));

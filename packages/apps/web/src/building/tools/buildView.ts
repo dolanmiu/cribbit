@@ -142,7 +142,7 @@ export const describeBuild = (state: BuildState): string => {
   }
 
   if (tool === "remove" && action === null && target.kind !== "sea") {
-    return "Furniture stands on that. Move it before taking the ground away";
+    return "Furniture stands on that. Move it before taking it away";
   }
 
   if (action?.type === "clear") {

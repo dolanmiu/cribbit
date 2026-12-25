@@ -75,7 +75,8 @@ export {
   visitorPlace,
 } from "./places/toolPlaces";
 export { deskReach, deskSize, standAt, type YardFitting } from "./places/workYard";
-export { plotsUnder } from "./places/openPlots";
+export { errandAt, errandSpot } from "./places/errandSpot";
+export { floorsUnder } from "./places/openPlots";
 export { deskIn, type DeskPlace, type MeadowTree, type Yard, yardOf } from "./places/yard";
 export {
   type BuildPlan,
@@ -92,6 +93,17 @@ export {
   wallsAt,
 } from "./plan/buildPlan";
 export { critterReach, householdScale, toScale } from "./scale";
+export {
+  type Flight,
+  flightSteps,
+  flightWidth,
+  onFlight,
+  sharesOf,
+  wayOver,
+  wellFrom,
+} from "./stairs/flight";
+export { isOnFlight, isOver, type Patch, wellOf } from "./stairs/flightGround";
+export { noStairs, type Stairs, stairsOf } from "./stairs/stairs";
 export { areasAt, groupsOf, housesOf, openMeadow, type TownArea } from "./town/areas";
 export { type Doorway, doorwaysOf } from "./town/doorways";
 export { type Drum, drumArc, drumFront, drumOf } from "./town/drums";
@@ -110,6 +122,15 @@ export {
 } from "./town/grid/townGrid";
 export { bareHome, type HomePlan, isWalled, standingPlan } from "./town/homePlan";
 export { isAfloat, shoreOf } from "./town/shore";
+export {
+  apart,
+  onStorey,
+  onTheirFloors,
+  plotUnder,
+  type Spot,
+  storeyHeight,
+  storeyOf,
+} from "./town/storeys";
 export {
   type Block,
   type BlockId,
@@ -140,6 +161,6 @@ export {
   targetsAhead,
   walkSeconds,
 } from "./walking/journey";
-export { cribBlockers, meadowGrounds } from "./walking/meadowGrounds";
+export { cribFloors, groundWith, meadowGrounds, type WalkedFloors } from "./walking/meadowGrounds";
 export type { Pose } from "./walking/pose";
 export { turnToward } from "./walking/walking";

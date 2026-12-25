@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import type { HomePlan } from "@cribbit/crib/ground";
 
 import { inSightFrom } from "../building/pick/inSight";
-import type { Whereabouts } from "../MeadowCritters/whereabouts";
+import { heightAt, type Whereabouts } from "../MeadowCritters/whereabouts";
 import type { useOrbitCamera } from "./useOrbitCamera";
 
 /** How high up the middle of a critter is, near enough whichever kind it is. */
@@ -27,7 +27,7 @@ export const useCloseUp = ({ comeCloserTo, home, whereabouts }: CloseUpOptions) 
       const at = whereabouts.get(critterId);
 
       if (at !== undefined) {
-        comeCloserTo(at, inSightFrom(home, at, (at.sunk ?? 0) + critterMiddle));
+        comeCloserTo(at, inSightFrom(home, at, heightAt(at) + (at.sunk ?? 0) + critterMiddle));
       }
     },
     [comeCloserTo, home, whereabouts],

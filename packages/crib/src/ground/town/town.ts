@@ -1,4 +1,4 @@
-import { type Paint, paints, type Shape, shapes, type StoredBlock } from "@cribbit/models";
+import { limits, type Paint, paints, type Shape, shapes, type StoredBlock } from "@cribbit/models";
 
 import { meadowGrid } from "./grid/meadowGrid";
 import type { PlotId, TownGrid } from "./grid/townGrid";
@@ -37,7 +37,7 @@ export type Town = {
 export const emptyTown: Town = { land: {}, blocks: {}, paths: {} };
 
 /** How high a house can go: tall enough for a tower, and low enough to still fit the view. */
-export const mostStoreys = 6;
+export const mostStoreys = limits.storey + 1;
 
 export const blockId = (plot: PlotId, storey: number): BlockId => `${plot}:${storey}`;
 

@@ -7,18 +7,19 @@ import {
   householdScale,
   type Journey,
   journeyAt,
-  type NavBlocker,
   planJourney,
   standingAt,
   type Target,
   type Town,
   turnToward,
+  type WalkedFloors,
 } from "@cribbit/crib/ground";
 import type { PetCoat, PetSpecies } from "@cribbit/models";
 
 import { phaseOf } from "../../../critters/phaseOf";
 import type { PlacedPet } from "../../../pets/petPlaces";
 import { pressHandlers } from "../../../pressHandlers";
+import { useFloorsInView } from "../../../TownHouses/floorsInView";
 import { PressArea } from "../../PressArea/PressArea";
 import { depthAt, settling } from "../../whereabouts";
 import { PetBowl } from "./PetBowl";
@@ -51,7 +52,7 @@ type WalkingPetProps = {
   readonly coat: PetCoat;
   readonly placed: PlacedPet;
   /** Everything it walks around, as the critters do. */
-  readonly blockers: readonly NavBlocker[];
+  readonly floors: WalkedFloors;
   /** What's land, and so where it has to swim. */
   readonly town: Town;
   /** Skip walking, bobbing and wagging, for people who ask for less motion. */
@@ -73,11 +74,12 @@ export const WalkingPet = ({
   species,
   coat,
   placed,
-  blockers,
+  floors,
   town,
   still,
   onChoose,
 }: WalkingPetProps) => {
+  const { isInReach } = useFloorsInView();
   const body = useRef<Group>(null);
   const pivot = useRef<Group>(null);
   const tail = useRef<Group>(null);
@@ -105,7 +107,7 @@ export const WalkingPet = ({
 
       journey.current = still
         ? standingAt(destinationOf(placed), now)
-        : planJourney(blockers, here.at, [destinationOf(placed)], now);
+        : planJourney(floors, here.at, [destinationOf(placed)], now);
       routed.current = placed.spot;
     }
 
@@ -138,7 +140,9 @@ export const WalkingPet = ({
   return (
     <group
       name={`pet ${placed.id}`}
-      {...pressHandlers(onChoose === null ? null : () => onChoose(placed.id))}
+      {...pressHandlers(onChoose === null ? null : () => onChoose(placed.id), () =>
+        isInReach(placed.spot),
+      )}
       position={[start.spot.x, ground, start.spot.z]}
       ref={body}
       rotation-y={start.facing}

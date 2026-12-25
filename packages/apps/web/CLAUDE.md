@@ -385,9 +385,10 @@ meal, a line at a time from the real clock, shown with the agents' chats in
 
 - `src/furniture` is browser-free, over `@cribbit/crib/ground`, whose
   `footprintOf` works out the square-cornered ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
-  says why a piece can't go somewhere (off the land, across a wall, on another
-  piece), and `buyMode` is Buy mode as one pure step function over
-  `BuyEvent`s, giving the next state and any write. A new piece the crib
+  says why a piece can't go somewhere (off the land, on a floor with no way up,
+  across a wall, on the stairs, on another piece), and `buyMode` is Buy mode as
+  one pure step function over `BuyEvent`s, giving the next state and any write,
+  a floor at a time (`floorOf`). A new piece the crib
   can't pay for is one more hitch (`short of acorns`), so it won't go down,
   and the note says how many acorns it needs. `useBuyMode` wires it to
   the stored crib; `furnitureBlockers` turns standing pieces into edges
@@ -519,7 +520,12 @@ is pure and the scene is a thin event source:
   name, never `Math.random`, or two screens would show different towns.
 - `src/TownHouses` draws them. `landings` remembers when each block landed, for
   the shader to spring it up (`townMaterials`), and `HouseWatch` says which
-  houses are open to look in (`openHouses`), kept outside React.
+  houses are open to look in and at which floor (`openHouses`), kept outside
+  React. One floor at a time, since another whole one over it would hide it.
+  `floorsInView` tells everything indoors whether its floor is drawn, and
+  whether it can be pressed; anything new that stands in houses asks it.
+  `building/pick/pointedFloor` is which floor the pointer's on, going by what's
+  left standing, so a floor doesn't change under a pointer that's keeping still.
 - `src/TownHouses/cutaway.ts` opens a house, all in the shaders, from how far
   open it is (`Cut`). The cut is a height for every place on the ground
   (`cutAt`), so everything agrees where it is, and as a house opens it comes
@@ -531,9 +537,12 @@ is pure and the scene is a thin event source:
   open. Whatever raises part of a wall first says how it runs
   (`sheets.wall(site.wallRun(…))`): which way it looks, how high it stands, and
   what it meets at each end, for the cut to come down by. One wall has one run
-  for all its storeys. Upstairs, only walls with a wall under them all the way
-  to the ground stay (`standingOver`), each with a ledge of its floor
-  (`town/walls/ledges`); the rest goes. Backs of faces show only as linings
+  for all its storeys, from the lowest it stands on (`standingAt`), and what it
+  meets can differ by floor, so the runs go to the shaders as a table
+  (`wallTable`) with a row each. A wall shows only while the floor it goes up
+  from is open or lower, each storey with a ledge of its floor
+  (`town/walls/ledges`). Whole floors, their wells and the stairs
+  (`town/floors`) belong to a floor (`onFloor`) rather than a wall. Backs of faces show only as linings
   while a cut is passing, so anything a neighbour used to hide needs a face of
   its own (`partyEnds`, `partyGable`), or opening that neighbour leaves a hole.
 - `src/Structures` draws walls drawn by hand, from before building was by the

@@ -2,9 +2,11 @@ import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef } from "react";
 import type { Group } from "three";
 
-import { distance, type Vec2 } from "@cribbit/crib/ground";
+import { apart, type Spot } from "@cribbit/crib/ground";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
+import { useFloorsInView } from "../../TownHouses/floorsInView";
+import { heightAt } from "../whereabouts";
 
 /** How near where it's going a critter has to be for what it does there to start showing. */
 const arrivedWithin = 0.15;
@@ -13,7 +15,7 @@ type ArrivedAtProps = {
   readonly name: string;
   readonly placed: PlacedCritter;
   /** Where every critter is, as each keeps it while it walks. */
-  readonly whereabouts: ReadonlyMap<string, Vec2>;
+  readonly whereabouts: ReadonlyMap<string, Spot>;
   readonly children: ReactNode;
 };
 
@@ -24,19 +26,21 @@ type ArrivedAtProps = {
  */
 export const ArrivedAt = ({ name, placed, whereabouts, children }: ArrivedAtProps) => {
   const group = useRef<Group>(null);
+  const { isShown } = useFloorsInView();
 
   useFrame(() => {
     const at = whereabouts.get(placed.id);
 
     if (group.current !== null) {
-      group.current.visible = at !== undefined && distance(at, placed.spot) < arrivedWithin;
+      group.current.visible =
+        at !== undefined && apart(at, placed.spot) < arrivedWithin && isShown(at);
     }
   });
 
   return (
     <group
       name={name}
-      position={[placed.spot.x, 0, placed.spot.z]}
+      position={[placed.spot.x, heightAt(placed.spot), placed.spot.z]}
       ref={group}
       rotation-y={placed.facing}
       visible={false}

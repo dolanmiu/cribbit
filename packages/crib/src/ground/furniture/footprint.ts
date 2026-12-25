@@ -13,10 +13,12 @@ export type PlacedFurniture = {
   readonly kind: FurnitureKind;
   readonly at: Vec2;
   readonly rotation: number;
+  /** The storey it stands on, left out on the ground. */
+  readonly storey?: number;
 };
 
 /** Where a piece stands and which way it faces, which is all moving it changes. */
-export type FurnitureSetting = Pick<PlacedFurniture, "at" | "rotation">;
+export type FurnitureSetting = Pick<PlacedFurniture, "at" | "rotation" | "storey">;
 
 /** The square-cornered patch of ground a piece covers. */
 export type Footprint = {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { distance, emptyPlan, furnishedHome, type PlacedFurniture } from "@cribbit/crib/ground";
+import { distance, furnishedHome, type PlacedFurniture } from "@cribbit/crib/ground";
+import { island } from "@cribbit/crib/testing/sampleTown";
 
 import { named } from "../sceneQueries.test-utils";
 import {
@@ -37,7 +38,7 @@ describe("MeadowCritters, using their agents' tools", () => {
 
   it("uses a tool at the piece the household built, and shows that one in use", async () => {
     const shelf: PlacedFurniture = { id: "f1", kind: "bookshelf", at: { x: 0, z: 5 }, rotation: 0 };
-    const [{ at, facing }] = furnishedHome([shelf], emptyPlan).seats;
+    const [{ at, facing }] = furnishedHome([shelf], island).seats;
     const { renderer, whereIsPip } = await createMeadow("working", [], null, [shelf]);
 
     await renderer.update(

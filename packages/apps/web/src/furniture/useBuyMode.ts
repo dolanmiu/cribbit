@@ -6,6 +6,7 @@ import type { FurnitureKind } from "@cribbit/models";
 import { downTo } from "../building/pick/prism";
 import type { BuildPointerEvent } from "../building/tools/buildState";
 import type { CribSnapshot, OpenCrib } from "../crib/cribSnapshot";
+import { footOf } from "../town/size";
 import {
   type BuyCommit,
   type BuyEvent,
@@ -13,9 +14,11 @@ import {
   buyNote,
   buyStep,
   type BuyWorld,
+  floorOf,
   ghostOf,
   type HeldPiece,
   idleBuy,
+  topFloorOf,
 } from "./buyMode";
 
 /** Buy mode as the stage and the tray use it. */
@@ -30,6 +33,10 @@ export type BuyMode = {
   readonly onPointer: ((event: BuildPointerEvent) => void) | null;
   /** Picks a placed piece up, in Buy mode with nothing in hand. */
   readonly onPickUp: ((piece: PlacedFurniture) => void) | null;
+  /** The storey being furnished, and how high there is to go. */
+  readonly floor: number;
+  readonly topFloor: number;
+  readonly goToFloor: (storey: number) => void;
   readonly choose: (kind: FurnitureKind) => void;
   readonly turn: () => void;
   readonly putAway: () => void;
@@ -37,14 +44,15 @@ export type BuyMode = {
 };
 
 /**
- * The ground's pointer, as Buy mode hears it: where it is, a click, or gone.
+ * The ground's pointer, as Buy mode hears it: where it is on the floor being
+ * furnished, a click, or gone.
  * A click points there first, since a touch screen has no pointer to follow.
  */
-const buyEventsOf = (event: BuildPointerEvent): BuyEvent[] => {
+const buyEventsOf = (event: BuildPointerEvent, floor: number): BuyEvent[] => {
   switch (event.type) {
     case "pointerMove":
     case "pointerDown": {
-      const at = downTo(event.pointer.ray, 0);
+      const at = downTo(event.pointer.ray, footOf(floor));
 
       if (at === null) {
         return [{ type: "leave" }];
@@ -107,14 +115,18 @@ export const useBuyMode = (
   };
 
   const shown = active ? state : idleBuy;
+  const floor = floorOf(shown, world);
 
   return {
     held: shown.held,
     ghost: ghostOf(shown, world),
     lifted: shown.held?.id ?? null,
     note: buyNote(shown, world),
-    onPointer: active ? (event) => buyEventsOf(event).forEach(send) : null,
+    onPointer: active ? (event) => buyEventsOf(event, floor).forEach(send) : null,
     onPickUp: active && shown.held === null ? (piece) => send({ type: "pickUp", piece }) : null,
+    floor,
+    topFloor: topFloorOf(world),
+    goToFloor: (storey) => send({ type: "goToFloor", storey }),
     choose: (kind) => send({ type: "choose", kind }),
     turn: () => send({ type: "turn" }),
     putAway: () => send({ type: "putAway" }),

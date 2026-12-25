@@ -1,4 +1,4 @@
-import type { Block, Vec2 } from "@cribbit/crib/ground";
+import { type Block, mostStoreys, type Vec2 } from "@cribbit/crib/ground";
 
 import { crownOf } from "../size";
 
@@ -31,16 +31,16 @@ export type Stuff = (typeof stuffs)[number];
  * middle of its plot, then how high its block's foot is. `blocks` says which
  * block each belongs to, by its place in the sheets' `built`.
  *
- * The rest is for opening a house up. `solids` is 1 for a wall, a floor or a
- * roof, which is cut through, and 0 for whatever's fitted to one, which is cut
- * down to what's left of it. `lids` is how high up a wall counts as being at the least, or how
- * high the foot of what's fitted to it is: anything standing wholly over the
- * cut goes, and a roof hangs down past the tops of the walls it sits on, so it
- * must go with everything above. `outwards` is which way the wall it's part of
- * looks, over the ground, or nothing for what isn't part of one; `meets` which
- * way the walls at its two ends look, and `ends` how far off each of them is, as
- * a share of the way the cut takes to come down to it. `crowns` is how high it's
- * cut at the back of a house, and what that comes down to by either end.
+ * The rest is for opening a house up. `cuts` says how each corner's cut: 1 for
+ * a wall, a floor or a roof, which is cut through, or 0 for whatever's fitted to
+ * one, which is cut down to what's left of it; then the storey it belongs to;
+ * then which of the sheets' `walls` it's part of. `lids` is how high up a wall
+ * counts as being at the least, or how high the foot of what's fitted to it is:
+ * anything standing wholly over the cut goes, and a roof hangs down past the
+ * tops of the walls it sits on, so it must go with everything above. `outwards`
+ * is which way the wall it's part of looks, over the ground, or nothing for what
+ * isn't part of one, and `ends` how far off the walls at its two ends are, as a
+ * share of the way the cut takes to come down to them.
  */
 export type SheetArrays = {
   readonly positions: Float32Array;
@@ -51,10 +51,8 @@ export type SheetArrays = {
   readonly blocks: Uint16Array;
   readonly lids: Float32Array;
   readonly outwards: Float32Array;
-  readonly solids: Float32Array;
-  readonly meets: Float32Array;
+  readonly cuts: Float32Array;
   readonly ends: Float32Array;
-  readonly crowns: Float32Array;
   readonly indices: number[];
 };
 
@@ -84,28 +82,47 @@ export type Face = {
 
 const nowhere: Vec2 = { x: 0, z: 0 };
 
+/** What the cut through a wall runs on into at one end: which way that wall looks, and how high it's cut at the back. */
+export type NextWall = { readonly out: Vec2; readonly crown: number };
+
 /** A wall as whoever cuts through it needs to know it, over the ground. */
 export type WallRun = {
   /** Which way it looks at a place on it: the same all along a straight one. */
   readonly outAt: (at: Vec2) => Vec2;
-  /** Which way the walls it meets at either end look, for the cut to run on into them. */
-  readonly meets: readonly [Vec2, Vec2];
-  /** How high it's cut where it's at the back, then how high the walls at either end are, where they're lower. */
-  readonly crowns: Vec3;
+  /** How high it's cut where it's at the back. */
+  readonly crown: number;
+  /** The storey it goes up from. Off the ground, it's there only while that's being looked at, or it would hang in the air. */
+  readonly from: number;
+  /**
+   * The walls at either end of it, by which storey is being looked at: a room
+   * can go round another way on the next floor up. None for what has no ends.
+   */
+  readonly meets: readonly (readonly [NextWall, NextWall])[];
   /** How far a place on it is from each end, as a share of the way the cut takes to come down to there. */
   readonly fromEnds: (at: Vec2) => readonly [number, number];
 };
 
 /** A wall with no ends, all the way round something, and how high it's cut where it's at the back. */
-export const roundWall = (outAt: WallRun["outAt"], crown: number): WallRun => ({
+export const roundWall = (outAt: WallRun["outAt"], crown: number, from = 0): WallRun => ({
   outAt,
-  meets: [nowhere, nowhere],
-  crowns: [crown, crown, crown],
-  fromEnds: () => [0, 0],
+  crown,
+  from,
+  meets: [],
+  fromEnds: () => [1, 1],
 });
 
 /** What isn't part of a wall looks no way at all, and stays only if it's on the ground floor. */
 const noWall = roundWall(() => nowhere, crownOf(1));
+
+/** As high as anything goes, and higher. */
+const skyHigh = 1000;
+
+const floors = Array.from({ length: mostStoreys }, (_, storey) =>
+  roundWall(() => nowhere, skyHigh, storey),
+);
+
+/** For the floor of a storey and what goes with it, such as stairs up from it: all there while it's looked at, or gone. */
+export const onFloor = (storey: number): WallRun => floors[storey];
 
 /** Where to put faces as a house goes up. */
 export type Sheets = {
@@ -121,6 +138,8 @@ export type Sheets = {
 
 export type FinishedSheets = {
   readonly built: readonly Block[];
+  /** Every wall any of it is part of. */
+  readonly walls: readonly WallRun[];
   readonly arrays: Readonly<Record<Stuff, SheetArrays>>;
 };
 
@@ -184,10 +203,8 @@ const sizes = {
   blocks: 1,
   lids: 1,
   outwards: 2,
-  solids: 1,
-  meets: 4,
+  cuts: 3,
   ends: 2,
-  crowns: 3,
 } as const;
 
 type Buffers = Omit<SheetArrays, "indices">;
@@ -250,6 +267,7 @@ export const startSheets = (): Sheets => {
     Filling
   >;
   const built: Block[] = [];
+  const walls = new Map<WallRun, number>([[noWall, 0]]);
   let spring: Vec3 = [0, 0, 0];
   let lid = -1;
   let run = noWall;
@@ -266,6 +284,10 @@ export const startSheets = (): Sheets => {
     },
     wall: (next) => {
       run = next ?? noWall;
+
+      if (!walls.has(run)) {
+        walls.set(run, walls.size);
+      }
     },
     face: (stuff, { corners, facing, colour, uvs, normals, solid = false, foot }) => {
       const into = filling[stuff];
@@ -276,7 +298,8 @@ export const startSheets = (): Sheets => {
       const light = lightOf(colour);
       const stands = solid ? lid : Math.max(lid, foot ?? Math.min(...corners.map(([, y]) => y)));
       const flat: Vec3 = outward ? normal : [-normal[0], -normal[1], -normal[2]];
-      const [before, after] = run.meets;
+      const { storey } = built[built.length - 1];
+      const wall = walls.get(run) ?? 0;
 
       // A town has hundreds of thousands of corners, so each goes straight where it's drawn from.
       for (let corner = 0; corner < corners.length; corner += 1) {
@@ -292,15 +315,12 @@ export const startSheets = (): Sheets => {
         put3(to.normals, index, looks[0], looks[1], looks[2]);
         put3(to.colours, index, light[0], light[1], light[2]);
         put3(to.springs, index, spring[0], spring[1], spring[2]);
-        put3(to.crowns, index, run.crowns[0], run.crowns[1], run.crowns[2]);
+        put3(to.cuts, index, solid ? 1 : 0, storey, wall);
         put2(to.uvs, index, uv[0], uv[1]);
         put2(to.outwards, index, out.x, out.z);
         put2(to.ends, index, ends[0], ends[1]);
-        put2(to.meets, index * 2, before.x, before.z);
-        put2(to.meets, index * 2 + 1, after.x, after.z);
         to.blocks[index] = built.length - 1;
         to.lids[index] = stands;
-        to.solids[index] = solid ? 1 : 0;
       }
 
       for (let corner = 2; corner < corners.length; corner += 1) {
@@ -311,6 +331,7 @@ export const startSheets = (): Sheets => {
     },
     finish: () => ({
       built,
+      walls: [...walls.keys()],
       arrays: Object.fromEntries(
         stuffs.map((stuff) => {
           const { buffers, corners, indices } = filling[stuff];

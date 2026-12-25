@@ -8,6 +8,7 @@ import {
   meadowGrid,
   plotAt,
   type PlotId,
+  type Town,
 } from "@cribbit/crib/ground";
 
 import { landStorey } from "../../town/land/raiseLand";
@@ -24,15 +25,17 @@ const stride = 0.35;
 
 const nothing = { type: "clear", land: [], blocks: [], paths: [], walls: [] } as const;
 
-/** Whether taking something away would leave furniture with nothing under it. */
+/** Whether taking something away would leave furniture with nothing under it: no ground, or no floor. */
 export const wouldSink = (
   home: HomePlan,
-  furnished: ReadonlySet<PlotId>,
+  furnished: readonly Block[],
   action: HomeAction,
 ): boolean => {
   const { town } = actOnHome(home, action);
+  const holds = (on: Town, { plot, storey }: Block) =>
+    storey === 0 ? isDry(on, plot) : isBuilt(on, plot, storey);
 
-  return [...furnished].some((plot) => isDry(home.town, plot) && !isDry(town, plot));
+  return furnished.some((floor) => holds(home.town, floor) && !holds(town, floor));
 };
 
 /** What a tool would do to what's pointed at, or `null` for nothing. */

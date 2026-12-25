@@ -10,6 +10,7 @@ import {
   targetsAhead,
   walkSeconds,
 } from "./journey";
+import { groundWith } from "./meadowGrounds";
 import { walkSpeed } from "./walking";
 
 const target = (x: number, z: number, linger: number): Target => ({
@@ -21,7 +22,7 @@ const target = (x: number, z: number, linger: number): Target => ({
 
 /** Along the x axis: a second's walk to a stop it lingers at for another, then a second more. */
 const journey = planJourney(
-  [],
+  groundWith([]),
   { x: 0, z: 0 },
   [target(walkSpeed, 0, 1), target(2 * walkSpeed, 0, 0)],
   0,
@@ -85,7 +86,7 @@ describe("endNotReached", () => {
 });
 
 describe("arrivingIn", () => {
-  const way = planJourney([], { x: 0, z: 0 }, [target(8, 0, 0)], 0);
+  const way = planJourney(groundWith([]), { x: 0, z: 0 }, [target(8, 0, 0)], 0);
 
   it("walks a journey in the time it's given, however far it is", () => {
     expect(walkSeconds(way)).toBeCloseTo(8 / walkSpeed);
@@ -100,7 +101,7 @@ describe("arrivingIn", () => {
   });
 
   it("stands where it is when it has nowhere to go", () => {
-    const here = arrivingIn(planJourney([], { x: 8, z: 0 }, [target(8, 0, 0)], 0), 0);
+    const here = arrivingIn(planJourney(groundWith([]), { x: 8, z: 0 }, [target(8, 0, 0)], 0), 0);
 
     expect(journeyAt(here, 0)).toMatchObject({ at: { x: 8, z: 0 }, facing: 1 });
   });

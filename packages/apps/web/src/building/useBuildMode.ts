@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef } from "react";
 
-import type { HomePlan, PlotId } from "@cribbit/crib/ground";
+import type { Block, HomePlan } from "@cribbit/crib/ground";
 import type { Paint, Shape } from "@cribbit/models";
 
 import type { HomeAction } from "./homeAction";
@@ -55,8 +55,8 @@ export type StoredHome = {
 export const useBuildMode = (
   active: boolean,
   stored: StoredHome,
-  /** The plots with furniture on. */
-  furnished: ReadonlySet<PlotId>,
+  /** The ground and the floors with furniture on. */
+  furnished: readonly Block[],
 ): BuildMode => {
   const [state, dispatch] = useReducer(buildReducer, null, () =>
     createBuildState(stored.home, furnished),

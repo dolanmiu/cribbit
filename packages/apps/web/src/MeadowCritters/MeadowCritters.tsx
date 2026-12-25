@@ -21,13 +21,12 @@ import {
 } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
 import {
-  cribBlockers,
+  cribFloors,
   deskIn,
   furnishedHome,
   type HomePlan,
   isStation,
   type PlacedFurniture,
-  standingPlan,
   type Yard,
 } from "@cribbit/crib/ground";
 
@@ -39,6 +38,7 @@ import { cookingAt } from "../critters/places/kitchenPlaces";
 import { tankLooksAt, tankLooksFrom } from "../furniture/tankLooks";
 import { HeldStill } from "../FurnitureModel/heldStill";
 import { petHaunts } from "../pets/petPlaces";
+import { allInView, type FloorsInView, FloorsInViewProvider } from "../TownHouses/floorsInView";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";
 import { useWallClock } from "../useWallClock";
 import { BathTime } from "./BathTime/BathTime";
@@ -107,6 +107,8 @@ type MeadowCrittersProps = {
   readonly petStock?: PetStock;
   /** What clicking a pet does in this mode, if anything: in Live, it opens its card. */
   readonly onPet?: ((petId: string) => void) | null;
+  /** What's on a floor that can be seen, as houses open and shut; all of it if left out. */
+  readonly inView?: FloorsInView;
 };
 
 /** Nobody described yet, so every critter works at a computer. */
@@ -184,19 +186,21 @@ export const MeadowCritters = memo(
     petStock = noPetStock,
     onPet = null,
     whereabouts: kept,
+    inView = allInView,
   }: MeadowCrittersProps) => {
     const { town } = built;
-    const blockers = useMemo(() => cribBlockers(built, furniture, yard), [built, furniture, yard]);
-    // A piece in hand in Buy mode isn't anywhere to sit until it's put down.
+    const floors = useMemo(() => cribFloors(built, furniture, yard), [built, furniture, yard]);
+    // A piece in hand in Buy mode isn't anywhere to sit until it's put down, though the stairs still go round where it was.
     const home = useMemo(
       () =>
         furnishedHome(
           furniture.filter(({ id }) => id !== lifted),
-          standingPlan(built),
+          built,
+          floors.stairs,
         ),
-      [furniture, lifted, built],
+      [furniture, lifted, built, floors],
     );
-    const haunts = useMemo(() => petHaunts(home, blockers, town), [home, blockers, town]);
+    const haunts = useMemo(() => petHaunts(home, floors.blockers[0], town), [home, floors, town]);
     const still = usePrefersReducedMotion();
     const nowMs = useWallClock(lookAgainMs);
     const minute = minuteAt(clock, nowMs);
@@ -248,76 +252,83 @@ export const MeadowCritters = memo(
     const count = (keep: (task: QueuedTask) => boolean): number => tasks.filter(keep).length;
 
     return (
-      <group name="critters">
-        <HeldStill value={still}>
-          <Furnishings
-            busy={busyFurniture}
-            furniture={furniture}
-            hooks={hooks}
-            boards={boards}
-            sheets={sheets}
-            tanks={tankLooks}
-            lifted={lifted}
-            onPiece={onPiece}
-            chosen={chosen}
-          />
-        </HeldStill>
-        <Woods trees={yard.trees} />
-        <BreakSpots breaks={yard.breaks} still={still} />
-        <Stations busy={busy} stations={yard.stations} />
-        {yard.taskBoard !== null && (
-          <TaskBoard cards={count(({ state }) => state === "queued")} place={yard.taskBoard} />
-        )}
-        {yard.outTray !== null && (
-          <OutTray
-            finished={count(({ state }) => state === "done" || state === "failed")}
-            place={yard.outTray}
-          />
-        )}
-        {critters.map((critter, slot) => (
-          <Desk
-            key={`desk ${slot}`}
-            place={deskIn(yard, slot)}
-            slot={slot}
-            workstation={
-              briefs.find(({ critterId }) => critterId === critter.id)?.workstation ?? "computer"
-            }
-            waiting={count(
-              ({ critterId, state }) => critterId === critter.id && state === "queued",
-            )}
-          />
-        ))}
-        {critters.map((critter, slot) => (
-          <WalkingCritter
-            aura={auraOf(needs[slot])}
-            blockers={blockers}
-            key={critter.id}
-            onChoose={onCritter}
-            placed={places[slot]}
-            slot={slot}
-            species={critter.species}
+      <FloorsInViewProvider value={inView}>
+        <group name="critters">
+          <HeldStill value={still}>
+            <Furnishings
+              busy={busyFurniture}
+              furniture={furniture}
+              hooks={hooks}
+              boards={boards}
+              sheets={sheets}
+              tanks={tankLooks}
+              lifted={lifted}
+              onPiece={onPiece}
+              chosen={chosen}
+            />
+          </HeldStill>
+          <Woods trees={yard.trees} />
+          <BreakSpots breaks={yard.breaks} still={still} />
+          <Stations busy={busy} stations={yard.stations} />
+          {yard.taskBoard !== null && (
+            <TaskBoard cards={count(({ state }) => state === "queued")} place={yard.taskBoard} />
+          )}
+          {yard.outTray !== null && (
+            <OutTray
+              finished={count(({ state }) => state === "done" || state === "failed")}
+              place={yard.outTray}
+            />
+          )}
+          {critters.map((critter, slot) => (
+            <Desk
+              key={`desk ${slot}`}
+              place={deskIn(yard, slot)}
+              slot={slot}
+              workstation={
+                briefs.find(({ critterId }) => critterId === critter.id)?.workstation ?? "computer"
+              }
+              waiting={count(
+                ({ critterId, state }) => critterId === critter.id && state === "queued",
+              )}
+            />
+          ))}
+          {critters.map((critter, slot) => (
+            <WalkingCritter
+              aura={auraOf(needs[slot])}
+              floors={floors}
+              key={critter.id}
+              onChoose={onCritter}
+              placed={places[slot]}
+              slot={slot}
+              species={critter.species}
+              still={still}
+              town={town}
+              trip={trips.get(critter.id) ?? null}
+              whereabouts={whereabouts}
+              yard={yard}
+            />
+          ))}
+          <MeadowPets
+            floors={floors}
+            haunts={haunts}
+            minute={minute}
+            onPet={onPet}
+            petStock={petStock}
+            pets={pets}
             still={still}
             town={town}
-            trip={trips.get(critter.id) ?? null}
-            whereabouts={whereabouts}
-            yard={yard}
           />
-        ))}
-        <MeadowPets
-          blockers={blockers}
-          haunts={haunts}
-          minute={minute}
-          onPet={onPet}
-          petStock={petStock}
-          pets={pets}
-          still={still}
-          town={town}
-        />
-        <BathTime critters={critters} places={places} still={still} whereabouts={whereabouts} />
-        <PlayTime places={places} still={still} town={town} whereabouts={whereabouts} />
-        <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
-        <BlurAnchors blurs={blurs} critters={critters} places={places} whereabouts={whereabouts} />
-      </group>
+          <BathTime critters={critters} places={places} still={still} whereabouts={whereabouts} />
+          <PlayTime places={places} still={still} town={town} whereabouts={whereabouts} />
+          <SpeechAnchors bubbles={bubbles} critters={critters} whereabouts={whereabouts} />
+          <BlurAnchors
+            blurs={blurs}
+            critters={critters}
+            places={places}
+            whereabouts={whereabouts}
+          />
+        </group>
+      </FloorsInViewProvider>
     );
   },
 );

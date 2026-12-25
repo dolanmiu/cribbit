@@ -53,7 +53,10 @@ export type HudBuildControls = BuildControls & {
 };
 
 /** Buy mode as the tray drives it: the piece in hand, the line for the status, and what to do with it. */
-export type HudBuyControls = Pick<BuyMode, "held" | "note" | "choose" | "turn" | "putAway">;
+export type HudBuyControls = Pick<
+  BuyMode,
+  "held" | "note" | "choose" | "turn" | "putAway" | "floor" | "topFloor" | "goToFloor"
+>;
 
 /** The stored crib the tray brings to life, and the writes a player makes from it. */
 export type HudMeadow = Pick<
@@ -285,12 +288,15 @@ export const LifeHud = ({
         {mode === "buy" && (
           <BuyPalette
             acorns={meadow.crib.purse.acorns}
+            floor={buy.floor}
             held={buy.held}
             out={meadow.crib.furniture.map(({ kind }) => kind)}
             tallies={meadow.crib.tallies}
             onChoose={buy.choose}
+            onGoToFloor={buy.goToFloor}
             onPutAway={buy.putAway}
             onTurn={buy.turn}
+            topFloor={buy.topFloor}
           />
         )}
       </section>

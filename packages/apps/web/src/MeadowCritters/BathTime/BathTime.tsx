@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { furnitureSpecs } from "@cribbit/crib";
-import { householdScale, type Vec2 } from "@cribbit/crib/ground";
+import { householdScale, type Spot } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
@@ -70,7 +70,7 @@ const isWashing = (pose: string): pose is WashingPose => pose in washes;
 type WashingAtProps = {
   readonly placed: PlacedCritter & { readonly pose: WashingPose };
   readonly species: CritterSpecies;
-  readonly whereabouts: ReadonlyMap<string, Vec2>;
+  readonly whereabouts: ReadonlyMap<string, Spot>;
   readonly still: boolean;
 };
 
@@ -92,7 +92,7 @@ type BathTimeProps = {
   readonly places: readonly PlacedCritter[];
   readonly critters: readonly { readonly id: string; readonly species: CritterSpecies }[];
   /** Where every critter is, as each keeps it while it walks. */
-  readonly whereabouts: ReadonlyMap<string, Vec2>;
+  readonly whereabouts: ReadonlyMap<string, Spot>;
   /** Hold the suds and steam still, for people who ask for less motion. */
   readonly still: boolean;
 };

@@ -3,19 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import type { Group } from "three";
 
 import {
+  apart,
   arrivingIn,
-  distance,
   endNotReached,
   householdScale,
   type Journey,
   journeyAt,
-  type NavBlocker,
   planJourney,
   standingAt,
   type Target,
   targetsAhead,
   type Town,
   turnToward,
+  type WalkedFloors,
   type Yard,
 } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
@@ -26,8 +26,9 @@ import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { stopTarget, type Trip } from "../../critters/trips/trips";
 import { nodPitch, postureAt, restingPosture } from "../../critters/walking/poses";
 import { pressHandlers } from "../../pressHandlers";
+import { useFloorsInView } from "../../TownHouses/floorsInView";
 import { PressArea } from "../PressArea/PressArea";
-import { depthAt, settling, type Whereabout } from "../whereabouts";
+import { depthAt, heightAt, settling, type Whereabout } from "../whereabouts";
 import { CritterFigure } from "./CritterFigure/CritterFigure";
 import { figureHeights } from "./CritterFigure/figureHeights";
 import { Freshness } from "./Freshness/Freshness";
@@ -82,8 +83,8 @@ type WalkingCritterProps = {
   readonly yard: Yard;
   /** What's land, and so where it has to swim. */
   readonly town: Town;
-  /** Everything it walks around: walls, the desks, the board, the tray and the water's edge. */
-  readonly blockers: readonly NavBlocker[];
+  /** Everything it walks around on each floor, and the stairs between them: walls, the desks, the board, the tray and the water's edge. */
+  readonly floors: WalkedFloors;
   /** Where every critter is, which each keeps up to date, so passers-by can nod to each other. */
   readonly whereabouts: Map<string, Whereabout>;
   /** Skip walking, bobbing and small moments, for people who ask for less motion. */
@@ -107,7 +108,8 @@ type WalkingCritterProps = {
  * keeps its own clock from frame times, so it starts out standing wherever it
  * belongs when the meadow opens, and a new journey always starts from
  * wherever it has got to, even halfway along another, keeping any calls it
- * hasn't made yet unless it's hurrying to you. Off to use one of its agent's
+ * hasn't made yet unless it's hurrying to you. Upstairs and down it goes by the
+ * stairs, and it's only there to see while its floor is. Off to use one of its agent's
  * tools, it gets there just as its runner lets the tool start. With no way
  * there on land it swims, up to its shoulders in the sea. Making a meal, it carries
  * what one step left it (groceries, a bowl, a pan, a plate) on its way to the
@@ -124,12 +126,13 @@ export const WalkingCritter = ({
   trip,
   yard,
   town,
-  blockers,
+  floors,
   whereabouts,
   still,
   onChoose,
   aura = null,
 }: WalkingCritterProps) => {
+  const { isShown, isInReach } = useFloorsInView();
   const body = useRef<Group>(null);
   const carried = useRef<Group>(null);
   const kit = useRef<Group>(null);
@@ -162,7 +165,7 @@ export const WalkingCritter = ({
     const tripId = trip?.id ?? null;
     const destination = destinationOf(placed);
 
-    if (distance(routed.current.to, placed.spot) > 0 || routed.current.trip !== tripId) {
+    if (apart(routed.current.to, placed.spot) > 0 || routed.current.trip !== tripId) {
       const here = journeyAt(journey.current, now - journey.current.setOff);
       const newStops = routed.current.trip === tripId ? [] : (trip?.stops ?? []);
       const lateFor =
@@ -179,7 +182,7 @@ export const WalkingCritter = ({
               ...newStops.flatMap((stop) => stopTarget(stop, slot, yard) ?? []),
             ];
 
-      const way = planJourney(blockers, here.at, [...calls, destination], now);
+      const way = planJourney(floors, here.at, [...calls, destination], now);
 
       journey.current = still
         ? standingAt(destination, now)
@@ -223,7 +226,7 @@ export const WalkingCritter = ({
 
     if (!still && !arrived && now - lastNod.current > nodAgainAfter) {
       const passing = [...whereabouts].some(
-        ([id, at]) => id !== placed.id && distance(at, point.at) < nodReach,
+        ([id, at]) => id !== placed.id && apart(at, point.at) < nodReach,
       );
 
       lastNod.current = passing ? now : lastNod.current;
@@ -235,10 +238,12 @@ export const WalkingCritter = ({
     group.position.set(
       point.at.x,
       ground +
+        heightAt(point.at) +
         sunk.current +
         (still ? placed.rise : point.lift + posture.lift * householdScale + rise),
       point.at.z,
     );
+    group.visible = isShown(point.at);
     group.rotation.y = still ? facing : turnToward(group.rotation.y, facing, delta);
     group.rotation.x += (pitch - group.rotation.x) * (still ? 1 : ease);
     group.scale
@@ -251,11 +256,17 @@ export const WalkingCritter = ({
       name={`critter ${placed.id}`}
       onPointerOut={() => (pointedAt.current = false)}
       onPointerOver={(event) => {
+        if (!isInReach(whereabouts.get(placed.id) ?? placed.spot)) {
+          return;
+        }
+
         event.stopPropagation();
         pointedAt.current = true;
       }}
-      {...pressHandlers(onChoose === null ? null : () => onChoose(placed.id))}
-      position={[start.spot.x, ground, start.spot.z]}
+      {...pressHandlers(onChoose === null ? null : () => onChoose(placed.id), () =>
+        isInReach(whereabouts.get(placed.id) ?? placed.spot),
+      )}
+      position={[start.spot.x, ground + heightAt(start.spot), start.spot.z]}
       ref={body}
       rotation-order="YXZ"
       rotation-y={start.facing}

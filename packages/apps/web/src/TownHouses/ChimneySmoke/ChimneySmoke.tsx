@@ -5,12 +5,13 @@ import { type InstancedMesh, Matrix4 } from "three";
 import { mixed } from "../../town/look/paints";
 import type { Building } from "../../town/raiseTown";
 import { usePrefersReducedMotion } from "../../usePrefersReducedMotion";
+import type { OpenHouses } from "../openHouses";
 import { puffOver, puffsEach } from "./smokeMotion";
 
 type ChimneySmokeProps = {
   readonly buildings: readonly Building[];
-  /** Whether a building is opened up, with its chimneys off along with its roof. */
-  readonly isOpen: (id: string) => boolean;
+  /** What's being looked at in a house: one that's opened up has its chimneys off along with its roof. */
+  readonly openingOf: OpenHouses["openingOf"];
   /** How dark it is, from 0 by day to 1 at night: smoke is only as bright as the sky it's in. */
   readonly darkness: number;
 };
@@ -25,7 +26,7 @@ const placed = new Matrix4();
  * a long way off. All the puffs are drawn in one go. They're left out of the
  * depth the ink is drawn from, so smoke has no outline.
  */
-export const ChimneySmoke = ({ buildings, isOpen, darkness }: ChimneySmokeProps) => {
+export const ChimneySmoke = ({ buildings, openingOf, darkness }: ChimneySmokeProps) => {
   const mesh = useRef<InstancedMesh>(null);
   const still = usePrefersReducedMotion();
   const puffs = buildings.flatMap(({ id, smoking }) =>
@@ -38,7 +39,7 @@ export const ChimneySmoke = ({ buildings, isOpen, darkness }: ChimneySmokeProps)
     (seconds: number) => {
       puffs.forEach(({ id, from, index }, place) => {
         const { at, size } = puffOver(from, index, seconds);
-        const shown = isOpen(id) ? 0 : size;
+        const shown = openingOf(id) === null ? size : 0;
 
         placed.makeScale(shown, shown, shown).setPosition(...at);
         mesh.current?.setMatrixAt(place, placed);
@@ -48,7 +49,7 @@ export const ChimneySmoke = ({ buildings, isOpen, darkness }: ChimneySmokeProps)
         mesh.current.instanceMatrix.needsUpdate = true;
       }
     },
-    [puffs, isOpen],
+    [puffs, openingOf],
   );
 
   useLayoutEffect(() => drift(0), [drift]);

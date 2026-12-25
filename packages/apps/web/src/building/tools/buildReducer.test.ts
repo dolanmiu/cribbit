@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bareHome, emptyPlan, type HomePlan, meadowGrid } from "@cribbit/crib/ground";
+import { bareHome, type Block, emptyPlan, type HomePlan, meadowGrid } from "@cribbit/crib/ground";
 import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import { contentsOf, facing, pointerOver } from "../buildFixtures.test-utils";
@@ -19,8 +19,8 @@ const homeWith = (...town: Parameters<typeof townWith>): HomePlan => ({
   drawn: emptyPlan,
 });
 
-const run = (home: HomePlan, events: readonly BuildEvent[], furnished: readonly number[] = []) =>
-  events.reduce(buildReducer, createBuildState(home, new Set(furnished)));
+const run = (home: HomePlan, events: readonly BuildEvent[], furnished: readonly Block[] = []) =>
+  events.reduce(buildReducer, createBuildState(home, furnished));
 
 const move = (plot: number, erasing = false): BuildEvent => ({
   type: "pointerMove",
@@ -150,15 +150,26 @@ describe("the other tools", () => {
   });
 
   it("won't take the ground away from under furniture, and says why", () => {
-    const state = run(homeWith({}, [], [first, second]), [move(first, true)], [first]);
+    const under = [{ plot: first, storey: 0 }];
+    const state = run(homeWith({}, [], [first, second]), [move(first, true)], under);
 
     expect(ghostOf(state)).toBeNull();
-    expect(describeBuild(state)).toBe(
-      "Furniture stands on that. Move it before taking the ground away",
-    );
+    expect(describeBuild(state)).toBe("Furniture stands on that. Move it before taking it away");
     expect(
-      contentsOf(run(homeWith({}, [], [first, second]), click(first, true), [first]).home).land,
+      contentsOf(run(homeWith({}, [], [first, second]), click(first, true), under).home).land,
     ).toHaveLength(2);
+  });
+
+  it("won't take a floor away from under furniture upstairs, but will the one over it", () => {
+    const home = homeWith({ [first]: 3 });
+    const upstairs = [{ plot: first, storey: 1 }];
+    const lower = run(home, click(first, true), upstairs).home;
+
+    expect(contentsOf(lower).blocks).toEqual(contentsOf(homeWith({ [first]: 2 })).blocks);
+    expect(run(lower, click(first, true), upstairs).home).toEqual(lower);
+    expect(describeBuild(run(lower, [move(first, true)], upstairs))).toBe(
+      "Furniture stands on that. Move it before taking it away",
+    );
   });
 });
 

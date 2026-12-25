@@ -1,13 +1,15 @@
 import type { BathStage, KitchenStep, NeedKind } from "@cribbit/crib";
 import {
+  apart,
   deskIn,
-  distance,
+  errandSpot,
   type FurnishedHome,
   householdScale,
   isTaken,
   type Pose,
   poseAtPiece,
   poseInYard,
+  type Spot,
   type TakeSeat,
   unfurnished,
   type Vec2,
@@ -33,7 +35,7 @@ export type PlacedCritter = {
   readonly place: CritterPlace;
   /** What it does once there. */
   readonly pose: Pose;
-  readonly spot: Vec2;
+  readonly spot: Spot;
   /** Which way it faces there, as a turn about the vertical from facing +z. */
   readonly facing: number;
   /** How high it sits once there, in a bed or an armchair, say. */
@@ -199,16 +201,17 @@ const poseOn = (
  */
 const onErrand = (
   { id, workingAt = null }: PlaceableCritter,
-  { yard, spot, facing, seconds }: AgentErrand,
+  errand: AgentErrand,
   home: FurnishedHome,
 ): PlacedCritter => {
+  const { yard, facing, seconds } = errand;
   const piece = home.pieces.find((each) => each.id === workingAt);
 
   return {
     id,
     place: piece === undefined ? "station" : "furniture",
     pose: poseOn(yard, piece, workingAt),
-    spot,
+    spot: errandSpot(errand),
     facing,
     rise: 0,
     furnitureId: piece?.id ?? null,
@@ -276,7 +279,7 @@ export const critterPlaces = (
 
       return errand === null
         ? []
-        : home.seats.filter(({ at }) => distance(at, errand.spot) < inSeat);
+        : home.seats.filter(({ at }) => apart(at, errandSpot(errand)) < inSeat);
     }),
   );
 

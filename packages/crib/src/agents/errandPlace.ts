@@ -1,4 +1,4 @@
-import type { Vec2 } from "../ground/geometry/vec2";
+import { errandSpot } from "../ground/places/errandSpot";
 import {
   type Destination,
   type Neighbour,
@@ -7,14 +7,15 @@ import {
   visitorPlace,
 } from "../ground/places/toolPlaces";
 import { deskIn, type Yard } from "../ground/places/yard";
-import { type HomePlan, standingPlan } from "../ground/town/homePlan";
+import type { HomePlan } from "../ground/town/homePlan";
+import { onTheirFloors, type Spot } from "../ground/town/storeys";
 import type { RunningCrib } from "../runningCrib";
 
 /** Who's going: a critter, its place in the household, and where it is now. */
 export type Goer = {
   readonly critterId: string;
   readonly slot: number;
-  readonly from: Vec2;
+  readonly from: Spot;
 };
 
 /**
@@ -31,7 +32,7 @@ export const errandPlace = (
 ): ToolPlace | string => {
   const household = crib?.critters ?? [];
   const taken = household.flatMap(({ id, errand }) =>
-    id === critterId || errand === null || errand.over ? [] : [errand.spot],
+    id === critterId || errand === null || errand.over ? [] : [errandSpot(errand)],
   );
 
   if ("critterId" in to) {
@@ -49,8 +50,8 @@ export const errandPlace = (
     to,
     from,
     {
-      plan: standingPlan(home),
-      furniture: crib?.furniture ?? [],
+      home,
+      furniture: onTheirFloors(home.town, crib?.furniture ?? []),
       yard,
       desk: deskIn(yard, ownSlot),
     },

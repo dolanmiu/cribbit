@@ -1,9 +1,9 @@
-import { wallHalf } from "@cribbit/crib/ground";
+import { storeyHeight, wallHalf } from "@cribbit/crib/ground";
 
 /** A house's proportions, in world units, on the same scale as the critters who live in it. */
 export const townSize = {
   /** From one floor to the next: room over the tallest critter's ears, and over its bookcase. */
-  storey: 1.25,
+  storey: storeyHeight,
   /** Half a wall's thickness, either side of the line between plots. */
   wall: wallHalf,
   /** Sunk slightly into the meadow so no gap shows under a wall. */
@@ -25,8 +25,8 @@ export const townSize = {
    * under the window sills. The cut waves up and down this much either way, and comes
    * down off a back wall over this far along it at the most.
    */
-  opened: { under: 0.1, near: 0.3, wave: 0.045, sweep: 0.5 },
-  /** What's left of an upstairs floor by the back walls of an opened house, and how wavy its edge is. */
+  opened: { under: 0.1, near: 0.2, wave: 0.04, sweep: 0.5 },
+  /** What's left of an upstairs floor by the back walls of a house looked into lower down, and how wavy its edge is. */
   ledge: { reach: 0.32, thick: 0.09, wave: 0.05 },
   /** How far under the floor above a storey's walls stop, so nothing upstairs is ever level with the top of them. */
   sliver: 0.004,

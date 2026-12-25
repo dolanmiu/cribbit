@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { startingTallies } from "@cribbit/crib";
-import { groundSize, type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
+import { groundSize, meadowGrid, type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
 import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import { p } from "../building/planFixtures.test-utils";
@@ -11,8 +11,10 @@ import {
   type BuyState,
   buyStep,
   type BuyWorld,
+  floorOf,
   ghostOf,
   idleBuy,
+  topFloorOf,
 } from "./buyMode";
 
 const armchair: PlacedFurniture = { id: "f1", kind: "armchair", at: p(1, 5), rotation: 0 };
@@ -80,7 +82,7 @@ describe("buyStep", () => {
     const found: BuyWorld = { ...someFound, tallies: { ...someFound.tallies, done: 10 } };
 
     expect(putOut(found).commits).toEqual([
-      { type: "place", piece: { kind: "garden-gnome", at: p(-1.2, 6.9), rotation: 0 } },
+      { type: "place", piece: { kind: "garden-gnome", at: p(-1.2, 6.9), rotation: 0, storey: 0 } },
     ]);
 
     const gnome: PlacedFurniture = {
@@ -120,7 +122,7 @@ describe("buyStep", () => {
     );
 
     expect(moved.commits).toEqual([
-      { type: "move", id: "f1", setting: { at: p(-1.2, 6.9), rotation: 0 } },
+      { type: "move", id: "f1", setting: { at: p(-1.2, 6.9), rotation: 0, storey: 0 } },
     ]);
   });
 
@@ -132,7 +134,7 @@ describe("buyStep", () => {
     );
 
     expect(commits).toEqual([
-      { type: "place", piece: { kind: "bed", at: p(-1.2, 6.9), rotation: 0 } },
+      { type: "place", piece: { kind: "bed", at: p(-1.2, 6.9), rotation: 0, storey: 0 } },
     ]);
     expect(state.held).toBeNull();
   });
@@ -154,7 +156,10 @@ describe("buyStep", () => {
       ).commits;
 
     expect(beside(0.02)).toEqual([
-      { type: "place", piece: { kind: "kitchen-counter", at: p(-3 + width, 6), rotation: 0 } },
+      {
+        type: "place",
+        piece: { kind: "kitchen-counter", at: p(-3 + width, 6), rotation: 0, storey: 0 },
+      },
     ]);
     expect(beside(-0.1)).toEqual([]);
   });
@@ -193,7 +198,7 @@ describe("buyStep", () => {
     );
 
     expect(commits).toEqual([
-      { type: "move", id: "f1", setting: { at: p(-2.1, 3), rotation: quarterTurn } },
+      { type: "move", id: "f1", setting: { at: p(-2.1, 3), rotation: quarterTurn, storey: 0 } },
     ]);
     expect(state.held).toBeNull();
   });
@@ -215,7 +220,7 @@ describe("buyStep", () => {
       ).commits,
     ).toEqual([]);
     expect(run({ type: "pickUp", piece: armchair }, { type: "cancel" })).toEqual({
-      state: { held: null, at: armchair.at },
+      state: { held: null, at: armchair.at, storey: 0 },
       commits: [],
     });
   });
@@ -225,5 +230,80 @@ describe("buyStep", () => {
     expect(buyNote(run({ type: "pickUp", piece: armchair }).state, world)).toBe(
       "Click to put it down · R to turn · Delete to put it away",
     );
+  });
+
+  describe("upstairs", () => {
+    const [plot] = nearPlots;
+    const { middle } = meadowGrid.plots[plot];
+    const house: BuyWorld = {
+      ...world,
+      home: { ...island, town: townWith({ [plot]: 2 }) },
+      furniture: [],
+      acorns: 500,
+    };
+    const upstairs = { type: "goToFloor", storey: 1 } as const;
+    /** Somewhere in the house with room for a piece on a floor. */
+    const roomFor = (kind: "bed" | "armchair", ...first: BuyEvent[]) =>
+      [-3, -2, -1, 0, 1, 2, 3]
+        .flatMap((x) => [-3, -2, -1, 0, 1, 2, 3].map((z) => ({ x, z })))
+        .map(({ x, z }) => p(middle.x + x * 0.15, middle.z + z * 0.15))
+        .find(
+          (at) =>
+            runIn(
+              house,
+              ...first,
+              { type: "choose", kind },
+              { type: "point", at },
+              { type: "drop" },
+            ).commits.length > 0,
+        ) ?? middle;
+
+    it("furnishes the floor it's gone up to, and no higher than there's a floor", () => {
+      const at = roomFor("armchair", upstairs);
+      const bought = runIn(
+        house,
+        upstairs,
+        { type: "choose", kind: "armchair" },
+        { type: "point", at },
+        { type: "drop" },
+      );
+
+      expect(bought.commits).toMatchObject([{ type: "place", piece: { storey: 1 } }]);
+      expect(topFloorOf(house)).toBe(1);
+      expect(floorOf(runIn(house, { type: "goToFloor", storey: 4 }).state, house)).toBe(1);
+      expect(floorOf(bought.state, world)).toBe(0);
+    });
+
+    it("goes to the floor of a piece that's picked up, and takes it to another", () => {
+      const at = roomFor("armchair");
+      const chair: PlacedFurniture = { ...armchair, at: roomFor("armchair", upstairs), storey: 1 };
+      const lived = { ...house, furniture: [chair] };
+      const picked = runIn(lived, { type: "pickUp", piece: chair });
+
+      expect(floorOf(picked.state, lived)).toBe(1);
+      expect(
+        runIn(
+          lived,
+          { type: "pickUp", piece: chair },
+          { type: "goToFloor", storey: 0 },
+          { type: "point", at },
+          { type: "drop" },
+        ).commits,
+      ).toMatchObject([{ type: "move", id: "f1", setting: { storey: 0 } }]);
+    });
+
+    it("won't leave a piece out in the air, and says so", () => {
+      const { state, commits } = runIn(
+        house,
+        upstairs,
+        { type: "choose", kind: "armchair" },
+        { type: "point", at: p(middle.x + 4, middle.z) },
+        { type: "drop" },
+      );
+
+      expect(commits).toEqual([]);
+      expect(ghostOf(state, house)?.misfit).toBe("off the floor");
+      expect(buyNote(state, house)).toMatch(/floor/);
+    });
   });
 });

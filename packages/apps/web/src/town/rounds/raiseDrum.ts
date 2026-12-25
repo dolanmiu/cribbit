@@ -12,12 +12,14 @@ import {
   type Vec2,
 } from "@cribbit/crib/ground";
 
+import { wellsOn } from "../floors/wells";
 import { townColours, wallsOf } from "../look/paints";
-import { roundWall, type Sheets } from "../sheet/sheet";
+import { onFloor, roundWall, type Sheets } from "../sheet/sheet";
 import { crownOf, footOf, townSize } from "../size";
 import { cutTops } from "../walls/cutTops";
 import { ledge } from "../walls/ledges";
 import type { Site } from "../walls/raiseWalls";
+import type { Standing } from "../walls/wallRun";
 import { aboveDoor, doorCase, fitOnDrum } from "./drumFittings";
 import { raiseCone, raiseCrown, raiseSkirt } from "./drumTops";
 import { cutRound, type Gap, ring, roundLedge } from "./ring";
@@ -102,15 +104,19 @@ const doorGaps = ({ grid, fittings }: Site, plot: number, radius: number): Gap[]
     .map((side) => ({ turn: drumFront(grid, plot, side), half: doorCase(radius) }));
 };
 
-/** How many round storeys stand one on another from the ground up. */
-const roundStoreys = (town: Site["town"], plot: number): number => {
-  let storeys = 0;
+/** The round storeys that stand one on another over and under one of them. */
+const roundStoreys = (town: Site["town"], { plot, storey }: Block): Standing => {
+  let [from, to] = [storey, storey + 1];
 
-  while (lookAt(town, plot, storeys)?.round === true) {
-    storeys += 1;
+  while (lookAt(town, plot, from - 1)?.round === true) {
+    from -= 1;
   }
 
-  return storeys;
+  while (lookAt(town, plot, to)?.round === true) {
+    to += 1;
+  }
+
+  return { from, to };
 };
 
 /** Puts up one storey of a round tower or keep, and whatever tops it. */
@@ -133,15 +139,13 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
   const gaps = storey === 0 ? doorGaps(site, plot, radius) : [];
 
   if (storey > 0 && !isBuilt(town, plot, storey - 1)) {
+    sheets.wall(onFloor(storey));
     holdUp(sheets, site, block);
   }
 
-  const standing = roundStoreys(town, plot);
-  const stands = storey < standing;
+  const { from, to } = roundStoreys(town, block);
 
-  sheets.wall(
-    roundWall(({ x, z }) => normalise(sub({ x, z }, drum.at)), stands ? crownOf(standing) : 0),
-  );
+  sheets.wall(roundWall(({ x, z }) => normalise(sub({ x, z }, drum.at)), crownOf(to), from));
 
   ring(sheets, drum, {
     from: { y: foot, radius },
@@ -174,31 +178,29 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
     colour: townColours.trim,
   });
 
-  if (stands) {
-    const inner = radius - wall * 2;
-    const base = footOf(storey);
+  const inner = radius - wall * 2;
+  const base = footOf(storey);
 
-    ring(sheets, drum, {
-      from: { y: base, radius: inner },
-      to: { y: top, radius: inner },
-      stuff: "plain",
-      colour: townColours.plaster,
-      inward: true,
-      gaps,
-    });
-    ring(sheets, drum, {
-      from: { y: aboveDoor, radius: inner },
-      to: { y: top, radius: inner },
-      stuff: "plain",
-      colour: townColours.plaster,
-      inward: true,
-      isThere: () => gaps.length > 0,
-    });
-    cutTops(sheets, cutRound(drum, [radius, radius - wall, inner], gaps, aboveDoor), colour);
+  ring(sheets, drum, {
+    from: { y: base, radius: inner },
+    to: { y: top, radius: inner },
+    stuff: "plain",
+    colour: townColours.plaster,
+    inward: true,
+    gaps,
+  });
+  ring(sheets, drum, {
+    from: { y: aboveDoor, radius: inner },
+    to: { y: top, radius: inner },
+    stuff: "plain",
+    colour: townColours.plaster,
+    inward: true,
+    isThere: () => gaps.length > 0,
+  });
+  cutTops(sheets, cutRound(drum, [radius, radius - wall, inner], gaps, aboveDoor), colour);
 
-    if (storey > 0) {
-      ledge(sheets, storey, roundLedge(drum, inner));
-    }
+  if (storey > from) {
+    ledge(sheets, storey, roundLedge(drum, inner), wellsOn(site.flights, storey));
   }
 
   if (storey === 0) {

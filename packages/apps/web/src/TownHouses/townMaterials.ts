@@ -105,9 +105,11 @@ const patterns: Partial<Readonly<Record<Stuff, PatternName>>> = {
 export const createBuildingMaterials = ({ now, dark }: TownDials): BuildingMaterials => {
   const cut: Cut = {
     opened: { value: 0 },
+    level: { value: 0 },
     crown: { value: 0 },
     middle: { value: new Vector2() },
     size: { value: new Vector2() },
+    walls: { value: null },
   };
   const material = (stuff: Stuff): Material => {
     const toon = new MeshToonMaterial({

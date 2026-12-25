@@ -9,6 +9,7 @@ import { acornSettings, costOf, type FurnitureKind, furnitureKinds } from "@crib
 import type { HeldPiece } from "../../furniture/buyMode";
 import { FurnitureIcon } from "../FurnitureIcon";
 import { AcornIcon } from "../HudIcon";
+import { FloorPicker } from "./FloorPicker/FloorPicker";
 import { type Shelf, shelfLabelOf, type ShelfTag, shelfTagOf, shelfTipOf } from "./shelfTag";
 
 import "./buyPalette.css";
@@ -54,6 +55,10 @@ const ShelfTagText = ({ tag }: { readonly tag: ShelfTag }) => {
 };
 
 type BuyPaletteProps = Shelf & {
+  /** The storey being furnished, and the highest there is. */
+  readonly floor: number;
+  readonly topFloor: number;
+  readonly onGoToFloor: (floor: number) => void;
   readonly held: HeldPiece | null;
   readonly onChoose: (kind: FurnitureKind) => void;
   readonly onTurn: () => void;
@@ -68,12 +73,16 @@ type BuyPaletteProps = Shelf & {
  * one that won't fit somewhere still can, and the tray says how many acorns it
  * needs, so nothing about the catalogue is hidden behind a greyed-out button.
  * Treasures are shelved the same way: one not found yet says how far the crib
- * has got towards it, and the tray says what's left.
+ * has got towards it, and the tray says what's left. Houses with an upstairs are
+ * furnished a floor at a time.
  */
 export const BuyPalette = ({
   acorns,
   tallies,
   out,
+  floor,
+  topFloor,
+  onGoToFloor,
   held,
   onChoose,
   onTurn,
@@ -116,6 +125,7 @@ export const BuyPalette = ({
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+        <FloorPicker floor={floor} onGoTo={onGoToFloor} topFloor={topFloor} />
         <p className="buy-palette__earning">
           {aisle === "treasures"
             ? "Work done and work looked over turn up treasures"

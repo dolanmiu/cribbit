@@ -2,9 +2,11 @@ import type { FurnitureKind, YardPlace } from "@cribbit/models";
 
 import { furnitureSpecs } from "../../furniture/catalogue";
 import type { PlacedFurniture } from "../furniture/footprint";
-import { distance, type Vec2 } from "../geometry/vec2";
-import type { BuildPlan } from "../plan/buildPlan";
+import { distance } from "../geometry/vec2";
 import { householdScale } from "../scale";
+import { stairsOf } from "../stairs/stairs";
+import type { HomePlan } from "../town/homePlan";
+import { apart, onStorey, type Spot, storeyOf } from "../town/storeys";
 import { furnishedHome } from "./furnishedHome";
 import { isStation } from "./stations";
 import { standAt, type YardFitting } from "./workYard";
@@ -31,7 +33,7 @@ export type ToolPlace = {
   readonly yard: YardPlace | null;
   /** The critter whose desk it's at, asking it something, or `null` anywhere else. */
   readonly visiting: string | null;
-  readonly spot: Vec2;
+  readonly spot: Spot;
   readonly facing: number;
 };
 
@@ -41,9 +43,20 @@ const elbowRoom = 0.3 * householdScale;
 /** How far along a critter stands when every seat at a piece is taken. */
 const besideBy = 0.4 * householdScale;
 
-/** What of the crib finding a tool's place goes by: its walls, its furniture, and where its yard is laid out. */
+/**
+ * How much further off everything on another floor counts as, storey by
+ * storey, since the way there is by the stairs however near overhead it is.
+ */
+const byStairs = 4;
+
+/** Near enough how far the walk is from one spot to another, for telling which of several is nearest. */
+const walkTo = (from: Spot, to: Spot): number => {
+  return distance(from, to) + Math.abs(storeyOf(from) - storeyOf(to)) * byStairs;
+};
+
+/** What of the crib finding a tool's place goes by: what's built, its furniture, and where its yard is laid out. */
 export type ToolGround = {
-  readonly plan: BuildPlan;
+  readonly home: HomePlan;
   readonly furniture: readonly PlacedFurniture[];
   readonly yard: Yard;
   /** The desk of the critter whose tool it is, where it uses anything there's no room out for. */
@@ -61,7 +74,7 @@ const yardFitting = (yard: Yard, place: YardPlace): YardFitting | null => {
 const inYard = (
   place: YardPlace,
   { yard, desk }: ToolGround,
-  isFree: (spot: Vec2) => boolean,
+  isFree: (spot: Spot) => boolean,
 ): ToolPlace => {
   const fitting = yardFitting(yard, place);
 
@@ -90,11 +103,11 @@ const visitorBeside = 0.55 * householdScale;
 export const visitorPlace = (
   critterId: string,
   { spot: desk }: DeskPlace,
-  taken: readonly Vec2[] = [],
+  taken: readonly Spot[] = [],
 ): ToolPlace => {
   const sides = [visitorBeside, -visitorBeside];
   const isFree = (side: number): boolean =>
-    taken.every((other) => distance(other, { x: desk.x + side, z: desk.z }) > elbowRoom);
+    taken.every((other) => apart(other, { x: desk.x + side, z: desk.z }) > elbowRoom);
   const side = sides.find(isFree) ?? visitorBeside;
 
   return {
@@ -117,12 +130,12 @@ export const visitorPlace = (
  */
 export const toolPlaceAt = (
   to: Destination,
-  from: Vec2,
+  from: Spot,
   ground: ToolGround,
-  taken: readonly Vec2[] = [],
+  taken: readonly Spot[] = [],
 ): ToolPlace | string => {
-  const { furniture, plan } = ground;
-  const isFree = (spot: Vec2): boolean => taken.every((other) => distance(other, spot) > elbowRoom);
+  const { furniture, home } = ground;
+  const isFree = (spot: Spot): boolean => taken.every((other) => apart(other, spot) > elbowRoom);
 
   if ("yard" in to) {
     return inYard(to.yard, ground, isFree);
@@ -131,18 +144,21 @@ export const toolPlaceAt = (
   const isWanted = (piece: { readonly id: string; readonly kind: FurnitureKind }): boolean =>
     "kind" in to ? piece.kind === to.kind : piece.id === to.furnitureId;
   const standing = furniture.filter(isWanted);
-  const [nearest] = furnishedHome(furniture, plan)
+  const [nearest] = furnishedHome(furniture, home)
     .seats.filter(({ furnitureId }) => standing.some(({ id }) => id === furnitureId))
     .sort(
       (a, b) =>
-        Number(isFree(b.at)) - Number(isFree(a.at)) || distance(a.at, from) - distance(b.at, from),
+        Number(isFree(b.at)) - Number(isFree(a.at)) || walkTo(from, a.at) - walkTo(from, b.at),
     );
 
   if (nearest !== undefined) {
     const { furnitureId, at, facing } = nearest;
     const beside = isFree(at)
       ? at
-      : { x: at.x + Math.cos(facing) * besideBy, z: at.z - Math.sin(facing) * besideBy };
+      : onStorey(
+          { x: at.x + Math.cos(facing) * besideBy, z: at.z - Math.sin(facing) * besideBy },
+          storeyOf(at),
+        );
 
     return { furnitureId, yard: null, visiting: null, spot: beside, facing };
   }
@@ -154,7 +170,13 @@ export const toolPlaceAt = (
   const kind = "kind" in to ? to.kind : standing[0]?.kind;
   const name = kind === undefined ? "piece" : furnitureSpecs[kind].name.toLowerCase();
 
-  return standing.length === 0
-    ? `No ${name} stands in the crib: the household buys one in the meadow, in Buy mode.`
-    : `Nobody can get to the ${name}: the household has to leave room to stand in front of it.`;
+  if (standing.length === 0) {
+    return `No ${name} stands in the crib: the household buys one in the meadow, in Buy mode.`;
+  }
+
+  return standing.some(({ at, storey = 0 }) =>
+    stairsOf(home, furniture).reach(onStorey(at, storey)),
+  )
+    ? `Nobody can get to the ${name}: the household has to leave room to stand in front of it.`
+    : `Nobody can get to the ${name}: there's no room for stairs up to the floor it's on.`;
 };

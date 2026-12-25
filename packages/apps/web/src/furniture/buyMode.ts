@@ -1,9 +1,11 @@
 import { hasFound, type Tallies, treasureProgress } from "@cribbit/crib";
 import {
+  blockOf,
   type FurnitureSetting,
   householdScale,
   type PlacedFurniture,
   quarterTurn,
+  storeyOf,
   type Vec2,
 } from "@cribbit/crib/ground";
 import { costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
@@ -21,14 +23,17 @@ export type HeldPiece = {
 
 export type BuyState = {
   readonly held: HeldPiece | null;
-  /** Where the pointer is on the ground, snapped, or `null` while it's off the meadow. */
+  /** Where the pointer is on the floor being furnished, snapped, or `null` while it's off the meadow. */
   readonly at: Vec2 | null;
+  /** Which storey is being furnished, as far up as anything's built: see `floorOf`. */
+  readonly storey: number;
 };
 
 export type BuyEvent =
   | { readonly type: "choose"; readonly kind: FurnitureKind }
   | { readonly type: "pickUp"; readonly piece: PlacedFurniture }
   | { readonly type: "point"; readonly at: Vec2 }
+  | { readonly type: "goToFloor"; readonly storey: number }
   | { readonly type: "leave" }
   | { readonly type: "turn" }
   | { readonly type: "drop" }
@@ -83,7 +88,17 @@ const treasureHitch = (held: HeldPiece, world: BuyWorld): Hitch | null => {
   return world.furniture.some(({ kind }) => kind === held.kind) ? "already out" : null;
 };
 
-export const idleBuy: BuyState = { held: null, at: null };
+export const idleBuy: BuyState = { held: null, at: null, storey: 0 };
+
+/** The highest storey there is to furnish: the top of the tallest house. */
+export const topFloorOf = ({ home }: Pick<BuyWorld, "home">): number => {
+  return Math.max(0, ...Object.keys(home.town.blocks).map((id) => blockOf(id).storey));
+};
+
+/** The storey being furnished, which is no higher than anything still stands. */
+export const floorOf = ({ storey }: BuyState, world: Pick<BuyWorld, "home">): number => {
+  return Math.min(storey, topFloorOf(world));
+};
 
 /**
  * How finely pieces line up: on a grid a quarter of a unit across as they're
@@ -99,18 +114,22 @@ const snapped = ({ x, z }: Vec2): Vec2 => {
 };
 
 /** The piece in hand where the pointer is, or `null` with nothing in hand or nowhere to put it. */
-export const ghostOf = ({ held, at }: BuyState, world: BuyWorld): BuyGhost | null => {
+export const ghostOf = (state: BuyState, world: BuyWorld): BuyGhost | null => {
+  const { held, at } = state;
+
   if (held === null || at === null) {
     return null;
   }
 
-  const spot = { id: held.id, kind: held.kind, at, rotation: held.rotation };
+  const { id, kind, rotation } = held;
+  const storey = floorOf(state, world);
+  const spot = { id, kind, at, rotation, storey };
   // No spot makes a piece cheaper or finds a treasure, so those say more than where it would go.
   const misfit =
     treasureHitch(held, world) ??
     (shortBy(held, world.acorns) > 0 ? "short of acorns" : misfitOf(spot, world));
 
-  return { kind: held.kind, at, rotation: held.rotation, misfit };
+  return { kind, at, rotation, storey, misfit };
 };
 
 /** Putting the piece in hand down where the ghost stands, if it fits there. */
@@ -121,19 +140,21 @@ const dropped = (state: BuyState, world: BuyWorld): BuyCommit | null => {
     return null;
   }
 
-  const { kind, at, rotation } = ghost;
+  const { kind, at, rotation, storey } = ghost;
 
   return state.held.id === null
-    ? { type: "place", piece: { kind, at, rotation } }
-    : { type: "move", id: state.held.id, setting: { at, rotation } };
+    ? { type: "place", piece: { kind, at, rotation, storey } }
+    : { type: "move", id: state.held.id, setting: { at, rotation, storey } };
 };
 
 /**
  * One step of Buy mode: the state after `event`, and anything it writes to
  * the crib. Choosing something to buy or picking up a piece puts it in hand; it
  * follows the pointer, turns a quarter at a time, and goes down with a click
- * wherever it fits and the crib can pay for it. Putting it away takes a placed
- * piece out of the crib, or puts a new one back on the shelf.
+ * wherever it fits and the crib can pay for it. It goes on whichever floor is
+ * being furnished, which is the one a piece was on once it's picked up. Putting
+ * it away takes a placed piece out of the crib, or puts a new one back on the
+ * shelf.
  */
 export const buyStep = (
   state: BuyState,
@@ -151,10 +172,23 @@ export const buyStep = (
     case "pickUp": {
       const { id, kind, rotation, at } = event.piece;
 
-      return { state: { held: { kind, rotation, id }, at }, commit: null };
+      return {
+        state: { held: { kind, rotation, id }, at, storey: storeyOf(event.piece) },
+        commit: null,
+      };
     }
     case "point":
       return { state: { ...state, at: snapped(event.at) }, commit: null };
+    case "goToFloor":
+      return {
+        // Nowhere on it till the pointer moves, or the piece would show where it isn't pointed at.
+        state: {
+          ...state,
+          at: null,
+          storey: Math.min(Math.max(0, event.storey), topFloorOf(world)),
+        },
+        commit: null,
+      };
     case "leave":
       return { state: { ...state, at: null }, commit: null };
     case "turn":
@@ -186,7 +220,10 @@ export const buyStep = (
 /** What each reason a piece won't fit says to the player. */
 const misfitNotes: Readonly<Record<Misfit, string>> = {
   "off the land": "It needs land under it. Raise some in Build",
+  "off the floor": "There's no floor there to stand it on",
+  "no way up": "Nobody could get up to it: there's no room for stairs",
   "across a wall": "It won't fit across a wall",
+  "on the stairs": "It would block the stairs",
   "on another piece": "Something's already there",
 };
 

@@ -42,6 +42,8 @@ export type Pick = {
   readonly target: Target;
   /** How high up the pointer met it, which a drag from there keeps to. */
   readonly height: number;
+  /** How far along the line of sight that is. */
+  readonly away: number;
 };
 
 /** The height of a hand-drawn wall, and how thick a target it is. */
@@ -79,11 +81,17 @@ const groundOf = ({ town }: HomePlan, plot: PlotId): Thing[] => {
   return paved ? [{ prism: { outline: outlineOf(plot), low: -0.12, high: 0 }, targetOn }] : [];
 };
 
-const blocksOf = ({ town }: HomePlan, plot: PlotId): Thing[] => {
+const always = () => true;
+
+const blocksOf = (
+  { town }: HomePlan,
+  plot: PlotId,
+  isThere: (block: Block) => boolean = always,
+): Thing[] => {
   return Array.from({ length: mostStoreys }, (_, storey) => storey).flatMap((storey): Thing[] => {
     const look = lookAt(town, plot, storey);
 
-    if (look === null) {
+    if (look === null || !isThere({ plot, storey })) {
       return [];
     }
 
@@ -172,13 +180,21 @@ const sideFacing = (plot: PlotId, x: number, z: number): Side => {
 /**
  * Finds what's under the pointer, the nearest first, by following the line of
  * sight through what's built. It goes by the plan and not by what's drawn, so
- * a flower box or a flag in the way never changes what a click means.
+ * a flower box or a flag in the way never changes what a click means. It sees
+ * past every block that isn't `isThere`.
  */
-export const pickTarget = (home: HomePlan, ray: Ray): Pick | null => {
+export const pickTarget = (
+  home: HomePlan,
+  ray: Ray,
+  isThere: (block: Block) => boolean = always,
+): Pick | null => {
   let nearest = Infinity;
   let found: Pick | null = null;
   const things = [
-    ...meadowGrid.plots.flatMap(({ id }) => [...groundOf(home, id), ...blocksOf(home, id)]),
+    ...meadowGrid.plots.flatMap(({ id }) => [
+      ...groundOf(home, id),
+      ...blocksOf(home, id, isThere),
+    ]),
     ...drawnWalls(home),
   ];
 
@@ -201,6 +217,7 @@ export const pickTarget = (home: HomePlan, ray: Ray): Pick | null => {
           ? whole
           : targetOn(sideFacing(plot, at.x, at.z)),
       height: at.y,
+      away: hit.away,
     };
   }
 
@@ -211,7 +228,13 @@ export const pickTarget = (home: HomePlan, ray: Ray): Pick | null => {
   const at = downTo(ray, townSize.sea);
   const plot = at === null ? null : plotAt(meadowGrid, at);
 
-  return plot === null ? null : { target: { kind: "sea", plot: plot.id }, height: townSize.sea };
+  return plot === null
+    ? null
+    : {
+        target: { kind: "sea", plot: plot.id },
+        height: townSize.sea,
+        away: (townSize.sea - ray.from.y) / ray.way.y,
+      };
 };
 
 /** Where building on what's pointed at would go: over a top, or next door to a side; `null` off the edge of the meadow. */

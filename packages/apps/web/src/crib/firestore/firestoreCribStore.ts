@@ -165,11 +165,12 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
     // crib can't cover it by then. A treasure costs nothing, so leaves the
     // purse be. A tank is set up fresh in the same write, so it's never
     // without its upkeep.
-    async placeFurniture(cribId, uid, { id, kind, at, rotation }, purse, minute) {
+    async placeFurniture(cribId, uid, { id, kind, at, rotation, storey = 0 }, purse, minute) {
       const piece: Record<keyof FurnitureDocument, unknown> = {
         kind,
         at,
         rotation,
+        storey,
         placedBy: uid,
         placedAt: serverTimestamp(),
       };
@@ -192,8 +193,12 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
       await batch.commit();
     },
 
-    async moveFurniture(cribId, id, { at, rotation }) {
-      await updateDoc(doc(db, cribChildPath(cribId, "furniture", id)), { at, rotation });
+    async moveFurniture(cribId, id, { at, rotation, storey = 0 }) {
+      await updateDoc(doc(db, cribChildPath(cribId, "furniture", id)), {
+        at,
+        rotation,
+        storey,
+      });
     },
 
     async removeFurniture(cribId, id, uid) {

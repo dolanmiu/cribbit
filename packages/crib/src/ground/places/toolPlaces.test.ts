@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import type { PlacedFurniture } from "../furniture/footprint";
+import { type PlacedFurniture, quarterTurn } from "../furniture/footprint";
 import { findPath } from "../navigation/findPath";
-import { bareHome, type HomePlan, standingPlan } from "../town/homePlan";
-import { island } from "../town/town.test-utils";
-import { cribBlockers, meadowGrounds } from "../walking/meadowGrounds";
+import { isOnFlight } from "../stairs/flightGround";
+import { stairsOf } from "../stairs/stairs";
+import { meadowGrid } from "../town/grid/meadowGrid";
+import { bareHome, type HomePlan } from "../town/homePlan";
+import { island, nearPlots, townWith, withoutBlock } from "../town/town.test-utils";
+import { cribFloors, meadowGrounds } from "../walking/meadowGrounds";
+import { furnishedHome } from "./furnishedHome";
 import { type ToolGround, toolPlaceAt, visitorPlace } from "./toolPlaces";
 import { yardOf } from "./yard";
 
@@ -21,7 +25,7 @@ const from = { x: 0, z: 3 };
 const ground = (furniture: PlacedFurniture[] = [], home: HomePlan = island): ToolGround => {
   const yard = yardOf(home, furniture, 3);
 
-  return { plan: standingPlan(home), furniture, yard, desk: yard.desks[0] };
+  return { home, furniture, yard, desk: yard.desks[0] };
 };
 
 const { yard } = ground();
@@ -99,6 +103,59 @@ describe("toolPlaceAt", () => {
   });
 });
 
+describe("toolPlaceAt, upstairs", () => {
+  const [plot] = nearPlots;
+  const { middle } = meadowGrid.plots[plot];
+  const house: HomePlan = { ...island, town: townWith({ [plot]: 2 }) };
+
+  /** Where a board on the floor above has room for somebody in front of it, clear of the stairs. */
+  const board = (home: HomePlan): PlacedFurniture => {
+    const { flights } = stairsOf(home, []);
+    const spots = [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3].flatMap((across) =>
+      [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3].flatMap((down) =>
+        [0, 1, 2, 3].map((turns): PlacedFurniture => ({
+          id: "up",
+          kind: "calendar",
+          at: { x: middle.x + across, z: middle.z + down },
+          rotation: turns * quarterTurn,
+          storey: 1,
+        })),
+      ),
+    );
+    const clear = spots.find(
+      (spot) =>
+        !flights.some((flight) => isOnFlight(flight, spot)) &&
+        furnishedHome([spot], home).seats.length > 0,
+    );
+
+    return clear ?? spots[0];
+  };
+
+  it("has a tool used on the floor its piece is on", () => {
+    expect(toolPlaceAt({ kind: "calendar" }, from, ground([board(house)], house))).toMatchObject({
+      furnitureId: "up",
+      spot: { storey: 1 },
+    });
+  });
+
+  it("counts the stairs, so one along the lawn is nearer than one overhead", () => {
+    const below = { x: middle.x, z: middle.z - 2 };
+    const furniture = [board(house), piece("lawn", "calendar", middle.x, middle.z - 5)];
+
+    expect(toolPlaceAt({ kind: "calendar" }, below, ground(furniture, house))).toMatchObject({
+      furnitureId: "lawn",
+    });
+  });
+
+  it("says when there are no stairs up to it", () => {
+    const arch = { ...house, town: withoutBlock(house.town, plot, 0) };
+
+    expect(toolPlaceAt({ kind: "calendar" }, from, ground([board(house)], arch))).toBe(
+      "Nobody can get to the calendar: there's no room for stairs up to the floor it's on.",
+    );
+  });
+});
+
 describe("visitorPlace", () => {
   it("stands beside the critter at its desk, turned towards it, on whichever side is free", () => {
     const [, desk] = yard.desks;
@@ -114,7 +171,7 @@ describe("visitorPlace", () => {
 
   it("can be walked to at every desk of a big household, from one side or the other", () => {
     const { desks, ...rest } = yardOf(island, [], 10);
-    const blockers = cribBlockers(island, [], { desks, ...rest });
+    const blockers = cribFloors(island, [], { desks, ...rest }).blockers[0];
     const isReachable = (spot: { x: number; z: number }) =>
       findPath(blockers, meadowGrounds, rest.meeting[0], spot) !== null;
     const unreachable = desks.filter((desk) => {

@@ -41,5 +41,15 @@ export const townWith = (
   };
 };
 
+/** `town` with one block taken out, leaving whatever's over it standing on nothing. */
+export const withoutBlock = (town: Town, plot: PlotId, storey: number): Town => {
+  return {
+    ...town,
+    blocks: Object.fromEntries(
+      Object.entries(town.blocks).filter(([id]) => id !== blockId(plot, storey)),
+    ),
+  };
+};
+
 /** A crib that's land from edge to edge, with nothing built on it. */
 export const island: HomePlan = { town: townWith({}), drawn: emptyPlan };

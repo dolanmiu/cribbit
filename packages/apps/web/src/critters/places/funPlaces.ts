@@ -3,8 +3,8 @@ import {
   atPiece,
   type PlacedFurniture,
   type Pose,
+  storeyOf,
   type TakeSeat,
-  type Vec2,
   type WorldSeat,
 } from "@cribbit/crib/ground";
 
@@ -27,12 +27,12 @@ export const pastimePoses: Readonly<Record<Pastime, Pose>> = {
 /** How far away a seat can be to watch a television from, and how far off straight ahead it can face, in radians. */
 const watchFrom = { reach: 3.6, squint: 0.7 } as const;
 
-/** Whether a critter sitting in `seat` faces the screen at `screen`, near enough to watch it. */
-const facesScreen = (seat: WorldSeat, screen: Vec2): boolean => {
-  const across = screen.x - seat.at.x;
-  const along = screen.z - seat.at.z;
+/** Whether a critter sitting in `seat` faces the screen of `tv`, on the same floor and near enough to watch it. */
+const facesScreen = (seat: WorldSeat, tv: PlacedFurniture): boolean => {
+  const across = tv.at.x - seat.at.x;
+  const along = tv.at.z - seat.at.z;
 
-  if (Math.hypot(across, along) > watchFrom.reach) {
+  if (storeyOf(tv) !== storeyOf(seat.at) || Math.hypot(across, along) > watchFrom.reach) {
     return false;
   }
 
@@ -51,7 +51,7 @@ const isComfy = (seat: WorldSeat): boolean => {
  * that faces it, or else the floor in front of it.
  */
 const takeWatchSeat = (takeSeat: TakeSeat, tv: PlacedFurniture): WorldSeat | null => {
-  return takeSeat((seat) => isComfy(seat) && facesScreen(seat, tv.at)) ?? takeSeat(atPiece(tv.id));
+  return takeSeat((seat) => isComfy(seat) && facesScreen(seat, tv)) ?? takeSeat(atPiece(tv.id));
 };
 
 /**

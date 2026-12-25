@@ -1,4 +1,4 @@
-import { type GroundPoint, groundPointSpec } from "./ground";
+import { type GroundPoint, groundPointSpec, storeySpec } from "./ground";
 import { limits } from "./limits";
 import type { DocumentSchema, Timestamp } from "./schema";
 import { isTreasure, type TreasureKind, treasureKinds } from "./treasure";
@@ -127,6 +127,8 @@ export type FurnitureDocument = {
    * quarter at a time, so each covers a square-cornered patch of ground.
    */
   readonly rotation: number;
+  /** The storey it stands on, counting up from the ground's, 0, which is what's meant with none said. */
+  readonly storey?: number;
   readonly placedBy: string;
   readonly placedAt: Timestamp;
 };
@@ -135,6 +137,7 @@ export const furnitureSchema: DocumentSchema<FurnitureDocument> = {
   kind: { kind: "oneOf", values: furnitureKinds },
   at: groundPointSpec,
   rotation: { kind: "number", min: 0, max: 2 * Math.PI },
+  storey: storeySpec,
   placedBy: { kind: "string", maxLength: limits.id },
   placedAt: { kind: "timestamp" },
 };

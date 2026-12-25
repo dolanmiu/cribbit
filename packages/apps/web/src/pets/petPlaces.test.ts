@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { petDoingAt, type StoredPet } from "@cribbit/crib";
 import {
-  cribBlockers,
+  cribFloors,
   distance,
   emptyPlan,
   furnishedHome,
@@ -13,7 +13,7 @@ import {
   unfurnished,
   yardOf,
 } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import { towardYou } from "../critters/places/critterPlaces";
 import { petHaunts, petPlaces } from "./petPlaces";
@@ -39,15 +39,17 @@ const home = {
 /** Where pets go about on it, with `pieces` out. */
 const hauntsWith = (pieces: readonly PlacedFurniture[]) =>
   petHaunts(
-    pieces.length === 0 ? unfurnished : furnishedHome(pieces, emptyPlan),
-    cribBlockers(home, pieces, yardOf(home, pieces, 3)),
+    pieces.length === 0 ? unfurnished : furnishedHome(pieces, island),
+    cribFloors(home, pieces, yardOf(home, pieces, 3)).blockers[0],
     home.town,
   );
 
 describe("petHaunts", () => {
   it("keeps to dry, open ground near the home's furniture, clear of everything", () => {
-    const furnished = furnishedHome([sofa], emptyPlan);
-    const blockers = cribBlockers(home, [sofa], yardOf(home, [sofa], 3));
+    const furnished = furnishedHome([sofa], island);
+    const {
+      blockers: [blockers],
+    } = cribFloors(home, [sofa], yardOf(home, [sofa], 3));
     const haunts = hauntsWith([sofa]);
 
     expect(haunts.length).toBeGreaterThan(8);

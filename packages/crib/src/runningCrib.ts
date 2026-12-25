@@ -189,4 +189,6 @@ export type StandingPiece = {
   readonly kind: FurnitureKind;
   readonly at: GroundPoint;
   readonly rotation: number;
+  /** The storey it stands on, left out on the ground. */
+  readonly storey?: number;
 };

@@ -7,6 +7,7 @@ import {
   isTaken,
   meadowLot,
   type NavBlocker,
+  storeyOf,
   type Town,
   type Vec2,
 } from "@cribbit/crib/ground";
@@ -59,7 +60,7 @@ const distanceTo = (spot: Vec2, { from, to }: NavBlocker): number => {
 
 /**
  * The spots a pet goes about between, nearest the heart of the home (the
- * middle of its furniture, or the front of the meadow before there is any):
+ * middle of the furniture on the ground, or the front of the meadow before there is any):
  * dry land clear of furniture, walls and the household's things, so a pet
  * never sits in the sea or on a desk. Everyone works out the same spots from the same
  * crib, so every player sees a pet in the same place.
@@ -69,7 +70,7 @@ export const petHaunts = (
   blockers: readonly NavBlocker[],
   town: Town,
 ): Vec2[] => {
-  const pieces = home.pieces;
+  const pieces = home.pieces.filter((piece) => storeyOf(piece) === 0);
   const heart =
     pieces.length === 0
       ? lawn

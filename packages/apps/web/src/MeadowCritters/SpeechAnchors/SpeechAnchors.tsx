@@ -5,8 +5,9 @@ import { Vector3 } from "three";
 import { householdScale } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
+import { useFloorsInView } from "../../TownHouses/floorsInView";
 import { figureHeights } from "../WalkingCritter/CritterFigure/figureHeights";
-import type { Whereabouts } from "../whereabouts";
+import { heightAt, type Whereabouts } from "../whereabouts";
 import { bubbleLean, type ScreenPoint } from "./bubbleLean";
 
 /** How far above a critter's head the tail of its speech bubble points. */
@@ -29,6 +30,7 @@ type SpeechAnchorsProps = {
  * as the two critters chatting on the bench would otherwise cover each other's.
  */
 export const SpeechAnchors = ({ bubbles, whereabouts, critters }: SpeechAnchorsProps) => {
+  const { isShown } = useFloorsInView();
   const head = useMemo(() => new Vector3(), []);
   const onScreen = useMemo(() => new Map<string, ScreenPoint>(), []);
   const heights = useMemo(
@@ -49,12 +51,12 @@ export const SpeechAnchors = ({ bubbles, whereabouts, critters }: SpeechAnchorsP
       const at = whereabouts.get(id);
       const height = heights.get(id);
 
-      if (at === undefined || height === undefined) {
+      if (at === undefined || height === undefined || !isShown(at)) {
         bubble.style.visibility = "hidden";
         continue;
       }
 
-      head.set(at.x, height + (at.sunk ?? 0), at.z).project(camera);
+      head.set(at.x, heightAt(at) + height + (at.sunk ?? 0), at.z).project(camera);
 
       // Behind the camera, once it's in close, where it would come out upside down.
       if (head.z > 1) {

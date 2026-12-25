@@ -9,17 +9,23 @@ import {
 } from "@cribbit/crib/ground";
 
 import type { PlotSide } from "../outline";
-import type { WallRun } from "../sheet/sheet";
+import type { NextWall, WallRun } from "../sheet/sheet";
 import { crownOf, townSize } from "../size";
 import type { Fitting } from "./facades";
 import { wallOver } from "./wallLines";
 
 /** The next wall round a room from one of its own, on into the plot next door where the room carries on. */
-const nextRound = (grid: TownGrid, town: Town, { plot, side }: PlotSide, by: 1 | -1): PlotSide => {
+const nextRound = (
+  grid: TownGrid,
+  town: Town,
+  storey: number,
+  { plot, side }: PlotSide,
+  by: 1 | -1,
+): PlotSide => {
   const turned = (from: Side): Side => ((from + by + 4) % 4) as Side;
   let at: PlotSide = { plot, side: turned(side) };
 
-  while (wallOver(grid, town, 0, at.plot, at.side) === null) {
+  while (wallOver(grid, town, storey, at.plot, at.side) === null) {
     const beside = grid.plots[at.plot].beside[at.side] as PlotId;
 
     at = { plot: beside, side: turned(grid.plots[beside].beside.indexOf(at.plot) as Side) };
@@ -37,16 +43,33 @@ const byFrame = townSize.frame + 0.02;
 /** However near a window is to the corner, the cut takes this far to come down. */
 const steepest = 0.08;
 
-/** How many storeys of wall stand one on another over a plot's side, from the ground up. */
-export const standingOver = (grid: TownGrid, town: Town, plot: PlotId, side: Side): number => {
-  const storeys = Array.from({ length: mostStoreys }, (_, storey) => storey);
-  const gap = storeys.find((storey) => {
-    const wall = wallOver(grid, town, storey, plot, side);
+/** The storeys a wall goes through without a break: the one it goes up from, and how many are below its top. */
+export type Standing = { readonly from: number; readonly to: number };
 
-    return wall === null || wall === "arch";
-  });
+/** The storeys the wall over a plot's side at `storey` is one with: all those of wall straight over and under it. */
+export const standingAt = (
+  grid: TownGrid,
+  town: Town,
+  plot: PlotId,
+  side: Side,
+  storey: number,
+): Standing => {
+  const isWall = (at: number) => {
+    const wall = wallOver(grid, town, at, plot, side);
 
-  return gap ?? mostStoreys;
+    return wall !== null && wall !== "arch";
+  };
+  let [from, to] = [storey, storey + 1];
+
+  while (from > 0 && isWall(from - 1)) {
+    from -= 1;
+  }
+
+  while (to < mostStoreys && isWall(to)) {
+    to += 1;
+  }
+
+  return { from, to };
 };
 
 /**
@@ -60,15 +83,14 @@ export const standingOver = (grid: TownGrid, town: Town, plot: PlotId, side: Sid
 export const wallRun = (
   grid: TownGrid,
   town: Town,
-  plot: PlotId,
-  side: Side,
+  { plot, side }: PlotSide,
+  { from: bottom, to: top }: Standing,
   holes: readonly Pick<Fitting, "along">[],
 ): WallRun => {
   const out = outOf(grid, plot, side);
   const [from, to] = sideEnds(grid, plot, side);
   const long = Math.hypot(to.x - from.x, to.z - from.z);
-  const crown = crownOf(standingOver(grid, town, plot, side));
-  const [before, after] = ([-1, 1] as const).map((by) => nextRound(grid, town, { plot, side }, by));
+  const crown = crownOf(top);
   const [first, last] = [
     Math.min(long, ...holes.map(({ along }) => along[0])),
     Math.max(0, ...holes.map(({ along }) => along[1])),
@@ -77,13 +99,29 @@ export const wallRun = (
   const downBy = (clear: number) =>
     Math.max(steepest, Math.min(townSize.opened.sweep, clear - byFrame) - byCorner);
   const [fromStart, fromEnd] = [downBy(first), downBy(long - last)];
-  const crownAt = (next: PlotSide) =>
-    Math.min(crown, crownOf(standingOver(grid, town, next.plot, next.side)));
+  /** The wall it meets one way or the other on a storey they both have. */
+  const nextWall = (storey: number, by: 1 | -1): NextWall => {
+    const next = nextRound(grid, town, storey, { plot, side }, by);
+
+    return {
+      out: outOf(grid, next.plot, next.side),
+      crown: Math.min(crown, crownOf(standingAt(grid, town, next.plot, next.side, storey).to)),
+    };
+  };
+  const ends = Array.from(
+    { length: top - bottom },
+    (_, index) => [nextWall(bottom + index, -1), nextWall(bottom + index, 1)] as const,
+  );
 
   return {
     outAt: () => out,
-    meets: [outOf(grid, before.plot, before.side), outOf(grid, after.plot, after.side)],
-    crowns: [crown, crownAt(before), crownAt(after)],
+    crown,
+    from: bottom,
+    // Looking at a floor it doesn't have, it goes by the nearest it does.
+    meets: Array.from(
+      { length: mostStoreys },
+      (_, looked) => ends[Math.min(Math.max(looked, bottom), top - 1) - bottom],
+    ),
     fromEnds: ({ x, z }) => {
       const along = ((x - from.x) * (to.x - from.x) + (z - from.z) * (to.z - from.z)) / long;
 

@@ -1,12 +1,13 @@
 import type { AgentErrand } from "@cribbit/models";
 import { limits } from "@cribbit/models";
 
-import type { Vec2 } from "../ground/geometry/vec2";
+import { errandAt } from "../ground/places/errandSpot";
 import type { Destination, Neighbour, ToolPlace } from "../ground/places/toolPlaces";
 import { deskIn, type Yard, yardOf } from "../ground/places/yard";
 import { bareHome, type HomePlan } from "../ground/town/homePlan";
+import { onTheirFloors, type Spot } from "../ground/town/storeys";
 import { type Journey, journeyAt, planJourney, walkSeconds } from "../ground/walking/journey";
-import { cribBlockers } from "../ground/walking/meadowGrounds";
+import { cribFloors } from "../ground/walking/meadowGrounds";
 import type { RunningCrib } from "../runningCrib";
 import { type Callers, createCallers } from "./callers";
 import { errandPlace } from "./errandPlace";
@@ -128,27 +129,26 @@ export const createErrands = ({
   let shown: AgentErrand | null = null;
   let leaving: ReturnType<typeof setTimeout> | undefined;
 
-  /** Where the household's own things are now, which moves as they build. */
-  const yard = (): Yard => {
-    const known = crib();
+  /** The furniture that's out, each piece on a floor that's still there. */
+  const furniture = () => onTheirFloors(home().town, crib()?.furniture ?? []);
 
-    return yardOf(home(), known?.furniture ?? [], known?.critters.length ?? 0);
-  };
+  /** Where the household's own things are now, which moves as they build. */
+  const yard = (): Yard => yardOf(home(), furniture(), crib()?.critters.length ?? 0);
 
   /** Its own place in the household, or the first before it's been read. */
   const ownSlot = (): number =>
     Math.max(0, crib()?.critters.findIndex(({ id }) => id === critterId) ?? 0);
 
-  const here = (): Vec2 =>
+  const here = (): Spot =>
     walk === null
       ? (yard().taskBoard?.stand ?? deskIn(yard(), ownSlot()).spot)
       : journeyAt(walk.journey, (Date.now() - walk.setOffMs) / 1000).at;
 
   /** Sets off for `spot` from wherever it is, giving how many seconds that takes. */
-  const walkTo = (spot: Vec2, facing = 0): number => {
-    const blockers = cribBlockers(home(), crib()?.furniture ?? [], yard());
+  const walkTo = (spot: Spot, facing = 0): number => {
+    const floors = cribFloors(home(), furniture(), yard());
     const target = { spot, facing, linger: 0, pose: "desk" } as const;
-    const journey = planJourney(blockers, here(), [target], 0);
+    const journey = planJourney(floors, here(), [target], 0);
 
     walk = { journey, setOffMs: Date.now() };
 
@@ -197,7 +197,7 @@ export const createErrands = ({
     void show(
       problem === null
         ? null
-        : { tool, yard: null, spot, facing: 0, seconds: 0, over: true, problem },
+        : { tool, yard: null, ...errandAt(spot), facing: 0, seconds: 0, over: true, problem },
       null,
     );
   };
@@ -345,7 +345,7 @@ export const createErrands = ({
         {
           tool: saying(mine.tool, visiting),
           yard,
-          spot,
+          ...errandAt(spot),
           facing,
           seconds,
           over: false,
