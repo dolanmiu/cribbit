@@ -243,7 +243,7 @@ export const WalkingCritter = ({
         (still ? placed.rise : point.lift + posture.lift * householdScale + rise),
       point.at.z,
     );
-    group.visible = isShown(point.at);
+    group.visible = isShown(point.at, group.visible);
     group.rotation.y = still ? facing : turnToward(group.rotation.y, facing, delta);
     group.rotation.x += (pitch - group.rotation.x) * (still ? 1 : ease);
     group.scale

@@ -21,6 +21,8 @@ type TownHousesProps = {
   readonly flights: readonly Flight[];
   /** What's being looked at in a house, asked every frame. */
   readonly openingOf: OpenHouses["openingOf"];
+  /** Told how far each house has got as it opens, for whatever stands in it to wait for. */
+  readonly onLevel?: OpenHouses["reached"];
 };
 
 /**
@@ -28,31 +30,34 @@ type TownHousesProps = {
  * the blocks and paths people asked for. New blocks spring up as they land,
  * whoever laid them.
  */
-export const TownHouses = memo(({ town, timeZone, flights, openingOf }: TownHousesProps) => {
-  const buildings = useMemo(() => planTown(meadowGrid, town, flights), [town, flights]);
-  const [landings] = useState(createLandings);
-  const [dials] = useState<TownDials>(() => ({ now: { value: 0 }, dark: { value: 0 } }));
-  const darkness = darknessOf(useDaylight(timeZone));
+export const TownHouses = memo(
+  ({ town, timeZone, flights, openingOf, onLevel }: TownHousesProps) => {
+    const buildings = useMemo(() => planTown(meadowGrid, town, flights), [town, flights]);
+    const [landings] = useState(createLandings);
+    const [dials] = useState<TownDials>(() => ({ now: { value: 0 }, dark: { value: 0 } }));
+    const darkness = darknessOf(useDaylight(timeZone));
 
-  useFrame(({ clock }) => {
-    dials.now.value = clock.elapsedTime;
-    dials.dark.value = darkness;
-  });
+    useFrame(({ clock }) => {
+      dials.now.value = clock.elapsedTime;
+      dials.dark.value = darkness;
+    });
 
-  return (
-    <group name="town">
-      <TownGround town={town} />
-      {buildings.map((building) => (
-        <Building
-          building={building}
-          openingOf={openingOf}
-          key={building.id}
-          landings={landings}
-          dials={dials}
-          town={town}
-        />
-      ))}
-      <ChimneySmoke buildings={buildings} darkness={darkness} openingOf={openingOf} />
-    </group>
-  );
-});
+    return (
+      <group name="town">
+        <TownGround town={town} />
+        {buildings.map((building) => (
+          <Building
+            building={building}
+            openingOf={openingOf}
+            onLevel={onLevel}
+            key={building.id}
+            landings={landings}
+            dials={dials}
+            town={town}
+          />
+        ))}
+        <ChimneySmoke buildings={buildings} darkness={darkness} openingOf={openingOf} />
+      </group>
+    );
+  },
+);

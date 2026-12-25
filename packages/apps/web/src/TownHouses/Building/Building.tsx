@@ -88,6 +88,8 @@ type BuildingProps = {
   readonly dials: TownDials;
   /** What's being looked at in a house, asked every frame. */
   readonly openingOf: OpenHouses["openingOf"];
+  /** Told how far it has got as it opens. */
+  readonly onLevel?: OpenHouses["reached"];
 };
 
 /**
@@ -97,7 +99,7 @@ type BuildingProps = {
  * you're looking at, and only the walls at the back left of what's over them.
  */
 export const Building = memo(
-  ({ building, town, landings, dials, openingOf }: BuildingProps) => {
+  ({ building, town, landings, dials, openingOf, onLevel }: BuildingProps) => {
     const still = usePrefersReducedMotion();
     const tops = useRef<Mesh>(null);
     const sheets = useMemo(() => building.raise(), [building]);
@@ -160,6 +162,7 @@ export const Building = memo(
 
         cut.level.value = eased(cut.level.value, opening.floor, change);
         cut.crown.value = eased(cut.crown.value, crown, change);
+        onLevel?.(building.id, cut.level.value);
       }
 
       if (tops.current !== null) {
@@ -188,5 +191,6 @@ export const Building = memo(
   (before, after) =>
     before.building.id === after.building.id &&
     before.building.key === after.building.key &&
-    before.openingOf === after.openingOf,
+    before.openingOf === after.openingOf &&
+    before.onLevel === after.onLevel,
 );

@@ -21,8 +21,12 @@ import type { OpenHouses } from "./openHouses";
  * gone with them would be left hanging in the air.
  */
 export type FloorsInView = {
-  /** Whether something at a spot has the floor it's on drawn under it. */
-  readonly isShown: (at: Spot) => boolean;
+  /**
+   * Whether something at a spot has the floor it's on drawn under it. Whoever's
+   * in sight already doesn't wait for that floor to come all the way out, or
+   * they'd be gone for a moment as they stepped off the stairs.
+   */
+  readonly isShown: (at: Spot, inSight?: boolean) => boolean;
   /**
    * Whether something at a spot can be pressed, rather than being on another
    * floor than the one being looked at. Anything in a shut house can, so that
@@ -33,6 +37,9 @@ export type FloorsInView = {
 
 /** Everything in sight, where there are no houses to be hidden in. */
 export const allInView: FloorsInView = { isShown: () => true, isInReach: () => true };
+
+/** How much of a floor may still be to come, at its very front, when what stands on it is shown. */
+const nearlyOut = 0.05;
 
 /** What stands over a spot nobody can be indoors at. */
 const noHouse = "";
@@ -76,15 +83,32 @@ export const housesUnder = ({ town }: HomePlan): HousesUnder => {
   };
 };
 
-/** What's in view of a home while its houses are open as `openingOf` says. */
-export const floorsInView = (home: HomePlan, openingOf: OpenHouses["openingOf"]): FloorsInView => {
+/**
+ * What's in view of a home while its houses are open as `openingOf` says.
+ * Looking up a floor, what's on it waits for the floor itself to come out.
+ */
+export const floorsInView = (
+  home: HomePlan,
+  { openingOf, levelOf }: Pick<OpenHouses, "openingOf" | "levelOf">,
+): FloorsInView => {
   const { at: houseAt } = housesUnder(home);
 
   return {
-    isShown: (at) => {
+    isShown: (at, inSight = false) => {
       const storey = Math.floor(storeyOf(at));
 
-      return storey === 0 || storey <= (openingOf(houseAt(at) ?? noHouse)?.floor ?? -1);
+      if (storey === 0) {
+        return true;
+      }
+
+      const house = houseAt(at) ?? noHouse;
+      const opening = openingOf(house);
+
+      return (
+        opening !== null &&
+        storey <= opening.floor &&
+        (inSight || storey - (levelOf(house) ?? opening.floor) < nearlyOut)
+      );
     },
     isInReach: (at) => {
       const storey = Math.floor(storeyOf(at));

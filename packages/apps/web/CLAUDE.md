@@ -523,7 +523,9 @@ is pure and the scene is a thin event source:
   houses are open to look in and at which floor (`openHouses`), kept outside
   React. One floor at a time, since another whole one over it would hide it.
   `floorsInView` tells everything indoors whether its floor is drawn, and
-  whether it can be pressed; anything new that stands in houses asks it.
+  whether it can be pressed; anything new that stands in houses asks it. Each
+  house says how far it has got (`reached`), so what's upstairs waits for its
+  floor to come out rather than hanging in the air ahead of it.
   `building/pick/pointedFloor` is which floor the pointer's on, going by what's
   left standing, so a floor doesn't change under a pointer that's keeping still.
 - `src/TownHouses/cutaway.ts` opens a house, all in the shaders, from how far
