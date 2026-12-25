@@ -105,6 +105,8 @@ export const startRunner = (
   const keepSession = vi.fn<TaskWrites["keepSession"]>(async () => {});
   const answerUndo = vi.fn<TaskWrites["answerUndo"]>(async () => {});
   const answerMerge = vi.fn<TaskWrites["answerMerge"]>(async () => {});
+  const withdraw = vi.fn<TaskWrites["withdraw"]>(async () => {});
+  const askToStop = vi.fn<TaskWrites["askToStop"]>(async () => {});
   const leaveKeepsake = vi.fn<KeepsakeStore["leave"]>(async () => {});
   const taskRunner = createTaskRunner({
     cribId: "crib-1",
@@ -129,7 +131,7 @@ export const startRunner = (
         );
       }),
     writes: { setStatus, setActivity, setErrand, setQuestion, setQuiet },
-    tasks: { setState, end, heard, keepSession, answerUndo, answerMerge },
+    tasks: { setState, end, heard, keepSession, answerUndo, answerMerge, withdraw, askToStop },
     keepsakes: { leave: leaveKeepsake },
     onWork: (state) => work.push(state),
   });
@@ -159,6 +161,8 @@ export const startRunner = (
     leaveKeepsake,
     answerUndo,
     answerMerge,
+    withdraw,
+    askToStop,
   };
 };
 

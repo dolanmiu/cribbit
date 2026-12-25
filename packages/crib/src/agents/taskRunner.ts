@@ -7,28 +7,25 @@ import {
   type TaskSpend,
 } from "@cribbit/models";
 
-import {
-  cutShortReport,
-  durationOf,
-  firstTryOf,
-  launchKey,
-  pickUp,
-  promptFor,
-  taskEnding,
-} from "../runner/reviews";
+import { partsOf } from "../runner/parts";
+import { launchKey, pickUp } from "../runner/pickingUp";
+import { durationOf, taskEnding } from "../runner/reviews";
 import { spendWords, spentSince } from "../runner/spend";
-import { nextTask, statusChange, strandedTasks } from "../runner/taskQueue";
+import { promptFor } from "../runner/taskPrompt";
+import { nextTask, statusChange } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import { keepTurns } from "./agentTurns";
 import { createAsking } from "./asking";
 import { watchBreaks } from "./breaks";
 import { createErrands } from "./errands";
+import { createJobs } from "./jobs";
 import { agentFor, type TaskAgent } from "./knownAgents";
 import { createMerging } from "./merging";
 import { paced } from "./paced";
-import { type Post, postFor } from "./post";
+import type { Post } from "./post";
 import { quietLines, watchForQuiet, watchingAll } from "./quietWatch";
 import { createSteering, type Steering } from "./steering";
+import { taskPlace } from "./taskPlace";
 import type { TaskRunner, TaskRunnerOptions } from "./taskRunnerOptions";
 import { createTimeLimit, type TimeLimit } from "./timeLimit";
 import { createUndoing } from "./undoing";
@@ -46,9 +43,9 @@ const overtaken = (): void => {};
 /** How often what the agent does at its desk is written, at most, in milliseconds. */
 const activityEveryMs = runnerSettings.activityEverySeconds * 1000;
 
-/** Where a task moves to: on with its work, or over, with what its agent said it did. */
+/** Where a task moves to: on with its work, waiting for its parts, or over, with its report. */
 type TaskStep =
-  | { readonly state: "active" | "blocked" }
+  | { readonly state: "queued" | "active" | "blocked" }
   | {
       readonly state: "done" | "failed";
       readonly report: string;
@@ -64,6 +61,10 @@ type TaskStep =
  * A task under way when the terminal loses the critter is stopped, since only
  * its runner may say what the critter is doing. Tasks some earlier run left
  * under way are marked failed rather than run again over half-made changes.
+ *
+ * A job whose agent shared parts of it out goes back in the queue as its turn
+ * ends, and is taken up again, in the same conversation, once they're in. One
+ * an earlier run left like that carries on, since the crib has all of it.
  *
  * Anyone in the meadow may tell the agent something as it works, which goes
  * to it in the same session, or stop the work, which ends the task as failed.
@@ -90,9 +91,6 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   let settling = false;
   // The critter's writes go one after another, so the last one made is the one that stands.
   let writing: Promise<void> = Promise.resolve();
-  // Tasks this terminal has taken up or given up on, whatever the crib last said of them.
-  const handled = new Set<string>();
-
   const show = (change: Partial<WorkState>): void => {
     work = { ...work, ...change };
     options.onWork(work);
@@ -127,6 +125,14 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
       return change === null ? undefined : options.writes.setStatus(cribId, runner, change);
     });
+  const jobs = createJobs({
+    critterId,
+    wait: ({ id }) => setState(id, { state: "queued" }),
+    fail: ({ id }, report, spent) => setState(id, { state: "failed", report, spent }),
+    say,
+    withdraw: ({ id }) => write(() => options.tasks.withdraw(cribId, id)),
+    stop: ({ id }) => write(() => options.tasks.askToStop(cribId, id, runner.uid)),
+  });
   const activity = paced<AgentActivity>(activityEveryMs, (next) =>
     write(() => options.writes.setActivity(cribId, runner, critterId, next)),
   );
@@ -162,38 +168,25 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     say,
   });
 
-  /** Where the critter does `task`, and as whom; `null` for its checkout, with its agent as it comes. */
-  const placeFor = (task: QueuedTask): Promise<Workplace | Post> | null => {
-    const { brief, emptyFolder } = options;
-    const atComputer = () => options.workplace?.(firstTryOf(task, latest ?? { tasks: [] })) ?? null;
-
-    return brief === undefined || emptyFolder === undefined
-      ? atComputer()
-      : postFor({
-          brief,
-          name: latest?.critters.find(({ id }) => id === critterId)?.name ?? "a critter",
-          uid: runner.uid,
-          emptyFolder,
-          atComputer: async () =>
-            (await atComputer()) ?? { cwd, brief: "", leave: async () => null },
-          note: say,
-        });
-  };
-
   const take = async (
+    crib: RunningCrib,
     task: QueuedTask,
     taskAgent: TaskAgent,
     signal: AbortSignal,
     steering: Steering,
     limit: TimeLimit,
   ): Promise<void> => {
-    handled.add(task.id);
+    jobs.take(task, crib);
     show({ task: { id: task.id, title: task.title }, question: null });
-    say(`${taskAgent.asked ? `Started with ${taskAgent.label}` : "Started"}: ${task.title}`);
+    say(
+      partsOf(task.id, crib).length > 0
+        ? `Took up again: ${task.title}`
+        : `${taskAgent.asked ? `Started with ${taskAgent.label}` : "Started"}: ${task.title}`,
+    );
     move(task.id, { state: "active" }, "working");
     errands.start();
 
-    const prompt = promptFor(task, latest ?? { tasks: [], critters: [] });
+    const prompt = promptFor(task, crib);
     const startedMs = Date.now();
     // Neither the time limit nor the quiet watch counts time waiting on someone's
     // answer, and both end with the agent's work, before its place is tidied away.
@@ -221,7 +214,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
           ...(place !== null && "role" in place
             ? { role: place.role ?? undefined, villageToolsOnly: place.villageToolsOnly }
             : {}),
-          resume: pickUp(task, latest ?? { tasks: [] }, taskAgent.launch),
+          resume: pickUp(task, crib, taskAgent.launch, jobs.spentOn(task.id)?.cost),
           onSession: (id) =>
             write(() =>
               options.tasks.keepSession(cribId, task.id, {
@@ -231,11 +224,13 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
             ),
         })
         .finally(watches.end);
+    const cutShort = () => (steering.stopped() ? ({ by: "person" } as const) : limit.ranOut());
+    const isPaused = () => cutShort() === null && jobs.isShared(task.id, latest ?? crib);
     const { outcome, left, pullRequest } = await workIn(
-      placeFor(task),
+      taskPlace(options, task, crib, say),
       options.mcpServers(),
       start,
-      task.pullRequest ? { title: task.title } : undefined,
+      task.pullRequest ? { title: task.title, isReady: () => !isPaused() } : undefined,
     );
     const { keepsakes } = options;
 
@@ -250,14 +245,23 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     }
 
     watches.end();
-    const cutShort = steering.stopped() ? ({ by: "person" } as const) : limit.ranOut();
-    const ending = taskEnding(task.title, outcome, cutShort, left);
-    const spent = spentSince(startedMs, outcome.spent);
+    const now = jobs.withThis(task.id, spentSince(startedMs, outcome.spent), left);
+    const { spent } = now;
 
     settling = true;
     errands.stop();
-    move(task.id, { state: ending.state, report: ending.report, spent }, "complete");
-    say(ending.line);
+
+    if (pullRequest === null && isPaused()) {
+      activity.reset();
+      jobs.pause(task, now, latest ?? crib);
+      setStatus("complete");
+    } else {
+      const ending = taskEnding(task.title, outcome, cutShort(), now.left.join("\n\n") || null);
+
+      move(task.id, { state: ending.state, report: ending.report, spent }, "complete");
+      jobs.windUp(task.id, latest ?? crib);
+      say(ending.line);
+    }
 
     if (left !== null) {
       say(left);
@@ -308,6 +312,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     if (!stopped) {
       merging.look(crib);
+      jobs.endStopped(crib);
     }
 
     running?.steering.look(crib.tasks.find(({ id }) => id === running?.taskId));
@@ -324,15 +329,9 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       return;
     }
 
-    const unhandled = { ...crib, tasks: crib.tasks.filter(({ id }) => !handled.has(id)) };
+    jobs.takeOver(crib);
 
-    for (const stranded of strandedTasks(unhandled, critterId, null)) {
-      handled.add(stranded.id);
-      setState(stranded.id, { state: "failed", report: cutShortReport, spent: null });
-      say(`Failed: ${stranded.title} (cut short last time)`);
-    }
-
-    const next = nextTask(unhandled, critterId);
+    const next = nextTask(crib, critterId, jobs.passesOver);
 
     if (next === null) {
       turns.drop();
@@ -342,17 +341,20 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     if (turns.ready()) {
       const giveBack = turns.use();
       const controller = new AbortController();
-      const steering = createSteering({
-        heard: (message) => {
-          say(`Told: ${message.text}`);
-          write(() => options.tasks.heard(cribId, next.id, message.id));
+      const steering = createSteering(
+        {
+          heard: (message) => {
+            say(`Told: ${message.text}`);
+            write(() => options.tasks.heard(cribId, next.id, message.id));
+          },
+          stop: () => controller.abort(),
         },
-        stop: () => controller.abort(),
-      });
+        next.message,
+      );
       const limit = createTimeLimit(() => controller.abort());
       limit.look(crib.taskLimitMinutes);
       const using = agentFor(next, agent);
-      const done = take(next, using, controller.signal, steering, limit).finally(() => {
+      const done = take(crib, next, using, controller.signal, steering, limit).finally(() => {
         giveBack();
         running = null;
 

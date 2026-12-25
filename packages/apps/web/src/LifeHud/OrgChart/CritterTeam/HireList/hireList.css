@@ -35,6 +35,7 @@
 }
 
 .hire-list__job,
+.hire-list__now,
 .hire-list__words {
   margin: 0;
   grid-column: 1 / -1;
@@ -48,6 +49,11 @@
 
 .hire-list__words {
   color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.hire-list__now {
+  color: var(--good);
   font-size: 0.8125rem;
 }
 

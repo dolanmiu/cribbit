@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-import { statusLabelOf } from "@cribbit/core/domain";
+import { statusLabelOf, statusToneOf } from "@cribbit/core/domain";
 import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
-import { hireStanding, type StoredHire } from "@cribbit/crib";
+import { hireStanding, type QueuedTask, type StoredHire, workBetween } from "@cribbit/crib";
 
 import type { Critter, Household } from "../../../critters/critter";
 import { chartLayout, type ChartSpot } from "../chartLayout";
@@ -12,6 +12,8 @@ import "./chartWeb.css";
 type ChartWebProps = {
   readonly household: Household;
   readonly hires: readonly StoredHire[];
+  /** The crib's work, whose parts show which lines have some going down them now. */
+  readonly tasks: readonly QueuedTask[];
   /** The critter whose jobs and team are shown beside the chart. */
   readonly chosen: string;
   readonly onChoose: (critterId: string) => void;
@@ -58,7 +60,7 @@ const ChartCritter = ({
   <button
     aria-pressed={chosen}
     className="chart-critter"
-    data-status={critter.status}
+    data-status={statusToneOf(critter)}
     onClick={() => onChoose(critter.id)}
     type="button"
   >
@@ -73,14 +75,17 @@ const ChartCritter = ({
 /**
  * Who works for whom, drawn: each manager over its team, however many
  * managers a critter has and however deep the teams go. The chosen critter's
- * own lines stand out, and an offer nobody has settled yet is dashed. Those
- * with neither a manager nor a team wait underneath, to be given one.
+ * own lines stand out, a line with work going down it now is green, and an
+ * offer nobody has settled yet is dashed. Those with neither a manager nor a
+ * team wait underneath, to be given one.
  */
-export const ChartWeb = ({ household, hires, chosen, onChoose }: ChartWebProps) => {
+export const ChartWeb = ({ household, hires, tasks, chosen, onChoose }: ChartWebProps) => {
   const chart = chartLayout(
     household.map(({ id }) => id),
     hires,
   );
+  const isBusy = ({ manager, hired }: StoredHire): boolean =>
+    workBetween({ tasks }, manager, hired).length > 0;
   const size = {
     width: chart.across * apart.across,
     height: Math.max(0, chart.rows - 1) * apart.down + card.height,
@@ -122,6 +127,7 @@ export const ChartWeb = ({ household, hires, chosen, onChoose }: ChartWebProps) 
                   <path
                     className="chart-web__line"
                     d={lineThrough(path)}
+                    data-busy={isBusy(hire) || undefined}
                     data-chosen={isOf(hire, chosen) || undefined}
                     data-standing={hireStanding(hire)}
                     key={`${hire.manager} ${hire.hired}`}
@@ -148,6 +154,9 @@ export const ChartWeb = ({ household, hires, chosen, onChoose }: ChartWebProps) 
       )}
       {chart.lines.some(({ hire }) => hireStanding(hire) === "offered") && (
         <p className="chart-web__key">A dashed line is an offer they haven't both agreed to yet.</p>
+      )}
+      {chart.lines.some(({ hire }) => isBusy(hire)) && (
+        <p className="chart-web__key">A green line has work going down it now.</p>
       )}
       {chart.alone.length > 0 && (
         <section aria-labelledby="chart-alone" className="chart-web__alone">

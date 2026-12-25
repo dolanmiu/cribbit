@@ -1,5 +1,5 @@
 import { currentTask } from "@cribbit/core/domain";
-import { activityOf, breaksOf, critterNeedsAt, workToReview } from "@cribbit/crib";
+import { activityOf, breaksOf, critterNeedsAt, isTeamAtWork, workToReview } from "@cribbit/crib";
 
 import type { Critter, Household } from "../critters/critter";
 import type { InhabitedCrib } from "./cribSnapshot";
@@ -24,6 +24,7 @@ export const householdAt = (crib: InhabitedCrib, minute: number): Household => {
       order: critter.order,
       doing: activityOf(critter, needs, minute, crib.furniture),
       toLookOver: workToReview(crib.tasks, critter.id).length > 0,
+      teamAtWork: isTeamAtWork(critter.id, crib),
     };
   });
 

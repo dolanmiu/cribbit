@@ -11,6 +11,8 @@ import { type AskToolsContext, registerAskTools } from "./askTools";
 import type { BoardToolsContext } from "./boardAccess";
 import { registerBoardCopyTools } from "./boardCopyTools";
 import { registerBoardTools } from "./boardTools";
+import { registerDelegateTools } from "./delegateTools";
+import type { DelegateToolsContext } from "./delegating";
 import { type KeepsakeToolsContext, registerKeepsakeTools } from "./keepsakeTools";
 import { type MemoryToolsContext, registerMemoryTools } from "./memoryTools";
 import { type NoteToolsContext, registerNoteTools } from "./noteTools";
@@ -28,7 +30,8 @@ export type CribToolsContext = Omit<
     NoteToolsContext &
     MemoryToolsContext &
     TaskToolsContext &
-    TeamToolsContext,
+    TeamToolsContext &
+    DelegateToolsContext,
   "goTo"
 > & {
   /** The critter whose agent is using them, which looks its hooks up again. */
@@ -229,6 +232,11 @@ export const createCribTools = ({
 
   if (views !== undefined && readSources !== undefined) {
     registerViewTools(server, { ...context, views, readSources });
+  }
+
+  // Only a critter at work has work of its own to share out.
+  if (errands !== undefined) {
+    registerDelegateTools(server, { ...given, goTo: errands.goTo });
   }
 
   if (errands !== undefined && consults !== undefined) {

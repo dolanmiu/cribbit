@@ -39,6 +39,35 @@ const showPanel = (tasks: readonly QueuedTask[], onUndo = vi.fn()) => {
 };
 
 describe("TasksPanel", () => {
+  it("shows a job's parts under it, and lets whoever asked stop the lot", () => {
+    const job: QueuedTask = {
+      ...finished,
+      id: "job",
+      title: "Sort the bills out",
+      state: "queued",
+      report: null,
+      session: { id: "session-1", agent: "claude-acp" },
+    };
+    const part: QueuedTask = {
+      ...finished,
+      id: "gas",
+      critterId: "clover",
+      title: "Read the meter",
+      state: "active",
+      report: null,
+      queuedBy: "pip",
+      partOf: "job",
+    };
+
+    showPanel([job, part]);
+
+    const parts = screen.getByRole("list", { name: 'Parts of "Sort the bills out"' });
+
+    expect(parts).toHaveTextContent("Another critterRead the meterWorking");
+    expect(screen.getByRole("button", { name: 'Stop "Sort the bills out"' })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: 'Take back "Sort the bills out"' })).toBeNull();
+  });
+
   it("asks to take an agent's finished work back, on the computer that did it", () => {
     const onUndo = showPanel([finished]);
 

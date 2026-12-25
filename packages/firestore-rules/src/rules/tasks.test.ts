@@ -175,7 +175,7 @@ describe("tasks and their reviews", () => {
     );
   });
 
-  it("keeps the conversation of work under way once, and only that", async () => {
+  it("keeps the conversation the agent of work under way has open, and only that", async () => {
     await seedCrib(environment());
     await seed(environment(), {
       [taskPath("t1")]: storedTask("queued"),
@@ -191,7 +191,8 @@ describe("tasks and their reviews", () => {
       updateDoc(working, { session, title: "Something else", updatedAt: serverTimestamp() }),
     );
     await assertSucceeds(updateDoc(working, { session, updatedAt: serverTimestamp() }));
-    await assertFails(
+    // An agent that couldn't pick its last conversation up has opened another.
+    await assertSucceeds(
       updateDoc(working, {
         session: { ...session, id: "session-2" },
         updatedAt: serverTimestamp(),
@@ -200,6 +201,7 @@ describe("tasks and their reviews", () => {
     await assertSucceeds(
       updateDoc(working, { state: "done", report, updatedAt: serverTimestamp() }),
     );
+    await assertFails(updateDoc(working, { session, updatedAt: serverTimestamp() }));
   });
 
   it("fills in that a task stored before tasks could wait for others waits for none", async () => {

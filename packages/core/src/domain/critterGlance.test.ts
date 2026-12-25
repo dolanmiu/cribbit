@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { currentTask, type GlancedTask, idleTask, statusLabelOf } from "./critterGlance";
+import {
+  currentTask,
+  type GlancedTask,
+  idleTask,
+  statusLabelOf,
+  statusToneOf,
+} from "./critterGlance";
 
 const task = (overrides: Partial<GlancedTask>): GlancedTask => {
   return { critterId: "pip", title: "A task", state: "queued", order: 0, ...overrides };
@@ -32,6 +38,17 @@ describe("statusLabelOf", () => {
       "To look over",
     );
     expect(statusLabelOf({ status: "working", activity: null, toLookOver: true })).toBe("Working");
+  });
+
+  it("says a critter is managing while its team is at work, in a working critter's colour", () => {
+    const waiting = { status: "complete", activity: null, teamAtWork: true } as const;
+
+    expect(statusLabelOf(waiting)).toBe("Managing");
+    expect(statusToneOf(waiting)).toBe("working");
+    expect(statusToneOf({ ...waiting, toLookOver: true })).toBe("complete");
+    expect(statusToneOf({ ...waiting, status: "blocked" })).toBe("blocked");
+    expect(statusLabelOf({ ...waiting, toLookOver: true })).toBe("To look over");
+    expect(statusLabelOf({ ...waiting, status: "working" })).toBe("Working");
   });
 });
 

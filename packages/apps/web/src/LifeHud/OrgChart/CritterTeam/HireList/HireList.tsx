@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 import { Button } from "@cribbit/core/ui/components/button";
-import { type HireStanding, hireStanding, type StoredHire } from "@cribbit/crib";
+import { type HireStanding, hireStanding, type StoredHire, workBetween } from "@cribbit/crib";
 
 import type { InhabitedCrib } from "../../../../crib/cribSnapshot";
 import { hireWords, nameIn } from "../hireWords";
@@ -10,7 +10,7 @@ import "./hireList.css";
 
 type HireListProps = {
   readonly title: string;
-  readonly crib: Pick<InhabitedCrib, "critters" | "runners">;
+  readonly crib: Pick<InhabitedCrib, "critters" | "runners" | "tasks">;
   readonly hires: readonly StoredHire[];
   /** Which end of each hire to name: the one the list isn't about. */
   readonly names: "manager" | "hired";
@@ -25,8 +25,8 @@ const endWords: Readonly<Record<HireStanding, string>> = {
 };
 
 /**
- * The jobs a critter has, or has given out, with what each is for, and what
- * an offer is waiting on or why it was turned down. Anyone in the crib can
+ * The jobs a critter has, or has given out, with what each is for, the work
+ * going down it now, and what an offer is waiting on or why it was turned down. Anyone in the crib can
  * end one, since the household is everybody's.
  */
 export const HireList = ({ title, crib, hires, names, onEnd }: HireListProps) => {
@@ -59,6 +59,9 @@ export const HireList = ({ title, crib, hires, names, onEnd }: HireListProps) =>
                 {end}
               </Button>
               <p className="hire-list__job">{hire.job}</p>
+              {workBetween(crib, hire.manager, hire.hired).map(({ id, title }) => (
+                <p className="hire-list__now" key={id}>{`Now: ${title}`}</p>
+              ))}
               {words !== null && (
                 <p className="hire-list__words" data-standing={standing}>
                   {words}

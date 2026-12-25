@@ -121,6 +121,10 @@ const noConsults: readonly StoredConsult[] = [];
 const noPets: readonly StoredPet[] = [];
 const noPetStock: PetStock = {};
 
+/** Whether a task waits for its critter to start it, rather than for its team to hand its parts in. */
+const isYetToStart = ({ state, session }: QueuedTask): boolean =>
+  state === "queued" && session === null;
+
 /** The critters using each piece now, by the piece's id. */
 export type PieceUsers = ReadonlyMap<string, readonly string[]>;
 
@@ -271,7 +275,7 @@ export const MeadowCritters = memo(
           <BreakSpots breaks={yard.breaks} still={still} />
           <Stations busy={busy} stations={yard.stations} />
           {yard.taskBoard !== null && (
-            <TaskBoard cards={count(({ state }) => state === "queued")} place={yard.taskBoard} />
+            <TaskBoard cards={count(isYetToStart)} place={yard.taskBoard} />
           )}
           {yard.outTray !== null && (
             <OutTray
@@ -287,9 +291,7 @@ export const MeadowCritters = memo(
               workstation={
                 briefs.find(({ critterId }) => critterId === critter.id)?.workstation ?? "computer"
               }
-              waiting={count(
-                ({ critterId, state }) => critterId === critter.id && state === "queued",
-              )}
+              waiting={count((task) => task.critterId === critter.id && isYetToStart(task))}
             />
           ))}
           {critters.map((critter, slot) => (

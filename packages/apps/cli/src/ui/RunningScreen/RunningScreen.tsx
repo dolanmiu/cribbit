@@ -1,7 +1,7 @@
 import { Box, Text, useInput, useStdin } from "ink";
 import { useEffect, useReducer } from "react";
 
-import { isLive } from "@cribbit/crib";
+import { isLive, partsAwaited } from "@cribbit/crib";
 import type { PermissionAnswer } from "@cribbit/crib/agents";
 
 import type { Steered, Steering, TerminalStep } from "../../terminalSession";
@@ -9,7 +9,7 @@ import { CheckoutCritter } from "../CheckoutCritter/CheckoutCritter";
 import { doingOf } from "../doingOf";
 import { type AtWork, noticeOf, steer, steeredOf, steeringStart } from "./steering";
 import { SteeringLine } from "./SteeringLine/SteeringLine";
-import { WorkPanel } from "./WorkPanel/WorkPanel";
+import { type SharedJob, WorkPanel } from "./WorkPanel/WorkPanel";
 
 type Running = Extract<TerminalStep, { kind: "running" }>;
 
@@ -34,10 +34,31 @@ const critterDoing = ({ crib }: Running, critterId: string): string | null => {
   return critter === undefined ? null : doingOf(crib, critter, Date.now());
 };
 
-/** How many of a crewmate's tasks wait behind the one under way. */
-const waiting = ({ crib }: Running, critter: string): number => {
-  return crib.tasks.filter(({ critterId, state }) => critterId === critter && state === "queued")
-    .length;
+const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
+/** The jobs a crewmate has shared out among its team, with who still has parts of each. */
+const sharedOut = ({ crib }: Running, critter: string): SharedJob[] =>
+  crib.tasks
+    .filter(({ critterId, state }) => critterId === critter && state === "queued")
+    .flatMap(({ id, title }) => {
+      const parts = partsAwaited(id, crib);
+      const names = crib.critters
+        .filter((other) => parts.some(({ critterId }) => critterId === other.id))
+        .map(({ name }) => name);
+
+      return parts.length === 0
+        ? []
+        : [{ id, title, waitsFor: names.length === 0 ? "its team" : listed.format(names) }];
+    });
+
+/** How many of a crewmate's tasks wait behind the one under way, besides those with its team. */
+const waiting = (step: Running, critter: string): number => {
+  const shared = sharedOut(step, critter);
+
+  return step.crib.tasks.filter(
+    ({ id, critterId, state }) =>
+      critterId === critter && state === "queued" && !shared.some((job) => job.id === id),
+  ).length;
 };
 
 /**
@@ -110,6 +131,7 @@ export const RunningScreen = ({ step, onAnswer, onSteer }: RunningScreenProps) =
           listening={steering.mode === "keys"}
           named={step.crew.length > 1}
           onAnswer={(answer) => onAnswer(critterId, answer)}
+          sharedOut={sharedOut(step, critterId)}
           waiting={waiting(step, critterId)}
           work={work}
         />

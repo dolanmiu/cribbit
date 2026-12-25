@@ -296,6 +296,32 @@ Anyone in the crib can offer a job, and **End** one. There are a few things a ch
 
 A critter's card says who it manages and works for, in a line with **See**, which opens the chart.
 
+### Giving a manager something big
+
+Give a manager a task as you'd give any critter one. Its agent does the work itself when one agent
+can do it well in one go. When it's too big for that, or too vague to start on, it works out what
+you really want, splits it up, and gives each part to whoever's job it suits. A part goes in that
+critter's own queue, and one that manages others can split it again.
+
+- The task says **Shared out**, with its parts listed under it: who has each, and how it stands. A
+  part says who it's **For**, and the manager's portrait says **Managing**.
+- In the org chart, a line turns green while work is going down it, and the critter beside the
+  chart says what it's on **Now**.
+- The manager gets on with its other tasks, and its day, meanwhile. Once every part is in, its
+  agent is woken with what each of them did. It checks the work, sends back what falls short, and
+  finishes the job.
+- You hear from the manager, not from everyone under it. Only the finished job comes to you to
+  [look over](#looking-work-over). A part that opens a pull request comes to you as well, once the
+  whole job is done, since only a person merges one.
+- **Tell now** reaches the manager while it waits, and wakes it to take in what you said.
+- **Stop** ends the whole job. Parts nobody has started are taken back, and those under way are
+  stopped.
+
+If a part's agent needs your say-so, its own critter asks you, as ever. A critter whose computer is
+off is asleep, and the job waits for its part until it wakes. One job is split into at most 20 parts,
+and work is handed down at most 4 times. Each part is another agent at work, so a job that's shared
+out costs more than one that isn't.
+
 ### Looking work over
 
 When an agent finishes a task, its critter brings the work to you, and its card says **Pip

@@ -79,7 +79,11 @@ runner holding its critter's lease, as itself. A piece never changes its kind. A
 written only by the write that ends it, and never changed. Finished work with a
 report is reviewed once, by anyone in the crib, as themselves with the server's
 time, and nothing else changes in that write. A follow-up names a task that
-exists, and never changes which. A task stored before reviews moves only when
+exists, and never changes which. A part of a job (`partOf`) is queued only by the runner holding the manager, under
+an open job of that manager's, for a critter it has hired (`sharedOut`), or as
+work that part sent back (`sentBack`). A task somebody has started and put back
+in the queue (`isStarted`: `queued` with a `session`) can be told something or
+stopped, and never deleted. A task stored before reviews moves only when
 its write fills in the fields it lacks (`fieldOr` reads them meanwhile). A hook is written as the person writing it,
 stamped with the server's time, under the id its piece and hook make, so two
 documents never claim one hook. A keepsake is written once, as the person

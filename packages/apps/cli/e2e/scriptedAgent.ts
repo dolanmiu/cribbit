@@ -8,6 +8,8 @@
  *   `clock.txt`, commits it, and says it's done. Refused, it says so.
  * - **A task about a view** builds it from the plugin Post, with the crib's
  *   own tools, and says what they said.
+ * - **A manager's job, a part of one, or the offer of one** goes as
+ *   `workInTeam` says.
  * - **Anything else** starts a program in the background and says it's
  *   waiting, then works until it's stopped. A
  *   message someone sends it is its next prompt, which it answers with what
@@ -15,7 +17,7 @@
  *
  * It leaves a trail in the folder `E2E_TRAIL` names, an empty file for each
  * thing that happened, so the test can follow along: `agent-<pid>` as it
- * starts, `program-<pid>` for each program it starts, and `waiting-<pid>`
+ * starts, `picked-up-<pid>` when it carries on an earlier conversation, `program-<pid>` for each program it starts, and `waiting-<pid>`
  * once it's waiting to be stopped or told something.
  */
 import {
@@ -32,6 +34,7 @@ import { basename, join } from "node:path";
 import { Readable, Writable } from "node:stream";
 
 import { buildView, isAboutView } from "./buildView.ts";
+import { workInTeam } from "./runTeam.ts";
 
 /** Where each session works, from `session/new`. */
 const folders = new Map<string, string>();
@@ -106,13 +109,20 @@ const app = agent({ name: "scripted" })
   .onRequest(methods.agent.initialize, () => ({
     protocolVersion: PROTOCOL_VERSION,
     authMethods: [],
+    agentCapabilities: { loadSession: true },
   }))
   .onRequest(methods.agent.session.new, ({ params }) => {
-    const sessionId = `session-${folders.size + 1}`;
+    const sessionId = `session-${process.pid}-${folders.size + 1}`;
 
     folders.set(sessionId, params.cwd);
     toolsOf.set(sessionId, params.mcpServers);
     return { sessionId };
+  })
+  .onRequest(methods.agent.session.load, ({ params }) => {
+    folders.set(params.sessionId, params.cwd);
+    toolsOf.set(params.sessionId, params.mcpServers);
+    mark(`picked-up-${process.pid}`);
+    return {};
   })
   .onNotification(methods.agent.session.cancel, () => onCancel())
   .onRequest(methods.agent.session.prompt, async ({ client, params }) => {
@@ -132,6 +142,13 @@ const app = agent({ name: "scripted" })
 
     if (isAboutView(prompt)) {
       await say(client, sessionId, await buildView(prompt, toolsOf.get(sessionId) ?? []));
+      return { stopReason: "end_turn" as const };
+    }
+
+    const inTeam = await workInTeam(prompt, toolsOf.get(sessionId) ?? []);
+
+    if (inTeam !== null) {
+      await say(client, sessionId, inTeam);
       return { stopReason: "end_turn" as const };
     }
 

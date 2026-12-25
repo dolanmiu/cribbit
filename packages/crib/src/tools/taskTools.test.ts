@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { Household, HouseholdCritter, NewTask } from "../firestore";
+import { task } from "../runner/tasks.test-utils";
 import type { QueuedTask, StoredRunner } from "../runningCrib";
 import {
   boardsInMemory,
@@ -9,6 +10,7 @@ import {
   hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
+  taskWritesSeen,
 } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 import { sharingLimits } from "./taskTools";
@@ -34,28 +36,8 @@ const fernsRunner: StoredRunner = {
   heartbeatAtMs: nowMs - 5_000,
 };
 
-const waiting = (id: string, critterId: string, order: number): QueuedTask => ({
-  id,
-  critterId,
-  title: `Task ${id}`,
-  state: "queued",
-  order,
-  updatedAtMs: nowMs,
-  report: null,
-  review: null,
-  followUpOf: null,
-  queuedBy: null,
-  message: null,
-  stop: null,
-  after: [],
-  spent: null,
-  agent: null,
-  scout: false,
-  pullRequest: false,
-  undo: null,
-  merge: null,
-  session: null,
-});
+const waiting = (id: string, critterId: string, order: number): QueuedTask =>
+  task(id, { critterId, order, updatedAtMs: nowMs });
 
 /** The crib's tools for pip's agent, on a household kept in memory whose queue grows as they add to it. */
 const connect = async (start: Partial<Household> = {}) => {
@@ -85,6 +67,7 @@ const connect = async (start: Partial<Household> = {}) => {
       },
       hires: hiresInMemory(),
       tasks: {
+        ...taskWritesSeen(),
         queue: async (_cribId, task) => {
           queued.push(task);
           tasks = [...tasks, { ...waiting(task.id, task.critterId, task.order), ...task }];

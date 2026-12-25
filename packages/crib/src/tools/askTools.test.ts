@@ -13,6 +13,7 @@ import {
   hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
+  taskWritesSeen,
 } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
@@ -63,7 +64,7 @@ const connect = async (reply?: (consult: NewConsult) => string | null, walks = t
         }),
       },
       hires: hiresInMemory(),
-      tasks: { queue: vi.fn() },
+      tasks: taskWritesSeen(),
       consults: {
         giveUp,
         watch: (_cribId, onChange) => {

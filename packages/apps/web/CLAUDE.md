@@ -194,7 +194,8 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   itself, and lists what it chose lately. `MemoryPanel` shows what it remembers
   between tasks, as its agent wrote it, and lets its own person change it.
   `whyNotDirect` says why someone else can't change any of these, or who it is
-  (`BriefLine`). `taskList` decides which tasks it lists.
+  (`BriefLine`). `taskList` decides which tasks it lists, and says how a job
+  shared out stands, with its parts under it (`TaskLine`).
   Above every tab it asks what the critter's agent is asking, then brings the
   earliest of its finished work to look over (`ReviewPrompt`, with the
   keepsakes that task left); work sent back is queued first for the same
@@ -459,7 +460,8 @@ button of its own in the tray. `chartLayout` works out where everyone stands
 from the hires alone, as `spread` untangles each row, so nothing about the
 chart is stored and nobody arranges it. A critter picked there is the one
 picked in the tray. `CritterTeam` beside it has the jobs in full, what an
-offer waits on (`hireWords`) and the form to offer another, and
+offer waits on (`hireWords`), the work going down each now (`workBetween`,
+which turns its line green too) and the form to offer another, and
 `CritterCard/TeamLine` says who a critter works with on its card.
 
 ## Scene

@@ -162,7 +162,7 @@ Icons come from one family: a 24px grid, round caps and joins, no fill, a 1.8 st
 
 ### Tray
 
-- **Portraits:** 2.9rem square, on a pale ground with a hairline edge; the chosen one takes a 2px navy edge. A status dot sits at the bottom right, ringed in white, and breathes only while the critter needs someone. A need running low shows its glyph at the top left, in Bad.
+- **Portraits:** 2.9rem square, on a pale ground with a hairline edge; the chosen one takes a 2px navy edge. A status dot sits at the bottom right, ringed in white: green at work or managing a team that is, red when it needs someone, blue when it's done. It breathes only while the critter needs someone. A need running low shows its glyph at the top left, in Bad.
 - **Status chip:** A tinted label beside the name, saying what the critter is doing: "Working", "Reading", "Needs you", "To look over".
 - **Pause and play:** A two-item segment strip. Pausing holds every critter's needs still for everyone; there's no faster speed and no clock, since the time is the owner's own.
 - **Glyph buttons:** 2.4rem, no edge, tinted on hover, each named by a tooltip.
@@ -189,7 +189,7 @@ One of a few views, people or aisles, picked from a strip on the pale ground: th
 The chosen critter's four views: Needs, Tasks, Schedule and Memory. Under the views, a line of its brief with "Edit" (or "Describe", when nobody has written one), for its owner.
 
 - **Needs:** Six in two columns, each a glyph, a name and a 6px flat bar on a tint of its own colour: Good at 60 and above, Warn from 30, Bad below, when the name turns Bad too. A need being seen to has a pair of rising chevrons. A line over them says how the critter is.
-- **Tasks:** One row each: a status dot (an open ring while it waits), the title, its state in words, and what can be done about it. The form to give another sits below.
+- **Tasks:** One row each: a status dot (an open ring while it waits), the title, its state in words, and what can be done about it. A task shared out among the critter's team has its parts under it, smaller, on a hairline down from its dot: who has each in bold, the part, and its state. The form to give another sits below.
 - **Schedule:** Each shift is when, then what, ruled between; then the line to set another, then what the critter does with its free time, how many calls that may take, and its last few choices.
 - **Memory:** What it remembers, as its agent wrote it, in a scrolling part of its own, and when it was written.
 - **Notices:** Above the views: a question from its agent on a Bad tint, then finished work to look over on a blue tint with its report, its keepsakes and the verdict. A consultation with a neighbour is a plain hairline part, since it waits on nobody.
@@ -214,7 +214,7 @@ A piece wired to a service shows a view: blocks from the kit in `packages/core/s
 
 ### Org chart
 
-Who works for whom, in the shops' dialog: the band, the chart on the pale ground, and the critter picked in it on the right (underneath on a phone). A critter is a white card with its portrait, name, status dot and status; the picked one takes a navy edge. Managers stand over their teams, joined by plain lines in the field border's grey, and the picked critter's own lines are navy. An offer nobody has settled is dashed, and a line under the chart says so while there is one. Critters with neither manager nor team stand under a rule, "On their own". The picked critter's jobs and team are ruled lists with the job in full and an outline button to end it, over the form to offer another.
+Who works for whom, in the shops' dialog: the band, the chart on the pale ground, and the critter picked in it on the right (underneath on a phone). A critter is a white card with its portrait, name, status dot and status; the picked one takes a navy edge. Managers stand over their teams, joined by plain lines in the field border's grey, and the picked critter's own lines are navy. A line with work going down it now is green, whoever is picked, and that work is named in green under the job beside the chart. An offer nobody has settled is dashed. A line under the chart explains each of the two while there is one. Critters with neither manager nor team stand under a rule, "On their own". The picked critter's jobs and team are ruled lists with the job in full and an outline button to end it, over the form to offer another.
 
 ### Shops
 

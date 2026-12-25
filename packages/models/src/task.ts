@@ -1,3 +1,4 @@
+import { delegationSettings } from "./delegation";
 import { limits } from "./limits";
 import type { DocumentSchema, Timestamp } from "./schema";
 
@@ -135,6 +136,21 @@ export type TaskDocument = {
    */
   readonly queuedBy: string | null;
   /**
+   * The job this is a part of, by its task's id, when the critter that queued
+   * it manages the one doing it and is sharing its own work out. The report
+   * goes to that manager's agent, which waits for it and looks it over, so
+   * nobody else is asked to. Set as it's queued, and never changed; `null`
+   * for work that stands on its own.
+   */
+  readonly partOf: string | null;
+  /**
+   * What its agent needs to know beyond the title, such as what the work is
+   * for and how to tell it's done, since it hears nothing else of the job
+   * it's a part of. Set as it's queued, and never changed; `null` when the
+   * title says it all.
+   */
+  readonly instructions: string | null;
+  /**
    * A message for its agent, waiting for its runner to hand it over. One
    * waits at a time, so nothing said is written over before the agent hears
    * it; the runner clears it as it hands it over. `null` when none waits.
@@ -195,8 +211,9 @@ export type TaskDocument = {
   readonly merge: TaskMerge | null;
   /**
    * The conversation its agent had, so another try at the work can pick it
-   * up rather than start afresh. Set once while the work is under way, as
-   * the agent opens it; `null` before then, and for work no agent did.
+   * up rather than start afresh, and so can this one, when it waits for its
+   * parts and is taken up again. Set while the work is under way, as the
+   * agent opens it; `null` before then, and for work no agent did.
    */
   readonly session: TaskSession | null;
 };
@@ -236,6 +253,12 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
   },
   followUpOf: { kind: "string", maxLength: limits.id, nullable: true },
   queuedBy: { kind: "string", maxLength: limits.id, nullable: true },
+  partOf: { kind: "string", maxLength: limits.id, nullable: true },
+  instructions: {
+    kind: "string",
+    maxLength: delegationSettings.instructionsLength,
+    nullable: true,
+  },
   message: {
     kind: "shape",
     nullable: true,
@@ -306,15 +329,17 @@ export const taskSchema: DocumentSchema<TaskDocument> = {
  * What a task stored before reviews, before agents could queue work, before
  * work could be steered, before tasks could wait for others, before what
  * they cost was kept, before they could ask for an agent, before a task could
- * only look into something, before its agent's conversation was kept, or
- * before accepted work's pull request could be merged, stands for in the
- * fields those added.
+ * only look into something, before its agent's conversation was kept, before
+ * accepted work's pull request could be merged, or before a manager could
+ * share its work out, stands for in the fields those added.
  */
 export const olderTaskDefaults = {
   report: null,
   review: null,
   followUpOf: null,
   queuedBy: null,
+  partOf: null,
+  instructions: null,
   message: null,
   stop: null,
   after: [],
@@ -331,6 +356,8 @@ export const olderTaskDefaults = {
   | "review"
   | "followUpOf"
   | "queuedBy"
+  | "partOf"
+  | "instructions"
   | "message"
   | "stop"
   | "after"

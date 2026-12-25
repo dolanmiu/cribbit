@@ -83,6 +83,29 @@ describe("consultPrompt", () => {
     expect(prompt).toContain("- Book the plumber\n- Pay the gas bill: Paid £42.");
   });
 
+  it("says what part of its work the asker is at, when it gave them one", () => {
+    const { tasks } = crib;
+    const job = { ...tasks[0], id: "job", critterId: "bramble", title: "Sort the bills out" };
+    const part = {
+      ...tasks[0],
+      critterId: "pip",
+      state: "active" as const,
+      title: "Read the meter",
+      instructions: "All five digits.",
+      queuedBy: "bramble",
+      partOf: "job",
+    };
+    const prompt = consultPrompt({ ...crib, tasks: [job, part] }, consult(), null);
+
+    expect(prompt).toContain(
+      "a part of your work you gave them: Read the meter\n\nAll five digits.",
+    );
+    expect(prompt).toContain("It's a part of this job of yours: Sort the bills out");
+    expect(
+      consultPrompt({ ...crib, tasks: [job, { ...part, partOf: null }] }, consult(), null),
+    ).not.toContain("They work for you");
+  });
+
   it("leaves out everyone else's work, and says so when there's nothing to go by", () => {
     const others = cribWith([{ title: "Plan a surprise party" }], "pip");
     const prompt = consultPrompt(others, consult(), null);

@@ -151,7 +151,11 @@ describe("taskList", () => {
       [{ id: "clover", name: "Clover" }],
     );
 
-    expect(list.rows.map(({ from }) => from)).toEqual(["Clover", "Another critter", null]);
+    expect(list.rows.map(({ from }) => from)).toEqual([
+      "Clover asked",
+      "Another critter asked",
+      null,
+    ]);
   });
 
   it("lists the last finished task, the one in hand, then what waits", () => {

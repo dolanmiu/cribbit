@@ -96,13 +96,18 @@ const messageOf = (error: unknown): string => {
  * tidies the place away. The agent starts at once when the tools are to hand
  * and it works in the checkout, waiting only on a sign-in to refresh or a
  * place to work. An agent that fails to start fails its task, as does a
- * place that couldn't be made, which leaves nothing behind.
+ * place that couldn't be made, which leaves nothing behind. Work to be
+ * delivered as a pull request is, once it's done rather than only paused.
  */
 export const workIn = async <Place extends Workplace>(
   place: Promise<Place> | null,
   servers: readonly McpServer[] | Promise<readonly McpServer[]>,
   start: (mcpServers: readonly McpServer[], place: Place | null) => Promise<AgentOutcome>,
-  delivery?: { readonly title: string },
+  delivery?: {
+    readonly title: string;
+    /** Whether the work is ready to deliver, as its agent ends its turn. */
+    readonly isReady: () => boolean;
+  },
 ): Promise<{
   readonly outcome: AgentOutcome;
   readonly left: string | null;
@@ -124,7 +129,7 @@ export const workIn = async <Place extends Workplace>(
           (): null => null,
         );
   const delivered =
-    delivery === undefined || !outcome.ok
+    delivery === undefined || !outcome.ok || !delivery.isReady()
       ? null
       : await deliverFrom(place, {
           title: delivery.title,

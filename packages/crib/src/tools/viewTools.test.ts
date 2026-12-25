@@ -11,6 +11,7 @@ import {
   hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
+  taskWritesSeen,
 } from "./agentClient.test-utils";
 import { createCribTools } from "./cribTools";
 
@@ -52,7 +53,7 @@ const connect = async (readSources?: ReadSources) => {
       memories: memoriesInMemory(),
       household: { read: vi.fn() },
       hires: hiresInMemory(),
-      tasks: { queue: vi.fn() },
+      tasks: taskWritesSeen(),
       newId: () => "n1",
       errands,
       views: {

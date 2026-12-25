@@ -416,6 +416,11 @@ A critter can have a team, and a manager, or several. [Who works for whom](./the
 is drawn as an org chart in the meadow, where a person can suggest a job; an agent offers one
 itself.
 
+With a team, an agent can share its own task out. It does the work itself unless it's too big or too
+vague for one agent, and then gives each critter a part with [`delegate`](#delegate). It ends its
+turn rather than wait, and is woken in the same conversation once every part is in, with what each
+agent said it did. See [Giving a manager something big](./the-meadow.md#giving-a-manager-something-big).
+
 A job only stands once both critters agree. The agent offering has agreed already. The other
 critter's own agent decides, in a turn of its own with no tools and no files, from who it is, who's
 asking, what the job is and which jobs it has, and gives its reason.
@@ -442,3 +447,52 @@ handed over carries on.
 | Input        | Type   | What it is                              |
 | ------------ | ------ | --------------------------------------- |
 | `critter_id` | string | The other critter, from `list_critters` |
+
+### `delegate`
+
+Gives a critter that works for the agent's own a part of the task in hand, walking over to do it.
+The critter's agent takes it up in turn, knowing nothing of the task but what's written here, and
+its report comes back to the manager's agent rather than to people. It gives back the part's
+`task_id`. A part of a task that only looks into something only looks too.
+
+One task is split into at most 20 parts, counting those sent back, and work is handed down at most
+4 times from what a person asked for.
+
+| Input          | Type     | What it is                                                                       |
+| -------------- | -------- | -------------------------------------------------------------------------------- |
+| `critter_id`   | string   | Which critter that works for the agent's own, from `list_critters`               |
+| `title`        | string   | The part, in a line (200 characters)                                             |
+| `instructions` | string   | Everything its agent needs, and how both will know it's done (4,000 characters)  |
+| `after`        | string[] | Optional: up to 5 tasks it waits for, such as other parts, by `task_id`          |
+| `agent`        | string   | Optional: the agent that does it: `claude`, `codex`, `gemini`, `qwen`            |
+| `scout`        | boolean  | Optional: `true` for a question to look into, changing nothing                   |
+| `pull_request` | boolean  | Optional: `true` to have the part's work opened as a pull request once it's done |
+
+### `tell_part`
+
+Tells the agent at work on a part something it needs to know now. It hears it as it works, and
+carries on.
+
+| Input     | Type   | What it is                        |
+| --------- | ------ | --------------------------------- |
+| `task_id` | string | The part, by what `delegate` gave |
+| `message` | string | What to tell it (400 characters)  |
+
+### `stop_part`
+
+Stops a part that isn't needed any more, or takes it back if its critter hasn't started on it.
+
+| Input     | Type   | What it is                        |
+| --------- | ------ | --------------------------------- |
+| `task_id` | string | The part, by what `delegate` gave |
+
+### `send_back`
+
+Sends a part that has come in back to the same critter to put right, ahead of the rest of its queue.
+Its agent carries on from what it did. It gives back a new `task_id`.
+
+| Input          | Type   | What it is                                                         |
+| -------------- | ------ | ------------------------------------------------------------------ |
+| `task_id`      | string | The part, by what `delegate` or `send_back` gave                   |
+| `title`        | string | What's left to do, in a line (200 characters)                      |
+| `instructions` | string | Optional: anything more its agent needs to know (4,000 characters) |

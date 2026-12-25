@@ -93,3 +93,43 @@ describe("reviewing work in a crib that merges accepted work", () => {
     }
   });
 });
+
+describe("sending back a part of a manager's job", () => {
+  const part = {
+    id: "gas",
+    critterId: "fern",
+    title: "Read the gas meter",
+    order: 0,
+    createdBy: "u",
+    queuedBy: "pip",
+    partOf: "job",
+    instructions: "All five digits.",
+  };
+  const again = { id: "again", title: "Read all of it", order: -1 };
+  const sentBack = async (
+    followUp: Parameters<ReturnType<typeof createTaskWrites>["review"]>[2]["followUp"],
+  ) => {
+    const tasks = createTaskWrites(db);
+
+    await tasks.queue("crib-1", part);
+    await tasks.end("crib-1", "gas", { state: "done", report: "It says 4.", uid: "fern-uid" });
+    await tasks.review("crib-1", "gas", { verdict: "returned", uid: "sam-uid", followUp });
+
+    return firestore.docs.get("cribs/crib-1/tasks/again");
+  };
+
+  it("leaves it a part of the same job, for the same manager, whoever sent it", async () => {
+    expect(await sentBack(again)).toMatchObject({
+      followUpOf: "gas",
+      partOf: "job",
+      queuedBy: "pip",
+      instructions: null,
+    });
+  });
+
+  it("says what its manager adds, and joins the go it's on now", async () => {
+    expect(
+      await sentBack({ ...again, instructions: "Bring a torch.", partOf: "second-go" }),
+    ).toMatchObject({ partOf: "second-go", queuedBy: "pip", instructions: "Bring a torch." });
+  });
+});

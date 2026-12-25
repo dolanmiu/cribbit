@@ -23,6 +23,9 @@ export const activityLabels: Readonly<Record<AgentActivity, string>> = {
 /** What a glance says of a critter done with its work while some of it waits to be looked over. */
 export const toLookOverLabel = "To look over";
 
+/** What a glance says of a critter that has shared its work out and waits for it to come in. */
+export const managingLabel = "Managing";
+
 /** What a glance says of a working critter whose agent has said nothing for a long while. */
 export const goneQuietLabel = "Gone quiet";
 
@@ -31,13 +34,15 @@ export const goneQuietLabel = "Gone quiet";
  * or what it's doing at its desk, while it works, and otherwise its status. A critter
  * done with its work that has brought some for someone to look over says so,
  * since that work waits on a person as much as a question does, and so does
- * one whose agent has gone quiet, since it may be stuck and need someone.
+ * one whose agent has gone quiet, since it may be stuck and need someone. One
+ * whose team is still at its work isn't done, though its own agent is resting.
  */
 export const statusLabelOf = ({
   status,
   activity,
   errand = null,
   toLookOver = false,
+  teamAtWork = false,
   quietSinceMs = null,
 }: {
   readonly status: AgentStatus;
@@ -46,11 +51,17 @@ export const statusLabelOf = ({
   readonly errand?: { readonly tool: string; readonly over: boolean } | null;
   /** Whether finished work of its waits for someone to look it over. */
   readonly toLookOver?: boolean;
+  /** Whether critters that work for it are still at parts of its work. */
+  readonly teamAtWork?: boolean;
   /** When its runner last heard from its agent, once the agent has gone quiet; `null` otherwise. */
   readonly quietSinceMs?: number | null;
 }): string => {
   if (status === "complete" && toLookOver) {
     return toLookOverLabel;
+  }
+
+  if (status === "complete" && teamAtWork) {
+    return managingLabel;
   }
 
   if (status === "working" && quietSinceMs !== null) {
@@ -67,6 +78,20 @@ export const statusLabelOf = ({
 
   return activity === null ? critterStatusLabels.working : activityLabels[activity];
 };
+
+/**
+ * The status whose colour a critter wears at a glance. One whose team is at
+ * its work is green, as if at work itself, since blue says its work is done.
+ */
+export const statusToneOf = ({
+  status,
+  toLookOver = false,
+  teamAtWork = false,
+}: {
+  readonly status: AgentStatus;
+  readonly toLookOver?: boolean;
+  readonly teamAtWork?: boolean;
+}): AgentStatus => (status === "complete" && teamAtWork && !toLookOver ? "working" : status);
 
 /** The parts of a queued task that decide which one a glance names. */
 export type GlancedTask = {

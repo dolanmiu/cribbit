@@ -7,6 +7,8 @@ export {
   goneQuietLabel,
   idleTask,
   statusLabelOf,
+  statusToneOf,
+  managingLabel,
   toLookOverLabel,
 } from "./critterGlance";
 export {

@@ -11,6 +11,7 @@ import {
   waitingCount,
   waitingOn,
 } from "./openQuestion";
+import { finished } from "./tasks.test-utils";
 
 const nowMs = 1_000_000_000;
 const asked = {
@@ -67,34 +68,14 @@ describe("waitingCount", () => {
   });
 
   it("counts a critter with finished work nobody has looked over, once however much there is", () => {
-    const finished = (id: string, review: QueuedTask["review"] = null): QueuedTask => ({
-      id,
-      critterId: "pip",
-      title: `Task ${id}`,
-      state: "done",
-      order: 0,
-      updatedAtMs: nowMs,
-      report: "Done it.",
-      review,
-      followUpOf: null,
-      queuedBy: null,
-      message: null,
-      stop: null,
-      after: [],
-      spent: null,
-      agent: null,
-      scout: false,
-      pullRequest: false,
-      undo: null,
-      merge: null,
-      session: null,
-    });
+    const waiting = (id: string, review: QueuedTask["review"] = null) =>
+      finished(id, { updatedAtMs: nowMs, review });
     const crib = cloverAsks(null);
 
-    expect(waitingCount({ ...crib, tasks: [finished("a"), finished("b")] }, nowMs)).toBe(1);
+    expect(waitingCount({ ...crib, tasks: [waiting("a"), waiting("b")] }, nowMs)).toBe(1);
     expect(
       waitingCount(
-        { ...crib, tasks: [finished("a", { verdict: "accepted", by: "sam", atMs: nowMs })] },
+        { ...crib, tasks: [waiting("a", { verdict: "accepted", by: "sam", atMs: nowMs })] },
         nowMs,
       ),
     ).toBe(0);

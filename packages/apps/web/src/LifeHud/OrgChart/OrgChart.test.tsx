@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { StoredHire } from "@cribbit/crib";
+import type { QueuedTask, StoredHire } from "@cribbit/crib";
+import { olderTaskDefaults } from "@cribbit/models";
 
 import type { CritterHires, InhabitedCrib } from "../../crib/cribSnapshot";
 import { sampleCrib, sampleRunner, useSampleCrib } from "../../crib/sampleCrib.test-utils";
@@ -12,6 +13,7 @@ import { OrgChart } from "./OrgChart";
 
 type HarnessProps = {
   readonly hires?: readonly StoredHire[];
+  readonly tasks?: readonly QueuedTask[];
   /** The critters with an agent of their own, all on a computer that's on. */
   readonly withAgents?: readonly string[];
   readonly onOffer?: CritterHires["offer"];
@@ -20,7 +22,7 @@ type HarnessProps = {
 const everyone = sampleCritters.map(({ id }) => id);
 
 /** The household's chart, open at Pip, whose hires land at once. */
-const Harness = ({ hires = [], withAgents = everyone, onOffer }: HarnessProps) => {
+const Harness = ({ hires = [], tasks = [], withAgents = everyone, onOffer }: HarnessProps) => {
   const sample = useSampleCrib();
   const [chosen, setChosen] = useState("pip");
   const [first, ...rest] = sampleCrib().critters.map((critter) =>
@@ -32,6 +34,7 @@ const Harness = ({ hires = [], withAgents = everyone, onOffer }: HarnessProps) =
     ...sample.crib,
     critters: [first, ...rest],
     runners: [sampleRunner()],
+    tasks: [...sample.crib.tasks, ...tasks],
     hires: [...hires, ...sample.crib.hires],
   };
 
@@ -66,6 +69,30 @@ describe("OrgChart", () => {
         name: /Bramble/,
       }),
     ).toBeInTheDocument();
+  });
+
+  it("shows where work is going down the web, and what it is, until it's in", () => {
+    const part: QueuedTask = {
+      ...olderTaskDefaults,
+      id: "gas",
+      critterId: "clover",
+      title: "Read the meter",
+      state: "active",
+      order: 9,
+      updatedAtMs: 0,
+      queuedBy: "pip",
+      partOf: "job",
+    };
+    const { rerender } = render(<Harness hires={[sampleHire("pip", "clover")]} tasks={[part]} />);
+
+    expect(screen.getByText("A green line has work going down it now.")).toBeInTheDocument();
+    expect(within(panel("Pip")).getByText("Now: Read the meter")).toBeInTheDocument();
+
+    rerender(
+      <Harness hires={[sampleHire("pip", "clover")]} tasks={[{ ...part, state: "done" }]} />,
+    );
+    expect(screen.queryByText("A green line has work going down it now.")).toBeNull();
+    expect(screen.queryByText("Now: Read the meter")).toBeNull();
   });
 
   it("says what the critter picked does, and for whom", () => {

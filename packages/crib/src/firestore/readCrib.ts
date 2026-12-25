@@ -149,6 +149,8 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
     review,
     followUpOf,
     queuedBy,
+    partOf,
+    instructions,
     message,
     stop,
     after,
@@ -175,6 +177,8 @@ export const taskOf = (snapshot: StoredSnapshot): QueuedTask => {
         : { verdict: review.verdict, by: review.by, atMs: review.at.toMillis() },
     followUpOf: followUpOf ?? null,
     queuedBy: queuedBy ?? null,
+    partOf: partOf ?? null,
+    instructions: instructions ?? null,
     message:
       message == null
         ? null

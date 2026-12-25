@@ -37,9 +37,17 @@ export type TaskTelling = {
   readonly uid: string;
 };
 
-/** Whether work is in its agent's hands, when it can be told something or stopped. */
+/** Whether work is in its agent's hands. */
 const isUnderWay = (state: TaskState | undefined): boolean =>
   state === "active" || state === "blocked";
+
+/**
+ * Whether work has been started and isn't over, when it can be told something
+ * or stopped: in its agent's hands, or waiting in the queue for its parts with
+ * the conversation it had still open.
+ */
+const isStarted = ({ state, session = null }: Partial<TaskDocument>): boolean =>
+  isUnderWay(state) || (state === "queued" && session !== null);
 
 /** Whether work has ended, done or not, when what it changed can be taken back. */
 const isFinished = (state: TaskState | undefined): boolean =>
@@ -70,20 +78,23 @@ export type TaskWrites = {
    */
   review(cribId: string, taskId: string, reviewing: TaskReviewing): Promise<boolean>;
   /**
-   * Takes a task back out of its queue, but only while it still waits: once
-   * an agent has started on it, the work is under way in someone's checkout
-   * and the task stays to say how it went.
+   * Takes a task back out of its queue, but only while it still waits to be
+   * started: once an agent has started on it, even if it now waits for its
+   * parts, the work is under way in someone's checkout and the task stays to
+   * say how it went.
    */
   withdraw(cribId: string, taskId: string): Promise<void>;
   /**
-   * Leaves a message for the agent of work under way, for its runner to
-   * hand over, and says whether it was left. One waits at a time, so a
-   * message isn't left while another waits, or once the work is over.
+   * Leaves a message for the agent of work under way, or waiting for its
+   * parts, for its runner to hand over, and says whether it was left. One
+   * waits at a time, so a message isn't left while another waits, or once the
+   * work is over.
    */
   tell(cribId: string, taskId: string, telling: TaskTelling): Promise<boolean>;
   /**
-   * Keeps the conversation the agent of work under way opened, once, so
-   * another try at the work can pick it up where this one left off.
+   * Keeps the conversation the agent of work under way has open, so another
+   * try at the work can pick it up where this one left off, or this one can
+   * once its parts are in.
    */
   keepSession(cribId: string, taskId: string, session: TaskSession): Promise<void>;
   /**
@@ -91,7 +102,10 @@ export type TaskWrites = {
    * taken its place, so only a message the agent heard is cleared.
    */
   heard(cribId: string, taskId: string, messageId: string): Promise<void>;
-  /** Asks for work under way to stop, as `uid`, unless it's over or someone already did. */
+  /**
+   * Asks for work under way, or waiting for its parts, to stop, as `uid`,
+   * unless it's over or someone already did.
+   */
   askToStop(cribId: string, taskId: string, uid: string): Promise<void>;
   /**
    * Asks for finished work's changes to be taken back, as `uid`, unless an
@@ -181,7 +195,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
         const ref = taskRef(cribId, taskId);
         const task = (await transaction.get(ref)).data() as TaskDocument | undefined;
 
-        if (task?.state === "queued") {
+        if (task?.state === "queued" && !isStarted(task)) {
           transaction.delete(ref);
         }
       }),
@@ -190,11 +204,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
         const ref = taskRef(cribId, taskId);
         const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
 
-        if (
-          stored === undefined ||
-          !isUnderWay(stored.state) ||
-          (stored.message ?? null) !== null
-        ) {
+        if (stored === undefined || !isStarted(stored) || (stored.message ?? null) !== null) {
           return false;
         }
 
@@ -226,7 +236,11 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
         const ref = taskRef(cribId, taskId);
         const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
 
-        if (stored !== undefined && isUnderWay(stored.state) && (stored.session ?? null) === null) {
+        if (
+          stored !== undefined &&
+          isUnderWay(stored.state) &&
+          (stored.session?.id !== session.id || stored.session.agent !== session.agent)
+        ) {
           transaction.update(ref, {
             ...lackedByOlderTask(stored),
             session,
@@ -239,7 +253,7 @@ export const createTaskWrites = (db: Firestore): TaskWrites => {
         const ref = taskRef(cribId, taskId);
         const stored = (await transaction.get(ref)).data() as Partial<TaskDocument> | undefined;
 
-        if (stored !== undefined && isUnderWay(stored.state) && (stored.stop ?? null) === null) {
+        if (stored !== undefined && isStarted(stored) && (stored.stop ?? null) === null) {
           const now = serverTimestamp();
 
           transaction.update(ref, {

@@ -4,6 +4,7 @@ import {
   collections,
   type CribDocument,
   finishedTaskStates,
+  type HireDocument,
   olderTaskDefaults,
   type TaskDocument,
   taskStates,
@@ -12,7 +13,6 @@ import {
 import {
   allOf,
   anyOf,
-  changesOnly,
   field,
   fieldOr,
   incoming,
@@ -23,6 +23,7 @@ import {
   unchanged,
 } from "./conditions";
 import { createContentRules } from "./contentRules";
+import { runsCritter } from "./leases";
 import type { RootFunctions } from "./rootFunctions";
 
 /** The states a task is still under way in, or waiting to be. */
@@ -33,13 +34,35 @@ const openStates = taskStates.filter(
 /** A field added after the first tasks were stored, which an older task lacks. */
 type AddedField = keyof typeof olderTaskDefaults;
 
+/** The fields every task has had from the first, but for who made it and when, which never change. */
+const firstFields = [
+  "critterId",
+  "title",
+  "state",
+  "order",
+] as const satisfies readonly (keyof TaskDocument)[];
+
 /**
- * The added fields a write may fill in beside the one it means to change,
- * when the task it changes was stored before them. Each is held to what it
- * was, or to `null`, by a rule of its own.
+ * The write does nothing to the work itself: what it is, whose, and how far
+ * along. The fields added since are each held by a rule of their own, which
+ * lets a write fill in the ones a task stored before them lacks, so only
+ * these need naming. Naming few matters: Firestore weighs a write by how much
+ * its rules work out, and sending work back is two writes weighed as one.
  */
-const filledIn = (changing: AddedField): AddedField[] =>
-  (Object.keys(olderTaskDefaults) as AddedField[]).filter((name) => name !== changing);
+const leavesTheWork = (): string =>
+  `!${incoming}.diff(${stored}).affectedKeys().hasAny(${listOf(firstFields)})`;
+
+/** The fields set as a task is queued, and never changed. */
+const settledFields = [
+  "followUpOf",
+  "queuedBy",
+  "partOf",
+  "instructions",
+  "after",
+  "agent",
+  "scout",
+  "pullRequest",
+] as const satisfies readonly AddedField[];
 
 /**
  * A field of the stored task as it was, or what it stands for in a task
@@ -51,6 +74,16 @@ const storedOrDefault = (name: AddedField): string =>
 /** The write leaves a field added since as it was, counting one never stored as its default. */
 const keeps = (name: AddedField): string =>
   `${field<TaskDocument>(incoming, name)} == ${storedOrDefault(name)}`;
+
+/**
+ * The write leaves what was settled as the task was queued: none of it
+ * changes or, in a task stored before some of it, it's filled in.
+ */
+const keepsWhatWasSettled = (): string =>
+  anyOf(
+    `!${incoming}.diff(${stored}).affectedKeys().hasAny(${listOf(settledFields)})`,
+    allOf(...settledFields.map(keeps)),
+  );
 
 /**
  * The write ends the task: it was waiting or under way, and now it's done or
@@ -67,7 +100,20 @@ const endsTask = (): string =>
 const underWay = listOf(["active", "blocked"]);
 
 /**
- * The write asks something of work under way and does nothing else: it
+ * The task's work has been started and isn't over: its agent is at it, or it
+ * waits in the queue for its parts, with the conversation it had still open.
+ */
+const isStarted = (): string =>
+  anyOf(
+    `${field<TaskDocument>(stored, "state")} in ${underWay}`,
+    allOf(
+      `${field<TaskDocument>(stored, "state")} == 'queued'`,
+      `${storedOrDefault("session")} != null`,
+    ),
+  );
+
+/**
+ * The write asks something of work already started and does nothing else: it
  * sets `name`, which nothing has set yet, to the signed-in person's request,
  * stamped with the server's time. So a message waits until its runner hands
  * it over before another can follow, and a task is stopped once.
@@ -76,8 +122,8 @@ const asksOfWork = (name: "message" | "stop"): string => {
   const request = field<TaskDocument>(incoming, name);
 
   return allOf(
-    changesOnly<TaskDocument>(name, "updatedAt", ...filledIn(name)),
-    `${field<TaskDocument>(stored, "state")} in ${underWay}`,
+    leavesTheWork(),
+    isStarted(),
     `${storedOrDefault(name)} == null`,
     `${request} != null`,
     `${request}.by == ${signedInUid}`,
@@ -96,7 +142,7 @@ const asksToUndo = (): string => {
   const asked = storedOrDefault("undo");
 
   return allOf(
-    changesOnly<TaskDocument>("undo", "updatedAt", ...filledIn("undo")),
+    leavesTheWork(),
     `${field<TaskDocument>(stored, "state")} in ${listOf(finishedTaskStates)}`,
     `${storedOrDefault("report")} != null`,
     anyOf(`${asked} == null`, `${asked}.said != null`),
@@ -116,7 +162,7 @@ const answersUndo = (): string => {
   const asked = storedOrDefault("undo");
 
   return allOf(
-    changesOnly<TaskDocument>("undo", "updatedAt", ...filledIn("undo")),
+    leavesTheWork(),
     `${asked} != null`,
     `${asked}.said == null`,
     `${undo} != null`,
@@ -162,7 +208,7 @@ const answersMerge = (): string => {
   const asked = storedOrDefault("merge");
 
   return allOf(
-    changesOnly<TaskDocument>("merge", "updatedAt", ...filledIn("merge")),
+    leavesTheWork(),
     `${asked} != null`,
     `${asked}.said == null`,
     `${merge} != null`,
@@ -173,14 +219,14 @@ const answersMerge = (): string => {
 };
 
 /**
- * The write keeps the conversation the agent of work under way opened, and
- * does nothing else: once, so a later try picks up the one the work had.
+ * The write keeps the conversation the agent of work under way has open, and
+ * does nothing else, so a later try picks it up, or the same one does once its
+ * parts are in. An agent that couldn't pick its last one up has opened another.
  */
 const opensSession = (): string =>
   allOf(
-    changesOnly<TaskDocument>("session", "updatedAt", ...filledIn("session")),
+    leavesTheWork(),
     `${field<TaskDocument>(stored, "state")} in ${underWay}`,
-    `${storedOrDefault("session")} == null`,
     `${field<TaskDocument>(incoming, "session")} != null`,
   );
 
@@ -194,7 +240,7 @@ const reviewsWork = (): string => {
   const review = field<TaskDocument>(incoming, "review");
 
   return allOf(
-    changesOnly<TaskDocument>("review", "updatedAt", ...filledIn("review")),
+    leavesTheWork(),
     `${field<TaskDocument>(stored, "state")} in ${listOf(finishedTaskStates)}`,
     `${storedOrDefault("report")} != null`,
     `${storedOrDefault("review")} == null`,
@@ -218,16 +264,41 @@ const reviewsWork = (): string => {
  *
  * Anyone in the crib may tell the agent of work under way something, or ask
  * for the work to stop. A message waits for its runner to hand it over,
- * which clears it; a stop stays, to say who stopped the work. Anyone may ask
- * for finished work's changes to be taken back, which its runner answers.
+ * which clears it; a stop stays, to say who stopped the work. The same goes
+ * for work waiting for its parts. Anyone may ask for finished work's changes to be taken back, which its runner answers.
  * In a crib that merges accepted work, accepting a pull request's work asks
  * for it to be merged, in the same write, which its runner answers too.
+ *
+ * A part of a manager's job names the manager's own task, and only whoever
+ * runs the manager shares one out, to a critter that has agreed to work for
+ * it. One sent back stays a part of the same job, whoever sends it.
  */
 export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const followed = field<TaskDocument>(incoming, "followUpOf");
   const asker = field<TaskDocument>(incoming, "queuedBy");
-  const inCrib = (child: string, id: string) =>
-    `exists(/databases/$(database)/documents/${collections.cribs}/$(cribId)/${child}/$(${id}))`;
+  const job = field<TaskDocument>(incoming, "partOf");
+  const at = (child: string, id: string) =>
+    `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${child}/$(${id})`;
+  const inCrib = (child: string, id: string) => `exists(${at(child, id)})`;
+  const read = (child: string, id: string) => `get(${at(child, id)}).data`;
+  const hire = read(
+    collections.hires,
+    `${asker} + '_' + ${field<TaskDocument>(incoming, "critterId")}`,
+  );
+  const sharedOut = allOf(
+    `${asker} != null`,
+    runsCritter(asker),
+    `${read(collections.tasks, job)}.critterId == ${asker}`,
+    `${read(collections.tasks, job)}.state in ${listOf(openStates)}`,
+    ...(["managerAnswer", "hiredAnswer"] as const satisfies readonly (keyof HireDocument)[]).map(
+      (answer) => `${hire}.${answer}.agrees == true`,
+    ),
+  );
+  const sentBack = allOf(
+    `${followed} != null`,
+    `${fieldOr<TaskDocument>(read(collections.tasks, followed), "partOf", "null")} == ${job}`,
+    `${read(collections.tasks, followed)}.queuedBy == ${asker}`,
+  );
 
   return createContentRules(root, {
     path: `/${collections.tasks}/{taskId}`,
@@ -243,18 +314,14 @@ export const createTasksRules = (root: RootFunctions): IFirestoreRulesModelConst
       `${field<TaskDocument>(incoming, "merge")} == null`,
       anyOf(`${followed} == null`, inCrib(collections.tasks, followed)),
       anyOf(`${asker} == null`, inCrib(collections.critters, asker)),
+      anyOf(`${job} == null`, sentBack, sharedOut),
     ],
     onUpdate: [
       unchanged<TaskDocument>("createdBy"),
       unchanged<TaskDocument>("createdAt"),
       stampedNow<TaskDocument>("updatedAt"),
       anyOf(`${field<TaskDocument>(stored, "state")} != 'done'`, unchanged<TaskDocument>("state")),
-      keeps("followUpOf"),
-      keeps("queuedBy"),
-      keeps("after"),
-      keeps("agent"),
-      keeps("scout"),
-      keeps("pullRequest"),
+      keepsWhatWasSettled(),
       anyOf(keeps("session"), opensSession()),
       anyOf(keeps("report"), endsTask()),
       anyOf(keeps("spent"), endsTask()),

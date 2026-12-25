@@ -97,6 +97,10 @@ export type QueuedTask = {
   readonly followUpOf: string | null;
   /** The critter whose agent queued it through the crib's tools; `null` when a person did. */
   readonly queuedBy: string | null;
+  /** The job it's a part of, by its task's id, when its critter's manager shared it out; `null` for none. */
+  readonly partOf: string | null;
+  /** What its agent needs to know beyond the title; `null` when the title says it all. */
+  readonly instructions: string | null;
   /** A message for its agent, waiting for its runner to hand it over; `null` when none waits. */
   readonly message: StoredMessage | null;
   /** Who asked for the work to stop, and when; `null` unless someone did. */

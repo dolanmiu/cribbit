@@ -338,6 +338,9 @@ Cribbit credentials of its own. See [Crib tools](./crib-tools.md) for each tool'
 - **`offer_job`** walks over to another critter and offers it a job working for the agent's own,
   which it can turn down, and **`end_job`** ends one. See
   [Managing other critters](./crib-tools.md#managing-other-critters).
+- **`delegate`** gives a critter that works for the agent's own a part of the task in hand.
+  **`tell_part`**, **`stop_part`** and **`send_back`** see it through. While a job is with the
+  team, the terminal says **Shared out**, and who it's waiting for.
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.

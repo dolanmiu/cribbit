@@ -1,10 +1,12 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
+import { vi } from "vitest";
 
 import type { HireAnswer } from "@cribbit/models";
 
 import type { ToolErrands } from "../agents/errands";
 import type { HireStore } from "../firestore/hireStore";
 import type { MemoryStore } from "../firestore/memoryStore";
+import type { TaskWrites } from "../firestore/taskWrites";
 import type { BoardCard, BoardLayout, NewLayout } from "../furniture/board";
 import type { NewSheet, Sheet } from "../furniture/sheets";
 import type { Destination, Neighbour } from "../ground/places/toolPlaces";
@@ -83,6 +85,15 @@ export const errandsAtOnce = () => {
 
   return { errands, went, problems };
 };
+
+/** The writes the tools make to a crib's queue, for a test to look at, which all go through. */
+export const taskWritesSeen = () => ({
+  queue: vi.fn<TaskWrites["queue"]>(async () => {}),
+  review: vi.fn<TaskWrites["review"]>(async () => true),
+  tell: vi.fn<TaskWrites["tell"]>(async () => true),
+  withdraw: vi.fn<TaskWrites["withdraw"]>(async () => {}),
+  askToStop: vi.fn<TaskWrites["askToStop"]>(async () => {}),
+});
 
 /** A crib's boards kept in memory, as the board tools read and write them. */
 export const boardsInMemory = () => {
