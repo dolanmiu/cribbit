@@ -83,7 +83,9 @@
   display: grid;
   grid-template-columns: minmax(0, auto);
   gap: 0.1rem;
-  min-width: 5.5rem;
+  /* The words give way first, down to a name and its status, before any portrait goes out of sight. */
+  flex-shrink: 1000;
+  min-width: 7.5rem;
   max-width: 16rem;
 }
 
