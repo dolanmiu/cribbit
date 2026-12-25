@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AccountProvider } from "./account/AccountContext";
@@ -64,6 +64,7 @@ const renderStage = () => {
         setMergeOnAccept={vi.fn(async () => {})}
         withdrawTask={vi.fn()}
         reviewTask={vi.fn(async () => {})}
+        hires={{ offer: async () => {}, end: () => {} }}
         views={{ follow: () => () => {}, ask: async () => null, takeDown: async () => {} }}
       />
     </AccountProvider>,
@@ -102,6 +103,20 @@ describe("IsometricRtsDemo", () => {
       webGl.fails = false;
       reported.mockRestore();
     }
+  });
+
+  it("opens who works for whom from the tray, where picking a critter raises its card too", async () => {
+    renderStage();
+
+    fireEvent.click(screen.getByRole("button", { name: "See who works for whom" }));
+
+    const chart = within(await screen.findByRole("dialog", { name: "Who works for whom" }));
+
+    fireEvent.click(chart.getByRole("button", { name: /^Clover/ }));
+    expect(chart.getByRole("region", { name: "Clover" })).toBeInTheDocument();
+
+    fireEvent.click(chart.getByRole("button", { name: "Close who works for whom" }));
+    expect(await screen.findByRole("region", { name: "Clover's needs" })).toBeInTheDocument();
   });
 
   it("says when the camera is back where it opened, until the pointer moves on", () => {

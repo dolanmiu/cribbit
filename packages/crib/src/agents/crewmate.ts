@@ -4,6 +4,7 @@ import { roleOffWork } from "../briefs/briefs";
 import type { Crewmate } from "../checkouts/crew";
 import type { BriefStore } from "../firestore/briefStore";
 import type { ConsultStore } from "../firestore/consultStore";
+import type { HireStore } from "../firestore/hireStore";
 import type { MemoryStore } from "../firestore/memoryStore";
 import type { StoredPlugin } from "../firestore/pluginStore";
 import type { ScheduleStore } from "../firestore/scheduleStore";
@@ -17,6 +18,7 @@ import type { ReadSources } from "../views/sourceTrouble";
 import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
 import { startAnswering } from "./answering";
+import { startHiring } from "./hiring";
 import type { AgentChoice } from "./knownAgents";
 import { type OwnTimeMeans, startOwnTime } from "./ownTime";
 import { pluginServers } from "./pluginServers";
@@ -55,6 +57,8 @@ export type CrewmateOptions = {
    */
   readonly consults?: Pick<ConsultStore, "watch" | "answer">;
   readonly memories?: Pick<MemoryStore, "read" | "unfile">;
+  /** Who works for whom, which its agent has its say in. Without it, `briefs` and `emptyFolder`, no offer is answered. */
+  readonly hires?: Pick<HireStore, "answer">;
   /** When each critter works. Without it, and `emptyFolder`, it only does what it's given. */
   readonly schedules?: ScheduleStore;
   /** What a critter does with its own time. Without it, and `emptyFolder`, it only sees to its needs. */
@@ -108,7 +112,8 @@ const messageOf = (error: unknown): string => {
  * the household buys the piece. The rest are passed on through the critter.
  *
  * It answers its neighbours too, when their critters walk over to ask
- * something (`startAnswering`), whether or not it has a task in hand, keeps
+ * something (`startAnswering`), whether or not it has a task in hand, decides
+ * who it works for and who works for it (`startHiring`), keeps
  * to the schedule its person gave it (`startScheduling`), keeps the views its
  * agent built current (`startViewKeeping`), and with nothing to do, decides
  * for itself what to do about it (`startOwnTime`).
@@ -225,7 +230,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     },
   );
 
-  const { consults, memories, schedules, ownTime, emptyFolder, agent } = options;
+  const { consults, hires, memories, schedules, ownTime, emptyFolder, agent } = options;
   const launch = agent.kind === "chosen" ? agent.launch : null;
   const answering =
     consults === undefined ||
@@ -245,6 +250,21 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           memory: () => memories.read(cribId, crewmate.id),
           brief: () => briefs.read(cribId, crewmate.id),
           receive: taskRunner.errands.receive,
+          onNote: taskRunner.note,
+        });
+  const hiring =
+    hires === undefined || briefs === undefined || emptyFolder === undefined
+      ? null
+      : startHiring({
+          cribId,
+          critterId: crewmate.id,
+          uid,
+          runnerId: options.runner.id,
+          launch,
+          runAgent: options.runAgent,
+          emptyFolder,
+          hires,
+          brief: (critterId) => briefs.read(cribId, critterId),
           onNote: taskRunner.note,
         });
   const scheduling =
@@ -311,6 +331,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
 
       taskRunner.look(crib);
       answering?.look(crib);
+      hiring?.look(crib);
       scheduling?.look(crib);
       onItsOwn?.look(crib);
       keepingViews?.look(crib);
@@ -322,6 +343,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
       await Promise.all([
         taskRunner.stop(),
         answering?.stop(),
+        hiring?.stop(),
         scheduling?.stop(),
         onItsOwn?.stop(),
       ]);

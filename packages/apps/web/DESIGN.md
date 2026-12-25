@@ -140,7 +140,7 @@ One tray floats bottom-centre, 1rem from the bottom (inside the safe area) and u
 
 - **Household** (left): the portraits, then the chosen critter's name, status chip and task, which ends in an ellipsis when it runs out of room.
 - **Place** (centre): the crib's name, cut to 16rem; under it pause and play beside the purse; then the polite live status line, which says what's happening and stays empty otherwise.
-- **Controls** (right): recentre, the two shops and options as plain glyph buttons, then Live, Build and Buy.
+- **Controls** (right): recentre, the org chart, the two shops and options as plain glyph buttons, then Live, Build and Buy.
 
 One card at a time stands 0.75rem above the tray, over its left end in Live and its right end in Build and Buy: the chosen critter's, a piece's, a flower's or a pet's, or a palette.
 
@@ -211,6 +211,10 @@ What a piece of furniture holds, written out in full. The card isn't drawn to lo
 ### Views
 
 A piece wired to a service shows a view: blocks from the kit in `packages/core/src/ui/views`, laid out by an agent and filled with the service's data. The blocks are headline figures, a calendar, a board, a table, a chat, charts, departures, weather and a list. They're Almanac's own components, so a view is never styled by whoever built it. Its frame says how fresh the data is, and has the button that asks for it to be built again. In a piece's card the frame is the card's own top, reaching its edges, and stays put as the card scrolls; under it, in the crib's own voice, is who built it and what it was asked to show. See `npm run gallery --workspace @cribbit/core`.
+
+### Org chart
+
+Who works for whom, in the shops' dialog: the band, the chart on the pale ground, and the critter picked in it on the right (underneath on a phone). A critter is a white card with its portrait, name, status dot and status; the picked one takes a navy edge. Managers stand over their teams, joined by plain lines in the field border's grey, and the picked critter's own lines are navy. An offer nobody has settled is dashed, and a line under the chart says so while there is one. Critters with neither manager nor team stand under a rule, "On their own". The picked critter's jobs and team are ruled lists with the job in full and an outline button to end it, over the form to offer another.
 
 ### Shops
 

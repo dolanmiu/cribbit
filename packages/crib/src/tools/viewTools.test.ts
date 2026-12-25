@@ -8,6 +8,7 @@ import {
   boardsInMemory,
   connectAgent,
   errandsAtOnce,
+  hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
@@ -50,6 +51,7 @@ const connect = async (readSources?: ReadSources) => {
       sheets: sheetsInMemory(),
       memories: memoriesInMemory(),
       household: { read: vi.fn() },
+      hires: hiresInMemory(),
       tasks: { queue: vi.fn() },
       newId: () => "n1",
       errands,

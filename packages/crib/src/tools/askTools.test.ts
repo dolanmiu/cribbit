@@ -10,6 +10,7 @@ import {
   boardsInMemory,
   connectAgent,
   errandsAtOnce,
+  hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
@@ -50,6 +51,7 @@ const connect = async (reply?: (consult: NewConsult) => string | null, walks = t
           critters: [critter("pip"), critter("fern"), critter("moss"), critter("clover", null)],
           tasks: [],
           briefs: [],
+          hires: [],
           runners: [
             sampleRunner({ id: "ferns" }),
             sampleRunner({ id: "mosses", heartbeatAtMs: Date.now() - 3_600_000 }),
@@ -60,6 +62,7 @@ const connect = async (reply?: (consult: NewConsult) => string | null, walks = t
           ]),
         }),
       },
+      hires: hiresInMemory(),
       tasks: { queue: vi.fn() },
       consults: {
         giveUp,

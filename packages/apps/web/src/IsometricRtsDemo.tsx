@@ -86,6 +86,7 @@ export const IsometricRtsDemo = ({
   adoptPet,
   renamePet,
   views,
+  hires,
 }: OpenCrib) => {
   // Wherever somebody else has taken a floor away, what stood on it is on the next one down.
   const furniture = useMemo(
@@ -344,6 +345,7 @@ export const IsometricRtsDemo = ({
           adoptPet,
           renamePet,
           views,
+          hires,
         }}
         mode={mode}
         onModeChange={handleModeChange}

@@ -16,6 +16,7 @@ import { type MemoryToolsContext, registerMemoryTools } from "./memoryTools";
 import { type NoteToolsContext, registerNoteTools } from "./noteTools";
 import { said } from "./said";
 import { registerTaskTools, type TaskToolsContext } from "./taskTools";
+import { registerTeamTools, type TeamToolsContext } from "./teamTools";
 import { registerViewTools, type ViewToolsContext } from "./viewTools";
 import { registerWhiteboardTools } from "./whiteboardTools";
 import { withErrands } from "./withErrands";
@@ -26,7 +27,8 @@ export type CribToolsContext = Omit<
     BoardToolsContext &
     NoteToolsContext &
     MemoryToolsContext &
-    TaskToolsContext,
+    TaskToolsContext &
+    TeamToolsContext,
   "goTo"
 > & {
   /** The critter whose agent is using them, which looks its hooks up again. */
@@ -223,6 +225,7 @@ export const createCribTools = ({
   registerMemoryTools(server, context);
   registerWhiteboardTools(server, context);
   registerTaskTools(server, context);
+  registerTeamTools(server, context);
 
   if (views !== undefined && readSources !== undefined) {
     registerViewTools(server, { ...context, views, readSources });

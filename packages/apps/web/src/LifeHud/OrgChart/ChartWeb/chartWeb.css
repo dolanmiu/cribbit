@@ -1,0 +1,202 @@
+/* Who works for whom: cards on the pale ground, joined by lines, over whoever has nobody. */
+.chart-web {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+/* A big household's chart scrolls both ways; a small one's stands in the middle. */
+.chart-web__scroll {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1.25rem;
+  overflow: auto;
+}
+
+.chart-web__scroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.chart-web__sheet {
+  position: relative;
+  margin: auto;
+}
+
+.chart-web__sheet > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+}
+
+.chart-web__line {
+  fill: none;
+  stroke: var(--input);
+  stroke-width: 0.1;
+}
+
+.chart-web__line[data-standing="offered"] {
+  stroke-dasharray: 0.35 0.3;
+}
+
+.chart-web__line[data-chosen] {
+  stroke: var(--primary);
+  stroke-width: 0.13;
+}
+
+.chart-web__critters,
+.chart-web__alone ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-web__critters li {
+  position: absolute;
+}
+
+.chart-web__key {
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.chart-web__alone {
+  display: grid;
+  flex: 0 1 auto;
+  min-height: 4rem;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  overflow-y: auto;
+}
+
+.chart-web__scroll ~ .chart-web__alone {
+  border-top: 1px solid var(--border);
+}
+
+.chart-web__alone h3 {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.chart-web__alone p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* With nobody working for anyone, whoever's there is all there is to show. */
+.chart-web__alone:first-child {
+  margin: auto;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.chart-web__alone:first-child ul {
+  justify-content: center;
+}
+
+.chart-web__alone ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chart-web__alone li {
+  width: 8.75rem;
+  height: 3.1rem;
+}
+
+.chart-critter {
+  --status-colour: var(--good);
+
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  align-items: center;
+  padding: 0 0.6rem 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  column-gap: 0.55rem;
+  cursor: pointer;
+  font: inherit;
+  grid-template-areas:
+    "portrait name"
+    "portrait status";
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  scroll-margin: 1rem;
+  text-align: left;
+}
+
+.chart-critter:hover {
+  background: var(--accent);
+}
+
+.chart-critter[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.chart-critter[data-status="blocked"] {
+  --status-colour: var(--bad);
+}
+
+.chart-critter[data-status="complete"] {
+  --status-colour: var(--chart-1);
+}
+
+.chart-critter__portrait {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 0.75);
+  background: var(--background);
+  grid-area: portrait;
+}
+
+.chart-critter__name,
+.chart-critter__status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-critter__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  grid-area: name;
+  line-height: 1.35;
+}
+
+.chart-critter__status {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  grid-area: status;
+  line-height: 1.35;
+}
+
+.chart-critter__status::before {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--status-colour);
+  content: "";
+}

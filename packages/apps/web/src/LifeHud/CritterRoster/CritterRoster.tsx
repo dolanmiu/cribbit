@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 import { statusLabelOf } from "@cribbit/core/domain";
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
@@ -35,6 +37,14 @@ const describePortrait = (critter: Critter, unmet: NeedKind | null): readonly st
  */
 export const CritterRoster = ({ critters, selected, onSelect }: CritterRosterProps) => {
   const selectedStatus = statusLabelOf(selected);
+  const roster = useRef<HTMLDivElement>(null);
+
+  // Whoever's picked elsewhere, in the meadow or the org chart, may be out of sight along a full strip.
+  useEffect(() => {
+    roster.current
+      ?.querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [selected.id]);
 
   const handleValueChange = (value: string[]) => {
     // Pressing the selected portrait again empties the group, but means that critter all the same.
@@ -47,6 +57,7 @@ export const CritterRoster = ({ critters, selected, onSelect }: CritterRosterPro
         aria-label="Critters"
         className="critter-roster"
         onValueChange={handleValueChange}
+        ref={roster}
         value={[selected.id]}
       >
         {critters.map((critter) => {

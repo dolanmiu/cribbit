@@ -1,0 +1,48 @@
+/*
+ * The org chart, over the meadow: the chart, and the critter picked in it
+ * beside it. Unlayered, like the tray's own styles, so it wins over the
+ * shadcn utilities it restyles.
+ */
+.org-chart.org-chart {
+  --pad-y: 0rem;
+  --pad-x: 1.25rem;
+
+  display: grid;
+  width: min(calc(100% - 2rem), 66rem);
+  max-width: none;
+  height: min(calc(100dvh - 2rem), 46rem);
+  padding: 0 var(--pad-x) var(--pad-x);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+  box-shadow: var(--lift);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.org-chart__body {
+  display: grid;
+  min-height: 0;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+}
+
+/* Too narrow for both side by side, so the critter goes under the chart and they scroll together. */
+@media (max-width: 760px) {
+  .org-chart__body {
+    align-content: start;
+    overflow-y: auto;
+    grid-auto-rows: max-content;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .org-chart__body .chart-web__scroll {
+    max-height: 22rem;
+  }
+
+  .org-chart__body .critter-team {
+    overflow: visible;
+  }
+}

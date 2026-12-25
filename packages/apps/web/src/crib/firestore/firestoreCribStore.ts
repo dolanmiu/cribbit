@@ -8,6 +8,7 @@ import {
   createConsultStore,
   createFreeWillStore,
   createFurnishingsStore,
+  createHireStore,
   createKeepsakeStore,
   createLarderStore,
   createMemoryStore,
@@ -75,6 +76,7 @@ export const createFirestoreCribStore = (db: Firestore): CribStore => {
   return {
     chats: createChatStore(db),
     consults: createConsultStore(db),
+    hires: createHireStore(db),
     keepsakes: createKeepsakeStore(db),
     briefs: createBriefStore(db),
     schedules: createScheduleStore(db),

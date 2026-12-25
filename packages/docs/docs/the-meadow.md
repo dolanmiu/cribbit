@@ -55,6 +55,8 @@ The tray along the bottom holds everything else:
   [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
 - **Acorns**, beside pause and play: what the crib has to spend on furniture, groceries and pet
   supplies. When the count goes up, how much floats up beside it. See [Acorns](#acorns).
+- **Who works for whom**, the button with a box over two more, which opens the household's
+  [org chart](#who-works-for-whom).
 - **Groceries**, the basket button, which opens the crib's online grocery shop. See
   [Groceries](./furniture.md#groceries).
 - **Pet shop**, the paw button, which opens the crib's pet shop, for cats and dogs to adopt, their
@@ -267,6 +269,32 @@ before it can write over it.
 
 A critter also answers its neighbours' questions from what it remembers. Everyone in the crib can
 read it, so don't have a critter remember a password.
+
+### Who works for whom
+
+A critter can manage others, and each of those can manage others again. The button with a box over
+two more, in the tray, opens the household's org chart: every manager stands over its team, joined
+to each by a line. It's a web rather than a tree, since a critter can work for several managers at
+once. Whoever has neither a manager nor a team stands underneath, on their own.
+
+Pick a critter in the chart to see, beside it, who it works for, who it manages and what each does,
+in a line or two. To put two together, pick the one that would hand out the work, choose who could
+work for it, say what the job is, and press **Offer the job**.
+
+**Both have to agree.** Each critter's own agent makes up its mind, from who you've said it is and
+who the other one is, and gives its reason. Until both have, the line between them is dashed. When
+one says no, the job says why, and you can **Clear** it away or offer another. A critter whose
+computer is off is asleep, and decides once it's on. An agent can offer another critter a job by
+itself too, with [`offer_job`](./crib-tools.md#managing-other-critters).
+
+Anyone in the crib can offer a job, and **End** one. There are a few things a chart can't hold:
+
+- A critter with no agent can't agree to anything, so it can't manage or be managed.
+- A critter can't manage anyone it works for, however far up, or the same work could go round in a
+  circle for good.
+- One critter manages at most 12 others.
+
+A critter's card says who it manages and works for, in a line with **See**, which opens the chart.
 
 ### Looking work over
 

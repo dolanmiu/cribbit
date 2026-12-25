@@ -184,6 +184,12 @@ Crypto, which both have too.
   been asked (`askedOf`), what the asked critter's agent is told
   (`consultPrompt`: what it remembers and finished lately) and how its answer
   is tidied (`answerFrom`).
+- `hires/` is who works for whom: where a job stands from what each side said
+  (`hireStanding`), a critter's team, managers and everyone under it (`teamOf`,
+  `managersOf`, `everyoneUnder`), why one can't be taken on (`whyNotHire`: work
+  only goes down the web, never round), and how an agent is asked and its
+  answer read (`hirePrompt`, `hireAnswerFrom`). `agents/hiring.ts`
+  (`startHiring`) has the critter's own agent decide on each offer.
 - `memories/memories.ts` is what a critter remembers between tasks
   (`StoredMemory`): what its agent goes by (`ownMemory`: only what its own
   person wrote or had it write), what the household reads (`memoryOf`) and why
@@ -325,7 +331,7 @@ Crypto, which both have too.
   another critter, marked `queuedBy`, within `sharingLimits`, perhaps
   waiting for other tasks it names in `after`), and asks another critter
   something (`askTools`: `ask_critter`, only for an agent with a critter to
-  walk over). `cribToolsOn` makes them afresh for each agent, on a Firestore
+  walk over), and takes on a team (`teamTools`: `offer_job` and `end_job`). `cribToolsOn` makes them afresh for each agent, on a Firestore
   connection, as whoever runs the critter, and `withErrands` wraps every tool so it takes its turn as one of the
   critter's errands: a tool that works at a piece awaits `goTo` first, then
   reads afresh what it's about to change, since the walk took a while. An

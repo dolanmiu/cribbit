@@ -6,6 +6,7 @@ import {
   boardsInMemory,
   connectAgent,
   errandsAtOnce,
+  hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
@@ -57,8 +58,10 @@ const connect = async () => {
           runners: [],
           holders: new Map(),
           briefs: [],
+          hires: [],
         })),
       },
+      hires: hiresInMemory(),
       tasks: { queue: vi.fn() },
       newId: () => `id-${(made += 1)}`,
       errands,

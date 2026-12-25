@@ -335,6 +335,9 @@ Cribbit credentials of its own. See [Crib tools](./crib-tools.md) for each tool'
 - **`list_critters`** lists the household's critters, what each is there for and what it has on.
   **`ask_critter`** walks over to one and asks it something, and **`queue_task`** gives one a task,
   so an agent can share a job out between checkouts.
+- **`offer_job`** walks over to another critter and offers it a job working for the agent's own,
+  which it can turn down, and **`end_job`** ends one. See
+  [Managing other critters](./crib-tools.md#managing-other-critters).
 
 Some furniture has hooks. A calendar shows what's on today, a letterbox raises its flag while
 letters wait, and a potted plant flowers while something goes well and wilts while it doesn't.

@@ -6,6 +6,7 @@ import { memorySettings } from "@cribbit/models";
 import {
   boardsInMemory,
   connectAgent,
+  hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
@@ -25,6 +26,7 @@ const connect = async (memories = memoriesInMemory(), critterId = "pip") => {
       sheets: sheetsInMemory(),
       memories,
       household: { read: vi.fn() },
+      hires: hiresInMemory(),
       tasks: { queue: vi.fn() },
       newId: () => "n1",
     }),

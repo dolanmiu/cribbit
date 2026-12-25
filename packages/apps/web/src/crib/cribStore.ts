@@ -14,6 +14,7 @@ import type {
   Delivery,
   FreeWillStore,
   FurnishingsStore,
+  HireStore,
   KeepsakeStore,
   MemoryStore,
   NewPet,
@@ -48,6 +49,11 @@ export type CribStore = RunnerWrites &
      * answers for its own when the desktop app runs it.
      */
     readonly consults: Pick<ConsultStore, "watch" | "answer">;
+    /**
+     * Who works for whom, which anyone here can suggest or end, and a
+     * checkout's agent has its say in when the desktop app runs it.
+     */
+    readonly hires: Pick<HireStore, "offer" | "answer" | "end">;
     /** What each critter remembers, which its person can change here and it answers from. */
     readonly memories: Pick<MemoryStore, "read" | "write" | "unfile">;
     /**

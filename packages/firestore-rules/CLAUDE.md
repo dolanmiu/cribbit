@@ -83,7 +83,9 @@ whoever started it is named as having done so. A consult lives under the
 critter asking, and only whoever holds that critter's lease (`runsCritter`)
 asks as it or gives up. Only whoever holds the asked critter's lease answers,
 once, changing nothing else, so nobody puts words in another person's
-critter's mouth. Who a critter is (`briefs`), when it works (`schedules`),
+critter's mouth. A hire lives under its manager and the critter hired
+(`hires.ts`): any member offers or ends one, but an answer to it is only ever
+written, once, by whoever runs the critter giving it. Who a critter is (`briefs`), when it works (`schedules`),
 what it does with its own time (`freeWills`) and what it remembers
 (`memories`) direct an agent on somebody's computer, so all four go through
 `createDirectingRules`: only whoever runs the critter writes one, or whoever

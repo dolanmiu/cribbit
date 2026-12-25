@@ -44,7 +44,9 @@ Tools that only look across the crib, such as `list_furniture`, `list_notes`, `l
 tools is used at the piece chosen for it. `cribbit mcp`, which serves an agent wired up by hand,
 walks no critter anywhere, so its tools work at once.
 
-`ask_critter` walks to a critter rather than a piece: see [Asking another critter](#asking-another-critter).
+`ask_critter` and `offer_job` walk to a critter rather than a piece: see
+[Asking another critter](#asking-another-critter) and
+[Managing other critters](#managing-other-critters).
 
 ## Furniture and hooks
 
@@ -379,7 +381,8 @@ household in it.
 Lists the household's critters: each one's id, name (usually its checkout's folder), what it's
 there for (`about`, the start of [its description](./the-meadow.md#who-a-critter-is), if the person
 who runs it wrote one), whether it takes tasks, whose computer runs it now, its status, what it's
-working on and what waits in its queue. `you` marks the agent's own critter. Read-only.
+working on and what waits in its queue. `works_for` and `manages` list its managers and its team,
+each with the job. `you` marks the agent's own critter. Read-only.
 
 ### `queue_task`
 
@@ -406,3 +409,36 @@ can't, since it changes nothing.
 | `agent`        | string   | Optional: the agent that does it: `claude`, `codex`, `gemini`, `qwen`     |
 | `scout`        | boolean  | Optional: `true` for a question to look into, changing nothing            |
 | `pull_request` | boolean  | Optional: `true` to have the work opened as a pull request once it's done |
+
+## Managing other critters
+
+A critter can have a team, and a manager, or several. [Who works for whom](./the-meadow.md#who-works-for-whom)
+is drawn as an org chart in the meadow, where a person can suggest a job; an agent offers one
+itself.
+
+A job only stands once both critters agree. The agent offering has agreed already. The other
+critter's own agent decides, in a turn of its own with no tools and no files, from who it is, who's
+asking, what the job is and which jobs it has, and gives its reason.
+
+A critter with no agent can't be offered a job, and neither can one the agent's critter works for,
+however far up, or one with the job already. One critter manages at most 12 others.
+
+### `offer_job`
+
+Walks over to a critter, offers it a job working for the agent's own critter, and gives back what it
+said. It has 2 minutes to decide. A critter whose computer is off is asleep: the offer stands, and
+it decides once it's awake.
+
+| Input        | Type   | What it is                                                                  |
+| ------------ | ------ | --------------------------------------------------------------------------- |
+| `critter_id` | string | Which critter, from `list_critters`                                         |
+| `job`        | string | What it would do for the agent's critter, in a line or two (300 characters) |
+
+### `end_job`
+
+Ends a job between the agent's critter and another, whichever of them is the manager. Work already
+handed over carries on.
+
+| Input        | Type   | What it is                              |
+| ------------ | ------ | --------------------------------------- |
+| `critter_id` | string | The other critter, from `list_critters` |

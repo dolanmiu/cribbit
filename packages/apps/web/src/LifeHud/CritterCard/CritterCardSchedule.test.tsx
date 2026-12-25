@@ -33,6 +33,7 @@ const Harness = ({ editSchedule }: HarnessProps) => {
         onFreeWill={async () => {}}
         onMemory={meadow.writeMemory}
         onStop={meadow.stopTask}
+        onTeam={vi.fn()}
         onTell={meadow.tellTask}
         onUndo={meadow.undoTask}
         onWithdraw={meadow.withdrawTask}

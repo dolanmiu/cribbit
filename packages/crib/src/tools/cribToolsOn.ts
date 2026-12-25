@@ -6,6 +6,7 @@ import {
   createBoardStore,
   createConsultStore,
   createFurnishingsStore,
+  createHireStore,
   createHouseholdStore,
   createKeepsakeStore,
   createMemoryStore,
@@ -59,6 +60,7 @@ export const cribToolsOn = (
   const tasks = createTaskWrites(db);
   const consults = createConsultStore(db);
   const views = createViewStore(db);
+  const hires = createHireStore(db);
 
   return () =>
     createCribTools({
@@ -71,6 +73,7 @@ export const cribToolsOn = (
       household,
       tasks,
       consults,
+      hires,
       views,
       readSources,
       newId: () => crypto.randomUUID(),

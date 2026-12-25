@@ -1,12 +1,8 @@
-import type { ReactNode } from "react";
-
-import { Button } from "@cribbit/core/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
-
 import type { OpenCrib } from "../../crib/cribSnapshot";
 import { GroceryShop } from "../GroceryShop/GroceryShop";
 import { GroceriesIcon, PetShopIcon } from "../HudIcon";
 import { PetShop } from "../PetShop/PetShop";
+import { ToolButton } from "../ToolButton/ToolButton";
 
 /** The crib's shops: the grocery shop, and the pet shop. */
 export type ShopName = "market" | "pets";
@@ -16,36 +12,6 @@ type ShopButtonsProps = {
   /** The shop that's open, if one is. */
   readonly shop: ShopName | null;
   readonly onShopChange: (shop: ShopName | null) => void;
-};
-
-/** A button in the tray that opens a shop, named by its tooltip. */
-const ShopButton = ({
-  label,
-  onClick,
-  children,
-}: {
-  readonly label: string;
-  readonly onClick: () => void;
-  readonly children: ReactNode;
-}) => {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={label}
-            className="life-hud__tool"
-            onClick={onClick}
-            size="icon-lg"
-            variant="outline"
-          />
-        }
-      >
-        {children}
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  );
 };
 
 /**
@@ -58,12 +24,12 @@ export const ShopButtons = ({ meadow, shop, onShopChange }: ShopButtonsProps) =>
 
   return (
     <>
-      <ShopButton label="Order groceries" onClick={() => onShopChange("market")}>
+      <ToolButton label="Order groceries" onClick={() => onShopChange("market")}>
         <GroceriesIcon />
-      </ShopButton>
-      <ShopButton label="Visit the pet shop" onClick={() => onShopChange("pets")}>
+      </ToolButton>
+      <ToolButton label="Visit the pet shop" onClick={() => onShopChange("pets")}>
         <PetShopIcon />
-      </ShopButton>
+      </ToolButton>
       <GroceryShop
         crib={meadow.crib}
         onOpenChange={openChange("market")}

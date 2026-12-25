@@ -31,6 +31,7 @@ import { pip } from "../account/fakeAccounts.test-utils";
 import { sampleCritters } from "../critters/sampleCritters";
 import { openingMinute } from "../meadowLife/meadowLife";
 import type { ClockSetting, CribSnapshot, InhabitedCrib, OpenCrib } from "./cribSnapshot";
+import { withOffer, withoutHire } from "./sampleHires.test-utils";
 
 /** A runner in the sample crib, beating just now unless told otherwise. */
 export const sampleRunner = (overrides: Partial<StoredRunner> = {}): StoredRunner => {
@@ -104,6 +105,7 @@ export const sampleCrib = (): InhabitedCrib => {
     sheets: [],
     chats: [],
     consults: [],
+    hires: [],
     purse: startingPurse,
     tallies: startingTallies,
     larder: emptyLarder,
@@ -180,6 +182,12 @@ export const useSampleCrib = (
     crib,
     // Nothing's read in a sample crib unless a test has it.
     views: { follow: () => () => {}, ask: async () => null, takeDown: async () => {} },
+    hires: {
+      offer: async (...offer) =>
+        setCrib((current) => ({ ...current, hires: withOffer(current.hires, ...offer) })),
+      end: (...pair) =>
+        setCrib((current) => ({ ...current, hires: withoutHire(current.hires, ...pair) })),
+    },
     setClock: (clock) => setCrib((current) => keep(applyClock(current, clock))),
     setHosting: async (hosting) => setCrib((current) => ({ ...current, hosting })),
     setTaskLimit: async (taskLimitMinutes) =>

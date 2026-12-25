@@ -12,6 +12,7 @@ import type {
 import {
   boardsInMemory,
   connectAgent,
+  hiresInMemory,
   memoriesInMemory,
   sheetsInMemory,
 } from "./agentClient.test-utils";
@@ -52,6 +53,7 @@ const connect = async (
       sheets: sheetsInMemory(),
       memories: memoriesInMemory(),
       household: { read: vi.fn() },
+      hires: hiresInMemory(),
       tasks: { queue: vi.fn() },
       newId: () => `k${left.length + 1}`,
     }),
@@ -90,6 +92,8 @@ describe("createCribTools", () => {
       "erase_diagram",
       "list_critters",
       "queue_task",
+      "offer_job",
+      "end_job",
     ]);
   });
 

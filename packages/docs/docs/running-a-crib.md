@@ -688,6 +688,28 @@ runner holding the critter's lease sets the order off, writing the minute it sta
 it lasts with a snapshot of the critter's needs, in one transaction that checks the order hasn't
 changed since. From then on every player replays it, as they replay a meal.
 
+### Who works for whom
+
+One critter working for another is a document of its own, `cribs/{cribId}/hires/{manager}_{hired}`,
+with the job, and an answer from each side. Nothing in it says the critter is hired: it is once both
+answers agree (`hireStanding`), it's turned down as soon as either doesn't, and until then it's an
+offer. A pair keeps one document, which the next offer writes over, and `offerId` tells one offer
+from the next.
+
+Each side's answer is written by the runner holding that critter (`startHiring`):
+
+1. It takes up offers its critter hasn't answered, one at a time, first come first served.
+2. An offer that couldn't stand, such as one that would have a critter manage somebody it works
+   for, it turns down with the reason (`whyNotHire`), without a turn of the agent.
+3. Otherwise it asks the critter's own agent, in an empty folder with no tools (`hirePrompt`): the
+   job, who the two of them are, and the managers or team it has already. The agent answers with
+   whether it agrees and why. A reply that says neither is a no.
+
+Deciding doesn't take one of the computer's turns to run an agent, since the critter offering may
+hold one while it waits. The rules let anyone in the crib offer a job or end one, only whoever runs
+a critter answer for it, and only an offer made by a manager's own agent come with the manager's
+answer.
+
 ### Hooks
 
 Some furniture shows things from outside the crib: a calendar what's on today, a letterbox how
