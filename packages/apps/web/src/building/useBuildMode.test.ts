@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { bareHome, type HomePlan } from "@cribbit/crib/ground";
+import { bareHome, type Block, type HomePlan } from "@cribbit/crib/ground";
 import { nearPlots } from "@cribbit/crib/testing/sampleTown";
 
 import { contentsOf, pointerOver } from "./buildFixtures.test-utils";
@@ -11,7 +11,7 @@ import { applied, changeBetween, type HomeChange, noChange } from "./homeChange"
 import { useBuildMode } from "./useBuildMode";
 
 const [first, second, third] = nearPlots;
-const nothingOut: ReadonlySet<number> = new Set();
+const nothingOut: readonly Block[] = [];
 
 const renderBuildMode = (
   active = true,

@@ -1,4 +1,4 @@
-import type { HomePlan, PlotId } from "@cribbit/crib/ground";
+import type { Block, HomePlan } from "@cribbit/crib/ground";
 import type { Paint, Shape } from "@cribbit/models";
 
 import type { HomeAction } from "../homeAction";
@@ -38,8 +38,8 @@ export type BuildState = {
   readonly paint: Paint;
   readonly cursor: BuildCursor;
   readonly home: HomePlan;
-  /** The plots with furniture on, which can't be left with nothing under them. */
-  readonly furnished: ReadonlySet<PlotId>;
+  /** The ground and the floors with furniture on, which can't be left with nothing under them. */
+  readonly furnished: readonly Block[];
   readonly edit: BuildEdit | null;
 };
 
@@ -61,11 +61,11 @@ export type BuildEvent =
   | { readonly type: "cancel" }
   /** The stored plan changed, by this player's hand or another's. */
   | { readonly type: "homeChanged"; readonly home: HomePlan }
-  | { readonly type: "furnishedChanged"; readonly furnished: ReadonlySet<PlotId> };
+  | { readonly type: "furnishedChanged"; readonly furnished: readonly Block[] };
 
 export const idle: BuildCursor = { kind: "idle" };
 
-export const createBuildState = (home: HomePlan, furnished: ReadonlySet<PlotId>): BuildState => ({
+export const createBuildState = (home: HomePlan, furnished: readonly Block[]): BuildState => ({
   tool: "build",
   shape: "house",
   paint: "cream",

@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import type { ReactNode } from "react";
 
-import { yardOf } from "@cribbit/crib/ground";
+import { noStairs, yardOf } from "@cribbit/crib/ground";
 
 import { eyeOf, homeOrbit, lens } from "../camera/orbit";
 import { InkedPicture } from "../InkedPicture/InkedPicture";
@@ -18,7 +18,7 @@ import "./meadowBackdrop.css";
 const backdrop = { ...homeOrbit, x: 0, z: 0, away: 46 };
 
 /** Nobody's home to look in on. */
-const allShut = () => false;
+const allShut = () => null;
 
 const woods = yardOf(harbour, [], 0).trees;
 
@@ -39,7 +39,12 @@ export const MeadowBackdrop = () => {
           shadows="percentage"
         >
           <MeadowScenery timeZone={null} town={harbour.town} />
-          <TownHouses isOpen={allShut} timeZone={null} town={harbour.town} />
+          <TownHouses
+            flights={noStairs.flights}
+            openingOf={allShut}
+            timeZone={null}
+            town={harbour.town}
+          />
           <Woods trees={woods} />
           <InkedPicture />
         </Canvas>

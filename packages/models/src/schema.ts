@@ -40,6 +40,12 @@ export type ListSpec = { readonly kind: "list"; readonly maxSize: number };
 /** A map with fixed keys, checked field by field like a document of its own. */
 export type ShapeSpec<Value> = { readonly kind: "shape"; readonly fields: DocumentSchema<Value> };
 
+/**
+ * A spec for a field that can be left out altogether, for one added once there
+ * were already documents without it.
+ */
+export type Optional<Spec> = Spec & { readonly optional: true };
+
 /** A spec that also accepts `null`, the way stored documents say "none" without a missing key. */
 export type Nullable<Spec> = Spec & { readonly nullable: true };
 
@@ -71,11 +77,14 @@ export type FieldSpec<Value> = null extends Value
  *
  * Firestore has no schema of its own, so the document types are the schema, and
  * nothing would hold the data to them. This mirrors each type field for field:
- * every key is required, each spec's kind follows from the field's type, and a
- * field added to a type fails to compile until it is described here. The rules
+ * every key is required unless the type itself lets it be left out, each spec's
+ * kind follows from the field's type, and a field added to a type fails to
+ * compile until it is described here. The rules
  * generate their shape checks from it, which is how a write that strays from
  * the type gets refused rather than stored.
  */
 export type DocumentSchema<Document> = {
-  readonly [Key in keyof Document]-?: FieldSpec<Document[Key]>;
+  readonly [Key in keyof Document]-?: object extends Pick<Document, Key>
+    ? Optional<FieldSpec<Exclude<Document[Key], undefined>>>
+    : FieldSpec<Document[Key]>;
 };

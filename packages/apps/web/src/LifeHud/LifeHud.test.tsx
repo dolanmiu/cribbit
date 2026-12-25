@@ -90,6 +90,9 @@ const Harness = ({
           choose: (kind) => setHeld({ kind, rotation: 0, id: null }),
           turn: vi.fn(),
           putAway: () => setHeld(null),
+          floor: 0,
+          topFloor: 0,
+          goToFloor: vi.fn(),
         }}
         mode={mode}
         onModeChange={setMode}

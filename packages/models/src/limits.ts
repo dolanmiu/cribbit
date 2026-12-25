@@ -29,6 +29,8 @@ export const limits = {
   timeZone: 64,
   /** How far from the origin anything on the ground can be, in world units. */
   ground: 1000,
+  /** The highest storey a house can have, the ground's being 0. */
+  storey: 5,
   /** What one of a piece's hooks shows, such as what's on today, in a line. */
   hookValue: 120,
   /** A coding agent Cribbit knows by name, such as `codex`. */

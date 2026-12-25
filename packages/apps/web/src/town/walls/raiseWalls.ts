@@ -1,5 +1,6 @@
 import {
   type Block,
+  type Flight,
   isLand,
   isPaved,
   lookAt,
@@ -24,7 +25,6 @@ import { fillOpening } from "./openings/fillOpening";
 import { partyEnds } from "./partyEnds";
 import { timberWall } from "./timberWall";
 import { type FaceEnds, type WallLines, wallOver } from "./wallLines";
-import { standingOver } from "./wallRun";
 
 /** What raising any wall of a house needs to know of the town round it. */
 export type Site = {
@@ -37,8 +37,10 @@ export type Site = {
   readonly run: (storey: number, plot: PlotId, side: Side) => number;
   /** Whether a block is an upstairs framed in timber, which juts out over what's below. */
   readonly isTimbered: (block: Block) => boolean;
-  /** How the wall over a plot's side runs, for cutting through all its storeys as one. */
-  readonly wallRun: (plot: PlotId, side: Side) => WallRun;
+  /** The stairs, which every floor they come up through is open over. */
+  readonly flights: readonly Flight[];
+  /** How the wall over a plot's side runs at a storey, for cutting through all it's one with together. */
+  readonly wallRun: (storey: number, plot: PlotId, side: Side) => WallRun;
 };
 
 /** What's fitted in a wall, or hung on it. One shared with the neighbours has nothing upstairs. */
@@ -259,14 +261,11 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
   for (const side of sides) {
     const wall = wallOver(grid, town, storey, plot, side);
 
-    if (wall === null) {
+    if (wall === null || wall === "arch") {
       continue;
     }
 
-    // A wall with nothing under it to stand on goes with the rest of the upstairs.
-    const stands = storey < standingOver(grid, town, plot, side);
-
-    sheets.wall(stands ? site.wallRun(plot, side) : null);
+    sheets.wall(site.wallRun(storey, plot, side));
 
     if (wall === "party") {
       partyEnds(sheets, site, block, side);
@@ -278,9 +277,7 @@ export const raiseWalls = (sheets: Sheets, site: Site, block: Block): void => {
       outerWall(sheets, site, block, side);
     }
 
-    if (stands) {
-      innerWall(sheets, site, block, side, wall === "party");
-    }
+    innerWall(sheets, site, block, side, wall === "party");
 
     if (storey === 0) {
       // Neighbours share a wall, so whichever counts first hangs the door in it.

@@ -8,25 +8,31 @@ import { startingTallies } from "@cribbit/crib";
 import type { HeldPiece } from "../../furniture/buyMode";
 import { BuyPalette } from "./BuyPalette";
 
-type HarnessProps = Partial<Pick<ComponentProps<typeof BuyPalette>, "tallies" | "out">> & {
+type HarnessProps = Partial<
+  Pick<ComponentProps<typeof BuyPalette>, "tallies" | "out" | "topFloor">
+> & {
   /** A piece picked up from the meadow, if one is in hand. */
   readonly lifted?: HeldPiece;
 };
 
 /** The palette over a crib with 120 acorns, holding what's chosen as the tray does. */
-const Harness = ({ tallies = startingTallies, out = [], lifted }: HarnessProps) => {
+const Harness = ({ tallies = startingTallies, out = [], topFloor = 0, lifted }: HarnessProps) => {
+  const [floor, setFloor] = useState(0);
   const [held, setHeld] = useState<HeldPiece | null>(lifted ?? null);
 
   return (
     <TooltipProvider>
       <BuyPalette
         acorns={120}
+        floor={floor}
         held={held}
         onChoose={(kind) => setHeld({ kind, rotation: 0, id: null })}
+        onGoToFloor={setFloor}
         onPutAway={() => setHeld(null)}
         onTurn={() => {}}
         out={out}
         tallies={tallies}
+        topFloor={topFloor}
       />
     </TooltipProvider>
   );
@@ -132,5 +138,31 @@ describe("BuyPalette", () => {
     fireEvent.click(screen.getByRole("button", { name: "Put away, back on its shelf" }));
 
     expect(screen.queryByRole("button", { name: /^Put away/ })).not.toBeInTheDocument();
+  });
+
+  it("goes up and down the floors of the houses once one of them has an upstairs", () => {
+    const { unmount } = render(<Harness />);
+
+    expect(screen.queryByRole("group", { name: "Floor to furnish" })).not.toBeInTheDocument();
+    unmount();
+    render(<Harness topFloor={2} />);
+
+    const picker = within(screen.getByRole("group", { name: "Floor to furnish" }));
+    const [up, down] = ["Up a floor", "Down a floor"].map((name) =>
+      picker.getByRole("button", { name }),
+    );
+
+    expect(picker.getByText("Ground floor")).toBeInTheDocument();
+    expect(down).toBeDisabled();
+
+    fireEvent.click(up);
+    expect(picker.getByText("First floor")).toBeInTheDocument();
+
+    fireEvent.click(up);
+    expect(picker.getByText("Second floor")).toBeInTheDocument();
+    expect(up).toBeDisabled();
+
+    fireEvent.click(down);
+    expect(picker.getByText("First floor")).toBeInTheDocument();
   });
 });

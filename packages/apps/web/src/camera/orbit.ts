@@ -1,3 +1,5 @@
+import { type Spot, storeyHeight, storeyOf } from "@cribbit/crib/ground";
+
 /**
  * Where the camera is, as someone turning a model in their hands would put it:
  * the spot on the ground it looks at, which way round and how steeply, and how
@@ -148,7 +150,7 @@ export type InSight = (eye: readonly [number, number, number]) => boolean;
  */
 export const closeUp = (
   orbit: Orbit,
-  at: { readonly x: number; readonly z: number },
+  at: Spot,
   { width, height }: Screen,
   isInSight: InSight = () => true,
 ): Orbit => {
@@ -157,7 +159,8 @@ export const closeUp = (
   const views = waysPast.map(({ round, up }) => {
     const view = kept({ x: at.x, z: at.z, turn: orbit.turn + round, tilt: orbit.tilt + up, away });
 
-    return moved(view, 0, -away * lift);
+    // Somebody upstairs is seen over ground further off than what they're above.
+    return moved(view, 0, (storeyOf(at) * storeyHeight) / Math.tan(view.tilt) - away * lift);
   });
 
   return views.find((view) => isInSight(eyeOf(view))) ?? views[0];

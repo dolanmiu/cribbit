@@ -88,6 +88,8 @@ export const box = (
 /**
  * A straight beam lying on a wall, from one place on it to another, whichever
  * way it leans. Its ends are left off: they run in under the beams it meets.
+ * It's cut through as the wall is, where a leaning one that was pressed down
+ * would be left standing out past what's left of the wall.
  */
 export const beam = (
   sheets: Sheets,
@@ -103,9 +105,13 @@ export const beam = (
     placeOn(stand, to[0] + du * way, to[1] + dy * way, depth),
   ];
   const [[a, b], [d, c]] = [edge(-1, far), edge(1, far)];
-  const foot = Math.min(a[1], b[1], c[1], d[1]);
 
-  sheets.face("plain", { corners: [a, b, c, d], facing: wayFrom(stand, 0, 0, 1), colour, foot });
+  sheets.face("plain", {
+    corners: [a, b, c, d],
+    facing: wayFrom(stand, 0, 0, 1),
+    colour,
+    solid: true,
+  });
 
   for (const way of [1, -1] as const) {
     const [outer, inner] = [edge(way, far), edge(way, near)];
@@ -114,7 +120,7 @@ export const beam = (
       corners: [outer[0], outer[1], inner[1], inner[0]],
       facing: wayFrom(stand, du * way, dy * way, 0),
       colour,
-      foot,
+      solid: true,
     });
   }
 };

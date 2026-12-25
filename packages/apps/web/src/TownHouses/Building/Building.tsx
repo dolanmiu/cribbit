@@ -9,7 +9,9 @@ import { type FinishedSheets, type SheetArrays, type Stuff, stuffs } from "../..
 import { crownOf } from "../../town/size";
 import { usePrefersReducedMotion } from "../../usePrefersReducedMotion";
 import type { Landings } from "../landings";
+import type { OpenHouses } from "../openHouses";
 import { createBuildingMaterials, type TownDials } from "../townMaterials";
+import { wallTable } from "../wallTable";
 
 /** What casts a building's shadow; its woodwork is too fine to change the shape of it. */
 const casting: ReadonlySet<Stuff> = new Set(["brick", "stone", "plaster", "tiles"]);
@@ -19,8 +21,12 @@ const scratch = new Vector2();
 /** How quickly a house opens and shuts: most of the way in a third of a second. */
 const openRate = 7;
 
-/** This near to shut, it is. */
-const asGoodAsShut = 0.002;
+/** This near to where something's going, it's there. */
+const asGoodAs = 0.002;
+
+/** Part of the way from one number to another, or all of it once there's next to none left. */
+const eased = (from: number, to: number, share: number): number =>
+  Math.abs(to - from) < asGoodAs ? to : from + (to - from) * share;
 
 const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   const geometry = new BufferGeometry();
@@ -31,10 +37,8 @@ const geometryOf = (arrays: SheetArrays): BufferGeometry => {
   geometry.setAttribute("color", new BufferAttribute(arrays.colours, 3));
   geometry.setAttribute("spring", new BufferAttribute(arrays.springs, 3));
   geometry.setAttribute("outward", new BufferAttribute(arrays.outwards, 2));
-  geometry.setAttribute("solid", new BufferAttribute(arrays.solids, 1));
-  geometry.setAttribute("meets", new BufferAttribute(arrays.meets, 4));
+  geometry.setAttribute("cuts", new BufferAttribute(arrays.cuts, 3));
   geometry.setAttribute("ends", new BufferAttribute(arrays.ends, 2));
-  geometry.setAttribute("crowns", new BufferAttribute(arrays.crowns, 3));
   geometry.setAttribute(
     "landed",
     new BufferAttribute(new Float32Array(arrays.blocks.length * 3), 3),
@@ -82,24 +86,20 @@ type BuildingProps = {
   readonly town: Town;
   readonly landings: Landings;
   readonly dials: TownDials;
-  /** Whether it should be opened up to look in, asked every frame. */
-  readonly isOpen: (id: string) => boolean;
-  /** Whether its back walls then stand to the top of it, asked every frame. */
-  readonly isUpstairsShown: () => boolean;
+  /** What's being looked at in a house, asked every frame. */
+  readonly openingOf: OpenHouses["openingOf"];
 };
 
 /**
  * One building, drawn in a handful of goes however many blocks it's made of. It's
  * raised again only when something it depends on changes, and opens as if cut
- * through from the front, leaving the walls at the back with what's left of
- * every floor on them, and nothing between you and its rooms.
+ * through from the front, with nothing between you and the rooms on the floor
+ * you're looking at, and only the walls at the back left of what's over them.
  */
 export const Building = memo(
-  ({ building, town, landings, dials, isOpen, isUpstairsShown }: BuildingProps) => {
+  ({ building, town, landings, dials, openingOf }: BuildingProps) => {
     const still = usePrefersReducedMotion();
     const tops = useRef<Mesh>(null);
-    /** How far open it is, from 0 to 1. */
-    const opened = useRef(0);
     const sheets = useMemo(() => building.raise(), [building]);
     const geometries = useMemo(
       () =>
@@ -123,6 +123,13 @@ export const Building = memo(
 
       return () => void materials.cut.middle.value.set(0, 0);
     }, [materials, sheets]);
+    useLayoutEffect(() => {
+      const walls = wallTable(sheets.walls);
+
+      materials.cut.walls.value = walls;
+
+      return () => walls.dispose();
+    }, [materials, sheets]);
 
     // Before it's first drawn, or a new block would show at full height for a frame.
     useLayoutEffect(() => {
@@ -139,24 +146,24 @@ export const Building = memo(
     useEffect(() => () => materials.dispose(), [materials]);
 
     useFrame((_, delta) => {
-      const goal = building.opensWith.some(isOpen) ? 1 : 0;
+      const { cut } = materials;
+      const opening = building.opensWith.map(openingOf).find((each) => each !== null);
       const share = still ? 1 : 1 - Math.exp(-openRate * Math.min(delta, 0.1));
+      // Shut, there's nothing to see change.
+      const change = cut.opened.value === 0 ? 1 : share;
 
-      opened.current += (goal - opened.current) * share;
+      cut.opened.value = eased(cut.opened.value, opening === undefined ? 0 : 1, share);
 
-      if (goal === 0 && opened.current < asGoodAsShut) {
-        opened.current = 0;
+      // One that's shutting does it as it stood open.
+      if (opening !== undefined) {
+        const crown = opening.capped ? crownOf(opening.floor + 1) : cut.size.value.x;
+
+        cut.level.value = eased(cut.level.value, opening.floor, change);
+        cut.crown.value = eased(cut.crown.value, crown, change);
       }
 
-      const crown = isUpstairsShown() ? materials.cut.size.value.x : crownOf(1);
-      const { cut } = materials;
-
-      // Shut, there's nothing to see change.
-      cut.crown.value += (crown - cut.crown.value) * (opened.current === 0 ? 1 : share);
-      cut.opened.value = opened.current;
-
       if (tops.current !== null) {
-        tops.current.visible = opened.current > 0;
+        tops.current.visible = cut.opened.value > 0;
       }
     });
 
@@ -181,5 +188,5 @@ export const Building = memo(
   (before, after) =>
     before.building.id === after.building.id &&
     before.building.key === after.building.key &&
-    before.isOpen === after.isOpen,
+    before.openingOf === after.openingOf,
 );

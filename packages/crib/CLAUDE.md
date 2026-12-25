@@ -156,6 +156,14 @@ Crypto, which both have too.
     blocks into houses, `doorways.ts` gives each its doors, `floorPlan.ts` its
     walls as a `BuildPlan`, and `standingPlan` joins those to any walls drawn by
     hand from before building was by the block (`drawn`).
+  - `stairs/` puts a flight up to every floor over another (`stairsOf`). They're
+    worked out from the town and the furniture, never stored: along a wall
+    where they fit, clear of doors, of each other and of whatever's
+    standing there. `reach` says whether there's a way up to somewhere, and
+    `cribFloors` hands walks what's in the way on each floor along with the
+    stairs between them. A place that may be upstairs is a `Spot`, whose
+    `storey` is left out on the ground and is part of one on the stairs.
+    `onTheirFloors` drops furniture whose floor has gone down to the ground.
   - `places/yard.ts` (`yardOf`) lays out the household's own things (desks, task
     board, out-tray, garden, stations, the place for each need, trees) one to a
     plot, on whatever land is free. It's worked out, never stored, so it must

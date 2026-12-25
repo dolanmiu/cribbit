@@ -1,5 +1,6 @@
-import type { Vec2 } from "@cribbit/crib/ground";
+import type { Patch, Vec2 } from "@cribbit/crib/ground";
 
+import { cutOut, isWithin } from "../floors/cutOut";
 import { mixed, townColours } from "../look/paints";
 import type { Sheets, Vec3 } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
@@ -17,32 +18,45 @@ export type LedgePlace = { readonly wall: Vec2; readonly edge: Vec2 };
 export const ledgeReach = reach;
 
 /**
- * What's left of an upstairs floor along a wall once its house is opened up:
- * boards back from a wavy edge, thick enough to be a floor, with the ceiling of
- * the room below under them. The rest of it isn't there to be seen, or it
- * would hide that room; with the house shut nobody can tell.
+ * What's left of an upstairs floor along a wall once its house is looked into
+ * lower down: boards back from a wavy edge, thick enough to be a floor, with the
+ * ceiling of the room below under them. The rest of it isn't there to be seen,
+ * or it would hide that room. It's open wherever there are stairs up through it.
  */
-export const ledge = (sheets: Sheets, storey: number, places: readonly LedgePlace[]): void => {
+export const ledge = (
+  sheets: Sheets,
+  storey: number,
+  places: readonly LedgePlace[],
+  wells: readonly Patch[],
+): void => {
   const top = footOf(storey);
   const at = ({ x, z }: Vec2, y: number): Vec3 => [x, y, z];
 
   for (const [index, from] of places.slice(0, -1).entries()) {
     const to = places[index + 1];
-    const across = [from.wall, to.wall, to.edge, from.edge];
 
-    sheets.face("boards", {
-      corners: across.map((corner) => at(corner, top)),
-      facing: [0, 1, 0],
-      colour: townColours.floor,
-      solid: true,
-      uvs: across.map(({ x, z }) => [x, z]),
-    });
-    sheets.face("plain", {
-      corners: across.map((corner) => at(corner, top - thick)),
-      facing: [0, -1, 0],
-      colour: townColours.plaster,
-      solid: true,
-    });
+    for (const across of cutOut([from.wall, to.wall, to.edge, from.edge], wells)) {
+      sheets.face("boards", {
+        corners: across.map((corner) => at(corner, top)),
+        facing: [0, 1, 0],
+        colour: townColours.floor,
+        solid: true,
+        uvs: across.map(({ x, z }) => [x, z]),
+      });
+      sheets.face("plain", {
+        corners: across.map((corner) => at(corner, top - thick)),
+        facing: [0, -1, 0],
+        colour: townColours.plaster,
+        solid: true,
+      });
+    }
+
+    const middle = { x: (from.edge.x + to.edge.x) / 2, z: (from.edge.z + to.edge.z) / 2 };
+
+    if (wells.some((well) => isWithin(well, middle))) {
+      continue;
+    }
+
     sheets.face("plain", {
       corners: [
         at(from.edge, top - thick),

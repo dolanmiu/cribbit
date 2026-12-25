@@ -8,7 +8,7 @@ import { plotAt, type PlotId } from "../town/grid/townGrid";
 import { bareHome, type HomePlan } from "../town/homePlan";
 import { isAfloat } from "../town/shore";
 import { island, nearPlots, townWith } from "../town/town.test-utils";
-import { cribBlockers, meadowGrounds } from "../walking/meadowGrounds";
+import { cribFloors, meadowGrounds } from "../walking/meadowGrounds";
 import { type Yard, yardOf } from "./yard";
 
 const homeWith = (...town: Parameters<typeof townWith>): HomePlan => ({
@@ -119,7 +119,7 @@ describe("yardOf", () => {
     );
     const home = homeWith({}, [], [...west.slice(0, 20), ...west.slice(-20)]);
     const yard = yardOf(home, [], 4);
-    const blockers = cribBlockers(home, [], yard);
+    const blockers = cribFloors(home, [], yard).blockers[0];
 
     for (const { spot } of yard.desks) {
       expect(findPath(blockers, meadowGrounds, yard.resting[0], spot)).not.toBeNull();

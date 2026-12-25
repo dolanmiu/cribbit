@@ -27,9 +27,16 @@ export const isWalled = ({ walls }: BuildPlan, plot: PlotId): boolean => {
 
 export const bareHome: HomePlan = { town: emptyTown, drawn: emptyPlan };
 
-/** Every wall and door there is at ground level, whichever way it came to be built. */
-export const standingPlan = ({ town, drawn }: HomePlan): BuildPlan => {
-  const raised = floorPlanOf(meadowGrid, town);
+/**
+ * Every wall and door there is on one `storey`, whichever way it came to be
+ * built. The walls drawn by hand were only ever on the ground.
+ */
+export const standingPlan = ({ town, drawn }: HomePlan, storey = 0): BuildPlan => {
+  const raised = floorPlanOf(meadowGrid, town, storey);
+
+  if (storey > 0) {
+    return raised;
+  }
 
   return {
     nodes: { ...drawn.nodes, ...raised.nodes },

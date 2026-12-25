@@ -12,7 +12,16 @@ import { describe, it } from "vitest";
 
 import { cribChildPath, mainPlanId } from "@cribbit/models";
 
-import { cribId, newCritter, newTask, seed, seedCrib, withoutHome, yesterday } from "../fixtures";
+import {
+  cribId,
+  newCritter,
+  newPiece,
+  newTask,
+  seed,
+  seedCrib,
+  withoutHome,
+  yesterday,
+} from "../fixtures";
 import {
   playerUid,
   signedInAs,
@@ -144,6 +153,24 @@ describe("what a crib holds", () => {
     await assertFails(updateDoc(ref, { placedBy: strangerUid }));
     await assertFails(updateDoc(ref, { rotation: 7 }));
     await assertSucceeds(deleteDoc(ref));
+  });
+
+  it("stands furniture on any storey there can be, and on the ground with none said", async () => {
+    await seedCrib(environment());
+    const db = signedInAs(environment(), playerUid).firestore();
+    const ref = doc(db, cribChildPath(cribId, "furniture", "f1"));
+
+    // As every piece was stored before there was an upstairs.
+    await seed(environment(), {
+      [ref.path]: { ...newPiece(playerUid), placedAt: yesterday },
+    });
+    await assertSucceeds(updateDoc(ref, { at: { x: 2, z: 3 } }));
+    await assertSucceeds(updateDoc(ref, { storey: 5 }));
+    await assertSucceeds(updateDoc(ref, { storey: 0 }));
+    await assertFails(updateDoc(ref, { storey: 6 }));
+    await assertFails(updateDoc(ref, { storey: 0.5 }));
+    await assertFails(updateDoc(ref, { storey: "attic" }));
+    await assertFails(updateDoc(ref, { floor: 1 }));
   });
 
   it("lets an agent wire up a hook as whoever runs it, one document to a hook", async () => {

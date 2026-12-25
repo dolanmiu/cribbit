@@ -1,4 +1,4 @@
-import { householdScale } from "@cribbit/crib/ground";
+import { householdScale, storeyOf } from "@cribbit/crib/ground";
 
 import type { BuildPointerEvent } from "../building/tools/buildState";
 import type { BuyGhost } from "../furniture/buyMode";
@@ -6,6 +6,7 @@ import { FurnitureModel } from "../FurnitureModel/FurnitureModel";
 import { PaintAs } from "../FurnitureModel/Paint";
 import { GroundPicker } from "../GroundPicker/GroundPicker";
 import { sceneLevels } from "../sceneLevels";
+import { footOf } from "../town/size";
 
 type BuyLayerProps = {
   readonly ghost: BuyGhost | null;
@@ -24,7 +25,7 @@ export const BuyLayer = ({ ghost, onPointer }: BuyLayerProps) => {
       {ghost !== null && (
         <group
           name={ghost.misfit === null ? "ghost fits" : "ghost blocked"}
-          position={[ghost.at.x, sceneLevels.furniture, ghost.at.z]}
+          position={[ghost.at.x, footOf(storeyOf(ghost)) + sceneLevels.furniture, ghost.at.z]}
           rotation-y={ghost.rotation}
           scale={householdScale}
         >

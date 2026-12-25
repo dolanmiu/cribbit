@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  cribBlockers,
+  cribFloors,
   findPath,
   type HomePlan,
   isStepBlocked,
@@ -42,9 +42,11 @@ const homes: readonly (readonly [string, HomePlan])[] = [
   ],
 ];
 
-describe.each(homes)("cribBlockers on %s", (_name, home) => {
+describe.each(homes)("cribFloors on %s", (_name, home) => {
   const yard = yardOf(home, [], household);
-  const blockers = cribBlockers(home, [], yard);
+  const {
+    blockers: [blockers],
+  } = cribFloors(home, [], yard);
   const crossesAnything = (path: readonly Vec2[]): boolean =>
     path.slice(1).some((to, index) => isStepBlocked(blockers, path[index], to));
 

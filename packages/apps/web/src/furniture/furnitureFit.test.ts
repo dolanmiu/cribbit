@@ -90,4 +90,52 @@ describe("misfitOf", () => {
     expect(misfitOf(bed(0.48, 5), furnished)).toBeNull();
     expect(misfitOf({ ...bed(0.4, 5), id: "f1" }, furnished)).toBeNull();
   });
+
+  describe("upstairs", () => {
+    const [plot, next] = [nearPlots[0], nearPlots[8]];
+    const { middle } = meadowGrid.plots[plot];
+    const home = { ...island, town: townWith({ [plot]: 2 }) };
+    const around = Array.from({ length: 169 }, (_, index) =>
+      p(middle.x + ((index % 13) - 6) * 0.12, middle.z + (Math.floor(index / 13) - 6) * 0.12),
+    );
+    /** Why a plant can't stand at each of the places round the middle of the house, on a floor. */
+    const misfits = (storey: number, within: FurnitureWorld = { home, furniture: [] }) =>
+      around.map((at) =>
+        misfitOf({ id: null, kind: "potted-plant", at, rotation: 0, storey }, within),
+      );
+
+    it("stands a piece on the floor, clear of the stairs up to it and of the edge", () => {
+      const upstairs = misfits(1);
+
+      expect(upstairs).toContain(null);
+      expect(upstairs).toContain("on the stairs");
+      expect(upstairs).toContain("off the floor");
+      expect(misfits(2).every((misfit) => misfit === "off the floor")).toBe(true);
+    });
+
+    it("lets a piece go over one on the floor below", () => {
+      const at = around[misfits(1).indexOf(null)];
+      const below = { id: "f1", kind: "potted-plant", at, rotation: 0 } as const;
+      const furnished = { home, furniture: [below] };
+      const spot = { id: null, kind: "potted-plant", at, rotation: 0 } as const;
+
+      expect(misfitOf(spot, furnished)).toBe("on another piece");
+      expect(misfitOf({ ...spot, storey: 1 }, furnished)).toBeNull();
+    });
+
+    it("won't leave a piece on a floor there's no way up to", () => {
+      const beside = meadowGrid.plots[next].beside.find((each) => each !== null) ?? next;
+      const { x, z } = meadowGrid.plots[beside].middle;
+      // A room of another paint out on the side of a house, with nothing under it for stairs to go up from.
+      const { blocks, ...town } = townWith({ [next]: ["house cream"] });
+      const over = { ...town, blocks: { ...blocks, [`${beside}:1`]: "house teal" as const } };
+
+      expect(
+        misfitOf(
+          { id: null, kind: "potted-plant", at: p(x, z), rotation: 0, storey: 1 },
+          { home: { ...island, town: over }, furniture: [] },
+        ),
+      ).toBe("no way up");
+    });
+  });
 });

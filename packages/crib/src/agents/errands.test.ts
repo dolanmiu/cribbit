@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AgentErrand } from "@cribbit/models";
 
+import { meadowGrid } from "../ground/town/grid/meadowGrid";
+import type { HomePlan } from "../ground/town/homePlan";
+import { island, nearPlots, townWith } from "../ground/town/town.test-utils";
 import type { StandingPiece } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
 import { createErrands } from "./errands";
@@ -20,6 +23,7 @@ const signal = () => new AbortController().signal;
 const atWork = async (
   furniture: readonly StandingPiece[] = [],
   neighbour: AgentErrand | null = null,
+  home?: HomePlan,
 ) => {
   const sample = sampleCrib();
   const crib = {
@@ -33,6 +37,7 @@ const atWork = async (
   const errands = createErrands({
     critterId: "pip",
     crib: () => crib,
+    ...(home === undefined ? {} : { home: () => home }),
     send: async (errand, workingAt) => {
       sent.push({ errand, workingAt });
     },
@@ -96,6 +101,25 @@ describe("createErrands", () => {
 
     await vi.advanceTimersByTimeAsync(2000);
     expect(last()).toEqual({ errand: null, workingAt: null });
+  });
+
+  it("sends the critter upstairs, saying which floor, and gives it time for the stairs", async () => {
+    const [plot] = nearPlots;
+    const { middle } = meadowGrid.plots[plot];
+    const home = { ...island, town: townWith({ [plot]: 2 }) };
+    const chest = piece("chest", "toy-chest", middle.x, middle.z);
+    const seconds = async (storey: number): Promise<number> => {
+      const { sent, use } = await atWork([{ ...chest, storey }], null, home);
+
+      void use("Look in the chest", { furnitureId: "chest" }).catch(() => {});
+      await vi.advanceTimersByTimeAsync(0);
+      expect(sent[0].errand?.storey ?? 0).toBe(storey);
+      expect(Object.keys(sent[0].errand?.spot ?? {}).sort()).toEqual(["x", "z"]);
+
+      return sent[0].errand?.seconds ?? 0;
+    };
+
+    expect(await seconds(1)).toBeGreaterThan(await seconds(0));
   });
 
   it("doesn't walk again for another tool at the piece it's still standing at", async () => {

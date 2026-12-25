@@ -8,9 +8,12 @@ import { clearance } from "../places/elbowRoom";
 import { deskReach, deskSize } from "../places/workYard";
 import type { Yard } from "../places/yard";
 import { critterReach, householdScale, toScale } from "../scale";
+import { flightBlockers } from "../stairs/flightGround";
+import { noStairs, type Stairs, stairsOf } from "../stairs/stairs";
 import { meadowGrid } from "../town/grid/meadowGrid";
 import { type HomePlan, standingPlan } from "../town/homePlan";
 import { shoreOf } from "../town/shore";
+import { storeyOf } from "../town/storeys";
 import { wallHalf } from "../town/walls";
 
 /**
@@ -74,23 +77,46 @@ const yardBlockers = ({ desks, taskBoard, outTray, stations, breaks, trees }: Ya
   ];
 };
 
+/** Everything critters walk over and round: what's in the way on each floor, and the stairs between them. */
+export type WalkedFloors = {
+  /** What they go round on each storey, the ground's first. */
+  readonly blockers: readonly (readonly NavBlocker[])[];
+  readonly stairs: Stairs;
+};
+
+/** Open ground with only `blockers` on it, and nothing upstairs. */
+export const groundWith = (blockers: readonly NavBlocker[]): WalkedFloors => {
+  return { blockers: [blockers], stairs: noStairs };
+};
+
 /**
- * Everything critters go round: the walls people have built, the furniture
- * they've put out, the household's own things wherever they've found a place,
- * and the water's edge, which a critter crosses only when there's no other way.
+ * Everything critters go round: the walls people have built and the stairs in
+ * them, the furniture they've put out, the household's own things wherever
+ * they've found a place, and the water's edge, which a critter crosses only
+ * when there's no other way.
  */
-export const cribBlockers = (
+export const cribFloors = (
   home: HomePlan,
   furniture: readonly PlacedFurniture[],
   yard: Yard,
-): NavBlocker[] => {
-  const plan = standingPlan(home);
+): WalkedFloors => {
+  const stairs = stairsOf(home, furniture);
+  const top = Math.max(0, ...stairs.flights.map(({ storey }) => storey + 1));
 
-  return [
-    ...navBlockers(plan),
-    ...roomBlockers(plan, besideWall, byJamb),
-    ...furnitureBlockers(furniture, clearance),
-    ...yardBlockers(yard),
-    ...shoreOf(meadowGrid, home.town),
-  ];
+  const blockers = Array.from({ length: top + 1 }, (_, storey): NavBlocker[] => {
+    const plan = standingPlan(home, storey);
+
+    return [
+      ...navBlockers(plan),
+      ...roomBlockers(plan, besideWall, byJamb),
+      ...flightBlockers(stairs.flights, storey),
+      ...furnitureBlockers(
+        furniture.filter((piece) => storeyOf(piece) === storey),
+        clearance,
+      ),
+      ...(storey === 0 ? [...yardBlockers(yard), ...shoreOf(meadowGrid, home.town)] : []),
+    ];
+  });
+
+  return { blockers, stairs };
 };

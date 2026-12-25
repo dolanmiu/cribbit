@@ -3,9 +3,8 @@ import {
   blockId,
   chanceOf,
   doorwaysOf,
-  groupsOf,
+  type Flight,
   heightOf,
-  housesOf,
   isBuilt,
   isDry,
   isLand,
@@ -19,6 +18,9 @@ import {
   type TownGrid,
 } from "@cribbit/crib/ground";
 
+import { buildingsOf } from "./buildings";
+import { raiseFlights } from "./floors/raiseFlight";
+import { raiseFloor } from "./floors/raiseFloor";
 import { raiseLand } from "./land/raiseLand";
 import { isPier, raisePiers } from "./land/raisePiers";
 import { paintLooks } from "./look/paints";
@@ -39,7 +41,7 @@ import { doorSides, fittingsIn } from "./walls/facades";
 import { holesOver, raiseWalls, type Site } from "./walls/raiseWalls";
 import { timberedBlocks } from "./walls/timbered";
 import { isSquare, wallLines } from "./walls/wallLines";
-import { standingOver, wallRun } from "./walls/wallRun";
+import { standingAt, wallRun } from "./walls/wallRun";
 
 /**
  * Part of the town that's drawn, and opened up to look in, as one: the land,
@@ -99,6 +101,10 @@ const columnOf = (town: Town, plot: PlotId): string => {
   return `${ground}${storeys.join()}`;
 };
 
+/** Where a flight of stairs goes, to tell when it has moved. */
+const placeOfFlight = ({ storey, foot, along }: Flight): string =>
+  `/${[storey, foot.x, foot.z, along.x, along.z].map((part) => part.toFixed(2)).join()}`;
+
 /** Raises something on sheets of its own. */
 const raised = (raise: (sheets: Sheets) => void): FinishedSheets => {
   const sheets = startSheets();
@@ -126,9 +132,14 @@ const planted = (trimmings: readonly Trimming[]): Building => ({
 /**
  * Turns the blocks people asked for into buildings. Nothing here is stored or
  * chosen: the same town always comes out the same, on every screen, so what a
- * block turns into is only ever a matter of what's round it.
+ * block turns into is only ever a matter of what's round it. `flights` is the
+ * stairs critters use in it.
  */
-export const planTown = (grid: TownGrid, town: Town): Building[] => {
+export const planTown = (
+  grid: TownGrid,
+  town: Town,
+  flights: readonly Flight[] = [],
+): Building[] => {
   const doors = doorSides(grid, doorwaysOf(grid, town));
   const runs = remembered((storey: number) => {
     const isIn = (plot: PlotId) => isSquare(town, plot, storey);
@@ -151,19 +162,15 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
     );
   };
   // Only for sides with a wall on them: there's no next wall to find from the middle of a big room.
-  const wallRuns = remembered((plot: PlotId) =>
-    remembered((side: Side) =>
-      wallRun(
-        grid,
-        town,
-        plot,
-        side,
-        Array.from({ length: standingOver(grid, town, plot, side) }, (_, storey) =>
-          holesOver(site, { plot, storey }, side),
-        ).flat(),
-      ),
-    ),
-  );
+  const wallRuns = remembered((key: `${PlotId}/${Side}/${number}`) => {
+    const [plot, side, from] = key.split("/").map(Number) as [PlotId, Side, number];
+    const standing = standingAt(grid, town, plot, side, from);
+    const holes = Array.from({ length: standing.to - from }, (_, index) =>
+      holesOver(site, { plot, storey: from + index }, side),
+    );
+
+    return wallRun(grid, town, { plot, side }, standing, holes.flat());
+  });
   const site: Site = {
     grid,
     town,
@@ -175,8 +182,10 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
             isTimbered({ plot, storey }) ? { ...fitting, shuttered: false } : fitting,
           ),
     run: (storey, plot, side) => runs(storey).get(sideKey({ plot, side })) ?? 0,
+    flights,
     isTimbered,
-    wallRun: (plot, side) => wallRuns(plot)(side),
+    wallRun: (storey, plot, side) =>
+      wallRuns(`${plot}/${side}/${standingAt(grid, town, plot, side, storey).from}`),
   };
 
   const raiseBlock = (sheets: Sheets, block: Block) => {
@@ -188,6 +197,8 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
       sheets.under(footOf(storey));
     }
 
+    raiseFloor(sheets, site, block);
+    raiseFlights(sheets, site, block);
     raiseDrum(sheets, site, block);
     raiseArches(sheets, site, block);
     raiseWalls(sheets, site, block);
@@ -218,7 +229,6 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
     }
   };
 
-  const houses = housesOf(grid, town);
   const ground = (id: string, isThere: (plot: PlotId) => boolean, raise: typeof raiseLand) => {
     const plots = grid.plots.filter((plot) => isThere(plot.id));
 
@@ -238,14 +248,7 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
       raise: () => raised((sheets) => raise(sheets, grid, town)),
     };
   };
-  const aloft = groupsOf(
-    grid,
-    grid.plots
-      .map(({ id }) => id)
-      .filter((plot) => heightOf(town, plot) > 0 && !isBuilt(town, plot, 0)),
-    () => true,
-  ).map((plots) => ({ id: `raised ${plots[0]}`, plots }));
-  const buildings = [...houses, ...aloft];
+  const buildings = buildingsOf(grid, town);
   const buildingOf = (plot: PlotId) =>
     buildings.find(({ plots }) => plots.includes(plot))?.id ?? "";
 
@@ -274,7 +277,9 @@ export const planTown = (grid: TownGrid, town: Town): Building[] => {
             isTimbered({ plot, storey }) ? storey : "",
           ).join("");
 
-          return `${plot}=${columnOf(town, plot)}${doorsHere}#${framed}`;
+          const stairs = flights.filter((flight) => flight.plot === plot).map(placeOfFlight);
+
+          return `${plot}=${columnOf(town, plot)}${doorsHere}#${framed}${stairs.join("")}`;
         })
         .join(";"),
       raise: () =>

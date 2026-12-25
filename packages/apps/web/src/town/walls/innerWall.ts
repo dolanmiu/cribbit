@@ -1,5 +1,6 @@
 import { type Block, lerp, lookAt, type Side, sideEnds } from "@cribbit/crib/ground";
 
+import { wellsOn } from "../floors/wells";
 import { plasterOf, townColours, wallsOf } from "../look/paints";
 import type { Sheets } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
@@ -14,7 +15,7 @@ const ledgeStep = 0.12;
 /** What's left of the floor along the inside of an upstairs wall, meeting the next wall's in the corner. */
 const wallLedge = (
   sheets: Sheets,
-  { grid, lines }: Site,
+  { grid, lines, flights }: Site,
   { plot, storey }: Block,
   side: Side,
 ): void => {
@@ -38,13 +39,14 @@ const wallLedge = (
         edge: { x: on.x - out.x * by, z: on.z - out.z * by },
       };
     }),
+    wellsOn(flights, storey),
   );
 };
 
 /**
  * The inside of a wall, plastered, and what it looks like cut through: what's
- * seen of a house once it's opened up to look in. Upstairs it has what's left of
- * the floor along it.
+ * seen of a house once it's opened up to look in. Where it goes on up from the
+ * storey below, it has what's left of the floor along it.
  */
 export const innerWall = (
   sheets: Sheets,
@@ -84,7 +86,7 @@ export const innerWall = (
     );
   }
 
-  if (storey > 0) {
+  if (storey > site.wallRun(storey, plot, side).from) {
     wallLedge(sheets, site, block, side);
   }
 };

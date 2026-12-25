@@ -27,7 +27,7 @@ type AnySpec = (
   | MapSpec
   | ListSpec
   | { readonly kind: "shape"; readonly fields: AnySchema }
-) & { readonly nullable?: true };
+) & { readonly nullable?: true; readonly optional?: true };
 
 type AnySchema = Readonly<Record<string, AnySpec>>;
 
@@ -79,19 +79,24 @@ const keyOf = (value: string, name: string): string => {
 };
 
 const matchesShape = (value: string, schema: AnySchema): string => {
-  const keys = listOf(Object.keys(schema));
+  const fields = Object.entries(schema);
+  const required = fields.filter(([, { optional }]) => optional !== true).map(([name]) => name);
 
   return allOf(
     `${value} is map`,
-    `${value}.keys().hasAll(${keys})`,
-    `${value}.keys().hasOnly(${keys})`,
-    ...Object.entries(schema).map(([name, spec]) => fieldCheck(keyOf(value, name), spec)),
+    `${value}.keys().hasAll(${listOf(required)})`,
+    `${value}.keys().hasOnly(${listOf(Object.keys(schema))})`,
+    ...fields.map(([name, spec]) => {
+      const check = fieldCheck(keyOf(value, name), spec);
+
+      return spec.optional === true ? anyOf(`!('${name}' in ${value})`, check) : check;
+    }),
   );
 };
 
 /**
  * Rules source that holds `value` to a document's schema from `@cribbit/models`:
- * exactly its keys, each of the type and within the bounds its spec gives,
+ * exactly its keys, but for any it says can be left out, each of the type and within the bounds its spec gives,
  * nested maps checked the same way. Because the schema itself is checked
  * against the document type, a write the rules accept has the shape the type
  * promises.

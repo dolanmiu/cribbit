@@ -8,6 +8,8 @@ import {
   useState,
 } from "react";
 
+import type { Spot } from "@cribbit/crib/ground";
+
 import type { PanStatus } from "../LifeHud/LifeHud";
 import { cameraKeyOf } from "./cameraKeys";
 import {
@@ -227,14 +229,11 @@ export const useOrbitCamera = ({ mainTurns, onTwoFingers }: OrbitCameraOptions) 
     setHasReset(true);
   };
 
-  const comeCloserTo = useCallback(
-    (at: { readonly x: number; readonly z: number }, isInSight?: InSight) => {
-      wishes.current.gliding = true;
-      wishes.current.goal = closeUp(wishes.current.goal, at, screenOf(stage.current), isInSight);
-      setHasReset(false);
-    },
-    [],
-  );
+  const comeCloserTo = useCallback((at: Spot, isInSight?: InSight) => {
+    wishes.current.gliding = true;
+    wishes.current.goal = closeUp(wishes.current.goal, at, screenOf(stage.current), isInSight);
+    setHasReset(false);
+  }, []);
 
   const panStatus: PanStatus = isPanning ? "panning" : hasReset ? "centred" : "idle";
 

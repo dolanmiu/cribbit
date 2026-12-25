@@ -3,12 +3,14 @@ import { useMemo } from "react";
 import { Vector3 } from "three";
 
 import { furnitureSpecs } from "@cribbit/crib";
-import { distance, type Pose, toScale, type Vec2 } from "@cribbit/crib/ground";
+import { apart, type Pose, type Spot, toScale } from "@cribbit/crib/ground";
 import type { CritterSpecies } from "@cribbit/models";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { waterLine } from "../../FurnitureModel/BathroomPieces/Washing";
+import { useFloorsInView } from "../../TownHouses/floorsInView";
 import { figureParts } from "../WalkingCritter/CritterFigure/figureParts";
+import { heightAt } from "../whereabouts";
 
 /** How high a shower's tray stands whoever's in it. */
 const trayTop = furnitureSpecs.shower.seats[0].rise;
@@ -35,7 +37,7 @@ type BlurAnchorsProps = {
   readonly places: readonly PlacedCritter[];
   readonly critters: readonly { readonly id: string; readonly species: CritterSpecies }[];
   /** Where every critter is, as each keeps it while it walks. */
-  readonly whereabouts: ReadonlyMap<string, Vec2>;
+  readonly whereabouts: ReadonlyMap<string, Spot>;
 };
 
 /**
@@ -48,6 +50,7 @@ type BlurAnchorsProps = {
  * in, stays hidden.
  */
 export const BlurAnchors = ({ blurs, places, critters, whereabouts }: BlurAnchorsProps) => {
+  const { isShown } = useFloorsInView();
   const middle = useMemo(() => new Vector3(), []);
   const edge = useMemo(() => new Vector3(), []);
   const across = useMemo(() => new Vector3(), []);
@@ -69,7 +72,8 @@ export const BlurAnchors = ({ blurs, places, critters, whereabouts }: BlurAnchor
         over !== undefined &&
         at !== undefined &&
         body !== undefined &&
-        distance(at, placed.spot) < arrivedWithin;
+        apart(at, placed.spot) < arrivedWithin &&
+        isShown(at);
 
       if (!shown) {
         blur.dataset.shown = "false";
@@ -78,7 +82,7 @@ export const BlurAnchors = ({ blurs, places, critters, whereabouts }: BlurAnchor
 
       const { middle: height, reach } = toScale(over(body));
 
-      middle.set(at.x, height, at.z);
+      middle.set(at.x, heightAt(at) + height, at.z);
       edge.copy(middle).addScaledVector(across, reach);
       middle.project(camera);
       edge.project(camera);

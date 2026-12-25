@@ -1,7 +1,15 @@
 import { Canvas } from "@react-three/fiber";
 import { type KeyboardEvent, useCallback, useMemo, useState } from "react";
 
-import { type PlacedFurniture, plotsUnder, yardOf } from "@cribbit/crib/ground";
+import {
+  floorsUnder,
+  onStorey,
+  onTheirFloors,
+  type PlacedFurniture,
+  stairsOf,
+  storeyOf,
+  yardOf,
+} from "@cribbit/crib/ground";
 
 import { BathBlurs } from "./BathBlurs/BathBlurs";
 import { useBuildSounds } from "./building/sounds/useBuildSounds";
@@ -21,38 +29,18 @@ import { LifeHud } from "./LifeHud/LifeHud";
 import type { HudMode } from "./LifeHud/ModeSwitch/ModeSwitch";
 import { MeadowCritters, type PieceUsers } from "./MeadowCritters/MeadowCritters";
 import type { Whereabout } from "./MeadowCritters/whereabouts";
+import { buildKey, buyKeys, floorKeys } from "./meadowKeys";
 import { MeadowScenery } from "./MeadowScenery/MeadowScenery";
 import { useWaitingNotifications } from "./notifications/useWaitingNotifications";
 import { SceneBoundary } from "./SceneBoundary/SceneBoundary";
 import { Structures } from "./Structures/Structures";
 import { TaskGarden } from "./TaskGarden/TaskGarden";
+import { floorsInView } from "./TownHouses/floorsInView";
 import { HouseWatch } from "./TownHouses/HouseWatch/HouseWatch";
 import { createOpenHouses } from "./TownHouses/openHouses";
 import { TownHouses } from "./TownHouses/TownHouses";
 
 import "./isometric.css";
-
-/** What a key does to the piece in hand in Buy mode. */
-const buyKeys: Readonly<Record<string, "turn" | "putAway">> = {
-  r: "turn",
-  R: "turn",
-  Delete: "putAway",
-  Backspace: "putAway",
-};
-
-/**
- * What a key does to the plan while building, with Control or Command held:
- * Z undoes, Shift and Z redoes, and Y redoes too, as it does on Windows.
- */
-const buildKey = (event: KeyboardEvent<HTMLElement>): "undo" | "redo" | null => {
-  const key = event.key.toLowerCase();
-
-  if (!(event.ctrlKey || event.metaKey) || event.altKey) {
-    return null;
-  }
-
-  return key === "y" || (key === "z" && event.shiftKey) ? "redo" : key === "z" ? "undo" : null;
-};
 
 /** What a click in the meadow chose, whose card the tray raises in Live. */
 type Chosen =
@@ -66,7 +54,7 @@ type Chosen =
  * own their behaviour, and every change goes to the stored crib.
  */
 export const IsometricRtsDemo = ({
-  crib,
+  crib: stored,
   setClock,
   editPlan,
   restorePlan,
@@ -99,9 +87,19 @@ export const IsometricRtsDemo = ({
   renamePet,
   views,
 }: OpenCrib) => {
+  // Wherever somebody else has taken a floor away, what stood on it is on the next one down.
+  const furniture = useMemo(
+    () => onTheirFloors(stored.home.town, stored.furniture),
+    [stored.home.town, stored.furniture],
+  );
+  const crib = useMemo(() => ({ ...stored, furniture }), [stored, furniture]);
+
   useWaitingNotifications(crib);
   const [mode, setMode] = useState<HudMode>("live");
-  const furnished = useMemo(() => plotsUnder(crib.furniture), [crib.furniture]);
+  const furnished = useMemo(
+    () => floorsUnder(crib.home.town, crib.furniture),
+    [crib.home.town, crib.furniture],
+  );
   const build = useBuildMode(
     mode === "build",
     { home: crib.home, onEdit: editPlan, onRestore: restorePlan },
@@ -161,6 +159,8 @@ export const IsometricRtsDemo = ({
     [closeUpOn, live],
   );
   const [houses] = useState(createOpenHouses);
+  const inView = useMemo(() => floorsInView(build.home, houses.openingOf), [build.home, houses]);
+  const { flights } = stairsOf(build.shown, crib.furniture);
   // The blurs over critters in the shower or the bath, which the meadow keeps over each.
   const blurs = useMemo(() => new Map<string, HTMLElement>(), []);
   const piece =
@@ -185,6 +185,7 @@ export const IsometricRtsDemo = ({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const buyKey = mode === "buy" ? buyKeys[event.key] : undefined;
+    const floorsUp = mode === "buy" ? floorKeys[event.key] : undefined;
     const stepKey = mode === "build" ? buildKey(event) : null;
 
     if (event.key === "Escape") {
@@ -194,6 +195,10 @@ export const IsometricRtsDemo = ({
     } else if (buyKey !== undefined) {
       event.preventDefault();
       buy[buyKey]();
+      return;
+    } else if (floorsUp !== undefined) {
+      event.preventDefault();
+      buy.goToFloor(buy.floor + floorsUp);
       return;
     } else if (stepKey !== null) {
       event.preventDefault();
@@ -233,17 +238,19 @@ export const IsometricRtsDemo = ({
           >
             <MeadowScenery timeZone={crib.timeZone} town={build.shown.town} />
             <TownHouses
-              isOpen={houses.isOpen}
-              isUpstairsShown={houses.isUpstairsShown}
+              flights={flights}
+              openingOf={houses.openingOf}
               timeZone={crib.timeZone}
               town={build.shown.town}
             />
             <Structures plan={build.shown.drawn} />
             <HouseWatch
+              critter={critter}
+              floor={buy.floor}
               home={build.home}
               houses={houses}
               mode={mode}
-              piece={piece?.at ?? null}
+              piece={piece === null ? null : onStorey(piece.at, storeyOf(piece))}
               whereabouts={whereabouts}
             />
             <MeadowCritters
@@ -272,6 +279,7 @@ export const IsometricRtsDemo = ({
               pets={crib.pets}
               petStock={crib.petStock}
               onPet={live ? choosePet : null}
+              inView={inView}
             />
             <TaskGarden
               at={yard.garden}

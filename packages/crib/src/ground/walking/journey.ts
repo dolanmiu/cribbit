@@ -1,14 +1,12 @@
-import { pathLength } from "../geometry/polyline";
-import type { Vec2 } from "../geometry/vec2";
-import { findPath } from "../navigation/findPath";
-import type { NavBlocker } from "../navigation/navBlockers";
-import { meadowGrounds } from "./meadowGrounds";
+import type { Spot } from "../town/storeys";
+import type { WalkedFloors } from "./meadowGrounds";
 import type { Pose } from "./pose";
-import { strideAt, walkSpeed } from "./walking";
+import { strideAt, walkSpeed, wayLength } from "./walking";
+import { wayBetween } from "./wayBetween";
 
 /** Somewhere a critter goes, which way it faces there, how long it stays and what it does. */
 export type Target = {
-  readonly spot: Vec2;
+  readonly spot: Spot;
   readonly facing: number;
   /** Seconds it stays before going on; the last target of a journey it stays at for good. */
   readonly linger: number;
@@ -17,7 +15,7 @@ export type Target = {
 
 /** One leg of a journey: the way to a target, round whatever is in the way. */
 type Leg = {
-  readonly path: readonly Vec2[];
+  readonly path: readonly Spot[];
   readonly target: Target;
 };
 
@@ -31,7 +29,8 @@ export type Journey = {
 
 /** Where a critter is on its journey. */
 export type JourneyPoint = {
-  readonly at: Vec2;
+  /** Its place, on the stairs from one storey to the next while it's between them. */
+  readonly at: Spot;
   /** Which way it faces: along its way while walking, or as its target asks once there. */
   readonly facing: number;
   /** How high it is off the ground mid-hop. */
@@ -48,21 +47,19 @@ export const standingAt = (target: Target, setOff = 0): Journey => {
 };
 
 /**
- * The way from `from` through each target in turn, round `blockers`. A target
- * walled off with no door is walked to straight, rather than skipped.
+ * The way from `from` through each target in turn, over `floors` and up and
+ * down the stairs between them. A target walled off with no door is walked to
+ * straight, rather than skipped.
  */
 export const planJourney = (
-  blockers: readonly NavBlocker[],
-  from: Vec2,
+  floors: WalkedFloors,
+  from: Spot,
   targets: readonly Target[],
   setOff: number,
 ): Journey => {
   const starts = [from, ...targets.map(({ spot }) => spot)];
   const legs = targets.map((target, index) => ({
-    path: findPath(blockers, meadowGrounds, starts[index], target.spot) ?? [
-      starts[index],
-      target.spot,
-    ],
+    path: wayBetween(floors, starts[index], target.spot),
     target,
   }));
 
@@ -72,9 +69,9 @@ export const planJourney = (
 /** The least time a critter is given to get anywhere, so one sent a spot it's nearly at still walks. */
 const shortestWalk = 0.4;
 
-/** How far a journey goes in all, along every leg. */
+/** How far a journey goes in all, along every leg and up and down every stair. */
 export const journeyLength = ({ legs }: Pick<Journey, "legs">): number => {
-  return legs.reduce((length, { path }) => length + pathLength(path), 0);
+  return legs.reduce((length, { path }) => length + wayLength(path), 0);
 };
 
 /** How long a critter takes to walk `journey` at its usual pace, not counting where it lingers. */
@@ -103,7 +100,7 @@ export const journeyAt = (journey: Journey, seconds: number): JourneyPoint => {
   let left = Math.max(0, seconds);
 
   for (const [index, { path, target }] of journey.legs.entries()) {
-    const walking = pathLength(path) / walkSpeed / pace;
+    const walking = wayLength(path) / walkSpeed / pace;
     const isLast = index === journey.legs.length - 1;
 
     if (left < walking) {

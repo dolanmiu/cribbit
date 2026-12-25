@@ -2,13 +2,13 @@ import { memo } from "react";
 
 import { boardOf, type Boards, furnitureSpecs, type Sheet, sheetsIn } from "@cribbit/crib";
 import type { StoredHook } from "@cribbit/crib/firestore";
-import { householdScale, type PlacedFurniture } from "@cribbit/crib/ground";
+import type { PlacedFurniture } from "@cribbit/crib/ground";
 
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 import type { TankLook } from "../../FurnitureModel/TankPieces/tankLook";
-import { pressHandlers } from "../../pressHandlers";
 import { sceneLevels } from "../../sceneLevels";
 import { ChosenRing } from "./ChosenRing";
+import { Standing } from "./Standing";
 
 type FurnishingsProps = {
   readonly furniture: readonly PlacedFurniture[];
@@ -44,7 +44,7 @@ const showsOn = (piece: PlacedFurniture, hooks: readonly StoredHook[]): Record<s
 
 /**
  * Every piece of furniture standing in the crib, drawn in every mode on top
- * of any floor beneath it, each showing when a critter is using it and
+ * of the floor it's on, each showing when a critter is using it and
  * whatever agents have wired its hooks up to or keep on it, and each tank
  * how well it has been kept. Clicking a piece picks it up
  * in Buy mode, or opens its card in Live.
@@ -66,13 +66,10 @@ export const Furnishings = memo(
         {furniture
           .filter(({ id }) => id !== lifted)
           .map((piece) => (
-            <group
+            <Standing
               key={piece.id}
-              name={`furniture ${piece.id}`}
-              position={[piece.at.x, 0, piece.at.z]}
-              rotation-y={piece.rotation}
-              scale={householdScale}
-              {...pressHandlers(onPiece === null ? null : () => onPiece(piece))}
+              onPress={onPiece === null ? null : () => onPiece(piece)}
+              piece={piece}
             >
               {piece.id === chosen && <ChosenRing kind={piece.kind} />}
               <FurnitureModel
@@ -89,7 +86,7 @@ export const Furnishings = memo(
                 shows={showsOn(piece, hooks)}
                 tank={tanks.get(piece.id) ?? null}
               />
-            </group>
+            </Standing>
           ))}
       </group>
     );

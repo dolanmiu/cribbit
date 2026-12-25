@@ -427,6 +427,7 @@ inside. A different colour next door is a house of its own.
   house past the shore stands on arches in the water, one built out from a wall gets posts or
   brackets, and a gap under a row of blocks becomes an archway to walk through.
 - **Upstairs**: the top of a taller house is timber-framed and juts out over the storey below.
+  Stairs go up by themselves inside, wherever there's room for them.
 - **Roofs**: they follow the shape of the building. One tall block by itself comes to a spire with
   a flag. Windows come up through the tiles where there's room, chimneys go up, and some of them
   smoke.
@@ -437,10 +438,16 @@ inside. A different colour next door is a house of its own.
   across narrow streets, bushes and climbers grow against walls, and pots stand out on paving.
 
 Buildings aren't only for show. Critters walk through the doors, round the walls and over the
-bridges, and swim where there's no other way. A house opens up when there's a critter inside, or
-when you rest the pointer on it, like a doll's house: the side nearest you is cut away in a wave, and
-the back walls stand with a ledge of every floor above. In Buy, every house stands open for you to
-furnish, down to its ground floor. Critters and furniture only use the ground floor for now.
+bridges, and swim where there's no other way. They live on every floor, and take the stairs up to a
+bed or a desk.
+
+A house opens up when there's a critter inside, or when you rest the pointer on it, like a doll's
+house: the side nearest you is cut away in a wave. You look at one floor at a time. The floors under
+it stay shut, and the back walls stand with a ledge of every floor above. Which floor you see is:
+
+1. the one the pointer rests on, so point higher or lower to go up or down;
+2. otherwise the one with the critter or the piece you picked;
+3. otherwise the highest with a critter on it.
 
 ### The household's own things
 
@@ -455,8 +462,8 @@ standing. Walls drawn by hand back then stay until you **Remove** them.
 ### Changing your mind
 
 **Undo** and **Redo** take back your own building and do it again, as far back as 100 steps. The
-village is shared, so undoing leaves alone whatever anyone else has built since. Land with furniture
-on it can't be taken away until the furniture is moved.
+village is shared, so undoing leaves alone whatever anyone else has built since. Land or a floor with
+furniture on it can't be taken away until the furniture is moved.
 
 ## Buy mode
 
@@ -471,6 +478,11 @@ piece, what it does and its price. An eighth aisle, **Treasures**, holds what th
    down, and the tray says how many more acorns it needs.
 2. Press **Turn** or **R** to turn it a quarter.
 3. Click to put it down. On a touch screen, tap where it should go.
+
+Every house stands open in Buy. Once one of them has an upstairs, the arrows by the aisles go up and
+down a floor, as do **Page Up** and **Page Down**. A piece upstairs has to stand clear of the stairs,
+on a floor critters can get up to. Going up or down keeps the piece in hand, so that's how to move
+one to another floor. The stairs find their own place, and move over for the furniture where they can.
 
 Putting a piece down pays for it. To move a piece, click it with nothing in hand, then put it down
 somewhere else; moving is free. **Put away**, or **Delete**, takes it out of the crib straight away,
@@ -585,6 +597,7 @@ of its own on the **Crib** page.
 | Ctrl+Z or ⌘Z        | Build | Undoes your latest building                 |
 | Ctrl+Shift+Z or ⌘⇧Z | Build | Does it again; Ctrl+Y does too              |
 | R                   | Buy   | Turns the piece in hand                     |
+| Page Up, Page Down  | Buy   | Goes up or down a floor                     |
 | Delete or Backspace | Buy   | Puts the piece in hand away                 |
 
 ## Accessibility and small screens

@@ -11,7 +11,7 @@ import {
 
 import { townColours, wallsOf } from "../look/paints";
 import { box, placeOn, type Span, type Stand, wayFrom } from "../sheet/shapes";
-import type { Sheets, Uv } from "../sheet/sheet";
+import { onFloor, type Sheets, type Uv } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
 import { alongOf, flat, type Site, standOn } from "./raiseWalls";
 import { inWater, isSquare, isUnder, sideLength, wallOver } from "./wallLines";
@@ -192,6 +192,7 @@ export const raiseArches = (sheets: Sheets, site: Site, block: Block): void => {
     return;
   }
 
+  sheets.wall(onFloor(storey));
   flat(
     sheets,
     grid.plots[plot].corners.map((corner) => grid.points[corner]),
@@ -205,4 +206,6 @@ export const raiseArches = (sheets: Sheets, site: Site, block: Block): void => {
       archOver(sheets, site, block, side);
     }
   }
+
+  sheets.wall(null);
 };

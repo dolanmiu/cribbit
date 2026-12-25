@@ -232,6 +232,14 @@ describe("createFirestoreCribStore", () => {
       { id: "f1", kind: "bed", at: p(-2, 3), rotation: Math.PI },
     ]);
 
+    // Up on the first floor, and back down to the ground.
+    await store.moveFurniture(pip.uid, "f1", { at: p(-2, 3), rotation: 0, storey: 1 });
+    expect(latest()?.furniture).toEqual([
+      { id: "f1", kind: "bed", at: p(-2, 3), rotation: 0, storey: 1 },
+    ]);
+    await store.moveFurniture(pip.uid, "f1", { at: p(-2, 3), rotation: 0, storey: 0 });
+    expect(latest()?.furniture).toEqual([{ id: "f1", kind: "bed", at: p(-2, 3), rotation: 0 }]);
+
     await store.placeFurniture(
       pip.uid,
       pip.uid,

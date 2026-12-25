@@ -35,10 +35,11 @@ const wallAt = (grid: TownGrid, town: Town, plot: PlotId | null, side: Side): st
 };
 
 /**
- * The walls and doors a town has at ground level, as a plan: everything
- * critters walk round and through, and furniture has to fit between.
+ * The walls and doors a town has on one `storey`, as a plan: everything
+ * critters walk round and through, and furniture has to fit between. Only the
+ * ground has doors; every other floor is gone up to from the one below.
  */
-export const floorPlanOf = (grid: TownGrid, town: Town): BuildPlan => {
+export const floorPlanOf = (grid: TownGrid, town: Town, storey = 0): BuildPlan => {
   if (Object.keys(town.blocks).length === 0) {
     return emptyPlan;
   }
@@ -52,7 +53,7 @@ export const floorPlanOf = (grid: TownGrid, town: Town): BuildPlan => {
   };
 
   for (const { id: plot, corners, beside } of grid.plots) {
-    const look = lookAt(town, plot, 0);
+    const look = lookAt(town, plot, storey);
 
     for (const side of sides) {
       const next = (side + 1) % 4;
@@ -62,9 +63,9 @@ export const floorPlanOf = (grid: TownGrid, town: Town): BuildPlan => {
           arcIdOf(plot, side),
           `drum corner ${plot}:${side}`,
           `drum corner ${plot}:${next}`,
-          drumArc(grid, plot, side, drumOf(grid, town, plot, 0)),
+          drumArc(grid, plot, side, drumOf(grid, town, plot, storey)),
         );
-      } else if (look !== null && !isJoined(town, plot, beside[side], 0)) {
+      } else if (look !== null && !isJoined(town, plot, beside[side], storey)) {
         wall(
           wallIdOf(grid, plot, side),
           `plot corner ${corners[side]}`,
@@ -76,7 +77,8 @@ export const floorPlanOf = (grid: TownGrid, town: Town): BuildPlan => {
   }
 
   // A doorway between a tower and a house goes through both of their walls.
-  const openings = doorwaysOf(grid, town).flatMap(({ plot, side }): Opening[] => {
+  const doorways = storey === 0 ? doorwaysOf(grid, town) : [];
+  const openings = doorways.flatMap(({ plot, side }): Opening[] => {
     const beside = grid.plots[plot].beside[side];
     const back = beside === null ? side : (grid.plots[beside].beside.indexOf(plot) as Side);
     const through = new Set(

@@ -1,4 +1,4 @@
-import { householdScale, isAfloat, type Town, type Vec2 } from "@cribbit/crib/ground";
+import { householdScale, isAfloat, type Spot, storeyOf, type Town } from "@cribbit/crib/ground";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { poolWater } from "../../FurnitureModel/PlayPieces/SwimmingPool";
@@ -16,7 +16,7 @@ type PlayTimeProps = {
   /** Where each critter is going and what it does there, in the household's order. */
   readonly places: readonly PlacedCritter[];
   /** Where every critter is, as each keeps it while it walks. */
-  readonly whereabouts: ReadonlyMap<string, Vec2>;
+  readonly whereabouts: ReadonlyMap<string, Spot>;
   /** What's land, and so who's in the sea. */
   readonly town: Town;
   /** Hold the ripples still, for people who ask for less motion. */
@@ -32,7 +32,8 @@ export const PlayTime = ({ places, whereabouts, town, still }: PlayTimeProps) =>
   return (
     <group name="play time">
       {places.map((placed) => {
-        const inSea = placed.furnitureId === null && isAfloat(town, placed.spot);
+        const inSea =
+          placed.furnitureId === null && storeyOf(placed.spot) === 0 && isAfloat(town, placed.spot);
 
         return placed.pose === "swim" || inSea ? (
           <ArrivedAt

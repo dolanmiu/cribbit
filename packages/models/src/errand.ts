@@ -1,4 +1,4 @@
-import { type GroundPoint, groundPointSpec } from "./ground";
+import { type GroundPoint, groundPointSpec, storeySpec } from "./ground";
 import { limits } from "./limits";
 import type { ShapeSpec } from "./schema";
 
@@ -32,6 +32,8 @@ export type AgentErrand = {
   /** The yard's own fitting it's used at, or `null` for a piece of furniture (`workingAt`). */
   readonly yard: YardPlace | null;
   readonly spot: GroundPoint;
+  /** The storey that's on, counting up from the ground's, 0, which is what's meant with none said. */
+  readonly storey?: number;
   /** Which way it faces there, as a turn about the vertical from facing +z. */
   readonly facing: number;
   /** How long it has to get there, from when this was written; 0 when it's there already. */
@@ -51,6 +53,7 @@ export const agentErrandSpec: ShapeSpec<AgentErrand> = {
     tool: { kind: "string", maxLength: limits.tool },
     yard: { kind: "oneOf", values: yardPlaces, nullable: true },
     spot: groundPointSpec,
+    storey: storeySpec,
     facing: { kind: "number", min: -4 * Math.PI, max: 4 * Math.PI },
     seconds: { kind: "number", min: 0, max: longestWalkSeconds },
     over: { kind: "bool" },

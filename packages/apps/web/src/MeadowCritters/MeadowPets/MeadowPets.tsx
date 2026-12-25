@@ -1,5 +1,5 @@
 import { mealsFor, petDoingAt, type PetStock, type StoredPet, toysOwned } from "@cribbit/crib";
-import type { NavBlocker, Town, Vec2 } from "@cribbit/crib/ground";
+import type { Town, Vec2, WalkedFloors } from "@cribbit/crib/ground";
 
 import { petPlaces } from "../../pets/petPlaces";
 import { WalkingPet } from "./WalkingPet/WalkingPet";
@@ -12,7 +12,8 @@ type MeadowPetsProps = {
   readonly minute: number;
   /** The spots they go about between, near the heart of the home. */
   readonly haunts: readonly Vec2[];
-  readonly blockers: readonly NavBlocker[];
+  /** What they walk round, as the critters do; they keep to the ground themselves. */
+  readonly floors: WalkedFloors;
   /** What's land, and so where they have to swim. */
   readonly town: Town;
   readonly still: boolean;
@@ -31,7 +32,7 @@ export const MeadowPets = ({
   petStock,
   minute,
   haunts,
-  blockers,
+  floors,
   town,
   still,
   onPet,
@@ -45,8 +46,8 @@ export const MeadowPets = ({
     <group name="pets">
       {pets.map((pet, slot) => (
         <WalkingPet
-          blockers={blockers}
           coat={pet.coat}
+          floors={floors}
           key={pet.id}
           onChoose={onPet}
           placed={places[slot]}

@@ -8,7 +8,7 @@ import {
   type PlacedFurniture,
   yardOf,
 } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
 
 import { p } from "../../building/planFixtures.test-utils";
 import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
@@ -16,7 +16,7 @@ import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
 const furnished = (...pieces: readonly [PlacedFurniture["kind"], number, number][]) => {
   return furnishedHome(
     pieces.map(([kind, x, z], index) => ({ id: `f${index + 1}`, kind, at: p(x, z), rotation: 0 })),
-    emptyPlan,
+    island,
   );
 };
 

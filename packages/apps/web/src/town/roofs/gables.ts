@@ -60,18 +60,19 @@ export const atticWindow = (
 
 /**
  * Closes the side of a roof that leans on a taller house next door, carrying
- * the brick of the wall between them on up to the tiles. The taller wall hides
- * it until that house is opened up, when there'd be nothing between you and
- * the backs of the tiles.
+ * the wall between them on up to the tiles. The taller wall hides it until that
+ * house is opened up, when there'd be nothing between you and the backs of the
+ * tiles.
  */
 export const partyGable = (
   sheets: Sheets,
-  { grid, town, lines, run }: Site,
+  site: Site,
   { storey }: RoofPatch,
   { corners, middles }: RoofPlot,
   plot: PlotId,
   side: Side,
 ): void => {
+  const { grid, town, lines, run } = site;
   const look = lookAt(town, plot, storey);
 
   if (look === null) {
@@ -92,10 +93,12 @@ export const partyGable = (
     [from, eaves + corners[side]],
   ];
 
-  sheets.face("brick", {
+  const timbered = site.isTimbered({ plot, storey });
+
+  sheets.face(timbered ? "plaster" : "brick", {
     corners: outline.map(([u, y]) => placeOn(stand, u, y, 0)),
     facing: wayFrom(stand, 0, 0, 1),
-    colour: wallsOf(look).colour,
+    colour: timbered ? plasterOf(look.paint) : wallsOf(look).colour,
     uvs: outline.map(([u, y]) => [u + run(storey, plot, side), y]),
     solid: true,
   });

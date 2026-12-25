@@ -52,7 +52,13 @@ export const furnitureOf = (docs: readonly QueryDocumentSnapshot[]): StandingPie
   return docs
     .map((snapshot) => ({ id: snapshot.id, ...(snapshot.data() as FurnitureDocument) }))
     .filter(({ kind }) => (furnitureKinds as readonly string[]).includes(kind))
-    .map(({ id, kind, at, rotation }) => ({ id, kind, at: { x: at.x, z: at.z }, rotation }))
+    .map(({ id, kind, at, rotation, storey = 0 }) => ({
+      id,
+      kind,
+      at: { x: at.x, z: at.z },
+      rotation,
+      ...(storey > 0 ? { storey } : {}),
+    }))
     .sort(byId);
 };
 
