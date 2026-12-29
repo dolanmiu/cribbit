@@ -33,7 +33,9 @@ const inCheckout = (checkout: string, path: string): string =>
  * Everything in the checkout but what git ignores, as a commit on top of
  * HEAD: what's committed, staged, changed and new alike. It's made with a
  * scratch index beside the person's own, so their staging is left as it is,
- * starting from a copy of theirs so git reads again only what changed.
+ * starting from a copy of theirs so git reads again only what changed. The
+ * copy is as old as theirs: git reads a file changed in the same second as
+ * its index again, and a newer index would hide a change that kept its size.
  */
 const snapshot = async (checkout: string, machine: CheckpointMachine): Promise<string> => {
   const { git } = machine;
