@@ -35,7 +35,7 @@ export const limits = {
   hookValue: 120,
   /** A coding agent Cribbit knows by name, such as `codex`. */
   agent: 32,
-  /** The command that starts an agent, such as `npx -y @zed-industries/codex-acp@0.16`. */
+  /** The command that starts an agent, such as `npx -y @agentclientprotocol/codex-acp@2.18`. */
   launch: 300,
   /** What an agent says it did when it finishes a task: a few short paragraphs. */
   report: 2000,

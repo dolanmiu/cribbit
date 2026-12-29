@@ -27,6 +27,8 @@ pub struct KeyUse {
     variable: String,
     /// Variables left out, which the agent would use ahead of the key.
     without: Vec<String>,
+    /// Variables set besides, which have the agent use the key.
+    sets: HashMap<String, String>,
     /// The folder of its own a key gets, for an agent that keeps how it signs in within one.
     home: Option<KeyHome>,
 }
@@ -167,6 +169,7 @@ fn environment_in(
     let mut environment = environment.clone();
 
     environment.retain(|name, _| !key.without.contains(name));
+    environment.extend(key.sets.clone());
     environment.insert(key.variable.clone(), secret.to_owned());
 
     if let Some(home) = &key.home {
@@ -273,6 +276,7 @@ mod tests {
             id: id.into(),
             variable: "ANTHROPIC_API_KEY".into(),
             without: vec!["ANTHROPIC_AUTH_TOKEN".into()],
+            sets: secrets(&[("DEFAULT_AUTH_REQUEST", "api-key")]),
             home,
         }
     }
@@ -357,6 +361,7 @@ mod tests {
         assert_eq!(environment["PATH"], "/bin");
         assert_eq!(environment["ANTHROPIC_API_KEY"], "sk-a");
         assert!(!environment.contains_key("ANTHROPIC_AUTH_TOKEN"));
+        assert_eq!(environment["DEFAULT_AUTH_REQUEST"], "api-key");
         assert_eq!(environment["GEMINI_CLI_HOME"], folder.to_string_lossy());
         assert_eq!(
             fs::read_to_string(folder.join(".gemini/settings.json")).unwrap(),

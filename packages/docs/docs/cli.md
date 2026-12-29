@@ -244,7 +244,7 @@ way, the key never goes to the crib.
 | Agent       | `--agent` | Key it reads                         | Started with                            |
 | ----------- | --------- | ------------------------------------ | --------------------------------------- |
 | Claude Code | `claude`  | `ANTHROPIC_API_KEY`                  | `@agentclientprotocol/claude-agent-acp` |
-| Codex       | `codex`   | `OPENAI_API_KEY` or `CODEX_API_KEY`  | `@zed-industries/codex-acp`             |
+| Codex       | `codex`   | one you add, or its own sign-in      | `@agentclientprotocol/codex-acp`        |
 | Gemini CLI  | `gemini`  | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | `@google/gemini-cli --acp`              |
 | Qwen Code   | `qwen`    | its own settings                     | `@qwen-code/qwen-code --acp`            |
 
@@ -257,6 +257,13 @@ in the table whose key is set. To choose one every time, set `CRIBBIT_AGENT` to 
   `cribbit --agent qwen`.
 - **Any other ACP agent.** Set `CRIBBIT_AGENT_COMMAND` to the command that starts it, such as
   `goose acp`, and the terminal runs that instead of any in the table.
+- **Codex and your shell's key.** Codex doesn't use an `OPENAI_API_KEY` set in your shell: it would
+  have to save it as your own Codex sign-in. Add it to Cribbit instead, with
+  `printenv OPENAI_API_KEY | cribbit keys add codex Work`, or sign in once with `codex login`.
+- **Codex asks first.** Left alone, it would edit files unasked and have another agent approve the
+  rest. So Cribbit always puts it in its `read-only` mode, where it asks you, even in a folder you've
+  told your own Codex to trust, and doesn't start it if it can't. Codex ends its turn when you say no
+  to an edit or a command, so that task stops there.
 - **Signing in instead of a key.** An agent that needs signing in says so, and the task fails with
   that message. Sign in to the agent once on its own, then run the task again.
 - **Another agent for one task.** A task given in the meadow, or queued by another critter's agent,
@@ -330,12 +337,12 @@ a key, or the month ends. Its chats and other small calls stop too. It never fal
 sign-in or a key in your shell, since that would spend what the quota was there to save. You're told
 when a key passes 80% of its quota, and when it's gone. `cribbit keys first <name>` changes the order.
 
-| Agent  | Keys can be added | Its quota is in                                  |
-| ------ | ----------------- | ------------------------------------------------ |
-| Claude | yes               | dollars, such as `20`                            |
-| Gemini | yes               | tokens, such as `5M`, since it gives no price    |
-| Codex  | not yet           | it doesn't say what it uses, so there's no count |
-| Qwen   | not yet           | it keeps its keys in its own settings            |
+| Agent  | Keys can be added | Its quota is in                               |
+| ------ | ----------------- | --------------------------------------------- |
+| Claude | yes               | dollars, such as `20`                         |
+| Gemini | yes               | tokens, such as `5M`, since it gives no price |
+| Codex  | yes               | tokens, such as `5M`, since it gives no price |
+| Qwen   | not yet           | it keeps its keys in its own settings         |
 
 A quota is a guard against surprises, not a hard limit:
 
@@ -343,13 +350,15 @@ A quota is a guard against surprises, not a hard limit:
   and never one under way. Several agents working at once can each go past it.
 - **A call that doesn't say what it cost isn't counted**, such as one whose agent crashed.
   `cribbit keys` says how many there were.
+- **Tokens aren't a price.** They include what your provider reads from its cache, which it charges
+  less for. Codex also names each conversation with one small call that it doesn't report.
 - **It only sees Cribbit's own use.** For a limit nothing can pass, set one with your provider too.
 
 Keys are kept in `agent-keys.json` beside the terminal's other files, readable only by you, and as
 plain text, as your shell's profile would hold them. The desktop app shares them, under **API keys**
-on its Crib page. A Gemini key gets a settings folder of its own, in `agent-homes`, since Gemini
-otherwise uses whichever way in you last chose, so it doesn't see the settings in your own
-`~/.gemini`. `cribbit keys remove <name>` forgets a key here, but it works until you revoke it with
+on its Crib page. A Codex or Gemini key gets a settings folder of its own, in `agent-homes`, since
+each otherwise uses whichever way in you last chose, so it doesn't see the settings in your own
+`~/.codex` or `~/.gemini`. The key itself isn't kept there. `cribbit keys remove <name>` forgets a key here, but it works until you revoke it with
 your provider.
 
 ### What your agents cost
@@ -376,8 +385,8 @@ to the crib. Months are in UTC.
 
 The numbers are what each agent says over ACP, so they're a close guide rather than a bill:
 
-- Claude gives a price, Gemini gives tokens but no price, and Codex gives neither for now. Any
-  agent that crashes says nothing. A line under the total says how many calls it leaves out.
+- Claude gives a price, while Codex and Gemini give tokens but no price. Any agent that crashes says
+  nothing. A line under the total says how many calls it leaves out.
 - An agent working through a subscription rather than an API key may still say what its work would
   have cost.
 - Whatever else uses the same key, outside Cribbit, isn't counted. Your provider's own page has the
@@ -514,7 +523,7 @@ another critter starts with it then ends straight away, without its agent being 
 | `cribbit agents`                  | Says how many agents may work at once here, and how many are      |
 | `cribbit agents limit <n>`        | Lets at most n agents work at once on this computer (or `off`)    |
 | `cribbit keys`                    | Lists the API keys added here, and how much of each quota is used |
-| `cribbit keys add <agent> <name>` | Adds an API key for `claude` or `gemini`, asking for it unseen    |
+| `cribbit keys add <agent> <name>` | Adds an API key for an agent, asking for it without showing it    |
 | `cribbit keys quota <name> <n>`   | Caps what a key is used for in a month, such as `20` (or `off`)   |
 | `cribbit keys first <name>`       | Uses a key before that agent's others                             |
 | `cribbit keys remove <name>`      | Forgets a key                                                     |

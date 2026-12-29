@@ -257,6 +257,8 @@ Crypto, which both have too.
   has a task wait in its queue for one, and `keyed` gives small calls theirs.
   `KnownAgent.takesKey` says how an agent is given a key, and `null` keeps
   keys from one that can't be told to use it or doesn't say what it spends.
+  An agent that would keep the key somewhere of its own is set not to, in the
+  folder it gets (`takesKey.home`).
   **The key itself never enters this package**: an `AgentKey` goes without
   it, and whatever starts the agent looks it up by `KeyUse`.
 - `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
@@ -265,6 +267,10 @@ Crypto, which both have too.
   `knownAgents` lists the agents Cribbit starts with `npx`, and `agentFor`
   picks the one a task asks for by name over its checkout's; a task that only
   looks (`scout`) has its agent kept from changing anything (`onlyLooking`);
+  an agent that would decide for itself is kept in the mode it asks in
+  (`askingFirst`, by `KnownAgent.asksIn`) and **isn't given the task if it
+  can't be**, so look at what mode a new version of an agent starts in before
+  taking it;
   another try at some work picks up the earlier try's session where the same
   agent can (`pickUp`, `openSession`); finished work that asks for a pull
   request is handed to its place's `deliver` (`workIn`), and the pull

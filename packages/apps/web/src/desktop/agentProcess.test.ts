@@ -118,6 +118,7 @@ describe("runAgentProcess", () => {
           id: "work",
           variable: "ANTHROPIC_API_KEY",
           without: expect.arrayContaining(["ANTHROPIC_AUTH_TOKEN"]),
+          sets: {},
           home: null,
         },
       }),

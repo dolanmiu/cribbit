@@ -2,7 +2,9 @@ import { keyedAgents } from "@cribbit/crib/keys";
 
 import type { KeysAction } from "./keysCommand";
 
-const agents = keyedAgents.map(({ id }) => id).join(" or ");
+const agents = new Intl.ListFormat("en-GB", { type: "disjunction" }).format(
+  keyedAgents.map(({ id }) => id),
+);
 
 const wrong = {
   add: `Say which agent it's for (${agents}) and what to call it: cribbit keys add claude Work`,

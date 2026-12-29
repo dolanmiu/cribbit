@@ -33,7 +33,7 @@ export const agentFailure = (error: unknown, key?: AgentKey | null): string | nu
 
   if (error.code === authRequired) {
     return key == null
-      ? "The agent needs signing in: set its API key, or sign in to it once on its own."
+      ? "The agent needs signing in: add an API key for it, or sign in to it once on its own."
       : `The agent couldn't sign in with “${key.name}”. Check that API key still works, or add it again.`;
   }
 

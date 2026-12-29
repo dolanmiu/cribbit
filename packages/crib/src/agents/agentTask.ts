@@ -88,6 +88,12 @@ export type AgentTask = {
    * where none has been chosen yet.
    */
   readonly key?: AgentKey | null;
+  /**
+   * The agent's own mode it must be in, so that it asks before it changes
+   * anything. One that can't be put in it isn't given the task. Left out or
+   * `null`, it works in whichever mode it starts in.
+   */
+  readonly asksIn?: string | null;
   /** Hears the session the agent works in, as it opens, so another try can pick it up. */
   readonly onSession?: (sessionId: string) => void;
 };

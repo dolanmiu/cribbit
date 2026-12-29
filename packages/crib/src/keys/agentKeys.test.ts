@@ -89,10 +89,11 @@ describe("the keys someone has", () => {
 
 describe("the agents a key can be added for", () => {
   it("are those that can be told to use it, each counting in what it reports", () => {
-    expect(keyedAgents.map(({ id }) => id)).toEqual(["claude", "gemini"]);
+    expect(keyedAgents.map(({ id }) => id)).toEqual(["claude", "codex", "gemini"]);
     expect(quotaUnitOf("claude")).toBe("USD");
     expect(quotaUnitOf("gemini")).toBe("tokens");
-    expect(quotaUnitOf("codex")).toBeNull();
+    expect(quotaUnitOf("codex")).toBe("tokens");
+    expect(quotaUnitOf("qwen")).toBeNull();
   });
 
   it("are told which key, and never the key itself", () => {
@@ -100,8 +101,9 @@ describe("the agents a key can be added for", () => {
       id: "work",
       variable: "ANTHROPIC_API_KEY",
       without: expect.arrayContaining(["ANTHROPIC_AUTH_TOKEN"]),
+      sets: {},
       home: null,
     });
-    expect(() => keyUseOf(keyWith({ agent: "codex" }))).toThrow("can't give a key to");
+    expect(() => keyUseOf(keyWith({ agent: "qwen" }))).toThrow("can't give a key to");
   });
 });

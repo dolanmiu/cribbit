@@ -137,8 +137,8 @@ describe("cribbit keys", () => {
 
 describe("readKeysCommand", () => {
   it.each([
-    ["add", /^Say which agent it's for \(claude or gemini\)/],
-    ["add codex Work", /^Say which agent it's for/],
+    ["add", /^Say which agent it's for \(claude, codex or gemini\)/],
+    ["add qwen Work", /^Say which agent it's for/],
     ["add claude", /^Say which agent it's for/],
     ["quota Work", /^Say which key, and its quota/],
     ["first", /^Say which key/],
