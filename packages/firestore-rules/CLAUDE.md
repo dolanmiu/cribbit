@@ -117,6 +117,6 @@ so it can leave a crib that has just stopped being hosted.
 ## Tests run against the emulator
 
 `npm test` builds the rules, then runs Vitest inside
-`firebase emulators:exec`, so it needs Java 21. These tests are excluded from
+`firebase emulators:exec`, so it needs Java 25. These tests are excluded from
 the root Vitest config. The first run downloads the emulator; if that download
 fails, no rule was evaluated, so retry rather than changing a test.

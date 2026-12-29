@@ -1,5 +1,5 @@
 # cspell:words temurin
-FROM eclipse-temurin:21-jre AS java-source
+FROM eclipse-temurin:25-jre AS java-source
 
 # The firebase-tools release the lockfile pins, which the Firestore rules tests
 # and the terminal's end-to-end test start their emulators with, so every suite
