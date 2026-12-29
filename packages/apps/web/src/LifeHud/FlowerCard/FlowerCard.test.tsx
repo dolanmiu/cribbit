@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { StoredKeepsake } from "@cribbit/crib/firestore";
@@ -70,8 +70,8 @@ describe("FlowerCard", () => {
     );
 
     expect(writeText).toHaveBeenCalledWith("/home/sam/notes/roadmap.md");
-    expect(await screen.findByRole("button", { name: /Copy the path/ })).toHaveTextContent(
-      "Copied",
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Copy the path/ })).toHaveTextContent("Copied"),
     );
   });
 

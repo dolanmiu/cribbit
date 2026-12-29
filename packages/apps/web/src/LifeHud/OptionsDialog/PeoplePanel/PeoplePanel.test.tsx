@@ -86,7 +86,7 @@ describe("PeoplePanel", () => {
     await user.click(within(links).getByRole("button", { name: "Copy link" }));
 
     expect(await navigator.clipboard.readText()).toBe(link);
-    expect(within(links).getByRole("button", { name: "Copied" })).toBeInTheDocument();
+    expect(await within(links).findByRole("button", { name: "Copied" })).toBeInTheDocument();
 
     await user.click(within(links).getByRole("button", { name: "Withdraw" }));
 
