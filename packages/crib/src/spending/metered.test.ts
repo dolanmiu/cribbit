@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AgentOutcome } from "../agents/agentTask";
 import { knownAgents } from "../agents/knownAgents";
 import { onlyTalk } from "../agents/onlyTalk";
+import { keyWith } from "../keys/keys.test-utils";
 import type { SpendLedger } from "./ledger";
 import { metered } from "./metered";
 
@@ -39,8 +40,18 @@ describe("metered", () => {
       critter: "Pip",
       agent: "claude",
       kind: "ownTime",
+      key: null,
       spent: { seconds: 0, tokens: 300, cost: { amount: 0.01, currency: "USD" } },
     });
+  });
+
+  it("says which key paid, by the name it had then", async () => {
+    const { add, run } = meter({ ok: true, summary: "Done." });
+
+    await run(knownAgents[0].launch, { ...talk(), key: keyWith() });
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ key: { id: "work", name: "Work" } }),
+    );
   });
 
   it("counts a call that never said what it cost, by an agent of the person's own", async () => {

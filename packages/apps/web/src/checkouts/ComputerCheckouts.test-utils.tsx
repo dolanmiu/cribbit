@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { vi } from "vitest";
 
 import type { AgentTurns, Machine } from "@cribbit/crib/agents";
+import type { AgentKey, KeyStore } from "@cribbit/crib/keys";
 import type { SpendEntry, SpendLedger } from "@cribbit/crib/spending";
 
 import { pip } from "../account/fakeAccounts.test-utils";
@@ -29,6 +30,18 @@ export const bridge = { name: "cribbit", command: "/usr/local/bin/node", args: [
 
 /** How a turn to run an agent is given back, once its task ends. */
 export const giveBack = vi.fn();
+
+/** Keys kept as a computer keeps them, `held` to begin with. */
+export const fakeKeys = (held: readonly AgentKey[] = []) => {
+  let kept = held;
+
+  return {
+    list: vi.fn<KeyStore["list"]>(async () => kept),
+    save: vi.fn<KeyStore["save"]>(async (keys) => {
+      kept = keys;
+    }),
+  };
+};
 
 /** A computer whose folder picker hands over `folders` in turn, then nothing. */
 export const fakeComputer = (folders: string[] = [burrow]) => {
@@ -73,6 +86,7 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
     worktreesFolder: vi.fn(async (home: string) => `${worktreesFolder}/${home}`),
     chatFolder: vi.fn(async () => chatFolder),
     turns: { take: vi.fn<AgentTurns["take"]>(async () => giveBack) },
+    keys: fakeKeys(),
     spending: {
       add: vi.fn<SpendLedger["add"]>(async () => {}),
       read: vi.fn<SpendLedger["read"]>(async (): Promise<SpendEntry[]> => []),

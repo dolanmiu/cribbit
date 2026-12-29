@@ -1,22 +1,21 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
 import { totalWords } from "@cribbit/crib";
 import {
   gapWords,
-  monthOf,
   monthWords,
   type SpendBook,
   spendBook,
   type SpendLedger,
 } from "@cribbit/crib/spending";
 
-/** How often to look again while the page is open, since terminals here spend too. */
-const lookEveryMs = 10_000;
+import { useMonthSpending } from "../useMonthSpending";
 
 /** The ways to split the total, by what someone might be looking for. */
 const splits = [
   { id: "byAgent", label: "Agent" },
+  { id: "byKey", label: "API key" },
   { id: "byCritter", label: "Critter" },
   { id: "byKind", label: "What for" },
 ] as const satisfies readonly { readonly id: keyof SpendBook; readonly label: string }[];
@@ -35,36 +34,8 @@ type SpendingHereProps = {
  */
 export const SpendingHere = ({ spending }: SpendingHereProps) => {
   const labelId = useId();
-  const [month, setMonth] = useState(() => monthOf(Date.now()));
-  const [book, setBook] = useState<SpendBook | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { month, entries, failed } = useMonthSpending(spending);
   const [split, setSplit] = useState<SplitId>("byAgent");
-
-  useEffect(() => {
-    let current = true;
-    const look = (): void => {
-      const now = monthOf(Date.now());
-
-      spending.read(now).then(
-        (entries) => {
-          if (current) {
-            setMonth(now);
-            setBook(spendBook(entries));
-            setFailed(false);
-          }
-        },
-        () => current && setFailed(true),
-      );
-    };
-
-    look();
-    const timer = window.setInterval(look, lookEveryMs);
-
-    return () => {
-      current = false;
-      window.clearInterval(timer);
-    };
-  }, [spending]);
 
   if (failed) {
     return (
@@ -74,9 +45,11 @@ export const SpendingHere = ({ spending }: SpendingHereProps) => {
     );
   }
 
-  if (book === null) {
+  if (entries === null) {
     return null;
   }
+
+  const book = spendBook(entries);
 
   return (
     <div aria-labelledby={labelId} className="here-checkouts__agent" role="group">

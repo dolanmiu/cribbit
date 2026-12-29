@@ -11,6 +11,7 @@
     "./firestore": "./src/firestore/index.ts",
     "./firestore/read": "./src/firestore/readCrib.ts",
     "./ground": "./src/ground/index.ts",
+    "./keys": "./src/keys/index.ts",
     "./plugins": "./src/plugins/index.ts",
     "./spending": "./src/spending/index.ts",
     "./tools": "./src/tools/index.ts",

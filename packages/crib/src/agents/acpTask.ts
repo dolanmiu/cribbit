@@ -365,7 +365,7 @@ export const runAcpTask = async (
       }
     });
   } catch (error) {
-    const failure = agentFailure(error);
+    const failure = agentFailure(error, task.key);
 
     if (failure === null) {
       throw error;

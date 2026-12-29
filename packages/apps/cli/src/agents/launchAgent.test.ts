@@ -46,6 +46,26 @@ describe("runLaunchedAgent", () => {
     }
   });
 
+  it("starts the agent with the key it's to use, or not at all", async () => {
+    const key = { id: "work", name: "Work", agent: "claude", quota: null };
+    const says = ["node", "-e", "console.error('key ' + process.env.SOME_KEY); process.exit(3)"];
+    const run = (environmentFor?: Parameters<typeof runLaunchedAgent>[2]) =>
+      runLaunchedAgent(says, { ...task, key }, environmentFor);
+
+    expect(await run(async () => ({ ...process.env, SOME_KEY: "sk-1" }))).toMatchObject({
+      summary: expect.stringContaining("key sk-1"),
+    });
+    expect(
+      await run(async () => {
+        throw new Error("“Work” was taken away.");
+      }),
+    ).toEqual({ ok: false, summary: "“Work” was taken away." });
+    expect(await run()).toEqual({
+      ok: false,
+      summary: "This terminal can't give its agents API keys.",
+    });
+  });
+
   it("says why an agent that dies early did, from what it printed", async () => {
     const dies = ["node", "-e", "console.error('ANTHROPIC_API_KEY is not set'); process.exit(3)"];
 

@@ -16,6 +16,7 @@ const call = (over: Partial<SpendEntry> = {}): SpendEntry => ({
   critter: "Pip",
   agent: "claude",
   kind: "task",
+  key: null,
   spent: { seconds: 60, tokens: 1200, cost: { amount: 0.4, currency: "USD" } },
   ...over,
 });
@@ -45,6 +46,16 @@ describe("ledgerIn", () => {
     expect(await ledger.read("2026-12")).toEqual([call(), chat]);
     expect(await ledger.read("2027-01")).toEqual([later]);
     expect(await ledger.read("2026-11")).toEqual([]);
+  });
+
+  it("remembers which key paid, and reads a line from before there were any", async () => {
+    const paid = call({ key: { id: "work", name: "Work" } });
+    const older = { ...call(), key: undefined };
+    const ledger = ledgerIn(
+      inMemory({ "2026-12": [JSON.stringify(older), JSON.stringify(paid), ""].join("\n") }),
+    );
+
+    expect(await ledger.read("2026-12")).toEqual([call(), paid]);
   });
 
   it("reads past a line that was cut short or isn't a call", async () => {

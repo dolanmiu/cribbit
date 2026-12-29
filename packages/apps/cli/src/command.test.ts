@@ -129,6 +129,14 @@ describe("readCommand", () => {
 
   it("reads adding up what this month's calls cost, or another month's", () => {
     expect(readCommand(["spending"])).toEqual({ kind: "spending" });
+    expect(readCommand(["keys"])).toEqual({ kind: "keys", action: "list" });
+    expect(readCommand(["keys", "quota", "Side", "project", "20"])).toEqual({
+      kind: "keys",
+      action: "quota",
+      name: "Side project",
+      amount: "20",
+    });
+    expect(readCommand(["keys", "add"])).toMatchObject({ kind: "wrong" });
     expect(readCommand(["spending", "2026-11"])).toEqual({ kind: "spending", month: "2026-11" });
 
     for (const wrong of [["november"], ["2026-13"], ["2026-11", "2026-12"]]) {

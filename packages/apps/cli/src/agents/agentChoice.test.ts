@@ -15,6 +15,15 @@ describe("chooseAgent", () => {
     });
   });
 
+  it("picks the agent of the first key added here over one set in the shell", () => {
+    const added = [{ id: "play", name: "Play", agent: "gemini", quota: null }];
+
+    expect(chooseAgent({ ANTHROPIC_API_KEY: "a" }, undefined, added)).toMatchObject({
+      label: "Gemini",
+    });
+    expect(chooseAgent({}, "claude", added)).toMatchObject({ label: "Claude" });
+  });
+
   it("runs the agent someone names, keys or not", () => {
     expect(chooseAgent({ CRIBBIT_AGENT: "qwen" })).toMatchObject({
       label: "Qwen Code",

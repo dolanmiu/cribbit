@@ -11,6 +11,7 @@ import type {
   UndoWork,
   Workplaces,
 } from "@cribbit/crib/agents";
+import type { KeyRing } from "@cribbit/crib/keys";
 import type { ReadPlugins, RelayPlugins } from "@cribbit/crib/plugins";
 import type { SpendLedger } from "@cribbit/crib/spending";
 import type { HostCribTools } from "@cribbit/crib/tools";
@@ -39,6 +40,8 @@ export type TerminalServices = {
   readonly turns?: AgentTurns;
   /** This computer's record of what its agents cost, which each call is written down in. */
   readonly spending?: Pick<SpendLedger, "add">;
+  /** The API keys added on this computer, which its agents use while each has some of its quota left. */
+  readonly keys?: KeyRing;
   /** Hosts the crib's tools here for the critter's agent, as `HostCribTools` says. */
   readonly hostCribTools: HostCribTools;
   /**

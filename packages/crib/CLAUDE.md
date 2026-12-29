@@ -249,6 +249,16 @@ Crypto, which both have too.
   and the desktop app both append to, a file to a month. `spendBook` adds a
   month up and says what the total leaves out. It's the person's own bill, so
   it stays on their computer and never goes to the crib.
+- `keys/` (imported as `@cribbit/crib/keys`) is the API keys a person added
+  on their computer, each with a quota for the month. `keyRing` chooses an
+  agent's next key by what the ledger says each was used for, and **fails
+  closed**: with keys added but none left, or none readable, the agent doesn't
+  start, since its own sign-in would spend what the quota saves. `keepReady`
+  has a task wait in its queue for one, and `keyed` gives small calls theirs.
+  `KnownAgent.takesKey` says how an agent is given a key, and `null` keeps
+  keys from one that can't be told to use it or doesn't say what it spends.
+  **The key itself never enters this package**: an `AgentKey` goes without
+  it, and whatever starts the agent looks it up by `KeyUse`.
 - `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
   checkout works through its critter's tasks with an AI agent, as a client of
   the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.

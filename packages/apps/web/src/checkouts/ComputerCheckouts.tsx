@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react
 
 import { checkoutCritter } from "@cribbit/crib";
 import { type AgentChoice, knownAgents, type WorkState } from "@cribbit/crib/agents";
+import { keyRing } from "@cribbit/crib/keys";
 
 import type { Account } from "../account/account";
 import type { CribSnapshot } from "../crib/cribSnapshot";
@@ -64,6 +65,8 @@ export const ComputerCheckouts = ({
     (): AgentChoice => ({ kind: "chosen", label: agent.label, launch: agent.launch }),
     [agent],
   );
+
+  const keys = useMemo(() => keyRing(computer.keys, computer.spending), [computer]);
 
   useEffect(() => {
     let current = true;
@@ -167,6 +170,7 @@ export const ComputerCheckouts = ({
         rememberBeyondTasks(beyond);
         setBeyondTasks(beyond);
       },
+      keys: computer.keys,
       spending: computer.spending,
       plugins: computer.pluginSignIns,
     }),
@@ -193,6 +197,7 @@ export const ComputerCheckouts = ({
           key={checkout.home}
           onWork={(critterId, state) => setWork((before) => ({ ...before, [critterId]: state }))}
           runAgent={computer.runAgent}
+          keys={keys}
           spending={computer.spending}
           turns={computer.turns}
         />

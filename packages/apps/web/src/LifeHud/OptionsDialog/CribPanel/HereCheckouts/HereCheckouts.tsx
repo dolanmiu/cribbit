@@ -10,6 +10,7 @@ import type { RunningPlace } from "../../../../crib/runner/whereCrittersRun";
 import { AgentsAtOnce } from "./AgentsAtOnce/AgentsAtOnce";
 import { BeyondTasksSetting } from "./BeyondTasksSetting/BeyondTasksSetting";
 import { CrewSize } from "./CrewSize/CrewSize";
+import { KeysHere } from "./KeysHere/KeysHere";
 import { SpendingHere } from "./SpendingHere/SpendingHere";
 
 import "./hereCheckouts.css";
@@ -108,7 +109,7 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
         <p className="options-panel__note">
           {busy
             ? "It can change once the tasks under way are done."
-            : "It starts with npx, so it needs Node, and its API key set in your shell or a sign-in of its own."}
+            : "It starts with npx, so it needs Node, and an API key: added below, set in your shell, or a sign-in of its own."}
         </p>
       </div>
 
@@ -117,6 +118,8 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
       )}
 
       <BeyondTasksSetting beyond={checkouts.beyondTasks} onChange={checkouts.setBeyondTasks} />
+
+      <KeysHere keys={checkouts.keys} spending={checkouts.spending} />
 
       <SpendingHere spending={checkouts.spending} />
 

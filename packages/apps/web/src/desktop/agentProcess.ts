@@ -2,6 +2,7 @@ import type { AnyMessage, Stream } from "@agentclientprotocol/sdk";
 import { Channel, invoke } from "@tauri-apps/api/core";
 
 import { type AgentOutcome, type AgentTask, runAcpTask } from "@cribbit/crib/agents";
+import { keyUseOf } from "@cribbit/crib/keys";
 
 /** What the desktop app says of an agent it started, as `AgentEvent` in Rust. */
 export type AgentEvent =
@@ -68,7 +69,13 @@ export const runAgentProcess = async (
   let agent: number;
 
   try {
-    agent = await invoke<number>("start_agent", { launch, cwd: task.cwd, onEvent: events });
+    agent = await invoke<number>("start_agent", {
+      launch,
+      cwd: task.cwd,
+      // Only which key: the Rust side reads the key itself, as it starts the agent.
+      key: task.key == null ? null : keyUseOf(task.key),
+      onEvent: events,
+    });
   } catch (error) {
     return { ok: false, summary: messageOf(error) };
   }

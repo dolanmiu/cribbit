@@ -5,6 +5,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
+import { keyRing } from "@cribbit/crib/keys";
 import { createPluginRelay, createPluginSignIns, createSourceReader } from "@cribbit/crib/plugins";
 import { ledgerIn } from "@cribbit/crib/spending";
 import { cribToolsOn } from "@cribbit/crib/tools";
@@ -27,6 +28,9 @@ import { readCommand, usage } from "./command";
 import { checkoutPlaceOf } from "./crew/checkoutPlace";
 import { terminalMachine } from "./crew/terminalMachine";
 import { findCheckout, machineId } from "./home/checkout";
+import { askSecret } from "./keys/askSecret";
+import { environmentWith, keyFile, keysFile } from "./keys/keyFile";
+import { runKeysCommand } from "./keys/keysCommand";
 import { serveCribTools } from "./mcp/serveCribTools";
 import { cribPlugins } from "./plugins/cribPlugins";
 import { pluginLogins, pluginLoginsFile } from "./plugins/pluginLogins";
@@ -55,6 +59,7 @@ const run = async (args: readonly string[]): Promise<number> => {
   const logins = pluginLogins(pluginLoginsFile(settings.configDir));
   const signIns = createPluginSignIns({ logins, now: Date.now });
   const spending = ledgerIn(spendingFiles(spendingFolder(settings.configDir)));
+  const keys = keyFile(settings.configDir);
 
   if (command.kind === "signOut") {
     await forgetSession(sessionFile(settings.configDir));
@@ -67,6 +72,16 @@ const run = async (args: readonly string[]): Promise<number> => {
     return runAgentsCommand(command, {
       file: agentsFile(settings.configDir),
       folder: turnsFolder(settings.configDir),
+      print: (line) => console.log(line),
+    });
+  }
+
+  if (command.kind === "keys") {
+    return runKeysCommand(command, {
+      store: keys,
+      ledger: spending,
+      askSecret,
+      now: Date.now,
       print: (line) => console.log(line),
     });
   }
@@ -120,6 +135,16 @@ const run = async (args: readonly string[]): Promise<number> => {
     return 1;
   }
 
+  const addedKeys = await keys.list().catch(() => null);
+
+  if (addedKeys === null) {
+    console.error(
+      `The API keys in ${keysFile(settings.configDir)} can't be read, so no agent could start. ` +
+        "Mend or delete that file, then run cribbit again.",
+    );
+    return 1;
+  }
+
   // The session reports its first step before it is returned, so the screen
   // reaches it through here once it is.
   const latest: { step: TerminalStep; session: TerminalSession | null } = {
@@ -140,14 +165,18 @@ const run = async (args: readonly string[]): Promise<number> => {
       crib: command.crib,
       startSignIn: startBrowserSignIn,
       openInBrowser,
-      agent: chooseAgent(process.env, command.agent),
-      runAgent: runLaunchedAgent,
+      agent: chooseAgent(process.env, command.agent, addedKeys),
+      runAgent: (launch, task) =>
+        runLaunchedAgent(launch, task, (key) =>
+          environmentWith(settings.configDir, key, process.env),
+        ),
       // Every runner on this computer, the desktop app's too, takes its turns from the same folder.
       turns: turnsOnThisComputer({
         settings: () => readAgentsSettings(agentsFile(settings.configDir)),
         folder: turnsFolder(settings.configDir),
       }),
       spending,
+      keys: keyRing(keys, spending),
       hostCribTools: (who, errands, readSources) =>
         hostTools("cribbit", cribToolsOn(firebase.db, who, errands, readSources)),
       signIntoPlugins: signIns.attach,

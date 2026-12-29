@@ -1,0 +1,38 @@
+import { keyedAgents } from "@cribbit/crib/keys";
+
+import type { KeysAction } from "./keysCommand";
+
+const agents = keyedAgents.map(({ id }) => id).join(" or ");
+
+const wrong = {
+  add: `Say which agent it's for (${agents}) and what to call it: cribbit keys add claude Work`,
+  quota: "Say which key, and its quota: cribbit keys quota Work 20, or cribbit keys quota Work off",
+  first: "Say which key: cribbit keys first Work",
+  remove: "Say which key: cribbit keys remove Work",
+} as const;
+
+/** Reads `cribbit keys`' arguments, or says what's wrong with them. A name needs no quotes, as a task doesn't. */
+export const readKeysCommand = (args: readonly string[]): KeysAction | string => {
+  const [action, ...rest] = args;
+
+  switch (action) {
+    case undefined:
+      return { action: "list" };
+    case "add": {
+      const [agent, ...name] = rest;
+
+      return keyedAgents.some(({ id }) => id === agent) && name.length > 0
+        ? { action, agent, name: name.join(" ") }
+        : wrong.add;
+    }
+    case "quota":
+      return rest.length < 2
+        ? wrong.quota
+        : { action, name: rest.slice(0, -1).join(" "), amount: rest[rest.length - 1] };
+    case "first":
+    case "remove":
+      return rest.length === 0 ? wrong[action] : { action, name: rest.join(" ") };
+    default:
+      return "Say what to do: cribbit keys, or cribbit keys add, quota, first or remove.";
+  }
+};

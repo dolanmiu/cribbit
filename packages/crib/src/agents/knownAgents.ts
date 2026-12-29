@@ -1,3 +1,5 @@
+import type { TakesKey } from "../keys/keyUse";
+
 /**
  * A coding agent Cribbit knows how to start. Every one speaks the Agent
  * Client Protocol and is fetched with `npx` the first time it runs, so only
@@ -11,6 +13,8 @@ export type KnownAgent = {
   readonly launch: readonly string[];
   /** The environment variables holding its API key, any one of which will do. */
   readonly keys: readonly string[];
+  /** How it's given a key added to Cribbit, or `null` for one that can't be yet. */
+  readonly takesKey: TakesKey | null;
 };
 
 export const knownAgents: readonly KnownAgent[] = [
@@ -19,18 +23,44 @@ export const knownAgents: readonly KnownAgent[] = [
     label: "Claude",
     launch: ["npx", "-y", "@agentclientprotocol/claude-agent-acp@0.115"],
     keys: ["ANTHROPIC_API_KEY"],
+    takesKey: {
+      variable: "ANTHROPIC_API_KEY",
+      // Claude Code uses any of these ahead of a key, and a key ahead of a sign-in.
+      without: [
+        "ANTHROPIC_AUTH_TOKEN",
+        "CLAUDE_CODE_USE_BEDROCK",
+        "CLAUDE_CODE_USE_VERTEX",
+        "CLAUDE_CODE_USE_FOUNDRY",
+      ],
+      home: null,
+      countsIn: "USD",
+    },
   },
   {
     id: "codex",
     label: "Codex",
     launch: ["npx", "-y", "@zed-industries/codex-acp@0.16"],
     keys: ["OPENAI_API_KEY", "CODEX_API_KEY"],
+    // This adapter only takes a key by signing the person's own Codex in with it, and never says what it spends.
+    takesKey: null,
   },
   {
     id: "gemini",
     label: "Gemini",
     launch: ["npx", "-y", "@google/gemini-cli@0.72", "--acp"],
     keys: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+    takesKey: {
+      variable: "GEMINI_API_KEY",
+      without: [],
+      // It uses whichever way in its settings name, however its key is set.
+      home: {
+        variable: "GEMINI_CLI_HOME",
+        files: {
+          ".gemini/settings.json": '{"security":{"auth":{"selectedType":"gemini-api-key"}}}',
+        },
+      },
+      countsIn: "tokens",
+    },
   },
   // Qwen Code talks to any OpenAI-compatible provider (DeepSeek, OpenRouter, a
   // local model), set up as Qwen Code reads it, so it is only ever chosen.
@@ -39,6 +69,7 @@ export const knownAgents: readonly KnownAgent[] = [
     label: "Qwen Code",
     launch: ["npx", "-y", "@qwen-code/qwen-code@0.29", "--acp"],
     keys: [],
+    takesKey: null,
   },
 ];
 

@@ -7,6 +7,7 @@ import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
 import { island } from "../ground/town/town.test-utils";
+import type { KeyRing } from "../keys/keyRing";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";
@@ -82,6 +83,7 @@ export const startRunner = (
   undo?: UndoWork,
   merge?: MergeWork,
   brief?: () => Promise<StoredBrief | null>,
+  keys?: KeyRing,
 ) => {
   const runs: {
     launch: readonly string[];
@@ -118,6 +120,7 @@ export const startRunner = (
     brief,
     emptyFolder: async () => "/empty",
     turns,
+    keys,
     undo,
     merge,
     agent,

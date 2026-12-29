@@ -1,5 +1,7 @@
 import { RequestError } from "@agentclientprotocol/sdk";
 
+import type { AgentKey } from "../keys/agentKeys";
+
 /** JSON-RPC's code for a request an agent refuses until someone signs in to it. */
 const authRequired = -32000;
 
@@ -21,14 +23,18 @@ const reasonIn = ({ message, data }: RequestError): string => {
  * The two need telling apart: an agent that answers is still running, as one
  * at its usage limit is, so waiting for it to exit to learn what went wrong
  * would leave its critter at work for good.
+ *
+ * `key` is the person's key it was given, if any, so they know which to mend.
  */
-export const agentFailure = (error: unknown): string | null => {
+export const agentFailure = (error: unknown, key?: AgentKey | null): string | null => {
   if (!(error instanceof RequestError)) {
     return null;
   }
 
   if (error.code === authRequired) {
-    return "The agent needs signing in: set its API key, or sign in to it once on its own.";
+    return key == null
+      ? "The agent needs signing in: set its API key, or sign in to it once on its own."
+      : `The agent couldn't sign in with “${key.name}”. Check that API key still works, or add it again.`;
   }
 
   const reason = reasonIn(error);
