@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 
 import type { KnownAgent, WorkState } from "@cribbit/crib/agents";
+import type { SpendLedger } from "@cribbit/crib/spending";
 
 import type { BeyondTasks } from "./rememberedCheckouts";
 import type { PluginSignInsHere } from "./thisComputer";
@@ -43,6 +44,8 @@ export type Checkouts = {
   readonly beyondTasks: BeyondTasks;
   /** Changes what the agents here do beyond their tasks, with no task cut short. */
   readonly setBeyondTasks: (beyond: BeyondTasks) => void;
+  /** What every agent on this computer has cost, its terminals' included. */
+  readonly spending: Pick<SpendLedger, "read">;
   /** Signing this computer in to the crib's plugins, for the agents here. */
   readonly plugins: PluginSignInsHere;
 };

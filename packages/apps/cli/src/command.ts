@@ -1,4 +1,5 @@
 import { largestCrew } from "@cribbit/crib";
+import { isMonth } from "@cribbit/crib/spending";
 import { limits } from "@cribbit/models";
 
 import { mostAgentsAtOnce } from "./agents/agentTurns";
@@ -32,6 +33,11 @@ export type Command =
       /** How many agents this computer may run at once, `null` for any number; left out to say. */
       readonly atOnce?: number | null;
     }
+  | {
+      readonly kind: "spending";
+      /** The month to add up, such as `2026-11`; left out for this one. */
+      readonly month?: string;
+    }
   | { readonly kind: "help" }
   | { readonly kind: "wrong"; readonly message: string };
 
@@ -61,6 +67,9 @@ export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task f
                           Let at most n agents work at once on this computer,
                           whichever checkouts and crews they're in; the rest
                           wait their turn (cribbit agents limit off for any)
+  cribbit spending        Add up what this computer's agents cost this month, by
+                          agent, by critter and by what they were called for
+                          (cribbit spending 2026-11 for another month)
   cribbit mcp --crib <id> --critter <id>
                           Serve the crib's tools to an agent over MCP, for
                           wiring one up by hand (the terminal hosts them for
@@ -168,6 +177,17 @@ const agentsCommand = (args: readonly string[]): Command => {
     : { kind: "agents", atOnce };
 };
 
+/** Reads `cribbit spending`'s arguments: this month, or the one it names. */
+const spendingCommand = (args: readonly string[]): Command => {
+  if (args.length === 0) {
+    return { kind: "spending" };
+  }
+
+  return args.length === 1 && isMonth(args[0])
+    ? { kind: "spending", month: args[0] }
+    : { kind: "wrong", message: "Say which month: cribbit spending 2026-11" };
+};
+
 /**
  * Reads the terminal app's arguments. Anything that isn't an option is the
  * task, so `cribbit fix the flaky test` works without quotes.
@@ -187,6 +207,10 @@ export const readCommand = (args: readonly string[]): Command => {
 
   if (args[0] === "agents") {
     return agentsCommand(args.slice(1));
+  }
+
+  if (args[0] === "spending") {
+    return spendingCommand(args.slice(1));
   }
 
   if (args.includes("--help") || args.includes("-h")) {

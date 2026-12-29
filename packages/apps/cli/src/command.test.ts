@@ -127,6 +127,18 @@ describe("readCommand", () => {
     });
   });
 
+  it("reads adding up what this month's calls cost, or another month's", () => {
+    expect(readCommand(["spending"])).toEqual({ kind: "spending" });
+    expect(readCommand(["spending", "2026-11"])).toEqual({ kind: "spending", month: "2026-11" });
+
+    for (const wrong of [["november"], ["2026-13"], ["2026-11", "2026-12"]]) {
+      expect(readCommand(["spending", ...wrong])).toEqual({
+        kind: "wrong",
+        message: "Say which month: cribbit spending 2026-11",
+      });
+    }
+  });
+
   it("reads saying or setting how many agents work at once on this computer", () => {
     expect(readCommand(["agents"])).toEqual({ kind: "agents" });
     expect(readCommand(["agents", "limit", "4"])).toEqual({ kind: "agents", atOnce: 4 });

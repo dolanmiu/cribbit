@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 
 import type { AgentOutcome, AgentTask, AgentTurns, Machine, SignedIn } from "@cribbit/crib/agents";
 import type { ReadPlugins, RelayPlugins } from "@cribbit/crib/plugins";
+import type { SpendLedger } from "@cribbit/crib/spending";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 /** Where this computer stands with one of the crib's plugins. */
@@ -69,6 +70,8 @@ export type ThisComputer = {
    * so the limit someone sets holds for them all. Each task waits for one.
    */
   readonly turns: AgentTurns;
+  /** What every agent on this computer has cost, its terminals' included, call by call. */
+  readonly spending: SpendLedger;
   /** How many agents may work at once on this computer, `null` for any number. */
   readonly agentsAtOnce: () => Promise<number | null>;
   /** Sets how many agents may work at once, for every runner here from its next task. */

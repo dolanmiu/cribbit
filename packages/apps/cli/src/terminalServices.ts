@@ -12,6 +12,7 @@ import type {
   Workplaces,
 } from "@cribbit/crib/agents";
 import type { ReadPlugins, RelayPlugins } from "@cribbit/crib/plugins";
+import type { SpendLedger } from "@cribbit/crib/spending";
 import type { HostCribTools } from "@cribbit/crib/tools";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
@@ -36,6 +37,8 @@ export type TerminalServices = {
    * it, which each task waits for. Left out, every task starts when it's next.
    */
   readonly turns?: AgentTurns;
+  /** This computer's record of what its agents cost, which each call is written down in. */
+  readonly spending?: Pick<SpendLedger, "add">;
   /** Hosts the crib's tools here for the critter's agent, as `HostCribTools` says. */
   readonly hostCribTools: HostCribTools;
   /**

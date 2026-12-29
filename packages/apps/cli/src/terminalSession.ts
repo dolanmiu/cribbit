@@ -235,6 +235,7 @@ export const startTerminal = (
         agent: services.agent,
         runAgent: services.runAgent,
         turns: services.turns,
+        spending: services.spending,
         hostCribTools: services.hostCribTools,
         plugins: () => plugins,
         signIntoPlugins: services.signIntoPlugins,

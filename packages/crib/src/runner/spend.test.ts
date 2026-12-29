@@ -46,7 +46,7 @@ describe("spendOf", () => {
     const total = spendOf(tasks, "pip");
 
     expect(total).toEqual({
-      tasks: 3,
+      count: 3,
       seconds: 1860,
       tokens: 1500,
       costs: [
@@ -55,6 +55,6 @@ describe("spendOf", () => {
       ],
     });
     expect(totalWords(total)).toBe("3 tasks: 31 min, 1.5k tokens, $0.75, and 3 credits");
-    expect(spendOf(tasks, "nobody")).toEqual({ tasks: 0, seconds: 0, tokens: null, costs: [] });
+    expect(spendOf(tasks, "nobody")).toEqual({ count: 0, seconds: 0, tokens: null, costs: [] });
   });
 });

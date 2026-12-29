@@ -12,6 +12,7 @@
     "./firestore/read": "./src/firestore/readCrib.ts",
     "./ground": "./src/ground/index.ts",
     "./plugins": "./src/plugins/index.ts",
+    "./spending": "./src/spending/index.ts",
     "./tools": "./src/tools/index.ts",
     "./testing/fakeFirestore": "./src/firestore/fakeFirestore.test-utils.ts",
     "./testing/seedCrib": "./src/firestore/seedCrib.test-utils.ts",

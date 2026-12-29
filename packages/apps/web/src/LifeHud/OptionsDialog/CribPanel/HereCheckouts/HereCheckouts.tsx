@@ -10,6 +10,7 @@ import type { RunningPlace } from "../../../../crib/runner/whereCrittersRun";
 import { AgentsAtOnce } from "./AgentsAtOnce/AgentsAtOnce";
 import { BeyondTasksSetting } from "./BeyondTasksSetting/BeyondTasksSetting";
 import { CrewSize } from "./CrewSize/CrewSize";
+import { SpendingHere } from "./SpendingHere/SpendingHere";
 
 import "./hereCheckouts.css";
 
@@ -116,6 +117,8 @@ export const HereCheckouts = ({ places }: HereCheckoutsProps) => {
       )}
 
       <BeyondTasksSetting beyond={checkouts.beyondTasks} onChange={checkouts.setBeyondTasks} />
+
+      <SpendingHere spending={checkouts.spending} />
 
       {list.length > 0 && (
         <ul className="crib-panel__places">

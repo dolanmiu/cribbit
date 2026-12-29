@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { vi } from "vitest";
 
 import type { AgentTurns, Machine } from "@cribbit/crib/agents";
+import type { SpendEntry, SpendLedger } from "@cribbit/crib/spending";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { CribSnapshot } from "../crib/cribSnapshot";
@@ -72,6 +73,10 @@ export const fakeComputer = (folders: string[] = [burrow]) => {
     worktreesFolder: vi.fn(async (home: string) => `${worktreesFolder}/${home}`),
     chatFolder: vi.fn(async () => chatFolder),
     turns: { take: vi.fn<AgentTurns["take"]>(async () => giveBack) },
+    spending: {
+      add: vi.fn<SpendLedger["add"]>(async () => {}),
+      read: vi.fn<SpendLedger["read"]>(async (): Promise<SpendEntry[]> => []),
+    },
     agentsAtOnce: vi.fn(async (): Promise<number | null> => 4),
     setAgentsAtOnce: vi.fn<ThisComputer["setAgentsAtOnce"]>(async () => {}),
   } satisfies ThisComputer;

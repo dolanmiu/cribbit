@@ -483,6 +483,14 @@ the terminal's `--no-chats` and `--no-refresh` do, since each is an agent's turn
 The choice is this computer's, kept in the window's storage (`cribbit:beyondTasks`), and changes
 the running checkouts at once, cutting no task short.
 
+**Cost in** this month adds up what every agent on the computer has cost, its terminals' included,
+split by agent, by critter or by what each call was for. It's what `cribbit spending` says (see
+[the CLI](./cli.md#what-your-agents-cost)), read from the same files through the app's Rust side.
+`startCrewmate` meters every call its critter's agent makes (`metered` in
+`@cribbit/crib/spending`), so the small ones, such as chats, count beside the tasks. None of it
+goes to the crib: a task's own cost is there for the household to see, but the computer's bill is
+its person's.
+
 ### Answering from the meadow
 
 The terminal asks in the crib as well as on its own screen, so anyone in the crib can unblock an

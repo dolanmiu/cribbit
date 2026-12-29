@@ -6,6 +6,7 @@ import { join } from "node:path";
 
 import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
 import { createPluginRelay, createPluginSignIns, createSourceReader } from "@cribbit/crib/plugins";
+import { ledgerIn } from "@cribbit/crib/spending";
 import { cribToolsOn } from "@cribbit/crib/tools";
 
 import { startBrowserSignIn } from "./account/browserSignIn";
@@ -33,6 +34,8 @@ import { runPluginsCommand } from "./plugins/pluginsCommand";
 import { signInToPlugin } from "./plugins/signInToPlugin";
 import { connectFirebase, sessionFile } from "./services/firebase";
 import { readSettings } from "./settings";
+import { runSpendingCommand } from "./spending/spendingCommand";
+import { spendingFiles, spendingFolder } from "./spending/spendingFiles";
 import {
   startTerminal,
   type Steered,
@@ -51,6 +54,7 @@ const run = async (args: readonly string[]): Promise<number> => {
 
   const logins = pluginLogins(pluginLoginsFile(settings.configDir));
   const signIns = createPluginSignIns({ logins, now: Date.now });
+  const spending = ledgerIn(spendingFiles(spendingFolder(settings.configDir)));
 
   if (command.kind === "signOut") {
     await forgetSession(sessionFile(settings.configDir));
@@ -63,6 +67,14 @@ const run = async (args: readonly string[]): Promise<number> => {
     return runAgentsCommand(command, {
       file: agentsFile(settings.configDir),
       folder: turnsFolder(settings.configDir),
+      print: (line) => console.log(line),
+    });
+  }
+
+  if (command.kind === "spending") {
+    return runSpendingCommand(command, {
+      ledger: spending,
+      now: Date.now,
       print: (line) => console.log(line),
     });
   }
@@ -135,6 +147,7 @@ const run = async (args: readonly string[]): Promise<number> => {
         settings: () => readAgentsSettings(agentsFile(settings.configDir)),
         folder: turnsFolder(settings.configDir),
       }),
+      spending,
       hostCribTools: (who, errands, readSources) =>
         hostTools("cribbit", cribToolsOn(firebase.db, who, errands, readSources)),
       signIntoPlugins: signIns.attach,

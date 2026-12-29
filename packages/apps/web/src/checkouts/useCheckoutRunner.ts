@@ -52,6 +52,8 @@ export type CheckoutRunnerOptions = {
   readonly chatFolder: ThisComputer["chatFolder"];
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: ThisComputer["turns"];
+  /** This computer's record of what its agents cost, which each call is written down in. */
+  readonly spending?: ThisComputer["spending"];
   /** Whether the agent chats on the bench and asks for refreshes, changed without a restart. */
   readonly beyondTasks: BeyondTasks;
   /** Hears what each of the checkout's crew's agents is up to, by critter, for the Crib page to show. */
@@ -105,6 +107,7 @@ export const useCheckoutRunner = ({
   worktreesFolder,
   chatFolder,
   turns,
+  spending,
   beyondTasks,
   onWork,
 }: CheckoutRunnerOptions): void => {
@@ -182,6 +185,7 @@ export const useCheckoutRunner = ({
         agent,
         runAgent,
         turns,
+        spending,
         hostCribTools,
         plugins: () => latest.current.plugins,
         signIntoPlugins,
@@ -270,5 +274,6 @@ export const useCheckoutRunner = ({
     worktreesFolder,
     chatFolder,
     turns,
+    spending,
   ]);
 };

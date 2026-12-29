@@ -13,9 +13,10 @@ import type { HomePlan } from "../ground/town/homePlan";
 import type { PluginRelay, RelayPlugins } from "../plugins/pluginRelay";
 import type { ReadPlugins } from "../plugins/sourceReader";
 import type { RunnerIdentity } from "../runner/runnerDuties";
+import type { CallKind, SpendLedger } from "../spending/ledger";
+import { metered, type RunAgent } from "../spending/metered";
 import type { HostCribTools } from "../tools/cribToolsOn";
 import type { ReadSources } from "../views/sourceTrouble";
-import type { AgentOutcome, AgentTask } from "./agentTask";
 import type { AgentTurns } from "./agentTurns";
 import { startAnswering } from "./answering";
 import { startHiring } from "./hiring";
@@ -64,7 +65,9 @@ export type CrewmateOptions = {
   /** What a critter does with its own time. Without it, and `emptyFolder`, it only sees to its needs. */
   readonly ownTime?: OwnTimeMeans;
   readonly agent: AgentChoice;
-  readonly runAgent: (launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>;
+  readonly runAgent: RunAgent;
+  /** Where what each call of its agent cost is written down. Without it, only its tasks say. */
+  readonly spending?: Pick<SpendLedger, "add">;
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: AgentTurns;
   readonly hostCribTools: HostCribTools;
@@ -125,6 +128,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     options.signInNote ??
     ((name: string) => `${name} needs you to sign in before agents can use it.`);
   let relay: PluginRelay | null = null;
+  let name = crewmate.name;
 
   const noteOnce = (line: string): void => {
     if (!told.has(line)) {
@@ -132,6 +136,18 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
       taskRunner.note(line);
     }
   };
+
+  /** Its agent, with each call written down as one of `kind`. */
+  const runAgentFor = (kind: CallKind): RunAgent =>
+    options.spending === undefined
+      ? options.runAgent
+      : metered(options.runAgent, kind, {
+          ledger: options.spending,
+          cribId,
+          critterId: crewmate.id,
+          critter: () => name,
+          onProblem: (error) => noteOnce(`Couldn't write down what that cost: ${messageOf(error)}`),
+        });
 
   /** Hangs up on the plugins the last task used. */
   const stopRelay = async (): Promise<void> => {
@@ -197,7 +213,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
 
       return [...own, ...(await relayed(own))];
     },
-    runAgent: options.runAgent,
+    runAgent: runAgentFor("task"),
     turns: options.turns,
     writes: options.writes,
     tasks: options.tasks,
@@ -244,7 +260,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           uid,
           runnerId: options.runner.id,
           launch,
-          runAgent: options.runAgent,
+          runAgent: runAgentFor("answer"),
           emptyFolder,
           consults,
           memory: () => memories.read(cribId, crewmate.id),
@@ -261,7 +277,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           uid,
           runnerId: options.runner.id,
           launch,
-          runAgent: options.runAgent,
+          runAgent: runAgentFor("hire"),
           emptyFolder,
           hires,
           brief: (critterId) => briefs.read(cribId, critterId),
@@ -276,12 +292,11 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           uid,
           runnerId: options.runner.id,
           launch,
-          runAgent: options.runAgent,
+          runAgent: runAgentFor("schedule"),
           emptyFolder,
           schedules,
           onNote: taskRunner.note,
         });
-  let name = crewmate.name;
   const onItsOwn =
     ownTime === undefined || emptyFolder === undefined
       ? null
@@ -292,7 +307,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
           uid,
           runner: options.runner,
           launch,
-          runAgent: options.runAgent,
+          runAgent: runAgentFor("ownTime"),
           emptyFolder,
           role: async () =>
             roleOffWork(name, (await briefs?.read(cribId, crewmate.id)) ?? null, uid),

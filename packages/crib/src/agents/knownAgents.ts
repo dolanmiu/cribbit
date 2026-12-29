@@ -42,6 +42,10 @@ export const knownAgents: readonly KnownAgent[] = [
   },
 ];
 
+/** The known agent `launch` starts, or `null` for one of the person's own. */
+export const agentStartedBy = (launch: readonly string[]): KnownAgent | null =>
+  knownAgents.find((known) => known.launch.join(" ") === launch.join(" ")) ?? null;
+
 /** The agent a runner runs tasks with, or why it has none. */
 export type AgentChoice =
   | { readonly kind: "chosen"; readonly label: string; readonly launch: readonly string[] }
