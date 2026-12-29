@@ -49,7 +49,7 @@ describe("cribbit spending", () => {
         spent: { seconds: 5, tokens: 900, cost: { amount: 0.02, currency: "USD" } },
       }),
     );
-    await ledger().add(call({ agent: "codex", spent: { seconds: 60, tokens: 4000, cost: null } }));
+    await ledger().add(call({ agent: "gemini", spent: { seconds: 60, tokens: 4000, cost: null } }));
 
     expect(await run()).toEqual({
       code: 0,
@@ -59,7 +59,7 @@ describe("cribbit spending", () => {
         "",
         "By agent",
         "  Claude  2 calls: 12 min, 49k tokens, and $0.86",
-        "  Codex   1 call: 1 min and 4k tokens",
+        "  Gemini  1 call: 1 min and 4k tokens",
         "",
         "By critter",
         "  burrow  3 calls: 13 min, 53k tokens, and $0.86",

@@ -316,7 +316,7 @@ What this computer's agents cost in December 2026
 
 By agent
   Claude  30 calls: 1 h 8 min, 1.1M tokens, and $4.10
-  Codex   4 calls: 12 min and 96k tokens
+  Gemini  4 calls: 12 min and 96k tokens
 ```
 
 It counts **every** call, not only tasks: what a critter does with its own time, its chats, its
@@ -327,8 +327,8 @@ to the crib. Months are in UTC.
 
 The numbers are what each agent says over ACP, so they're a close guide rather than a bill:
 
-- An agent may give tokens but no price, or nothing at all, as when it crashes. A line under the
-  total says how many calls it leaves out.
+- Claude gives a price, Gemini gives tokens but no price, and Codex gives neither for now. Any
+  agent that crashes says nothing. A line under the total says how many calls it leaves out.
 - An agent working through a subscription rather than an API key may still say what its work would
   have cost.
 - Whatever else uses the same key, outside Cribbit, isn't counted. Your provider's own page has the

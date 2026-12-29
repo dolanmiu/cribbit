@@ -36,7 +36,7 @@ describe("what this computer's agents cost", () => {
         kind: "ownTime",
         critterId: "fern",
         critter: "Fern",
-        agent: "codex",
+        agent: "gemini",
         spent: { seconds: 5, tokens: 900, cost: null },
       }),
     ]);

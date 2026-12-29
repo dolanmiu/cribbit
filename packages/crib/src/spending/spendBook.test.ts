@@ -25,7 +25,7 @@ describe("spendBook", () => {
       critter: "Fern",
       spent: { seconds: 30, tokens: 9000, cost: usd(3) },
     }),
-    call({ agent: "codex", spent: { seconds: 90, tokens: 50_000, cost: null } }),
+    call({ agent: "gemini", spent: { seconds: 90, tokens: 50_000, cost: null } }),
     call({ agent: null, critter: "Pippin", spent: { seconds: 1, tokens: null, cost: null } }),
   ]);
 
@@ -33,7 +33,7 @@ describe("spendBook", () => {
     expect(book.total).toMatchObject({ count: 5, tokens: 60_100, costs: [usd(4.05)] });
     expect(book.byAgent.map(({ name, total }) => [name, total.count])).toEqual([
       ["Claude", 3],
-      ["Codex", 1],
+      ["Gemini", 1],
       ["Your own agent", 1],
     ]);
     expect(book.byKind.map(({ name }) => name)).toEqual(["Tasks", "Their own time and chats"]);
