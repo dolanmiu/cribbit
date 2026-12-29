@@ -242,6 +242,13 @@ Crypto, which both have too.
   `poseAtPiece` and `poseInYard` say where a critter stands there and what
   it does. `furniture/pluginPieces.ts` guesses which piece a plugin's tools
   belong at (`likelyPieceFor`), from its name and address.
+- `spending/` (imported as `@cribbit/crib/spending`) is what a computer's
+  agents have cost. `startCrewmate` runs each kind of call through `metered`,
+  **so a new kind of call must go through it too** (`runAgentFor`), and each
+  is a line in a `SpendLedger`, which `ledgerIn` keeps in files the terminal
+  and the desktop app both append to, a file to a month. `spendBook` adds a
+  month up and says what the total leaves out. It's the person's own bill, so
+  it stays on their computer and never goes to the crib.
 - `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
   checkout works through its critter's tasks with an AI agent, as a client of
   the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.

@@ -86,26 +86,19 @@ export const spendWords = ({ seconds, tokens, cost }: TaskSpend): string =>
     ...(cost === null ? [] : [costWords(cost)]),
   ]);
 
-/** What a critter's work has cost so far, added up across the tasks that say. */
+/** What some work has cost, added up. */
 export type SpendTotal = {
-  /** How many of its tasks say what they cost. */
-  readonly tasks: number;
+  /** How many pieces of work it adds up. */
+  readonly count: number;
   readonly seconds: number;
-  /** Tokens across the tasks whose agents said, or `null` if none did. */
+  /** Tokens across the work whose agents said, or `null` if none did. */
   readonly tokens: number | null;
   /** The cost in each currency the agents gave, since two can't be added together. */
   readonly costs: readonly SpendCost[];
 };
 
-/**
- * What a critter's agents' work has cost, across every task of its that
- * says, so a household can spot an expensive critter as well as an
- * expensive task. Each try at some work is a task of its own, counted once.
- */
-export const spendOf = (tasks: readonly QueuedTask[], critterId: string): SpendTotal => {
-  const spent = tasks.flatMap((task) =>
-    task.critterId === critterId && task.spent !== null ? [task.spent] : [],
-  );
+/** What `spent` comes to, keeping each currency apart. */
+export const addUp = (spent: readonly TaskSpend[]): SpendTotal => {
   const told = spent.flatMap(({ tokens }) => (tokens === null ? [] : [tokens]));
   const costs = new Map<string, number>();
 
@@ -116,16 +109,31 @@ export const spendOf = (tasks: readonly QueuedTask[], critterId: string): SpendT
   });
 
   return {
-    tasks: spent.length,
+    count: spent.length,
     seconds: spent.reduce((sum, { seconds }) => sum + seconds, 0),
     tokens: told.length === 0 ? null : told.reduce((sum, tokens) => sum + tokens, 0),
     costs: [...costs].map(([currency, amount]) => ({ amount, currency })),
   };
 };
 
-/** A critter's total, as one phrase: "3 tasks: 1 h 20 min, 210k tokens, and $3.10". */
-export const totalWords = ({ tasks, seconds, tokens, costs }: SpendTotal): string =>
-  `${tasks} ${tasks === 1 ? "task" : "tasks"}: ` +
+/**
+ * What a critter's agents' work has cost, across every task of its that
+ * says, so a household can spot an expensive critter as well as an
+ * expensive task. Each try at some work is a task of its own, counted once.
+ */
+export const spendOf = (tasks: readonly QueuedTask[], critterId: string): SpendTotal =>
+  addUp(
+    tasks.flatMap((task) =>
+      task.critterId === critterId && task.spent !== null ? [task.spent] : [],
+    ),
+  );
+
+/** A total, as one phrase, counting its `noun`s: "3 tasks: 1 h 20 min, 210k tokens, and $3.10". */
+export const totalWords = (
+  { count, seconds, tokens, costs }: SpendTotal,
+  noun: "task" | "call" = "task",
+): string =>
+  `${count} ${noun}${count === 1 ? "" : "s"}: ` +
   inWords.format([
     timeWords(seconds),
     ...(tokens === null ? [] : [tokenWords(tokens)]),

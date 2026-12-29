@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
 import { createFreeWillStore } from "@cribbit/crib/firestore";
+import type { SpendLedger } from "@cribbit/crib/spending";
 import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
 import { freeWillSettings } from "@cribbit/models";
 
@@ -54,14 +55,18 @@ describe("a terminal whose critter has nothing to do", () => {
         const choice = /(\d+)\. Watching the television/u.exec(prompt)?.[1];
         const said = JSON.stringify({ choice: Number(choice), thought: "Feet up." });
 
-        return { ok: true, summary: said, said };
+        const cost = { amount: 0.01, currency: "USD" };
+
+        return { ok: true, summary: said, said, spent: { tokens: 300, cost } };
       },
     );
+    const add = vi.fn<SpendLedger["add"]>(async () => {});
 
     start(
       fakeServices(account, {
         agent: { kind: "chosen", label: "Claude", launch: ["claude-acp"] },
         runAgent,
+        spending: { add },
       }).services,
     );
     await settle();
@@ -89,6 +94,14 @@ describe("a terminal whose critter has nothing to do", () => {
         mcpServers: [],
         villageToolsOnly: true,
         thinksLittle: true,
+      }),
+    );
+    // Nobody asked for it by name, so what it cost is written down with the rest.
+    expect(add).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        critterId: checkout.home,
+        kind: "ownTime",
+        spent: expect.objectContaining({ tokens: 300, cost: { amount: 0.01, currency: "USD" } }),
       }),
     );
   });

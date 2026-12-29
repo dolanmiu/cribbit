@@ -80,6 +80,10 @@ Three.js into the CLI.
   `counting` directory locks out the rest, up to `agents.json`'s `atOnce`
   (`cribbit agents limit`, run by `agentsCommand`). A turn whose process has
   ended is freed by the next runner to count.
+- `spending/` keeps what this computer's agents cost, for the shared
+  `ledgerIn` (`@cribbit/crib/spending`), in the config folder's `spending`, a
+  file to a month that every runner here appends to, and `spendingCommand`
+  adds one up for `cribbit spending`.
 - The crib's own tools for an agent live in `@cribbit/crib/tools`, shared
   with the desktop app, and the terminal hosts them itself, over its own
   connection to the crib. `agents/toolsListener` listens on `127.0.0.1` for

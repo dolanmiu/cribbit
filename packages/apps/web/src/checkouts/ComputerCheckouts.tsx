@@ -167,6 +167,7 @@ export const ComputerCheckouts = ({
         rememberBeyondTasks(beyond);
         setBeyondTasks(beyond);
       },
+      spending: computer.spending,
       plugins: computer.pluginSignIns,
     }),
     [list, work, problem, agent, add, atOnce, limitAgents, beyondTasks],
@@ -192,6 +193,7 @@ export const ComputerCheckouts = ({
           key={checkout.home}
           onWork={(critterId, state) => setWork((before) => ({ ...before, [critterId]: state }))}
           runAgent={computer.runAgent}
+          spending={computer.spending}
           turns={computer.turns}
         />
       ))}

@@ -79,3 +79,34 @@
 .here-checkouts__choice input {
   accent-color: var(--primary);
 }
+
+.here-checkouts__total {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.here-checkouts__costs {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.here-checkouts__cost {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.here-checkouts__cost dt {
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.here-checkouts__cost dd {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}

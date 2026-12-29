@@ -218,6 +218,6 @@ export const taskList = (
     inHand:
       open.find((task) => (isUnderWay(task.state) || isPaused(task)) && task.stop === null)?.id ??
       null,
-    spent: total.tasks === 0 ? null : totalWords(total),
+    spent: total.count === 0 ? null : totalWords(total),
   };
 };

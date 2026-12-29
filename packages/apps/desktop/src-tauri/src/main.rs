@@ -10,6 +10,7 @@ mod outside_links;
 mod plugin_logins;
 mod plugin_sign_in;
 mod sign_in;
+mod spending;
 
 use tauri::{Manager, RunEvent, WebviewWindowBuilder};
 
@@ -54,6 +55,8 @@ fn main() {
             agent_turns::give_agent_turn,
             agent_turns::agents_at_once,
             agent_turns::set_agents_at_once,
+            spending::add_spending,
+            spending::read_spending,
         ])
         .setup(|app| {
             // Asked for now, so the first agent doesn't wait on the person's shell.
