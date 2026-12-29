@@ -15,7 +15,26 @@ export type KnownAgent = {
   readonly keys: readonly string[];
   /** How it's given a key added to Cribbit, or `null` for one that can't be yet. */
   readonly takesKey: TakesKey | null;
+  /**
+   * The mode it's kept in so that it asks before it changes anything, for an
+   * agent that starts out deciding for itself, or `null` for one that asks.
+   */
+  readonly asksIn: string | null;
 };
+
+/**
+ * What Codex reads in the folder a key of its own gets. It holds its sign-in
+ * in memory, and keeps the key out of the copy it makes of its shell and out
+ * of the commands it runs, so the key is only ever in Cribbit's own file.
+ */
+const codexConfig = `cli_auth_credentials_store = "ephemeral"
+
+[features]
+shell_snapshot = false
+
+[shell_environment_policy]
+exclude = ["CODEX_API_KEY"]
+`;
 
 export const knownAgents: readonly KnownAgent[] = [
   {
@@ -32,17 +51,28 @@ export const knownAgents: readonly KnownAgent[] = [
         "CLAUDE_CODE_USE_VERTEX",
         "CLAUDE_CODE_USE_FOUNDRY",
       ],
+      sets: {},
       home: null,
       countsIn: "USD",
     },
+    asksIn: null,
   },
   {
     id: "codex",
     label: "Codex",
-    launch: ["npx", "-y", "@zed-industries/codex-acp@0.16"],
-    keys: ["OPENAI_API_KEY", "CODEX_API_KEY"],
-    // This adapter only takes a key by signing the person's own Codex in with it, and never says what it spends.
-    takesKey: null,
+    launch: ["npx", "-y", "@agentclientprotocol/codex-acp@2.18"],
+    // It would take a key from the shell only by signing the person's own Codex in with it for good.
+    keys: [],
+    takesKey: {
+      variable: "CODEX_API_KEY",
+      // Any of these could have it use another key, or another provider.
+      without: ["OPENAI_API_KEY", "CODEX_ACCESS_TOKEN", "CODEX_CONFIG", "MODEL_PROVIDER"],
+      sets: { DEFAULT_AUTH_REQUEST: '{"methodId":"api-key"}' },
+      home: { variable: "CODEX_HOME", files: { "config.toml": codexConfig } },
+      countsIn: "tokens",
+    },
+    // Left alone, it edits files unasked, and has another agent answer what it would ask.
+    asksIn: "read-only",
   },
   {
     id: "gemini",
@@ -52,6 +82,7 @@ export const knownAgents: readonly KnownAgent[] = [
     takesKey: {
       variable: "GEMINI_API_KEY",
       without: [],
+      sets: {},
       // It uses whichever way in its settings name, however its key is set.
       home: {
         variable: "GEMINI_CLI_HOME",
@@ -61,6 +92,7 @@ export const knownAgents: readonly KnownAgent[] = [
       },
       countsIn: "tokens",
     },
+    asksIn: null,
   },
   // Qwen Code talks to any OpenAI-compatible provider (DeepSeek, OpenRouter, a
   // local model), set up as Qwen Code reads it, so it is only ever chosen.
@@ -70,6 +102,7 @@ export const knownAgents: readonly KnownAgent[] = [
     launch: ["npx", "-y", "@qwen-code/qwen-code@0.29", "--acp"],
     keys: [],
     takesKey: null,
+    asksIn: null,
   },
 ];
 

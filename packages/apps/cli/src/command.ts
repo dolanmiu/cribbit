@@ -73,11 +73,11 @@ export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task f
   cribbit keys            List the API keys added here, and how far through its
                           quota for the month each is
   cribbit keys add <agent> <name>
-                          Add an API key for claude or gemini, asking for it
-                          unseen; it stays on this computer
+                          Add an API key for claude, codex or gemini, asking
+                          for it unseen; it stays on this computer
   cribbit keys quota <name> <amount>
                           Use a key for at most this much a month: dollars for
-                          claude (20), tokens for gemini (5M), or off for any
+                          claude (20), tokens for the others (5M), or off
   cribbit keys first <name>
                           Use a key before that agent's others
   cribbit keys remove <name>
@@ -90,10 +90,11 @@ export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task f
                           wiring one up by hand (the terminal hosts them for
                           its own critter's agent)
 
-An agent needs an API key: added with cribbit keys add, or set in your shell
-(ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY). CRIBBIT_AGENT_COMMAND runs any agent that speaks the Agent
-Client Protocol instead. Chats and looking hooks up again are agent turns as
-well, which cost tokens.`;
+An agent needs an API key, added with cribbit keys add or set in your shell
+(ANTHROPIC_API_KEY or GEMINI_API_KEY), or a sign-in of its own.
+CRIBBIT_AGENT_COMMAND runs any agent that speaks the Agent Client Protocol
+instead. Chats and looking hooks up again are agent turns as well, which cost
+tokens.`;
 
 /** Options that turn something off, and take no value. */
 const switches = ["--no-refresh", "--no-chats"];

@@ -19,10 +19,11 @@ import { openSession } from "./acpSessions";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
 import { keptFrom } from "./onlyLooking";
 import { usableServers } from "./pluginServers";
-import { settleSession } from "./settleSession";
+import { settleSession, type Unsettled } from "./settleSession";
 import { keepSpending } from "./spending";
 import { stepDetail } from "./stepDetail";
-import { type Unanswered, waitAtMost } from "./waitAtMost";
+import { keepSteps, kindOf } from "./steps";
+import { waitAtMost } from "./waitAtMost";
 
 /**
  * What each kind of step an agent takes looks like in the meadow. Deleting
@@ -79,13 +80,17 @@ export const handshakeMs = 3 * 60_000;
  */
 export const cutShortMs = 15_000;
 
-/** How a task went when the agent didn't answer the handshake. */
-const unanswered: Readonly<Record<Unanswered, AgentOutcome>> = {
+/** How a task went when the agent never got as far as starting it. */
+const notStarted: Readonly<Record<Unsettled, AgentOutcome>> = {
   late: {
     ok: false,
     summary: `The agent didn't answer within ${handshakeMs / 60_000} minutes, so it was stopped.`,
   },
   stopped: { ok: false, summary: "Stopped before it finished." },
+  wontAsk: {
+    ok: false,
+    summary: "The agent couldn't be set to ask before it changes anything, so it wasn't started.",
+  },
 };
 
 /** What an agent says only while a turn is under way, which shows it has the prompt. */
@@ -158,6 +163,7 @@ export const runAcpTask = async (
 ): Promise<AgentOutcome> => {
   let said = "";
   const spending = keepSpending();
+  const steps = keepSteps();
   // An agent with only the village's tools has no files to change, as one that only looks doesn't.
   const changesNothing = task.onlyLooks === true || task.villageToolsOnly === true;
   // A session picked up by replaying it: none of it is this try's, but what it had cost counts.
@@ -191,12 +197,14 @@ export const runAcpTask = async (
   };
   const app = client({ name: "cribbit" })
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
+      const step = steps.asked(params);
+
       steering.started = true;
 
-      if (keptFrom(changesNothing, params.toolCall.kind)) {
+      if (keptFrom(changesNothing, step.kind)) {
         const why = task.onlyLooks === true ? "only looking" : "at a writing desk";
 
-        task.report(`Not allowed, ${why}: ${params.toolCall.title ?? params.toolCall.kind}`);
+        task.report(`Not allowed, ${why}: ${step.title ?? step.kind}`);
         return { outcome: chosenOption(params.options, "no") };
       }
 
@@ -206,8 +214,8 @@ export const runAcpTask = async (
         params.options.some((option) => option.kind === kind);
       const answer = await task
         .ask({
-          action: params.toolCall.title ?? params.toolCall.kind ?? "do something",
-          detail: stepDetail(params.toolCall, task.cwd),
+          action: step.title ?? step.kind ?? "do something",
+          detail: stepDetail(step, task.cwd),
           canOnce: offers("allow_once"),
           canAlways: offers("allow_always"),
         })
@@ -227,6 +235,7 @@ export const runAcpTask = async (
     })
     .onNotification(methods.client.session.update, ({ params: { update } }) => {
       task.heard?.();
+      steps.hear(update);
 
       if (replay.on) {
         replay.cost = update.sessionUpdate === "usage_update" ? (update.cost ?? null) : replay.cost;
@@ -246,7 +255,7 @@ export const runAcpTask = async (
       } else if (update.sessionUpdate === "agent_thought_chunk") {
         task.act("thinking");
       } else if (update.sessionUpdate === "tool_call") {
-        const activity = activityOf[update.kind ?? "other"];
+        const activity = activityOf[kindOf(update) ?? "other"];
 
         // What it says after its last step is its account of the task.
         said = "";
@@ -269,7 +278,7 @@ export const runAcpTask = async (
       );
 
       if (typeof started === "string") {
-        return unanswered[started];
+        return notStarted[started];
       }
 
       const { usable, skipped } = usableServers(
@@ -297,7 +306,7 @@ export const runAcpTask = async (
       );
 
       if (typeof session === "string") {
-        return unanswered[session];
+        return notStarted[session];
       }
 
       const { sessionId, resumed } = session;
@@ -312,12 +321,16 @@ export const runAcpTask = async (
       const unsettled = await settleSession(
         connection,
         session,
-        { changesNothing, thinksLittle: task.thinksLittle === true },
+        {
+          asksIn: task.asksIn ?? null,
+          changesNothing,
+          thinksLittle: task.thinksLittle === true,
+        },
         handshake,
       );
 
       if (unsettled !== null) {
-        return unanswered[unsettled];
+        return notStarted[unsettled];
       }
 
       const cancel = (): void => {
@@ -372,7 +385,7 @@ export const runAcpTask = async (
     }
 
     return task.signal.aborted
-      ? unanswered.stopped
+      ? notStarted.stopped
       : { ok: false, summary: failure.slice(0, summaryLength), spent: spending.spent() };
   }
 };

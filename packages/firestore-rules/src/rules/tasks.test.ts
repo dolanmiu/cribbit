@@ -184,7 +184,7 @@ describe("tasks and their reviews", () => {
     const db = signedInAs(environment(), playerUid).firestore();
     const waiting = doc(db, taskPath("t1"));
     const working = doc(db, taskPath("t2"));
-    const session = { id: "session-1", agent: "npx -y @zed-industries/codex-acp@0.16" };
+    const session = { id: "session-1", agent: "npx -y @agentclientprotocol/codex-acp@2.18" };
 
     await assertFails(updateDoc(waiting, { session, updatedAt: serverTimestamp() }));
     await assertFails(

@@ -10,6 +10,8 @@ export type TakesKey = {
   readonly variable: string;
   /** Variables left out, which the agent would use ahead of the key. */
   readonly without: readonly string[];
+  /** Variables set besides, which have the agent use the key. */
+  readonly sets: Readonly<Record<string, string>>;
   /**
    * For an agent that keeps how it signs in within a folder: the variable
    * that names the folder, so each key has one of its own, and the files that
@@ -38,7 +40,7 @@ export const keyUseOf = ({ id, agent, name }: AgentKey): KeyUse => {
     throw new Error(`“${name}” is for an agent this version of Cribbit can't give a key to.`);
   }
 
-  const { variable, without, home } = takes;
+  const { variable, without, sets, home } = takes;
 
-  return { id, variable, without, home };
+  return { id, variable, without, sets, home };
 };

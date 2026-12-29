@@ -21,6 +21,7 @@ import type { HostCribTools } from "../tools/cribToolsOn";
 import type { ReadSources } from "../views/sourceTrouble";
 import type { AgentTurns } from "./agentTurns";
 import { startAnswering } from "./answering";
+import { askingFirst } from "./askingFirst";
 import { startHiring } from "./hiring";
 import type { AgentChoice } from "./knownAgents";
 import { type OwnTimeMeans, startOwnTime } from "./ownTime";
@@ -143,7 +144,8 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
 
   /** Its agent, with each call written down as one of `kind`, and using this computer's keys. */
   const runAgentFor = (kind: CallKind): RunAgent => {
-    const { spending, keys, runAgent } = options;
+    const { spending, keys } = options;
+    const runAgent = askingFirst(options.runAgent);
     const counted =
       spending === undefined
         ? runAgent

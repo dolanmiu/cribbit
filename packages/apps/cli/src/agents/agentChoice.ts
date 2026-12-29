@@ -40,7 +40,7 @@ export const chooseAgent = (
         kind: "none",
         reason:
           "No agent is set up to run tasks. Add an API key with cribbit keys add, set " +
-          "ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY, " +
+          "ANTHROPIC_API_KEY or GEMINI_API_KEY, " +
           `choose one with --agent (${ids}), or run any ACP agent with CRIBBIT_AGENT_COMMAND.`,
       }
     : { kind: "chosen", label: keyed.label, launch: keyed.launch };

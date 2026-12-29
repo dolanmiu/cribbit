@@ -112,19 +112,21 @@ export const environmentWith = async (
   key: AgentKey,
   environment: NodeJS.ProcessEnv,
 ): Promise<NodeJS.ProcessEnv> => {
-  const { variable, without, home } = keyUseOf(key);
+  const { variable, without, sets, home } = keyUseOf(key);
   const kept = (await readKept(configDir)).find(({ id }) => id === key.id);
 
   if (kept === undefined) {
     throw new Error(`“${key.name}” was taken away before its agent could start.`);
   }
 
-  const left = Object.fromEntries(
-    Object.entries(environment).filter(([name]) => !without.includes(name)),
-  );
+  const given = {
+    ...Object.fromEntries(Object.entries(environment).filter(([name]) => !without.includes(name))),
+    ...sets,
+    [variable]: kept.secret,
+  };
 
   if (home === null) {
-    return { ...left, [variable]: kept.secret };
+    return given;
   }
 
   const folder = join(homesFolder(configDir), key.id);
@@ -134,5 +136,5 @@ export const environmentWith = async (
     Object.entries(home.files).map(([path, text]) => writePrivately(join(folder, path), text)),
   );
 
-  return { ...left, [variable]: kept.secret, [home.variable]: folder };
+  return { ...given, [home.variable]: folder };
 };

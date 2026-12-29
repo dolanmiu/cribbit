@@ -5,20 +5,29 @@ import { littleThought } from "./littleThought";
 import { lookingMode } from "./onlyLooking";
 import type { Unanswered } from "./waitAtMost";
 
+/** Why an agent isn't given its task: it never answered, or it couldn't be made to ask first. */
+export type Unsettled = Unanswered | "wontAsk";
+
 /**
  * Settles how a session just opened is to go, before its agent hears the
- * task: in the agent's own mode for changing nothing where the task mustn't,
- * and thinking only a little where the task isn't worth more. An agent that
- * won't be told does the task all the same, since what it asks to change is
- * still refused; one that doesn't answer at all is returned as unanswered.
+ * task: in the mode it must ask in, or in its own mode for changing nothing
+ * where the task mustn't, and thinking only a little where the task isn't
+ * worth more. An agent that must ask first and can't be made to is returned
+ * as such, since it would act unasked. Any other that won't be told does the
+ * task all the same, since what it asks to change is still refused; one that
+ * doesn't answer at all is returned as unanswered.
  */
 export const settleSession = async (
   connection: ClientContext,
   { sessionId, modes, configOptions }: OpenSession,
-  wanted: { readonly changesNothing: boolean; readonly thinksLittle: boolean },
+  wanted: {
+    readonly asksIn: string | null;
+    readonly changesNothing: boolean;
+    readonly thinksLittle: boolean;
+  },
   handshake: <T>(request: Promise<T>) => Promise<T | Unanswered>,
-): Promise<Unanswered | null> => {
-  const modeId = wanted.changesNothing ? lookingMode(modes) : null;
+): Promise<Unsettled | null> => {
+  const modeId = wanted.asksIn ?? (wanted.changesNothing ? lookingMode(modes) : null);
   const thought = wanted.thinksLittle ? littleThought(configOptions) : null;
 
   if (modeId !== null) {
@@ -28,6 +37,10 @@ export const settleSession = async (
 
     if (typeof switched === "string") {
       return switched;
+    }
+
+    if (switched === null && wanted.asksIn !== null) {
+      return "wontAsk";
     }
   }
 

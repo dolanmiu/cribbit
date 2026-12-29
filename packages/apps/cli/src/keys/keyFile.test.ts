@@ -92,6 +92,38 @@ describe("environmentWith", () => {
     await expect(stat(GEMINI_CLI_HOME)).rejects.toThrow("ENOENT");
   });
 
+  it("has Codex use a key without keeping it, or passing it on to what it runs", async () => {
+    const side: AgentKey = { id: "side", name: "Side", agent: "codex", quota: null };
+
+    await keyFile(configDir).save([side], { side: "sk-side" });
+    const environment = await environmentWith(configDir, side, {
+      PATH: "/bin",
+      OPENAI_API_KEY: "sk-shell",
+      CODEX_HOME: "/home/pip/.codex",
+      MODEL_PROVIDER: "elsewhere",
+    });
+    const home = join(configDir, "agent-homes", "side");
+
+    expect(environment).toEqual({
+      PATH: "/bin",
+      CODEX_API_KEY: "sk-side",
+      CODEX_HOME: home,
+      DEFAULT_AUTH_REQUEST: '{"methodId":"api-key"}',
+    });
+    expect(await readFile(join(home, "config.toml"), "utf8")).toBe(
+      [
+        'cli_auth_credentials_store = "ephemeral"',
+        "",
+        "[features]",
+        "shell_snapshot = false",
+        "",
+        "[shell_environment_policy]",
+        'exclude = ["CODEX_API_KEY"]',
+        "",
+      ].join("\n"),
+    );
+  });
+
   it("starts nothing with a key that's gone", async () => {
     await expect(environmentWith(configDir, work, {})).rejects.toThrow(
       "“Work” was taken away before its agent could start.",
