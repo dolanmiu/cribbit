@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -37,7 +37,7 @@ describe("NotifySetting", () => {
     await user.click(screen.getByRole("checkbox", { name: choice }));
 
     expect(notifications.requestPermission).toHaveBeenCalledOnce();
-    expect(screen.getByRole("checkbox", { name: choice })).toBeChecked();
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: choice })).toBeChecked());
 
     unmount();
     render(<NotifySetting />);
@@ -46,7 +46,7 @@ describe("NotifySetting", () => {
 
     await user.click(screen.getByRole("checkbox", { name: choice }));
 
-    expect(screen.getByRole("checkbox", { name: choice })).not.toBeChecked();
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: choice })).not.toBeChecked());
     expect(localStorage.length).toBe(0);
   });
 
@@ -57,10 +57,12 @@ describe("NotifySetting", () => {
 
     await user.click(screen.getByRole("checkbox", { name: choice }));
 
-    expect(screen.getByRole("checkbox", { name: choice })).not.toBeChecked();
     expect(
-      screen.getByText("Notifications are turned off for Cribbit in your browser's settings."),
+      await screen.findByText(
+        "Notifications are turned off for Cribbit in your browser's settings.",
+      ),
     ).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: choice })).not.toBeChecked();
   });
 
   it("can't be turned on where there are no notifications", () => {
