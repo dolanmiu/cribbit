@@ -7,10 +7,12 @@ export const diagramFace = { width: 512, height: 320, title: 40, margin: 14 } as
 
 /**
  * `svg` with its size set from its view box: Mermaid sizes a drawing to fill
- * its page, which an image drawn onto a canvas has none of.
+ * its page, which an image drawn onto a canvas has none of. The rest of its
+ * style stays, since that's where Mermaid names its colours.
  */
 export const sizedSvg = (svg: string): string => {
-  const drawing = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+  const drawing = new DOMParser().parseFromString(svg, "image/svg+xml")
+    .documentElement as unknown as SVGSVGElement;
   const [, , width, height] = (drawing.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
 
   if (!(width > 0 && height > 0)) {
@@ -19,7 +21,7 @@ export const sizedSvg = (svg: string): string => {
 
   drawing.setAttribute("width", String(width));
   drawing.setAttribute("height", String(height));
-  drawing.removeAttribute("style");
+  drawing.style.removeProperty("max-width");
 
   return new XMLSerializer().serializeToString(drawing);
 };
