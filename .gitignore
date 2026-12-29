@@ -10,3 +10,4 @@ coverage/
 !.env.example
 !packages/apps/web/.env.e2e
 *-debug.log
+.DS_Store
