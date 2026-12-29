@@ -2,6 +2,7 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 
 import type { AgentActivity, PermissionAnswer, SpendCost } from "@cribbit/models";
 
+import type { AgentKey } from "../keys/agentKeys";
 import type { AgentSpend } from "./spending";
 
 /** What an agent asks the person before it acts, and the answers it offers. */
@@ -82,6 +83,11 @@ export type AgentTask = {
     /** What the conversation had cost by then, so this try counts only its own work. */
     readonly spentBefore: SpendCost | null;
   };
+  /**
+   * The API key it's to use, `null` for the agent's own sign-in, or left out
+   * where none has been chosen yet.
+   */
+  readonly key?: AgentKey | null;
   /** Hears the session the agent works in, as it opens, so another try can pick it up. */
   readonly onSession?: (sessionId: string) => void;
 };

@@ -2,6 +2,7 @@ import type { McpServer } from "@agentclientprotocol/sdk";
 import { createContext, useContext } from "react";
 
 import type { AgentOutcome, AgentTask, AgentTurns, Machine, SignedIn } from "@cribbit/crib/agents";
+import type { KeyStore } from "@cribbit/crib/keys";
 import type { ReadPlugins, RelayPlugins } from "@cribbit/crib/plugins";
 import type { SpendLedger } from "@cribbit/crib/spending";
 import type { HostCribTools } from "@cribbit/crib/tools";
@@ -70,6 +71,8 @@ export type ThisComputer = {
    * so the limit someone sets holds for them all. Each task waits for one.
    */
   readonly turns: AgentTurns;
+  /** The API keys added on this computer, for its agents and its terminals' to use. */
+  readonly keys: KeyStore;
   /** What every agent on this computer has cost, its terminals' included, call by call. */
   readonly spending: SpendLedger;
   /** How many agents may work at once on this computer, `null` for any number. */

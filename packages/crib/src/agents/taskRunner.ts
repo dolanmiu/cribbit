@@ -7,6 +7,7 @@ import {
   type TaskSpend,
 } from "@cribbit/models";
 
+import type { AgentKey } from "../keys/agentKeys";
 import { partsOf } from "../runner/parts";
 import { launchKey, pickUp } from "../runner/pickingUp";
 import { durationOf, taskEnding } from "../runner/reviews";
@@ -14,7 +15,7 @@ import { spendWords, spentSince } from "../runner/spend";
 import { promptFor } from "../runner/taskPrompt";
 import { nextTask, statusChange } from "../runner/taskQueue";
 import type { QueuedTask, RunningCrib } from "../runningCrib";
-import { keepTurns } from "./agentTurns";
+import { keepReady } from "./agentReady";
 import { createAsking } from "./asking";
 import { watchBreaks } from "./breaks";
 import { createErrands } from "./errands";
@@ -100,16 +101,12 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
   const write = (make: () => Promise<void> | undefined): void => {
     writing = writing.then(make).catch(overtaken);
   };
-  // The next task waits for this computer's turn to run an agent, and stays queued meanwhile.
-  const turns = keepTurns(
-    options.turns,
-    (atOnce) => say(`Waiting its turn: this computer runs ${atOnce} agents at once at most.`),
-    () => {
-      if (latest !== null && !stopped) {
-        look(latest);
-      }
-    },
-  );
+  // The next task waits for a key and this computer's turn to run an agent, and stays queued meanwhile.
+  const agentReady = keepReady(options, say, () => {
+    if (latest !== null && !stopped) {
+      look(latest);
+    }
+  });
   // A task's end keeps what its agent said it did, and work done earns the
   // crib its acorns, as the person whose agent did it.
   const setState = (taskId: string, step: TaskStep): void =>
@@ -172,6 +169,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     crib: RunningCrib,
     task: QueuedTask,
     taskAgent: TaskAgent,
+    key: AgentKey | null,
     signal: AbortSignal,
     steering: Steering,
     limit: TimeLimit,
@@ -199,6 +197,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
           cwd: place?.cwd ?? cwd,
           mcpServers,
           signal,
+          key,
           ask: (question) => {
             quiet.heard();
             watches.pause();
@@ -304,7 +303,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
 
     if (critter?.runner !== runner.id) {
       running?.controller.abort();
-      turns.drop();
+      agentReady.drop();
       return;
     }
 
@@ -325,7 +324,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     settling = settling && critter.status !== "complete";
 
     if (settling || breaks.away(crib)) {
-      turns.drop();
+      agentReady.drop();
       return;
     }
 
@@ -334,12 +333,14 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
     const next = nextTask(crib, critterId, jobs.passesOver);
 
     if (next === null) {
-      turns.drop();
+      agentReady.drop();
       return;
     }
 
-    if (turns.ready()) {
-      const giveBack = turns.use();
+    const using = agentFor(next, agent);
+
+    if (agentReady.ready(using.launch)) {
+      const { giveBack, key } = agentReady.use();
       const controller = new AbortController();
       const steering = createSteering(
         {
@@ -353,8 +354,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       );
       const limit = createTimeLimit(() => controller.abort());
       limit.look(crib.taskLimitMinutes);
-      const using = agentFor(next, agent);
-      const done = take(crib, next, using, controller.signal, steering, limit).finally(() => {
+      const done = take(crib, next, using, key, controller.signal, steering, limit).finally(() => {
         giveBack();
         running = null;
 
@@ -376,7 +376,7 @@ export const createTaskRunner = (options: TaskRunnerOptions): TaskRunner => {
       stopped = true;
       activity.reset();
       errands.stop();
-      turns.drop();
+      agentReady.drop();
       breaks.stop();
 
       running?.controller.abort();

@@ -18,6 +18,7 @@ import {
   type WorkState,
   worktreesOf,
 } from "@cribbit/crib/agents";
+import type { KeyRing } from "@cribbit/crib/keys";
 import { runnerSettings } from "@cribbit/models";
 
 import type { Account } from "../account/account";
@@ -54,6 +55,8 @@ export type CheckoutRunnerOptions = {
   readonly turns?: ThisComputer["turns"];
   /** This computer's record of what its agents cost, which each call is written down in. */
   readonly spending?: ThisComputer["spending"];
+  /** This computer's API keys, each used while it has some of its quota left. */
+  readonly keys?: KeyRing;
   /** Whether the agent chats on the bench and asks for refreshes, changed without a restart. */
   readonly beyondTasks: BeyondTasks;
   /** Hears what each of the checkout's crew's agents is up to, by critter, for the Crib page to show. */
@@ -108,6 +111,7 @@ export const useCheckoutRunner = ({
   chatFolder,
   turns,
   spending,
+  keys,
   beyondTasks,
   onWork,
 }: CheckoutRunnerOptions): void => {
@@ -186,6 +190,7 @@ export const useCheckoutRunner = ({
         runAgent,
         turns,
         spending,
+        keys,
         hostCribTools,
         plugins: () => latest.current.plugins,
         signIntoPlugins,
@@ -275,5 +280,6 @@ export const useCheckoutRunner = ({
     chatFolder,
     turns,
     spending,
+    keys,
   ]);
 };

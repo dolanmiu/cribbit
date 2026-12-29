@@ -90,12 +90,13 @@ const watchExit = (): void => {
 export const startAgent = (
   launch: readonly string[],
   cwd: string,
+  environment: NodeJS.ProcessEnv = process.env,
 ): ChildProcessWithoutNullStreams => {
   const [command, ...args] = launch;
   const child = spawn(command, args, {
     cwd,
     // Git finds the repository from the folder the agent works in, never from the terminal's.
-    env: withoutRepository(process.env),
+    env: withoutRepository(environment),
     stdio: ["pipe", "pipe", "pipe"],
     shell: onWindows,
     detached: !onWindows,

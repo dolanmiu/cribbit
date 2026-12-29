@@ -29,8 +29,8 @@ Click the land to build on it. See [Build mode](./the-meadow.md#build-mode), and
 
 ## 2. Bring a critter home
 
-You need Node.js 24.12 or newer, and an agent's API key in your environment, such as
-`ANTHROPIC_API_KEY` for Claude Code. See the [CLI](./cli.md#agents) for the agents it can run.
+You need Node.js 24.12 or newer, and an agent's API key: in your environment, such as
+`ANTHROPIC_API_KEY` for Claude Code, or added with `cribbit keys add claude Work`. See the [CLI](./cli.md#agents) for the agents it can run.
 
 In the folder you'd like the critter to live in, run the terminal. That can be a project you want help
 with, or an empty folder for a critter that looks after your calendar:

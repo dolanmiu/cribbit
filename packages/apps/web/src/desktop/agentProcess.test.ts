@@ -98,9 +98,30 @@ describe("runAgentProcess", () => {
     expect(tauri.invoke).toHaveBeenCalledWith("start_agent", {
       launch,
       cwd: "/Users/pip/git/burrow",
+      key: null,
       onEvent: expect.any(tauri.Channel),
     });
     expect(tauri.invoke).toHaveBeenLastCalledWith("stop_agent", { agent: 7 });
+  });
+
+  it("tells the Rust side which key to use, and never the key itself", async () => {
+    startFakeAgents();
+    await runAgentProcess(launch, {
+      ...task(),
+      key: { id: "work", name: "Work", agent: "claude", quota: null },
+    });
+
+    expect(tauri.invoke).toHaveBeenCalledWith(
+      "start_agent",
+      expect.objectContaining({
+        key: {
+          id: "work",
+          variable: "ANTHROPIC_API_KEY",
+          without: expect.arrayContaining(["ANTHROPIC_AUTH_TOKEN"]),
+          home: null,
+        },
+      }),
+    );
   });
 
   it("says why when the agent dies before it finishes", async () => {

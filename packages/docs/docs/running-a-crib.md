@@ -483,8 +483,16 @@ the terminal's `--no-chats` and `--no-refresh` do, since each is an agent's turn
 The choice is this computer's, kept in the window's storage (`cribbit:beyondTasks`), and changes
 the running checkouts at once, cutting no task short.
 
+**API keys** lists the keys the computer's agents use, its terminals' too, with a bar for how much of
+its quota for the month each has used. An agent uses its first key until the quota is gone, then the
+next, and with none left its tasks wait (see
+[the CLI](./cli.md#several-api-keys-each-with-a-quota)). `keyRing` in `@cribbit/crib/keys` chooses,
+going by the same files as **Cost in**. A key passes through the window once, as you add it. From then
+on the window only names the key an agent is to use, and the app's Rust side puts it in that agent's
+environment as it starts.
+
 **Cost in** this month adds up what every agent on the computer has cost, its terminals' included,
-split by agent, by critter or by what each call was for. It's what `cribbit spending` says (see
+split by agent, by API key, by critter or by what each call was for. It's what `cribbit spending` says (see
 [the CLI](./cli.md#what-your-agents-cost)), read from the same files through the app's Rust side.
 `startCrewmate` meters every call its critter's agent makes (`metered` in
 `@cribbit/crib/spending`), so the small ones, such as chats, count beside the tasks. None of it

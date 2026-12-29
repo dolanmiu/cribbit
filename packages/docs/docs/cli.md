@@ -238,7 +238,8 @@ computer**, and its crewmates keep their worktrees in the same folder as the ter
 Cribbit doesn't talk to a model itself. It runs an agent that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com) (ACP), the open standard editors such as
 Zed use, so any agent and any provider that has one works. The agent reads its own API key from
-your environment, and the key never leaves your computer.
+your environment, or uses one [you've added to Cribbit](#several-api-keys-each-with-a-quota). Either
+way, the key never goes to the crib.
 
 | Agent       | `--agent` | Key it reads                         | Started with                            |
 | ----------- | --------- | ------------------------------------ | --------------------------------------- |
@@ -248,8 +249,8 @@ your environment, and the key never leaves your computer.
 | Qwen Code   | `qwen`    | its own settings                     | `@qwen-code/qwen-code --acp`            |
 
 Each is started with `npx`, so only the one you use is downloaded, the first time you use it.
-Without `--agent`, the terminal uses the first agent in the table whose key is set. To choose one
-every time, set `CRIBBIT_AGENT` to its name instead.
+Without `--agent`, the terminal uses the agent of the first key you've added, or else the first agent
+in the table whose key is set. To choose one every time, set `CRIBBIT_AGENT` to its name instead.
 
 - **Any other provider.** Qwen Code talks to any OpenAI-compatible API, such as DeepSeek,
   OpenRouter or a model running on your own computer. Set it up with its own settings, then run
@@ -304,10 +305,58 @@ them as soon as another looks. Deciding what to do on its own time and chatting 
 holding one, so one more agent than the limit may work for a moment. The desktop app keeps to the same limit, takes its turns from the same folder, and sets the limit under
 **Agents at once** on its Crib page.
 
+### Several API keys, each with a quota
+
+Add your API keys to Cribbit to share the work between them and cap what each may be used for in a
+month:
+
+```sh
+cribbit keys add claude Work      # asks for the key, without showing it
+cribbit keys quota Work 20        # at most $20 a month
+cribbit keys add claude Home
+```
+
+`cribbit keys` lists them in the order they're used, with how far through its quota each is:
+
+```
+API keys here, used in this order, and what each has been used for in December 2026:
+  Work  Claude  $17.00 of $20.00, 85% (nearly gone)
+  Home  Claude  $3.10, no quota
+```
+
+An agent uses its first key until that key's quota is gone, then the next. Once they're all used up,
+its tasks stay queued, and the terminal says **Waiting for an API key**, until you raise a quota, add
+a key, or the month ends. Its chats and other small calls stop too. It never falls back to your own
+sign-in or a key in your shell, since that would spend what the quota was there to save. You're told
+when a key passes 80% of its quota, and when it's gone. `cribbit keys first <name>` changes the order.
+
+| Agent  | Keys can be added | Its quota is in                                  |
+| ------ | ----------------- | ------------------------------------------------ |
+| Claude | yes               | dollars, such as `20`                            |
+| Gemini | yes               | tokens, such as `5M`, since it gives no price    |
+| Codex  | not yet           | it doesn't say what it uses, so there's no count |
+| Qwen   | not yet           | it keeps its keys in its own settings            |
+
+A quota is a guard against surprises, not a hard limit:
+
+- **It can be overshot.** What a call costs is known only as it ends, so a quota stops the next call
+  and never one under way. Several agents working at once can each go past it.
+- **A call that doesn't say what it cost isn't counted**, such as one whose agent crashed.
+  `cribbit keys` says how many there were.
+- **It only sees Cribbit's own use.** For a limit nothing can pass, set one with your provider too.
+
+Keys are kept in `agent-keys.json` beside the terminal's other files, readable only by you, and as
+plain text, as your shell's profile would hold them. The desktop app shares them, under **API keys**
+on its Crib page. A Gemini key gets a settings folder of its own, in `agent-homes`, since Gemini
+otherwise uses whichever way in you last chose, so it doesn't see the settings in your own
+`~/.gemini`. `cribbit keys remove <name>` forgets a key here, but it works until you revoke it with
+your provider.
+
 ### What your agents cost
 
 `cribbit spending` adds up what the agents on this computer have cost this month: the total, then
-the same split by agent, by critter and by what each call was for, the dearest first.
+the same split by agent, by API key if you've added any, by critter and by what each call was for,
+the dearest first.
 `cribbit spending 2026-11` looks back at another month.
 
 ```
@@ -449,30 +498,36 @@ another critter starts with it then ends straight away, without its agent being 
 
 ## Commands
 
-| Command                           | What it does                                                    |
-| --------------------------------- | --------------------------------------------------------------- |
-| `cribbit`                         | Connects this checkout to your crib and runs its critter        |
-| `cribbit <task>`                  | Gives the critter a task, then runs it                          |
-| `cribbit --agent <name> …`        | Works with that agent rather than the first with a key          |
-| `cribbit --crib <name> …`         | Runs the critter in that crib, for someone in more than one     |
-| `cribbit --no-refresh …`          | Never looks wired-up furniture up again                         |
-| `cribbit --no-chats …`            | Keeps the critter's agent out of chats on its breaks            |
-| `cribbit --crew <n> …`            | Runs a crew of up to 8 critters at once, in git worktrees       |
-| `cribbit sign-out`                | Signs this computer's terminal out of Cribbit, and every plugin |
-| `cribbit plugins`                 | Lists your cribs' plugins, and which need signing in            |
-| `cribbit plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser             |
-| `cribbit plugins sign-out <name>` | Forgets this computer's sign-in to a plugin                     |
-| `cribbit agents`                  | Says how many agents may work at once here, and how many are    |
-| `cribbit agents limit <n>`        | Lets at most n agents work at once on this computer (or `off`)  |
-| `cribbit spending`                | Adds up what this computer's agents cost this month             |
-| `cribbit spending <month>`        | Adds up another month's, such as `2026-11`                      |
-| `cribbit mcp …`                   | Serves the crib's tools to an agent you wire up by hand         |
-| `cribbit --help`                  | Shows how to use it                                             |
+| Command                           | What it does                                                      |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `cribbit`                         | Connects this checkout to your crib and runs its critter          |
+| `cribbit <task>`                  | Gives the critter a task, then runs it                            |
+| `cribbit --agent <name> …`        | Works with that agent rather than the first with a key            |
+| `cribbit --crib <name> …`         | Runs the critter in that crib, for someone in more than one       |
+| `cribbit --no-refresh …`          | Never looks wired-up furniture up again                           |
+| `cribbit --no-chats …`            | Keeps the critter's agent out of chats on its breaks              |
+| `cribbit --crew <n> …`            | Runs a crew of up to 8 critters at once, in git worktrees         |
+| `cribbit sign-out`                | Signs this computer's terminal out of Cribbit, and every plugin   |
+| `cribbit plugins`                 | Lists your cribs' plugins, and which need signing in              |
+| `cribbit plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser               |
+| `cribbit plugins sign-out <name>` | Forgets this computer's sign-in to a plugin                       |
+| `cribbit agents`                  | Says how many agents may work at once here, and how many are      |
+| `cribbit agents limit <n>`        | Lets at most n agents work at once on this computer (or `off`)    |
+| `cribbit keys`                    | Lists the API keys added here, and how much of each quota is used |
+| `cribbit keys add <agent> <name>` | Adds an API key for `claude` or `gemini`, asking for it unseen    |
+| `cribbit keys quota <name> <n>`   | Caps what a key is used for in a month, such as `20` (or `off`)   |
+| `cribbit keys first <name>`       | Uses a key before that agent's others                             |
+| `cribbit keys remove <name>`      | Forgets a key                                                     |
+| `cribbit spending`                | Adds up what this computer's agents cost this month               |
+| `cribbit spending <month>`        | Adds up another month's, such as `2026-11`                        |
+| `cribbit mcp …`                   | Serves the crib's tools to an agent you wire up by hand           |
+| `cribbit --help`                  | Shows how to use it                                               |
 
 ## Settings
 
-The CLI keeps its session, this computer's id, its sign-ins to plugins (`plugin-logins.json`) and
-how many agents may work at once (`agents.json`), and what its agents cost (`spending`), in `~/.config/cribbit`, or `$XDG_CONFIG_HOME/cribbit` when that's set, or `%APPDATA%\cribbit` on
+The CLI keeps its session, this computer's id, its sign-ins to plugins (`plugin-logins.json`), how
+many agents may work at once (`agents.json`), the API keys you've added (`agent-keys.json`) and what
+its agents cost (`spending`), in `~/.config/cribbit`, or `$XDG_CONFIG_HOME/cribbit` when that's set, or `%APPDATA%\cribbit` on
 Windows. Each file is readable only by you. These environment variables change what it does:
 
 | Variable                | What it sets                                                | Default                       |

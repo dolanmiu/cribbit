@@ -10,6 +10,8 @@ import type { StoredPlugin } from "../firestore/pluginStore";
 import type { ScheduleStore } from "../firestore/scheduleStore";
 import { furnitureSpecs } from "../furniture/catalogue";
 import type { HomePlan } from "../ground/town/homePlan";
+import { keyed } from "../keys/keyed";
+import type { KeyRing } from "../keys/keyRing";
 import type { PluginRelay, RelayPlugins } from "../plugins/pluginRelay";
 import type { ReadPlugins } from "../plugins/sourceReader";
 import type { RunnerIdentity } from "../runner/runnerDuties";
@@ -68,6 +70,8 @@ export type CrewmateOptions = {
   readonly runAgent: RunAgent;
   /** Where what each call of its agent cost is written down. Without it, only its tasks say. */
   readonly spending?: Pick<SpendLedger, "add">;
+  /** This computer's API keys, for its agent to use while each has some of its quota left. */
+  readonly keys?: KeyRing;
   /** This computer's turns to run an agent, which each task waits for. */
   readonly turns?: AgentTurns;
   readonly hostCribTools: HostCribTools;
@@ -137,17 +141,23 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     }
   };
 
-  /** Its agent, with each call written down as one of `kind`. */
-  const runAgentFor = (kind: CallKind): RunAgent =>
-    options.spending === undefined
-      ? options.runAgent
-      : metered(options.runAgent, kind, {
-          ledger: options.spending,
-          cribId,
-          critterId: crewmate.id,
-          critter: () => name,
-          onProblem: (error) => noteOnce(`Couldn't write down what that cost: ${messageOf(error)}`),
-        });
+  /** Its agent, with each call written down as one of `kind`, and using this computer's keys. */
+  const runAgentFor = (kind: CallKind): RunAgent => {
+    const { spending, keys, runAgent } = options;
+    const counted =
+      spending === undefined
+        ? runAgent
+        : metered(runAgent, kind, {
+            ledger: spending,
+            cribId,
+            critterId: crewmate.id,
+            critter: () => name,
+            onProblem: (error) =>
+              noteOnce(`Couldn't write down what that cost: ${messageOf(error)}`),
+          });
+
+    return keys === undefined ? counted : keyed(counted, keys, noteOnce);
+  };
 
   /** Hangs up on the plugins the last task used. */
   const stopRelay = async (): Promise<void> => {
@@ -215,6 +225,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
     },
     runAgent: runAgentFor("task"),
     turns: options.turns,
+    keys: options.keys,
     writes: options.writes,
     tasks: options.tasks,
     keepsakes: options.keepsakes,

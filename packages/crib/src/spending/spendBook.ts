@@ -19,6 +19,8 @@ export type SpendBook = {
   readonly byAgent: readonly SpendLine[];
   readonly byCritter: readonly SpendLine[];
   readonly byKind: readonly SpendLine[];
+  /** By which key paid. The calls that used none are one line, for the agents' own sign-ins. */
+  readonly byKey: readonly SpendLine[];
 };
 
 /** What each kind of call is called where people read of it. */
@@ -80,6 +82,11 @@ export const spendBook = (entries: readonly SpendEntry[]): SpendBook => ({
     entries,
     ({ kind }) => kind,
     ({ kind }) => kindNames[kind] ?? "Something else",
+  ),
+  byKey: split(
+    entries,
+    ({ key }) => key?.id ?? "none",
+    ({ key }) => key?.name ?? "No key added here",
   ),
 });
 

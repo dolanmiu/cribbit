@@ -8,11 +8,11 @@
 //! elsewhere, so they stay in this file and never go to the crib.
 
 use std::fs;
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::agents::login_environment;
-use crate::checkouts::{config_dir, create_private};
+use crate::checkouts::{config_dir, write_private};
 
 /// The file the sign-ins are kept in, under the terminal's own folder.
 fn logins_file() -> Result<PathBuf, String> {
@@ -35,7 +35,7 @@ pub async fn read_plugin_logins() -> Result<Option<String>, String> {
 #[tauri::command]
 pub async fn write_plugin_logins(logins: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
-        write_to(&logins_file()?, &logins).map_err(|error| error.to_string())
+        write_private(&logins_file()?, &logins).map_err(|error| error.to_string())
     })
     .await
     .map_err(|error| error.to_string())?
@@ -49,22 +49,6 @@ fn read_from(path: &Path) -> io::Result<Option<String>> {
     }
 }
 
-/// Writes a new file, for the owner alone, that then takes the old one's
-/// place, as the terminal does, so a terminal reading it meanwhile reads
-/// one whole file or the other.
-fn write_to(path: &Path, logins: &str) -> io::Result<()> {
-    let dir = path.parent().unwrap_or(Path::new("."));
-    let next = path.with_extension(format!("json.{}.tmp", std::process::id()));
-
-    // One left by a write that never finished is of no use to anyone.
-    let _ = fs::remove_file(&next);
-    let mut file = create_private(dir, &next)?;
-
-    file.write_all(logins.as_bytes())?;
-    file.sync_all()?;
-    fs::rename(&next, path)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -76,8 +60,8 @@ mod tests {
 
         assert_eq!(read_from(&path).unwrap(), None);
 
-        write_to(&path, r#"{"https://mcp.example.com":{}}"#).unwrap();
-        write_to(&path, r#"{"https://mcp.example.com":{"savedAtMs":1}}"#).unwrap();
+        write_private(&path, r#"{"https://mcp.example.com":{}}"#).unwrap();
+        write_private(&path, r#"{"https://mcp.example.com":{"savedAtMs":1}}"#).unwrap();
 
         assert_eq!(
             read_from(&path).unwrap().as_deref(),

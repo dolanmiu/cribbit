@@ -5,6 +5,7 @@ import type { KeepsakeStore } from "../firestore/keepsakeStore";
 import type { RunnerWrites } from "../firestore/runnerWrites";
 import type { TaskWrites } from "../firestore/taskWrites";
 import type { HomePlan } from "../ground/town/homePlan";
+import type { KeyRing } from "../keys/keyRing";
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { RunningCrib } from "../runningCrib";
 import type { AgentOutcome, AgentTask, PermissionAnswer } from "./agentTask";
@@ -47,6 +48,11 @@ export type TaskRunnerOptions = {
    * agent starts. Left out, every task starts as soon as it's next.
    */
   readonly turns?: AgentTurns;
+  /**
+   * This computer's API keys, one of which a task waits for once those it
+   * could use have used their quota. Left out, its agent signs in itself.
+   */
+  readonly keys?: KeyRing;
   readonly writes: Pick<
     RunnerWrites,
     "setStatus" | "setActivity" | "setErrand" | "setQuestion" | "setQuiet"

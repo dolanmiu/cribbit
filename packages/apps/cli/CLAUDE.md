@@ -84,6 +84,11 @@ Three.js into the CLI.
   `ledgerIn` (`@cribbit/crib/spending`), in the config folder's `spending`, a
   file to a month that every runner here appends to, and `spendingCommand`
   adds one up for `cribbit spending`.
+- `keys/` keeps the API keys someone added, whole, in the config folder's
+  `agent-keys.json`, which the desktop app shares. `keyFile` lists them
+  without the keys themselves, and only `environmentWith` reads one, as its
+  agent starts. `askSecret` takes a new one unseen or piped in, and never as
+  an argument, which the shell would keep in its history.
 - The crib's own tools for an agent live in `@cribbit/crib/tools`, shared
   with the desktop app, and the terminal hosts them itself, over its own
   connection to the crib. `agents/toolsListener` listens on `127.0.0.1` for

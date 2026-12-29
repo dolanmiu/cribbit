@@ -79,6 +79,22 @@ pub(crate) fn create_private(dir: &Path, path: &Path) -> io::Result<fs::File> {
     file.open(path)
 }
 
+/// Writes a new file, for its owner alone, that then takes the old one's
+/// place, as the terminal does, so a terminal reading it meanwhile reads one
+/// whole file or the other.
+pub(crate) fn write_private(path: &Path, text: &str) -> io::Result<()> {
+    let dir = path.parent().unwrap_or(Path::new("."));
+    let next = path.with_extension(format!("json.{}.tmp", std::process::id()));
+
+    // One left by a write that never finished is of no use to anyone.
+    let _ = fs::remove_file(&next);
+    let mut file = create_private(dir, &next)?;
+
+    file.write_all(text.as_bytes())?;
+    file.sync_all()?;
+    fs::rename(&next, path)
+}
+
 /// This computer's id, kept in `dir`: the terminal's, or one made now and
 /// kept for it. Two starting at once both keep whichever was written first.
 fn machine_id(dir: &Path) -> io::Result<String> {

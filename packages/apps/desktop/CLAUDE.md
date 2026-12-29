@@ -66,6 +66,10 @@ The window's own side of running checkouts lives in the web app
 - `src-tauri/src/spending.rs` appends to and reads the terminal's `spending`
   folder, where each call of an agent on this computer is written down with
   what it cost (`desktopSpending` in the web app).
+- `src-tauri/src/agent_keys.rs` keeps the terminal's `agent-keys.json`, the
+  API keys someone added (`desktopKeys` in the web app). The window is never
+  told a key it didn't just hand over: it names one to `start_agent`, which
+  puts it in the agent's environment as the terminal's `environmentWith` does.
 - `src-tauri/src/crib_tools` lets those agents reach the crib's tools,
   which the window hosts as the terminal does. Each agent starts a small
   bridge over stdio (`toolsBridge` in `@cribbit/crib/tools`, run by the

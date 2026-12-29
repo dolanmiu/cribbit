@@ -1,0 +1,98 @@
+/*
+ * The API keys on the Crib page: each in the critters' outlined list, with a
+ * bar for how much of its quota is gone. Its standing is written beside the
+ * bar too, so nobody has to tell the colours apart.
+ */
+.keys-here__add {
+  justify-self: start;
+}
+
+.key-row {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.7rem 1rem;
+}
+
+.key-row + .key-row {
+  border-top: 1px solid var(--border);
+}
+
+.key-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+.key-row__agent {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.key-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.key-row__meter {
+  --standing: var(--good);
+
+  block-size: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--border);
+}
+
+.key-row__meter > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--standing);
+}
+
+.key-row__meter[data-standing="nearly"] {
+  --standing: var(--warn);
+}
+
+.key-row__meter[data-standing="spent"] {
+  --standing: var(--bad);
+}
+
+.key-row__usage {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.key-row__usage strong {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.key-row__usage strong[data-standing="spent"] {
+  color: var(--bad);
+}
+
+.key-row__quota {
+  display: grid;
+  gap: 0.35rem;
+  max-inline-size: 18rem;
+}
+
+.add-key {
+  display: grid;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.add-key__actions {
+  display: flex;
+  gap: 0.5rem;
+}

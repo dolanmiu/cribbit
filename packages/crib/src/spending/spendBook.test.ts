@@ -12,6 +12,7 @@ const call = (over: Partial<SpendEntry>): SpendEntry => ({
   critter: "Pip",
   agent: "claude",
   kind: "task",
+  key: null,
   spent: { seconds: 60, tokens: 1000, cost: usd(1) },
   ...over,
 });
@@ -43,6 +44,20 @@ describe("spendBook", () => {
     expect(book.byCritter.map(({ id, name }) => [id, name])).toEqual([
       ["fern", "Fern"],
       ["pip", "Pippin"],
+    ]);
+  });
+
+  it("tells keys apart by more than their names, which someone may use again", () => {
+    const paid = spendBook([
+      call({ key: { id: "old", name: "Work" }, spent: { seconds: 1, tokens: 1, cost: usd(5) } }),
+      call({ key: { id: "new", name: "Work" }, spent: { seconds: 1, tokens: 1, cost: usd(2) } }),
+      call({}),
+    ]);
+
+    expect(paid.byKey.map(({ id, name }) => [id, name])).toEqual([
+      ["old", "Work"],
+      ["new", "Work"],
+      ["none", "No key added here"],
     ]);
   });
 

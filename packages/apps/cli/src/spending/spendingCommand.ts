@@ -49,6 +49,8 @@ export const runSpendingCommand = async (
     `What this computer's agents cost in ${monthWords(asked)}`,
     `  ${totalWords(book.total, "call")}`,
     ...section("By agent", book.byAgent),
+    // Without a key added here, every call is by an agent's own sign-in, which is nothing to split by.
+    ...(book.byKey.some(({ id }) => id !== "none") ? section("By API key", book.byKey) : []),
     ...section("By critter", book.byCritter),
     ...section("By what it was for", book.byKind),
     ...(gaps.length === 0 ? [] : ["", ...gaps]),

@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_keys;
 mod agent_turns;
 mod agents;
 mod checkouts;
@@ -51,6 +52,8 @@ fn main() {
             plugin_logins::write_plugin_logins,
             plugin_sign_in::listen_for_plugin_sign_in,
             git::run_git,
+            agent_keys::list_agent_keys,
+            agent_keys::save_agent_keys,
             agent_turns::take_agent_turn,
             agent_turns::give_agent_turn,
             agent_turns::agents_at_once,

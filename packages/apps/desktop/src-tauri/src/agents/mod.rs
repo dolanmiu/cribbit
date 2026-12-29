@@ -20,6 +20,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 use tauri::ipc::Channel;
 use tauri::State;
 
+use crate::agent_keys::{environment_for, KeyUse};
+
 use keeper::Keeper;
 pub use keeper::{run_as_keeper, KEEPER_FLAG};
 pub use login_env::login_environment;
@@ -61,12 +63,14 @@ impl Agents {
 
 /// Starts `launch` in the checkout at `cwd`, with the environment the
 /// person's own terminal would give it, and says the number to reach it by.
-/// What it writes, and how it ends, come back on `on_event`.
+/// What it writes, and how it ends, come back on `on_event`. One given a
+/// `key` of the person's to use starts with it, or not at all.
 #[tauri::command]
 pub async fn start_agent(
     agents: State<'_, Agents>,
     launch: Vec<String>,
     cwd: String,
+    key: Option<KeyUse>,
     on_event: Channel<AgentEvent>,
 ) -> Result<u32, String> {
     let cwd = PathBuf::from(cwd);
@@ -78,7 +82,9 @@ pub async fn start_agent(
     let keeper = agents.keeper();
     // Asking the login shell the first time can take a moment.
     let process = tauri::async_runtime::spawn_blocking(move || {
-        AgentProcess::start(&launch, &cwd, login_environment(), keeper, move |event| {
+        let environment = environment_for(key.as_ref())?;
+
+        AgentProcess::start(&launch, &cwd, &environment, keeper, move |event| {
             // The window has gone if this fails, and stops the agent as it goes.
             let _ = on_event.send(event);
         })

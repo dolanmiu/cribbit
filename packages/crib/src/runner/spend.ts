@@ -56,7 +56,7 @@ const timeWords = (seconds: number): string => {
 };
 
 /** A count of tokens as people read one at a glance: "830", "4.2k", "48k", "1.2M". */
-const tokenWords = (tokens: number): string => {
+export const tokenWords = (tokens: number): string => {
   const [scale, unit] = tokens >= 1e6 ? [1e6, "M"] : tokens >= 1e3 ? [1e3, "k"] : [1, ""];
   const scaled = tokens / scale;
   const shown = scale === 1 || scaled >= 10 ? Math.round(scaled) : Math.round(scaled * 10) / 10;
@@ -65,7 +65,7 @@ const tokenWords = (tokens: number): string => {
 };
 
 /** A cost in its currency, or in the agent's own units where they aren't one, such as credits. */
-const costWords = ({ amount, currency }: SpendCost): string => {
+export const costWords = ({ amount, currency }: SpendCost): string => {
   try {
     return new Intl.NumberFormat("en", { style: "currency", currency }).format(amount);
   } catch {

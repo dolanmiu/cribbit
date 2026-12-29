@@ -18,6 +18,8 @@ export type SpendEntry = {
   /** Which agent Cribbit knows it as, or `null` for one of the person's own. */
   readonly agent: string | null;
   readonly kind: CallKind;
+  /** Which of the person's keys paid, or `null` where the agent signed in by itself. */
+  readonly key: { readonly id: string; readonly name: string } | null;
   readonly spent: TaskSpend;
 };
 
@@ -70,6 +72,10 @@ const isSpend = (value: unknown): value is TaskSpend =>
       isAmount(value.cost.amount) &&
       typeof value.cost.currency === "string"));
 
+const isKey = (value: unknown): value is SpendEntry["key"] =>
+  value === null ||
+  (isObject(value) && typeof value.id === "string" && typeof value.name === "string");
+
 const isEntry = (value: unknown): value is SpendEntry =>
   isObject(value) &&
   isAmount(value.atMs) &&
@@ -77,12 +83,15 @@ const isEntry = (value: unknown): value is SpendEntry =>
     (text) => typeof text === "string",
   ) &&
   (value.agent === null || typeof value.agent === "string") &&
+  isKey(value.key) &&
   isSpend(value.spent);
 
 /** The entry on a line, or nothing for a line cut short, as by a computer that lost power. */
 const entryOn = (line: string): SpendEntry[] => {
   try {
-    const entry: unknown = JSON.parse(line);
+    const written: unknown = JSON.parse(line);
+    // Calls written down before keys could be added say nothing of one.
+    const entry: unknown = isObject(written) ? { key: null, ...written } : written;
 
     return isEntry(entry) ? [entry] : [];
   } catch {

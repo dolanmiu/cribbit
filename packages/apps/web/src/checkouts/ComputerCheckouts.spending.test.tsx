@@ -22,6 +22,7 @@ const call = (over: Partial<SpendEntry>): SpendEntry => ({
   critter: "burrow",
   agent: "claude",
   kind: "task",
+  key: null,
   spent: { seconds: 720, tokens: 48_000, cost: { amount: 0.84, currency: "USD" } },
   ...over,
 });

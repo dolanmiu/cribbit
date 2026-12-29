@@ -41,6 +41,7 @@ export const metered = (
         critter: critter(),
         agent: agentStartedBy(launch)?.id ?? null,
         kind,
+        key: task.key == null ? null : { id: task.key.id, name: task.key.name },
         spent: spentSince(startedMs, outcome.spent),
       })
       .catch(onProblem);

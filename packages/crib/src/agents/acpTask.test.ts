@@ -267,5 +267,12 @@ describe("runAcpTask", () => {
       ok: false,
       summary: expect.stringContaining("needs signing in"),
     });
+
+    const key = { id: "work", name: "Work", agent: "claude", quota: null };
+
+    expect(await runAcpTask(needsSignIn, { ...given, key })).toMatchObject({
+      ok: false,
+      summary: expect.stringContaining("couldn't sign in with “Work”"),
+    });
   });
 });

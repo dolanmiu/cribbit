@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Firestore } from "firebase/firestore";
 
 import type { ThisComputer } from "../checkouts/thisComputer";
+import { desktopKeys } from "./desktopKeys";
 import { desktopMachine } from "./desktopMachine";
 import { desktopPlugins } from "./desktopPlugins";
 import { desktopSpending } from "./desktopSpending";
@@ -36,6 +37,7 @@ export const createDesktopComputer = (db: Firestore): ThisComputer => {
     worktreesFolder: (home) => invoke<string>("worktrees_folder", { home }),
     chatFolder: () => invoke<string>("chat_folder"),
     turns: desktopTurns(),
+    keys: desktopKeys(),
     spending: desktopSpending(),
     agentsAtOnce: () => invoke<number | null>("agents_at_once"),
     setAgentsAtOnce: (atOnce) => invoke("set_agents_at_once", { atOnce }),
