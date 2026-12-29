@@ -73,7 +73,8 @@ export const terminalMachine: Machine = {
   gh,
   exists: async (path) => existsSync(path),
   readText,
-  copy: (from, to) => cp(from, to, { recursive: true, force: false, errorOnExist: false }),
+  copy: (from, to) =>
+    cp(from, to, { recursive: true, force: false, errorOnExist: false, preserveTimestamps: true }),
   unchanged,
   remove: (path) => rm(path, { force: true }),
   run,
