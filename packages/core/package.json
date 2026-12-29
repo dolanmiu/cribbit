@@ -31,7 +31,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@cribbit/models": "0.1.0",
-    "@fontsource-variable/libre-franklin": "^5.3.1",
+    "@fontsource-variable/libre-franklin": "^6.0.0",
     "@fontsource-variable/nunito-sans": "^6.0.0",
     "@fontsource/google-sans": "^5.3.5",
     "class-variance-authority": "^0.7.1",
