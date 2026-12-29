@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -55,7 +55,7 @@ describe("MergeOnAccept", () => {
     await user.click(box());
 
     expect(write).toHaveBeenCalledWith(true);
-    expect(box()).toBeChecked();
+    await waitFor(() => expect(box()).toBeChecked());
     expect(screen.getByText(/^The computer that opened it merges it with gh/)).toBeInTheDocument();
   });
 
