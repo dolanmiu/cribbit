@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, realpath, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -100,6 +100,31 @@ describe("taking a task's changes back", () => {
       /^No checkpoint of the checkout was kept from before it on this computer/,
     );
     expect(await read("README.md")).toBe("# Meadow, fixed\n");
+  });
+
+  it("takes back a change that kept a file's size, in the second git last read it", async () => {
+    // Git tells such a change by its index being no newer than the file, so both are given one time.
+    const stopClock = () =>
+      Promise.all(
+        ["README.md", ".git/index"].map((file) =>
+          utimes(join(checkout, file), new Date("2026-01-01"), new Date("2026-01-01")),
+        ),
+      );
+
+    // cspell:words trustctime
+    await git(checkout, ["config", "core.trustctime", "false"]);
+    await stopClock();
+    await git(checkout, ["update-index", "--refresh"]);
+
+    await doTask(async () => {
+      await write("README.md", "# Forest\n");
+      await stopClock();
+    });
+
+    expect(await undoIn(checkout, terminalMachine)(task)).toBe(
+      "Put README.md back as it was before it.",
+    );
+    expect(await read("README.md")).toBe("# Meadow\n");
   });
 
   it("keeps only the latest tasks' checkpoints", async () => {

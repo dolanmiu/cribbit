@@ -68,7 +68,8 @@ fn text_of(path: &Path) -> io::Result<Option<String>> {
 
 /// Copies as the terminal's `cp` with `force: false` does: into folders,
 /// making those missing, and never over a file already there, such as one
-/// git checked out.
+/// git checked out. Each file keeps when it was last changed, which git goes
+/// by in a copy of its index.
 fn copy_leaving(from: &Path, to: &Path) -> io::Result<()> {
     if fs::metadata(from)?.is_dir() {
         fs::create_dir_all(to)?;
@@ -90,7 +91,21 @@ fn copy_leaving(from: &Path, to: &Path) -> io::Result<()> {
         fs::create_dir_all(parent)?;
     }
 
-    fs::copy(from, to).map(|_| ())
+    fs::copy(from, to)?;
+    keep_time(from, to)
+}
+
+/// Gives the copy at `to` the time `from` was last changed. Unix lets a file's
+/// owner do so without opening it to write, so a read-only copy is fine.
+#[cfg(unix)]
+fn keep_time(from: &Path, to: &Path) -> io::Result<()> {
+    fs::File::open(to)?.set_modified(fs::metadata(from)?.modified()?)
+}
+
+/// Windows keeps the time as it copies.
+#[cfg(not(unix))]
+fn keep_time(_from: &Path, _to: &Path) -> io::Result<()> {
+    Ok(())
 }
 
 fn unchanged(copy: &Path, original: &Path) -> io::Result<bool> {
@@ -101,6 +116,7 @@ fn unchanged(copy: &Path, original: &Path) -> io::Result<bool> {
 mod tests {
     use super::*;
     use std::path::PathBuf;
+    use std::time::{Duration, SystemTime};
 
     /// A folder of its own under the system's temporary one, gone afterwards.
     struct Scratch(PathBuf);
@@ -165,6 +181,28 @@ mod tests {
             fs::read_to_string(worktree.0.join("config/tracked.json")).unwrap(),
             "as git checked it out"
         );
+    }
+
+    #[test]
+    fn copies_a_file_with_the_time_it_was_last_changed() {
+        let checkout = Scratch::new("time-from");
+        let worktree = Scratch::new("time-to");
+        let long_ago = SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000);
+        let index = checkout.0.join("index");
+
+        fs::write(&index, "as git left it").unwrap();
+        fs::File::options()
+            .write(true)
+            .open(&index)
+            .unwrap()
+            .set_modified(long_ago)
+            .unwrap();
+
+        copy_leaving(&index, &worktree.0.join("index")).unwrap();
+
+        let copied = fs::metadata(worktree.0.join("index")).unwrap();
+
+        assert_eq!(copied.modified().unwrap(), long_ago);
     }
 
     #[test]

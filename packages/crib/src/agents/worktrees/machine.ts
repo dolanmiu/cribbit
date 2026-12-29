@@ -24,7 +24,10 @@ export type Machine = {
   readonly exists: (path: string) => Promise<boolean>;
   /** The text of the file at `path`, or `null` when there's no file there. */
   readonly readText: (path: string) => Promise<string | null>;
-  /** Copies the file or folder at `from` to `to`, leaving anything already there as it is. */
+  /**
+   * Copies the file or folder at `from` to `to`, leaving anything already there as it is.
+   * Each file keeps when it was last changed, which git goes by in a copy of its index.
+   */
   readonly copy: (from: string, to: string) => Promise<void>;
   /**
    * Whether `copy` is still as `original` is: a folder always counts as
