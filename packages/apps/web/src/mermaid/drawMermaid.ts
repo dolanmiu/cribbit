@@ -5,10 +5,10 @@ import { furnitureLettering } from "../FurnitureModel/palette";
 /**
  * Mermaid, loaded the first time a diagram is drawn: it's large, and only a
  * crib with a whiteboard needs it. Diagrams come from agents, so it runs at
- * its strictest, and its labels are plain SVG text, so a drawing can be
- * painted onto the whiteboard in the meadow as well as shown in its card. An
- * SVG painted onto a canvas has no stylesheet to read, so it names its colours
- * itself: Almanac's ink, navy and pale ground.
+ * its strictest, where links to other sites are left out. Its labels are plain
+ * SVG text, so a drawing can be painted onto the whiteboard in the meadow as
+ * well as shown in its card. An SVG painted onto a canvas has no stylesheet to
+ * read, so it names its colours itself: Almanac's ink, navy and pale ground.
  */
 let loaded: Promise<Mermaid> | null = null;
 
@@ -16,8 +16,7 @@ const mermaidLoaded = (): Promise<Mermaid> => {
   loaded ??= import("mermaid").then(({ default: mermaid }) => {
     mermaid.initialize({
       startOnLoad: false,
-      securityLevel: "strict",
-      htmlLabels: false,
+      securityLevel: "stricter",
       theme: "base",
       themeVariables: {
         fontFamily: furnitureLettering,
