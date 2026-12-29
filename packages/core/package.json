@@ -33,7 +33,7 @@
     "@cribbit/models": "0.1.0",
     "@fontsource-variable/libre-franklin": "^6.0.0",
     "@fontsource-variable/nunito-sans": "^6.0.0",
-    "@fontsource/google-sans": "^5.3.5",
+    "@fontsource/google-sans": "^6.0.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.96.0",
