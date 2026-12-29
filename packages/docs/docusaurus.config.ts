@@ -52,6 +52,8 @@ const config: Config = {
           sidebarPath: "./sidebars.ts",
           editUrl: `${repositoryUrl}/tree/master/packages/docs/`,
         },
+        // The blog's feeds read pages with cheerio, which can't use the domutils that the root
+        // package.json overrides for security. Check it can before turning the blog on.
         blog: false,
         theme: {
           customCss: "./src/css/custom.css",

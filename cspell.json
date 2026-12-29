@@ -108,7 +108,9 @@
     "Meteo",
     "merlons",
     "raycaster",
-    "emissivemap"
+    "emissivemap",
+    "domutils",
+    "renderkid"
   ],
   "ignorePaths": [
     "**/dist/**",
