@@ -46,7 +46,9 @@ The tray along the bottom holds everything else:
 
 - **The roster**: a portrait of each critter. Its dot says how it is: green while it works, a
   breathing red while it needs you, and blue once it's done. A thought bubble shows a need
-  running low. Click a portrait to choose that critter.
+  running low. Whoever heads a team comes first and wears a crown, with a rule between them and
+  everyone else; point at one to see how many critters work under it. Click a portrait to choose
+  that critter.
 - **The chosen critter**: its name, its status and what it's working on.
 - **Pause** and **Play**, under the crib's name. Pausing holds every critter's needs, and the
   breaks they take for them, still for everyone in the crib; agents carry on with their tasks.
@@ -276,6 +278,10 @@ A critter can manage others, and each of those can manage others again. The butt
 two more, in the tray, opens the household's org chart: every manager stands over its team, joined
 to each by a line. It's a web rather than a tree, since a critter can work for several managers at
 once. Whoever has neither a manager nor a team stands underneath, on their own.
+
+A critter that manages others and works for nobody heads its team, so it's the one to talk to about
+anything big. You don't need the chart to find it: heads come first in the tray's roster, each with
+a crown.
 
 Pick a critter in the chart to see, beside it, who it works for, who it manages and what each does,
 in a line or two. To put two together, pick the one that would hand out the work, choose who could

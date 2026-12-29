@@ -11,6 +11,7 @@ import { type BuildControls, BuildPalette } from "./BuildPalette/BuildPalette";
 import { BuyPalette } from "./BuyPalette/BuyPalette";
 import { CritterCard } from "./CritterCard/CritterCard";
 import { CritterRoster } from "./CritterRoster/CritterRoster";
+import { headsFirst, teamHeads } from "./CritterRoster/teamHeads";
 import { FlowerCard } from "./FlowerCard/FlowerCard";
 import { RecentreIcon } from "./HudIcon";
 import { type HudMode, ModeSwitch } from "./ModeSwitch/ModeSwitch";
@@ -101,7 +102,7 @@ export type HudChosen = {
   readonly flower: string | null;
   /** The pet clicked. */
   readonly pet: string | null;
-  /** The critter picked last, or `null` before anyone is, for the first in the household. */
+  /** The critter picked last, or `null` before anyone is, for the first in the roster. */
   readonly critter: string | null;
   /** Picks a critter, closing any piece's or flower's card for its own. */
   readonly chooseCritter: (critterId: string) => void;
@@ -156,7 +157,9 @@ export const LifeHud = ({
   chosen,
 }: LifeHudProps) => {
   const life = useMeadowLife(meadow.crib, meadow.setClock);
-  const selected = findCritter(life.critters, chosen.critter ?? life.critters[0].id);
+  const heads = teamHeads(life.critters, meadow.crib.hires);
+  const roster = headsFirst(life.critters, heads);
+  const selected = findCritter(roster, chosen.critter ?? roster[0].id);
   const modeNote = getModeNote(mode, meadow.crib.home, build, buy);
   const found = useFoundTreasure(meadow.crib);
   const statusMessage = panMessages[panStatus] ?? modeNote ?? found;
@@ -169,7 +172,8 @@ export const LifeHud = ({
     <TooltipProvider delay={250}>
       <section aria-label="Meadow controls" className="life-hud">
         <CritterRoster
-          critters={life.critters}
+          critters={roster}
+          heads={heads}
           onSelect={chosen.chooseCritter}
           selected={selected}
         />
