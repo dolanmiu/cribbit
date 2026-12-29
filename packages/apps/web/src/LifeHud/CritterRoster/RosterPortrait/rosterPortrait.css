@@ -1,0 +1,103 @@
+/*
+ * One critter in the roster, and what it wears at its corners. Unlayered for the
+ * same reason as the tray: it restyles shadcn toggles.
+ */
+.critter-portrait.critter-portrait {
+  --status-colour: var(--chart-3);
+
+  position: relative;
+  width: 2.9rem;
+  min-width: 0;
+  height: 2.9rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.critter-portrait[data-status="blocked"] {
+  --status-colour: var(--bad);
+}
+
+.critter-portrait[data-status="complete"] {
+  --status-colour: var(--chart-1);
+}
+
+.critter-portrait.critter-portrait:hover {
+  border-color: var(--input);
+  background: var(--accent);
+}
+
+.critter-portrait.critter-portrait[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--background);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.critter-portrait .critter-art {
+  width: 100%;
+  height: 100%;
+}
+
+.critter-portrait__status {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--status-colour);
+}
+
+/* A blocked critter pauses visibly: its dot breathes instead of hiding in a log. */
+.critter-portrait[data-status="blocked"] .critter-portrait__status {
+  animation: hud-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes hud-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--bad) 0%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 0.3rem color-mix(in oklab, var(--bad) 22%, transparent);
+  }
+}
+
+/*
+ * What a critter is running low on and hasn't seen to yet: the need's glyph,
+ * opposite the status dot and beside any crown, so none crowds another.
+ */
+.critter-portrait__need,
+.critter-portrait__head {
+  position: absolute;
+  top: -0.35rem;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: var(--card);
+  place-items: center;
+}
+
+.critter-portrait__need {
+  left: -0.35rem;
+  color: var(--bad);
+}
+
+/*
+ * The crown of one that heads a team, in ink, since it says who it is and not
+ * how it's doing. It's tucked in, clear of a need on the next portrait along.
+ */
+.critter-portrait__head {
+  right: -0.1rem;
+  color: var(--foreground);
+}
+
+.critter-portrait__need .hud-icon,
+.critter-portrait__head .hud-icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}

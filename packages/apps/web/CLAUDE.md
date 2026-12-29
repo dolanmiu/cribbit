@@ -227,7 +227,9 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   critter card), a web one as a link (only ever `http` or `https`) and a file
   as a path to copy. The roster
   flags any critter running low on a need it isn't tending yet (`findUnmetNeed`)
-  with a thought bubble, so the household reads at a glance.
+  with a thought bubble, so the household reads at a glance. Whoever heads a team
+  comes first in it with a crown (`teamHeads`, `headsFirst`), and the first in the
+  roster is who the tray opens on.
 - Critters walk the meadow by their status, their needs and the clock, so
   every player sees the same and nothing is written as they walk.
   `src/critters/places` says where each goes (`critterPlaces`: its desk while

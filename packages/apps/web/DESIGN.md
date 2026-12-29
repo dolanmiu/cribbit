@@ -162,7 +162,7 @@ Icons come from one family: a 24px grid, round caps and joins, no fill, a 1.8 st
 
 ### Tray
 
-- **Portraits:** 2.9rem square, on a pale ground with a hairline edge; the chosen one takes a 2px navy edge. A status dot sits at the bottom right, ringed in white: green at work or managing a team that is, red when it needs someone, blue when it's done. It breathes only while the critter needs someone. A need running low shows its glyph at the top left, in Bad.
+- **Portraits:** 2.9rem square, on a pale ground with a hairline edge; the chosen one takes a 2px navy edge. A status dot sits at the bottom right, ringed in white: green at work or managing a team that is, red when it needs someone, blue when it's done. It breathes only while the critter needs someone. A need running low shows its glyph at the top left, in Bad. A critter that heads a team wears a crown at the top right, in ink on white, and its tooltip says how many work under it. Heads come first, with a hairline rule before everyone else.
 - **Status chip:** A tinted label beside the name, saying what the critter is doing: "Working", "Reading", "Needs you", "To look over".
 - **Pause and play:** A two-item segment strip. Pausing holds every critter's needs still for everyone; there's no faster speed and no clock, since the time is the owner's own.
 - **Glyph buttons:** 2.4rem, no edge, tinted on hover, each named by a tooltip.

@@ -3,19 +3,30 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
+import type { StoredHire } from "@cribbit/crib";
 
+import { sampleHire } from "../../crib/sampleHires.test-utils";
 import { findCritter, type Household } from "../../critters/critter";
 import { sampleCritters } from "../../critters/sampleCritters";
 import { CritterRoster } from "./CritterRoster";
+import { headsFirst, teamHeads } from "./teamHeads";
 
 /** Owns the selection the way the tray does. */
-const Harness = ({ critters = sampleCritters }: { critters?: Household }) => {
+const Harness = ({
+  critters = sampleCritters,
+  hires = [],
+}: {
+  critters?: Household;
+  hires?: readonly StoredHire[];
+}) => {
+  const heads = teamHeads(critters, hires);
   const [selectedId, setSelectedId] = useState(critters[0].id);
 
   return (
     <TooltipProvider>
       <CritterRoster
-        critters={critters}
+        critters={headsFirst(critters, heads)}
+        heads={heads}
         onSelect={setSelectedId}
         selected={findCritter(critters, selectedId)}
       />
@@ -47,7 +58,12 @@ describe("CritterRoster", () => {
 
     render(
       <TooltipProvider>
-        <CritterRoster critters={sampleCritters} onSelect={onSelect} selected={sampleCritters[0]} />
+        <CritterRoster
+          critters={sampleCritters}
+          heads={new Map()}
+          onSelect={onSelect}
+          selected={sampleCritters[0]}
+        />
       </TooltipProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Pip, working" }));
@@ -93,5 +109,13 @@ describe("CritterRoster", () => {
 
     expect(bramble).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Finished the test sweep")).toBeInTheDocument();
+  });
+
+  it("puts whoever heads a team first, and says how many work under it", () => {
+    render(<Harness hires={[sampleHire("clover", "bramble"), sampleHire("bramble", "pip")]} />);
+
+    expect(
+      screen.getAllByRole("button").map((portrait) => portrait.getAttribute("aria-label")),
+    ).toEqual(["Clover, heads a team of 2, needs you", "Pip, working", "Bramble, done"]);
   });
 });
