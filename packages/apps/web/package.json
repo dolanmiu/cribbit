@@ -23,11 +23,11 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-http": "^2.10.0",
     "mermaid": "^12.4.1",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@cribbit/tooling": "0.1.0",
     "@react-three/test-renderer": "^9.1.1",
-    "@types/three": "^0.187.0"
+    "@types/three": "^0.188.0"
   }
 }
