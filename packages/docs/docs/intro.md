@@ -43,6 +43,8 @@ and hard to do well.
 Cribbit makes parallel work easier to read, less stressful and easier to come back to. It gives
 you one shared picture of what each agent is doing, where it is blocked and what needs you.
 
+See [How Cribbit compares](./comparison.md) for how it differs from Gas Town, Firstmate and T3 Code.
+
 ## How it could feel
 
 An agent starts a task and walks over to its desk. Another finishes a review and walks over to you
