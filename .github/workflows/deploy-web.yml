@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: firebase-hosting
-      url: https://cribbit-app.web.app
+      url: https://punktown.web.app
     # The web app's Firebase config is public once bundled, so it lives in
     # repository variables rather than secrets.
     env:

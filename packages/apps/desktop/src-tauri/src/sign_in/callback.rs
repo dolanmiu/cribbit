@@ -116,7 +116,7 @@ mod tests {
     use super::*;
 
     const EXPECTED: Expected = Expected {
-        web_origin: "https://cribbit-app.web.app",
+        web_origin: "https://punktown.web.app",
         state: "a1b2c3-a1b2c3-a1b2c3",
     };
 
@@ -134,7 +134,7 @@ mod tests {
         let body = b"state=a1b2c3-a1b2c3-a1b2c3&idToken=google.id.token";
 
         assert_eq!(
-            read_callback(&post(Some("https://cribbit-app.web.app"), body), &EXPECTED),
+            read_callback(&post(Some("https://punktown.web.app"), body), &EXPECTED),
             Ok("google.id.token".to_string()),
         );
     }
@@ -142,7 +142,7 @@ mod tests {
     #[test]
     fn turns_away_anything_but_a_post_to_the_callback() {
         let body = b"state=a1b2c3-a1b2c3-a1b2c3&idToken=t";
-        let origin = Some("https://cribbit-app.web.app");
+        let origin = Some("https://punktown.web.app");
 
         for (method, path) in [
             ("GET", "/callback"),
@@ -169,15 +169,12 @@ mod tests {
             ),
             (None, b"state=a1b2c3-a1b2c3-a1b2c3&idToken=t"),
             (
-                Some("https://cribbit-app.web.app"),
+                Some("https://punktown.web.app"),
                 b"state=a1b2c3-a1b2c3-c0fffe&idToken=t",
             ),
+            (Some("https://punktown.web.app"), b"state=a1b2c3&idToken=t"),
             (
-                Some("https://cribbit-app.web.app"),
-                b"state=a1b2c3&idToken=t",
-            ),
-            (
-                Some("https://cribbit-app.web.app"),
+                Some("https://punktown.web.app"),
                 b"state=a1b2c3-a1b2c3-a1b2c3&idToken=",
             ),
         ];
@@ -195,7 +192,7 @@ mod tests {
         let body = vec![b'a'; LARGEST_BODY + 1];
 
         assert_eq!(
-            read_callback(&post(Some("https://cribbit-app.web.app"), &body), &EXPECTED),
+            read_callback(&post(Some("https://punktown.web.app"), &body), &EXPECTED),
             Err(Refusal::TooLarge),
         );
     }

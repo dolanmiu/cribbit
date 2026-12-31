@@ -116,7 +116,7 @@ mod tests {
     use std::thread;
 
     const EXPECTED: Expected = Expected {
-        web_origin: "https://cribbit-app.web.app",
+        web_origin: "https://punktown.web.app",
         state: "c0ffee-c0ffee-c0ffee",
     };
 
@@ -161,7 +161,7 @@ mod tests {
         let signed_in = send(
             port,
             &post(
-                "https://cribbit-app.web.app",
+                "https://punktown.web.app",
                 "state=c0ffee-c0ffee-c0ffee&idToken=google.id.token",
             ),
         );

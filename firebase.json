@@ -3,16 +3,36 @@
     "rules": "packages/firestore-rules/dist/firestore.rules",
     "indexes": "packages/firestore-rules/firestore.indexes.json"
   },
-  "hosting": {
-    "public": "packages/apps/web/dist",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
-    ]
-  },
+  "hosting": [
+    {
+      "site": "punktown",
+      "public": "packages/apps/web/dist",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
+      "site": "cribbit-app",
+      "public": "packages/apps/web/dist",
+      "ignore": ["**"],
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "https://punktown.web.app/",
+          "type": 301
+        },
+        {
+          "source": "/:path*",
+          "destination": "https://punktown.web.app/:path",
+          "type": 301
+        }
+      ]
+    }
+  ],
   "emulators": {
     "auth": {
       "port": 9099

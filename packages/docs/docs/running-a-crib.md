@@ -998,7 +998,8 @@ stops the old one with SIGTERM. More instances share the cribs out between them 
 
 Deploying is off. Until the `DEPLOY_SERVER` repository variable is `true`, a pull request that
 touches the server only builds its image, and nothing deploys. Turning it on takes these steps,
-done once by hand in the `cribbit-app` project:
+done once by hand in the `cribbit-app` project (PunkTown's, from when it was called Cribbit, since a
+project's ID can't be changed):
 
 1. Enable the Cloud Run and Artifact Registry APIs (`run.googleapis.com`,
    `artifactregistry.googleapis.com`).

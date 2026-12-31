@@ -41,7 +41,8 @@ COPY packages/e2e/emulator-healthcheck ./emulator-healthcheck
 # Every emulator listens on all interfaces, so the ports docker publishes reach
 # it, and on the port the suite and the web app's e2e build expect, apart from
 # the ones `npm run emulators` uses. The Hosting emulator serves that build,
-# which the compose file mounts from the checkout.
+# which the compose file mounts from the checkout, and not the old address's
+# redirect.
 RUN node -e " \
   const fs = require('fs'); \
   const cfg = JSON.parse(fs.readFileSync('firebase.json', 'utf8')); \
@@ -53,7 +54,8 @@ RUN node -e " \
     ui: { enabled: true, ...at(4280) }, \
     singleProjectMode: true, \
   }; \
-  cfg.hosting.public = 'packages/apps/web/dist-e2e'; \
+  const { site, ...app } = cfg.hosting.find(({ site }) => site === 'punktown'); \
+  cfg.hosting = { ...app, public: 'packages/apps/web/dist-e2e' }; \
   fs.writeFileSync('firebase.json', JSON.stringify(cfg, null, 2)); \
   "
 

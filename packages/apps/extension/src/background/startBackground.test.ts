@@ -18,7 +18,7 @@ vi.mock("firebase/auth/web-extension", () => ({
   GoogleAuthProvider: { credential: (idToken: string) => ({ idToken }) },
 }));
 
-const webOrigin = "https://cribbit-app.web.app";
+const webOrigin = "https://punktown.web.app";
 const code = "a1b2c3d4e5f6a1b2c3d4e5f6";
 
 /** Signed in as Pip, or nobody. */

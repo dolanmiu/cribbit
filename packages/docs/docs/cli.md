@@ -33,7 +33,7 @@ npm still has an early build under PunkTown's old name, from before critters ran
    **Continue with Google** there and the terminal is signed in as you. It stays signed in, so you
    do this once per computer.
 2. **Opens your crib.** It's the same crib as the web app. If you don't have one yet, open
-   [PunkTown](https://cribbit-app.web.app) once to make it. If you're in more than one, see
+   [PunkTown](https://punktown.web.app) once to make it. If you're in more than one, see
    [Choosing a crib](#choosing-a-crib).
 3. **Moves a critter in for the checkout.** The first time you run it in a checkout, a critter named
    after the folder moves into the meadow. Running it anywhere inside that checkout finds the same
@@ -532,12 +532,12 @@ many agents may work at once (`agents.json`), the API keys you've added (`agent-
 its agents cost (`spending`), in `~/.config/punktown`, or `$XDG_CONFIG_HOME/punktown` when that's set, or `%APPDATA%\punktown` on
 Windows. Each file is readable only by you. These environment variables change what it does:
 
-| Variable                 | What it sets                                                | Default                       |
-| ------------------------ | ----------------------------------------------------------- | ----------------------------- |
-| `PUNKTOWN_AGENT`         | The agent to work with: `claude`, `codex`, `gemini`, `qwen` | The first with a key set      |
-| `PUNKTOWN_AGENT_COMMAND` | A command that starts any other ACP agent                   | None                          |
-| `PUNKTOWN_CONFIG_DIR`    | Where the session, computer id and plugin sign-ins are kept | `~/.config/punktown`          |
-| `PUNKTOWN_WEB_URL`       | The web app it signs in through                             | `https://cribbit-app.web.app` |
+| Variable                 | What it sets                                                | Default                    |
+| ------------------------ | ----------------------------------------------------------- | -------------------------- |
+| `PUNKTOWN_AGENT`         | The agent to work with: `claude`, `codex`, `gemini`, `qwen` | The first with a key set   |
+| `PUNKTOWN_AGENT_COMMAND` | A command that starts any other ACP agent                   | None                       |
+| `PUNKTOWN_CONFIG_DIR`    | Where the session, computer id and plugin sign-ins are kept | `~/.config/punktown`       |
+| `PUNKTOWN_WEB_URL`       | The web app it signs in through                             | `https://punktown.web.app` |
 
 ## Releases
 

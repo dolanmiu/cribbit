@@ -19,9 +19,8 @@ Wherever these docs say `punktown`, run your build.
 
 ## 1. Open your crib
 
-Go to [cribbit-app.web.app](https://cribbit-app.web.app) and press **Continue with Google**. (Cribbit
-is PunkTown's old name, which its web address still has.) Your crib is made the first time, with a
-sample household of three critters to show you around.
+Go to [punktown.web.app](https://punktown.web.app) and press **Continue with Google**. Your crib is made
+the first time, with a sample household of three critters to show you around.
 
 It starts as open sea, with the critters swimming in it. Pick **Build**, then click or drag on the sea
 to raise some land. The critters come ashore, and their desks and task board turn up by themselves.

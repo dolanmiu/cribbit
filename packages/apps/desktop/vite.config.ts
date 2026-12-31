@@ -4,7 +4,7 @@ import { defineConfig, mergeConfig } from "vite";
 import webViteConfig from "@punktown/web/vite";
 
 /** Where the web app lives, unless `VITE_PUNKTOWN_WEB_URL` names another (as the terminal's `PUNKTOWN_WEB_URL` does). */
-const publicWebUrl = process.env.VITE_PUNKTOWN_WEB_URL ?? "https://cribbit-app.web.app";
+const publicWebUrl = process.env.VITE_PUNKTOWN_WEB_URL ?? "https://punktown.web.app";
 
 /**
  * Serves and builds the web frontend for the Tauri shell, on a port of its own.

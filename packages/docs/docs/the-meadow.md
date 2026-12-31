@@ -5,7 +5,7 @@ title: The meadow
 
 # The meadow
 
-The meadow is PunkTown's web app, at [cribbit-app.web.app](https://cribbit-app.web.app): your crib
+The meadow is PunkTown's web app, at [punktown.web.app](https://punktown.web.app): your crib
 seen from above, with its critters and the village they live in. This page is a tour of
 what you can see and do there.
 

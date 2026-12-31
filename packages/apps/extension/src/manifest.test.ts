@@ -4,10 +4,10 @@ import { manifestFor } from "./manifest";
 
 describe("manifestFor", () => {
   it("lets only the web app's own site message the extension", () => {
-    const manifest = manifestFor("https://cribbit-app.web.app/some/page");
+    const manifest = manifestFor("https://punktown.web.app/some/page");
 
     expect(manifest.externally_connectable).toEqual({
-      matches: ["https://cribbit-app.web.app/*"],
+      matches: ["https://punktown.web.app/*"],
     });
   });
 
@@ -18,7 +18,7 @@ describe("manifestFor", () => {
   });
 
   it("asks for nothing beyond keeping state, waking now and then and saying who's waiting", () => {
-    const manifest = manifestFor("https://cribbit-app.web.app");
+    const manifest = manifestFor("https://punktown.web.app");
 
     expect(manifest.permissions).toEqual(["alarms", "notifications", "storage"]);
     expect(manifest).not.toHaveProperty("host_permissions");

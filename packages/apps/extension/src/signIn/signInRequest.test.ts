@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { connectPageFor, newSignInCode, tokenFrom } from "./signInRequest";
 
-const webOrigin = "https://cribbit-app.web.app";
+const webOrigin = "https://punktown.web.app";
 /** An id as Chrome makes them: 32 letters from a to p. */
 const extensionId = "p".repeat(32);
 const code = "a1b2c3d4e5f6a1b2c3d4e5f6";

@@ -15,7 +15,7 @@ describe("readSettings", () => {
   });
 
   it("signs in through the live web app unless told otherwise", () => {
-    expect(readSettings({}, "linux").webUrl).toBe("https://cribbit-app.web.app");
+    expect(readSettings({}, "linux").webUrl).toBe("https://punktown.web.app");
     expect(
       readSettings({ PUNKTOWN_WEB_URL: "http://localhost:5173/", PUNKTOWN_CONFIG_DIR: "/tmp/c" }),
     ).toEqual({ webUrl: "http://localhost:5173", configDir: "/tmp/c" });

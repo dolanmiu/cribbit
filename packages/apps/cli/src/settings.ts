@@ -29,6 +29,6 @@ export const readSettings = (
 ): CliSettings => {
   return {
     configDir: env.PUNKTOWN_CONFIG_DIR ?? defaultConfigDir(env, platform),
-    webUrl: (env.PUNKTOWN_WEB_URL ?? "https://cribbit-app.web.app").replace(/\/+$/, ""),
+    webUrl: (env.PUNKTOWN_WEB_URL ?? "https://punktown.web.app").replace(/\/+$/, ""),
   };
 };

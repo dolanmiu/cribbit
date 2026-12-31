@@ -15,7 +15,7 @@ import { manifestFor } from "./src/manifest";
 const webDir = resolve(import.meta.dirname, "../web");
 
 /** Where the web app lives when nothing names another, as for the terminal and the desktop app. */
-const publicWebUrl = "https://cribbit-app.web.app";
+const publicWebUrl = "https://punktown.web.app";
 
 /** Writes `manifest.json` into the build, naming the web app the build signs in through. */
 const writeManifest = (webUrl: string): Plugin => ({
