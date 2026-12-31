@@ -82,6 +82,17 @@ describe("App", () => {
     expect(await screen.findByText("Pip Meadows's meadow, home to 3")).toBeInTheDocument();
   });
 
+  it("links to what PunkTown keeps about someone before they sign in", async () => {
+    const { restore } = renderApp();
+
+    act(() => restore(null));
+
+    expect(await screen.findByRole("link", { name: "Privacy" })).toHaveAttribute(
+      "href",
+      `${window.location.origin}/privacy`,
+    );
+  });
+
   it("sends the desktop app's sign-in to the browser, and can bring a closed tab back", async () => {
     const { restore, finishSignIn, user, accounts } = renderApp("/", "browser");
 

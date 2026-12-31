@@ -1,0 +1,102 @@
+/*
+ * The privacy page: plain HTML with no script, so it opens at once and anyone
+ * can read it signed out, Google's reviewers included. One white sheet under
+ * the Almanac's navy band.
+ */
+@import "../theme.css";
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Libre Franklin Variable", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.privacy-head {
+  padding: 0.85rem 1.25rem;
+  background: var(--head);
+}
+
+.privacy-head a {
+  color: var(--head-ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.privacy {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin: 2rem auto 3rem;
+  padding: 2rem 2.25rem 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--card);
+}
+
+.privacy h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.privacy__updated {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.privacy h2 {
+  margin: 2rem 0 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.privacy h3 {
+  margin: 1.1rem 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.privacy p {
+  margin: 0 0 0.75rem;
+  text-wrap: pretty;
+}
+
+.privacy ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.privacy li + li {
+  margin-top: 0.4rem;
+}
+
+.privacy a {
+  color: var(--ring);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.privacy a:focus-visible,
+.privacy-head a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 48rem) {
+  .privacy {
+    margin: 0;
+    padding: 1.5rem 1.25rem 2rem;
+    border: 0;
+    border-radius: 0;
+  }
+}

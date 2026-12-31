@@ -74,6 +74,10 @@ writes it and what must stay consistent:
 
 ## Changing a stored model
 
+Storing something new about a person, or showing it to someone new, changes what
+the privacy page promises. Update `packages/apps/web/privacy.html` and its date in
+the same change.
+
 Documents keep whatever was last written to them, so editing a type changes no
 data. Prefer adding a nullable field to renaming or retyping one, and decide
 how existing documents get the new shape before shipping the change.

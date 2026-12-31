@@ -102,6 +102,7 @@ const config: Config = {
           items: [
             { label: "GitHub", href: repositoryUrl },
             { label: "Issues", href: `${repositoryUrl}/issues` },
+            { label: "Privacy", href: "https://punktown.web.app/privacy" },
           ],
         },
       ],

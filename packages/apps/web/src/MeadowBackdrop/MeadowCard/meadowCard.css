@@ -78,6 +78,25 @@
   color: var(--bad);
 }
 
+.meadow-card__small-print {
+  position: relative;
+  z-index: 1;
+  border-radius: 2px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.meadow-card__small-print:hover {
+  color: var(--foreground);
+}
+
+.meadow-card__small-print:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 @keyframes meadow-card-rise {
   from {
     opacity: 0;
