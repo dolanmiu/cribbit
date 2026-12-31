@@ -86,7 +86,7 @@ describe("runAcpTask: a question that leaves out what the agent said before", ()
         update: {
           sessionUpdate: "tool_call",
           toolCallId: "t1",
-          title: "cribbit: write_note",
+          title: "punktown: write_note",
           kind: "execute",
           _meta: { is_mcp_tool_call: true },
         },
@@ -109,7 +109,7 @@ describe("runAcpTask: a question that leaves out what the agent said before", ()
 
     await runAcpTask(usingATool().agent, given);
 
-    expect(ask).toHaveBeenCalledWith(expect.objectContaining({ action: "cribbit: write_note" }));
+    expect(ask).toHaveBeenCalledWith(expect.objectContaining({ action: "punktown: write_note" }));
   });
 
   it("doesn't take a server's tool for running a command, which a task that looks can't", async () => {

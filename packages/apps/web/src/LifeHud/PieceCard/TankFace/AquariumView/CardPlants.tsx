@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { placedPlants, type PlantPlace } from "@cribbit/crib";
-import type { AquaticPlantKind } from "@cribbit/models";
+import { placedPlants, type PlantPlace } from "@punktown/crib";
+import type { AquaticPlantKind } from "@punktown/models";
 
 export type AquariumKind = "fishbowl" | "fish-tank" | "aquarium";
 

@@ -1,4 +1,4 @@
-import type { Errand, FurnitureKind, NeedKind } from "@cribbit/models";
+import type { Errand, FurnitureKind, NeedKind } from "@punktown/models";
 
 import { chooseMeal } from "../food/meal";
 import { outdoorPastime, pastimeAt, pastimeWords } from "../needs/fun";

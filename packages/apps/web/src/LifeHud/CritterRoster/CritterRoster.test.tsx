@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
-import type { StoredHire } from "@cribbit/crib";
+import { TooltipProvider } from "@punktown/core/ui/components/tooltip";
+import type { StoredHire } from "@punktown/crib";
 
 import { sampleHire } from "../../crib/sampleHires.test-utils";
 import { findCritter, type Household } from "../../critters/critter";

@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { GoogleSignInButton } from "@cribbit/core/ui/google/GoogleSignInButton";
+import { Button } from "@punktown/core/ui/components/button";
+import { GoogleSignInButton } from "@punktown/core/ui/google/GoogleSignInButton";
 
 import "./meadowCard.css";
 

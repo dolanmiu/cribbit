@@ -6,7 +6,7 @@ import {
   createTaskWrites,
   listCribs,
   watchRunningCrib,
-} from "@cribbit/crib/firestore";
+} from "@punktown/crib/firestore";
 
 import { showWaiting } from "../chrome/badge";
 import { chooseCrib, chosenCrib, heldSignInCode, holdSignInCode } from "../chrome/extensionStorage";
@@ -17,7 +17,7 @@ import type { PopupBackend } from "./popupBackend";
 /**
  * The popup's backend over Firebase and Chrome. The popup reads the crib with
  * the full Firestore, live, as the meadow does, and writes tasks, answers and
- * reviews through the same `@cribbit/crib` writes, so the rules see the same
+ * reviews through the same `@punktown/crib` writes, so the rules see the same
  * writes from every surface.
  */
 export const createChromeBackend = ({ app, auth }: ExtensionFirebase): PopupBackend => {

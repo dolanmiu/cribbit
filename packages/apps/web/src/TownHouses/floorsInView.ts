@@ -10,7 +10,7 @@ import {
   type Spot,
   storeyOf,
   type TownArea,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { buildingsOf } from "../town/buildings";
 import type { OpenHouses } from "./openHouses";

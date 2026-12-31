@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { PetToyKind } from "@cribbit/models";
+import type { PetToyKind } from "@punktown/models";
 
 /** Each toy as it lies on the grass, small enough to bat about. */
 const toys: Readonly<Record<PetToyKind, ReactNode>> = {

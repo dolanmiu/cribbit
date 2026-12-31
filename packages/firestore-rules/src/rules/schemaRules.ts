@@ -8,7 +8,7 @@ import type {
   OneOfSpec,
   StringSpec,
   TimestampSpec,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { allOf, anyOf, listOf } from "./conditions";
 
@@ -95,7 +95,7 @@ const matchesShape = (value: string, schema: AnySchema): string => {
 };
 
 /**
- * Rules source that holds `value` to a document's schema from `@cribbit/models`:
+ * Rules source that holds `value` to a document's schema from `@punktown/models`:
  * exactly its keys, but for any it says can be left out, each of the type and within the bounds its spec gives,
  * nested maps checked the same way. Because the schema itself is checked
  * against the document type, a write the rules accept has the shape the type

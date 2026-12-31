@@ -3,7 +3,7 @@ import {
   aquaticPlantKinds,
   type FurnitureKind,
   plantRoom,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { type PetStock, plantGrows, type PlantPlace, stockOf } from "./petSupplies";
 

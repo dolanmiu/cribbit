@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
-import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
-import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
-import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@punktown/core/ui/components/tabs";
+import { QuestionPrompt } from "@punktown/core/ui/critters/QuestionPrompt";
+import { ReviewPrompt } from "@punktown/core/ui/critters/ReviewPrompt";
+import type { TaskAsks } from "@punktown/core/ui/critters/TaskForm";
 import {
   mergesWhenAccepted,
   openQuestion,
@@ -11,9 +11,9 @@ import {
   type ScheduleEdit,
   spendWords,
   workToReview,
-} from "@cribbit/crib";
-import type { NewBrief } from "@cribbit/crib/firestore";
-import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
+} from "@punktown/crib";
+import type { NewBrief } from "@punktown/crib/firestore";
+import type { PermissionAnswer, ReviewVerdict } from "@punktown/models";
 
 import { useSignedIn } from "../../account/AccountContext";
 import type { InhabitedCrib } from "../../crib/cribSnapshot";

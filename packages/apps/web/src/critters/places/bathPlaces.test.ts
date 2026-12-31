@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { type BathStage, washOrder } from "@cribbit/crib";
+import { type BathStage, washOrder } from "@punktown/crib";
 import {
   emptyPlan,
   type FurnishedHome,
   furnishedHome,
   type PlacedFurniture,
   yardOf,
-} from "@cribbit/crib/ground";
-import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+} from "@punktown/crib/ground";
+import { island, nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { p } from "../../building/planFixtures.test-utils";
 import { critterPlaces, type PlaceableCritter } from "./critterPlaces";

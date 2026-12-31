@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { createRunnerWrites, runCrib } from "@cribbit/crib/firestore";
+import { createRunnerWrites, runCrib } from "@punktown/crib/firestore";
 
 import { createCribHost } from "./cribHost";
 import { watchHostedCribs } from "./hostedCribs";

@@ -1,6 +1,6 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type LeaseDocument, type OrderDocument } from "@cribbit/models";
+import { collections, type LeaseDocument, type OrderDocument } from "@punktown/models";
 
 import {
   allOf,
@@ -20,7 +20,7 @@ import type { RootFunctions } from "./rootFunctions";
  * member may send a critter somewhere, as themselves and just now, leaving
  * it waiting to set off. Only the runner running the critter sets it off, as
  * only it changes what the critter is doing, and it fills in nothing but
- * when and for how long, once. In a hosted crib, Cribbit's server sets off
+ * when and for how long, once. In a hosted crib, PunkTown's server sets off
  * the critters it holds.
  */
 export const createOrdersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {

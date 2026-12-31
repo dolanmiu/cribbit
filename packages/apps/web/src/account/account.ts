@@ -25,14 +25,14 @@ export type Accounts = {
   signOut(): Promise<void>;
   /**
    * Signs in with Google afresh and hands back Google's ID token, which another
-   * Cribbit app on this computer (the terminal app) signs in with as the same
+   * PunkTown app on this computer (the terminal app) signs in with as the same
    * person. A browser can sign in with Google where a terminal can't, so the
    * terminal borrows it. Someone already signed in here must choose the same
    * Google account again.
    */
   googleIdToken(): Promise<string>;
   /**
-   * Whether the signed-in person may have Cribbit's servers run their cribs:
+   * Whether the signed-in person may have PunkTown's servers run their cribs:
    * whether their account carries the `hosted` claim. It is read from a fresh
    * token, so a subscription that has just started shows at once rather than
    * when the session next refreshes.

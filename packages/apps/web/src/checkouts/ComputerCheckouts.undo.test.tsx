@@ -1,8 +1,8 @@
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { checkoutCritter } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import { checkoutCritter } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import {
   burrow,
@@ -73,13 +73,13 @@ describe("ComputerCheckouts, taking work back", () => {
     await waitFor(() =>
       expect(computer.machine.git).toHaveBeenCalledWith(burrow, [
         "update-ref",
-        "refs/cribbit/tasks/flaky/after",
+        "refs/punktown/tasks/flaky/after",
         "snapshot",
       ]),
     );
     expect(computer.machine.git).toHaveBeenCalledWith(burrow, [
       "update-ref",
-      "refs/cribbit/tasks/flaky/before",
+      "refs/punktown/tasks/flaky/before",
       "snapshot",
     ]);
 
@@ -88,7 +88,7 @@ describe("ComputerCheckouts, taking work back", () => {
     const scratch = adds[0]?.[2]?.GIT_INDEX_FILE ?? "";
 
     expect(adds).toHaveLength(2);
-    expect(scratch).toMatch(new RegExp(`^${burrow}/\\.git/cribbit-checkpoint-.+\\.index$`));
+    expect(scratch).toMatch(new RegExp(`^${burrow}/\\.git/punktown-checkpoint-.+\\.index$`));
     expect(computer.machine.copy).toHaveBeenCalledWith(`${burrow}/.git/index`, scratch);
     expect(computer.machine.remove).toHaveBeenCalledWith(scratch);
   });
@@ -98,8 +98,8 @@ describe("ComputerCheckouts, taking work back", () => {
 
     computer.machine.git.mockImplementation(
       gitOf({
-        "rev-parse --verify --quiet refs/cribbit/tasks/flaky/before": "before",
-        "rev-parse --verify --quiet refs/cribbit/tasks/flaky/after": "after",
+        "rev-parse --verify --quiet refs/punktown/tasks/flaky/before": "before",
+        "rev-parse --verify --quiet refs/punktown/tasks/flaky/after": "after",
         "rev-parse before^": "a1b2c3d",
         "rev-parse after^": "a1b2c3d",
         "rev-parse HEAD": "a1b2c3d",

@@ -19,8 +19,8 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import type { CritterDocument, TaskDocument } from "@cribbit/models";
-import { cribChildPath, cribPath, mainPlanId } from "@cribbit/models";
+import type { CritterDocument, TaskDocument } from "@punktown/models";
+import { cribChildPath, cribPath, mainPlanId } from "@punktown/models";
 
 import { fileSession } from "../src/account/fileSession";
 import { sessionFile } from "../src/services/firebase";
@@ -32,9 +32,9 @@ import { sessionFile } from "../src/services/firebase";
  */
 export const demoProject = {
   apiKey: "demo-key",
-  authDomain: "demo-cribbit.firebaseapp.com",
-  projectId: "demo-cribbit",
-  storageBucket: "demo-cribbit.appspot.com",
+  authDomain: "demo-punktown.firebaseapp.com",
+  projectId: "demo-punktown",
+  storageBucket: "demo-punktown.appspot.com",
   messagingSenderId: "0",
   appId: "demo-app",
 };

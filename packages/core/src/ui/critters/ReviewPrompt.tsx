@@ -1,8 +1,8 @@
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Input } from "@cribbit/core/ui/components/input";
-import { limits, type ReviewVerdict } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { Input } from "@punktown/core/ui/components/input";
+import { limits, type ReviewVerdict } from "@punktown/models";
 
 import "./reviewPrompt.css";
 

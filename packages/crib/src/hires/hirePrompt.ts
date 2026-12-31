@@ -1,4 +1,4 @@
-import { type HireAnswer, hireSettings } from "@cribbit/models";
+import { type HireAnswer, hireSettings } from "@punktown/models";
 
 import { isDescribed, type StoredBrief } from "../briefs/briefs";
 import { jsonIn } from "../jsonIn";
@@ -31,7 +31,7 @@ export const hirePrompt = (
   const [managers, team] = [managersOf(crib.hires, me), teamOf(crib.hires, me)];
 
   return [
-    `You're ${nameOf(me)}, a critter in a Cribbit household where each critter is an AI agent. Critters can work for each other: a manager breaks its work into parts and hands them to its team, then puts together what they bring back.`,
+    `You're ${nameOf(me)}, a critter in a PunkTown household where each critter is an AI agent. Critters can work for each other: a manager breaks its work into parts and hands them to its team, then puts together what they bring back.`,
     side === "manager"
       ? `Someone suggests that ${nameOf(other)} works for you. What it would do for you:`
       : `You're offered a job working for ${nameOf(other)}. What you'd do for it:`,

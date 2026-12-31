@@ -1,4 +1,4 @@
-import { isLive, mayDirect } from "@cribbit/crib";
+import { isLive, mayDirect } from "@punktown/crib";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import type { Critter } from "../../critters/critter";

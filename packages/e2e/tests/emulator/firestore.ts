@@ -3,7 +3,7 @@
  * apply to, so a test can check what the app wrote without being in the crib.
  *
  * Paths are given relative to the database root (`cribs/abc/members/xyz`),
- * the shape `@cribbit/models`' path helpers produce.
+ * the shape `@punktown/models`' path helpers produce.
  */
 import type { APIRequestContext } from "@playwright/test";
 

@@ -1,6 +1,11 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 
-import type { PluginLogin, PluginLogins, PluginSignIns, SignInReturn } from "@cribbit/crib/plugins";
+import type {
+  PluginLogin,
+  PluginLogins,
+  PluginSignIns,
+  SignInReturn,
+} from "@punktown/crib/plugins";
 
 import type { PluginSignInsHere, ThisComputer } from "../checkouts/thisComputer";
 
@@ -25,7 +30,7 @@ const writeAll = (all: AllLogins): Promise<void> =>
 /**
  * The plugin sign-ins this computer keeps, in the terminal's own file
  * (`plugin-logins.json`), so a plugin signed in to with
- * `cribbit plugins sign-in` works for the desktop app's agents too.
+ * `punktown plugins sign-in` works for the desktop app's agents too.
  */
 export const desktopPluginLogins: PluginLogins = {
   read: async (url) => (await readAll())[url] ?? {},
@@ -50,7 +55,7 @@ type Returned =
 
 /** The MCP client and the app's own `fetch`, loaded only once a plugin is first needed. */
 const loadPlugins = () =>
-  Promise.all([import("@cribbit/crib/plugins"), import("@tauri-apps/plugin-http")]);
+  Promise.all([import("@punktown/crib/plugins"), import("@tauri-apps/plugin-http")]);
 
 /** A one-off code for one sign-in: 24 random bytes, written in hex. */
 const newState = (): string =>
@@ -60,7 +65,7 @@ const newState = (): string =>
 
 /**
  * Signs this computer in to the plugin at `url` from the app, as the
- * terminal's `cribbit plugins sign-in` does: the Rust side listens on
+ * terminal's `punktown plugins sign-in` does: the Rust side listens on
  * `127.0.0.1` for the browser to come back (`listen_for_plugin_sign_in`),
  * and the plugin's sign-in page opens in the person's browser, as every
  * link that asks for a window of its own does.

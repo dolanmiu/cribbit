@@ -1,8 +1,8 @@
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Field, FieldLabel } from "@cribbit/core/ui/components/field";
-import { Input } from "@cribbit/core/ui/components/input";
+import { Button } from "@punktown/core/ui/components/button";
+import { Field, FieldLabel } from "@punktown/core/ui/components/field";
+import { Input } from "@punktown/core/ui/components/input";
 
 import type { Asker } from "../pieceHooks";
 

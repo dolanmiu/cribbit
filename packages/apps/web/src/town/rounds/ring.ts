@@ -1,4 +1,4 @@
-import type { Drum } from "@cribbit/crib/ground";
+import type { Drum } from "@punktown/crib/ground";
 
 import type { Stand } from "../sheet/shapes";
 import type { Sheets, Stuff, Vec3 } from "../sheet/sheet";

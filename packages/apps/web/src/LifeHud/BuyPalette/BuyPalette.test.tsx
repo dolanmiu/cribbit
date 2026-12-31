@@ -2,8 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
-import { startingTallies } from "@cribbit/crib";
+import { TooltipProvider } from "@punktown/core/ui/components/tooltip";
+import { startingTallies } from "@punktown/crib";
 
 import type { HeldPiece } from "../../furniture/buyMode";
 import { BuyPalette } from "./BuyPalette";

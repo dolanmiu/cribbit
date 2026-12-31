@@ -1,4 +1,4 @@
-import type { SourceAnswers, ViewDraft } from "@cribbit/crib/views";
+import type { SourceAnswers, ViewDraft } from "@punktown/crib/views";
 
 import type { SampleName } from "./useSampleView";
 

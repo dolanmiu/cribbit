@@ -1,4 +1,4 @@
-import type { BuildPlan, NodeId } from "@cribbit/crib/ground";
+import type { BuildPlan, NodeId } from "@punktown/crib/ground";
 
 /** The joint built first of two, since ids count up and are never reused. */
 const older = (a: NodeId, b: NodeId): NodeId => {

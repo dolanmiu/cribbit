@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-import type { RunnerIdentity } from "@cribbit/crib";
-import { runnerSettings } from "@cribbit/models";
+import type { RunnerIdentity } from "@punktown/crib";
+import { runnerSettings } from "@punktown/models";
 
 import type { TerminalAccount } from "../account/terminalAccounts";
 

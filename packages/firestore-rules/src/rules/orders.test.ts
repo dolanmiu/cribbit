@@ -10,7 +10,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, cribPath } from "@cribbit/models";
+import { cribChildPath, cribPath } from "@punktown/models";
 
 import { cribId, newCrib, newLease, runningRunner, seed, seedCrib, yesterday } from "../fixtures";
 import {
@@ -96,7 +96,7 @@ describe("sending critters somewhere", () => {
     await assertFails(updateDoc(doc(runner, orderPath), { startedAt: 600, minutes: 30 }));
   });
 
-  it("lets Cribbit's server set off a critter it holds, and a member call one back", async () => {
+  it("lets PunkTown's server set off a critter it holds, and a member call one back", async () => {
     await seedRunning(environment(), serverUid, "hosted");
     await seed(environment(), { [orderPath]: waiting });
     const server = signedInAsServer(environment()).firestore();

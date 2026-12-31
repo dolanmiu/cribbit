@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mostOfOneSupply } from "@cribbit/models";
+import { mostOfOneSupply } from "@punktown/models";
 
 import { mostToBuy, petBasketCost, petBasketLines, stockOf } from "./petSupplies";
 import { placedPlants, plantingOf, plantLines, plantRoomOf, plantsIn } from "./plantings";

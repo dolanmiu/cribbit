@@ -8,11 +8,11 @@ import {
   showViewTitle,
   type StoredView,
   type StoredViewReading,
-} from "@cribbit/crib";
-import type { StoredPlugin } from "@cribbit/crib/firestore";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
-import { sampleViews } from "@cribbit/crib/testing/sampleViews";
-import { readView, viewSpec } from "@cribbit/crib/views";
+} from "@punktown/crib";
+import type { StoredPlugin } from "@punktown/crib/firestore";
+import type { PlacedFurniture } from "@punktown/crib/ground";
+import { sampleViews } from "@punktown/crib/testing/sampleViews";
+import { readView, viewSpec } from "@punktown/crib/views";
 
 import type { InhabitedCrib, PieceViews } from "../../../crib/cribSnapshot";
 import { householdAt } from "../../../crib/householdAt";
@@ -279,7 +279,7 @@ describe("a piece's view", () => {
     unmount();
 
     open({ view: { ...view, recipe: `{"title":"From next year"}` }, reading });
-    expect(await screen.findByText(/newer version of Cribbit/)).toBeInTheDocument();
+    expect(await screen.findByText(/newer version of PunkTown/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close the Kanban board's card" })).toBeVisible();
   });
 });

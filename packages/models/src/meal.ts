@@ -2,7 +2,7 @@ import type { GroceryKind } from "./grocery";
 import { limits } from "./limits";
 import type { DocumentSchema, Timestamp } from "./schema";
 
-/** Every dish a critter can make, by name; `dishSpecs` in `@cribbit/crib` says what goes in each. */
+/** Every dish a critter can make, by name; `dishSpecs` in `@punktown/crib` says what goes in each. */
 export const dishKinds = [
   "scrambled-eggs",
   "omelette",

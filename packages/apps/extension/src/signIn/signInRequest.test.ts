@@ -6,7 +6,7 @@ const webOrigin = "https://cribbit-app.web.app";
 /** An id as Chrome makes them: 32 letters from a to p. */
 const extensionId = "p".repeat(32);
 const code = "a1b2c3d4e5f6a1b2c3d4e5f6";
-const signIn = { kind: "cribbit-sign-in", state: code, idToken: "google-id-token" };
+const signIn = { kind: "punktown-sign-in", state: code, idToken: "google-id-token" };
 
 describe("newSignInCode", () => {
   it("makes a long code, fresh each time", () => {
@@ -42,7 +42,7 @@ describe("tokenFrom", () => {
     ["another code", { ...signIn, state: "an-old-code-from-before" }, webOrigin, code],
     ["no token", { ...signIn, idToken: "" }, webOrigin, code],
     ["another kind of message", { ...signIn, kind: "hello" }, webOrigin, code],
-    ["not a message at all", "cribbit-sign-in", webOrigin, code],
+    ["not a message at all", "punktown-sign-in", webOrigin, code],
     ["nothing", null, webOrigin, code],
   ])("believes nothing from %s", (_case, message, senderOrigin, waitingOn) => {
     expect(tokenFrom(message, senderOrigin, { webOrigin, code: waitingOn })).toBeNull();

@@ -12,7 +12,7 @@ describe("webAddress", () => {
   });
 
   it("is the web app's address the desktop build names, whatever its window's own", () => {
-    vi.stubEnv("VITE_CRIBBIT_WEB_URL", " https://cribbit-app.web.app/ ");
+    vi.stubEnv("VITE_PUNKTOWN_WEB_URL", " https://cribbit-app.web.app/ ");
 
     expect(webAddress("tauri://localhost")).toBe("https://cribbit-app.web.app");
   });

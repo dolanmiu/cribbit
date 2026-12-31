@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from "react";
 
-import { statusLabelOf, statusToneOf } from "@cribbit/core/domain";
-import { ToggleGroup } from "@cribbit/core/ui/components/toggle-group";
+import { statusLabelOf, statusToneOf } from "@punktown/core/domain";
+import { ToggleGroup } from "@punktown/core/ui/components/toggle-group";
 
 import type { Critter, Household } from "../../critters/critter";
 import { RosterPortrait } from "./RosterPortrait/RosterPortrait";

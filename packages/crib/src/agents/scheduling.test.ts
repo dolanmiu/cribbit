@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { runnerSettings, scheduleSettings } from "@cribbit/models";
+import { runnerSettings, scheduleSettings } from "@punktown/models";
 
 import { db, firestore, resetFirestore } from "../firestore/fakeFirestore.test-utils";
 import { createScheduleStore } from "../firestore/scheduleStore";

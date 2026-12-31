@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { longestErrand } from "@cribbit/models";
+import { longestErrand } from "@punktown/models";
 
 import { bathStageMinutes } from "../needs/bathing";
 import type { CritterNeeds } from "../needs/needs";

@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { memo, useMemo, useState } from "react";
 
-import { type Flight, meadowGrid, type Town } from "@cribbit/crib/ground";
+import { type Flight, meadowGrid, type Town } from "@punktown/crib/ground";
 
 import { darknessOf } from "../MeadowScenery/Daylight/lightOfDay";
 import { useDaylight } from "../MeadowScenery/Daylight/useDaylight";

@@ -10,7 +10,7 @@ export type Ran =
   | { readonly ended: "couldNotStart"; readonly why: string };
 
 /**
- * What keeping worktrees and checkpoints reaches on the runner's computer, which `@cribbit/crib`
+ * What keeping worktrees and checkpoints reaches on the runner's computer, which `@punktown/crib`
  * can't touch itself, since it runs in a browser's window as well: the
  * terminal does each with Node, and the desktop app asks its Rust side.
  *

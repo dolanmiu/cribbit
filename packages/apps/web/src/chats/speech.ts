@@ -1,4 +1,4 @@
-import { chatIsLive, speakerOf, type StoredChat, whoseTurn } from "@cribbit/crib";
+import { chatIsLive, speakerOf, type StoredChat, whoseTurn } from "@punktown/crib";
 
 /** Something said over a critter's head: its line, or `null` while its agent thinks of one. */
 export type Speech = {

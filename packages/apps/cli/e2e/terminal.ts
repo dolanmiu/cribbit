@@ -32,8 +32,8 @@ export const startTerminal = (
     cwd: checkout,
     env: {
       ...process.env,
-      CRIBBIT_CONFIG_DIR: configDir,
-      CRIBBIT_AGENT_COMMAND: `${process.execPath} ${agent}`,
+      PUNKTOWN_CONFIG_DIR: configDir,
+      PUNKTOWN_AGENT_COMMAND: `${process.execPath} ${agent}`,
       E2E_TRAIL: trail,
     },
     stdio: ["ignore", "pipe", "pipe"],

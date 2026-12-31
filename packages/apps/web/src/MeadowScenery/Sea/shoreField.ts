@@ -11,7 +11,7 @@ import {
   type Path,
   type Town,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { isPier } from "../../town/land/raisePiers";
 import { movedOut, shorelinesOf } from "../../town/land/shoreline";

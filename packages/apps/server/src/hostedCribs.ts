@@ -1,6 +1,6 @@
 import { collection, type Firestore, onSnapshot, query, where } from "firebase/firestore";
 
-import { collections, type CribDocument } from "@cribbit/models";
+import { collections, type CribDocument } from "@punktown/models";
 
 const hosting: keyof CribDocument = "hosting";
 

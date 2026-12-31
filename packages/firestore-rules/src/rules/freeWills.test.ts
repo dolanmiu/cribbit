@@ -2,7 +2,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { deleteDoc, doc, type DocumentData, serverTimestamp, setDoc } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, freeWillSettings } from "@cribbit/models";
+import { cribChildPath, freeWillSettings } from "@punktown/models";
 
 import { cribId, newLease, runningRunner, seed, seedCrib, yesterday } from "../fixtures";
 import { ownerUid, playerUid, signedInAs, useRulesTestEnvironment } from "../rulesTestEnvironment";

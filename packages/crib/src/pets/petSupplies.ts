@@ -4,7 +4,7 @@ import {
   type PetSupplyKind,
   petSupplyKinds,
   petSupplyPrices,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 /**
  * The pet shop's aisles, which group what it sells as a shop does: the cats

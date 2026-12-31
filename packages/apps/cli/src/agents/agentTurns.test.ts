@@ -15,7 +15,7 @@ let configDir: string;
 let folder: string;
 
 beforeEach(async () => {
-  configDir = await mkdtemp(join(tmpdir(), "cribbit-turns-"));
+  configDir = await mkdtemp(join(tmpdir(), "punktown-turns-"));
   folder = join(configDir, "agent-turns");
 });
 

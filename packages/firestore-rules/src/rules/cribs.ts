@@ -1,6 +1,6 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type CribDocument, hostedClaim } from "@cribbit/models";
+import { collections, type CribDocument, hostedClaim } from "@punktown/models";
 
 import { createBriefsRules } from "./briefs";
 import {
@@ -51,7 +51,7 @@ import { createViewAsksRules, createViewReadingsRules, createViewsRules } from "
 /**
  * Cribs, and everything inside them. Only members see a crib. Every member
  * sets and keeps the shared clock; only the owner renames it, chooses where it
- * runs, says whose daylight it follows, limits how long a task may run, chooses whether accepted work's pull request is merged, or deletes it. Cribbit's server finds the cribs chosen to be hosted and
+ * runs, says whose daylight it follows, limits how long a task may run, chooses whether accepted work's pull request is merged, or deletes it. PunkTown's server finds the cribs chosen to be hosted and
  * keeps their clocks running, and may do nothing else to them.
  */
 export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
@@ -94,7 +94,7 @@ export const createCribsRules = (root: RootFunctions): IFirestoreRulesModelConst
     keepsOnly,
     anyOf(clockKept, allOf(clockSet, `${clock}.speed == ${storedClock}.speed`)),
   );
-  // Running on Cribbit's servers costs money, so only a subscriber chooses it.
+  // Running on PunkTown's servers costs money, so only a subscriber chooses it.
   const mayHost = anyOf(
     `${field<CribDocument>(incoming, "hosting")} == 'local'`,
     `request.auth.token.get('${hostedClaim}', false) == true`,

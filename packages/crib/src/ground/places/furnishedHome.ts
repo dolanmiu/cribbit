@@ -1,4 +1,4 @@
-import type { FurnitureKind } from "@cribbit/models";
+import type { FurnitureKind } from "@punktown/models";
 
 import { furnitureSpecs, type FurnitureUse } from "../../furniture/catalogue";
 import { type Footprint, footprintOf, type PlacedFurniture } from "../furniture/footprint";

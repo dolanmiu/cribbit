@@ -5,7 +5,7 @@ import {
   petSupplyKinds,
   petSupplyPrices,
   shopKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 /** What `kind` (rules source) costs, looked up in a list of prices. */
 const pricedIn = <Kind extends string>(
@@ -16,7 +16,7 @@ const pricedIn = <Kind extends string>(
 
 /**
  * What a piece of `kind` (rules source) costs, from the price list in
- * `@cribbit/models`. A treasure has no price, so looking one up fails the
+ * `@punktown/models`. A treasure has no price, so looking one up fails the
  * rule: nothing buys a treasure or sells one back for acorns.
  */
 export const furniturePriceOf = (kind: string): string =>
@@ -24,7 +24,7 @@ export const furniturePriceOf = (kind: string): string =>
 
 /**
  * What one of grocery `kind` (rules source) costs, from the price list in
- * `@cribbit/models`. Anything that isn't a grocery has no price, so looking
+ * `@punktown/models`. Anything that isn't a grocery has no price, so looking
  * one up fails the rule.
  */
 export const groceryPriceOf = (kind: string): string => pricedIn(groceryKinds, groceryPrices, kind);

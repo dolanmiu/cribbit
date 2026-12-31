@@ -1,4 +1,4 @@
-import { delegationSettings } from "@cribbit/models";
+import { delegationSettings } from "@punktown/models";
 
 import type { TaskWrites } from "../firestore";
 import type { Household, HouseholdStore } from "../firestore/householdStore";

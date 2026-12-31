@@ -5,7 +5,7 @@ import {
   createDutyPerformer,
   crewOf,
   type RunnerIdentity,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 import {
   type AgentChoice,
   checkoutPlaceOf,
@@ -17,9 +17,9 @@ import {
   type Workplaces,
   type WorkState,
   worktreesOf,
-} from "@cribbit/crib/agents";
-import type { KeyRing } from "@cribbit/crib/keys";
-import { runnerSettings } from "@cribbit/models";
+} from "@punktown/crib/agents";
+import type { KeyRing } from "@punktown/crib/keys";
+import { runnerSettings } from "@punktown/models";
 
 import type { Account } from "../account/account";
 import type { CribSnapshot } from "../crib/cribSnapshot";
@@ -199,7 +199,7 @@ export const useCheckoutRunner = ({
         viewKeeping: { views: cribs.views, setHook: cribs.setHook, queue: cribs.queue },
         home: () => latest.current.home,
         signInNote: (name) =>
-          `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}" in a terminal on this computer.`,
+          `${name} needs you to sign in before agents can use it: run punktown plugins sign-in "${name}" in a terminal on this computer.`,
         told,
         writes: cribs,
         tasks: cribs,

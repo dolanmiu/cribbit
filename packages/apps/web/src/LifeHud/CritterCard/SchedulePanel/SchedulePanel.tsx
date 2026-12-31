@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
+import { Button } from "@punktown/core/ui/components/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@punktown/core/ui/components/tooltip";
 import {
   isLive,
   nextStart,
@@ -11,7 +11,7 @@ import {
   shiftWords,
   startWords,
   type StoredSchedule,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";

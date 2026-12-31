@@ -2,8 +2,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { chatPage, sampleViews } from "@cribbit/crib/testing/sampleViews";
-import { readView, viewSpec } from "@cribbit/crib/views";
+import { chatPage, sampleViews } from "@punktown/crib/testing/sampleViews";
+import { readView, viewSpec } from "@punktown/crib/views";
 
 import type { FetchOlder } from "./ChatBlock/ChatBlock";
 import { ViewBlocks } from "./ViewBlocks";

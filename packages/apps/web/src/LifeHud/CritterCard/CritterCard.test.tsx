@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { AgentQuestion } from "@cribbit/models";
-import { runnerSettings } from "@cribbit/models";
+import type { AgentQuestion } from "@punktown/models";
+import { runnerSettings } from "@punktown/models";
 
 import { AccountProvider } from "../../account/AccountContext";
 import { pip } from "../../account/fakeAccounts.test-utils";

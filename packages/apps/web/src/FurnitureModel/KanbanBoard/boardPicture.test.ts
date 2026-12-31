@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type BoardCard, boardOf } from "@cribbit/crib";
+import { type BoardCard, boardOf } from "@punktown/crib";
 
 import { boardFace, boardPicture } from "./boardPicture";
 

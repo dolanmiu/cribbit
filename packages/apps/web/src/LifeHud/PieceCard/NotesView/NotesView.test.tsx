@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { copySheetAgainTitle, fileCopyTitle, type Sheet } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import { copySheetAgainTitle, fileCopyTitle, type Sheet } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { sampleCrib } from "../../../crib/sampleCrib.test-utils";
 import { NotesView } from "./NotesView";

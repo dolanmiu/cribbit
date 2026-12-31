@@ -27,7 +27,7 @@ const worktrees = (
   const workplace = vi.fn<Workplaces>(async ({ id }) => ({
     cwd: `/worktrees/${id}`,
     brief: "",
-    leave: async () => "Its work is on the branch cribbit/tidy-t1.",
+    leave: async () => "Its work is on the branch punktown/tidy-t1.",
     deliver,
   }));
 
@@ -56,7 +56,7 @@ describe("work delivered as a pull request", () => {
     expect(
       await finished(runner, { ok: true, summary: "Tidied.", said: "Tidied the heading." }),
     ).toBe(
-      "Its work is on the branch cribbit/tidy-t1.\n\n" +
+      "Its work is on the branch punktown/tidy-t1.\n\n" +
         `Opened a pull request for it: ${address}\n\nTidied the heading.`,
     );
     expect(workplace).toHaveBeenCalledWith(expect.objectContaining({ pullRequest: true }));

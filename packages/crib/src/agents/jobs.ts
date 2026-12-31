@@ -1,4 +1,4 @@
-import type { TaskSpend } from "@cribbit/models";
+import type { TaskSpend } from "@punktown/models";
 
 import { isSettled, partsAwaited, partsOf } from "../runner/parts";
 import { settledParts } from "../runner/partsNews";

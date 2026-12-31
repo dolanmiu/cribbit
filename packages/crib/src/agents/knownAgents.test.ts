@@ -22,7 +22,7 @@ describe("agentFor", () => {
 
   it("leaves a task that asks for none, or for one it doesn't know, to the checkout's agent", () => {
     expect(agentFor({ agent: null }, checkouts)).toEqual({ ...checkouts, asked: false });
-    expect(agentFor({ agent: "from-a-newer-cribbit" }, checkouts)).toEqual({
+    expect(agentFor({ agent: "from-a-newer-punktown" }, checkouts)).toEqual({
       ...checkouts,
       asked: false,
     });

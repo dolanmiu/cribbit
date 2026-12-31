@@ -10,7 +10,7 @@ import {
   type User,
 } from "firebase/auth";
 
-import { hostedClaim } from "@cribbit/models";
+import { hostedClaim } from "@punktown/models";
 
 import type { Account, Accounts } from "./account";
 

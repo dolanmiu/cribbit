@@ -15,7 +15,7 @@ const pasteMarks: readonly string[] = ["\u001b[200~", "\u001b[201~"];
 const withoutMarks = (chunk: string): string =>
   pasteMarks.reduce((text, mark) => text.replaceAll(mark, ""), chunk);
 
-/** Everything piped in, such as `pbpaste | cribbit keys add claude Work`. */
+/** Everything piped in, such as `pbpaste | punktown keys add claude Work`. */
 const readPiped = async (input: SecretInput): Promise<string> => {
   const chunks: string[] = [];
 

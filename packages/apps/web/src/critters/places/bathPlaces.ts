@@ -1,5 +1,5 @@
-import { type BathroomStep, type BathStage, type FurnitureUse, washOrder } from "@cribbit/crib";
-import { type Pose, type TakeSeat, usedFor, type WorldSeat } from "@cribbit/crib/ground";
+import { type BathroomStep, type BathStage, type FurnitureUse, washOrder } from "@punktown/crib";
+import { type Pose, type TakeSeat, usedFor, type WorldSeat } from "@punktown/crib/ground";
 
 /** A piece a critter can wash at: one of the bathroom's, or the kitchen sink to brush its teeth at. */
 type WashingPiece = BathroomStep | "sink";

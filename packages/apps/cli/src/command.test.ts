@@ -123,7 +123,7 @@ describe("readCommand", () => {
     });
     expect(readCommand(["plugins", "sign-in"])).toEqual({
       kind: "wrong",
-      message: "Say which plugin: cribbit plugins sign-in <name>",
+      message: "Say which plugin: punktown plugins sign-in <name>",
     });
   });
 
@@ -142,7 +142,7 @@ describe("readCommand", () => {
     for (const wrong of [["november"], ["2026-13"], ["2026-11", "2026-12"]]) {
       expect(readCommand(["spending", ...wrong])).toEqual({
         kind: "wrong",
-        message: "Say which month: cribbit spending 2026-11",
+        message: "Say which month: punktown spending 2026-11",
       });
     }
   });
@@ -155,7 +155,8 @@ describe("readCommand", () => {
     for (const wrong of [["limit"], ["limit", "0"], ["limit", "2.5"], ["limit", "51"], ["more"]]) {
       expect(readCommand(["agents", ...wrong])).toEqual({
         kind: "wrong",
-        message: "Say how many, from 1 to 50: cribbit agents limit 4, or cribbit agents limit off.",
+        message:
+          "Say how many, from 1 to 50: punktown agents limit 4, or punktown agents limit off.",
       });
     }
   });

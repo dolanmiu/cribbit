@@ -1,4 +1,4 @@
-import type { CribListing } from "@cribbit/crib/firestore";
+import type { CribListing } from "@punktown/crib/firestore";
 
 import type { Account } from "../account/account";
 

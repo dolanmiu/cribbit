@@ -12,7 +12,7 @@ afterEach(stopStarted);
 const fixing = { id: "t1", title: "Fix the flaky test", order: 1, state: "queued" } as const;
 
 /** A workplace for each task, which says where it left the work. */
-const worktrees = (left: string | null = "Its work is on the branch cribbit/fix-t1.") => {
+const worktrees = (left: string | null = "Its work is on the branch punktown/fix-t1.") => {
   const leave = vi.fn(async () => left);
   const workplace = vi.fn<Workplaces>(async ({ id }) => ({
     cwd: `/worktrees/${id}`,
@@ -43,13 +43,13 @@ describe("a task done apart from the checkout", () => {
     expect(leave).toHaveBeenCalledOnce();
     expect(end).toHaveBeenCalledWith("crib-1", "t1", {
       state: "done",
-      report: "Its work is on the branch cribbit/fix-t1.\n\nFixed it.",
+      report: "Its work is on the branch punktown/fix-t1.\n\nFixed it.",
       uid: "sam-uid",
       spent: noCostSaid,
     });
     expect(latest()?.activity.slice(-3)).toEqual([
       "Done: Fixed it.",
-      "Its work is on the branch cribbit/fix-t1.",
+      "Its work is on the branch punktown/fix-t1.",
       "It took under a minute.",
     ]);
   });

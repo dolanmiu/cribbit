@@ -77,7 +77,7 @@ export const SignInPage = ({
         }
         note={note}
         noteTone={status === "failed" ? "error" : undefined}
-        title="Cribbit"
+        title="PunkTown"
       />
     </MeadowPage>
   );

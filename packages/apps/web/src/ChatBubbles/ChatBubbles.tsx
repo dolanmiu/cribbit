@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import type { StoredChat, StoredConsult, StoredCritter, StoredFreeWill } from "@cribbit/crib";
+import type { StoredChat, StoredConsult, StoredCritter, StoredFreeWill } from "@punktown/crib";
 
 import { type Speech, speechOf } from "../chats/speech";
 import { tableTalk } from "../chats/tableTalk";

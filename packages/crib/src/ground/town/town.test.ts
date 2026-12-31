@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoredBlock } from "@cribbit/models";
+import type { StoredBlock } from "@punktown/models";
 
 import { heightOf, isJoined, lookAt, type Town, townOf } from "./town";
 import { island, townWith } from "./town.test-utils";

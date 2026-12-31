@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { readWorktreeSetup, worktreesOf } from "@cribbit/crib/agents";
+import { readWorktreeSetup, worktreesOf } from "@punktown/crib/agents";
 
 import { git, terminalMachine } from "./terminalMachine";
 
@@ -18,12 +18,12 @@ const asTester = (cwd: string, args: readonly string[]) =>
 
 /** Writes the checkout's setup file. */
 const setUpWith = async (setup: unknown) => {
-  await mkdir(join(checkout, ".cribbit"), { recursive: true });
-  await writeFile(join(checkout, ".cribbit", "worktrees.json"), JSON.stringify(setup));
+  await mkdir(join(checkout, ".punktown"), { recursive: true });
+  await writeFile(join(checkout, ".punktown", "worktrees.json"), JSON.stringify(setup));
 };
 
 beforeEach(async () => {
-  folder = await realpath(await mkdtemp(join(tmpdir(), "cribbit-setup-")));
+  folder = await realpath(await mkdtemp(join(tmpdir(), "punktown-setup-")));
   checkout = join(folder, "meadow");
   worktrees = join(folder, "worktrees");
   await git(folder, ["init", "-q", "meadow"]);
@@ -56,9 +56,9 @@ describe("readWorktreeSetup", () => {
     [{ setup: "npm ci" }, '"setup" should list commands'],
     [{ startFrom: "tomorrow" }, '"startFrom" should be "checkout" or "remote"'],
   ])("says what's wrong with a file it can't use: %j", async (contents, problem) => {
-    await mkdir(join(checkout, ".cribbit"));
+    await mkdir(join(checkout, ".punktown"));
     await writeFile(
-      join(checkout, ".cribbit", "worktrees.json"),
+      join(checkout, ".punktown", "worktrees.json"),
       typeof contents === "string" ? contents : JSON.stringify(contents),
     );
 
@@ -101,7 +101,7 @@ describe.skipIf(process.platform === "win32")("setting up a crewmate's worktree"
     await writeFile(join(place.cwd, ".env"), "TOKEN=2\n");
 
     expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/changed-s2, with files git ignores (.env) left in ${place.cwd}.`,
+      `Its work is on the branch punktown/changed-s2, with files git ignores (.env) left in ${place.cwd}.`,
     );
   });
 
@@ -114,7 +114,7 @@ describe.skipIf(process.platform === "win32")("setting up a crewmate's worktree"
       "Setting up the worktree failed: `echo the registry is down >&2; exit 3` exited 3:\nthe registry is down",
     );
     expect(existsSync(join(worktrees, "s3"))).toBe(false);
-    expect(await branches()).not.toContain("cribbit/broken-s3");
+    expect(await branches()).not.toContain("punktown/broken-s3");
   });
 
   it("sets up one crewmate at a time, since installs share caches", async () => {

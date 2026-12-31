@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { FurnitureKind } from "@cribbit/models";
+import type { FurnitureKind } from "@punktown/models";
 
 import type { OpenCrib } from "../../../crib/cribSnapshot";
 import { householdAt } from "../../../crib/householdAt";

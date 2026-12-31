@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { olderTaskDefaults, type TaskState } from "@cribbit/models";
+import { olderTaskDefaults, type TaskState } from "@punktown/models";
 
 import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib, sampleMinute } from "../sampleCrib.test-utils";

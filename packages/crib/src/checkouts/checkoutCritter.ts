@@ -1,4 +1,4 @@
-import { type CritterSpecies, critterSpecies, limits } from "@cribbit/models";
+import { type CritterSpecies, critterSpecies, limits } from "@punktown/models";
 
 /**
  * The critter that lives in a checkout on one computer. Its agent can only

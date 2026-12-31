@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoredChat } from "@cribbit/crib";
-import { chatSettings } from "@cribbit/models";
+import type { StoredChat } from "@punktown/crib";
+import { chatSettings } from "@punktown/models";
 
 import { chattingAt, lingerMs, speechOf } from "./speech";
 

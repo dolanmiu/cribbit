@@ -5,7 +5,7 @@ import type { Account } from "./account";
 export type SignedIn = {
   readonly account: Account;
   readonly signOut: () => void;
-  /** Whether they may have Cribbit's servers run their cribs, read afresh each time. */
+  /** Whether they may have PunkTown's servers run their cribs, read afresh each time. */
   readonly mayHost: () => Promise<boolean>;
 };
 

@@ -7,8 +7,8 @@ import {
   plotAt,
   type PlotId,
   type Vec2,
-} from "@cribbit/crib/ground";
-import type { StoredBlock } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import type { StoredBlock } from "@punktown/models";
 
 const p = (x: number, z: number): Vec2 => ({ x, z });
 

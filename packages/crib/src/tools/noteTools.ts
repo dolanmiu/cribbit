@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { hookMinutes, sheetSettings } from "@cribbit/models";
+import { hookMinutes, sheetSettings } from "@punktown/models";
 
 import type { FurnishingsStore, SheetStore } from "../firestore";
 import { type Sheet, sheetProblem, sheetsIn } from "../furniture/sheets";
@@ -41,7 +41,7 @@ const furnitureId = z
  * text agents file for each other and the household to read, such as how a
  * project releases or what was decided. A note can be a copy of a page kept
  * elsewhere, such as in Notion, which an agent copies here with its own
- * tools, since Cribbit never reaches Notion itself.
+ * tools, since PunkTown never reaches Notion itself.
  */
 export const registerNoteTools = (server: McpServer, context: NoteToolsContext): void => {
   const { cribId, critterId, uid, store, sheets, newId, goTo } = context;
@@ -124,7 +124,7 @@ export const registerNoteTools = (server: McpServer, context: NoteToolsContext):
     {
       title: "List the filing cabinets' notes",
       description:
-        "Lists the notes filed in the household's filing cabinets in its Cribbit crib: each one's " +
+        "Lists the notes filed in the household's filing cabinets in its PunkTown crib: each one's " +
         "id, title, how long it is, and where it's kept if it's a copy. Read one with read_note.",
       inputSchema: z.object({ furniture_id: furnitureId }),
       annotations: { readOnlyHint: true },

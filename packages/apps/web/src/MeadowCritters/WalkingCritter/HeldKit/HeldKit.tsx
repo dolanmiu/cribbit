@@ -1,5 +1,5 @@
-import type { Pose } from "@cribbit/crib/ground";
-import type { CritterSpecies } from "@cribbit/models";
+import type { Pose } from "@punktown/crib/ground";
+import type { CritterSpecies } from "@punktown/models";
 
 import { aimingLean } from "../../../critters/walking/poses";
 import { tableTop } from "../../../FurnitureModel/PlayPieces/PoolTable";

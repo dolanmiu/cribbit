@@ -1,4 +1,4 @@
-import type { AgentErrand, FurnitureKind } from "@cribbit/models";
+import type { AgentErrand, FurnitureKind } from "@punktown/models";
 
 import type { StoredMeal } from "../food/meal";
 import { mealActivity } from "../food/mealWords";

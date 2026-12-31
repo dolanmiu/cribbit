@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
+import { TooltipProvider } from "@punktown/core/ui/components/tooltip";
 
 import type { ClockSpeed } from "../../meadowLife/meadowLife";
 import { PlayPause } from "./PlayPause";

@@ -9,7 +9,7 @@ import {
   signedArea,
   type Vec2,
   type Wall,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 /**
  * An indoor area: ground fully enclosed by walls. `outline` runs anticlockwise

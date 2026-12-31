@@ -5,7 +5,7 @@ import {
   petSpeciesNames,
   plantRoomOf,
   type StoredPet,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 import {
   type FurnitureKind,
   isPetFood,
@@ -13,7 +13,7 @@ import {
   petSpecies,
   petSupplyFor,
   type PetSupplyKind,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 const plural = (count: number, one: string, many = `${one}s`): string => {
   return `${count} ${count === 1 ? one : many}`;

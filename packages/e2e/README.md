@@ -17,7 +17,7 @@ npm run test:unix     # run the suite, starting the stack first if it isn't alre
 
 Build the stack again after changing anything it runs. The Firestore rules are copied into the
 emulator image, so a stale build tests stale rules. The web app's e2e build is mounted rather than
-copied, so `npm run build:e2e --workspace @cribbit/web` is enough after a change to the app alone.
+copied, so `npm run build:e2e --workspace @punktown/web` is enough after a change to the app alone.
 
 Starting the stack takes a few seconds once its image is built, but for repeated runs start it once
 and leave it up. The suite reuses a stack it finds running:
@@ -40,8 +40,8 @@ only creates a WebGL context with a display to draw through, even headless, so r
 `xvfb-run -a` there, as CI does. macOS and Chromium need nothing.
 
 The emulators keep their state in memory, so restarting the stack empties them. The stack publishes
-every port on the IPv4 loopback only, on ports of Cribbit's own (the app on 5280, Auth on 9280,
-Firestore on 8280 and the emulator UI on 4280), and its compose project is named `cribbit-e2e`, so
+every port on the IPv4 loopback only, on ports of PunkTown's own (the app on 5280, Auth on 9280,
+Firestore on 8280 and the emulator UI on 4280), and its compose project is named `punktown-e2e`, so
 it runs beside `npm run emulators`, a dev server and other projects' e2e stacks without any of them
 noticing.
 
@@ -54,7 +54,7 @@ Firestore answer and Hosting serves the app, rather than for a port to open, and
 for as long as the container runs, so an emulator that dies turns it unhealthy.
 
 The web app's e2e build (`npm run build:e2e` in the web app) reads `packages/apps/web/.env.e2e`:
-the stack's `demo-cribbit` project, which exists only in the emulators, and the stack's ports.
+the stack's `demo-punktown` project, which exists only in the emulators, and the stack's ports.
 
 ## Writing tests
 
@@ -86,7 +86,7 @@ as the emulator's admin.
   heading; `openOptions` opens a page of the Options dialog; `renameCrib`, `makeInviteLink` and
   `joinByInvite` do what an owner and a guest do through it.
 - **Reading what the app wrote:** `readDocument` reads a document as the admin, at the paths
-  `@cribbit/models` builds. Poll it with `expect.poll`: the meadow shows a write at once, before
+  `@punktown/models` builds. Poll it with `expect.poll`: the meadow shows a write at once, before
   Firestore has it.
 - **Signing in elsewhere:** `signInWithGoogleIdToken` signs in to Firebase with a Google ID token,
   as the terminal and the desktop app do with the one the connect page hands them, and
@@ -124,9 +124,9 @@ for Firefox's sake, and each test gets retries before it counts as failed.
 ## Troubleshooting
 
 - **Every sign-in fails, or the app talks to the real Firebase project.** The app being served
-  isn't the e2e build. Run `npm run build:e2e --workspace @cribbit/web`, or `stack:build`.
+  isn't the e2e build. Run `npm run build:e2e --workspace @punktown/web`, or `stack:build`.
 - **Every page is blank.** The stack started before the e2e build existed, and Hosting serves an
   empty folder. Build it, then restart the stack.
-- **The stack won't start because a port is taken.** Another `cribbit-e2e` stack is up, perhaps
-  from another checkout. `npm run stack:stop` in that checkout, or `docker compose -p cribbit-e2e
+- **The stack won't start because a port is taken.** Another `punktown-e2e` stack is up, perhaps
+  from another checkout. `npm run stack:stop` in that checkout, or `docker compose -p punktown-e2e
   down`.

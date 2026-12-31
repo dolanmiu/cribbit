@@ -1,6 +1,6 @@
 import { doc, type Firestore, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 
-import { furnitureSpecs } from "@cribbit/crib";
+import { furnitureSpecs } from "@punktown/crib";
 import {
   answerQuestion,
   createBriefStore,
@@ -27,7 +27,7 @@ import {
   purseRef,
   sendCritter,
   tankRef,
-} from "@cribbit/crib/firestore";
+} from "@punktown/crib/firestore";
 import {
   cribChildPath,
   cribPath,
@@ -35,7 +35,7 @@ import {
   furniturePrices,
   isTreasure,
   mainPlanId,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { Account } from "../../account/account";
 import type { CribStore } from "../cribStore";
@@ -61,7 +61,7 @@ const foundCribAt = async (db: Firestore, cribId: string, account: Account): Pro
 };
 
 /**
- * Cribs in Firestore. The documents' shapes come from `@cribbit/models`, and
+ * Cribs in Firestore. The documents' shapes come from `@punktown/models`, and
  * the rules refuse any write that strays from them, so what is read back is
  * trusted to have that shape.
  */

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   Dialog,
   DialogClose,
@@ -8,10 +8,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@cribbit/core/ui/components/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cribbit/core/ui/components/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
-import type { CribHosting } from "@cribbit/models";
+} from "@punktown/core/ui/components/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@punktown/core/ui/components/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@punktown/core/ui/components/tooltip";
+import type { CribHosting } from "@punktown/models";
 
 import { useCheckouts } from "../../checkouts/CheckoutsContext";
 import type { CribSnapshot, OpenCrib } from "../../crib/cribSnapshot";
@@ -61,7 +61,7 @@ const upcomingTabs: readonly UpcomingTab[] = [
     value: "privacy",
     label: "Privacy",
     icon: <PrivacyIcon />,
-    description: "See what Cribbit keeps and what it shares, and clear it when you like.",
+    description: "See what PunkTown keeps and what it shares, and clear it when you like.",
   },
 ];
 

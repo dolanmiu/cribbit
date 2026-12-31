@@ -6,7 +6,7 @@ import {
   petSupplyFor,
   type PetToyKind,
   petToyKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { hashOf } from "../hashOf";
 import { type PetStock, stockOf } from "./petSupplies";

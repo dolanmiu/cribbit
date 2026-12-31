@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { acornSettings, petSupplyPrices } from "@cribbit/models";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
+import { acornSettings, petSupplyPrices } from "@punktown/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import { p } from "../../building/planFixtures.test-utils";
@@ -10,7 +10,7 @@ import { watchCrib } from "./watchCrib.test-utils";
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 afterEach(resetFirestore);

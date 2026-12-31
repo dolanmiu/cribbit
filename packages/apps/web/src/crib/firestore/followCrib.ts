@@ -14,7 +14,7 @@ import {
   type StoredTank,
   type StoredView,
   type Tallies,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 import {
   createBoardStore,
   createBriefStore,
@@ -40,9 +40,9 @@ import {
   talliesOf,
   talliesRef,
   watchRunningCrib,
-} from "@cribbit/crib/firestore";
-import type { HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
-import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
+} from "@punktown/crib/firestore";
+import type { HomePlan, PlacedFurniture } from "@punktown/crib/ground";
+import { cribChildPath, mainPlanId, type PlanDocument } from "@punktown/models";
 
 import type { CribMember } from "../cribMember";
 import type { CribStore } from "../cribStore";

@@ -1,4 +1,4 @@
-import { type FurnitureKind, limits } from "@cribbit/models";
+import { type FurnitureKind, limits } from "@punktown/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
 import { stillToDo } from "../furniture/hookTasks";
@@ -6,7 +6,7 @@ import type { QueuedTask } from "../runningCrib";
 
 type Piece = { readonly id: string; readonly kind: FurnitureKind };
 
-/** How every task about a piece's view names it, for the agent to find it by and Cribbit to. */
+/** How every task about a piece's view names it, for the agent to find it by and PunkTown to. */
 const withTool = (pieceId: string): string => `with show_view (piece ${pieceId}): `;
 
 const onPiece = ({ id, kind }: Piece): string => {

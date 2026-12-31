@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { millisecondsPerMinute, minuteAt, type PieceOfKind } from "@cribbit/crib";
+import { millisecondsPerMinute, minuteAt, type PieceOfKind } from "@punktown/crib";
 
 import type { InhabitedCrib, SetClock } from "../crib/cribSnapshot";
 import { householdAt } from "../crib/householdAt";

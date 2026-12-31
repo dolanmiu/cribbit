@@ -1,6 +1,6 @@
 # Models
 
-`@cribbit/models` is the shape of everything Cribbit stores in Firestore. It has
+`@punktown/models` is the shape of everything PunkTown stores in Firestore. It has
 no dependencies, so the web app, the rules, the CLI and any future server code
 can all import it.
 
@@ -8,7 +8,7 @@ Firestore has no schema of its own: these types are the schema. Each document
 type comes with a `DocumentSchema` describing it field for field. The schema is
 type-checked against the type (every key present, each spec's kind matching the
 field's type, `nullable` exactly when the field can be `null`), and
-`@cribbit/firestore-rules` generates its shape checks from it. A field added to
+`@punktown/firestore-rules` generates its shape checks from it. A field added to
 a type will not compile until its schema describes it, and once it does, the
 rules accept it.
 
@@ -17,7 +17,7 @@ rules accept it.
 ```
 users/{uid}                          UserDocument
 invites/{code}                       InviteDocument
-servers/{serverId}                   ServerDocument (one of Cribbit's servers, while it runs)
+servers/{serverId}                   ServerDocument (one of PunkTown's servers, while it runs)
 cribs/{cribId}                       CribDocument (name, owner, hosting, shared clock)
 cribs/{cribId}/members/{uid}         MemberDocument (id is the member's uid)
 cribs/{cribId}/plans/main            PlanDocument (the land, paths and blocks the household asked for)
@@ -125,7 +125,7 @@ critter is hired, since that follows from the two of them.
 A critter keeps one schedule document, under its own id. Its shifts are a map
 in it, since an agent works them all out at once and a start is marked seen to
 on the shift itself. The rules can't look inside a map, so `workedOutFrom` in
-`@cribbit/crib` holds each shift to `scheduleSettings` before it's written.
+`@punktown/crib` holds each shift to `scheduleSettings` before it's written.
 
 A critter's free will is one document too, under its own id: its person's
 daily limit, the calls it has made since midnight (`callsUntilMs` is the next

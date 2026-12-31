@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import type { Group } from "three";
 
-import type { PetCoat } from "@cribbit/models";
+import type { PetCoat } from "@punktown/models";
 
 import { coatLooks } from "../../../../pets/petLooks";
 

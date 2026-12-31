@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   Item,
   ItemActions,
@@ -9,7 +9,7 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@cribbit/core/ui/components/item";
+} from "@punktown/core/ui/components/item";
 
 import { useSignedIn } from "../../../../account/AccountContext";
 import type { CribMember } from "../../../../crib/cribMember";

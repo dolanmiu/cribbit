@@ -2,7 +2,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 
-import type { WorkState } from "@cribbit/crib/agents";
+import type { WorkState } from "@punktown/crib/agents";
 
 import { WorkPanel } from "./WorkPanel";
 

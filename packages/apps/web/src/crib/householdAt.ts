@@ -1,5 +1,5 @@
-import { currentTask } from "@cribbit/core/domain";
-import { activityOf, breaksOf, critterNeedsAt, isTeamAtWork, workToReview } from "@cribbit/crib";
+import { currentTask } from "@punktown/core/domain";
+import { activityOf, breaksOf, critterNeedsAt, isTeamAtWork, workToReview } from "@punktown/crib";
 
 import type { Critter, Household } from "../critters/critter";
 import type { InhabitedCrib } from "./cribSnapshot";

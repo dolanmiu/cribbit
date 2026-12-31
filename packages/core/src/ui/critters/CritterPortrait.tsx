@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { CritterSpecies } from "@cribbit/models";
+import type { CritterSpecies } from "@punktown/models";
 
 const frog = (
   <>

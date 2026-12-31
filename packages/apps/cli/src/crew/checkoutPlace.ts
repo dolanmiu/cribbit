@@ -3,14 +3,14 @@ import {
   type CheckpointMachine,
   checkpointsIn,
   type Workplaces,
-} from "@cribbit/crib/agents";
+} from "@punktown/crib/agents";
 
 import { terminalMachine } from "./terminalMachine";
 
 /**
  * The checkout itself, as the place its own critter does each task, measured
  * with git as every runner measures it (`checkoutPlaceOf` in
- * `@cribbit/crib/agents`), with checkpoints kept around each task, so its
+ * `@punktown/crib/agents`), with checkpoints kept around each task, so its
  * changes can be taken back (`undoIn`).
  */
 export const checkoutPlaceOf = (

@@ -1,4 +1,4 @@
-import type { TankBand } from "@cribbit/crib";
+import type { TankBand } from "@punktown/crib";
 
 /** A spread of `count` numbers from 0 to 1 that looks scattered but is the same every time it's drawn. */
 export const scatter = (count: number, seed: number): readonly number[] => {

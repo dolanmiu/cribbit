@@ -1,5 +1,5 @@
-import { furnitureSpecs } from "@cribbit/crib";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
+import { furnitureSpecs } from "@punktown/crib";
+import type { PlacedFurniture } from "@punktown/crib/ground";
 
 import { pieceFacts } from "./pieceFacts";
 

@@ -1,4 +1,4 @@
-import type { AquaticPlantKind } from "@cribbit/models";
+import type { AquaticPlantKind } from "@punktown/models";
 
 /**
  * Each aquatic plant's glyph, as paths on the HUD's 24-unit square. Each is

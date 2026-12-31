@@ -1,4 +1,4 @@
-import { hookNumber } from "@cribbit/crib";
+import { hookNumber } from "@punktown/crib";
 
 import type { HookFaceProps } from "../faceProps";
 import { HookWiring } from "../HookWiring/HookWiring";

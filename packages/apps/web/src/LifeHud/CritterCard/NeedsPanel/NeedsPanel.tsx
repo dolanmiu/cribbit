@@ -1,4 +1,4 @@
-import { needOrder } from "@cribbit/crib";
+import { needOrder } from "@punktown/crib";
 
 import type { Critter } from "../../../critters/critter";
 import { describeMood } from "../../../critters/needs/needViews";

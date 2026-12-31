@@ -2,7 +2,7 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import type { InstancedMesh } from "three";
 import { describe, expect, it, vi } from "vitest";
 
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { planTown } from "../town/raiseTown";

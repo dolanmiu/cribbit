@@ -27,7 +27,7 @@ RUN firebase setup:emulators:firestore && firebase setup:emulators:ui
 
 WORKDIR /app
 
-# Cribbit's own Firebase configuration, rules and indexes, at the paths it
+# PunkTown's own Firebase configuration, rules and indexes, at the paths it
 # names them by. No `.firebaserc`: the stack runs as a demo project, which
 # exists only in the emulators.
 COPY firebase.json ./
@@ -57,4 +57,4 @@ RUN node -e " \
   fs.writeFileSync('firebase.json', JSON.stringify(cfg, null, 2)); \
   "
 
-CMD ["firebase", "emulators:start", "--project", "demo-cribbit", "--only", "auth,firestore,hosting"]
+CMD ["firebase", "emulators:start", "--project", "demo-punktown", "--only", "auth,firestore,hosting"]

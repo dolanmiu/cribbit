@@ -9,8 +9,8 @@ import {
   quarterTurn,
   type Vec2,
   wallHalf,
-} from "@cribbit/crib/ground";
-import { island } from "@cribbit/crib/testing/sampleTown";
+} from "@punktown/crib/ground";
+import { island } from "@punktown/crib/testing/sampleTown";
 
 import { built, p } from "../../building/planFixtures.test-utils";
 

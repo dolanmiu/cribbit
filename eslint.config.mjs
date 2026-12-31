@@ -36,7 +36,7 @@ export default defineConfig([
     settings: {
       shadcn: {
         // The apps have no components.json, so name core's shared components here.
-        ui: "@cribbit/core/ui/components",
+        ui: "@punktown/core/ui/components",
       },
     },
     rules: {
@@ -61,7 +61,7 @@ export default defineConfig([
       "simple-import-sort/imports": [
         "error",
         {
-          groups: [["^(?!@cribbit(?:/|$))(?:node:|@?\\w)"], ["^@cribbit(?:/|$)"], ["^\\."]],
+          groups: [["^(?!@punktown(?:/|$))(?:node:|@?\\w)"], ["^@punktown(?:/|$)"], ["^\\."]],
         },
       ],
     },

@@ -1,6 +1,6 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type TankDocument } from "@cribbit/models";
+import { collections, type TankDocument } from "@punktown/models";
 
 import { field, incoming, signedInUid, stampedNow } from "./conditions";
 import { createContentRules } from "./contentRules";

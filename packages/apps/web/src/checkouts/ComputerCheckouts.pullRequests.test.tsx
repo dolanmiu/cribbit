@@ -1,8 +1,8 @@
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { checkoutCritter } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import { checkoutCritter } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import {
@@ -104,7 +104,7 @@ describe("ComputerCheckouts, delivering work", () => {
         "worktree",
         "add",
         "-b",
-        expect.stringMatching(/^cribbit\/fix-the-flaky-clock-test-flaky/),
+        expect.stringMatching(/^punktown\/fix-the-flaky-clock-test-flaky/),
         `${worktreesFolder}/${home}/flaky`,
         "a1b2c3d",
       ],

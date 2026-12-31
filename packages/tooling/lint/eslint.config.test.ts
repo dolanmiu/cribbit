@@ -34,7 +34,7 @@ describe("ESLint configuration", () => {
     const messages = await lint(`
       import { vi } from "vitest";
       import { useState } from "react";
-      import { statusLabelOf } from "@cribbit/core/domain";
+      import { statusLabelOf } from "@punktown/core/domain";
       import { helper } from "./helper";
 
       void [vi, useState, statusLabelOf, helper];
@@ -48,7 +48,7 @@ describe("ESLint configuration", () => {
       import { useState } from "react";
       import { vi } from "vitest";
 
-      import { statusLabelOf } from "@cribbit/core/domain";
+      import { statusLabelOf } from "@punktown/core/domain";
 
       import { helper } from "./helper";
 

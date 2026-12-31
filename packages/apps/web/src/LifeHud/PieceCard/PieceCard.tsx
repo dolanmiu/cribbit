@@ -1,6 +1,6 @@
 import { type ComponentType, lazy, Suspense, useId } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   boardOf,
   furnitureSpecs,
@@ -9,9 +9,9 @@ import {
   plantRoomOf,
   plantsIn,
   tankOf,
-} from "@cribbit/crib";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
-import { type FurnitureKind, type PluginPiece, pluginPieces } from "@cribbit/models";
+} from "@punktown/crib";
+import type { PlacedFurniture } from "@punktown/crib/ground";
+import { type FurnitureKind, type PluginPiece, pluginPieces } from "@punktown/models";
 
 import type { InhabitedCrib, OpenCrib, PieceViews } from "../../crib/cribSnapshot";
 import type { Household } from "../../critters/critter";
@@ -97,11 +97,12 @@ const hookFaces: Partial<Record<FurnitureKind, ComponentType<HookFaceProps>>> = 
 /** What a filing cabinet or whiteboard says of who keeps it, with a critter's agent to ask or without. */
 const keepersLede = {
   notes: {
-    without: "Only a critter with an agent can file notes: run cribbit in a checkout to bring one.",
+    without:
+      "Only a critter with an agent can file notes: run punktown in a checkout to bring one.",
     with: "Critters' agents file notes here for each other with the crib's tools.",
   },
   diagrams: {
-    without: "Only a critter with an agent can draw here: run cribbit in a checkout to bring one.",
+    without: "Only a critter with an agent can draw here: run punktown in a checkout to bring one.",
     with: "Critters' agents draw diagrams here with the crib's tools: ask one from its card to draw something.",
   },
 } as const;
@@ -205,7 +206,7 @@ export const PieceCard = ({
           <BoardKeeping askers={canAsk} board={board} crib={crib} onQueue={onQueue} />
           <p className="hud-card__lede">
             {canAsk.length === 0
-              ? "Only a critter with an agent can keep a board: run cribbit in a checkout to bring one."
+              ? "Only a critter with an agent can keep a board: run punktown in a checkout to bring one."
               : board.keptIn === null
                 ? "Critters' agents keep this board with the crib's tools: ask one from its card to add or move a card."
                 : "It's changed where it's kept, then copied here."}
@@ -279,7 +280,7 @@ export const PieceCard = ({
           )}
           <p className="hud-card__lede">
             {canAsk.length === 0
-              ? "Only a critter with an agent can wire a hook up: run cribbit in a checkout to bring one."
+              ? "Only a critter with an agent can wire a hook up: run punktown in a checkout to bring one."
               : "Wiring a hook, and looking it up again, are tasks for that critter's agent."}
           </p>
         </>

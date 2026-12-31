@@ -11,7 +11,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { type BriefDocument, cribChildPath } from "@cribbit/models";
+import { type BriefDocument, cribChildPath } from "@punktown/models";
 
 import type { StoredBrief } from "../briefs/briefs";
 

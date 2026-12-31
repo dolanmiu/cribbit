@@ -4,7 +4,7 @@ import {
   openingsOn,
   type Path,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { housesIn } from "./houses";
 import { findRooms, type Room } from "./rooms";

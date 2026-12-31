@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { StoredPlugin } from "@cribbit/crib/firestore";
+import type { StoredPlugin } from "@punktown/crib/firestore";
 
 import type { PluginSignInsHere, PluginStanding } from "../../../../checkouts/thisComputer";
 import { PluginsPanel } from "../PluginsPanel";

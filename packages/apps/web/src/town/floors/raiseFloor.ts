@@ -12,7 +12,7 @@ import {
   sides,
   type Vec2,
   wellFrom,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { mixed, townColours } from "../look/paints";
 import { onFloor, type Sheets, type Vec3 } from "../sheet/sheet";

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
+import { runnerSettings } from "@punktown/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import type { CribSnapshot } from "../cribSnapshot";
@@ -92,7 +92,7 @@ describe("useCribRunner", () => {
     expect(cribs.perform).toHaveBeenCalledTimes(1);
   });
 
-  it("only watches a hosted crib, which Cribbit's servers run", () => {
+  it("only watches a hosted crib, which PunkTown's servers run", () => {
     const { cribs, unmount } = renderRunner({ ...sampleCrib(), hosting: "hosted" });
 
     unmount();

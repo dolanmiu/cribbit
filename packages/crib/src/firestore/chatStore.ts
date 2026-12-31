@@ -10,7 +10,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 
-import { type ChatDocument, chatDocumentId, chatSettings, cribChildPath } from "@cribbit/models";
+import { type ChatDocument, chatDocumentId, chatSettings, cribChildPath } from "@punktown/models";
 
 import { chatIsLive, type StoredChat } from "../chats/chats";
 import { estimate } from "./readCrib";

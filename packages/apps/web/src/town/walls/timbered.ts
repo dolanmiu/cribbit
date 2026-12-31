@@ -7,7 +7,7 @@ import {
   mostStoreys,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 /**
  * Which blocks are framed in timber: the upstairs of a house wherever it comes

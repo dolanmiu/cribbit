@@ -4,7 +4,7 @@ import {
   type RunnerKind,
   runnerSettings,
   type StoredNeeds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { minuteAt } from "../clock";
 import { chooseMeal, isMealUnderWay, mealMinutes, type StoredMeal } from "../food/meal";

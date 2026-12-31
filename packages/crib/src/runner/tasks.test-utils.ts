@@ -1,4 +1,4 @@
-import { olderTaskDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@punktown/models";
 
 import type { QueuedTask } from "../runningCrib";
 

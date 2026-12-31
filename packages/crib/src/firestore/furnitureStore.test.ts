@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { acornSettings } from "@cribbit/models";
+import { acornSettings } from "@punktown/models";
 
 import { createBoardStore } from "./boardStore";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";

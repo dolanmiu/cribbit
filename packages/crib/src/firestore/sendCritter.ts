@@ -6,7 +6,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type Errand, type OrderDocument } from "@cribbit/models";
+import { cribChildPath, type Errand, type OrderDocument } from "@punktown/models";
 
 /**
  * Sends a critter to `furnitureId` to do `errand`, as the person `uid`: to

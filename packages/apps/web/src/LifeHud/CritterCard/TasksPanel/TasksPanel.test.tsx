@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { QueuedTask } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { QueuedTask } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { findCritter } from "../../../critters/critter";
 import { sampleCritters } from "../../../critters/sampleCritters";

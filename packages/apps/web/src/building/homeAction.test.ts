@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { bareHome, emptyPlan, type HomePlan } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { bareHome, emptyPlan, type HomePlan } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { contentsOf } from "./buildFixtures.test-utils";
 import { actOnHome, type HomeAction } from "./homeAction";

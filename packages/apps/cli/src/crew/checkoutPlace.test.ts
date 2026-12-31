@@ -14,7 +14,7 @@ const asTester = (cwd: string, args: readonly string[]) =>
   git(cwd, ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args]);
 
 beforeEach(async () => {
-  folder = await realpath(await mkdtemp(join(tmpdir(), "cribbit-checkout-")));
+  folder = await realpath(await mkdtemp(join(tmpdir(), "punktown-checkout-")));
   checkout = join(folder, "meadow");
   await git(folder, ["init", "-q", "meadow"]);
   await writeFile(join(checkout, "README.md"), "# Meadow\n");

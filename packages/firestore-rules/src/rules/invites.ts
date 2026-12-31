@@ -1,6 +1,6 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type InviteDocument } from "@cribbit/models";
+import { collections, type InviteDocument } from "@punktown/models";
 
 import {
   allOf,

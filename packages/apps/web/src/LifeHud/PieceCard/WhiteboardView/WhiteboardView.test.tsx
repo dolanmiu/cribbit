@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Sheet } from "@cribbit/crib";
+import type { Sheet } from "@punktown/crib";
 
 import { WhiteboardView } from "./WhiteboardView";
 

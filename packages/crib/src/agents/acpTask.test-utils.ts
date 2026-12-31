@@ -105,9 +105,9 @@ export const fakeAgent = (script: Script, onCancel = vi.fn(), setup: FakeSetup =
 
 /** The crib's tools, as the terminal hands them to its critter's agent. */
 export const cribTools = {
-  name: "cribbit",
+  name: "punktown",
   command: "/usr/bin/node",
-  args: ["/cribbit/Cli.js", "mcp", "--crib", "c1", "--critter", "burrow"],
+  args: ["/punktown/Cli.js", "mcp", "--crib", "c1", "--critter", "burrow"],
   env: [],
 };
 

@@ -1,4 +1,4 @@
-import { asksToCopy, type Board, copyAgainTitle, keepElsewhereTitle } from "@cribbit/crib";
+import { asksToCopy, type Board, copyAgainTitle, keepElsewhereTitle } from "@punktown/crib";
 
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import { CopiedFrom } from "../KeptElsewhere/CopiedFrom";

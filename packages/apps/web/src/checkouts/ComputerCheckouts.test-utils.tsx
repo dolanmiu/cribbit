@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { useEffect, useState } from "react";
 import { vi } from "vitest";
 
-import type { AgentTurns, Machine } from "@cribbit/crib/agents";
-import type { AgentKey, KeyStore } from "@cribbit/crib/keys";
-import type { SpendEntry, SpendLedger } from "@cribbit/crib/spending";
+import type { AgentTurns, Machine } from "@punktown/crib/agents";
+import type { AgentKey, KeyStore } from "@punktown/crib/keys";
+import type { SpendEntry, SpendLedger } from "@punktown/crib/spending";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { CribSnapshot } from "../crib/cribSnapshot";
@@ -20,13 +20,13 @@ import type { PluginSignInsHere, ThisComputer } from "./thisComputer";
 export const burrow = "/Users/pip/git/burrow";
 
 /** Where this computer keeps its checkouts' worktrees. */
-export const worktreesFolder = "/home/pip/.config/cribbit/worktrees";
+export const worktreesFolder = "/home/pip/.config/punktown/worktrees";
 
 /** The folder this computer's agents chat from. */
-export const chatFolder = "/home/pip/.config/cribbit/chat";
+export const chatFolder = "/home/pip/.config/punktown/chat";
 
 /** How an agent reaches the crib's tools, as this computer hosts them. */
-export const bridge = { name: "cribbit", command: "/usr/local/bin/node", args: [], env: [] };
+export const bridge = { name: "punktown", command: "/usr/local/bin/node", args: [], env: [] };
 
 /** How a turn to run an agent is given back, once its task ends. */
 export const giveBack = vi.fn();

@@ -1,4 +1,4 @@
-import type { StoredBlock } from "@cribbit/models";
+import type { StoredBlock } from "@punktown/models";
 
 import { distance, type Vec2 } from "../geometry/vec2";
 import { emptyPlan } from "../plan/buildPlan";

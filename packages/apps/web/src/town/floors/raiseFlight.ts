@@ -9,7 +9,7 @@ import {
   storeyHeight,
   type Vec2,
   wellFrom,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { mixed, townColours } from "../look/paints";
 import { onFloor, type Sheets, type Stuff, type Vec3 } from "../sheet/sheet";

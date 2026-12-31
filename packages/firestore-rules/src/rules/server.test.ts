@@ -13,7 +13,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, cribPath, mainPlanId, runnerSettings } from "@cribbit/models";
+import { cribChildPath, cribPath, mainPlanId, runnerSettings } from "@punktown/models";
 
 import {
   cribId,
@@ -42,7 +42,7 @@ const lease = cribChildPath(cribId, "leases", "pip");
 /** The server's runner as it first writes itself into a crib. */
 const newServerRunner = () => ({
   ...newRunner(serverUid),
-  displayName: "Cribbit",
+  displayName: "PunkTown",
   kind: "server",
   capacity: runnerSettings.serverCapacity,
 });
@@ -64,7 +64,7 @@ const seedHosted = async (
   });
 };
 
-describe("Cribbit's server", () => {
+describe("PunkTown's server", () => {
   const environment = useRulesTestEnvironment();
 
   it("finds the hosted cribs, and sees no other", async () => {

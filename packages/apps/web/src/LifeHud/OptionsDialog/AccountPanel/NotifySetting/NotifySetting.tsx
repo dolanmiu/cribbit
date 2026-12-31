@@ -9,7 +9,7 @@ import {
 /** What the setting says beneath it when it can't do what was asked. */
 const notes = {
   unsupported: "This browser can't show notifications.",
-  refused: "Notifications are turned off for Cribbit in your browser's settings.",
+  refused: "Notifications are turned off for PunkTown in your browser's settings.",
 } as const;
 
 /**
@@ -38,7 +38,7 @@ export const NotifySetting = () => {
           onChange={(event) => void choose(event.target.checked)}
           type="checkbox"
         />
-        Tell me when a critter needs me, while Cribbit is in the background
+        Tell me when a critter needs me, while PunkTown is in the background
       </label>
       <p aria-live="polite" className="options-panel__note">
         {note}

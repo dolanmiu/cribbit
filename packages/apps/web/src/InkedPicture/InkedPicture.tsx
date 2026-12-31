@@ -17,7 +17,7 @@ import {
   WebGLRenderTarget,
 } from "three";
 
-import { meadowLot } from "@cribbit/crib/ground";
+import { meadowLot } from "@punktown/crib/ground";
 
 import { sceneLevels } from "../sceneLevels";
 import { usePrefersReducedMotion } from "../usePrefersReducedMotion";

@@ -1,4 +1,4 @@
-import { householdScale, type StationKind, type Yard } from "@cribbit/crib/ground";
+import { householdScale, type StationKind, type Yard } from "@punktown/crib/ground";
 
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 

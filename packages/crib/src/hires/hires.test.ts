@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hireSettings } from "@cribbit/models";
+import { hireSettings } from "@punktown/models";
 
 import {
   everyoneUnder,

@@ -5,13 +5,13 @@ title: Crib tools
 
 # Crib tools
 
-Every task's agent gets Cribbit's own tools, as an [MCP](https://modelcontextprotocol.io) server
-named `cribbit`. Whatever runs the critter, the terminal or the desktop app, hosts the tools
+Every task's agent gets PunkTown's own tools, as an [MCP](https://modelcontextprotocol.io) server
+named `punktown`. Whatever runs the critter, the terminal or the desktop app, hosts the tools
 itself, and the agent reaches them through a few lines of Node it starts over stdio, which connect
 to the runner on `127.0.0.1` with a one-off token. The tools act as whoever runs the critter, so
-the agent needs no Cribbit credentials of its own. The runner starts the agent with them already
-set up; this page is for anyone curious what the agent sees, or wiring Cribbit into an agent by
-hand, which `cribbit mcp --crib <id> --critter <id>` serves the same tools for, as whoever the
+the agent needs no PunkTown credentials of its own. The runner starts the agent with them already
+set up; this page is for anyone curious what the agent sees, or wiring PunkTown into an agent by
+hand, which `punktown mcp --crib <id> --critter <id>` serves the same tools for, as whoever the
 terminal is signed in as.
 
 Every tool answers in a line of text, or JSON for what it reads. When something can't be done, the
@@ -41,7 +41,7 @@ its work does, and furniture nearer the desks makes for quicker work.
 
 Tools that only look across the crib, such as `list_furniture`, `list_notes`, `list_critters` and
 `list_keepsakes`, need no walk. The same goes for [plugins](./cli.md#plugins): each of a plugin's
-tools is used at the piece chosen for it. `cribbit mcp`, which serves an agent wired up by hand,
+tools is used at the piece chosen for it. `punktown mcp`, which serves an agent wired up by hand,
 walks no critter anywhere, so its tools work at once.
 
 `ask_critter` and `offer_job` walk to a critter rather than a piece: see
@@ -101,7 +101,7 @@ changes, and the agent is told why and shown the start of what the service answe
 | `asked`        | string | What it was asked to show, for building it again by      |
 | `view`         | object | The recipe: `title`, `everyMinutes`, `sources`, `blocks` |
 
-`cribbit mcp` doesn't serve these three, since it reads no plugins of its own.
+`punktown mcp` doesn't serve these three, since it reads no plugins of its own.
 
 ## Keepsakes
 
@@ -284,7 +284,7 @@ computer runs the critter, or its agent, can change it. See
 [What a critter remembers](./the-meadow.md#what-a-critter-remembers).
 
 Critters used to keep their memories as notes in a filing cabinet. The first time a critter runs on
-a newer Cribbit, its memory moves out of the cabinet to be its own.
+a newer PunkTown, its memory moves out of the cabinet to be its own.
 
 ### `read_memory`
 
@@ -355,7 +355,7 @@ critter asked.
 
 Asks a critter something and gives back what it says. It has 3 minutes to answer. One agent asks at
 most 10 questions. A critter whose computer is off is asleep and one without an agent can't answer,
-and either way the agent hears so without the walk. `cribbit mcp` doesn't offer this tool, since it
+and either way the agent hears so without the walk. `punktown mcp` doesn't offer this tool, since it
 has no critter to walk over.
 
 | Input        | Type   | What it is                                                 |
@@ -395,7 +395,7 @@ next step waits until that work is done, whichever critter does it, while its cr
 with the rest of its queue.
 
 A task that suits a cheaper, faster or stronger agent than the critter's own can name one in
-`agent`. An agent Cribbit doesn't know is refused. A question to look into rather than a change,
+`agent`. An agent PunkTown doesn't know is refused. A question to look into rather than a change,
 such as why the build is slow, is a `scout` task: its agent changes nothing, and files what it
 found as a note. Work someone wants to look over before it lands can ask for a `pull_request`: it's
 done on a branch of its own, pushed, and opened as a pull request once it's done. A `scout` task

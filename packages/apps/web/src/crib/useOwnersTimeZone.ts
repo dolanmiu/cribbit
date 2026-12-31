@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { ownTimeZone, type RunningCrib } from "@cribbit/crib";
+import { ownTimeZone, type RunningCrib } from "@punktown/crib";
 
 import type { CribStore } from "./cribStore";
 

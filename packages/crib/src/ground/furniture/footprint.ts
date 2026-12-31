@@ -1,4 +1,4 @@
-import type { FurnitureKind } from "@cribbit/models";
+import type { FurnitureKind } from "@punktown/models";
 
 import { furnitureSpecs } from "../../furniture/catalogue";
 import type { Vec2 } from "../geometry/vec2";

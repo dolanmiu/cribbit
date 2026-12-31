@@ -86,7 +86,7 @@ const workFor = (task: QueuedTask, crib: PromptedCrib): string => {
   if (earlier === undefined) {
     return task.queuedBy === null
       ? workLeft(task)
-      : `${asker}, another critter's agent in this Cribbit household, queued this task for you: ${workLeft(task)}`;
+      : `${asker}, another critter's agent in this PunkTown household, queued this task for you: ${workLeft(task)}`;
   }
 
   return [

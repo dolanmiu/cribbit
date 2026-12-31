@@ -1,8 +1,8 @@
 [package]
-name = "cribbit"
+name = "punktown"
 version = "0.1.0"
-description = "Cribbit desktop app"
-authors = ["Cribbit"]
+description = "PunkTown desktop app"
+authors = ["PunkTown"]
 edition = "2021"
 
 [build-dependencies]

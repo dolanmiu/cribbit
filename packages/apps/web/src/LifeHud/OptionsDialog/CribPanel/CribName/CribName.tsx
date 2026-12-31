@@ -1,9 +1,14 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@cribbit/core/ui/components/field";
-import { Input } from "@cribbit/core/ui/components/input";
-import { limits } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@punktown/core/ui/components/field";
+import { Input } from "@punktown/core/ui/components/input";
+import { limits } from "@punktown/models";
 
 import type { CribSnapshot } from "../../../../crib/cribSnapshot";
 import { useCribChoice } from "../../../../CribChooser/CribChoiceContext";

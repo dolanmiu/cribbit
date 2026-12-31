@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { monthOf, type SpendEntry, type SpendLedger } from "@cribbit/crib/spending";
+import { monthOf, type SpendEntry, type SpendLedger } from "@punktown/crib/spending";
 
 /** How often to look again while the page is open, since terminals here spend too. */
 const lookEveryMs = 10_000;

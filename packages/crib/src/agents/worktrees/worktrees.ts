@@ -75,7 +75,7 @@ const placeOf = (head: string): string =>
  * The whole crew's git commands for the checkout run one at a time, since a
  * crew starts together, and worktrees made at once can fail.
  *
- * A checkout's `.cribbit/worktrees.json` sets each new worktree up before
+ * A checkout's `.punktown/worktrees.json` sets each new worktree up before
  * its task (`WorktreeSetup`), one crewmate at a time: files to copy in, such
  * as an `.env`, commands to run, such as `npm ci`, and what the work starts
  * from. A setup that fails fails the task with what it printed, and takes

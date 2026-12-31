@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NotifySetting } from "./NotifySetting";
 
-const choice = "Tell me when a critter needs me, while Cribbit is in the background";
+const choice = "Tell me when a critter needs me, while PunkTown is in the background";
 
 /** A browser whose notifications stand at `permission`, answering `answer` when asked. */
 const browserNotifications = (
@@ -59,7 +59,7 @@ describe("NotifySetting", () => {
 
     expect(
       await screen.findByText(
-        "Notifications are turned off for Cribbit in your browser's settings.",
+        "Notifications are turned off for PunkTown in your browser's settings.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: choice })).not.toBeChecked();

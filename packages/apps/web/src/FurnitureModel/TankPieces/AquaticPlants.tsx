@@ -2,8 +2,8 @@ import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useContext, useRef } from "react";
 import type { Group } from "three";
 
-import { placedPlants, type PlantPlace } from "@cribbit/crib";
-import type { AquaticPlantKind } from "@cribbit/models";
+import { placedPlants, type PlantPlace } from "@punktown/crib";
+import type { AquaticPlantKind } from "@punktown/models";
 
 import { HeldStill } from "../heldStill";
 import { Paint } from "../Paint";

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { limits, mostWaitedFor } from "@cribbit/models";
+import { limits, mostWaitedFor } from "@punktown/models";
 
 import { knownAgents } from "../agents/knownAgents";
 import type { Household } from "../firestore/householdStore";

@@ -19,7 +19,7 @@ import {
   petSuppliesId,
   type PetSupplyKind,
   petSupplyKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { cribId, pursed, seed, seedCrib, yesterday } from "../fixtures";
 import {

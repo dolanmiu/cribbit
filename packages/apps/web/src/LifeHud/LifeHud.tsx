@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { TooltipProvider } from "@cribbit/core/ui/components/tooltip";
-import type { HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
+import { TooltipProvider } from "@punktown/core/ui/components/tooltip";
+import type { HomePlan, PlacedFurniture } from "@punktown/crib/ground";
 
 import type { OpenCrib } from "../crib/cribSnapshot";
 import { findCritter } from "../critters/critter";

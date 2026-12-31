@@ -1,4 +1,4 @@
-import type { GroceryKind } from "@cribbit/models";
+import type { GroceryKind } from "@punktown/models";
 
 /**
  * The shelved aisles' glyphs (bakery, cupboard and frozen), as paths on the

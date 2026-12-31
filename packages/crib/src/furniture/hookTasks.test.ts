@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { furnitureKinds, limits, olderTaskDefaults } from "@cribbit/models";
+import { furnitureKinds, limits, olderTaskDefaults } from "@punktown/models";
 
 import type { StoredHook } from "../firestore/furnitureStore";
 import type { StandingPiece } from "../runningCrib";
@@ -38,7 +38,7 @@ const due = (changes: Partial<Parameters<typeof hooksDue>[0]> = {}) => {
 describe("hook tasks", () => {
   it("names the piece and what its hook shows, so an agent can find both", () => {
     expect(wireUpTitle("calendar", today, "cal-1")).toBe(
-      `Wire up the Calendar's "What's on today" (piece cal-1) with the cribbit tools`,
+      `Wire up the Calendar's "What's on today" (piece cal-1) with the punktown tools`,
     );
     expect(lookAgainTitle("calendar", today, "cal-1")).toBe(
       `Look up the Calendar's "What's on today" again (piece cal-1), as it was wired up`,

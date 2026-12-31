@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan, meadowGrid } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { emptyPlan, meadowGrid } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { footOf } from "../../town/size";
 import type { Opening } from "../../TownHouses/openHouses";

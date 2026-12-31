@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import { basketCost, countOf, type StoredCritter } from "@cribbit/crib";
+import { basketCost, countOf, type StoredCritter } from "@punktown/crib";
 import {
   acornSettings,
   costOf,
@@ -8,7 +8,7 @@ import {
   groceryKinds,
   olderTaskDefaults,
   type TallyKind,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { actOnHome } from "../building/homeAction";
 import { applied, changeBetween } from "../building/homeChange";

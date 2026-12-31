@@ -31,9 +31,9 @@ pub enum Returned {
     TimedOut,
 }
 
-const SIGNED_IN: &str = "You're signed in. Head back to the Cribbit app.";
-const NOT_OURS: &str = "This sign-in didn't come from the Cribbit app.";
-const NOT_THROUGH: &str = "Signing in didn't go through. Head back to the Cribbit app.";
+const SIGNED_IN: &str = "You're signed in. Head back to the PunkTown app.";
+const NOT_OURS: &str = "This sign-in didn't come from the PunkTown app.";
+const NOT_THROUGH: &str = "Signing in didn't go through. Head back to the PunkTown app.";
 
 /// Listens for the browser coming back from a plugin's sign-in carrying
 /// `state`, and tells `on_back` what it brought, once. It answers with the

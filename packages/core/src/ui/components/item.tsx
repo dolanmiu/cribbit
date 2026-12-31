@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
-import { Separator } from "@cribbit/core/ui/components/separator";
+import { Separator } from "@punktown/core/ui/components/separator";
 
 const ItemGroup = ({ className, ...props }: React.ComponentProps<"div">) => {
   return (

@@ -1,7 +1,7 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { LedgerFiles } from "@cribbit/crib/spending";
+import type { LedgerFiles } from "@punktown/crib/spending";
 
 /** Where this computer's runners write down what their agents cost, a file to a month. */
 export const spendingFolder = (configDir: string): string => join(configDir, "spending");

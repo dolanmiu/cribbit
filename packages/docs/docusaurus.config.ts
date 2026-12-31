@@ -2,10 +2,10 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 import { themes as prismThemes } from "prism-react-renderer";
 
-const repositoryUrl = "https://github.com/dolanmiu/cribbit";
+const repositoryUrl = "https://github.com/dolanmiu/punktown";
 
 const config: Config = {
-  title: "Cribbit",
+  title: "PunkTown",
   tagline: "Your agents, at home.",
   favicon: "img/favicon.svg",
 
@@ -14,9 +14,9 @@ const config: Config = {
   },
 
   url: "https://dolanmiu.github.io",
-  baseUrl: "/cribbit/",
+  baseUrl: "/punktown/",
   organizationName: "dolanmiu",
-  projectName: "cribbit",
+  projectName: "punktown",
   trailingSlash: false,
 
   onBrokenLinks: "throw",
@@ -67,9 +67,9 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: "Cribbit",
+      title: "PunkTown",
       logo: {
-        alt: "Cribbit logo",
+        alt: "PunkTown logo",
         src: "img/logo.svg",
       },
       items: [
@@ -78,11 +78,6 @@ const config: Config = {
           sidebarId: "docsSidebar",
           position: "left",
           label: "Docs",
-        },
-        {
-          href: "https://www.npmjs.com/package/cribbit",
-          label: "npm",
-          position: "right",
         },
         {
           href: repositoryUrl,
@@ -107,7 +102,6 @@ const config: Config = {
           items: [
             { label: "GitHub", href: repositoryUrl },
             { label: "Issues", href: `${repositoryUrl}/issues` },
-            { label: "npm", href: "https://www.npmjs.com/package/cribbit" },
           ],
         },
       ],

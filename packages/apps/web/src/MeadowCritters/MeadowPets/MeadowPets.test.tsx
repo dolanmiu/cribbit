@@ -1,10 +1,10 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
-import { minuteAt, type PetStock, type StoredPet } from "@cribbit/crib";
-import { yardOf } from "@cribbit/crib/ground";
-import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
-import { island } from "@cribbit/crib/testing/sampleTown";
+import { minuteAt, type PetStock, type StoredPet } from "@punktown/crib";
+import { yardOf } from "@punktown/crib/ground";
+import { sampleCrib } from "@punktown/crib/testing/sampleCrib";
+import { island } from "@punktown/crib/testing/sampleTown";
 
 import { named } from "../../sceneQueries.test-utils";
 import { MeadowCritters } from "../MeadowCritters";

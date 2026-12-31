@@ -60,7 +60,7 @@ export const listOf = <Item extends z.ZodType>(item: Item, atMost: number) =>
 /** The colours a tag may take, by what they're called rather than what they mean. */
 export const tones = ["neutral", "blue", "red", "green", "amber", "violet"] as const;
 
-/** A tone, or plain when a service has a colour of its own that Cribbit hasn't. */
+/** A tone, or plain when a service has a colour of its own that PunkTown hasn't. */
 export const tone = z.enum(tones).catch("neutral");
 
 export type Tone = (typeof tones)[number];

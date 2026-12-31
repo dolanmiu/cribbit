@@ -8,8 +8,8 @@ import {
   tankBandOf,
   tankLevelsAt,
   tankOf,
-} from "@cribbit/crib";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
+} from "@punktown/crib";
+import type { PlacedFurniture } from "@punktown/crib/ground";
 
 import type { TankLook } from "../FurnitureModel/TankPieces/tankLook";
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { Tone } from "@cribbit/crib/views";
+import type { Tone } from "@punktown/crib/views";
 
 import "./tag.css";
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { StoredConsult } from "@cribbit/crib";
-import { consultSettings } from "@cribbit/models";
+import type { StoredConsult } from "@punktown/crib";
+import { consultSettings } from "@punktown/models";
 
 import { answerLingerMs, consultSpeech, visitorsAt } from "./consultSpeech";
 

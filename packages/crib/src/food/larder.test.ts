@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { acornSettings } from "@cribbit/models";
+import { acornSettings } from "@punktown/models";
 
 import {
   basketCost,

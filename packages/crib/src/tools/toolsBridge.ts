@@ -13,7 +13,7 @@ export type ToolsDoor = {
  * Where the bridge finds its token: its environment rather than its
  * arguments, which anyone on the computer can list.
  */
-export const toolsTokenVariable = "CRIBBIT_TOOLS_TOKEN";
+export const toolsTokenVariable = "PUNKTOWN_TOOLS_TOKEN";
 
 /**
  * The bridge itself, which Node runs with `-e`: it connects to the runner on
@@ -36,7 +36,7 @@ const bridgeScript = [
  * Tools a runner hosts, as an MCP server called `name` an agent starts for
  * itself: a small bridge, run by `node`, to the runner behind `door`. Every
  * ACP agent can start a server over stdio, so this reaches all of them, and
- * every agent Cribbit starts needs Node already, since `npx` starts it. The
+ * every agent PunkTown starts needs Node already, since `npx` starts it. The
  * tools stay in the runner, so they write as whoever runs it, over the
  * connection it already has, and know which critter they work for.
  */

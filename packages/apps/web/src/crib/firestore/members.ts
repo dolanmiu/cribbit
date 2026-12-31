@@ -6,8 +6,8 @@ import {
   type QuerySnapshot,
 } from "firebase/firestore";
 
-import { estimate } from "@cribbit/crib/firestore";
-import { cribChildPath, type MemberDocument } from "@cribbit/models";
+import { estimate } from "@punktown/crib/firestore";
+import { cribChildPath, type MemberDocument } from "@punktown/models";
 
 import type { CribMember } from "../cribMember";
 

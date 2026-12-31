@@ -9,7 +9,7 @@ import {
   plotUnder,
   type Spot,
   storeyOf,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { pointedFloor } from "../../building/pick/pointedFloor";
 import type { HudMode } from "../../LifeHud/ModeSwitch/ModeSwitch";

@@ -1,5 +1,5 @@
-import { furnitureSpecs, hasFound, type Tallies, treasureProgress } from "@cribbit/crib";
-import { type FurnitureKind, furniturePrices, isTreasure } from "@cribbit/models";
+import { furnitureSpecs, hasFound, type Tallies, treasureProgress } from "@punktown/crib";
+import { type FurnitureKind, furniturePrices, isTreasure } from "@punktown/models";
 
 import { milestoneOf } from "../../furniture/treasureWords";
 

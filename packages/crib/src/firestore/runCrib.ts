@@ -1,6 +1,6 @@
 import type { Firestore } from "firebase/firestore";
 
-import { runnerSettings } from "@cribbit/models";
+import { runnerSettings } from "@punktown/models";
 
 import { createDutyPerformer } from "../runner/dutyPerformer";
 import type { RunnerIdentity } from "../runner/runnerDuties";
@@ -20,7 +20,7 @@ export type CribListener = {
  * Makes this computer one of those running `cribId` as `runner`, until the
  * returned function stops it. It does what `runnerDuties` says is its share,
  * both when the crib changes and on a steady tick, since time passing is a
- * change no listener hears. The terminal app and Cribbit's server both run a
+ * change no listener hears. The terminal app and PunkTown's server both run a
  * crib this way; a browser tab does the same through React.
  *
  * Stopping removes the runner, so its critters are free at once rather than

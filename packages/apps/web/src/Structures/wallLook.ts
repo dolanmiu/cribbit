@@ -1,4 +1,4 @@
-import { hashOf } from "@cribbit/crib";
+import { hashOf } from "@punktown/crib";
 
 import type { WallPart } from "./wallGeometry";
 

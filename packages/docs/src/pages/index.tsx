@@ -15,7 +15,7 @@ const Home = (): ReactNode => {
   return (
     <Layout
       title="Your agents, at home"
-      description="Cribbit turns AI agent activity into a calm, living 3D space you can read at a glance."
+      description="PunkTown turns AI agent activity into a calm, living 3D space you can read at a glance."
     >
       <header className={styles.hero}>
         <div className="container">
@@ -34,7 +34,7 @@ const Home = (): ReactNode => {
             </Link>
             <Link
               className="button button--secondary button--lg"
-              href="https://github.com/dolanmiu/cribbit"
+              href="https://github.com/dolanmiu/punktown"
             >
               View on GitHub
             </Link>

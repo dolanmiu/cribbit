@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { viewSettings } from "@cribbit/models";
+import { viewSettings } from "@punktown/models";
 
 import { sampleViews } from "./samples/sampleViews.test-utils";
 import { SourceTrouble } from "./sourceTrouble";

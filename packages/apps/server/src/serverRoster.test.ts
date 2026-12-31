@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { runnerSettings, serverPath } from "@cribbit/models";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
+import { runnerSettings, serverPath } from "@punktown/models";
 
 import { joinRoster } from "./serverRoster";
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 /** A server's entry, last beating `secondsBefore` this one's stamps. */

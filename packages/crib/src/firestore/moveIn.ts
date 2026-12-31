@@ -6,7 +6,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type CritterDocument, needKinds, type NeedLevels } from "@cribbit/models";
+import { cribChildPath, type CritterDocument, needKinds, type NeedLevels } from "@punktown/models";
 
 import type { CheckoutCritter } from "../checkouts/checkoutCritter";
 import { minuteAt } from "../clock";

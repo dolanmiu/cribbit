@@ -1,4 +1,4 @@
-import type { NeedKind } from "@cribbit/models";
+import type { NeedKind } from "@punktown/models";
 
 import type { PermissionQuestion } from "./agentTask";
 import type { AgentChoice } from "./knownAgents";

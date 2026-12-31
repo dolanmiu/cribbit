@@ -1,4 +1,4 @@
-import { householdScale } from "@cribbit/crib/ground";
+import { householdScale } from "@punktown/crib/ground";
 
 import { furnitureColours } from "../../FurnitureModel/palette";
 import type { Flower } from "../../garden/garden";

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { type StoredFreeWill, usualFreeWill } from "@cribbit/crib";
+import { type StoredFreeWill, usualFreeWill } from "@punktown/crib";
 
 import { AccountProvider } from "../../../account/AccountContext";
 import { pip as ada } from "../../../account/fakeAccounts.test-utils";

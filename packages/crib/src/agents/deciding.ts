@@ -4,7 +4,7 @@ import {
   runnerSettings,
   type StoredNeeds,
   type WhimDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { chatPartners, chatWith, type StoredChat } from "../chats/chats";
 import { minuteAt } from "../clock";

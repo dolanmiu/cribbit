@@ -18,8 +18,8 @@ import {
   type StoredPlanting,
   type StoredTank,
   workToReview,
-} from "@cribbit/crib";
-import type { StoredHook } from "@cribbit/crib/firestore";
+} from "@punktown/crib";
+import type { StoredHook } from "@punktown/crib/firestore";
 import {
   cribFloors,
   deskIn,
@@ -28,7 +28,7 @@ import {
   isStation,
   type PlacedFurniture,
   type Yard,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { chattingAt } from "../chats/speech";
 import { visitorsAt } from "../consults/consultSpeech";

@@ -1,4 +1,4 @@
-import type { FurnitureKind, YardPlace } from "@cribbit/models";
+import type { FurnitureKind, YardPlace } from "@punktown/models";
 
 import { groundSize } from "../furniture/footprint";
 import type { Vec2 } from "../geometry/vec2";

@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 
-import type { RunnerIdentity } from "@cribbit/crib";
-import { runnerSettings } from "@cribbit/models";
+import type { RunnerIdentity } from "@punktown/crib";
+import { runnerSettings } from "@punktown/models";
 
 /**
- * Cribbit's own account, which the server signs in as. Its uid is what a
+ * PunkTown's own account, which the server signs in as. Its uid is what a
  * hosted crib's runners and leases name, and its name is what the crib shows
  * as running the critters, as it shows a person's for their computer.
  */
-export const serverAccount = { uid: "cribbit-server", displayName: "Cribbit" } as const;
+export const serverAccount = { uid: "punktown-server", displayName: "PunkTown" } as const;
 
 /**
  * A runner for one hosted crib. It offers the critters with no home, since

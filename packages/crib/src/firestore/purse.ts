@@ -14,7 +14,7 @@ import {
   mainPurseId,
   type PurseChangeKind,
   type PurseDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 /**
  * A crib's acorns as last heard, and whether its purse is stored yet. A crib

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { furnitureSpecs, type TankBand } from "@cribbit/crib";
+import { furnitureSpecs, type TankBand } from "@punktown/crib";
 
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";

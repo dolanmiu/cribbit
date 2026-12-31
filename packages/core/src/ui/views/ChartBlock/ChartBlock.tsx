@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { BlockData, Format } from "@cribbit/crib/views";
+import type { BlockData, Format } from "@punktown/crib/views";
 
 import { placeName, written } from "../words";
 import { Plot } from "./Plot";

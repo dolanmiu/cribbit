@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { delegationSettings, limits } from "@cribbit/models";
+import { delegationSettings, limits } from "@punktown/models";
 
 import {
   asleepNote,

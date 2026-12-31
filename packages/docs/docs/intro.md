@@ -4,11 +4,11 @@ slug: /intro
 title: Introduction
 ---
 
-# Cribbit
+# PunkTown
 
 **Your agents, at home.**
 
-Cribbit is an AI orchestration tool that turns agent activity into a living 3D space. Instead of
+PunkTown is an AI orchestration tool that turns agent activity into a living 3D space. Instead of
 watching a wall of terminals, logs and status panels, you watch your agents move around a room
 you've made your own. They work in the background, and you can see their progress at a glance.
 
@@ -31,19 +31,19 @@ A critter can keep a schedule too. Say when it should work and what at, and it g
 those times by itself. With no work to do, it decides for itself what to do next: watch the
 television, have a bath, or go and talk an idea over with a neighbour.
 
-## Why Cribbit?
+## Why PunkTown?
 
-Most AI tools are built for raw speed and maximum throughput. Cribbit starts from a
+Most AI tools are built for raw speed and maximum throughput. PunkTown starts from a
 different belief: in agent-assisted work, the human is often the real bottleneck.
 
 Switching context, carrying too much in your head and losing track of what many agents are doing
 can make a faster tool feel more chaotic. Looking over what they did is especially easy to neglect
 and hard to do well.
 
-Cribbit makes parallel work easier to read, less stressful and easier to come back to. It gives
+PunkTown makes parallel work easier to read, less stressful and easier to come back to. It gives
 you one shared picture of what each agent is doing, where it is blocked and what needs you.
 
-See [How Cribbit compares](./comparison.md) for how it differs from Gas Town, Firstmate and T3 Code.
+See [How PunkTown compares](./comparison.md) for how it differs from Gas Town, Firstmate and T3 Code.
 
 ## How it could feel
 
@@ -54,7 +54,7 @@ furniture.
 
 ## Project status
 
-Cribbit is in early development, and expect things to change quickly. Today:
+PunkTown is in early development, and expect things to change quickly. Today:
 
 - **The meadow** is a web app where your crib lives: critters with needs, a shared clock, a village you
   build up out of the sea, and furniture you buy.
@@ -82,7 +82,7 @@ Cribbit is in early development, and expect things to change quickly. Today:
   its task, lets you answer what it asks, look its work over and give it work, and counts on its
   button the critters waiting on you.
 
-Still to come: billing for hosted cribs, agents on Cribbit's servers,
+Still to come: billing for hosted cribs, agents on PunkTown's servers,
 and downloads for the desktop app and the extension.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.

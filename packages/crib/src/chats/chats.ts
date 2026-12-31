@@ -1,4 +1,4 @@
-import { chatDocumentId, chatSettings } from "@cribbit/models";
+import { chatDocumentId, chatSettings } from "@punktown/models";
 
 import { isLive } from "../runner/runnerDuties";
 import type { RunningCrib, StoredCritter } from "../runningCrib";

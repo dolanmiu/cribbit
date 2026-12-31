@@ -9,7 +9,7 @@ import {
   slicePath,
   sub,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 type Vec3 = readonly [number, number, number];
 type Uv = readonly [number, number];

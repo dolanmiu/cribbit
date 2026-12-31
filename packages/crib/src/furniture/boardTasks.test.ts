@@ -70,7 +70,7 @@ describe("boardsDue", () => {
 
   it("names the piece and where it's kept in the task that asks for a copy", () => {
     expect(keepElsewhereTitle("kanban", "https://www.notion.so/Roadmap")).toBe(
-      "Keep the kanban board (piece kanban) in https://www.notion.so/Roadmap, copying it here with the cribbit tools",
+      "Keep the kanban board (piece kanban) in https://www.notion.so/Roadmap, copying it here with the punktown tools",
     );
   });
 });

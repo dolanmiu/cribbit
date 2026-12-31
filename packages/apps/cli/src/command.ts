@@ -1,6 +1,6 @@
-import { largestCrew } from "@cribbit/crib";
-import { isMonth } from "@cribbit/crib/spending";
-import { limits } from "@cribbit/models";
+import { largestCrew } from "@punktown/crib";
+import { isMonth } from "@punktown/crib/spending";
+import { limits } from "@punktown/models";
 
 import { mostAgentsAtOnce } from "./agents/agentTurns";
 import type { KeysAction } from "./keys/keysCommand";
@@ -44,11 +44,11 @@ export type Command =
   | { readonly kind: "help" }
   | { readonly kind: "wrong"; readonly message: string };
 
-export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task for this checkout's critter"]
-       cribbit sign-out
+export const usage = `Usage: punktown [--agent <name>] [--crib <name>] ["a task for this checkout's critter"]
+       punktown sign-out
 
-  cribbit                 Connect this checkout to your crib and run its critter
-  cribbit "fix the test"  Give the critter a task, and run it
+  punktown                Connect this checkout to your crib and run its critter
+  punktown "fix a test"   Give the critter a task, and run it
   --agent <name>          The agent to work with: claude, codex, gemini or qwen
   --crib <name>           The crib to run the critter in, for someone in more
                           than one: its name, or its id if two share a name
@@ -57,42 +57,42 @@ export const usage = `Usage: cribbit [--agent <name>] [--crib <name>] ["a task f
   --crew <n>              Run a crew of up to ${largestCrew} critters in this git checkout,
                           each an agent at work at once; crewmates work in
                           git worktrees of their own, on a branch per task
-  cribbit sign-out        Sign this computer's terminal out of Cribbit, and of
+  punktown sign-out       Sign this computer's terminal out of PunkTown, and of
                           every plugin
-  cribbit plugins         List your cribs' plugins, and which need signing in
-  cribbit plugins sign-in <name>
+  punktown plugins        List your cribs' plugins, and which need signing in
+  punktown plugins sign-in <name>
                           Sign this computer in to a plugin, such as Notion,
                           in your browser, so its agents can use it
-  cribbit plugins sign-out <name>
+  punktown plugins sign-out <name>
                           Forget this computer's sign-in to a plugin
-  cribbit agents          Say how many agents work at once on this computer
-  cribbit agents limit <n>
+  punktown agents         Say how many agents work at once on this computer
+  punktown agents limit <n>
                           Let at most n agents work at once on this computer,
                           whichever checkouts and crews they're in; the rest
-                          wait their turn (cribbit agents limit off for any)
-  cribbit keys            List the API keys added here, and how far through its
+                          wait their turn (punktown agents limit off for any)
+  punktown keys           List the API keys added here, and how far through its
                           quota for the month each is
-  cribbit keys add <agent> <name>
+  punktown keys add <agent> <name>
                           Add an API key for claude, codex or gemini, asking
                           for it unseen; it stays on this computer
-  cribbit keys quota <name> <amount>
+  punktown keys quota <name> <amount>
                           Use a key for at most this much a month: dollars for
                           claude (20), tokens for the others (5M), or off
-  cribbit keys first <name>
+  punktown keys first <name>
                           Use a key before that agent's others
-  cribbit keys remove <name>
+  punktown keys remove <name>
                           Forget a key
-  cribbit spending        Add up what this computer's agents cost this month, by
+  punktown spending       Add up what this computer's agents cost this month, by
                           agent, by critter and by what they were called for
-                          (cribbit spending 2026-11 for another month)
-  cribbit mcp --crib <id> --critter <id>
+                          (punktown spending 2026-11 for another month)
+  punktown mcp --crib <id> --critter <id>
                           Serve the crib's tools to an agent over MCP, for
                           wiring one up by hand (the terminal hosts them for
                           its own critter's agent)
 
-An agent needs an API key, added with cribbit keys add or set in your shell
+An agent needs an API key, added with punktown keys add or set in your shell
 (ANTHROPIC_API_KEY or GEMINI_API_KEY), or a sign-in of its own.
-CRIBBIT_AGENT_COMMAND runs any agent that speaks the Agent Client Protocol
+PUNKTOWN_AGENT_COMMAND runs any agent that speaks the Agent Client Protocol
 instead. Chats and looking hooks up again are agent turns as well, which cost
 tokens.`;
 
@@ -135,7 +135,7 @@ const readValues = (
   return { values, taken };
 };
 
-/** Reads `cribbit mcp`'s arguments: which crib, and which critter's agent it serves. */
+/** Reads `punktown mcp`'s arguments: which crib, and which critter's agent it serves. */
 const mcpCommand = (args: readonly string[]): Command => {
   const valueOf = (option: string): string | undefined => {
     const at = args.indexOf(option);
@@ -149,7 +149,7 @@ const mcpCommand = (args: readonly string[]): Command => {
   return cribId === undefined || critterId === undefined || args.length !== 4
     ? {
         kind: "wrong",
-        message: "Say which crib and critter: cribbit mcp --crib <id> --critter <id>",
+        message: "Say which crib and critter: punktown mcp --crib <id> --critter <id>",
       }
     : { kind: "mcp", cribId, critterId };
 };
@@ -160,7 +160,7 @@ const pluginActions: Readonly<Record<string, "signIn" | "signOut">> = {
   "sign-out": "signOut",
 };
 
-/** Reads `cribbit plugins`' arguments: listing them, or signing in or out of one. */
+/** Reads `punktown plugins`' arguments: listing them, or signing in or out of one. */
 const pluginsCommand = (args: readonly string[]): Command => {
   if (args.length === 0) {
     return { kind: "plugins", action: "list" };
@@ -171,11 +171,11 @@ const pluginsCommand = (args: readonly string[]): Command => {
   const plugin = args.slice(1).join(" ").trim();
 
   return action === undefined || plugin.length === 0
-    ? { kind: "wrong", message: "Say which plugin: cribbit plugins sign-in <name>" }
+    ? { kind: "wrong", message: "Say which plugin: punktown plugins sign-in <name>" }
     : { kind: "plugins", action, plugin };
 };
 
-/** Reads `cribbit agents`' arguments: saying the limit, or setting it. */
+/** Reads `punktown agents`' arguments: saying the limit, or setting it. */
 const agentsCommand = (args: readonly string[]): Command => {
   if (args.length === 0) {
     return { kind: "agents" };
@@ -188,12 +188,12 @@ const agentsCommand = (args: readonly string[]): Command => {
     (atOnce !== null && !(Number.isInteger(atOnce) && atOnce >= 1 && atOnce <= mostAgentsAtOnce))
     ? {
         kind: "wrong",
-        message: `Say how many, from 1 to ${mostAgentsAtOnce}: cribbit agents limit 4, or cribbit agents limit off.`,
+        message: `Say how many, from 1 to ${mostAgentsAtOnce}: punktown agents limit 4, or punktown agents limit off.`,
       }
     : { kind: "agents", atOnce };
 };
 
-/** Reads `cribbit spending`'s arguments: this month, or the one it names. */
+/** Reads `punktown spending`'s arguments: this month, or the one it names. */
 const spendingCommand = (args: readonly string[]): Command => {
   if (args.length === 0) {
     return { kind: "spending" };
@@ -201,12 +201,12 @@ const spendingCommand = (args: readonly string[]): Command => {
 
   return args.length === 1 && isMonth(args[0])
     ? { kind: "spending", month: args[0] }
-    : { kind: "wrong", message: "Say which month: cribbit spending 2026-11" };
+    : { kind: "wrong", message: "Say which month: punktown spending 2026-11" };
 };
 
 /**
  * Reads the terminal app's arguments. Anything that isn't an option is the
- * task, so `cribbit fix the flaky test` works without quotes.
+ * task, so `punktown fix the flaky test` works without quotes.
  */
 export const readCommand = (args: readonly string[]): Command => {
   if (args[0] === "sign-out") {

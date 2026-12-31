@@ -10,8 +10,8 @@ import {
   standAt,
   type Vec2,
   yardOf,
-} from "@cribbit/crib/ground";
-import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+} from "@punktown/crib/ground";
+import { island, nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { critterPlaces } from "../places/critterPlaces";
 import { wanderEvery } from "../places/restingSpots";

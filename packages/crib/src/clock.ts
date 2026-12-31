@@ -1,4 +1,4 @@
-import { type ClockSpeed, runnerSettings } from "@cribbit/models";
+import { type ClockSpeed, runnerSettings } from "@punktown/models";
 
 import type { SharedClock } from "./runningCrib";
 

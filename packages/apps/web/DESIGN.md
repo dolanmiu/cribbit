@@ -1,6 +1,6 @@
 ---
 name: Almanac
-description: Cribbit's interface as a printed almanac, navy, white and one ribbon red, laid over a little inked island town in a teal sea.
+description: PunkTown's interface as a printed almanac, navy, white and one ribbon red, laid over a little inked island town in a teal sea.
 colors:
   ground: "#f1f4f8"
   surface: "#ffffff"
@@ -82,7 +82,7 @@ components:
 
 **Creative North Star: "The Household Almanac"**
 
-An almanac is the one book a household keeps to hand: the calendar, the tides, the train times, the accounts, all set in the same plain type so that anything can be looked up at a glance. Cribbit's interface is that book. It shows real calendars, boards, sales and messages, so it's set the way a reference work is: white pages, navy ink, thin rules, aligned figures, and one red ribbon marking today.
+An almanac is the one book a household keeps to hand: the calendar, the tides, the train times, the accounts, all set in the same plain type so that anything can be looked up at a glance. PunkTown's interface is that book. It shows real calendars, boards, sales and messages, so it's set the way a reference work is: white pages, navy ink, thin rules, aligned figures, and one red ribbon marking today.
 
 It lies over the meadow, which is the opposite of a page: a small village built up out of a teal sea, in the manner of Oskar Stålberg's Townscaper, with strong flat paint and fine dark-blue ink. The two belong together because they share that ink. The navy of the interface is the blue the village is outlined in. The meadow brings all the charm, so the interface brings none of its own: nothing in it is drawn to look like paper, cork, wood or a toy.
 
@@ -210,7 +210,7 @@ What a piece of furniture holds, written out in full. The card isn't drawn to lo
 
 ### Views
 
-A piece wired to a service shows a view: blocks from the kit in `packages/core/src/ui/views`, laid out by an agent and filled with the service's data. The blocks are headline figures, a calendar, a board, a table, a chat, charts, departures, weather and a list. They're Almanac's own components, so a view is never styled by whoever built it. Its frame says how fresh the data is, and has the button that asks for it to be built again. In a piece's card the frame is the card's own top, reaching its edges, and stays put as the card scrolls; under it, in the crib's own voice, is who built it and what it was asked to show. See `npm run gallery --workspace @cribbit/core`.
+A piece wired to a service shows a view: blocks from the kit in `packages/core/src/ui/views`, laid out by an agent and filled with the service's data. The blocks are headline figures, a calendar, a board, a table, a chat, charts, departures, weather and a list. They're Almanac's own components, so a view is never styled by whoever built it. Its frame says how fresh the data is, and has the button that asks for it to be built again. In a piece's card the frame is the card's own top, reaching its edges, and stays put as the card scrolls; under it, in the crib's own voice, is who built it and what it was asked to show. See `npm run gallery --workspace @punktown/core`.
 
 ### Org chart
 
@@ -230,7 +230,7 @@ Build's palette is two rows. What to build comes first: the four shapes as glyph
 
 ### Sign-in
 
-A white card over the still meadow, washed in navy: the name, one line on what Cribbit is, and Google's own button, which keeps Google's look.
+A white card over the still meadow, washed in navy: the name, one line on what PunkTown is, and Google's own button, which keeps Google's look.
 
 ### Speech bubbles
 

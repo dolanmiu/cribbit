@@ -8,7 +8,7 @@ import {
   petSuppliesId,
   type PlantingDocument,
   plantRoom,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { allOf, field, incoming, signedInUid, stampedNow } from "./conditions";
 import { createContentRules } from "./contentRules";

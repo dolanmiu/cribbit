@@ -1,4 +1,4 @@
-import type { Paint } from "@cribbit/models";
+import type { Paint } from "@punktown/models";
 
 import { paintLooks, townColours } from "../../look/paints";
 import { blob, box, placeOn, type Span, type Stand, wayFrom } from "../../sheet/shapes";

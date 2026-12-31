@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ledgerIn, type SpendEntry } from "@cribbit/crib/spending";
+import { ledgerIn, type SpendEntry } from "@punktown/crib/spending";
 
 import { runSpendingCommand } from "./spendingCommand";
 import { spendingFiles, spendingFolder } from "./spendingFiles";
@@ -12,7 +12,7 @@ import { spendingFiles, spendingFolder } from "./spendingFiles";
 let configDir: string;
 
 beforeEach(async () => {
-  configDir = await mkdtemp(join(tmpdir(), "cribbit-spending-"));
+  configDir = await mkdtemp(join(tmpdir(), "punktown-spending-"));
 });
 
 afterEach(async () => {
@@ -41,7 +41,7 @@ const call = (over: Partial<SpendEntry> = {}): SpendEntry => ({
   ...over,
 });
 
-describe("cribbit spending", () => {
+describe("punktown spending", () => {
   it("adds up this month's calls, and says where the cost went", async () => {
     await ledger().add(call());
     await ledger().add(

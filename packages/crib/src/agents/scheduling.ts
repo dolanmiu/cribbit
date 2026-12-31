@@ -1,4 +1,4 @@
-import { limits, runnerSettings, scheduleSettings } from "@cribbit/models";
+import { limits, runnerSettings, scheduleSettings } from "@punktown/models";
 
 import type { ScheduleStore } from "../firestore/scheduleStore";
 import { cutTo } from "../runner/reviews";

@@ -1,4 +1,4 @@
-import { type NeedKind, outdoorPastime } from "@cribbit/crib";
+import { type NeedKind, outdoorPastime } from "@punktown/crib";
 import {
   atPiece,
   householdScale,
@@ -12,7 +12,7 @@ import {
   type Vec2,
   type WorldSeat,
   type Yard,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { seaPoses, takeBathSeat } from "./bathPlaces";
 import type { PlaceableCritter } from "./critterPlaces";

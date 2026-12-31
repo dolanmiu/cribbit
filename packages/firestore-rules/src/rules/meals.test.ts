@@ -11,7 +11,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, cribPath } from "@cribbit/models";
+import { cribChildPath, cribPath } from "@punktown/models";
 
 import {
   cribId,
@@ -141,7 +141,7 @@ describe("critters' meals", () => {
     await assertFails(cook(db, ownerUid, omelette(ownerUid), ["eggs", "cheese"]));
   });
 
-  it("lets Cribbit's server cook for a critter it holds, and see what's in the kitchen", async () => {
+  it("lets PunkTown's server cook for a critter it holds, and see what's in the kitchen", async () => {
     await seedKitchen(environment(), serverUid, "hosted");
     await seed(environment(), {
       [cribChildPath(cribId, "furniture", "stove-1")]: {

@@ -1,4 +1,4 @@
-import type { NeedKind } from "@cribbit/models";
+import type { NeedKind } from "@punktown/models";
 
 import type { Vec2 } from "../geometry/vec2";
 import { householdScale, toScale } from "../scale";

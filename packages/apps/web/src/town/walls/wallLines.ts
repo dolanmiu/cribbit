@@ -10,7 +10,7 @@ import {
   type Town,
   type TownGrid,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 /**
  * What stands on the line between two plots, at one storey: a house's outside

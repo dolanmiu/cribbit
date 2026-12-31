@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { bareHome } from "@cribbit/crib/ground";
+import { bareHome } from "@punktown/crib/ground";
 
 import { sampleHire } from "../crib/sampleHires.test-utils";
 import { LifeHudHarness as Harness } from "./LifeHud.test-utils";

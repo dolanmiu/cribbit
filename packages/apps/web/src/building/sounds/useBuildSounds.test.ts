@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bareHome, emptyPlan, type HomePlan } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { bareHome, emptyPlan, type HomePlan } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { soundsBetween } from "./soundsBetween";
 import { useBuildSounds } from "./useBuildSounds";

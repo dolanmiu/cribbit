@@ -1,4 +1,4 @@
-import type { PluginPiece } from "@cribbit/models";
+import type { PluginPiece } from "@punktown/models";
 
 /**
  * Words in a plugin's name or address that say where its tools belong, the

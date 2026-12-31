@@ -1,4 +1,4 @@
-import { storeyHeight, wallHalf } from "@cribbit/crib/ground";
+import { storeyHeight, wallHalf } from "@punktown/crib/ground";
 
 /** A house's proportions, in world units, on the same scale as the critters who live in it. */
 export const townSize = {

@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 
 import type { Asker } from "../pieceHooks";
 import { whereProblem } from "./keptElsewhere";
@@ -22,7 +22,7 @@ type KeepElsewhereFormProps = {
 
 /**
  * A pasted address and a critter to copy what's there into the crib, such as
- * a Notion page. Cribbit never reaches Notion itself: the critter's agent
+ * a Notion page. PunkTown never reaches Notion itself: the critter's agent
  * reads it with its own tools, so asking is all the player does.
  */
 export const KeepElsewhereForm = ({

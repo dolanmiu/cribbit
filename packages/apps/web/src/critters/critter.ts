@@ -1,8 +1,8 @@
-import type { AgentSummary } from "@cribbit/core/domain";
-import type { Breaks, CritterNeeds, StoredMeal, StoredOrder } from "@cribbit/crib";
-import type { AgentActivity, AgentErrand, CritterSpecies } from "@cribbit/models";
+import type { AgentSummary } from "@punktown/core/domain";
+import type { Breaks, CritterNeeds, StoredMeal, StoredOrder } from "@punktown/crib";
+import type { AgentActivity, AgentErrand, CritterSpecies } from "@punktown/models";
 
-export type { CritterSpecies } from "@cribbit/models";
+export type { CritterSpecies } from "@punktown/models";
 
 /**
  * An agent as it lives in the meadow. The shared summary says how its work is

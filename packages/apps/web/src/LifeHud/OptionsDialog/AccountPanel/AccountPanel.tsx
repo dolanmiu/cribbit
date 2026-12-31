@@ -1,4 +1,4 @@
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import { AccountIcon } from "../../HudIcon";

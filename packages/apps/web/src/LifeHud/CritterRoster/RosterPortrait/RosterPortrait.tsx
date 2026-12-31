@@ -1,8 +1,8 @@
-import { statusLabelOf, statusToneOf } from "@cribbit/core/domain";
-import { ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
-import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
-import { type NeedKind, needSpecs } from "@cribbit/crib";
+import { statusLabelOf, statusToneOf } from "@punktown/core/domain";
+import { ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@punktown/core/ui/components/tooltip";
+import { CritterPortrait } from "@punktown/core/ui/critters/CritterPortrait";
+import { type NeedKind, needSpecs } from "@punktown/crib";
 
 import type { Critter } from "../../../critters/critter";
 import { findUnmetNeed } from "../../../critters/needs/needViews";

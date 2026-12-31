@@ -1,5 +1,5 @@
-import { type DeskPlace, deskReach, deskSize, householdScale } from "@cribbit/crib/ground";
-import type { Workstation } from "@cribbit/models";
+import { type DeskPlace, deskReach, deskSize, householdScale } from "@punktown/crib/ground";
+import type { Workstation } from "@punktown/models";
 
 import { PaperStack } from "../PaperStack/PaperStack";
 import { Laptop } from "./Laptop/Laptop";

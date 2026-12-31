@@ -9,7 +9,7 @@ import {
   plotAt,
   type PlotId,
   type Town,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { landStorey } from "../../town/land/raiseLand";
 import { actOnHome, canPave, type HomeAction, isBuildable } from "../homeAction";

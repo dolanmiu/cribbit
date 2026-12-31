@@ -1,4 +1,4 @@
-import type { FurnitureKind, NeedKind } from "@cribbit/models";
+import type { FurnitureKind, NeedKind } from "@punktown/models";
 
 import type { Keeping } from "../food/groceries";
 import { bathroomSpecs } from "./bathroomSpecs";

@@ -3,7 +3,7 @@
   "compilerOptions": {
     "types": ["react", "react-dom"],
     "paths": {
-      "@cribbit/core/ui/*": ["./src/ui/*"]
+      "@punktown/core/ui/*": ["./src/ui/*"]
     }
   },
   "include": ["src", "gallery"]

@@ -5,13 +5,13 @@ title: The meadow
 
 # The meadow
 
-The meadow is Cribbit's web app, at [cribbit-app.web.app](https://cribbit-app.web.app): your crib
+The meadow is PunkTown's web app, at [cribbit-app.web.app](https://cribbit-app.web.app): your crib
 seen from above, with its critters and the village they live in. This page is a tour of
 what you can see and do there.
 
 ## Signing in
 
-Press **Continue with Google**. Google is the only way to sign in for now. The first time, Cribbit
+Press **Continue with Google**. Google is the only way to sign in for now. The first time, PunkTown
 makes your crib, **Mossbell Meadow**, with nothing to fill in. You come back to the same crib every
 time, on any computer.
 
@@ -22,7 +22,7 @@ work: answer it from its card, as you would a real agent, and it hands the work 
 you say no). Bramble has finished its test sweep and, once it's had a snack, brings it to you to
 look over (see [Looking work over](#looking-work-over)). Each turns up your first
 [treasure](#treasures) of its kind. Real critters move in when you run
-[`cribbit`](./cli.md) in a checkout.
+[`punktown`](./cli.md) in a checkout.
 
 ## Getting around
 
@@ -103,7 +103,7 @@ to it, between tasks if it has an agent, and keeps at it until it's topped up.
 | Hygiene | Splashing in the sea, or a shower or a bath | Feeling grubby  |
 | Comfort | Resting somewhere cosy                      | Getting fidgety |
 
-**Tasks** shows where the critter runs (on your computer, in someone's terminal, on Cribbit's
+**Tasks** shows where the critter runs (on your computer, in someone's terminal, on PunkTown's
 servers, or waiting for one), the last task it finished, and what's queued. Type a task in **Give
 Pip a task…** and press **Queue**, and it goes to the back of the critter's queue. **Take back**
 removes a task that's still waiting. A task is up to 200 characters, and it's the agent's whole
@@ -188,7 +188,7 @@ read it.
 
 :::note
 
-Claude Code leaves its own tools off at a writing desk. Cribbit has no way yet to tell other agents
+Claude Code leaves its own tools off at a writing desk. PunkTown has no way yet to tell other agents
 to do that. It starts them in an empty folder, puts them in their read-only mode if they have one,
 and refuses when they ask to change a file or run a command, but one that acts without asking could
 still reach your files.
@@ -347,7 +347,7 @@ what all of the critter's work has cost so far, so an expensive critter stands o
   so you can merge it there.
 - **Send back** asks **What's left to do?** Say it, press **Send back**, and a follow-up goes first
   in Pip's queue. Its agent picks up the conversation the earlier task's agent had, where it can,
-  and hears what you said is left. Where it can't, it starts afresh, so Cribbit tells it what the
+  and hears what you said is left. Where it can't, it starts afresh, so PunkTown tells it what the
   earlier task was, what its agent said it did, and what you said is left.
 
 Work that stopped short says **Pip didn't finish**, with why: **Let it go**, or **Try again**, which
@@ -622,7 +622,7 @@ of its own on the **Crib** page.
   Notion, and which piece of furniture each is used at. See the [CLI](./cli.md#plugins).
 - **Crib**: its name, which only the owner changes, and where the crib runs. **On your
   computers**, everyone in the crib shares the work and time passes only while someone's there.
-  **On Cribbit's servers**, life goes on while you're away; it needs a subscription, and only the
+  **On PunkTown's servers**, life goes on while you're away; it needs a subscription, and only the
   crib's owner can choose it. **How long a task may run** stops a critter's work that runs past it,
   from 30 minutes to 8 hours, or **No limit**; only the owner sets it, and time an agent spends
   waiting on someone's answer doesn't count. Work that runs out of time fails, saying so, and asks
@@ -636,7 +636,7 @@ of its own on the **Crib** page.
 - **People**: who's in the crib, and inviting, removing or leaving. See
   [Sharing your crib](#sharing-your-crib).
 - **Account**: who you're signed in as, and **Sign out**. Tick **Tell me when a critter needs
-  me, while Cribbit is in the background** to be told, on this computer, each time a critter starts
+  me, while PunkTown is in the background** to be told, on this computer, each time a critter starts
   waiting on someone, to answer it or to look its work over, while the meadow is in a tab behind
   others or a window behind another app. Your browser asks first. Click a notification to bring the
   meadow forward; it goes once the critter has its answer, wherever that came from. The desktop
@@ -675,7 +675,7 @@ width. The meadow works down to 320 pixels wide.
 - **The desktop app** is a window around the same web app. Google turns sign-in away inside an
   app's own web view, so **Continue with Google** opens your browser instead, as the terminal does.
   Press **Continue with Google** there, and the app signs in and comes back to the front. Closed the
-  tab too soon? **Open your browser again** brings back the same page. Links that leave Cribbit,
+  tab too soon? **Open your browser again** brings back the same page. Links that leave PunkTown,
   such as a keepsake's, open in your browser too, and invite links point at the web app, so the
   people you send them to can open them. It also runs critters' agents, as the terminal does: on the
   Options dialog's Crib page, **Add a checkout…** moves in a critter for a checkout on your

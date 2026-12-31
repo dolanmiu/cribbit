@@ -1,17 +1,17 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import { pluginServers } from "@cribbit/crib/agents";
-import type { StoredPlugin } from "@cribbit/crib/firestore";
-import type { PluginLogins } from "@cribbit/crib/plugins";
+import { pluginServers } from "@punktown/crib/agents";
+import type { StoredPlugin } from "@punktown/crib/firestore";
+import type { PluginLogins } from "@punktown/crib/plugins";
 
-/** What `cribbit plugins` was asked to do. */
+/** What `punktown plugins` was asked to do. */
 export type PluginsAction =
   | { readonly action: "list" }
   | { readonly action: "signIn" | "signOut"; readonly plugin: string };
 
 /** What the plugins commands reach outside themselves, so tests can stand in for each. */
 export type PluginsCommandServices = {
-  /** Their cribs' plugins, or why they can't be read: not signed in to Cribbit, or in no crib. */
+  /** Their cribs' plugins, or why they can't be read: not signed in to PunkTown, or in no crib. */
   readonly plugins: () => Promise<readonly StoredPlugin[] | string>;
   readonly logins: PluginLogins;
   /** Whether a plugin this computer isn't signed in to turns agents away without it. */
@@ -35,7 +35,7 @@ const pluginCalled = <Server extends McpServer & { readonly url: string }>(
 };
 
 /**
- * `cribbit plugins`: the plugins of every crib they're in, which this computer is signed in to
+ * `punktown plugins`: the plugins of every crib they're in, which this computer is signed in to
  * and which need it, and signing in to or out of one. A sign-in is this
  * computer's own, kept here: everyone in the crib signs in for themselves,
  * on each computer whose agents use the plugin.
@@ -69,7 +69,7 @@ export const runPluginsCommand = async (
       const state = signedIn
         ? "signed in on this computer"
         : (await services.needsSignIn(server.url))
-          ? `needs signing in: cribbit plugins sign-in "${server.name}"`
+          ? `needs signing in: punktown plugins sign-in "${server.name}"`
           : "needs no sign-in";
 
       print(`${server.name}  ${server.url}  ${state}`);
@@ -81,7 +81,7 @@ export const runPluginsCommand = async (
   const server = pluginCalled(servers, command.plugin);
 
   if (server === undefined) {
-    print(`None of your cribs has a plugin called ${command.plugin}: cribbit plugins lists them.`);
+    print(`None of your cribs has a plugin called ${command.plugin}: punktown plugins lists them.`);
     return 1;
   }
 

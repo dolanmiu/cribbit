@@ -3,7 +3,7 @@
  * Nobody adds anyone else: each person writes their own membership with an
  * open invite, which the rules check, so these run the rules end to end.
  */
-import { cribChildPath } from "@cribbit/models";
+import { cribChildPath } from "@punktown/models";
 
 import { readDocument } from "../emulator/firestore";
 import { expect, test } from "../fixtures/testFixtures";

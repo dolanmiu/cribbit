@@ -14,7 +14,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import { type BoardDocument, type CardDocument, cribChildPath } from "@cribbit/models";
+import { type BoardDocument, type CardDocument, cribChildPath } from "@punktown/models";
 
 import type { BoardCard, BoardLayout, Boards, NewLayout } from "../furniture/board";
 

@@ -9,7 +9,7 @@ A piece of furniture can show what one of your [plugins](./cli.md#plugins) holds
 calendar, a Trello board on the kanban board, the family chat in the letterbox, this month's sales
 on the whiteboard. That's a **view**.
 
-A critter's agent builds a view once. After that Cribbit keeps it current by itself, with no agent
+A critter's agent builds a view once. After that PunkTown keeps it current by itself, with no agent
 and no tokens spent.
 
 ## Asking for one
@@ -27,7 +27,7 @@ to show it, and tries it for real before it goes up.
 
 ## What a view can show
 
-The agent doesn't write a page. It picks from Cribbit's own components and says which of the
+The agent doesn't write a page. It picks from PunkTown's own components and says which of the
 service's fields go where, so every view looks like part of the app:
 
 | Component  | Suits                                                       |
@@ -63,7 +63,7 @@ If the service can't be reached, or needs signing in to again, the view keeps it
 says what's wrong and tries again every five minutes.
 
 If the service has changed how it answers, the recipe no longer fits. Rather than showing you an
-empty calendar, Cribbit says so, keeps the last good reading and asks the critter to mend it, once a
+empty calendar, PunkTown says so, keeps the last good reading and asks the critter to mend it, once a
 day at most. You can ask sooner with **Ask Pip to fix it**.
 
 ## Who sees it
@@ -71,7 +71,7 @@ day at most. You can ask sooner with **Ask Pip to fix it**.
 Everyone in the crib sees everything a view shows, whoever's sign-in it's read with. Before you
 show your inbox or your bank, think about who you've invited.
 
-Reading a view only ever looks. Cribbit won't let one use a tool that could change anything: a tool
+Reading a view only ever looks. PunkTown won't let one use a tool that could change anything: a tool
 has to be marked as read-only by its plugin or, when the plugin doesn't say, be named like one that
 only reads, such as `list_events`. So a database plugin whose one tool runs any SQL can't be used,
 unless it's marked as read-only.

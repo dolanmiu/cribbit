@@ -1,4 +1,4 @@
-import type { Vec2 } from "@cribbit/crib/ground";
+import type { Vec2 } from "@punktown/crib/ground";
 
 import { litPane, type Sheets, type Stuff, type Uv, type Vec3 } from "./sheet";
 

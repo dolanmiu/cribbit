@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { CribListing } from "@cribbit/crib/firestore";
+import type { CribListing } from "@punktown/crib/firestore";
 
 import type { PopupBackend } from "../popupBackend";
 

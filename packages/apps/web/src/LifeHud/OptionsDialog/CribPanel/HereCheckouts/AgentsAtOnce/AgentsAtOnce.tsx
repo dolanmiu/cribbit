@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
 
 /** The limits offered, any number first; one set in a terminal is offered too. */
 const offered: readonly (number | null)[] = [null, 1, 2, 3, 4, 6, 8];

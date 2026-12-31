@@ -16,7 +16,7 @@ export type AgentKey = {
   readonly id: string;
   /** What its person calls it, such as "Work". */
   readonly name: string;
-  /** Which agent it's for, as Cribbit knows it. */
+  /** Which agent it's for, as PunkTown knows it. */
   readonly agent: string;
   /** The most it may be used for in a month, or `null` for as much as it takes. */
   readonly quota: Quota | null;

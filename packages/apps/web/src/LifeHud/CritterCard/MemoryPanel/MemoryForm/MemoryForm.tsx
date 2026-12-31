@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { memorySettings } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { memorySettings } from "@punktown/models";
 
 import "./memoryForm.css";
 

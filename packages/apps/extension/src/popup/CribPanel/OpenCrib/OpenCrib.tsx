@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-import { firstOrder, nextOrder, waitingCount } from "@cribbit/crib";
-import type { CribListing } from "@cribbit/crib/firestore";
+import { firstOrder, nextOrder, waitingCount } from "@punktown/crib";
+import type { CribListing } from "@punktown/crib/firestore";
 
 import type { PopupBackend } from "../../popupBackend";
 import { useNow } from "../../useNow";
@@ -43,7 +43,7 @@ export const OpenCrib = ({ backend, uid, cribs, cribId, onChoose }: OpenCribProp
       {crib === "loading" && <p className="crib-panel__note">Opening your crib…</p>}
       {crib === "failed" && (
         <p className="crib-panel__note" role="alert">
-          Your crib didn't open. Check you're online, then open Cribbit again.
+          Your crib didn't open. Check you're online, then open PunkTown again.
         </p>
       )}
       {typeof crib !== "string" && (

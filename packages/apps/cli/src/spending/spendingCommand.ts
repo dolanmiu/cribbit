@@ -1,4 +1,4 @@
-import { totalWords } from "@cribbit/crib";
+import { totalWords } from "@punktown/crib";
 import {
   gapWords,
   monthOf,
@@ -6,9 +6,9 @@ import {
   spendBook,
   type SpendLedger,
   type SpendLine,
-} from "@cribbit/crib/spending";
+} from "@punktown/crib/spending";
 
-/** What `cribbit spending` reaches outside itself, so tests can stand in for each. */
+/** What `punktown spending` reaches outside itself, so tests can stand in for each. */
 export type SpendingCommandServices = {
   readonly ledger: Pick<SpendLedger, "read">;
   readonly now: () => number;
@@ -27,7 +27,7 @@ const section = (heading: string, lines: readonly SpendLine[]): string[] => {
 };
 
 /**
- * `cribbit spending`: what this computer's agents have cost in a month,
+ * `punktown spending`: what this computer's agents have cost in a month,
  * whichever checkout, crib or app they ran for, and where it went. It counts
  * every call, so the small ones nobody asked for by name show too.
  */

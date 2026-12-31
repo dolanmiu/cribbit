@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chatSettings, olderTaskDefaults } from "@cribbit/models";
+import { chatSettings, olderTaskDefaults } from "@punktown/models";
 
 import type { QueuedTask, RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";

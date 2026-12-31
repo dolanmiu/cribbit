@@ -14,7 +14,7 @@ import {
   type TalliesDocument,
   type TallyKind,
   tallyKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { startingTallies, type Tallies } from "../treasures/treasures";
 

@@ -1,4 +1,4 @@
-import type { AgentStatus, StoredNeeds } from "@cribbit/models";
+import type { AgentStatus, StoredNeeds } from "@punktown/models";
 
 import { mealStageAt, type StoredMeal } from "../food/meal";
 import { orderedNeedAt, type StoredOrder } from "../orders/order";

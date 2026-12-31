@@ -1,6 +1,6 @@
 import type { Firestore } from "firebase/firestore";
 
-import { createPluginStore, listMemberships, type StoredPlugin } from "@cribbit/crib/firestore";
+import { createPluginStore, listMemberships, type StoredPlugin } from "@punktown/crib/firestore";
 
 import type { TerminalAccounts } from "../account/terminalAccounts";
 
@@ -21,7 +21,7 @@ const readPlugins = (db: Firestore, cribId: string): Promise<readonly StoredPlug
 
 /**
  * The plugins of every crib this computer's terminal is signed in to, each
- * address once, or why they can't be read: `cribbit plugins` runs apart from
+ * address once, or why they can't be read: `punktown plugins` runs apart from
  * the terminal, so it needs the terminal to have signed in first. A sign-in
  * belongs to a plugin's address rather than to a crib, so one covers every
  * crib that adds the plugin, and nobody has to say which crib they mean.
@@ -34,7 +34,7 @@ export const cribPlugins = async (
   const account = await accounts.restore();
 
   if (account === null) {
-    return "Run cribbit in a checkout first, to sign this computer in to Cribbit.";
+    return "Run punktown in a checkout first, to sign this computer in to PunkTown.";
   }
 
   const memberships = await listMemberships(db, account.uid);

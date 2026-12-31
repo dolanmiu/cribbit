@@ -1,4 +1,4 @@
-import type { KeptElsewhere } from "@cribbit/models";
+import type { KeptElsewhere } from "@punktown/models";
 
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import { everyLabel, stillToDo } from "../pieceHooks";

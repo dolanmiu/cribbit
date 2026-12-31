@@ -9,7 +9,7 @@ import {
   type PlotId,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 /** How far along each side a path's free corners are rounded off from. */
 const rounded = 0.4;

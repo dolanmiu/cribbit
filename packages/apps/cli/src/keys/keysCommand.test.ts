@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentKey } from "@cribbit/crib/keys";
-import { ledgerIn } from "@cribbit/crib/spending";
+import type { AgentKey } from "@punktown/crib/keys";
+import { ledgerIn } from "@punktown/crib/spending";
 
 import { spendingFiles, spendingFolder } from "../spending/spendingFiles";
 import { environmentWith, keyFile } from "./keyFile";
@@ -15,7 +15,7 @@ import { readKeysCommand } from "./readKeysCommand";
 let configDir: string;
 
 beforeEach(async () => {
-  configDir = await mkdtemp(join(tmpdir(), "cribbit-keys-"));
+  configDir = await mkdtemp(join(tmpdir(), "punktown-keys-"));
 });
 
 afterEach(async () => {
@@ -24,7 +24,7 @@ afterEach(async () => {
 
 const ledger = () => ledgerIn(spendingFiles(spendingFolder(configDir)));
 
-/** Runs `cribbit keys` as typed, answering its question with `secret`. */
+/** Runs `punktown keys` as typed, answering its question with `secret`. */
 const run = async (typed: string, secret: string | null = "sk-1") => {
   const said: string[] = [];
   const askSecret = vi.fn(async () => secret);
@@ -54,7 +54,7 @@ const paid = async ({ id, name, agent }: AgentKey, amount: number | null, tokens
     spent: { seconds: 60, tokens, cost: amount === null ? null : { amount, currency: "USD" } },
   });
 
-describe("cribbit keys", () => {
+describe("punktown keys", () => {
   it("adds a key without ever printing it, and says how to set its quota", async () => {
     const { code, said, askSecret } = await run("add claude Side project", " sk-hush \n");
     const [key] = await keyFile(configDir).list();
@@ -63,7 +63,7 @@ describe("cribbit keys", () => {
     expect(askSecret).toHaveBeenCalledExactlyOnceWith("Claude API key (it won't show): ");
     expect(said).toBe(
       "Added “Side project” for Claude, on this computer only. It has no quota yet: set one " +
-        'in dollars, such as 20, with cribbit keys quota "Side project" <amount>.',
+        'in dollars, such as 20, with punktown keys quota "Side project" <amount>.',
     );
     expect(key).toMatchObject({ name: "Side project", agent: "claude", quota: null });
     expect(await environmentWith(configDir, key, {})).toEqual({ ANTHROPIC_API_KEY: "sk-hush" });
@@ -130,7 +130,7 @@ describe("cribbit keys", () => {
     expect(await keyFile(configDir).list()).toMatchObject([{ name: "Home" }]);
     expect(await run("remove Work")).toMatchObject({
       code: 1,
-      said: "There's no key called “Work”. Run cribbit keys to list them.",
+      said: "There's no key called “Work”. Run punktown keys to list them.",
     });
   });
 });

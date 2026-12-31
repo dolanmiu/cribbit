@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-import { statusLabelOf, statusToneOf } from "@cribbit/core/domain";
-import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
-import { hireStanding, type QueuedTask, type StoredHire, workBetween } from "@cribbit/crib";
+import { statusLabelOf, statusToneOf } from "@punktown/core/domain";
+import { CritterPortrait } from "@punktown/core/ui/critters/CritterPortrait";
+import { hireStanding, type QueuedTask, type StoredHire, workBetween } from "@punktown/crib";
 
 import type { Critter, Household } from "../../../critters/critter";
 import { chartLayout, type ChartSpot } from "../chartLayout";

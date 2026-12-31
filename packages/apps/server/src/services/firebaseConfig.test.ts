@@ -4,8 +4,8 @@ import { serverConfigFrom } from "./firebaseConfig";
 
 const complete = {
   VITE_FIREBASE_API_KEY: "key",
-  VITE_FIREBASE_AUTH_DOMAIN: "cribbit.example",
-  VITE_FIREBASE_PROJECT_ID: "demo-cribbit",
+  VITE_FIREBASE_AUTH_DOMAIN: "punktown.example",
+  VITE_FIREBASE_PROJECT_ID: "demo-punktown",
   VITE_FIREBASE_STORAGE_BUCKET: "bucket",
   VITE_FIREBASE_MESSAGING_SENDER_ID: "sender",
   VITE_FIREBASE_APP_ID: "app",
@@ -16,8 +16,8 @@ describe("serverConfigFrom", () => {
     expect(serverConfigFrom({ ...complete, VITE_FIREBASE_EMULATORS: "true" })).toEqual({
       firebase: {
         apiKey: "key",
-        authDomain: "cribbit.example",
-        projectId: "demo-cribbit",
+        authDomain: "punktown.example",
+        projectId: "demo-punktown",
         storageBucket: "bucket",
         messagingSenderId: "sender",
         appId: "app",

@@ -1,5 +1,5 @@
 {
-  "name": "@cribbit/core",
+  "name": "@punktown/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@cribbit/models": "0.1.0",
+    "@punktown/models": "0.1.0",
     "@fontsource-variable/libre-franklin": "^6.0.0",
     "@fontsource-variable/nunito-sans": "^6.0.0",
     "@fontsource/google-sans": "^6.0.0",

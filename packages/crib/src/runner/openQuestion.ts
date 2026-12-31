@@ -1,4 +1,4 @@
-import type { AgentQuestion } from "@cribbit/models";
+import type { AgentQuestion } from "@punktown/models";
 
 import type { RunningCrib } from "../runningCrib";
 import { workToReview } from "./reviews";

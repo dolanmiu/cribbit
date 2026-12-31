@@ -1,7 +1,7 @@
 import { doc, type Firestore, getDoc } from "firebase/firestore";
 
-import { type CribListing, listCribs } from "@cribbit/crib/firestore";
-import { cribChildPath } from "@cribbit/models";
+import { type CribListing, listCribs } from "@punktown/crib/firestore";
+import { cribChildPath } from "@punktown/models";
 
 /** Which crib the terminal runs, or why it can't tell. */
 export type CribChoice =

@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh, MeshBasicMaterial } from "three";
 
-import { householdScale } from "@cribbit/crib/ground";
+import { householdScale } from "@punktown/crib/ground";
 
 /* The tray's own dots: Almanac's `--bad`, `--chart-1` and `--card`. */
 const red = "#b52d24";

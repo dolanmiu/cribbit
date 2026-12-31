@@ -1,4 +1,4 @@
-import type { MemberRole } from "@cribbit/models";
+import type { MemberRole } from "@punktown/models";
 
 /** Someone in the crib, as everyone in it sees them. */
 export type CribMember = {

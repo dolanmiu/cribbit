@@ -1,4 +1,4 @@
-import type { TreasureKind } from "@cribbit/models";
+import type { TreasureKind } from "@punktown/models";
 
 import type { FurnitureSpec } from "./catalogue";
 
@@ -19,7 +19,7 @@ const ornament = (name: string, blurb: string, width: number, depth: number): Fu
  * The treasures a crib finds, as the catalogue lists them. They are garden
  * ornaments, for looking at rather than using, so the household's work is
  * what fills a crib with them rather than its acorns. What turns each up is
- * `treasureFinds` in `@cribbit/models`, which the rules check.
+ * `treasureFinds` in `@punktown/models`, which the rules check.
  */
 export const treasureSpecs: Readonly<Record<TreasureKind, FurnitureSpec>> = {
   "watering-can": ornament(

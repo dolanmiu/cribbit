@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry, DoubleSide } from "three";
 
-import type { Path } from "@cribbit/crib/ground";
-import type { Paint } from "@cribbit/models";
+import type { Path } from "@punktown/crib/ground";
+import type { Paint } from "@punktown/models";
 
 import type { Ghost } from "../../building/tools/buildView";
 import { ghostLooks } from "../../ghostLooks";

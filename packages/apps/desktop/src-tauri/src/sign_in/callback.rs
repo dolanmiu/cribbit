@@ -22,14 +22,14 @@ impl Refusal {
     pub fn answer(&self) -> (u16, &'static str) {
         match self {
             Self::NotFound => (404, "Nothing here."),
-            Self::NotFromTheApp => (400, "This sign-in didn't come from the Cribbit app."),
+            Self::NotFromTheApp => (400, "This sign-in didn't come from the PunkTown app."),
             Self::TooLarge => (400, "That didn't go through. Try again."),
         }
     }
 }
 
 /// What the browser tab shows once the desktop app has the token.
-pub const SIGNED_IN: &str = "You're signed in. Head back to the Cribbit app.";
+pub const SIGNED_IN: &str = "You're signed in. Head back to the PunkTown app.";
 
 /// The parts of a request the listener judges it by.
 pub struct Callback<'a> {
@@ -105,7 +105,7 @@ pub fn read_callback(request: &Callback, expected: &Expected) -> Result<String, 
 /// the request, so the page can't be made to show someone else's.
 pub fn page(message: &str) -> String {
     format!(
-        "<!doctype html><meta charset=\"utf-8\"><title>Cribbit</title>\
+        "<!doctype html><meta charset=\"utf-8\"><title>PunkTown</title>\
          <body style=\"font-family:system-ui;background:#eef3e6;color:#2f4a3a;display:grid;place-items:center;min-height:90vh\">\
          <p style=\"font-size:1.25rem\">{message}</p>"
     )

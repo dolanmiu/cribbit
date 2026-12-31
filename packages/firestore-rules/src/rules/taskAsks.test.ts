@@ -9,7 +9,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath } from "@cribbit/models";
+import { cribChildPath } from "@punktown/models";
 
 import { cribId, newTask, seed, seedCrib, storedTask } from "../fixtures";
 import { playerUid, signedInAs, useRulesTestEnvironment } from "../rulesTestEnvironment";

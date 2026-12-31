@@ -1,4 +1,4 @@
-import type { Board } from "@cribbit/crib";
+import type { Board } from "@punktown/crib";
 
 /** A card as the board's picture shows it: its title, and whether a critter's agent is on it. */
 export type PictureCard = { readonly title: string; readonly taken: boolean };

@@ -8,7 +8,7 @@ vi.mock("node:child_process", () => ({
   spawn: vi.fn(() => ({ on: vi.fn(), unref: vi.fn() })),
 }));
 
-const url = "https://cribbit.example/connect?port=5123&state=abc";
+const url = "https://punktown.example/connect?port=5123&state=abc";
 
 afterEach(() => {
   vi.clearAllMocks();

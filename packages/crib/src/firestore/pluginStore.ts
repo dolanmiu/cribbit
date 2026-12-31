@@ -11,7 +11,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type PluginDocument, type PluginPiece } from "@cribbit/models";
+import { cribChildPath, type PluginDocument, type PluginPiece } from "@punktown/models";
 
 import { likelyPieceFor } from "../furniture/pluginPieces";
 import { estimate } from "./readCrib";

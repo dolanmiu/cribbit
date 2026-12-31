@@ -1,4 +1,4 @@
-import type { Vec2 } from "@cribbit/crib/ground";
+import type { Vec2 } from "@punktown/crib/ground";
 
 import { mixed, townColours } from "../look/paints";
 import type { Span, Stand } from "../sheet/shapes";

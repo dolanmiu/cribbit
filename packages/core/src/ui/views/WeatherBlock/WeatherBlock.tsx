@@ -1,7 +1,7 @@
 import { Droplets, Umbrella, Wind } from "lucide-react";
 import type { CSSProperties } from "react";
 
-import type { BlockData } from "@cribbit/crib/views";
+import type { BlockData } from "@punktown/crib/views";
 
 import { dateOf, dayOf } from "../words";
 import { HourCurve } from "./HourCurve";

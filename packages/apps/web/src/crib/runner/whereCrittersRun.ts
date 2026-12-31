@@ -1,5 +1,5 @@
-import { isLive, type StoredRunner } from "@cribbit/crib";
-import type { RunnerKind } from "@cribbit/models";
+import { isLive, type StoredRunner } from "@punktown/crib";
+import type { RunnerKind } from "@punktown/models";
 
 import type { CribSnapshot } from "../cribSnapshot";
 
@@ -19,7 +19,7 @@ const placeOf: Readonly<Record<Exclude<RunnerKind, "server">, (whose: string) =>
 
 const describeRunner = (runner: StoredRunner, uid: string): string => {
   if (runner.kind === "server") {
-    return "On Cribbit's servers";
+    return "On PunkTown's servers";
   }
 
   return placeOf[runner.kind](runner.uid === uid ? "your" : `${runner.displayName}'s`);
@@ -31,7 +31,7 @@ const describeRunner = (runner: StoredRunner, uid: string): string => {
  * either. A critter whose runner has gone quiet is waiting for another: one
  * that lives in a checkout can only wait for a terminal or the desktop app on
  * that checkout's computer, and one
- * in a hosted crib for Cribbit's servers, since tabs only watch a hosted crib.
+ * in a hosted crib for PunkTown's servers, since tabs only watch a hosted crib.
  */
 export const whereCrittersRun = (
   crib: CribSnapshot,
@@ -44,7 +44,7 @@ export const whereCrittersRun = (
       home !== null
         ? "Waiting for its terminal or desktop app"
         : crib.hosting === "hosted"
-          ? "Waiting for Cribbit's servers"
+          ? "Waiting for PunkTown's servers"
           : "Waiting for a computer";
 
     return { id, name, place: runner === undefined ? waiting : describeRunner(runner, uid) };

@@ -12,7 +12,7 @@ import {
   type Town,
   type TownGrid,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { townColours, wallsOf } from "../look/paints";
 import { placeOn, type Span, type Stand, wayFrom } from "../sheet/shapes";

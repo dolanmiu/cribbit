@@ -1,4 +1,4 @@
-import { furnitureSpecs } from "@cribbit/crib";
+import { furnitureSpecs } from "@punktown/crib";
 
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";

@@ -1,4 +1,4 @@
-import { chanceOf, lerp, type PlotId, type TownGrid } from "@cribbit/crib/ground";
+import { chanceOf, lerp, type PlotId, type TownGrid } from "@punktown/crib/ground";
 
 import { townColours } from "../look/paints";
 import { box, type Stand } from "../sheet/shapes";

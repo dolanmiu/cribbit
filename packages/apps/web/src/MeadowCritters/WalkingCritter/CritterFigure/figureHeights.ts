@@ -1,4 +1,4 @@
-import type { CritterSpecies } from "@cribbit/models";
+import type { CritterSpecies } from "@punktown/models";
 
 /** How tall each species' figure stands, to the tips of its ears, so a cue can float just above it. */
 export const figureHeights: Readonly<Record<CritterSpecies, number>> = {

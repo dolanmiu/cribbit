@@ -1,4 +1,4 @@
-import { type Errand, type FurnitureKind, longestErrand, type NeedKind } from "@cribbit/models";
+import { type Errand, type FurnitureKind, longestErrand, type NeedKind } from "@punktown/models";
 
 import { furnitureSpecs, type KitchenStep } from "../furniture/catalogue";
 import { type BathStage, bathStageMinutes, bathStageOf } from "../needs/bathing";

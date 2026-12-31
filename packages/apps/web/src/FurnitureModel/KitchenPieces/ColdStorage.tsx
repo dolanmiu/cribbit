@@ -1,4 +1,4 @@
-import { furnitureSpecs } from "@cribbit/crib";
+import { furnitureSpecs } from "@punktown/crib";
 
 import { type BusyProps, type Morsel, Morsels } from "../Morsels";
 import { Paint } from "../Paint";

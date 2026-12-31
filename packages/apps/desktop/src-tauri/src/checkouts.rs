@@ -20,13 +20,13 @@ use crate::agents::login_environment;
 pub(crate) fn config_dir(environment: &HashMap<String, String>) -> Option<PathBuf> {
     let named = |name: &str| environment.get(name).map(PathBuf::from);
 
-    if let Some(dir) = named("CRIBBIT_CONFIG_DIR") {
+    if let Some(dir) = named("PUNKTOWN_CONFIG_DIR") {
         return Some(dir);
     }
 
     if cfg!(windows) {
         if let Some(app_data) = named("APPDATA") {
-            return Some(app_data.join("cribbit"));
+            return Some(app_data.join("punktown"));
         }
     }
 
@@ -36,7 +36,7 @@ pub(crate) fn config_dir(environment: &HashMap<String, String>) -> Option<PathBu
                 .or_else(|| named("USERPROFILE"))
                 .map(|home| home.join(".config"))
         })
-        .map(|base| base.join("cribbit"))
+        .map(|base| base.join("punktown"))
 }
 
 /// A random (version 4) UUID, written as the terminal writes one.
@@ -239,7 +239,7 @@ mod tests {
 
     impl Scratch {
         fn new(name: &str) -> Self {
-            let path = std::env::temp_dir().join(format!("cribbit-{name}-{}", new_id().unwrap()));
+            let path = std::env::temp_dir().join(format!("punktown-{name}-{}", new_id().unwrap()));
 
             fs::create_dir_all(&path).unwrap();
 
@@ -264,13 +264,13 @@ mod tests {
     fn keeps_its_files_where_the_terminal_keeps_its_own() {
         let home = environment(&[("HOME", "/home/sam")]);
         let xdg = environment(&[("HOME", "/home/sam"), ("XDG_CONFIG_HOME", "/cfg")]);
-        let named = environment(&[("HOME", "/home/sam"), ("CRIBBIT_CONFIG_DIR", "/scratch")]);
+        let named = environment(&[("HOME", "/home/sam"), ("PUNKTOWN_CONFIG_DIR", "/scratch")]);
 
         assert_eq!(
             config_dir(&home),
-            Some(PathBuf::from("/home/sam/.config/cribbit"))
+            Some(PathBuf::from("/home/sam/.config/punktown"))
         );
-        assert_eq!(config_dir(&xdg), Some(PathBuf::from("/cfg/cribbit")));
+        assert_eq!(config_dir(&xdg), Some(PathBuf::from("/cfg/punktown")));
         assert_eq!(config_dir(&named), Some(PathBuf::from("/scratch")));
         assert_eq!(config_dir(&HashMap::new()), None);
     }
@@ -287,7 +287,7 @@ mod tests {
 
     #[test]
     fn keeps_worktrees_where_the_terminal_keeps_them_and_nowhere_else() {
-        let config = Path::new("/home/sam/.config/cribbit");
+        let config = Path::new("/home/sam/.config/punktown");
 
         assert_eq!(
             worktrees_folder_in(config, "3fa2c1"),

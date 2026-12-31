@@ -15,9 +15,9 @@
   --ifm-global-radius: 0.375rem;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgb(43 98 196 / 12%);
-  --cribbit-ground: #f1f4f8;
-  --cribbit-card: #ffffff;
-  --cribbit-card-border: #d5dce7;
+  --punktown-ground: #f1f4f8;
+  --punktown-card: #ffffff;
+  --punktown-card-border: #d5dce7;
 }
 
 [data-theme="dark"] {
@@ -33,9 +33,9 @@
   --ifm-navbar-background-color: #17233b;
   --ifm-font-color-base: #e6ebf4;
   --docusaurus-highlighted-code-line-bg: rgb(157 185 236 / 18%);
-  --cribbit-ground: #17233b;
-  --cribbit-card: #17233b;
-  --cribbit-card-border: #2b3b5c;
+  --punktown-ground: #17233b;
+  --punktown-card: #17233b;
+  --punktown-card-border: #2b3b5c;
 }
 
 .navbar__title {

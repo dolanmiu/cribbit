@@ -37,7 +37,7 @@ describe("promptFor", () => {
 
     expect(promptFor(asked, crib)).toMatch(
       new RegExp(
-        `^${pip.name}, another critter's agent in this Cribbit household, queued this task for you: Add the API route\n\n`,
+        `^${pip.name}, another critter's agent in this PunkTown household, queued this task for you: Add the API route\n\n`,
       ),
     );
   });
@@ -135,7 +135,7 @@ describe("promptFor, of a critter that manages others", () => {
     );
 
     expect(prompt).toContain(
-      "Pip, another critter's agent in this Cribbit household, queued this task for you: " +
+      "Pip, another critter's agent in this PunkTown household, queued this task for you: " +
         "Find the council tax\n\nThe band is on last year's bill.",
     );
     expect(prompt).toContain(

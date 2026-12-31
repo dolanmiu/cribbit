@@ -4,7 +4,7 @@ The Tauri shell intentionally reuses the Firebase web frontend rather than
 forking the React UI. Rust host code belongs in `src-tauri`; frontend behaviour
 belongs in `packages/apps/web` or `packages/core`.
 
-`vite.config.ts` extends the web app's config, exported as `@cribbit/web/vite`,
+`vite.config.ts` extends the web app's config, exported as `@punktown/web/vite`,
 and serves that frontend on port 1420 with its own cache and `dist`. Keep it
 apart from the web dev server on 5173 so both can run at once.
 
@@ -42,7 +42,7 @@ The window's own side of running checkouts lives in the web app
   and hands what it brought back on a `Channel`.
 - `src-tauri/src/agents` starts the agents behind the critters of this
   computer's checkouts. The window runs each task over ACP with the same
-  `createTaskRunner` and `runAcpTask` the terminal uses (`@cribbit/crib/agents`),
+  `createTaskRunner` and `runAcpTask` the terminal uses (`@punktown/crib/agents`),
   but can't start a program, so `start_agent` starts the agent in the checkout
   (`process.rs`) and passes each line it writes back on a `Channel`,
   `send_to_agent` writes the window's lines to it, and `stop_agent` stops it.
@@ -72,7 +72,7 @@ The window's own side of running checkouts lives in the web app
   puts it in the agent's environment as the terminal's `environmentWith` does.
 - `src-tauri/src/crib_tools` lets those agents reach the crib's tools,
   which the window hosts as the terminal does. Each agent starts a small
-  bridge over stdio (`toolsBridge` in `@cribbit/crib/tools`, run by the
+  bridge over stdio (`toolsBridge` in `@punktown/crib/tools`, run by the
   person's `node`, found on their login shell's `PATH` in `node.rs`), and
   the bridge connects to the door `open_crib_tools` opened on `127.0.0.1`
   (`door.rs`). A connection is let in only once it says the door's one-off
@@ -82,7 +82,7 @@ The window's own side of running checkouts lives in the web app
 - `src-tauri/src/git.rs` runs `gh` (`run_gh`, telling one that isn't
   installed apart from what it said went wrong) and git in a checkout for the window (`run_git`),
   in the login shell's environment, so each task's report says what git
-  shows it did, measured by `checkoutPlaceOf` from `@cribbit/crib/agents`
+  shows it did, measured by `checkoutPlaceOf` from `@punktown/crib/agents`
   as the terminal measures it. With `src-tauri/src/files.rs` (`path_exists`,
   `read_text`, `copy_path`, `same_file`, `remove_file`) they're the window's
   `Machine` (`desktopMachine` in the web app), with which the shared
@@ -100,12 +100,12 @@ The window's own side of running checkouts lives in the web app
   checkout's top as the terminal does. `chat_folder` makes and names the
   empty `chat` folder beside the terminal's files, where the agents chat on
   the bench from.
-- A build defines `VITE_CRIBBIT_WEB_URL` (the public web app unless the
+- A build defines `VITE_PUNKTOWN_WEB_URL` (the public web app unless the
   environment names another) because the window's own address,
   `tauri://localhost`, opens nowhere else. Development leaves it out, so sign-in
   and invite links use the dev server on 1420.
 
-Use `npm run dev --workspace @cribbit/desktop` for desktop development.
+Use `npm run dev --workspace @punktown/desktop` for desktop development.
 Its `test` script runs the Rust tests with `cargo test`, so the root `npm test`
 needs Rust too.
 Building the desktop app requires the Rust toolchain and platform prerequisites

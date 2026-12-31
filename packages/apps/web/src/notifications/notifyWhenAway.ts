@@ -1,5 +1,5 @@
 /** Where someone's choice to be told what critters wait on is kept, on this device. */
-const settingKey = "cribbit.notifyWhenAway";
+const settingKey = "punktown.notifyWhenAway";
 
 /** Whether this browser, or the desktop app's window, can show notifications at all. */
 export const canNotify = (): boolean => typeof Notification !== "undefined";

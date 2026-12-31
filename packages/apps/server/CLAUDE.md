@@ -1,10 +1,10 @@
 # Server
 
-Cribbit's server is a Node process that runs the cribs their owners chose to
+PunkTown's server is a Node process that runs the cribs their owners chose to
 host, so life goes on in them with nobody there. It is one more runner: it
-runs each hosted crib with `runCrib` from `@cribbit/crib/firestore`, as the
+runs each hosted crib with `runCrib` from `@punktown/crib/firestore`, as the
 terminal runs its checkout's critter, under the same Firestore rules. Keep
-the crib logic in `@cribbit/crib`; this package only finds the hosted cribs
+the crib logic in `@punktown/crib`; this package only finds the hosted cribs
 and keeps them running. See `packages/docs/docs/running-a-crib.md`
 (Hosted cribs) for the design.
 
@@ -13,7 +13,7 @@ and keeps them running. See `packages/docs/docs/running-a-crib.md`
 - `main.ts` is the entry point: it signs in, follows the hosted cribs and the
   roster, and runs its share of the cribs until `SIGTERM` or `SIGINT`, when it
   leaves them all, and the roster, so their critters are free at once.
-- `services/firebase.ts` signs in as Cribbit's own account. It mints a custom
+- `services/firebase.ts` signs in as PunkTown's own account. It mints a custom
   token carrying the `server` claim with the Admin SDK, then signs in to the
   client SDK every runner uses, so the rules hold the server to the same
   liveness and lease checks. Never write to Firestore through the Admin SDK:
@@ -37,7 +37,7 @@ and keeps them running. See `packages/docs/docs/running-a-crib.md`
 `FIREBASE_AUTH_EMULATOR_HOST` or `FIRESTORE_EMULATOR_HOST` if they listen
 somewhere other than `firebase.json`'s ports. Against the real project it
 needs Application Default Credentials, to mint its token. `npm run build`
-writes `dist/server.js` and `dist/grantHosting.js`, with Cribbit's packages
+writes `dist/server.js` and `dist/grantHosting.js`, with PunkTown's packages
 bundled in and Firebase left as dependencies.
 
 `Dockerfile.server` at the repository's root builds it into an image, and
@@ -47,4 +47,4 @@ docs' "Running it on Google Cloud" lists what turning it on takes. If the
 built server imports a new package, the Dockerfile has to install it too.
 
 The tests never touch Firebase: `cribHost` takes the running of a crib as a
-function, and the rest run on `@cribbit/crib/testing/fakeFirestore`.
+function, and the rest run on `@punktown/crib/testing/fakeFirestore`.

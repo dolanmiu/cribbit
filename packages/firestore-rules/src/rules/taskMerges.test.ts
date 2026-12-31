@@ -6,7 +6,7 @@ import {
 import { doc, getDoc, serverTimestamp, type Timestamp, updateDoc } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, cribPath } from "@cribbit/models";
+import { cribChildPath, cribPath } from "@punktown/models";
 
 import { cribId, seed, seedCrib, storedTask } from "../fixtures";
 import { ownerUid, playerUid, signedInAs, useRulesTestEnvironment } from "../rulesTestEnvironment";

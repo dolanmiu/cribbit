@@ -5,7 +5,7 @@ import { isTreasure, type TreasureKind, treasureKinds } from "./treasure";
 
 /**
  * Every piece there is to buy, by the id stored in `kind`. What each is and
- * does is the catalogue's business (`furnitureSpecs` in `@cribbit/crib`);
+ * does is the catalogue's business (`furnitureSpecs` in `@punktown/crib`);
  * listing them here lets the rules refuse a piece nobody could draw.
  */
 export const shopKinds = [

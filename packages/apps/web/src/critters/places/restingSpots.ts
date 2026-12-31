@@ -5,7 +5,7 @@ import {
   isTaken,
   meadowLot,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { phaseOf } from "../phaseOf";
 

@@ -1,7 +1,7 @@
 /**
  * Every grocery there is to order, by the id a crib's larder keeps it under.
  * What each one is (its name, its aisle and whether it's kept cold, frozen or
- * dry) is the crib's business (`grocerySpecs` in `@cribbit/crib`); listing
+ * dry) is the crib's business (`grocerySpecs` in `@punktown/crib`); listing
  * them here, with their prices, lets the rules charge for an order and refuse
  * a grocery nobody could cook with.
  */

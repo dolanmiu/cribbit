@@ -11,7 +11,12 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type HireAnswer, type HireDocument, hireDocumentId } from "@cribbit/models";
+import {
+  cribChildPath,
+  type HireAnswer,
+  type HireDocument,
+  hireDocumentId,
+} from "@punktown/models";
 
 import { answerOf, type HireSide, hireStanding, type StoredHire } from "../hires/hires";
 import { estimate } from "./readCrib";

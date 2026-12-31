@@ -1,5 +1,5 @@
 /** Where this browser keeps the crib someone last chose, one per person who signs in here. */
-const keyFor = (uid: string): string => `cribbit:crib:${uid}`;
+const keyFor = (uid: string): string => `punktown:crib:${uid}`;
 
 /**
  * The crib this person last chose on this browser, so it opens again next

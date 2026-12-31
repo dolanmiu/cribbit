@@ -2,10 +2,10 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { RunningCrib } from "@cribbit/crib";
-import type { CribListing } from "@cribbit/crib/firestore";
-import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { RunningCrib } from "@punktown/crib";
+import type { CribListing } from "@punktown/crib/firestore";
+import { sampleCrib, sampleRunner } from "@punktown/crib/testing/sampleCrib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { PopupApp } from "./PopupApp";
 import type { Account, PopupBackend } from "./popupBackend";

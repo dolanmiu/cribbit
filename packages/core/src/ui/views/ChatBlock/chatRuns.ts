@@ -1,4 +1,4 @@
-import type { BlockData } from "@cribbit/crib/views";
+import type { BlockData } from "@punktown/crib/views";
 
 import { dateOf, dayOf } from "../words";
 

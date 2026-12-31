@@ -2,15 +2,15 @@ import type { Auth } from "firebase/auth/web-extension";
 import { signInWithCredential } from "firebase/auth/web-extension";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { seedCrib } from "@cribbit/crib/testing/seedCrib";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
+import { seedCrib } from "@punktown/crib/testing/seedCrib";
 
 import { fakeChrome } from "../chrome/fakeChrome.test-utils";
 import { startBackground } from "./startBackground";
 
 vi.mock(
   "firebase/firestore/lite",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 vi.mock("firebase/auth/web-extension", () => ({
@@ -69,7 +69,7 @@ describe("startBackground", () => {
     const reply = vi.fn();
 
     const waits = chrome.runtime.onMessageExternal.send(
-      { kind: "cribbit-sign-in", state: code, idToken: "google-id-token" },
+      { kind: "punktown-sign-in", state: code, idToken: "google-id-token" },
       { origin: webOrigin },
       reply,
     );
@@ -88,7 +88,7 @@ describe("startBackground", () => {
     const reply = vi.fn();
 
     chrome.runtime.onMessageExternal.send(
-      { kind: "cribbit-sign-in", state: code, idToken: "google-id-token" },
+      { kind: "punktown-sign-in", state: code, idToken: "google-id-token" },
       { origin: "https://elsewhere.example" },
       reply,
     );

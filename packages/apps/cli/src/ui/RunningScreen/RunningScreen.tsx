@@ -1,8 +1,8 @@
 import { Box, Text, useInput, useStdin } from "ink";
 import { useEffect, useReducer } from "react";
 
-import { isLive, partsAwaited } from "@cribbit/crib";
-import type { PermissionAnswer } from "@cribbit/crib/agents";
+import { isLive, partsAwaited } from "@punktown/crib";
+import type { PermissionAnswer } from "@punktown/crib/agents";
 
 import type { Steered, Steering, TerminalStep } from "../../terminalSession";
 import { CheckoutCritter } from "../CheckoutCritter/CheckoutCritter";

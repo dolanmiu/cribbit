@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { consultSettings } from "@cribbit/models";
+import { consultSettings } from "@punktown/models";
 
 import type { StoredConsult } from "../consults/consults";
 import type { HouseholdCritter, NewConsult } from "../firestore";

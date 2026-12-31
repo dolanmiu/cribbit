@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentTask } from "@cribbit/crib/agents";
+import type { AgentTask } from "@punktown/crib/agents";
 
 import { graceMs } from "./agentProcess";
 import { runLaunchedAgent } from "./launchAgent";
@@ -23,7 +23,7 @@ const task: AgentTask = {
 
 describe("runLaunchedAgent", () => {
   it("says when the agent can't be started", async () => {
-    expect(await runLaunchedAgent(["cribbit-no-such-agent"], task)).toMatchObject({
+    expect(await runLaunchedAgent(["punktown-no-such-agent"], task)).toMatchObject({
       ok: false,
       summary: expect.stringContaining("couldn't start"),
     });
@@ -142,7 +142,7 @@ describe.skipIf(process.platform === "win32")("stopping an agent", () => {
   let started: number | null = null;
 
   beforeEach(async () => {
-    folder = await mkdtemp(join(tmpdir(), "cribbit-agent-"));
+    folder = await mkdtemp(join(tmpdir(), "punktown-agent-"));
     started = null;
   });
 

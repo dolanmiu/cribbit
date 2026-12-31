@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { memorySettings } from "@cribbit/models";
+import { memorySettings } from "@punktown/models";
 
 import {
   boardsInMemory,

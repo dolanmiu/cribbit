@@ -4,7 +4,7 @@ import {
   groceryKinds,
   groceryPrices,
   mostOfOneGrocery,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
 import { grocerySpecs, type Keeping } from "./groceries";

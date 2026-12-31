@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { type CheckoutCritter, checkoutCritter } from "@cribbit/crib";
+import { type CheckoutCritter, checkoutCritter } from "@punktown/crib";
 
 /**
  * The checkout the terminal is in, and the critter that lives there. Its

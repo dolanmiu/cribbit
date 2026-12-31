@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import type { AgentQuestion, PermissionAnswer } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import type { AgentQuestion, PermissionAnswer } from "@punktown/models";
 
 import "./questionPrompt.css";
 

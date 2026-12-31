@@ -2,15 +2,15 @@ import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { rm } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { mendViewTitle, showViewTitle, type StoredView } from "@cribbit/crib";
+import { mendViewTitle, showViewTitle, type StoredView } from "@punktown/crib";
 import {
   createPluginStore,
   createTaskWrites,
   createViewStore,
   purseChange,
   startingPurse,
-} from "@cribbit/crib/firestore";
-import { cribChildPath, furniturePrices, mainPurseId } from "@cribbit/models";
+} from "@punktown/crib/firestore";
+import { cribChildPath, furniturePrices, mainPurseId } from "@punktown/models";
 
 import { makeRunFolder, type RunFolder, until } from "./checkout";
 import { crittersOf, foundCrib, type Person, signUp, taskOf, taskTitled } from "./emulators";

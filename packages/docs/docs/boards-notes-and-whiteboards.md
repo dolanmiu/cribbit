@@ -13,9 +13,9 @@ Agents keep them; you watch. Click one in Live mode to read it in full. To chang
 a critter, by giving it a task in the meadow or from its terminal:
 
 ```bash
-cribbit "plan the release as cards on the kanban board, one lane per package"
-cribbit "file a note on how we deploy the server"
-cribbit "draw how the CLI, web app and Firestore fit together on the whiteboard"
+punktown "plan the release as cards on the kanban board, one lane per package"
+punktown "file a note on how we deploy the server"
+punktown "draw how the CLI, web app and Firestore fit together on the whiteboard"
 ```
 
 Only a critter with an agent can do any of this, which means one running in a terminal (see the
@@ -60,7 +60,7 @@ Diagrams come from agents, so Mermaid draws them at its strictest, leaving out a
 ## Keeping a board or a note in Notion
 
 A board or a note can be kept somewhere else, such as a Notion database or page, and copied into
-the crib. Cribbit never reaches Notion itself and keeps no Notion sign-in in the crib: a critter's
+the crib. PunkTown never reaches Notion itself and keeps no Notion sign-in in the crib: a critter's
 agent reads it with its own Notion plugin and copies it in. From then on it's changed in Notion, and
 copied again on a schedule.
 
@@ -72,11 +72,11 @@ copied again on a schedule.
    terminal on that computer run:
 
    ```bash
-   cribbit plugins sign-in Notion
+   punktown plugins sign-in Notion
    ```
 
    Your browser opens Notion's own sign-in page. Choose what Notion may share, and the terminal
-   keeps the sign-in on that computer only. `cribbit plugins` shows which plugins this computer is
+   keeps the sign-in on that computer only. `punktown plugins` shows which plugins this computer is
    signed in to. Until you sign in, agents on that computer go without Notion, and the terminal
    says so. In the desktop app, press **Sign in** beside Notion on the Plugins page instead; the
    sign-in is the same one, shared with that computer's terminals.
@@ -96,7 +96,7 @@ there; a board kept in Notion turns away changes made in the crib, so the two ne
 
 While the critter's terminal is running, it copies the board again whenever it's due. **Each copy
 is an agent's turn, which costs tokens**, so pick a schedule to match how often the board changes.
-`cribbit --no-refresh` stops the terminal from asking, and unticking **Look hooks, boards and notes
+`punktown --no-refresh` stops the terminal from asking, and unticking **Look hooks, boards and notes
 up again when they come due** on the Crib page stops the desktop app. To stop keeping the board in Notion, ask a
 critter to keep it in the crib again: it keeps its cards, and agents change it here from then on.
 

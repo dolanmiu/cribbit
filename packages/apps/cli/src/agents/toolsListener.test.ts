@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { toolsBridge } from "@cribbit/crib/tools";
+import { toolsBridge } from "@punktown/crib/tools";
 
 import { listenForTools, type ToolsListener } from "./toolsListener";
 
@@ -18,7 +18,7 @@ afterEach(async () => {
 
 /** Tools with one tool in, to see a call go through and come back. */
 const echoTools = (): McpServer => {
-  const server = new McpServer({ name: "cribbit", version: "1.0.0" });
+  const server = new McpServer({ name: "punktown", version: "1.0.0" });
 
   server.registerTool(
     "echo",
@@ -39,7 +39,7 @@ const listen = async (): Promise<ToolsListener> => {
 
 /** Starts the bridge an agent would, and talks MCP to the tools through it. */
 const startBridge = (listener: ToolsListener) => {
-  const { command, args, env } = toolsBridge("cribbit", process.execPath, listener) as {
+  const { command, args, env } = toolsBridge("punktown", process.execPath, listener) as {
     command: string;
     args: string[];
     env: { name: string; value: string }[];

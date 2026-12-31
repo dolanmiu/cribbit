@@ -1,6 +1,6 @@
 import { DataTexture, FloatType, RGBAFormat } from "three";
 
-import { mostStoreys } from "@cribbit/crib/ground";
+import { mostStoreys } from "@punktown/crib/ground";
 
 import type { WallRun } from "../town/sheet/sheet";
 import { wallColumns } from "./cutaway";

@@ -36,7 +36,7 @@ const openFor = async (checkout: string, branch: string, runGh: Gh): Promise<str
 
 /**
  * Delivers the work on `branch` as a pull request with `gh`, GitHub's command
- * line, signed in as the person, since Cribbit holds no GitHub sign-in of its
+ * line, signed in as the person, since PunkTown holds no GitHub sign-in of its
  * own: pushes the branch to `origin`, then opens a pull request for it into
  * the repository's default branch, or finds the one an earlier try opened,
  * which the push has brought up to date. Whatever stops it, the report says,

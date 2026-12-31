@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { durationOf } from "@cribbit/crib";
-import { taskLimitChoices } from "@cribbit/models";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { durationOf } from "@punktown/crib";
+import { taskLimitChoices } from "@punktown/models";
 
 import type { CribSnapshot } from "../../../../crib/cribSnapshot";
 

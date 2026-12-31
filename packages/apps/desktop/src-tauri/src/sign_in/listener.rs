@@ -168,7 +168,7 @@ mod tests {
 
         assert!(stray.starts_with("HTTP/1.1 404"));
         assert!(forged.starts_with("HTTP/1.1 400"));
-        assert!(forged.contains("didn't come from the Cribbit app"));
+        assert!(forged.contains("didn't come from the PunkTown app"));
         assert!(signed_in.starts_with("HTTP/1.1 200"));
         assert!(signed_in.contains(SIGNED_IN));
         assert_eq!(waiting.join().unwrap(), Ok("google.id.token".to_string()));

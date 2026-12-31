@@ -5,7 +5,7 @@ import {
   type GroceryKind,
   groceryPrices,
   type LarderDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { type Basket, basketLines, type Larder } from "../food/larder";
 import { type Purse, purseChange, purseRef } from "./purse";

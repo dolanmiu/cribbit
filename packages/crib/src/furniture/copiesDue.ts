@@ -1,4 +1,4 @@
-import type { KeptElsewhere } from "@cribbit/models";
+import type { KeptElsewhere } from "@punktown/models";
 
 import type { QueuedTask } from "../runningCrib";
 import { stillToDo } from "./hookTasks";

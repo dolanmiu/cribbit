@@ -1,8 +1,8 @@
 import { memo } from "react";
 
-import { boardOf, type Boards, furnitureSpecs, type Sheet, sheetsIn } from "@cribbit/crib";
-import type { StoredHook } from "@cribbit/crib/firestore";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
+import { boardOf, type Boards, furnitureSpecs, type Sheet, sheetsIn } from "@punktown/crib";
+import type { StoredHook } from "@punktown/crib/firestore";
+import type { PlacedFurniture } from "@punktown/crib/ground";
 
 import { FurnitureModel } from "../../FurnitureModel/FurnitureModel";
 import type { TankLook } from "../../FurnitureModel/TankPieces/tankLook";

@@ -1,4 +1,4 @@
-import type { TaskSpend } from "@cribbit/models";
+import type { TaskSpend } from "@punktown/models";
 
 /**
  * What a critter's agent was called for. Its tasks are the work it's given;
@@ -15,7 +15,7 @@ export type SpendEntry = {
   readonly critterId: string;
   /** The critter's name then, so it reads without opening its crib. */
   readonly critter: string;
-  /** Which agent Cribbit knows it as, or `null` for one of the person's own. */
+  /** Which agent PunkTown knows it as, or `null` for one of the person's own. */
   readonly agent: string | null;
   readonly kind: CallKind;
   /** Which of the person's keys paid, or `null` where the agent signed in by itself. */

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { chatPage } from "@cribbit/crib/testing/sampleViews";
-import { readView } from "@cribbit/crib/views";
+import { chatPage } from "@punktown/crib/testing/sampleViews";
+import { readView } from "@punktown/crib/views";
 
 import type { FetchOlder } from "../../src/ui/views/ChatBlock/ChatBlock";
 import { ViewBlocks } from "../../src/ui/views/ViewBlocks";

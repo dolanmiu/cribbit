@@ -1,10 +1,10 @@
 import { resolve } from "node:path";
 import { defineConfig, mergeConfig } from "vite";
 
-import webViteConfig from "@cribbit/web/vite";
+import webViteConfig from "@punktown/web/vite";
 
-/** Where the web app lives, unless `VITE_CRIBBIT_WEB_URL` names another (as the terminal's `CRIBBIT_WEB_URL` does). */
-const publicWebUrl = process.env.VITE_CRIBBIT_WEB_URL ?? "https://cribbit-app.web.app";
+/** Where the web app lives, unless `VITE_PUNKTOWN_WEB_URL` names another (as the terminal's `PUNKTOWN_WEB_URL` does). */
+const publicWebUrl = process.env.VITE_PUNKTOWN_WEB_URL ?? "https://cribbit-app.web.app";
 
 /**
  * Serves and builds the web frontend for the Tauri shell, on a port of its own.
@@ -29,7 +29,7 @@ export default defineConfig(({ command }) =>
     },
     define:
       command === "build"
-        ? { "import.meta.env.VITE_CRIBBIT_WEB_URL": JSON.stringify(publicWebUrl) }
+        ? { "import.meta.env.VITE_PUNKTOWN_WEB_URL": JSON.stringify(publicWebUrl) }
         : {},
   }),
 );

@@ -1,7 +1,7 @@
 import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 import { vi } from "vitest";
 
-import type { HireAnswer } from "@cribbit/models";
+import type { HireAnswer } from "@punktown/models";
 
 import type { ToolErrands } from "../agents/errands";
 import type { HireStore } from "../firestore/hireStore";

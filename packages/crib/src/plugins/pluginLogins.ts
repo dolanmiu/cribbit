@@ -5,7 +5,7 @@ import type {
 } from "@modelcontextprotocol/client";
 
 /**
- * What this computer holds to sign its agents in to one plugin: how Cribbit
+ * What this computer holds to sign its agents in to one plugin: how PunkTown
  * registered with the plugin's sign-in server, where that server is, the
  * tokens it gave, and, while a sign-in is under way, its PKCE verifier.
  */

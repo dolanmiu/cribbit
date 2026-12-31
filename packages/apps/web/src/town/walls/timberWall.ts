@@ -1,4 +1,4 @@
-import { type Block, lookAt, type Side } from "@cribbit/crib/ground";
+import { type Block, lookAt, type Side } from "@punktown/crib/ground";
 
 import { plasterOf, townColours } from "../look/paints";
 import { beam, box, type Span, type Stand } from "../sheet/shapes";

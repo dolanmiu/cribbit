@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 
-import { Badge } from "@cribbit/core/ui/components/badge";
-import type { CribHosting } from "@cribbit/models";
+import { Badge } from "@punktown/core/ui/components/badge";
+import type { CribHosting } from "@punktown/models";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
@@ -28,7 +28,7 @@ const hostingChoices: readonly HostingChoice[] = [
   },
   {
     value: "hosted",
-    name: "On Cribbit's servers",
+    name: "On PunkTown's servers",
     note: "Life goes on while you're away. Needs a subscription.",
   },
 ];

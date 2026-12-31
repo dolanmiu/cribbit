@@ -1,4 +1,4 @@
-import type { StoredFreeWill } from "@cribbit/crib";
+import type { StoredFreeWill } from "@punktown/crib";
 
 import type { Speech } from "../chats/speech";
 

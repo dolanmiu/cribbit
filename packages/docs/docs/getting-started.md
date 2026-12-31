@@ -5,22 +5,23 @@ title: Getting started
 
 # Getting started
 
-Cribbit has two halves: the **meadow**, a web app where your crib lives and everyone in it watches,
+PunkTown has two halves: the **meadow**, a web app where your crib lives and everyone in it watches,
 and the **terminal**, which runs a critter's agent in a checkout on your computer. You'll want both.
 
 :::note
 
-The `cribbit` on npm is an early build, from before critters ran agents. Until the next release,
-build the terminal from the repository to use what these docs describe: see
+`punktown` isn't on npm yet, so don't install it from there. Until the first release, build the
+terminal from the repository: see
 [Running your own build of the terminal](./developing.md#running-your-own-build-of-the-terminal).
-Wherever these docs say `cribbit`, run your build.
+Wherever these docs say `punktown`, run your build.
 
 :::
 
 ## 1. Open your crib
 
-Go to [cribbit-app.web.app](https://cribbit-app.web.app) and press **Continue with Google**. Your
-crib is made the first time, with a sample household of three critters to show you around.
+Go to [cribbit-app.web.app](https://cribbit-app.web.app) and press **Continue with Google**. (Cribbit
+is PunkTown's old name, which its web address still has.) Your crib is made the first time, with a
+sample household of three critters to show you around.
 
 It starts as open sea, with the critters swimming in it. Pick **Build**, then click or drag on the sea
 to raise some land. The critters come ashore, and their desks and task board turn up by themselves.
@@ -30,14 +31,14 @@ Click the land to build on it. See [Build mode](./the-meadow.md#build-mode), and
 ## 2. Bring a critter home
 
 You need Node.js 24.12 or newer, and an agent's API key: in your environment, such as
-`ANTHROPIC_API_KEY` for Claude Code, or added with `cribbit keys add claude Work`. See the [CLI](./cli.md#agents) for the agents it can run.
+`ANTHROPIC_API_KEY` for Claude Code, or added with `punktown keys add claude Work`. See the [CLI](./cli.md#agents) for the agents it can run.
 
 In the folder you'd like the critter to live in, run the terminal. That can be a project you want help
 with, or an empty folder for a critter that looks after your calendar:
 
 ```bash
 cd ~/code/my-project
-cribbit
+punktown
 ```
 
 The first time, your browser opens to sign the terminal in: press **Continue with Google**. A
@@ -61,7 +62,7 @@ Skip this and it works at a computer, as its agent comes. See
 Say what you want done, from the terminal:
 
 ```bash
-cribbit "fix the flaky clock test"
+punktown "fix the flaky clock test"
 ```
 
 Or select the critter in the meadow, open its **Tasks** and type it there. The critter walks to its
@@ -89,6 +90,6 @@ back** with what's left, and it takes that up next. See
   or Notion. Each is used at a piece of furniture, so buy the calendar before you add your calendar.
   See the [CLI](./cli.md#plugins).
 
-## Working on Cribbit itself
+## Working on PunkTown itself
 
-To run Cribbit from source, against Firebase's emulators, see [Developing](./developing.md).
+To run PunkTown from source, against Firebase's emulators, see [Developing](./developing.md).

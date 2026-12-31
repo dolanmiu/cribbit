@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { StoredConsult } from "@cribbit/crib";
-import { consultSettings } from "@cribbit/models";
+import type { StoredConsult } from "@punktown/crib";
+import { consultSettings } from "@punktown/models";
 
 import { sampleCrib } from "../../../crib/sampleCrib.test-utils";
 import { ConsultNote } from "./ConsultNote";

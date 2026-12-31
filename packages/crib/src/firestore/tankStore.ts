@@ -11,7 +11,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type TankDocument } from "@cribbit/models";
+import { cribChildPath, type TankDocument } from "@punktown/models";
 
 import type { StoredTank, TankCare } from "../tanks/upkeep";
 

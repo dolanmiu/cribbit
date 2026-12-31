@@ -17,8 +17,8 @@ import {
   turnToward,
   type WalkedFloors,
   type Yard,
-} from "@cribbit/crib/ground";
-import type { CritterSpecies } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import type { CritterSpecies } from "@punktown/models";
 
 import type { Aura } from "../../critters/needs/aura";
 import { phaseOf } from "../../critters/phaseOf";

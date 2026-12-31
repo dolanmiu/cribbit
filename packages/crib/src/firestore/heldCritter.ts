@@ -6,7 +6,7 @@ import {
   type Transaction,
 } from "firebase/firestore";
 
-import { cribChildPath, type CritterDocument, type LeaseDocument } from "@cribbit/models";
+import { cribChildPath, type CritterDocument, type LeaseDocument } from "@punktown/models";
 
 import type { RunnerIdentity } from "../runner/runnerDuties";
 

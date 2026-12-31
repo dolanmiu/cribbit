@@ -6,9 +6,9 @@ import {
   lookAgainTitle,
   type StoredCritter,
   wireUpTitle,
-} from "@cribbit/crib";
-import type { StoredHook } from "@cribbit/crib/firestore";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
+} from "@punktown/crib";
+import type { StoredHook } from "@punktown/crib/firestore";
+import type { PlacedFurniture } from "@punktown/crib/ground";
 
 import type { CribSnapshot } from "../../crib/cribSnapshot";
 

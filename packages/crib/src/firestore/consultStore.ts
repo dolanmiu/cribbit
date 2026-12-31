@@ -11,7 +11,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { type ConsultDocument, cribChildPath } from "@cribbit/models";
+import { type ConsultDocument, cribChildPath } from "@punktown/models";
 
 import type { StoredConsult } from "../consults/consults";
 import { estimate } from "./readCrib";

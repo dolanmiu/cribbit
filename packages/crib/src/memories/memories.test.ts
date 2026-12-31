@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { memorySettings } from "@cribbit/models";
+import { memorySettings } from "@punktown/models";
 
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import { memoryOf, memoryProblem, ownMemory, type StoredMemory } from "./memories";

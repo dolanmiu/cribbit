@@ -1,8 +1,8 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Input } from "@cribbit/core/ui/components/input";
-import { Label } from "@cribbit/core/ui/components/label";
+import { Button } from "@punktown/core/ui/components/button";
+import { Input } from "@punktown/core/ui/components/input";
+import { Label } from "@punktown/core/ui/components/label";
 import {
   type AgentKey,
   keyedAgents,
@@ -11,8 +11,8 @@ import {
   quotaUnitOf,
   usageOf,
   usageWords,
-} from "@cribbit/crib/keys";
-import type { SpendEntry } from "@cribbit/crib/spending";
+} from "@punktown/crib/keys";
+import type { SpendEntry } from "@punktown/crib/spending";
 
 /** What's said beside a key's usage, so its standing never rests on the bar's colour alone. */
 const standingWords = {

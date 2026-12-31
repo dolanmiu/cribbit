@@ -1,7 +1,7 @@
 //! Files in a checkout and its worktrees, for the window.
 //!
 //! The window keeps a task's worktree as the terminal does, which reads the
-//! checkout's `.cribbit/worktrees.json`, copies files git ignores (such as an
+//! checkout's `.punktown/worktrees.json`, copies files git ignores (such as an
 //! `.env`) into each new worktree, and sees afterwards whether a copy changed
 //! or git left an operation part-way through. It also keeps checkpoints of
 //! a checkout around each task, and takes a task back, which removes the
@@ -124,7 +124,7 @@ mod tests {
     impl Scratch {
         fn new(name: &str) -> Self {
             let dir =
-                std::env::temp_dir().join(format!("cribbit-files-{name}-{}", std::process::id()));
+                std::env::temp_dir().join(format!("punktown-files-{name}-{}", std::process::id()));
 
             fs::create_dir_all(&dir).unwrap();
             Self(dir)

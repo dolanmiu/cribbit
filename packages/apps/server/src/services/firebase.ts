@@ -9,7 +9,7 @@ import { connectFirestoreEmulator, type Firestore, getFirestore } from "firebase
 import { deleteApp, initializeApp as initializeAdmin } from "firebase-admin/app";
 import { getAuth as getAdminAuth } from "firebase-admin/auth";
 
-import { serverClaim } from "@cribbit/models";
+import { serverClaim } from "@punktown/models";
 
 import { serverAccount } from "../serverAccount";
 import type { Emulators, ServerConfig } from "./firebaseConfig";
@@ -23,7 +23,7 @@ export const useAuthEmulatorForAdmin = ({ auth }: Emulators): void => {
 };
 
 /**
- * Signs in as Cribbit's server account and returns the database as that
+ * Signs in as PunkTown's server account and returns the database as that
  * account sees it.
  *
  * The Admin SDK could write to Firestore directly, but it would skip the

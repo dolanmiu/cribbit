@@ -15,8 +15,8 @@ describe("invite links", () => {
   it("reads back the code its link carries, and nothing from any other page", () => {
     const code = newInviteCode();
 
-    expect(inviteLink(code, "https://cribbit.example")).toBe(
-      `https://cribbit.example/join/${code}`,
+    expect(inviteLink(code, "https://punktown.example")).toBe(
+      `https://punktown.example/join/${code}`,
     );
     expect(inviteCodeIn(`/join/${code}`)).toBe(code);
     expect(inviteCodeIn(`/join/${code}/`)).toBe(code);

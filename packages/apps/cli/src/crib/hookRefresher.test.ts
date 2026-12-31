@@ -9,9 +9,9 @@ import {
   lookAgainTitle,
   type RunningCrib,
   type Sheet,
-} from "@cribbit/crib";
-import type { Furnishings, NewTask } from "@cribbit/crib/firestore";
-import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
+} from "@punktown/crib";
+import type { Furnishings, NewTask } from "@punktown/crib/firestore";
+import { sampleCrib } from "@punktown/crib/testing/sampleCrib";
 
 import { startHookRefresher } from "./hookRefresher";
 

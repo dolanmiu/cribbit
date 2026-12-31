@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { type AgentKey, agentKeyFrom, type KeyStore, keyUseOf } from "@cribbit/crib/keys";
+import { type AgentKey, agentKeyFrom, type KeyStore, keyUseOf } from "@punktown/crib/keys";
 
 /** The file API keys added here are kept in, beside the terminal's own session. */
 export const keysFile = (configDir: string): string => join(configDir, "agent-keys.json");

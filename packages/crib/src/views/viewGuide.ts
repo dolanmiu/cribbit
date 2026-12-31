@@ -1,4 +1,4 @@
-import { type FurnitureKind, viewSettings } from "@cribbit/models";
+import { type FurnitureKind, viewSettings } from "@punktown/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
 import { blockData, type BlockKind, blockKinds } from "./blockData";

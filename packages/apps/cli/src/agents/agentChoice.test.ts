@@ -25,11 +25,11 @@ describe("chooseAgent", () => {
   });
 
   it("runs the agent someone names, keys or not", () => {
-    expect(chooseAgent({ CRIBBIT_AGENT: "qwen" })).toMatchObject({
+    expect(chooseAgent({ PUNKTOWN_AGENT: "qwen" })).toMatchObject({
       label: "Qwen Code",
       launch: expect.arrayContaining(["--acp"]),
     });
-    expect(chooseAgent({ CRIBBIT_AGENT: "qwen" }, "gemini")).toMatchObject({ label: "Gemini" });
+    expect(chooseAgent({ PUNKTOWN_AGENT: "qwen" }, "gemini")).toMatchObject({ label: "Gemini" });
     expect(chooseAgent({}, "robot")).toEqual({
       kind: "none",
       reason: 'There\'s no agent called "robot". Choose one of claude, codex, gemini, qwen.',
@@ -37,11 +37,13 @@ describe("chooseAgent", () => {
   });
 
   it("runs any ACP agent given as a command", () => {
-    expect(chooseAgent({ CRIBBIT_AGENT_COMMAND: " goose  acp ", ANTHROPIC_API_KEY: "a" })).toEqual({
-      kind: "chosen",
-      label: "goose acp",
-      launch: ["goose", "acp"],
-    });
+    expect(chooseAgent({ PUNKTOWN_AGENT_COMMAND: " goose  acp ", ANTHROPIC_API_KEY: "a" })).toEqual(
+      {
+        kind: "chosen",
+        label: "goose acp",
+        launch: ["goose", "acp"],
+      },
+    );
   });
 
   it("says how to set one up when there is none", () => {
@@ -52,7 +54,7 @@ describe("chooseAgent", () => {
     // Codex would take one only by keeping it as the person's own sign-in.
     expect(chooseAgent({ OPENAI_API_KEY: "sk-1" })).toMatchObject({
       kind: "none",
-      reason: expect.stringContaining("cribbit keys add"),
+      reason: expect.stringContaining("punktown keys add"),
     });
   });
 });

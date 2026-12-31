@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { consultSettings } from "@cribbit/models";
+import { consultSettings } from "@punktown/models";
 
 import { waitAtMost } from "../agents/waitAtMost";
 import type { StoredConsult } from "../consults/consults";

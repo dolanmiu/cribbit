@@ -1,4 +1,4 @@
-import { type HomePlan, meadowGrid, type PlotId } from "@cribbit/crib/ground";
+import { type HomePlan, meadowGrid, type PlotId } from "@punktown/crib/ground";
 
 import { landStorey } from "../town/land/raiseLand";
 import { footOf } from "../town/size";

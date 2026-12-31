@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 
-import type { Board } from "@cribbit/crib";
+import type { Board } from "@punktown/crib";
 
 import { furnitureColours as colours, furnitureLettering } from "../palette";
 import { boardFace, type BoardPicture, boardPicture } from "./boardPicture";

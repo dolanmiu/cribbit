@@ -11,7 +11,7 @@ export type CheckpointMachine = Pick<Machine, "git" | "copy" | "remove">;
 export const checkpointsKept = 20;
 
 /** Where a task's checkpoints are kept: hidden refs no branch list or log shows. */
-const checkpointRefs = "refs/cribbit/tasks";
+const checkpointRefs = "refs/punktown/tasks";
 
 type End = "before" | "after";
 
@@ -19,10 +19,10 @@ const refOf = (taskId: string, end: End): string => `${checkpointRefs}/${taskId}
 
 /** Who a checkpoint's commit is by, whatever git config the computer has. */
 const checkpointAuthor = {
-  GIT_AUTHOR_NAME: "Cribbit",
-  GIT_AUTHOR_EMAIL: "cribbit@localhost",
-  GIT_COMMITTER_NAME: "Cribbit",
-  GIT_COMMITTER_EMAIL: "cribbit@localhost",
+  GIT_AUTHOR_NAME: "PunkTown",
+  GIT_AUTHOR_EMAIL: "punktown@localhost",
+  GIT_COMMITTER_NAME: "PunkTown",
+  GIT_COMMITTER_EMAIL: "punktown@localhost",
 };
 
 /** A path git gives, which is the checkout's own unless it's absolute. */
@@ -41,7 +41,7 @@ const snapshot = async (checkout: string, machine: CheckpointMachine): Promise<s
   const { git } = machine;
   const [own, scratch] = (
     await Promise.all(
-      ["index", `cribbit-checkpoint-${crypto.randomUUID()}.index`].map((name) =>
+      ["index", `punktown-checkpoint-${crypto.randomUUID()}.index`].map((name) =>
         git(checkout, ["rev-parse", "--git-path", name]),
       ),
     )
@@ -56,7 +56,7 @@ const snapshot = async (checkout: string, machine: CheckpointMachine): Promise<s
 
     return await git(
       checkout,
-      ["commit-tree", tree, "-p", "HEAD", "-m", "Cribbit checkpoint"],
+      ["commit-tree", tree, "-p", "HEAD", "-m", "PunkTown checkpoint"],
       env,
     );
   } finally {

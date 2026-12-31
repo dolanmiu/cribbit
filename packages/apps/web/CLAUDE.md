@@ -56,7 +56,7 @@ signed-out play.
   `packages/apps/desktop`), and `Accounts.signsInThrough` becomes `"browser"`,
   so the sign-in page says to finish there and offers to reopen it.
 - `src/services/webAddress.ts` gives the web app's public address: the
-  desktop build's `VITE_CRIBBIT_WEB_URL`, otherwise the page's own origin. Use
+  desktop build's `VITE_PUNKTOWN_WEB_URL`, otherwise the page's own origin. Use
   it, not `window.location.origin`, for any link meant to open elsewhere, such
   as invite links.
 
@@ -66,7 +66,7 @@ Someone can be in several cribs: their own, founded at their uid, and any they
 were invited into. `src/CribChooser` decides which is open, under the account:
 
 - `src/people/people.ts` is the seam for who is in which crib: listing
-  someone's cribs (`listCribs` from `@cribbit/crib`), reading and joining an
+  someone's cribs (`listCribs` from `@punktown/crib`), reading and joining an
   invite, opening, listing and withdrawing invites, and removing a member.
   `firestorePeople` implements it; tests use `createFakePeople()`.
 - An invite link is `/join/<code>` (`src/people/inviteLinks.ts`); the code is
@@ -95,21 +95,21 @@ listeners, for every player in the crib at once.
 
 - `src/crib/cribStore.ts` is the seam: `CribStore` opens, watches and writes
   a crib, and `CribSnapshot` (`cribSnapshot.ts`) is the crib as the meadow
-  sees it. `firestore/` implements it over the documents in `@cribbit/models`; tests use
+  sees it. `firestore/` implements it over the documents in `@punktown/models`; tests use
   `createFakeCribs()` or `sampleCrib()` instead.
 - Someone's first crib is founded at their own uid in one batch (crib, owner
   membership, plan, the sample household and their tasks), so two tabs racing
   to found it can only make one.
 - The clock and needs are snapshots plus the time they were taken.
   `householdAt` replays the stored needs to the shared clock's current minute
-  (with `needsAt` and `minuteAt` from `@cribbit/crib`), so every player sees
+  (with `needsAt` and `minuteAt` from `@punktown/crib`), so every player sees
   the same meadow and nothing is written as time passes. Needs count meadow
   minutes, so changing speed writes only the clock. A critter's task is the
-  first in its queue (`currentTask`, from `@cribbit/core/domain`, which the
+  first in its queue (`currentTask`, from `@punktown/core/domain`, which the
   extension shares).
 - A local crib is run by the computers of everyone in it (see
   `packages/docs/docs/running-a-crib.md`). How a crib runs lives in
-  `@cribbit/crib`, shared with every other kind of runner: `CribSnapshot` is
+  `@punktown/crib`, shared with every other kind of runner: `CribSnapshot` is
   its `RunningCrib` (with its pets and pet supplies) plus the plan and what's
   planted in the aquariums, and
   `firestoreCribStore` builds on its `watchRunningCrib` and
@@ -118,7 +118,7 @@ listeners, for every player in the crib at once.
   home, so it only runs critters with none) that carries out `runnerDuties`
   through the shared `createDutyPerformer`, and `whereCrittersRun` says where
   each critter runs on the Crib page, including in someone's terminal. A hosted
-  crib runs on Cribbit's servers, so tabs only watch it.
+  crib runs on PunkTown's servers, so tabs only watch it.
 - Build mode works on the stored plan: each gesture shows at once and is
   replayed on the stored plan in a transaction (`rebaseEdit`), which then comes
   back as the plan. A gesture another player made impossible changes nothing.
@@ -129,7 +129,7 @@ listeners, for every player in the crib at once.
   `VITE_FIREBASE_AUTH_EMULATOR_HOST` and `VITE_FIRESTORE_EMULATOR_HOST` point
   it at emulators on other ports.
 - `npm run build:e2e` builds the app into `dist-e2e` for the end-to-end stack
-  (`packages/e2e`), from `.env.e2e`: its `demo-cribbit` project and the
+  (`packages/e2e`), from `.env.e2e`: its `demo-punktown` project and the
   stack's emulators on 9280 and 8280. That file holds no secrets, so it's the
   one env file committed. The e2e suite finds things the way people do, by
   role and name, so renaming a button or a landmark such as `Meadow controls`
@@ -149,14 +149,14 @@ terminal does (see `packages/docs/docs/running-a-crib.md`).
   `src/desktop/agentProcess.ts` runs a task over ACP with the agent the Rust
   side started, and is loaded only when a task first runs, so the ACP client
   never reaches a browser tab's bundle. `src/desktop/cribToolsHost.ts` hosts
-  the crib's tools (`@cribbit/crib/tools`) in the window, as the terminal
+  the crib's tools (`@punktown/crib/tools`) in the window, as the terminal
   hosts them: the Rust side opens a door for the bridge each agent starts and
   passes its lines here, and each agent that connects gets its own MCP
   server over a `lineTransport`. It too loads only when a checkout runs.
 - `ComputerCheckouts` wraps the meadow in `CribGate` when there is a
   computer. It keeps the checkouts' folders and crews on this computer for
   each person and crib (`rememberedCheckouts`, with the agent chosen), works
-  out each checkout's critter with `checkoutCritter` from `@cribbit/crib`,
+  out each checkout's critter with `checkoutCritter` from `@punktown/crib`,
   and runs each through `useCheckoutRunner`: a `desktop` runner offering the
   checkout's home with room for its crew (`crewOf`), which moves each critter
   in (`CribStore.moveIn`), does its duties and works through each one's
@@ -177,7 +177,7 @@ A critter is an agent as it lives in the meadow: core's `AgentSummary` plus a
 species, a task and life-sim needs. "Agent" stays the word for the AI agent
 itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 
-- The needs themselves live in `@cribbit/crib`, since every runner replays
+- The needs themselves live in `@punktown/crib`, since every runner replays
   them: `needSpecs` describes the six as data, and `passMinute` steps one
   critter's needs by a meadow minute. `src/critters` is the meadow's view of
   them: `needViews` derives a bar's colour band and the mood line.
@@ -253,7 +253,7 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
   (`stopsAfter`: the tray for a task that ended, the board for one that
   began), which the meadow sees as they happen rather than stores.
   The yard, the stations, the break spots and the walking itself are in
-  `@cribbit/crib/ground`, and `src/critters/walking` is what a critter does:
+  `@punktown/crib/ground`, and `src/critters/walking` is what a critter does:
   `planJourney`/`journeyAt` walk it through its targets along `findPath`
   routes over `meadowGrounds`, around whatever `cribBlockers` finds (walls,
   furniture, the yard, and the shore, which is only crossed where there's no
@@ -267,7 +267,7 @@ itself (core, the CLI and the docs); "critter" is its resident in the meadow.
 Buy mode furnishes the crib. Each piece is a document of its own in the
 crib's `furniture` collection, and the catalogue of what can be placed
 (`furnitureSpecs`: names, sizes, which sides critters walk round, what each
-is for and its hooks) lives in `@cribbit/crib`, since agents read it too.
+is for and its hooks) lives in `@punktown/crib`, since agents read it too.
 Hooks are what a piece shows from outside the crib, such as a calendar's
 events for today. Agents write them through the terminal's MCP server, and
 the crib's `hooks` collection brings them to the snapshot (`hooks`), whose
@@ -276,11 +276,11 @@ values each piece is drawn with (`FurnitureModel`'s `shows`).
 Furniture costs acorns, which a crib earns as its tasks are done. The purse
 (`cribs/{cribId}/purses/main`) comes with the snapshot as `purse`, holding the
 starting acorns until the crib's first change writes it; prices are
-`furniturePrices` in `@cribbit/models`, so the rules can charge them. Putting
+`furniturePrices` in `@punktown/models`, so the rules can charge them. Putting
 a piece down pays in the same batch (`placeFurniture`, with the purse the
 player last saw), putting one away refunds it (`removePiece` in
-`@cribbit/crib`), and the purse helpers in `@cribbit/crib` say how either
-moves the count. `answerQuestion` in `@cribbit/crib/firestore` earns for a
+`@punktown/crib`), and the purse helpers in `@punktown/crib` say how either
+moves the count. `answerQuestion` in `@punktown/crib/firestore` earns for a
 sample critter's task, since answering is the whole of that work.
 
 Treasures are found, not bought. The tallies (`cribs/{cribId}/tallies/main`)
@@ -294,7 +294,7 @@ the tallies cross a milestone.
 Groceries are bought online, from the tray's basket button
 (`LifeHud/ShopButtons`, which opens one shop at a time): `src/LifeHud/GroceryShop`
 is the crib's grocery shop, an aisle at a time (`grocerySpecs` in
-`@cribbit/crib`), with a basket that only checks out with
+`@punktown/crib`), with a basket that only checks out with
 room for everything (`RoomMeters`) and the acorns to pay (`orderHitches`).
 `shopWords` says what it says. Every shop is built from `LifeHud/Shop`: the
 dialog (`Shop`), a tile (`ShopTile`) and the basket's sums (`Receipt`), so a
@@ -340,7 +340,7 @@ a step the clock moves it on from before it gets there it still calls at on
 the way to the next (`endNotReached`), since a step lasts only a few seconds.
 
 Critters wash the same way, with nothing stored: `bathStageOf` (in
-`@cribbit/crib`) says from a critter's hygiene whether it's washing, drying
+`@punktown/crib`) says from a critter's hygiene whether it's washing, drying
 off or brushing its teeth, and `critters/places/bathPlaces` sends it to the
 shower or the bath it would rather, the towel rail and the basin, or what
 will do instead, and to the sea with nothing free. `MeadowCritters/BathTime`
@@ -351,7 +351,7 @@ each critter; `MeadowCritters/BlurAnchors` shows and sizes it each frame, as
 `SpeechAnchors` does a bubble. `WalkingCritter/HeldKit` is the towel,
 toothbrush or pool cue it takes up once there, and `WalkingCritter/Freshness`
 the stink or sparkles of how clean it is (`auraOf`). A critter's card and the
-terminal say what it's doing alike (`activityOf` in `@cribbit/crib`).
+terminal say what it's doing alike (`activityOf` in `@punktown/crib`).
 
 Critters play the same way: `critters/places/funPlaces` sends a bored critter
 to its favourite piece for fun (`funOrder`), a television's watchers to a
@@ -384,9 +384,9 @@ waiting for (`errandNote`).
 `chats/tableTalk` has critters sat at the same dining table talk over their
 meal, a line at a time from the real clock, shown with the agents' chats in
 `ChatBubbles`. The card's lede says the step (`mealActivity` in
-`@cribbit/crib`).
+`@punktown/crib`).
 
-- `src/furniture` is browser-free, over `@cribbit/crib/ground`, whose
+- `src/furniture` is browser-free, over `@punktown/crib/ground`, whose
   `footprintOf` works out the square-cornered ground a piece covers (pieces turn a quarter at a time), `furnitureFit`
   says why a piece can't go somewhere (off the land, on a floor with no way up,
   across a wall, on the stairs, on another piece), and `buyMode` is Buy mode as
@@ -398,7 +398,7 @@ meal, a line at a time from the real clock, shown with the agents' chats in
   critters walk round, leaving a bed or armchair open at the front.
 - Critters and all their things are modelled and measured larger than they
   stand. Wrap whatever draws one in a group with `scale={householdScale}` (from
-  `@cribbit/crib/ground`), and keep the numbers inside it as modelled. Places
+  `@punktown/crib/ground`), and keep the numbers inside it as modelled. Places
   in the world, such as a seat or a `YardFitting`, come from the crib to scale
   already.
 - `src/FurnitureModel` draws each piece through `Paint`, so `PaintAs` can make
@@ -504,7 +504,7 @@ shape and a paint, by plot and storey), so anything new a building does is a
 rule in `src/town`, never a field in the plan. It's layered so that the logic
 is pure and the scene is a thin event source:
 
-- What the ground is lives in `@cribbit/crib/ground`, since every runner can
+- What the ground is lives in `@punktown/crib/ground`, since every runner can
   work out a walk over it: the fixed grid of plots (`meadowGrid`), the town
   read off a stored plan, which blocks join (`isJoined`, `housesOf`), where the
   doors are (`doorwaysOf`), and the walls critters walk round (`standingPlan`).
@@ -565,7 +565,7 @@ is pure and the scene is a thin event source:
   block (`drawn`). Nothing adds to them; Remove takes them down.
 - `src/BuildLayer` adds the lines between plots, the ghost of the next click and
   the ground picker, only while building.
-- `navigation` in `@cribbit/crib/ground` is path-finding. Walls run at any angle, so the
+- `navigation` in `@punktown/crib/ground` is path-finding. Walls run at any angle, so the
   ground is sampled as a fine grid of nav cells and a step is blocked when it
   crosses a wall. `findPath` walks straight where it can, and otherwise runs A*
   over the cells' neighbours and pulls the path taut into a few straight legs.
@@ -575,16 +575,16 @@ is pure and the scene is a thin event source:
 Test scene components with `@react-three/test-renderer`, querying with the
 predicates in `src/sceneQueries.test-utils.ts`.
 
-Run `npm run dev --workspace @cribbit/web` from the repository root for local
+Run `npm run dev --workspace @punktown/web` from the repository root for local
 development.
 
-`src/theme.css` imports `@cribbit/core/almanac.css`, which maps `DESIGN.md` onto
+`src/theme.css` imports `@punktown/core/almanac.css`, which maps `DESIGN.md` onto
 the shadcn theme, so shadcn components follow Almanac's colours, type and
 corners, here and in the extension's popup. Update it and `DESIGN.md` together
 when the design system changes, and take every colour from its tokens. In the
 tray, `hudCard.css` holds what every raised card shares (`.hud-card`, the navy
 `.hud-head` across anything someone opened, `.hud-slip`) and `hudSegments.css`
 the strip one view, person or aisle is picked from. The critter portrait, the
-question prompt and the task form come from `@cribbit/core/ui/critters`, shared
+question prompt and the task form come from `@punktown/core/ui/critters`, shared
 with the popup; their places in the tray (widths, the card around them) stay
 in this app's stylesheets.

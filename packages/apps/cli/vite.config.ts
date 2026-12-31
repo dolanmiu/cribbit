@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { defineConfig, loadEnv, mergeConfig } from "vite";
 
-import { viteBaseConfig } from "@cribbit/tooling/vite";
+import { viteBaseConfig } from "@punktown/tooling/vite";
 
 /**
  * The Firebase project the published terminal app signs in to. A terminal has

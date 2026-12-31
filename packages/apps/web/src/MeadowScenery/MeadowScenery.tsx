@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import type { Town } from "@cribbit/crib/ground";
+import type { Town } from "@punktown/crib/ground";
 
 import { Daylight } from "./Daylight/Daylight";
 import { Gulls } from "./Gulls/Gulls";

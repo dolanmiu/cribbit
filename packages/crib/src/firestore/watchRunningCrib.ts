@@ -7,7 +7,7 @@ import {
   type QuerySnapshot,
 } from "firebase/firestore";
 
-import { cribChildPath, cribPath } from "@cribbit/models";
+import { cribChildPath, cribPath } from "@punktown/models";
 
 import type { StoredMeal } from "../food/meal";
 import type { StoredOrder } from "../orders/order";
@@ -89,7 +89,7 @@ const runningCribOf = (cribId: string, parts: CribParts): RunningCrib | null => 
  * Calls back with the crib as a runner needs it whenever any part of it
  * changes, and returns how to stop. Twelve listeners feed one crib, which is
  * held back until each has reported once, so nobody acts on a crib half-loaded.
- * The documents' shapes come from `@cribbit/models`, and the rules refuse any
+ * The documents' shapes come from `@punktown/models`, and the rules refuse any
  * write that strays from them, so what is read back is trusted to have that
  * shape.
  */

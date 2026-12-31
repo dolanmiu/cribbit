@@ -5,8 +5,8 @@ import {
   petNeedWords,
   petSupplySpecs,
   type StoredPet,
-} from "@cribbit/crib";
-import type { PetSupplyKind } from "@cribbit/models";
+} from "@punktown/crib";
+import type { PetSupplyKind } from "@punktown/models";
 
 /** A supply's name in the middle of a sentence: "tuna", "the ball of yarn". */
 const lower = (kind: PetSupplyKind): string => {

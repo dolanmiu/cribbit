@@ -14,7 +14,7 @@ import type {
   TaskSession,
   TaskSpend,
   TaskState,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { Larder } from "./food/larder";
 import type { StoredMeal } from "./food/meal";
@@ -155,7 +155,7 @@ export type StoredReview = {
 
 /**
  * Everything a computer needs to see of a crib to take its share of running
- * it. Every kind of runner (a browser tab, the terminal app, Cribbit's
+ * it. Every kind of runner (a browser tab, the terminal app, PunkTown's
  * servers) works from this, so they all reach the same answers; the web app
  * adds what it draws, such as the walls, on top.
  */

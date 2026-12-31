@@ -8,7 +8,7 @@ import { serverConfigFrom } from "./services/firebaseConfig";
 /**
  * Lets someone choose hosting for their cribs, until billing does:
  *
- *     npm run grant-hosting --workspace @cribbit/server -- <uid or email> [--revoke]
+ *     npm run grant-hosting --workspace @punktown/server -- <uid or email> [--revoke]
  *
  * It runs with the project's credentials (Application Default Credentials),
  * or against the emulators with `VITE_FIREBASE_EMULATORS=true`.

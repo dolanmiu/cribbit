@@ -11,7 +11,7 @@ import {
   type Town,
   type TownGrid,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { alongOutline, type PlotSide, sideKey } from "../outline";
 

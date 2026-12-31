@@ -1,4 +1,4 @@
-import { type FreeWillDocument, freeWillSettings, type WhimDocument } from "@cribbit/models";
+import { type FreeWillDocument, freeWillSettings, type WhimDocument } from "@punktown/models";
 
 import { goesBy } from "../briefs/mayDirect";
 import type { RunningCrib } from "../runningCrib";

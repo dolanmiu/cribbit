@@ -1,4 +1,4 @@
-import type { PluginPiece } from "@cribbit/models";
+import type { PluginPiece } from "@punktown/models";
 
 import type { SourceAnswers } from "../readView";
 import type { ViewDraft } from "../viewSpec";
@@ -19,7 +19,7 @@ export type SampleView = {
 };
 
 /**
- * One view of each kind of service Cribbit's views are meant for, so the
+ * One view of each kind of service PunkTown's views are meant for, so the
  * recipes, the reader and the components are all held to answers as awkward
  * as real ones. Every name and number in them is made up.
  */

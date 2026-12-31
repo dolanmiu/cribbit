@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type Gh, worktreesOf } from "@cribbit/crib/agents";
+import { type Gh, worktreesOf } from "@punktown/crib/agents";
 
 import { git, terminalMachine } from "./terminalMachine";
 
@@ -23,7 +23,7 @@ const changeReadme = async (cwd: string, words: string) => {
 };
 
 beforeEach(async () => {
-  folder = await realpath(await mkdtemp(join(tmpdir(), "cribbit-pulls-")));
+  folder = await realpath(await mkdtemp(join(tmpdir(), "punktown-pulls-")));
   checkout = join(folder, "meadow");
   origin = join(folder, "origin.git");
   await git(folder, ["init", "-q", "--bare", "-b", "main", "origin.git"]);
@@ -52,7 +52,7 @@ const fakeGh = (open: Record<string, string> = {}) =>
   });
 
 const task = { id: "t1abcdef99", title: "Tidy the README", pullRequest: true };
-const branch = "cribbit/tidy-the-readme-t1abcdef";
+const branch = "punktown/tidy-the-readme-t1abcdef";
 const words = { title: "Tidy the README", body: "Tidied the README's heading." };
 
 describe("delivering a crewmate's work as a pull request", () => {
@@ -138,7 +138,7 @@ describe("delivering a crewmate's work as a pull request", () => {
         "pull request for it.",
     );
     expect(await idle.deliver?.(words)).toEqual({
-      line: "It committed nothing on the branch cribbit/tidy-the-readme-t2abcdef, so there's no pull request to open.",
+      line: "It committed nothing on the branch punktown/tidy-the-readme-t2abcdef, so there's no pull request to open.",
       pullRequest: null,
     });
   });

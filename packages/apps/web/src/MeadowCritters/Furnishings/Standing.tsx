@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef } from "react";
 import type { Group } from "three";
 
-import { householdScale, onStorey, type PlacedFurniture, storeyOf } from "@cribbit/crib/ground";
+import { householdScale, onStorey, type PlacedFurniture, storeyOf } from "@punktown/crib/ground";
 
 import { pressHandlers } from "../../pressHandlers";
 import { useFloorsInView } from "../../TownHouses/floorsInView";

@@ -2,7 +2,7 @@ import type { Machine, Ran } from "./machine";
 import { isAbsolutePath, within } from "./paths";
 
 /** Where a checkout says how to set up its crewmates' worktrees, from its top. */
-export const setupFile = ".cribbit/worktrees.json";
+export const setupFile = ".punktown/worktrees.json";
 
 /**
  * How a checkout's crewmates have their worktrees set up before each task,

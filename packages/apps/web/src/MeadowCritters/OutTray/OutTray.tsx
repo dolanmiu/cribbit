@@ -1,4 +1,4 @@
-import { householdScale, type YardFitting } from "@cribbit/crib/ground";
+import { householdScale, type YardFitting } from "@punktown/crib/ground";
 
 import { PaperStack } from "../PaperStack/PaperStack";
 

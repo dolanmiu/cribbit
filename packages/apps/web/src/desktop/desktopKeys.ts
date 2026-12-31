@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import { agentKeyFrom, type KeyStore } from "@cribbit/crib/keys";
+import { agentKeyFrom, type KeyStore } from "@punktown/crib/keys";
 
 /**
  * The API keys added on this computer, kept by the Rust side in the file its

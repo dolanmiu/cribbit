@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { toolsTokenVariable } from "@cribbit/crib/tools";
+import { toolsTokenVariable } from "@punktown/crib/tools";
 
 import { hostTools, type ToolsEvent } from "./cribToolsHost";
 
@@ -29,7 +29,7 @@ type Channel = InstanceType<typeof tauri.Channel<ToolsEvent>>;
 
 /** Tools with one tool in, to see a call go through and come back. */
 const echoTools = (): McpServer => {
-  const server = new McpServer({ name: "cribbit", version: "1.0.0" });
+  const server = new McpServer({ name: "punktown", version: "1.0.0" });
 
   server.registerTool(
     "echo",
@@ -83,11 +83,11 @@ describe("hostTools", () => {
   it("gives the agent a bridge to the desktop app's door", async () => {
     openDoor();
 
-    const hosted = await hostTools("cribbit", echoTools);
+    const hosted = await hostTools("punktown", echoTools);
 
     expect(hosted.servers).toEqual([
       {
-        name: "cribbit",
+        name: "punktown",
         command: "/usr/local/bin/node",
         args: ["-e", expect.any(String), "4567"],
         env: [{ name: toolsTokenVariable, value: "secret" }],
@@ -98,7 +98,7 @@ describe("hostTools", () => {
   it("serves the crib's tools to each agent the desktop app lets in", async () => {
     const door = openDoor();
 
-    await hostTools("cribbit", echoTools);
+    await hostTools("punktown", echoTools);
     door.event({ kind: "open", connection: 1 });
     door.agentSays(1, {
       id: 1,
@@ -132,7 +132,7 @@ describe("hostTools", () => {
   it("closes the door when it stops", async () => {
     openDoor();
 
-    const hosted = await hostTools("cribbit", echoTools);
+    const hosted = await hostTools("punktown", echoTools);
 
     await hosted.stop();
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { PermissionAnswer } from "@cribbit/models";
+import type { PermissionAnswer } from "@punktown/models";
 
 import type { RunningCrib, StoredCritter } from "../runningCrib";
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";

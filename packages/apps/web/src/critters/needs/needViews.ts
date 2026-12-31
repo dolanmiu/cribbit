@@ -5,7 +5,7 @@ import {
   type NeedKind,
   needOrder,
   needSpecs,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 
 /** How a need's bar reads at a glance: running out, getting there, or fine. */
 export type NeedBand = "low" | "fair" | "good";

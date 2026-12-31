@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { boardSettings } from "@cribbit/models";
+import { boardSettings } from "@punktown/models";
 
 import { bottomOf, cardProblem, namesProblem } from "../furniture/board";
 import { type BoardToolsContext, createBoardAccess, describeBoard, placeOn } from "./boardAccess";
@@ -21,7 +21,7 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
     {
       title: "Read a kanban board",
       description:
-        "Reads one of the household's kanban boards in its Cribbit crib whole: its columns (such as " +
+        "Reads one of the household's kanban boards in its PunkTown crib whole: its columns (such as " +
         "To do, Doing and Done), its swim lanes, and every card, top to bottom, with who's on it. " +
         "Leave out furniture_id when the crib has only one board.",
       inputSchema: z.object({

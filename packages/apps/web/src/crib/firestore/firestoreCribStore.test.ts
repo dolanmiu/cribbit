@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { startingPurse } from "@cribbit/crib/firestore";
-import { bareHome } from "@cribbit/crib/ground";
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
-import { acornSettings } from "@cribbit/models";
+import { startingPurse } from "@punktown/crib/firestore";
+import { bareHome } from "@punktown/crib/ground";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
+import { seedCrib, storedAt } from "@punktown/crib/testing/seedCrib";
+import { acornSettings } from "@punktown/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import { p } from "../../building/planFixtures.test-utils";
@@ -13,7 +13,7 @@ import { watchCrib } from "./watchCrib.test-utils";
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 afterEach(resetFirestore);

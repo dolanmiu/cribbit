@@ -6,7 +6,7 @@ import type {
   SharedClock,
   StoredTank,
   TankCare,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 import type {
   BriefStore,
   ChatStore,
@@ -24,9 +24,9 @@ import type {
   ScheduleStore,
   TaskWrites,
   ViewStore,
-} from "@cribbit/crib/firestore";
-import type { FurnitureSetting, PlacedFurniture } from "@cribbit/crib/ground";
-import type { AquaticPlantKind, CribHosting, Errand, PermissionAnswer } from "@cribbit/models";
+} from "@punktown/crib/firestore";
+import type { FurnitureSetting, PlacedFurniture } from "@punktown/crib/ground";
+import type { AquaticPlantKind, CribHosting, Errand, PermissionAnswer } from "@punktown/models";
 
 import type { Account } from "../account/account";
 import type { HomeAction } from "../building/homeAction";
@@ -110,7 +110,7 @@ export type CribStore = RunnerWrites &
     ): () => void;
     /** Sets the shared clock, counting on from `clock.minute` as of now. */
     setClock(cribId: string, clock: ClockSetting): Promise<void>;
-    /** Chooses where the crib runs: on its players' computers, or Cribbit's servers. */
+    /** Chooses where the crib runs: on its players' computers, or PunkTown's servers. */
     setHosting(cribId: string, hosting: CribHosting): Promise<void>;
     /** Limits how long its tasks may run before their runners stop them, which only its owner may. */
     setTaskLimit(cribId: string, minutes: number | null): Promise<void>;

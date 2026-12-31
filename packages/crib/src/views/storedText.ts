@@ -10,7 +10,7 @@ const parsed = (text: string): unknown => {
   }
 };
 
-/** A stored recipe, checked, or `null` for one this build of Cribbit can't read. */
+/** A stored recipe, checked, or `null` for one this build of PunkTown can't read. */
 export const specFrom = (recipe: string): ViewSpec | null => {
   return viewSpec.safeParse(parsed(recipe)).data ?? null;
 };
@@ -22,7 +22,7 @@ export const chatPageFrom = (text: string): BlockData<"chat"> | null => {
 
 /**
  * A stored reading, checked before it's drawn: it came from somebody else's
- * computer, perhaps one on another version of Cribbit. `null` if any of it
+ * computer, perhaps one on another version of PunkTown. `null` if any of it
  * isn't what its component draws.
  */
 export const blocksFrom = (text: string): readonly BlockReading[] | null => {

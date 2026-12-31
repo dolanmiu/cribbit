@@ -1,6 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import type { AgentActivity, PermissionAnswer, SpendCost } from "@cribbit/models";
+import type { AgentActivity, PermissionAnswer, SpendCost } from "@punktown/models";
 
 import type { AgentKey } from "../keys/agentKeys";
 import type { AgentSpend } from "./spending";
@@ -17,7 +17,7 @@ export type PermissionQuestion = {
   readonly canAlways: boolean;
 };
 
-export type { PermissionAnswer } from "@cribbit/models";
+export type { PermissionAnswer } from "@punktown/models";
 
 /**
  * Messages people send an agent while it works, to change its course

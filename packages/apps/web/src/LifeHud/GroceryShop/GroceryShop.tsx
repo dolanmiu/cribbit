@@ -11,8 +11,8 @@ import {
   grocerySpecs,
   mostToAdd,
   orderHitches,
-} from "@cribbit/crib";
-import { type GroceryKind, groceryKinds, groceryPrices } from "@cribbit/models";
+} from "@punktown/crib";
+import { type GroceryKind, groceryKinds, groceryPrices } from "@punktown/models";
 
 import type { CribSnapshot, OpenCrib } from "../../crib/cribSnapshot";
 import { GroceryIcon } from "../GroceryIcon";

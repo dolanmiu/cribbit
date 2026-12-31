@@ -5,7 +5,7 @@ import {
   turnsHeld,
 } from "./agentTurns";
 
-/** What `cribbit agents` reaches outside itself, so tests can stand in for each. */
+/** What `punktown agents` reaches outside itself, so tests can stand in for each. */
 export type AgentsCommandServices = {
   /** This computer's agents settings file. */
   readonly file: string;
@@ -24,7 +24,7 @@ const atWorkLine = (count: number): string =>
   count === 1 ? "1 is at work now." : `${count} are at work now.`;
 
 /**
- * `cribbit agents`: how many agents may work at once on this computer, and
+ * `punktown agents`: how many agents may work at once on this computer, and
  * how many are, or setting how many may (`atOnce`). The limit holds for every
  * runner on the computer from its next task, without restarting any.
  */

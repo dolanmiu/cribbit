@@ -1,4 +1,4 @@
-import type { PetFoodKind, PetToyKind } from "@cribbit/models";
+import type { PetFoodKind, PetToyKind } from "@punktown/models";
 
 import { hashOf } from "../hashOf";
 import { eatsBelow, intoPlay, petLevelsAt, petMealMinutes, playMinutes } from "./petNeeds";

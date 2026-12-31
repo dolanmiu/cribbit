@@ -1,4 +1,4 @@
-import { furnitureSpecs, hookNumber } from "@cribbit/crib";
+import { furnitureSpecs, hookNumber } from "@punktown/crib";
 
 import { growthOf } from "../../furniture/plantGrowth";
 import { Paint } from "../Paint";

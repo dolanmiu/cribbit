@@ -1,9 +1,9 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Boards } from "@cribbit/crib";
-import type { StoredHook } from "@cribbit/crib/firestore";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
+import type { Boards } from "@punktown/crib";
+import type { StoredHook } from "@punktown/crib/firestore";
+import type { PlacedFurniture } from "@punktown/crib/ground";
 
 import { p } from "../../building/planFixtures.test-utils";
 import { named, namedLike } from "../../sceneQueries.test-utils";

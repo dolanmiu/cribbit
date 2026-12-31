@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import { olderTaskDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@punktown/models";
 
 import type { StoredBrief } from "../briefs/briefs";
 import type { KeepsakeStore } from "../firestore/keepsakeStore";

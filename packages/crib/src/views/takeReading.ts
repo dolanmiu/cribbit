@@ -1,4 +1,4 @@
-import { limits, viewSettings, type ViewTrouble } from "@cribbit/models";
+import { limits, viewSettings, type ViewTrouble } from "@punktown/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
 import { type HookKind, type HookSpec, hookValueProblem } from "../furniture/hooks";

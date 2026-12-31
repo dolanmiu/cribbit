@@ -7,7 +7,7 @@ import {
   meadowGrid,
   mostStoreys,
   type Path,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { landStorey } from "../../town/land/raiseLand";
 import { footOf, townSize } from "../../town/size";

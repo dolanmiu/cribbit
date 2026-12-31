@@ -29,7 +29,7 @@ export type RunFolder = {
 
 /** Makes a folder with a checkout in it, for one file's terminals to run in. */
 export const makeRunFolder = async (): Promise<RunFolder> => {
-  const folder = await realpath(await mkdtemp(join(tmpdir(), "cribbit-e2e-")));
+  const folder = await realpath(await mkdtemp(join(tmpdir(), "punktown-e2e-")));
   const checkout = join(folder, "meadow");
   const trail = join(folder, "trail");
 

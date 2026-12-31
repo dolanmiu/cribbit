@@ -1,4 +1,4 @@
-import { limits } from "@cribbit/models";
+import { limits } from "@punktown/models";
 
 /**
  * What kind of value a hook shows, which decides how its piece shows it:

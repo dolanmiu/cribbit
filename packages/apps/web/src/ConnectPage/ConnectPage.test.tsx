@@ -90,7 +90,7 @@ describe("ConnectPage", () => {
     const sent = catchSubmits();
     const { user } = renderConnect(`?port=5123&state=${state}&app=desktop`);
 
-    expect(screen.getByRole("heading", { name: "Sign in the Cribbit app" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sign in the PunkTown app" })).toBeInTheDocument();
     expect(screen.getByText(/pressed Continue with Google in it/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
@@ -103,7 +103,7 @@ describe("ConnectPage", () => {
       },
     ]);
     expect(
-      await screen.findByText("You're signed in. Head back to the Cribbit app."),
+      await screen.findByText("You're signed in. Head back to the PunkTown app."),
     ).toBeInTheDocument();
   });
 
@@ -112,18 +112,18 @@ describe("ConnectPage", () => {
     const { user } = renderConnect(`?app=extension&extension=${extensionId}&state=${state}`);
 
     expect(
-      screen.getByRole("heading", { name: "Sign in Cribbit's extension" }),
+      screen.getByRole("heading", { name: "Sign in PunkTown's extension" }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     expect(sendMessage).toHaveBeenCalledWith(
       extensionId,
-      { kind: "cribbit-sign-in", state, idToken: "google-id-token" },
+      { kind: "punktown-sign-in", state, idToken: "google-id-token" },
       expect.any(Function),
     );
     expect(
-      await screen.findByText("You're signed in. Open Cribbit from your browser's toolbar."),
+      await screen.findByText("You're signed in. Open PunkTown from your browser's toolbar."),
     ).toBeInTheDocument();
   });
 
@@ -139,7 +139,7 @@ describe("ConnectPage", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
-    expect(await screen.findByText(/Check Cribbit's extension is on/)).toBeInTheDocument();
+    expect(await screen.findByText(/Check PunkTown's extension is on/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeEnabled();
   });
 
@@ -167,13 +167,13 @@ describe("ConnectPage", () => {
     ["a port a program can't listen on", `?port=80&state=${state}`],
     ["a port that isn't a number", `?port=web&state=${state}`],
     ["a code too short to be the terminal's", "?port=5123&state=short"],
-    ["an app Cribbit doesn't have", `?port=5123&state=${state}&app=phone`],
+    ["an app PunkTown doesn't have", `?port=5123&state=${state}&app=phone`],
     ["an extension with no id", `?app=extension&state=${state}`],
     ["an id Chrome would never give", `?app=extension&extension=not-an-id&state=${state}`],
   ])("offers nothing to press for %s", (_case, search) => {
     renderConnect(search);
 
-    expect(screen.getByText(/didn't come from Cribbit on this computer/)).toBeInTheDocument();
+    expect(screen.getByText(/didn't come from PunkTown on this computer/)).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

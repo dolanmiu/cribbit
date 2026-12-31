@@ -1,6 +1,6 @@
 import { Box, Text, useInput, useStdin } from "ink";
 
-import type { PermissionAnswer, PermissionQuestion } from "@cribbit/crib/agents";
+import type { PermissionAnswer, PermissionQuestion } from "@punktown/crib/agents";
 
 type PermissionPromptProps = {
   critterName: string;

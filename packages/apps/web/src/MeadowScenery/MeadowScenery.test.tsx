@@ -2,7 +2,7 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { Color, type DirectionalLight, Fog, type Scene } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { emptyTown } from "@cribbit/crib/ground";
+import { emptyTown } from "@punktown/crib/ground";
 
 import { named } from "../sceneQueries.test-utils";
 import { MeadowScenery } from "./MeadowScenery";

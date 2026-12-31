@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentOutcome, AgentTask, Workplaces } from "@cribbit/crib/agents";
-import { createTaskWrites } from "@cribbit/crib/firestore";
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
+import type { AgentOutcome, AgentTask, Workplaces } from "@punktown/crib/agents";
+import { createTaskWrites } from "@punktown/crib/firestore";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
 
 import type { TerminalStep } from "./terminalSession";
 import {
@@ -18,7 +18,7 @@ import {
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 beforeEach(() => {
@@ -39,7 +39,7 @@ const startCrew = (queue?: string) => {
   const workplace = vi.fn<Workplaces>(async ({ id }) => ({
     cwd: `/worktrees/${id}`,
     brief: "You're in a worktree of your own.",
-    leave: async () => "Its work is on the branch cribbit/task.",
+    leave: async () => "Its work is on the branch punktown/task.",
   }));
   const runAgent = vi.fn<(launch: readonly string[], task: AgentTask) => Promise<AgentOutcome>>(
     async () => ({ ok: true, summary: "Done it." }),
@@ -104,7 +104,7 @@ describe("a terminal running a crew", () => {
     });
     expect(firestore.docs.get("cribs/crib-1/tasks/t2")).toMatchObject({
       state: "done",
-      report: "Its work is on the branch cribbit/task.\n\nDone it.",
+      report: "Its work is on the branch punktown/task.\n\nDone it.",
     });
   });
 

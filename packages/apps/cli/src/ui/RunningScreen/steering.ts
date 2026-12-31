@@ -1,6 +1,6 @@
 import type { Key } from "ink";
 
-import { limits } from "@cribbit/models";
+import { limits } from "@punktown/models";
 
 import type { Steered, Steering } from "../../terminalSession";
 

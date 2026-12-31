@@ -1,6 +1,6 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections } from "@cribbit/models";
+import { collections } from "@punktown/models";
 
 import { createDirectingRules } from "./directing";
 import type { RootFunctions } from "./rootFunctions";

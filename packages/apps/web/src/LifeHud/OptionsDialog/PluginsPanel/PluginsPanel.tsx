@@ -1,21 +1,21 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@cribbit/core/ui/components/empty";
+} from "@punktown/core/ui/components/empty";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@cribbit/core/ui/components/field";
-import { Input } from "@cribbit/core/ui/components/input";
+} from "@punktown/core/ui/components/field";
+import { Input } from "@punktown/core/ui/components/input";
 import {
   Item,
   ItemActions,
@@ -23,11 +23,11 @@ import {
   ItemDescription,
   ItemGroup,
   ItemTitle,
-} from "@cribbit/core/ui/components/item";
-import { furnitureSpecs, likelyPieceFor } from "@cribbit/crib";
-import type { StoredPlugin } from "@cribbit/crib/firestore";
-import { isStation } from "@cribbit/crib/ground";
-import { type FurnitureKind, type PluginPiece, pluginPieces } from "@cribbit/models";
+} from "@punktown/core/ui/components/item";
+import { furnitureSpecs, likelyPieceFor } from "@punktown/crib";
+import type { StoredPlugin } from "@punktown/crib/firestore";
+import { isStation } from "@punktown/crib/ground";
+import { type FurnitureKind, type PluginPiece, pluginPieces } from "@punktown/models";
 
 import type { PluginSignInsHere } from "../../../checkouts/thisComputer";
 import { PluginIcon } from "../../HudIcon";
@@ -267,7 +267,7 @@ export const PluginsPanel = ({
       {signIns === undefined ? (
         <p className="options-panel__note">
           Critters can use a server you add from their next task. For one that needs you to sign in,
-          such as Notion, run <code>cribbit plugins sign-in &lt;name&gt;</code> on each computer
+          such as Notion, run <code>punktown plugins sign-in &lt;name&gt;</code> on each computer
           whose critters use it: the sign-in stays on that computer.
         </p>
       ) : (

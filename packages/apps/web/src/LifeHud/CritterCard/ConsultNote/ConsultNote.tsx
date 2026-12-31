@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import { isWaitedOn, type StoredConsult } from "@cribbit/crib";
+import { isWaitedOn, type StoredConsult } from "@punktown/crib";
 
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";
 

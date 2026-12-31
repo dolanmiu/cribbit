@@ -1,11 +1,11 @@
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from "@cribbit/core/ui/components/dialog";
+} from "@punktown/core/ui/components/dialog";
 
 import type { CritterHires, InhabitedCrib } from "../../crib/cribSnapshot";
 import type { Household } from "../../critters/critter";

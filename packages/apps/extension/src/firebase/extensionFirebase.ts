@@ -15,7 +15,7 @@ const firebaseConfig = {
 export const usesEmulators = import.meta.env.VITE_FIREBASE_EMULATORS === "true";
 
 /** Where the web app lives, as the build names it (see `vite.config.ts`). */
-export const webUrl: string = import.meta.env.VITE_CRIBBIT_WEB_URL;
+export const webUrl: string = import.meta.env.VITE_PUNKTOWN_WEB_URL;
 
 export type ExtensionFirebase = {
   readonly app: FirebaseApp;

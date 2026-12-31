@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 
 import "./quietNotice.css";
 

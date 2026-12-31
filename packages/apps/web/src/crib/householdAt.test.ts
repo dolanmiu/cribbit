@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { passMinute } from "@cribbit/crib";
+import { passMinute } from "@punktown/crib";
 
 import { sampleCritters } from "../critters/sampleCritters";
 import { householdAt } from "./householdAt";

@@ -11,7 +11,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath } from "@cribbit/models";
+import { cribChildPath } from "@punktown/models";
 
 import { cribId, seed, seedCrib } from "../fixtures";
 import {

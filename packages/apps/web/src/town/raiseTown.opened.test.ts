@@ -9,9 +9,9 @@ import {
   stairsOf,
   type Town,
   wellFrom,
-} from "@cribbit/crib/ground";
-import { townWith } from "@cribbit/crib/testing/sampleTown";
-import type { StoredBlock } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import { townWith } from "@punktown/crib/testing/sampleTown";
+import type { StoredBlock } from "@punktown/models";
 
 import { planTown } from "./raiseTown";
 import {

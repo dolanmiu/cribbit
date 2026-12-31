@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { bareHome, emptyPlan, type HomePlan, meadowGrid } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { bareHome, emptyPlan, type HomePlan, meadowGrid } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { landStorey } from "../../town/land/raiseLand";
 import { facing, over } from "../buildFixtures.test-utils";

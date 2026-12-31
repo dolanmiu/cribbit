@@ -1,6 +1,6 @@
-# Cribbit workspace
+# PunkTown workspace
 
-Cribbit is a TypeScript ESM npm monorepo managed by npm workspaces and Turborepo.
+PunkTown is a TypeScript ESM npm monorepo managed by npm workspaces and Turborepo.
 The browser-facing apps share React UI and Three.js scene code from `packages/core`.
 
 ## Structure
@@ -10,8 +10,8 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
   runs the agents of checkouts on its computer, as the terminal does.
 - `packages/apps/extension` is the Manifest V3 Chrome extension: a popup onto
   your crib, and a toolbar badge counting the critters waiting on you.
-- `packages/apps/cli` is the Ink terminal surface, published to npm as `cribbit`.
-- `packages/apps/server` is Cribbit's server: a Node process that runs the
+- `packages/apps/cli` is the Ink terminal surface, to be published to npm as `punktown`.
+- `packages/apps/server` is PunkTown's server: a Node process that runs the
   cribs their owners chose to host.
 - `packages/core` owns shared React components, the meadow's theme, and domain types.
 - `packages/crib` is how a crib runs: the clock, critters' needs, sharing
@@ -55,15 +55,15 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
 
 ## Common commands
 
-- `npm run dev --workspace @cribbit/web`
+- `npm run dev --workspace @punktown/web`
 - `npm run build`
 - `npm run lint`
 - `npm run typecheck`
 - `npm test`
 - `npm run test:coverage`
 - `npm run test:ui`
-- `npm run test:e2e --workspace cribbit`, the terminal end to end against the emulators
-- `npm run stack:build --workspace @cribbit/e2e`, then `npm run test:unix --workspace @cribbit/e2e`,
+- `npm run test:e2e --workspace punktown`, the terminal end to end against the emulators
+- `npm run stack:build --workspace @punktown/e2e`, then `npm run test:unix --workspace @punktown/e2e`,
   the web app end to end in Docker
 
 See each workspace's nested `CLAUDE.md` for implementation-specific guidance.

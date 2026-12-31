@@ -27,10 +27,10 @@ export const createDesktopComputer = (db: Firestore): ThisComputer => {
     hostCribTools: async (who, errands, readSources) => {
       const [{ hostTools }, { cribToolsOn }] = await Promise.all([
         import("./cribToolsHost"),
-        import("@cribbit/crib/tools"),
+        import("@punktown/crib/tools"),
       ]);
 
-      return hostTools("cribbit", cribToolsOn(db, who, errands, readSources));
+      return hostTools("punktown", cribToolsOn(db, who, errands, readSources));
     },
     machine: desktopMachine,
     ...desktopPlugins(),

@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import type { MeadowTree } from "@cribbit/crib/ground";
+import type { MeadowTree } from "@punktown/crib/ground";
 
 import { Tree } from "../../MeadowScenery/Tree/Tree";
 import { mixed } from "../../town/look/paints";

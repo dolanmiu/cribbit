@@ -5,7 +5,7 @@ title: Developing
 
 # Developing
 
-Cribbit is a TypeScript ESM monorepo, managed by npm workspaces and Turborepo. See
+PunkTown is a TypeScript ESM monorepo, managed by npm workspaces and Turborepo. See
 [Architecture](./architecture.md) for what each package is for.
 
 ## Prerequisites
@@ -21,8 +21,8 @@ Cribbit is a TypeScript ESM monorepo, managed by npm workspaces and Turborepo. S
 ## Install
 
 ```bash
-git clone https://github.com/dolanmiu/cribbit.git
-cd cribbit
+git clone https://github.com/dolanmiu/punktown.git
+cd punktown
 npm install
 ```
 
@@ -32,14 +32,14 @@ follows [Conventional Commits](https://www.conventionalcommits.org/), such as
 
 ## Run a surface
 
-| Surface   | Command                                      | Where                                 |
-| --------- | -------------------------------------------- | ------------------------------------- |
-| Web       | `npm run dev --workspace @cribbit/web`       | http://localhost:5173                 |
-| CLI       | `npm run dev --workspace cribbit`            | The terminal you run it in            |
-| Server    | `npm run serve --workspace @cribbit/server`  | No page: it runs the hosted cribs     |
-| Docs      | `npm run dev --workspace @cribbit/docs`      | http://127.0.0.1:3000/cribbit/        |
-| Desktop   | `npm run dev --workspace @cribbit/desktop`   | A window, serving the web app on 1420 |
-| Extension | `npm run dev --workspace @cribbit/extension` | Rebuilt into `dist/` for Chrome       |
+| Surface   | Command                                       | Where                                 |
+| --------- | --------------------------------------------- | ------------------------------------- |
+| Web       | `npm run dev --workspace @punktown/web`       | http://localhost:5173                 |
+| CLI       | `npm run dev --workspace punktown`            | The terminal you run it in            |
+| Server    | `npm run serve --workspace @punktown/server`  | No page: it runs the hosted cribs     |
+| Docs      | `npm run dev --workspace @punktown/docs`      | http://127.0.0.1:3000/punktown/       |
+| Desktop   | `npm run dev --workspace @punktown/desktop`   | A window, serving the web app on 1420 |
+| Extension | `npm run dev --workspace @punktown/extension` | Rebuilt into `dist/` for Chrome       |
 
 `npm run dev` at the root starts the web app, extension, CLI and docs together, leaving the desktop
 app out.
@@ -74,52 +74,51 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
    real one:
 
    ```bash
-   CRIBBIT_WEB_URL=http://localhost:5173 CRIBBIT_CONFIG_DIR=/tmp/cribbit-dev \
-     npm run dev --workspace cribbit -- "say hello"
+   PUNKTOWN_WEB_URL=http://localhost:5173 PUNKTOWN_CONFIG_DIR=/tmp/punktown-dev \
+     npm run dev --workspace punktown -- "say hello"
    ```
 
    npm runs it from the CLI's own folder, so its checkout is this repository, and the critter that
    moves in is the repository's. The terminal hosts the crib's tools itself, so they work in
    development too. To run a critter for another checkout, use a build (below).
 
-3. **The desktop app.** `npm run dev --workspace @cribbit/desktop` reads the same `.env.local`.
+3. **The desktop app.** `npm run dev --workspace @punktown/desktop` reads the same `.env.local`.
    **Continue with Google** opens your browser at the desktop's own dev server, on port 1420, and
    the emulator's sign-in comes up there. A build of the desktop app sends people to the public web
-   app instead, or to `VITE_CRIBBIT_WEB_URL` if that's set when it's built.
+   app instead, or to `VITE_PUNKTOWN_WEB_URL` if that's set when it's built.
 
-4. **The server.** `VITE_FIREBASE_EMULATORS=true npm run serve --workspace @cribbit/server` runs
+4. **The server.** `VITE_FIREBASE_EMULATORS=true npm run serve --workspace @punktown/server` runs
    the hosted cribs against the emulators. To let your made-up account host a crib, give it the
    `hosted` claim:
 
    ```bash
-   VITE_FIREBASE_EMULATORS=true npm run grant-hosting --workspace @cribbit/server -- you@example.com
+   VITE_FIREBASE_EMULATORS=true npm run grant-hosting --workspace @punktown/server -- you@example.com
    ```
 
 5. **The extension.** Build it against the local web app, which it signs in through:
 
    ```bash
-   VITE_CRIBBIT_WEB_URL=http://localhost:5173 npm run build --workspace @cribbit/extension
+   VITE_PUNKTOWN_WEB_URL=http://localhost:5173 npm run build --workspace @punktown/extension
    ```
 
    Then turn on **Developer mode** at `chrome://extensions`, choose **Load unpacked**, and pick
-   `packages/apps/extension/dist`. A build without `VITE_CRIBBIT_WEB_URL` signs in through the
+   `packages/apps/extension/dist`. A build without `VITE_PUNKTOWN_WEB_URL` signs in through the
    public web app, and only takes a sign-in from there.
 
 The emulators keep nothing once they stop.
 
 ## Running your own build of the terminal
 
-The `cribbit` on npm is an early build, from before critters ran agents, so until the next release,
-run the terminal from the repository to use what these docs describe. Build it, then run it from
+`punktown` isn't on npm yet, so until the first release, run the terminal from the repository. Build it, then run it from
 inside the checkout you want a critter for:
 
 ```bash
-npm run build --workspace cribbit
+npm run build --workspace punktown
 cd ~/code/my-project
-node ~/git/cribbit/packages/apps/cli/dist/Cli.js "tidy up the README"
+node ~/git/punktown/packages/apps/cli/dist/Cli.js "tidy up the README"
 ```
 
-Or run `npm link` once in `packages/apps/cli`, and `cribbit` runs your build from anywhere.
+Or run `npm link` once in `packages/apps/cli`, and `punktown` runs your build from anywhere.
 
 A build has its Firebase settings written in when it's built, from the environment or the web
 app's `.env.local`, `VITE_FIREBASE_EMULATORS` included. So a build made with the flag on keeps
@@ -147,7 +146,7 @@ Run one workspace's tests with `npm test --workspace <name>`, or one file with
 
 ## End-to-end tests
 
-Two suites drive Cribbit as people use it, against the Firebase emulators. Neither runs in
+Two suites drive PunkTown as people use it, against the Firebase emulators. Neither runs in
 `npm test`.
 
 - **The web app**, in `packages/e2e`: [Playwright](https://playwright.dev/) drives Chromium and
@@ -166,7 +165,7 @@ Two suites drive Cribbit as people use it, against the Firebase emulators. Neith
   See `packages/e2e/README.md` for keeping it up between runs and for writing tests.
 
 - **The terminal**, in `packages/apps/cli/e2e`: the built terminal, with a scripted agent, in a
-  real git checkout. `npm run test:e2e --workspace cribbit` runs it.
+  real git checkout. `npm run test:e2e --workspace punktown` runs it.
 
 ## Conventions
 
@@ -183,14 +182,14 @@ The repository's `CLAUDE.md` files hold its conventions, for people and agents a
 
 The rules are written in TypeScript, in `packages/firestore-rules/src/rules`, with one module per
 collection. Each document's shape is checked by rules generated from its schema in
-`@cribbit/models`, so the rules and the types can't drift apart. `npm run build --workspace
-@cribbit/firestore-rules` renders them into `dist/firestore.rules`, which isn't committed.
+`@punktown/models`, so the rules and the types can't drift apart. `npm run build --workspace
+@punktown/firestore-rules` renders them into `dist/firestore.rules`, which isn't committed.
 
 Their tests run against the Firestore emulator with `@firebase/rules-unit-testing`, each file in a
 project of its own, on port 8181 so they don't clash with `npm run emulators`:
 
 ```bash
-npm test --workspace @cribbit/firestore-rules
+npm test --workspace @punktown/firestore-rules
 ```
 
 ## Deploying

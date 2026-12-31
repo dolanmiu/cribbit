@@ -1,4 +1,4 @@
-import type { Patch, Vec2 } from "@cribbit/crib/ground";
+import type { Patch, Vec2 } from "@punktown/crib/ground";
 
 import { cutOut, isWithin } from "../floors/cutOut";
 import { mixed, townColours } from "../look/paints";

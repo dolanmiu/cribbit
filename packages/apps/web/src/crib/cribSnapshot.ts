@@ -1,4 +1,4 @@
-import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
+import type { TaskAsks } from "@punktown/core/ui/critters/TaskForm";
 import type {
   Basket,
   Boards,
@@ -21,7 +21,7 @@ import type {
   StoredViewReading,
   Tallies,
   TankCare,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 import type {
   Delivery,
   NewBrief,
@@ -30,8 +30,8 @@ import type {
   StoredHook,
   StoredKeepsake,
   StoredPlugin,
-} from "@cribbit/crib/firestore";
-import type { FurnitureSetting, HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
+} from "@punktown/crib/firestore";
+import type { FurnitureSetting, HomePlan, PlacedFurniture } from "@punktown/crib/ground";
 import type {
   AquaticPlantKind,
   CribHosting,
@@ -40,7 +40,7 @@ import type {
   PetCoat,
   PetSpecies,
   ReviewVerdict,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { HomeAction } from "../building/homeAction";
 import type { HomeChange } from "../building/homeChange";

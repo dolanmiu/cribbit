@@ -1,8 +1,8 @@
 import { doc, type Firestore, runTransaction, serverTimestamp } from "firebase/firestore";
 
-import { homePlanOf } from "@cribbit/crib/firestore";
-import type { HomePlan } from "@cribbit/crib/ground";
-import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
+import { homePlanOf } from "@punktown/crib/firestore";
+import type { HomePlan } from "@punktown/crib/ground";
+import { cribChildPath, mainPlanId, type PlanDocument } from "@punktown/models";
 
 import { actOnHome, type HomeAction } from "../../building/homeAction";
 import { applied, changeBetween, type HomeChange } from "../../building/homeChange";

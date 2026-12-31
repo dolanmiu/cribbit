@@ -1,4 +1,4 @@
-import type { ViewDocument, ViewReadingDocument, ViewTrouble } from "@cribbit/models";
+import type { ViewDocument, ViewReadingDocument, ViewTrouble } from "@punktown/models";
 
 /** A view as the crib holds it: its recipe still text, which `specFrom` reads. */
 export type StoredView = Omit<ViewDocument, "builtAt"> & {

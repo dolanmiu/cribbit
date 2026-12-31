@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { limits } from "@cribbit/models";
+import { limits } from "@punktown/models";
 
 import { cutShortReport } from "../runner/reviews";
 import { sampleMinute } from "../sampleCrib.test-utils";

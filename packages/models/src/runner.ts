@@ -3,7 +3,7 @@ import type { DocumentSchema, Timestamp } from "./schema";
 
 /**
  * What a runner is: a tab of the web app, the desktop app, the terminal app, or
- * one of Cribbit's servers running a hosted crib. They all take part the same
+ * one of PunkTown's servers running a hosted crib. They all take part the same
  * way; the kind says what one can run once agents need more than a browser.
  */
 export const runnerKinds = ["browser", "desktop", "cli", "server"] as const;
@@ -11,7 +11,7 @@ export const runnerKinds = ["browser", "desktop", "cli", "server"] as const;
 export type RunnerKind = (typeof runnerKinds)[number];
 
 /**
- * The Auth custom claim on Cribbit's own server account, the one that runs
+ * The Auth custom claim on PunkTown's own server account, the one that runs
  * hosted cribs. Nobody signing in with Google can carry it: only a custom
  * token minted with the project's own credentials can. So the rules take it
  * to mean the server, and let it run any crib whose owner chose hosting.
@@ -102,7 +102,7 @@ export type RunnerSettings = {
    */
   readonly terminalCapacity: number;
   /**
-   * How many critters Cribbit's server offers to run in each hosted crib: as
+   * How many critters PunkTown's server offers to run in each hosted crib: as
    * many as a crib can hold, since nobody else runs a hosted crib's critters.
    */
   readonly serverCapacity: number;
@@ -141,7 +141,7 @@ export const runnerSettings: RunnerSettings = {
 
 /**
  * One computer running a crib, under `cribs/{cribId}/runners/{runnerId}`.
- * Every copy of Cribbit open on a local crib is a runner; the critters are
+ * Every copy of PunkTown open on a local crib is a runner; the critters are
  * shared out between them through `leases`. A runner is alive while its
  * `heartbeatAt` is recent, so one that crashes or loses its connection simply
  * stops being counted, with nobody left to say so.

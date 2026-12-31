@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
+import { Button } from "@punktown/core/ui/components/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@punktown/core/ui/components/tooltip";
 
 type ToolButtonProps = {
   readonly label: string;

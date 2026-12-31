@@ -1,4 +1,4 @@
-import type { HomePlan } from "@cribbit/crib/ground";
+import type { HomePlan } from "@punktown/crib/ground";
 
 /** What became of one entry: what it was, and what it is now; `undefined` for not being there. */
 type Entry = { readonly before: unknown; readonly after: unknown };

@@ -26,7 +26,7 @@ export const Gallery = () => {
     <>
       <header className="gallery-bar">
         <div>
-          <h1>Cribbit view kit</h1>
+          <h1>PunkTown view kit</h1>
           <p>All the data is made up.</p>
         </div>
         <Views onOpen={setOpen} open={open} />

@@ -4,11 +4,11 @@ import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@cribbit/crib/agents";
-import { keyRing } from "@cribbit/crib/keys";
-import { createPluginRelay, createPluginSignIns, createSourceReader } from "@cribbit/crib/plugins";
-import { ledgerIn } from "@cribbit/crib/spending";
-import { cribToolsOn } from "@cribbit/crib/tools";
+import { mergeIn, type PermissionAnswer, undoIn, worktreesOf } from "@punktown/crib/agents";
+import { keyRing } from "@punktown/crib/keys";
+import { createPluginRelay, createPluginSignIns, createSourceReader } from "@punktown/crib/plugins";
+import { ledgerIn } from "@punktown/crib/spending";
+import { cribToolsOn } from "@punktown/crib/tools";
 
 import { startBrowserSignIn } from "./account/browserSignIn";
 import { forgetSession } from "./account/fileSession";
@@ -102,7 +102,7 @@ const run = async (args: readonly string[]): Promise<number> => {
   const firebase = connectFirebase(settings.configDir);
 
   if (firebase === null) {
-    console.error("This build of cribbit has no Firebase configuration, so it can't sign in.");
+    console.error("This build of punktown has no Firebase configuration, so it can't sign in.");
     return 1;
   }
 
@@ -140,7 +140,7 @@ const run = async (args: readonly string[]): Promise<number> => {
   if (addedKeys === null) {
     console.error(
       `The API keys in ${keysFile(settings.configDir)} can't be read, so no agent could start. ` +
-        "Mend or delete that file, then run cribbit again.",
+        "Mend or delete that file, then run punktown again.",
     );
     return 1;
   }
@@ -178,7 +178,7 @@ const run = async (args: readonly string[]): Promise<number> => {
       spending,
       keys: keyRing(keys, spending),
       hostCribTools: (who, errands, readSources) =>
-        hostTools("cribbit", cribToolsOn(firebase.db, who, errands, readSources)),
+        hostTools("punktown", cribToolsOn(firebase.db, who, errands, readSources)),
       signIntoPlugins: signIns.attach,
       relayPlugins: createPluginRelay({ host: hostTools }),
       readPlugins: createSourceReader({ signIntoPlugins: signIns.attach }),

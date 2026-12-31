@@ -1,4 +1,4 @@
-import type { OpeningKind } from "@cribbit/models";
+import type { OpeningKind } from "@punktown/models";
 
 export type { OpeningKind };
 

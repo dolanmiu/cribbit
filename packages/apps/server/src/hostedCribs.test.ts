@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { seedCrib } from "@cribbit/crib/testing/seedCrib";
-import { cribPath } from "@cribbit/models";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
+import { seedCrib } from "@punktown/crib/testing/seedCrib";
+import { cribPath } from "@punktown/models";
 
 import { watchHostedCribs } from "./hostedCribs";
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 afterEach(resetFirestore);

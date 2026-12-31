@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { freeWillSettings } from "@cribbit/models";
+import { freeWillSettings } from "@punktown/models";
 
 import { sampleCrib, sampleRunner } from "../sampleCrib.test-utils";
 import {

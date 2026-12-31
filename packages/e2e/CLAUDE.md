@@ -14,7 +14,7 @@ helper is for.
   never needs Docker.
 - Several `playwright test` runs at once each need their own `--output` directory: Playwright
   empties it at the start of a run.
-- Cribbit signs in with Google only. `signInWithGoogle` (fixtures) presses the Google button and
+- PunkTown signs in with Google only. `signInWithGoogle` (fixtures) presses the Google button and
   picks the account in the Auth emulator's popup; `createTestUser` makes a Google account.
 - Every test makes its own people (`testUser`, `teammate`), so nothing is shared between tests and
   nothing needs clearing. Don't share an account across tests.

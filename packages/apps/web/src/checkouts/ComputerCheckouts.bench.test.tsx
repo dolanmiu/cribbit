@@ -8,8 +8,8 @@ import {
   type StoredChat,
   type StoredConsult,
   type StoredSchedule,
-} from "@cribbit/crib";
-import { knownAgents } from "@cribbit/crib/agents";
+} from "@punktown/crib";
+import { knownAgents } from "@punktown/crib/agents";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import {
@@ -122,7 +122,7 @@ describe("ComputerCheckouts, beyond its tasks", () => {
     await waitFor(() => expect(view.cribs.chats.end).toHaveBeenCalledWith("crib-1", "chat-1"));
     expect(computer.runAgent).not.toHaveBeenCalled();
     // Remembered for next time the app opens.
-    expect(JSON.parse(window.localStorage.getItem("cribbit:beyondTasks") ?? "")).toEqual({
+    expect(JSON.parse(window.localStorage.getItem("punktown:beyondTasks") ?? "")).toEqual({
       chats: false,
       refresh: true,
     });
@@ -259,7 +259,7 @@ describe("ComputerCheckouts, beyond its tasks", () => {
   });
 
   it("leaves a hook be while refreshes are turned off here, and looks it up once they're back on", async () => {
-    window.localStorage.setItem("cribbit:beyondTasks", JSON.stringify({ refresh: false }));
+    window.localStorage.setItem("punktown:beyondTasks", JSON.stringify({ refresh: false }));
     const view = renderCheckouts();
     const home = await addBurrow(view);
     const refreshes = screen.getByRole("checkbox", {

@@ -1,4 +1,4 @@
-import type { NeedKind } from "@cribbit/models";
+import type { NeedKind } from "@punktown/models";
 
 import { onBreak } from "../runner/taskQueue";
 import type { RunningCrib } from "../runningCrib";

@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { QueuedTask } from "@cribbit/crib";
+import type { QueuedTask } from "@punktown/crib";
 
 import type { CribSnapshot } from "../crib/cribSnapshot";
 import { sampleCrib } from "../crib/sampleCrib.test-utils";
@@ -39,7 +39,7 @@ beforeEach(() => {
   shown.length = 0;
   FakeNotification.permission = "granted";
   vi.stubGlobal("Notification", FakeNotification);
-  localStorage.setItem("cribbit.notifyWhenAway", "on");
+  localStorage.setItem("punktown.notifyWhenAway", "on");
   inSight(false);
 });
 
@@ -103,7 +103,7 @@ describe("useWaitingNotifications", () => {
 
     localStorage.clear();
     rerender({ at: withWork({}) });
-    localStorage.setItem("cribbit.notifyWhenAway", "on");
+    localStorage.setItem("punktown.notifyWhenAway", "on");
     FakeNotification.permission = "denied";
     rerender({ at: withWork({ id: "later" }) });
 

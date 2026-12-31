@@ -1,4 +1,4 @@
-import type { ExtensionSignInReply } from "@cribbit/core/domain";
+import type { ExtensionSignInReply } from "@punktown/core/domain";
 
 import { tokenFrom } from "../signIn/signInRequest";
 

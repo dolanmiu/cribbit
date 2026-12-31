@@ -5,7 +5,7 @@ import {
   cribChildPath,
   type CritterDocument,
   type PermissionAnswer,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 /**
  * The answers a notification offers to `question`, in the order of its

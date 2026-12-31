@@ -1,9 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { checkoutCritter } from "@cribbit/crib";
-import { type AgentOutcome, knownAgents } from "@cribbit/crib/agents";
-import { olderTaskDefaults } from "@cribbit/models";
+import { checkoutCritter } from "@punktown/crib";
+import { type AgentOutcome, knownAgents } from "@punktown/crib/agents";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import {

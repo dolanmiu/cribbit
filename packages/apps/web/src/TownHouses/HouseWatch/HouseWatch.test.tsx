@@ -2,8 +2,8 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan, housesOf, meadowGrid, onStorey } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { emptyPlan, housesOf, meadowGrid, onStorey } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { createOpenHouses } from "../openHouses";
 import { HouseWatch } from "./HouseWatch";

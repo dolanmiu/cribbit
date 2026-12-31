@@ -1,8 +1,8 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
-import { checkoutCritter } from "@cribbit/crib";
-import { type AgentChoice, knownAgents, type WorkState } from "@cribbit/crib/agents";
-import { keyRing } from "@cribbit/crib/keys";
+import { checkoutCritter } from "@punktown/crib";
+import { type AgentChoice, knownAgents, type WorkState } from "@punktown/crib/agents";
+import { keyRing } from "@punktown/crib/keys";
 
 import type { Account } from "../account/account";
 import type { CribSnapshot } from "../crib/cribSnapshot";

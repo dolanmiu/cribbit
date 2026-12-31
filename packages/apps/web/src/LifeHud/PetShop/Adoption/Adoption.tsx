@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Input } from "@cribbit/core/ui/components/input";
-import { petKindName, type StoredPet, suggestedPetName } from "@cribbit/crib";
-import { limits, type PetCoat, petPrices, type PetSpecies } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { Input } from "@punktown/core/ui/components/input";
+import { petKindName, type StoredPet, suggestedPetName } from "@punktown/crib";
+import { limits, type PetCoat, petPrices, type PetSpecies } from "@punktown/models";
 
 import type { OpenCrib } from "../../../crib/cribSnapshot";
 import { AcornIcon } from "../../HudIcon";

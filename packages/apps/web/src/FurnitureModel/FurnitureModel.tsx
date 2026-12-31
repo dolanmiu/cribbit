@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 
-import type { Board, Sheet } from "@cribbit/crib";
-import type { FurnitureKind } from "@cribbit/models";
+import type { Board, Sheet } from "@punktown/crib";
+import type { FurnitureKind } from "@punktown/models";
 
 import { Basin, TowelRail } from "./BathroomPieces/Grooming";
 import { Bathtub, Shower } from "./BathroomPieces/Washing";

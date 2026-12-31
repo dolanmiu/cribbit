@@ -8,7 +8,7 @@ import {
   openingSpecs,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import type { PlotSide } from "../outline";
 import type { Span } from "../sheet/shapes";

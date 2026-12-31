@@ -1,4 +1,4 @@
-import { answerOf, type HireSide, hireStanding, isLive, type StoredHire } from "@cribbit/crib";
+import { answerOf, type HireSide, hireStanding, isLive, type StoredHire } from "@punktown/crib";
 
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";
 

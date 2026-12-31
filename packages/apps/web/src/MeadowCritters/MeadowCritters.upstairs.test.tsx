@@ -10,8 +10,8 @@ import {
   stairsOf,
   storeyHeight,
   yardOf,
-} from "@cribbit/crib/ground";
-import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+} from "@punktown/crib/ground";
+import { island, nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { named } from "../sceneQueries.test-utils";
 import { floorsInView } from "../TownHouses/floorsInView";

@@ -22,10 +22,10 @@ build fails well before that (`largest` in `src/build.ts`). Compiled rules hold
 every name and path in full wherever it's written, so put a list or a long check
 that's needed twice in a rules function: `prices.ts` holds every price once.
 
-## Typed against `@cribbit/models`
+## Typed against `@punktown/models`
 
 - Every document's shape check (`isCritter`, `isPlan` and the rest) is generated
-  from its schema in `@cribbit/models` by `schemaRules.ts`, so the rules always
+  from its schema in `@punktown/models` by `schemaRules.ts`, so the rules always
   demand exactly the fields the types declare.
 - Field names in hand-written conditions go through `field<Document>()`,
   `unchanged<Document>()` and `stampedNow<Document>()`, so a renamed field fails
@@ -55,7 +55,7 @@ sets), opens, lists or withdraws invites, or removes players. Every clock write 
 the server's time; keeping the clock moves only that stamp.
 
 Running a crib is guarded by liveness, judged by the server's clock against
-`runnerSettings` in `@cribbit/models`: each member writes and beats only their
+`runnerSettings` in `@punktown/models`: each member writes and beats only their
 own runner, and anyone may clear one that stopped beating. A lease can only
 name the claimant's own live runner, for a critter that exists, and cannot be
 taken from a runner still beating. While a live runner holds a critter's lease,
@@ -104,7 +104,7 @@ wrote it last while nothing does, and nobody deletes one. People join only by wr
 membership, either in the batch that founds the crib or with an open invite to
 that crib. Anything not matched is denied.
 
-Cribbit's server signs in with the `server` claim (`isServer`), which only a
+PunkTown's server signs in with the `server` claim (`isServer`), which only a
 token minted with the project's credentials carries. It is no member: in a
 crib marked hosted (`isHostingServer`) it lists and reads the crib, keeps
 the clock without setting it, writes only `server` runners (which members

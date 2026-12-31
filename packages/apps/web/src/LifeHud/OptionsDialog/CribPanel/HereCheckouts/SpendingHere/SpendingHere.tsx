@@ -1,14 +1,14 @@
 import { useId, useState } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { totalWords } from "@cribbit/crib";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { totalWords } from "@punktown/crib";
 import {
   gapWords,
   monthWords,
   type SpendBook,
   spendBook,
   type SpendLedger,
-} from "@cribbit/crib/spending";
+} from "@punktown/crib/spending";
 
 import { useMonthSpending } from "../useMonthSpending";
 

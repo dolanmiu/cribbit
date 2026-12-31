@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { BuildPlan } from "@cribbit/crib/ground";
+import type { BuildPlan } from "@punktown/crib/ground";
 
 import { built, p, square } from "../planFixtures.test-utils";
 import { housesIn } from "./houses";

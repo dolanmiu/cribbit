@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useContext, useRef } from "react";
 import type { Group } from "three";
 
-import { furnitureSpecs } from "@cribbit/crib";
+import { furnitureSpecs } from "@punktown/crib";
 
 import { HeldStill } from "../heldStill";
 import type { BusyProps } from "../Morsels";

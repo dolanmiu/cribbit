@@ -32,7 +32,7 @@ export const registerKeepsakeTools = (server: McpServer, context: KeepsakeToolsC
     {
       title: "Leave a keepsake of your work",
       description:
-        "Leaves a keepsake in the household's Cribbit crib: something lasting you made while " +
+        "Leaves a keepsake in the household's PunkTown crib: something lasting you made while " +
         "working on your current task, such as a file you saved, a Notion page, a database " +
         "record or a pull request. The task's flower in the meadow's garden links to it, so " +
         "anyone in the crib can find it. Give its web address (https://…) or the file's full path.",
@@ -76,7 +76,7 @@ export const registerKeepsakeTools = (server: McpServer, context: KeepsakeToolsC
     {
       title: "List the crib's keepsakes",
       description:
-        "Lists what earlier tasks in the household's Cribbit crib left behind, newest first: " +
+        "Lists what earlier tasks in the household's PunkTown crib left behind, newest first: " +
         "files, pages and records, with where each is kept. Use it to find work done before.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },

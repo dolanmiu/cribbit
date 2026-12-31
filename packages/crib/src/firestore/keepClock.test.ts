@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
+import { runnerSettings } from "@punktown/models";
 
 import { firestore, resetFirestore } from "./fakeFirestore.test-utils";
 import { openAndRun } from "./runnerWrites.test-utils";

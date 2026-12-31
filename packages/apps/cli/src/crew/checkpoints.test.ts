@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { checkpointsKept, keepCheckpoint, undoIn } from "@cribbit/crib/agents";
+import { checkpointsKept, keepCheckpoint, undoIn } from "@punktown/crib/agents";
 
 import { checkoutPlaceOf } from "./checkoutPlace";
 import { git, terminalMachine } from "./terminalMachine";
@@ -20,7 +20,7 @@ const write = (file: string, text: string) => writeFile(join(checkout, file), te
 const read = (file: string) => readFile(join(checkout, file), "utf8");
 
 beforeEach(async () => {
-  checkout = join(await realpath(await mkdtemp(join(tmpdir(), "cribbit-undo-"))), "meadow");
+  checkout = join(await realpath(await mkdtemp(join(tmpdir(), "punktown-undo-"))), "meadow");
   await git(join(checkout, ".."), ["init", "-q", "-b", "main", "meadow"]);
   await write("README.md", "# Meadow\n");
   await write("clock.ts", "export const now = Date.now;\n");
@@ -132,7 +132,7 @@ describe("taking a task's changes back", () => {
       await keepCheckpoint(checkout, `task-${at}`, "before", terminalMachine);
     }
 
-    const refs = await git(checkout, ["for-each-ref", "--format=%(refname)", "refs/cribbit/"]);
+    const refs = await git(checkout, ["for-each-ref", "--format=%(refname)", "refs/punktown/"]);
 
     expect(refs.split("\n")).toHaveLength(checkpointsKept);
   });

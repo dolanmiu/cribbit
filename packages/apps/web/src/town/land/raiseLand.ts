@@ -1,4 +1,4 @@
-import { isLand, type PlotId, type Town, type TownGrid, type Vec2 } from "@cribbit/crib/ground";
+import { isLand, type PlotId, type Town, type TownGrid, type Vec2 } from "@punktown/crib/ground";
 
 import { sceneLevels } from "../../sceneLevels";
 import { townColours } from "../look/paints";

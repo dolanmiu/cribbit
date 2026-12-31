@@ -1,4 +1,4 @@
-import { furnitureSpecs } from "@cribbit/crib";
+import { furnitureSpecs } from "@punktown/crib";
 
 import { calendarPage } from "../../furniture/calendarPage";
 import { Paint } from "../Paint";

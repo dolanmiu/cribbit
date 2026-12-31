@@ -1,4 +1,4 @@
-import type { AgentQuestion } from "@cribbit/models";
+import type { AgentQuestion } from "@punktown/models";
 
 import type { RunningCrib, StoredCritter } from "../runningCrib";
 import type { RunnerDuty } from "./runnerDuties";

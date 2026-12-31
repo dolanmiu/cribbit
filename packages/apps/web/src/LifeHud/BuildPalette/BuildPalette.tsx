@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { type Paint, paints, type Shape, shapes } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { type Paint, paints, type Shape, shapes } from "@punktown/models";
 
 import type { SoundSwitch } from "../../building/sounds/useBuildSounds";
 import {

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { type Git, worktreesOf } from "@cribbit/crib/agents";
+import { type Git, worktreesOf } from "@punktown/crib/agents";
 
 import { git, terminalMachine } from "./terminalMachine";
 
@@ -21,7 +21,7 @@ const asTester = (cwd: string, args: readonly string[]) =>
 const commit = (cwd: string, message: string) => asTester(cwd, ["commit", "-qam", message]);
 
 beforeEach(async () => {
-  folder = await realpath(await mkdtemp(join(tmpdir(), "cribbit-crew-")));
+  folder = await realpath(await mkdtemp(join(tmpdir(), "punktown-crew-")));
   checkout = join(folder, "meadow");
   worktrees = join(folder, "worktrees");
   await git(folder, ["init", "-q", "meadow"]);
@@ -51,19 +51,19 @@ describe("worktreesOf", () => {
     )({ id: "t1abcdef99", title: "Fix the flaky test!" });
 
     expect(place.cwd).toBe(join(worktrees, "t1abcdef99"));
-    expect(place.brief).toContain("cribbit/fix-the-flaky-test-t1abcdef");
+    expect(place.brief).toContain("punktown/fix-the-flaky-test-t1abcdef");
     expect(await git(place.cwd, ["branch", "--show-current"])).toBe(
-      "cribbit/fix-the-flaky-test-t1abcdef",
+      "punktown/fix-the-flaky-test-t1abcdef",
     );
 
     await writeFile(join(place.cwd, "README.md"), "# Meadow, fixed\n");
     await commit(place.cwd, "Fix it");
 
-    const said = `Its work is on the branch ${await oneCommit("cribbit/fix-the-flaky-test-t1abcdef")}.`;
+    const said = `Its work is on the branch ${await oneCommit("punktown/fix-the-flaky-test-t1abcdef")}.`;
 
     expect(await place.leave()).toBe(said);
     expect(existsSync(place.cwd)).toBe(false);
-    expect(await branches()).toContain("cribbit/fix-the-flaky-test-t1abcdef");
+    expect(await branches()).toContain("punktown/fix-the-flaky-test-t1abcdef");
   });
 
   it("tidies away a task that changed nothing, branch and all", async () => {
@@ -75,7 +75,7 @@ describe("worktreesOf", () => {
 
     expect(await place.leave()).toBeNull();
     expect(existsSync(place.cwd)).toBe(false);
-    expect(await branches()).toEqual([expect.not.stringContaining("cribbit/")]);
+    expect(await branches()).toEqual([expect.not.stringContaining("punktown/")]);
   });
 
   it("keeps a worktree with changes left uncommitted, and says where", async () => {
@@ -88,7 +88,7 @@ describe("worktreesOf", () => {
     await writeFile(join(place.cwd, "README.md"), "# Meadow, half fixed\n");
 
     expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/half-a-fix-t3, with changes it didn't commit (README.md) left in ${place.cwd}.`,
+      `Its work is on the branch punktown/half-a-fix-t3, with changes it didn't commit (README.md) left in ${place.cwd}.`,
     );
     expect(existsSync(place.cwd)).toBe(true);
   });
@@ -97,7 +97,7 @@ describe("worktreesOf", () => {
     await worktreesOf(checkout, worktrees, terminalMachine)({ id: "t4", title: "Elsewhere" });
 
     expect(await git(checkout, ["status", "--porcelain"])).toBe("");
-    expect(await git(checkout, ["branch", "--show-current"])).not.toContain("cribbit/");
+    expect(await git(checkout, ["branch", "--show-current"])).not.toContain("punktown/");
   });
 
   it("keeps a new file the person's git config hides from status", async () => {
@@ -111,7 +111,7 @@ describe("worktreesOf", () => {
     await writeFile(join(place.cwd, "notes.md"), "Everything I found\n");
 
     expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/new-file-t5, with changes it didn't commit (notes.md) left in ${place.cwd}.`,
+      `Its work is on the branch punktown/new-file-t5, with changes it didn't commit (notes.md) left in ${place.cwd}.`,
     );
     expect(existsSync(join(place.cwd, "notes.md"))).toBe(true);
   });
@@ -129,7 +129,7 @@ describe("worktreesOf", () => {
 
     expect(await place.leave()).toBe(`It left 1 commit no branch holds in ${place.cwd}.`);
     expect(existsSync(place.cwd)).toBe(true);
-    expect(await branches()).toEqual([expect.not.stringContaining("cribbit/")]);
+    expect(await branches()).toEqual([expect.not.stringContaining("punktown/")]);
   });
 
   it("keeps files git ignores, but not ones tools make again", async () => {
@@ -144,7 +144,7 @@ describe("worktreesOf", () => {
     await writeFile(join(place.cwd, ".env"), "TOKEN=1\n");
 
     expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/ignored-t7, with files git ignores (.env) left in ${place.cwd}.`,
+      `Its work is on the branch punktown/ignored-t7, with files git ignores (.env) left in ${place.cwd}.`,
     );
     expect(existsSync(join(place.cwd, ".env"))).toBe(true);
 
@@ -177,7 +177,7 @@ describe("worktreesOf", () => {
     expect(await place.leave()).toBe(said);
     expect(existsSync(place.cwd)).toBe(false);
     expect(await branches()).toContain("my-own-branch");
-    expect(await branches()).not.toContain("cribbit/wander-t9");
+    expect(await branches()).not.toContain("punktown/wander-t9");
   });
 
   it("keeps a worktree git is part-way through an operation in", async () => {
@@ -190,7 +190,7 @@ describe("worktreesOf", () => {
     await git(place.cwd, ["bisect", "start"]);
 
     expect(await place.leave()).toBe(
-      `Its work is on the branch cribbit/bisect-t10, with a bisect under way left in ${place.cwd}.`,
+      `Its work is on the branch punktown/bisect-t10, with a bisect under way left in ${place.cwd}.`,
     );
     expect(existsSync(place.cwd)).toBe(true);
   });
@@ -279,9 +279,9 @@ describe("worktreesOf", () => {
 
     const second = await places({ id: "t14", title: "Again" });
 
-    expect(second.brief).toContain("the branch cribbit/again-t14, where an earlier try");
-    expect(await git(second.cwd, ["branch", "--show-current"])).toBe("cribbit/again-t14");
-    const said = `Its work is on the branch ${await oneCommit("cribbit/again-t14")}.`;
+    expect(second.brief).toContain("the branch punktown/again-t14, where an earlier try");
+    expect(await git(second.cwd, ["branch", "--show-current"])).toBe("punktown/again-t14");
+    const said = `Its work is on the branch ${await oneCommit("punktown/again-t14")}.`;
 
     expect(await second.leave()).toBe(said);
   });
@@ -338,11 +338,11 @@ describe("worktreesOf", () => {
     await git(checkout, ["worktree", "remove", "--force", place.cwd]);
 
     const said =
-      `Its work is on the branch ${await oneCommit("cribbit/removed-t18")}. ` +
+      `Its work is on the branch ${await oneCommit("punktown/removed-t18")}. ` +
       `Its worktree in ${place.cwd} was removed while it worked.`;
 
     expect(await place.leave()).toBe(said);
-    expect(await branches()).toContain("cribbit/removed-t18");
+    expect(await branches()).toContain("punktown/removed-t18");
   });
 
   it("works in the checkout it was given, whatever repository the terminal's git points at", async () => {
@@ -356,11 +356,11 @@ describe("worktreesOf", () => {
         terminalMachine,
       )({ id: "t19", title: "Here" });
 
-      expect(await git(place.cwd, ["branch", "--show-current"])).toBe("cribbit/here-t19");
+      expect(await git(place.cwd, ["branch", "--show-current"])).toBe("punktown/here-t19");
     } finally {
       delete process.env.GIT_DIR;
     }
 
-    expect(await branches()).toContain("cribbit/here-t19");
+    expect(await branches()).toContain("punktown/here-t19");
   });
 });

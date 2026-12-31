@@ -6,7 +6,7 @@ import {
   type PetDocument,
   type PetSuppliesDocument,
   petSuppliesId,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { allOf, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
 import { createContentRules } from "./contentRules";

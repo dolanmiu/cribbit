@@ -1,4 +1,4 @@
-import type { BlockData } from "@cribbit/crib/views";
+import type { BlockData } from "@punktown/crib/views";
 
 export type Series = BlockData<"chart">["series"][number];
 

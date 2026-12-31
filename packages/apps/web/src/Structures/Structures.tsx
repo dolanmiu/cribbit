@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 
-import type { BuildPlan } from "@cribbit/crib/ground";
+import type { BuildPlan } from "@punktown/crib/ground";
 
 import { viewPlan } from "../building/plan/planView";
 import { RoomFloor } from "./RoomFloor/RoomFloor";

@@ -2,7 +2,7 @@
  * A crib lives in Firestore and is shared by everyone in it: what one person
  * changes reaches the others through its listeners, without anyone reloading.
  */
-import { cribPath } from "@cribbit/models";
+import { cribPath } from "@punktown/models";
 
 import { readDocument } from "../emulator/firestore";
 import { expect, test } from "../fixtures/testFixtures";

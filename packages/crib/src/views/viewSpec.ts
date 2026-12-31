@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { limits } from "@cribbit/models";
+import { limits } from "@punktown/models";
 
 import { blockKinds, formats } from "./blockData";
 

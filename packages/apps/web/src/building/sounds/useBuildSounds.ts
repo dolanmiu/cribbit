@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { HomePlan } from "@cribbit/crib/ground";
+import type { HomePlan } from "@punktown/crib/ground";
 
 import { createBuildSounds } from "./buildSounds";
 import { soundsBetween } from "./soundsBetween";
 
-const mutedKey = "cribbit:quiet-building";
+const mutedKey = "punktown:quiet-building";
 
 /** Whether this browser was left with building quiet; it isn't if the browser won't say. */
 const wasMuted = (): boolean => {

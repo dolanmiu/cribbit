@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { QueuedTask } from "@cribbit/crib";
+import type { QueuedTask } from "@punktown/crib";
 
 import { stopsAfter, type Trip } from "../critters/trips/trips";
 

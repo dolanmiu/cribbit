@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
 
-import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
-import { firstOrder, minuteAt, nextOrder, tankOf } from "@cribbit/crib";
-import { isTreasure, type ReviewVerdict } from "@cribbit/models";
+import type { TaskAsks } from "@punktown/core/ui/critters/TaskForm";
+import { firstOrder, minuteAt, nextOrder, tankOf } from "@punktown/crib";
+import { isTreasure, type ReviewVerdict } from "@punktown/models";
 
 import type { Account } from "../../account/account";
 import { useSignedIn } from "../../account/AccountContext";

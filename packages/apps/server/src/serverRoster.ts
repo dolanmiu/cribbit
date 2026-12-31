@@ -10,9 +10,9 @@ import {
   updateDoc,
 } from "firebase/firestore";
 
-import { collections, runnerSettings, type ServerDocument, serverPath } from "@cribbit/models";
+import { collections, runnerSettings, type ServerDocument, serverPath } from "@punktown/models";
 
-/** This server's place on the roster of Cribbit's servers, until it leaves. */
+/** This server's place on the roster of PunkTown's servers, until it leaves. */
 export type Roster = {
   /** Takes this server off the roster, so the others take its cribs on at once. */
   readonly leave: () => Promise<void>;
