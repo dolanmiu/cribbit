@@ -11,7 +11,7 @@ import {
   setDoc,
 } from "firebase/firestore";
 
-import { cribChildPath, type SheetDocument } from "@cribbit/models";
+import { cribChildPath, type SheetDocument } from "@punktown/models";
 
 import type { NewSheet, Sheet } from "../furniture/sheets";
 

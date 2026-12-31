@@ -1,4 +1,4 @@
-import { householdScale, storeyOf } from "@cribbit/crib/ground";
+import { householdScale, storeyOf } from "@punktown/crib/ground";
 
 import type { BuildPointerEvent } from "../building/tools/buildState";
 import type { BuyGhost } from "../furniture/buyMode";

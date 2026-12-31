@@ -1,4 +1,4 @@
-import { isAfloat, type Spot, storeyHeight, storeyOf, type Town } from "@cribbit/crib/ground";
+import { isAfloat, type Spot, storeyHeight, storeyOf, type Town } from "@punktown/crib/ground";
 
 import { sceneLevels } from "../sceneLevels";
 

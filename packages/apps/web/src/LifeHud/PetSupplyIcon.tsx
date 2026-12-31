@@ -1,4 +1,4 @@
-import type { PetSupplyKind } from "@cribbit/models";
+import type { PetSupplyKind } from "@punktown/models";
 
 import { aquaticPlantGlyphs } from "./aquaticPlantGlyphs";
 import { HudIcon } from "./HudIcon";

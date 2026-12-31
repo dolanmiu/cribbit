@@ -1,4 +1,4 @@
-import type { Sheet } from "@cribbit/crib";
+import type { Sheet } from "@punktown/crib";
 
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";

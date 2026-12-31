@@ -1,4 +1,4 @@
-import { funOrder, type Pastime, pastimeAt } from "@cribbit/crib";
+import { funOrder, type Pastime, pastimeAt } from "@punktown/crib";
 import {
   atPiece,
   type PlacedFurniture,
@@ -6,7 +6,7 @@ import {
   storeyOf,
   type TakeSeat,
   type WorldSeat,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 /**
  * What a critter does at each pastime: plays with the toys, sits watching

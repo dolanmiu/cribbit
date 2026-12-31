@@ -10,7 +10,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { collections, serverPath } from "@cribbit/models";
+import { collections, serverPath } from "@punktown/models";
 
 import { seed, yesterday } from "../fixtures";
 import {
@@ -25,7 +25,7 @@ const entry = () => ({ startedAt: serverTimestamp(), heartbeatAt: serverTimestam
 describe("servers", () => {
   const environment = useRulesTestEnvironment();
 
-  it("lets Cribbit's servers write themselves in, beat and see each other, and nobody else", async () => {
+  it("lets PunkTown's servers write themselves in, beat and see each other, and nobody else", async () => {
     const server = signedInAsServer(environment()).firestore();
     const person = signedInAs(environment(), ownerUid).firestore();
 

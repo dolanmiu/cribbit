@@ -1,4 +1,4 @@
-import { delegationSettings, finishedTaskStates, type TaskState } from "@cribbit/models";
+import { delegationSettings, finishedTaskStates, type TaskState } from "@punktown/models";
 
 import type { QueuedTask, RunningCrib } from "../runningCrib";
 import { awaitedBy } from "./awaited";

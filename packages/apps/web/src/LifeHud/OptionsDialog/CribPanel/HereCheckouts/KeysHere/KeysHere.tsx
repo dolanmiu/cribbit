@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { type AgentKey, type KeyStore, usedFirst, withQuota } from "@cribbit/crib/keys";
-import type { SpendLedger } from "@cribbit/crib/spending";
+import { Button } from "@punktown/core/ui/components/button";
+import { type AgentKey, type KeyStore, usedFirst, withQuota } from "@punktown/crib/keys";
+import type { SpendLedger } from "@punktown/crib/spending";
 
 import { useMonthSpending } from "../useMonthSpending";
 import { AddKey } from "./AddKey/AddKey";

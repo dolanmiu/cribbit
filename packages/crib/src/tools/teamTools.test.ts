@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import type { HireAnswer } from "@cribbit/models";
+import type { HireAnswer } from "@punktown/models";
 
 import type { HouseholdCritter } from "../firestore";
 import type { StoredHire } from "../hires/hires";

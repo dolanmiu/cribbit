@@ -1,4 +1,4 @@
-import { type OpeningKind, openingSpan, openingSpecs, pathLength } from "@cribbit/crib/ground";
+import { type OpeningKind, openingSpan, openingSpecs, pathLength } from "@punktown/crib/ground";
 
 import type { OpeningView, WallView } from "../building/plan/planView";
 import { partDepths } from "./wallLook";

@@ -1,11 +1,11 @@
-import type { Boards, RunningCrib, Sheet } from "@cribbit/crib";
-import { createHookAsker, type HookAskerOptions } from "@cribbit/crib/agents";
+import type { Boards, RunningCrib, Sheet } from "@punktown/crib";
+import { createHookAsker, type HookAskerOptions } from "@punktown/crib/agents";
 import type {
   BoardStore,
   Furnishings,
   FurnishingsStore,
   SheetStore,
-} from "@cribbit/crib/firestore";
+} from "@punktown/crib/firestore";
 
 /** Everything the refresher reaches outside itself, so tests can stand in for each. */
 export type HookRefresherOptions = HookAskerOptions & {

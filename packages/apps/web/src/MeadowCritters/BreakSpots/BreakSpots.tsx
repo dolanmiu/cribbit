@@ -4,7 +4,7 @@ import {
   type NeedSpot,
   picnicTableSize,
   type Yard,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { Butterflies } from "./Butterflies/Butterflies";
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
+import { seedCrib, storedAt } from "@punktown/crib/testing/seedCrib";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { createFirestorePeople } from "./firestorePeople";
@@ -9,7 +9,7 @@ import type { Invite } from "./people";
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 afterEach(resetFirestore);

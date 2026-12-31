@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { cp, readFile, rm, stat } from "node:fs/promises";
 import { promisify } from "node:util";
 
-import type { Gh, Git, Machine, Ran } from "@cribbit/crib/agents";
+import type { Gh, Git, Machine, Ran } from "@punktown/crib/agents";
 
 import { startAgent, stopAgent } from "../agents/agentProcess";
 import { withoutRepository } from "../home/gitEnvironment";

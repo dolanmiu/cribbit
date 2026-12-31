@@ -1,13 +1,13 @@
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@cribbit/core/ui/components/dialog";
-import type { StoredBrief } from "@cribbit/crib";
-import type { NewBrief } from "@cribbit/crib/firestore";
+} from "@punktown/core/ui/components/dialog";
+import type { StoredBrief } from "@punktown/crib";
+import type { NewBrief } from "@punktown/crib/firestore";
 
 import { CloseIcon } from "../../../HudIcon";
 import { BriefForm } from "./BriefForm/BriefForm";

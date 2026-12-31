@@ -14,13 +14,13 @@ const icons = Object.fromEntries(iconSizes.map((size) => [size, `icons/icon-${si
 export const manifestFor = (webUrl: string): chrome.runtime.ManifestV3 => {
   return {
     manifest_version: 3,
-    name: "Cribbit",
+    name: "PunkTown",
     version: "0.1.0",
     description: "A calmer place to keep up with your agents.",
     icons,
     action: {
       default_popup: "index.html",
-      default_title: "Cribbit",
+      default_title: "PunkTown",
       default_icon: icons,
     },
     background: {

@@ -73,7 +73,7 @@ mod shell {
 
     /// Comes before the environment in what the shell prints, so anything a
     /// profile prints first is skipped.
-    pub const MARKER: &str = "__CRIBBIT_ENVIRONMENT__";
+    pub const MARKER: &str = "__PUNKTOWN_ENVIRONMENT__";
 
     /// How long a shell gets to start before it's given up on, so a profile
     /// that waits on something never holds an agent up for long.

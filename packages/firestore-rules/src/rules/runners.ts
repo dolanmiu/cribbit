@@ -1,6 +1,6 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type RunnerDocument, runnerSettings } from "@cribbit/models";
+import { collections, type RunnerDocument, runnerSettings } from "@punktown/models";
 
 import {
   allOf,
@@ -42,7 +42,7 @@ export const isLiveRunner = (runnerId: string): string => {
 /**
  * The computers running a crib. Each member writes only their own, stamping it
  * with the server's time on every heartbeat, and anyone may clear away one that
- * has stopped beating, since its owner is no longer there to. Cribbit's server
+ * has stopped beating, since its owner is no longer there to. PunkTown's server
  * runs a hosted crib through a `server` runner, which nobody else may claim to
  * be. It may always take its own away, so it can leave a crib its owner has
  * just stopped hosting.

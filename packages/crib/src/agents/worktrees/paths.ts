@@ -1,5 +1,5 @@
 /**
- * Paths worked out without Node's `path`, which `@cribbit/crib` can't use in
+ * Paths worked out without Node's `path`, which `@punktown/crib` can't use in
  * a browser's window. A path made under another keeps that one's separator,
  * so a report names a folder as its own computer would.
  */

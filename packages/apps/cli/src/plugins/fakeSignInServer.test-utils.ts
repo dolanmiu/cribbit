@@ -69,7 +69,7 @@ export const fakeSignInServer = () => {
     }
 
     if (url.href === `${authUrl}/register`) {
-      return json({ ...JSON.parse(String(init?.body)), client_id: "cribbit-client" }, 201);
+      return json({ ...JSON.parse(String(init?.body)), client_id: "punktown-client" }, 201);
     }
 
     if (url.href === `${authUrl}/token`) {

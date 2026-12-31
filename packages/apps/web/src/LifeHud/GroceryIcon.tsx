@@ -1,4 +1,4 @@
-import type { GroceryKind } from "@cribbit/models";
+import type { GroceryKind } from "@punktown/models";
 
 import { freshGroceryGlyphs } from "./freshGroceryGlyphs";
 import { HudIcon } from "./HudIcon";

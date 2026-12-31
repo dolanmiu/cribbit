@@ -7,9 +7,9 @@ import {
   larderKept,
   larderRoom,
   type OrderHitches,
-} from "@cribbit/crib";
-import type { Delivery } from "@cribbit/crib/firestore";
-import type { FurnitureKind } from "@cribbit/models";
+} from "@punktown/crib";
+import type { Delivery } from "@punktown/crib/firestore";
+import type { FurnitureKind } from "@punktown/models";
 
 /** Where each way of keeping food is kept, as the shop names it. */
 export const keptIn: Readonly<Record<Keeping, string>> = {

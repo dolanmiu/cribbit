@@ -1,4 +1,4 @@
-import { type HireAnswer, hireSettings } from "@cribbit/models";
+import { type HireAnswer, hireSettings } from "@punktown/models";
 
 import type { StoredCritter } from "../runningCrib";
 

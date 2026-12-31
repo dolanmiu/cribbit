@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { bareHome, emptyPlan, isAfloat, yardOf } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { bareHome, emptyPlan, isAfloat, yardOf } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
 import {

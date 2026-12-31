@@ -1,4 +1,4 @@
-import type { CritterSpecies } from "@cribbit/models";
+import type { CritterSpecies } from "@punktown/models";
 
 /**
  * Where the parts of each species' figure are, by height: the middle of its

@@ -1,4 +1,4 @@
-import { limits, type SpendCost } from "@cribbit/models";
+import { limits, type SpendCost } from "@punktown/models";
 
 import type { AgentTask } from "../agents/agentTask";
 import type { QueuedTask, RunningCrib } from "../runningCrib";

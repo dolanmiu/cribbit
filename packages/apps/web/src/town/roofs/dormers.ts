@@ -7,7 +7,7 @@ import {
   type Side,
   sideEnds,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { paintLooks, plasterOf, townColours } from "../look/paints";
 import { beam, box, placeOn, type Span, wayFrom } from "../sheet/shapes";

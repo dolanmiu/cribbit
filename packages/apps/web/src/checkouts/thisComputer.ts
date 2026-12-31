@@ -1,18 +1,18 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 import { createContext, useContext } from "react";
 
-import type { AgentOutcome, AgentTask, AgentTurns, Machine, SignedIn } from "@cribbit/crib/agents";
-import type { KeyStore } from "@cribbit/crib/keys";
-import type { ReadPlugins, RelayPlugins } from "@cribbit/crib/plugins";
-import type { SpendLedger } from "@cribbit/crib/spending";
-import type { HostCribTools } from "@cribbit/crib/tools";
+import type { AgentOutcome, AgentTask, AgentTurns, Machine, SignedIn } from "@punktown/crib/agents";
+import type { KeyStore } from "@punktown/crib/keys";
+import type { ReadPlugins, RelayPlugins } from "@punktown/crib/plugins";
+import type { SpendLedger } from "@punktown/crib/spending";
+import type { HostCribTools } from "@punktown/crib/tools";
 
 /** Where this computer stands with one of the crib's plugins. */
 export type PluginStanding = "signedIn" | "needsSignIn" | "needsNone";
 
 /**
  * Signing this computer in to the crib's plugins, for its agents, as
- * `cribbit plugins sign-in` does in a terminal: each sign-in is this
+ * `punktown plugins sign-in` does in a terminal: each sign-in is this
  * computer's own, shared with its terminals, and never goes to the crib.
  */
 export type PluginSignInsHere = {

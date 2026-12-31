@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { callsLeft, callsToday, freeWillOf, type StoredFreeWill } from "@cribbit/crib";
-import { freeWillChoices } from "@cribbit/models";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { callsLeft, callsToday, freeWillOf, type StoredFreeWill } from "@punktown/crib";
+import { freeWillChoices } from "@punktown/models";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";

@@ -1,4 +1,4 @@
-import { hasFound, type Tallies, treasureProgress } from "@cribbit/crib";
+import { hasFound, type Tallies, treasureProgress } from "@punktown/crib";
 import {
   blockOf,
   type FurnitureSetting,
@@ -7,8 +7,8 @@ import {
   quarterTurn,
   storeyOf,
   type Vec2,
-} from "@cribbit/crib/ground";
-import { costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import { costOf, type FurnitureKind, isTreasure } from "@punktown/models";
 
 import { type FurnitureWorld, type Misfit, misfitOf } from "./furnitureFit";
 import { milestoneOf } from "./treasureWords";

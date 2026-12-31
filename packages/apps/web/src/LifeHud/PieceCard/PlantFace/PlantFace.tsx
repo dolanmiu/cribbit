@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { fullLevel, hookNumber } from "@cribbit/crib";
+import { fullLevel, hookNumber } from "@punktown/crib";
 
 import { type Growth, growthOf } from "../../../furniture/plantGrowth";
 import type { HookFaceProps } from "../faceProps";

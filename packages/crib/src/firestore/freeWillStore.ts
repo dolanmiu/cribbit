@@ -10,7 +10,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type FreeWillDocument } from "@cribbit/models";
+import { cribChildPath, type FreeWillDocument } from "@punktown/models";
 
 import {
   changeFreeWill,

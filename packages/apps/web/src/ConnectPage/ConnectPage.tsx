@@ -29,24 +29,24 @@ const apps: Readonly<
   terminal: {
     title: "Connect your terminal",
     asked:
-      "Your terminal asked to join your crib as you. Only go on if you just ran cribbit on this computer.",
+      "Your terminal asked to join your crib as you. Only go on if you just ran punktown on this computer.",
     back: "You're signed in. Head back to your terminal.",
     failed: "That didn't go through. Try again.",
   },
   desktop: {
-    title: "Sign in the Cribbit app",
+    title: "Sign in the PunkTown app",
     asked:
-      "The Cribbit app asked to sign in as you. Only go on if you just pressed Continue with Google in it, on this computer.",
-    back: "You're signed in. Head back to the Cribbit app.",
+      "The PunkTown app asked to sign in as you. Only go on if you just pressed Continue with Google in it, on this computer.",
+    back: "You're signed in. Head back to the PunkTown app.",
     failed: "That didn't go through. Try again.",
   },
   extension: {
-    title: "Sign in Cribbit's extension",
+    title: "Sign in PunkTown's extension",
     asked:
-      "Cribbit's extension asked to sign in as you. Only go on if you just pressed Continue with Google in it, in this browser.",
-    back: "You're signed in. Open Cribbit from your browser's toolbar.",
+      "PunkTown's extension asked to sign in as you. Only go on if you just pressed Continue with Google in it, in this browser.",
+    back: "You're signed in. Open PunkTown from your browser's toolbar.",
     failed:
-      "The extension didn't answer. Check Cribbit's extension is on in this browser, then try again.",
+      "The extension didn't answer. Check PunkTown's extension is on in this browser, then try again.",
   },
 };
 
@@ -65,14 +65,14 @@ const textFor = (app: AskingApp, progress: Progress): CardText => {
 };
 
 const broken: CardText = {
-  title: "Connect to Cribbit",
-  lede: "This link didn't come from Cribbit on this computer. Start signing in there again for a fresh one.",
+  title: "Connect to PunkTown",
+  lede: "This link didn't come from PunkTown on this computer. Start signing in there again for a fresh one.",
   note: "",
   action: null,
 };
 
 const unavailable: CardText = {
-  title: "Connect to Cribbit",
+  title: "Connect to PunkTown",
   lede: "Signing in isn't set up on this build yet.",
   note: "",
   action: null,

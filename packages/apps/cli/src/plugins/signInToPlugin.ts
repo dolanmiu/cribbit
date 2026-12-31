@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { type PluginLogins, type SignInReturn, signInThrough } from "@cribbit/crib/plugins";
+import { type PluginLogins, type SignInReturn, signInThrough } from "@punktown/crib/plugins";
 
 import { answer, sameCode } from "../account/loopback";
 

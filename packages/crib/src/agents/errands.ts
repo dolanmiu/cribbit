@@ -1,5 +1,5 @@
-import type { AgentErrand } from "@cribbit/models";
-import { limits } from "@cribbit/models";
+import type { AgentErrand } from "@punktown/models";
+import { limits } from "@punktown/models";
 
 import { errandAt } from "../ground/places/errandSpot";
 import type { Destination, Neighbour, ToolPlace } from "../ground/places/toolPlaces";

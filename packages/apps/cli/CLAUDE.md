@@ -2,9 +2,9 @@
 
 The CLI is a Node.js ESM executable rendered with Ink. It is one of a crib's
 runners: it signs in, moves a critter in for the checkout it runs in, and runs
-that critter with `@cribbit/crib`, as a browser tab runs the household. Keep
+that critter with `@punktown/crib`, as a browser tab runs the household. Keep
 terminal-specific input/output here and share only platform-neutral code
-(`@cribbit/crib`, `@cribbit/models`). Do not import browser components or
+(`@punktown/crib`, `@punktown/models`). Do not import browser components or
 Three.js into the CLI.
 
 ## Layout
@@ -19,13 +19,13 @@ Three.js into the CLI.
   given, run. Someone can be in several cribs, so `crib/chooseCrib` picks the
   one `--crib` names, their only one, or the one the checkout's critter
   already lives in, and otherwise stops at `whichCrib`, listing them, rather
-  than guess. `cribbit plugins` reads the plugins of every crib they're in,
+  than guess. `punktown plugins` reads the plugins of every crib they're in,
   since a sign-in belongs to a plugin's address, not to a crib. Everything it reaches outside itself comes in as
   `TerminalServices`, so tests use fakes.
-- `crew/` runs the checkout's crew (`--crew`, `crewOf` in `@cribbit/crib`):
-  `startCrewmate` (shared in `@cribbit/crib/agents`, which the desktop app
+- `crew/` runs the checkout's crew (`--crew`, `crewOf` in `@punktown/crib`):
+  `startCrewmate` (shared in `@punktown/crib/agents`, which the desktop app
   runs its crews with too) hosts the crib's tools for one critter and runs
-  its task runner, and `worktreesOf` (shared in `@cribbit/crib/agents`, reaching the
+  its task runner, and `worktreesOf` (shared in `@punktown/crib/agents`, reaching the
   computer through `terminalMachine`, which does each with Node) gives a
   crewmate's each task a git worktree under
   `configDir/worktrees/<home>`, on a branch of its own, removing it after
@@ -34,7 +34,7 @@ Three.js into the CLI.
   drops detached commits). The crew's git commands for the checkout run
   one at a time (`oneAtATime`), since worktrees made at once can fail, and
   a task taken up again carries on in the worktree or on the branch its
-  last try left. A checkout's `.cribbit/worktrees.json` (`worktreeSetup`)
+  last try left. A checkout's `.punktown/worktrees.json` (`worktreeSetup`)
   sets each new worktree up first, one at a time: files to copy in,
   commands to run, and whether the work starts from the checkout or the
   remote's default branch. The brief names what a crewmate shares and must leave
@@ -43,7 +43,7 @@ Three.js into the CLI.
   variables that point it at one repository (`home/gitEnvironment`), so a
   terminal started from a git hook can't send their work elsewhere. Each
   report starts with what git shows the task did (`gitFacts` in
-  `@cribbit/crib/agents`): the commits
+  `@punktown/crib/agents`): the commits
   on each branch, and what was left uncommitted. The checkout's own critter
   has `checkoutPlace` for that, which measures the checkout and changes
   nothing, since it works in the checkout itself. `terminalSession` starts one crewmate per critter, on one
@@ -54,14 +54,14 @@ Three.js into the CLI.
   finds the one open already. `checkoutPlace` measures each task through the shared
   `checkoutPlaceOf`, which the desktop app uses too, and keeps a checkpoint of the
   checkout before and after each task (`checkpointsIn`, shared in
-  `@cribbit/crib/agents`: a commit of the whole working tree, made with a
-  scratch index, under `refs/cribbit/tasks/`), and `undoIn` takes a task's
+  `@punktown/crib/agents`: a commit of the whole working tree, made with a
+  scratch index, under `refs/punktown/tasks/`), and `undoIn` takes a task's
   changes back from them when someone asks, only where nothing since would be
   lost, and the shared `mergeIn` merges accepted work's pull request with
   `gh`. They reach git and files through `terminalMachine`, and their tests
   live here, since they run real git.
 - `agents/` is how the terminal starts an AI agent. Running a task with it is
-  shared with the desktop app, in `@cribbit/crib/agents` (`runAcpTask`,
+  shared with the desktop app, in `@punktown/crib/agents` (`runAcpTask`,
   `createTaskRunner`, `knownAgents`), as a client of the Agent Client
   Protocol, so any ACP agent and provider works. `agentChoice` picks the agent
   from the environment and `--agent`, and `launchAgent` starts it in the
@@ -78,18 +78,18 @@ Three.js into the CLI.
   runner on it (`turnsOnThisComputer`): a file per turn in the config
   folder's `agent-turns`, named for the process holding it, taken while a
   `counting` directory locks out the rest, up to `agents.json`'s `atOnce`
-  (`cribbit agents limit`, run by `agentsCommand`). A turn whose process has
+  (`punktown agents limit`, run by `agentsCommand`). A turn whose process has
   ended is freed by the next runner to count.
 - `spending/` keeps what this computer's agents cost, for the shared
-  `ledgerIn` (`@cribbit/crib/spending`), in the config folder's `spending`, a
+  `ledgerIn` (`@punktown/crib/spending`), in the config folder's `spending`, a
   file to a month that every runner here appends to, and `spendingCommand`
-  adds one up for `cribbit spending`.
+  adds one up for `punktown spending`.
 - `keys/` keeps the API keys someone added, whole, in the config folder's
   `agent-keys.json`, which the desktop app shares. `keyFile` lists them
   without the keys themselves, and only `environmentWith` reads one, as its
   agent starts. `askSecret` takes a new one unseen or piped in, and never as
   an argument, which the shell would keep in its history.
-- The crib's own tools for an agent live in `@cribbit/crib/tools`, shared
+- The crib's own tools for an agent live in `@punktown/crib/tools`, shared
   with the desktop app, and the terminal hosts them itself, over its own
   connection to the crib. `agents/toolsListener` listens on `127.0.0.1` for
   the bridge each task's agent starts (`toolsBridge`, run by the terminal's
@@ -97,8 +97,8 @@ Three.js into the CLI.
   serves each one its own MCP server over a `lineTransport`;
   `terminalSession` hands the bridge to every task and stops listening as
   it stops. `mcp/serveCribTools` serves the same tools over stdio as
-  `cribbit mcp`, signed in from the terminal's own session, for anyone
-  wiring Cribbit into an agent by hand.
+  `punktown mcp`, signed in from the terminal's own session, for anyone
+  wiring PunkTown into an agent by hand.
 - `account/` signs the terminal in. `startBrowserSignIn` listens on
   `127.0.0.1` for the web app's `/connect` page to post back Google's ID token,
   and `TerminalAccounts` signs in to Firebase with it. `fileSession` is the
@@ -106,8 +106,8 @@ Three.js into the CLI.
 - `home/checkout.ts` finds the checkout's top folder and this computer's id,
   kept in `configDir/machine-id`, which the desktop app reads too; its
   critter (home, name and species) comes from `checkoutCritter` in
-  `@cribbit/crib`.
-- `crib/` is the terminal as a runner: `moveIn` (from `@cribbit/crib/firestore`)
+  `@punktown/crib`.
+- `crib/` is the terminal as a runner: `moveIn` (from `@punktown/crib/firestore`)
   writes the checkout's critter once, `runCrib` carries out `runnerDuties` for a
   `cli` runner offering only the checkout's home, and the shared
   `createTaskRunner` works through the critter's tasks with its agent while
@@ -119,7 +119,7 @@ Three.js into the CLI.
   waits for the crib to show the last one over, then for any break the critter
   took (`onBreak`), looking again every couple of seconds while it's away.
   `hookRefresher` follows the crib's furniture, boards and notes for the
-  crib's `createHookAsker` (`@cribbit/crib/agents`), which keeps the hooks
+  crib's `createHookAsker` (`@punktown/crib/agents`), which keeps the hooks
   the critter wired up current: when one is due (`hooksDue`), it queues the
   agent a task to look it up again. Each is an agent's turn and costs
   tokens, so it asks at most once per hook per `everyMinutes`, only while
@@ -146,19 +146,19 @@ the `VITE_FIREBASE_*` values in, from the environment or the web app's
 workflow passes them from the repository's variables. `npm run dev` reads the
 web app's `.env.local` too. To try it against the emulators, run
 `npm run emulators`, the web app with `VITE_FIREBASE_EMULATORS=true`, and the
-CLI with `VITE_FIREBASE_EMULATORS=true CRIBBIT_WEB_URL=<web app URL>` and a
-scratch `CRIBBIT_CONFIG_DIR`.
+CLI with `VITE_FIREBASE_EMULATORS=true PUNKTOWN_WEB_URL=<web app URL>` and a
+scratch `PUNKTOWN_CONFIG_DIR`.
 
-`cribbit mcp` writes only MCP to stdout; anything for a person goes to
+`punktown mcp` writes only MCP to stdout; anything for a person goes to
 stderr.
 
 ## Testing
 
 Test the Ink screen with `ink-testing-library`, and the session against the
-fake Firestore from `@cribbit/crib/testing/fakeFirestore`. Test the ACP
+fake Firestore from `@punktown/crib/testing/fakeFirestore`. Test the ACP
 client against an in-process agent made with the SDK's `agent()` builder, so
 it speaks the real protocol without starting a model; tests never run a real
-agent or spend an API key. The crib's tools are tested in `@cribbit/crib`;
+agent or spend an API key. The crib's tools are tested in `@punktown/crib`;
 test the terminal's listener through the real bridge. CLI tests run in the
 `node` environment (`// @vitest-environment node`), since they use real
 sockets and files.
@@ -168,15 +168,15 @@ against the Firebase emulators, with `e2e/scriptedAgent.ts` as its agent: an
 ACP agent with a fixed plan, so no AI and no API key. The scripted agent asks
 before it acts, commits, and starts programs that outlive it unless the
 terminal stops them, and the tests check the checkout, its worktrees and every
-process afterwards. `npm run test:e2e --workspace cribbit` builds the
-terminal into `e2e/dist` for the emulators' `demo-cribbit` project, starts
+process afterwards. `npm run test:e2e --workspace punktown` builds the
+terminal into `e2e/dist` for the emulators' `demo-punktown` project, starts
 the emulators, and runs them; it needs Java, and ports 8080 and 9099 free.
 Add a test there for anything that only shows in a real process or real git.
 
 ## Publishing
 
-The package is published to npm as `cribbit`, so its workspace name is
-`cribbit` rather than `@cribbit/cli`. Because it is published, it declares its
+The package is to be published to npm as `punktown`, so its workspace name is
+`punktown` rather than `@punktown/cli`. Because it is published, it declares its
 own runtime dependencies even when the root also declares them, and bundles the
 workspace packages it imports. Publishing a GitHub release runs
 `.github/workflows/npm-publish.yml`; bump `version` here to match the release

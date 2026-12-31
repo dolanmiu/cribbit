@@ -1,14 +1,14 @@
-# The stack the suite runs against: Cribbit's Firebase emulators, serving the
+# The stack the suite runs against: PunkTown's Firebase emulators, serving the
 # e2e build of the web app through the Hosting emulator exactly as production
 # serves it.
 #
-# Every port is published on the IPv4 loopback only, and on a port of Cribbit's
+# Every port is published on the IPv4 loopback only, and on a port of PunkTown's
 # own, so the stack can run beside `npm run emulators`, a dev server and other
 # projects' e2e stacks. The project is named for the same reason: left to the
 # folder's name, it would share theirs, and stopping one stack would stop the
 # other.
 
-name: cribbit-e2e
+name: punktown-e2e
 
 services:
   firebase-emulators:

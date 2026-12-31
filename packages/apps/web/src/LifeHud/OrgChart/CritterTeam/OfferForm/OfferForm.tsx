@@ -1,9 +1,9 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Field, FieldLabel } from "@cribbit/core/ui/components/field";
-import { hireStanding, whyNotHire } from "@cribbit/crib";
-import { hireSettings } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { Field, FieldLabel } from "@punktown/core/ui/components/field";
+import { hireStanding, whyNotHire } from "@punktown/crib";
+import { hireSettings } from "@punktown/models";
 
 import type { CritterHires, InhabitedCrib } from "../../../../crib/cribSnapshot";
 import { nameIn } from "../hireWords";
@@ -38,11 +38,11 @@ const whyNobody = (
   const withAgents = critters.filter(({ home }) => home !== null);
 
   if (!withAgents.some(({ id }) => id === manager)) {
-    return `${name} has no agent, so it can't take on a team. Run cribbit in a checkout to bring one that can.`;
+    return `${name} has no agent, so it can't take on a team. Run punktown in a checkout to bring one that can.`;
   }
 
   return withAgents.length === 1
-    ? `${name} is the only one with an agent. Run cribbit in another checkout to bring it some company.`
+    ? `${name} is the only one with an agent. Run punktown in another checkout to bring it some company.`
     : `Everyone who could work for ${name} does already, or has it working for them.`;
 };
 

@@ -33,7 +33,7 @@ export const viewSettings = {
  */
 export type ViewDocument = {
   /**
-   * The recipe, as JSON (`viewSpec` in `@cribbit/crib/views`). It's kept as
+   * The recipe, as JSON (`viewSpec` in `@punktown/crib/views`). It's kept as
    * text because it nests deeper than Firestore allows, and is checked
    * whenever it's read.
    */
@@ -69,7 +69,7 @@ export type ViewTrouble = (typeof viewTroubles)[number];
  * large, so only someone with the piece open follows it.
  */
 export type ViewReadingDocument = {
-  /** What each block draws, as JSON (`BlockReading`s in `@cribbit/crib/views`). */
+  /** What each block draws, as JSON (`BlockReading`s in `@punktown/crib/views`). */
   readonly blocks: string;
   readonly readAt: Timestamp;
   /** When it was last tried, which is later than `readAt` while there's trouble. */

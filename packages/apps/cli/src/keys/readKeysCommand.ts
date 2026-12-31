@@ -1,4 +1,4 @@
-import { keyedAgents } from "@cribbit/crib/keys";
+import { keyedAgents } from "@punktown/crib/keys";
 
 import type { KeysAction } from "./keysCommand";
 
@@ -7,13 +7,14 @@ const agents = new Intl.ListFormat("en-GB", { type: "disjunction" }).format(
 );
 
 const wrong = {
-  add: `Say which agent it's for (${agents}) and what to call it: cribbit keys add claude Work`,
-  quota: "Say which key, and its quota: cribbit keys quota Work 20, or cribbit keys quota Work off",
-  first: "Say which key: cribbit keys first Work",
-  remove: "Say which key: cribbit keys remove Work",
+  add: `Say which agent it's for (${agents}) and what to call it: punktown keys add claude Work`,
+  quota:
+    "Say which key, and its quota: punktown keys quota Work 20, or punktown keys quota Work off",
+  first: "Say which key: punktown keys first Work",
+  remove: "Say which key: punktown keys remove Work",
 } as const;
 
-/** Reads `cribbit keys`' arguments, or says what's wrong with them. A name needs no quotes, as a task doesn't. */
+/** Reads `punktown keys`' arguments, or says what's wrong with them. A name needs no quotes, as a task doesn't. */
 export const readKeysCommand = (args: readonly string[]): KeysAction | string => {
   const [action, ...rest] = args;
 
@@ -35,6 +36,6 @@ export const readKeysCommand = (args: readonly string[]): KeysAction | string =>
     case "remove":
       return rest.length === 0 ? wrong[action] : { action, name: rest.join(" ") };
     default:
-      return "Say what to do: cribbit keys, or cribbit keys add, quota, first or remove.";
+      return "Say what to do: punktown keys, or punktown keys add, quota, first or remove.";
   }
 };

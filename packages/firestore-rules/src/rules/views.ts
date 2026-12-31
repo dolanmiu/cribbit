@@ -5,7 +5,7 @@ import {
   type ViewAskDocument,
   type ViewDocument,
   type ViewReadingDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   anyOf,

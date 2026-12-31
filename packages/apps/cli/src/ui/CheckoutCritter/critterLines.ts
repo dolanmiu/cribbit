@@ -5,8 +5,8 @@ import {
   needOrder,
   needSpecs,
   type RunningCrib,
-} from "@cribbit/crib";
-import type { AgentStatus } from "@cribbit/models";
+} from "@punktown/crib";
+import type { AgentStatus } from "@punktown/models";
 
 import type { Checkout } from "../../home/checkout";
 import { doingOf } from "../doingOf";

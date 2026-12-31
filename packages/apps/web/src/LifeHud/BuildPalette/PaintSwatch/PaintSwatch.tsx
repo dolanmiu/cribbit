@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
-import { ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import type { Paint } from "@cribbit/models";
+import { ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import type { Paint } from "@punktown/models";
 
 import { paintLooks } from "../../../town/look/paints";
 

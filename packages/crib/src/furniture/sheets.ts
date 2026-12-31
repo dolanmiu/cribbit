@@ -1,4 +1,4 @@
-import { type KeptElsewhere, limits, sheetSettings } from "@cribbit/models";
+import { type KeptElsewhere, limits, sheetSettings } from "@punktown/models";
 
 import type { StandingPiece } from "../runningCrib";
 import type { QueuedTask } from "../runningCrib";
@@ -46,7 +46,7 @@ export const sheetProblem = ({ title, text }: { title: string; text: string }): 
  * id and the tools to use, so any agent can take it from the title.
  */
 export const fileCopyTitle = (pieceId: string, where: string): string => {
-  return `${filingCopy(pieceId)}${where}, copying it here with the cribbit tools`;
+  return `${filingCopy(pieceId)}${where}, copying it here with the punktown tools`;
 };
 
 /** How every task asking to file a copy in piece `pieceId` starts, whatever the page. */
@@ -56,7 +56,7 @@ const filingCopy = (pieceId: string): string => {
 
 /** The task that asks a critter's agent to copy sheet `sheetId` again, the way it was copied. */
 export const copySheetAgainTitle = (sheetId: string): string => {
-  return `Copy the note ${sheetId} again from where it's kept, with the cribbit tools`;
+  return `Copy the note ${sheetId} again from where it's kept, with the punktown tools`;
 };
 
 /**

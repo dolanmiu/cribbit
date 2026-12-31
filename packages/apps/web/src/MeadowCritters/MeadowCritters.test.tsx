@@ -2,8 +2,8 @@ import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { cloneElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { distance, isAfloat, seatAt, standAt } from "@cribbit/crib/ground";
-import { island } from "@cribbit/crib/testing/sampleTown";
+import { distance, isAfloat, seatAt, standAt } from "@punktown/crib/ground";
+import { island } from "@punktown/crib/testing/sampleTown";
 
 import { named, namedLike } from "../sceneQueries.test-utils";
 import {

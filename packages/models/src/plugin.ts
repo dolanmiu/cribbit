@@ -6,7 +6,7 @@ import type { DocumentSchema, Timestamp } from "./schema";
  * The pieces a plugin's tools can be used at. A critter walks to one before
  * its agent's tool runs, so a plugin belongs somewhere: a calendar's tools at
  * the calendar, an inbox's at the letterbox. The catalogue says what each is
- * for (`tools` in `@cribbit/crib`'s `furnitureSpecs`).
+ * for (`tools` in `@punktown/crib`'s `furnitureSpecs`).
  */
 export const pluginPieces = [
   "calendar",

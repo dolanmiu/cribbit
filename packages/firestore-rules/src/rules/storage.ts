@@ -7,7 +7,7 @@ import {
   collections,
   limits,
   type SheetDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { anyOf, field, incoming, signedInUid, stampedNow, unchanged } from "./conditions";
 import { createContentRules } from "./contentRules";

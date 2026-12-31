@@ -1,4 +1,4 @@
-import { hireStanding, type StoredHire } from "@cribbit/crib";
+import { hireStanding, type StoredHire } from "@punktown/crib";
 
 import { settled, type Spread, spread } from "./spread";
 

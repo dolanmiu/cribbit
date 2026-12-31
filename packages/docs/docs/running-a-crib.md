@@ -7,12 +7,12 @@ title: Running a crib
 
 A crib is shared: everyone in it, on every computer they open it on, sees the same critters, the
 same clock and the same walls. Something has to run those critters, which today means living through their needs, and soon
-means running the agents behind them. Cribbit gives each crib one of two homes for that work.
+means running the agents behind them. PunkTown gives each crib one of two homes for that work.
 
 | Crib       | Where the critters run                               | When time passes            |
 | ---------- | ---------------------------------------------------- | --------------------------- |
 | **Local**  | On the computers of everyone in the crib, shared out | Only while someone is there |
-| **Hosted** | On Cribbit's servers                                 | Always, even with nobody in |
+| **Hosted** | On PunkTown's servers                                | Always, even with nobody in |
 
 Every crib starts local. Hosting costs money to run, so it needs a subscription. The crib's owner
 chooses on the Options dialog's Crib page, which offers hosting only while their account carries
@@ -21,8 +21,8 @@ billing exists, the claim is handed out by hand (see [Trying it out](#trying-it-
 
 ## Runners
 
-Every copy of Cribbit open on a crib is a **runner**: a browser tab, the terminal app, the desktop
-app for each checkout it runs, or Cribbit's server for a [hosted crib](#hosted-cribs). A runner
+Every copy of PunkTown open on a crib is a **runner**: a browser tab, the terminal app, the desktop
+app for each checkout it runs, or PunkTown's server for a [hosted crib](#hosted-cribs). A runner
 writes itself into the crib
 (`cribs/{cribId}/runners/{runnerId}`) and beats every 20 seconds. It counts as alive for 90
 seconds after its last beat. Nobody has to announce that a runner has gone: when a laptop sleeps,
@@ -82,10 +82,10 @@ a **home**, and only a runner offering the same home may run it. The rules check
 claim.
 
 - **No home** (`null`): any browser tab can run the critter. The sample household lives here.
-- **A checkout**: running `cribbit` in a checkout, or adding it to the desktop app, moves a critter
+- **A checkout**: running `punktown` in a checkout, or adding it to the desktop app, moves a critter
   in for it, and only a terminal in that checkout or the desktop app on that computer runs it. The
   home is a hash of the computer's id and the checkout's path, so it says nothing about either. It
-  is also the critter's id, so running `cribbit` there again finds the same critter. The desktop
+  is also the critter's id, so running `punktown` there again finds the same critter. The desktop
   app reads the same computer id the terminal keeps, so the two find the same critter for a
   checkout, and whichever arrived first runs it.
 
@@ -111,7 +111,7 @@ A terminal can't show Google's sign-in, so it borrows the web app's:
 The page only ever posts to `127.0.0.1` and asks the person to press the button themselves, so a
 link from elsewhere can't sign a terminal in quietly. It still trusts the program listening on that
 port, the same as any command-line sign-in that goes through the browser, so the page asks the
-person to go on only if they just ran `cribbit`.
+person to go on only if they just ran `punktown`.
 
 The desktop app signs in the same way, since Google turns sign-in away inside an app's own web
 view. Its Rust side does the listening, and adds `app=desktop` to the page's address so the page
@@ -141,7 +141,7 @@ moment, so the meadow waits where it was left.
 
 The next runner to arrive finds the clock stopped and starts it again from the minute it stopped
 at. Coming back after a week replays only the minutes that were lived, never the week. A hosted
-crib uses the same clock, kept by Cribbit's servers, so its time never stops.
+crib uses the same clock, kept by PunkTown's servers, so its time never stops.
 
 The crib also stores its owner's time zone, as `timeZone`, which only the owner may change. The
 owner's meadow writes it when they open the crib in a different one, so the daylight every player
@@ -187,7 +187,7 @@ work in, and each runs one task at a time for each checkout. Anyone in the crib 
 can only be changed by the runner holding it, through the same lease check as every other write
 for a critter.
 
-A task is queued from the terminal (`cribbit "…"`) or from the meadow, where the selected critter's
+A task is queued from the terminal (`punktown "…"`) or from the meadow, where the selected critter's
 card has a Tasks view: anyone in the crib can give any critter work there, and it goes to the back
 of that critter's queue. An agent can queue work too, through the
 [crib's tools](./crib-tools.md#sharing-work-out): the task names the critter whose agent asked for
@@ -236,7 +236,7 @@ and kept by the rules, and carried over to work sent back or tried again. Its ru
 branch of its own, and once the agent has finished, asks the place it worked to deliver it
 (`Workplace.deliver`, from `workIn`): the runner pushes the branch and opens a pull request with
 `gh`, or finds the one an earlier try opened. The terminal and the desktop app both do the work in a
-worktree of its own (`worktreesOf` from `@cribbit/crib/agents`, `ownPlace` sending the checkout's
+worktree of its own (`worktreesOf` from `@punktown/crib/agents`, `ownPlace` sending the checkout's
 own critter's work there), from the remote's default branch. The report says what came of it, and
 the pull request's address is left as the task's keepsake (`pullRequestKeepsake`), written by the
 runner as the person running it. Work that failed is never delivered. A runner with nowhere apart to
@@ -251,7 +251,7 @@ It waits until the critter has no work in hand, and starts none until the undo i
 taking work back changes files where the critter works. How is up to the runner (`undo` in its
 options): the terminal and the desktop app take it back from the checkpoints they kept around the
 task (see [taking a task back](./cli.md#taking-a-task-back)), both with `undoIn` from
-`@cribbit/crib/agents`, and any other runner answers that only they can.
+`@punktown/crib/agents`, and any other runner answers that only they can.
 Tasks stored before this lack `undo`, which reads as `null`, and each write fills it in.
 
 The crib's owner can have accepted work's pull request merged too (`mergeOnAccept` on the crib,
@@ -262,7 +262,7 @@ server's time; the rules hold the ask to that write. Only the computer that open
 has `gh` signed in for it, so the runner holding the critter merges it and answers (`createMerging`,
 `answerMerge`), once, keeping who asked and when. Merging changes nothing where the critter works,
 so its work carries on meanwhile. The terminal and the desktop app both merge with `mergeIn` from
-`@cribbit/crib/agents`: it finds the pull request for the task's branch (`branchOf`), merges it the
+`@punktown/crib/agents`: it finds the pull request for the task's branch (`branchOf`), merges it the
 repository's first way in GitHub's order with its branch left as it is (or into its merge queue,
 which the answer says), and leaves one already merged or closed alone. A merge GitHub refuses, or
 one the owner turned the setting off before, leaves the work accepted, and the answer says why; any
@@ -357,7 +357,7 @@ A chat on the bench is two agents talking. When a critter run by a terminal or t
 off for a chat, its runner asks another critter whose agent is running, done with its work, in
 no other chat and with calls left for the day (`chatPartners`), the one it chatted with longest ago
 first. A critter can also [choose to chat](#a-critters-own-time) in its own time, and says its first
-line as it starts. Both runners do this with the same `startChatter` in `@cribbit/crib/agents`. The pair keep one document in the
+line as it starts. Both runners do this with the same `startChatter` in `@punktown/crib/agents`. The pair keep one document in the
 crib's `chats` collection, started over for each chat. The critters take turns, the one who started
 first: whenever it's its critter's turn, each runner asks its own agent for the next line
 (`chatPrompt`), telling it what the two have finished lately so they talk about the household's real
@@ -409,21 +409,21 @@ The agent is any program that speaks the
 checkout for each task, gives it the task's title as its prompt, and shows each step it takes. It
 asks the person before every step the agent wants permission for. See the [CLI](./cli.md#agents)
 for which agents it can run. The desktop app runs tasks the same way, with the same code
-(`createTaskRunner` and `runAcpTask` in `@cribbit/crib/agents`), and asks in the meadow.
+(`createTaskRunner` and `runAcpTask` in `@punktown/crib/agents`), and asks in the meadow.
 
 ### The desktop app
 
 The desktop app runs the critters of checkouts on its computer, as a terminal in each would. On the
 Crib page, under **Checkouts on this computer**, **Add a checkout…** asks for a folder; choosing
-one inside a checkout finds its top, as running `cribbit` there would. The checkout's critter moves
+one inside a checkout finds its top, as running `punktown` there would. The checkout's critter moves
 in, and the app becomes its runner: a `desktop` runner offering the checkout's home and room for its
 crew, beside the window's own runner for the critters with no home. Each checkout is a runner of
 its own, so several run at once and each takes its own critters.
 
 Each checkout houses one critter until its row's **−** and **+** set a crew, up to eight, as
-`cribbit --crew` does in a terminal (`crewOf`). The crew is remembered with the checkout, and
+`punktown --crew` does in a terminal (`crewOf`). The crew is remembered with the checkout, and
 changing it starts the crew again, so it waits while any of them has work in hand. Each crewmate
-moves in and works as the terminal's do, with the same `startCrewmate` from `@cribbit/crib/agents`:
+moves in and works as the terminal's do, with the same `startCrewmate` from `@punktown/crib/agents`:
 the checkout's own critter in the checkout, and the rest in a git worktree of each task's own
 (`worktreesOf`), in the folder beside the terminal's files where the terminal keeps its crew's.
 
@@ -437,7 +437,7 @@ the person's environment, so the agent is started with their login shell's inste
 agent asks in the meadow, on its critter's card.
 
 **Agents at once** caps how many agents work together on this computer, across every checkout the
-app runs and every terminal there. It's the same limit as `cribbit agents limit` (see
+app runs and every terminal there. It's the same limit as `punktown agents limit` (see
 [the CLI](./cli.md#how-many-agents-work-at-once)), kept in the terminal's `agents.json`. Each task
 takes a turn from the terminal's `agent-turns` folder before its agent starts, through the app's
 Rust side, and gives it back as it ends. Past the limit, a task stays queued, and its critter says
@@ -454,14 +454,14 @@ and ends what's left a few seconds later, as the terminal's keeper does.
 
 Each task's report starts with what git shows it did, as the terminal's does (see
 [the CLI](./cli.md#give-it-a-task)): the commits it made and the files it left uncommitted. Both
-measure it with the same `checkoutPlaceOf` from `@cribbit/crib/agents`, given git; the app runs git
+measure it with the same `checkoutPlaceOf` from `@punktown/crib/agents`, given git; the app runs git
 through its Rust side (`run_git`), in the person's login environment, without the variables that
 point git at one repository. It keeps no checkpoints around a task yet, so it can't take one back.
 
 Work asking for a pull request is done in a worktree of its own, as the terminal does it, in the
 same folder beside the terminal's files, so either can carry on a task the other left there. Both
 keep worktrees with the same `worktreesOf`, which reaches the computer only through a `Machine`: git,
-`gh`, files, and the setup commands of `.cribbit/worktrees.json`. The app's Rust side does each of
+`gh`, files, and the setup commands of `.punktown/worktrees.json`. The app's Rust side does each of
 them (`run_git`, `run_gh`, `path_exists`, `read_text`, `copy_path`, `same_file`), and runs setup
 commands as it runs agents, each leading a process group of its own.
 
@@ -470,32 +470,32 @@ The desktop app's agents get the crib's own tools, as the terminal's do (see
 (see [Chats](#chats) and [Hooks](#hooks)). They get the crib's plugins too (see
 [the CLI](./cli.md#plugins)), signed in to as the terminal's are: the app reads and refreshes the
 same `plugin-logins.json` (`read_plugin_logins`, `write_plugin_logins`), so a plugin signed in to
-with `cribbit plugins sign-in` works in the app as well, and one that needs signing in is left out
+with `punktown plugins sign-in` works in the app as well, and one that needs signing in is left out
 and said so once. The app's Plugins page signs in to one, or out of it, as
-`cribbit plugins sign-in` does: the Rust side listens on `127.0.0.1` for the browser to come back
+`punktown plugins sign-in` does: the Rust side listens on `127.0.0.1` for the browser to come back
 (`listen_for_plugin_sign_in`), the plugin's sign-in page opens in the person's browser, and the
 window trades what comes back for tokens with the shared `signInThrough`
-(`@cribbit/crib/plugins`). A plugin's servers send no CORS a web view would need, so the window
+(`@punktown/crib/plugins`). A plugin's servers send no CORS a web view would need, so the window
 reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side.
 
 Under **Beyond their tasks**, the Crib page's checkouts can be kept out of chats and refreshes, as
 the terminal's `--no-chats` and `--no-refresh` do, since each is an agent's turn that costs tokens.
-The choice is this computer's, kept in the window's storage (`cribbit:beyondTasks`), and changes
+The choice is this computer's, kept in the window's storage (`punktown:beyondTasks`), and changes
 the running checkouts at once, cutting no task short.
 
 **API keys** lists the keys the computer's agents use, its terminals' too, with a bar for how much of
 its quota for the month each has used. An agent uses its first key until the quota is gone, then the
 next, and with none left its tasks wait (see
-[the CLI](./cli.md#several-api-keys-each-with-a-quota)). `keyRing` in `@cribbit/crib/keys` chooses,
+[the CLI](./cli.md#several-api-keys-each-with-a-quota)). `keyRing` in `@punktown/crib/keys` chooses,
 going by the same files as **Cost in**. A key passes through the window once, as you add it. From then
 on the window only names the key an agent is to use, and the app's Rust side puts it in that agent's
 environment as it starts.
 
 **Cost in** this month adds up what every agent on the computer has cost, its terminals' included,
-split by agent, by API key, by critter or by what each call was for. It's what `cribbit spending` says (see
+split by agent, by API key, by critter or by what each call was for. It's what `punktown spending` says (see
 [the CLI](./cli.md#what-your-agents-cost)), read from the same files through the app's Rust side.
 `startCrewmate` meters every call its critter's agent makes (`metered` in
-`@cribbit/crib/spending`), so the small ones, such as chats, count beside the tasks. None of it
+`@punktown/crib/spending`), so the small ones, such as chats, count beside the tasks. None of it
 goes to the crib: a task's own cost is there for the household to see, but the computer's bill is
 its person's.
 
@@ -520,7 +520,7 @@ the runner holding it stands in: it asks the sample question (`ask`), and once s
 lets the critter stop waiting (`settle`). There's no agent to pass the answer on to, so the answer
 ends its waiting task itself, in the same transaction: done if allowed, failed if not. That keeps
 every write within what its writer may already do, so it works in a hosted crib too, where
-Cribbit's server may change a critter it holds but not a task.
+PunkTown's server may change a critter it holds but not a task.
 
 ### Looking finished work over
 
@@ -647,7 +647,7 @@ so every call comes to it first (`createErrands`):
 1. It picks where the tool is used (`toolPlaceAt`): the nearest piece of the right kind that a
    critter can stand at and nobody else is using, or the work yard's own.
 2. It plans the walk from wherever the critter has got to, round the walls and furniture, with the
-   same path-finding the meadow draws (`@cribbit/crib/ground`), which says how long it takes.
+   same path-finding the meadow draws (`@punktown/crib/ground`), which says how long it takes.
 3. It writes the critter's `errand`: what the tool is called, the spot, and the seconds to get there.
    `workingAt` holds the piece's id. Every player's meadow walks the critter there to arrive on time
    (`arrivingIn`), however far away it was on their screen.
@@ -757,7 +757,7 @@ asks for the rest to stop, and each of those does the same for its own parts. A 
 left behind goes back in the queue if it has parts, rather than fail, since the parts carry on
 without it.
 
-`delegationSettings` in `@cribbit/models` holds the limits: 20 parts to a job, and work handed down
+`delegationSettings` in `@punktown/models` holds the limits: 20 parts to a job, and work handed down
 4 times. Tasks stored before this lack `partOf` and `instructions`, which read as `null`, and each
 write fills them in.
 
@@ -806,7 +806,7 @@ column holds. Clicking the board in Live mode writes it out in full, with whose 
 card. Players read it there; to change it, they ask a critter from its card. Taking the board away
 takes its cards with it.
 
-A board can be kept somewhere else, such as a Notion database, and copied here. Cribbit never
+A board can be kept somewhere else, such as a Notion database, and copied here. PunkTown never
 reaches Notion itself and keeps no sign-in for it: a critter's agent reads the board there with its
 own tools, such as a Notion plugin, and copies it onto the crib's board whole (`copy_board`),
 recording where it's kept (`keptIn`), how it copied it and how often to copy it again. The copy
@@ -852,7 +852,7 @@ colour (`cribs/{cribId}/plans/main`). Everyone looking works the rest out for th
 every time: the shore, walls, doors, roofs, arches and what grows round them. So a stroke of building
 is a tiny write, and the buildings can be improved without changing anything stored.
 
-Runners work out what matters to a walk from the same plan, in `@cribbit/crib/ground`: which walls are
+Runners work out what matters to a walk from the same plan, in `@punktown/crib/ground`: which walls are
 in the way, where the doors are, and what's land and what's sea. The household's own things (desks,
 the task board, the picnic table) are laid out on whatever land there is by `yardOf`, which gives each
 its own liking for every plot. Building on one plot moves the thing that stood there and hardly
@@ -879,7 +879,7 @@ links, which the rules insist on too.
 ### Treasures
 
 The crib keeps two tallies, in `tallies/main`: tasks done, and finished work looked over. Each
-treasure turns up when one of them reaches its milestone (`treasureFinds` in `@cribbit/models`).
+treasure turns up when one of them reaches its milestone (`treasureFinds` in `@punktown/models`).
 Counting care as well as work means looking work over finds treasures too, not only getting more
 done.
 
@@ -900,7 +900,7 @@ whose task was counted last.
 
 ## Tuning
 
-Every interval and limit above lives in `runnerSettings` in `@cribbit/models`, each documented
+Every interval and limit above lives in `runnerSettings` in `@punktown/models`, each documented
 with what it trades. Shorter intervals cost more writes from every open tab; longer ones make
 handovers slower and leave the clock running longer after everyone has gone. Today one tab running
 three critters writes about 330 times an hour: 180 heartbeats, 120 clock stamps and 30 saved
@@ -909,10 +909,10 @@ the models tests check the values still fit together.
 
 ## Hosted cribs
 
-A hosted crib is run by Cribbit's server, so life goes on in it with nobody there. Players' tabs
+A hosted crib is run by PunkTown's server, so life goes on in it with nobody there. Players' tabs
 only watch it. A terminal still runs its own checkout's critter, since the server has no checkout.
 
-The server signs in as Cribbit's own account, `cribbit-server`, with a token it mints for itself
+The server signs in as PunkTown's own account, `punktown-server`, with a token it mints for itself
 through the Firebase Admin SDK, carrying the `server` claim. Nobody signing in with Google can
 carry that claim. From there it uses the same client SDK and the same `runCrib` as the terminal,
 so every write it makes goes through the same rules, judged by the same server clock. The Admin SDK
@@ -971,11 +971,11 @@ Until billing exists, the `hosted` claim is handed out from the server's workspa
 project's credentials (or against the emulators, with `VITE_FIREBASE_EMULATORS=true`):
 
 ```sh
-npm run grant-hosting --workspace @cribbit/server -- <uid or email> [--revoke]
+npm run grant-hosting --workspace @punktown/server -- <uid or email> [--revoke]
 ```
 
 The server runs locally against the emulators with
-`VITE_FIREBASE_EMULATORS=true npm run serve --workspace @cribbit/server`. It reads the same
+`VITE_FIREBASE_EMULATORS=true npm run serve --workspace @punktown/server`. It reads the same
 `VITE_FIREBASE_*` settings as the web app.
 
 ### Running it on Google Cloud
@@ -983,33 +983,34 @@ The server runs locally against the emulators with
 The server is built into an image by `Dockerfile.server`, from the repository's root:
 
 ```sh
-docker build --file Dockerfile.server --tag cribbit-server .
+docker build --file Dockerfile.server --tag punktown-server .
 ```
 
-The image bundles Cribbit's own packages and installs only the two Firebase SDKs. It reads the
+The image bundles PunkTown's own packages and installs only the two Firebase SDKs. It reads the
 same `VITE_FIREBASE_*` settings as the web app, and `docker stop` sends the SIGTERM that makes it
 leave its cribs.
 
 The `Deploy server` workflow pushes the image to Artifact Registry and runs it as a Cloud Run
-worker pool, `cribbit-server`, in `us-central1`, near the Firestore database. A worker pool suits
+worker pool, `punktown-server`, in `us-central1`, near the Firestore database. A worker pool suits
 it because the server answers no requests: it keeps one instance running, and a new deploy
 stops the old one with SIGTERM. More instances share the cribs out between them (see
 [Sharing between servers](#sharing-between-servers)).
 
 Deploying is off. Until the `DEPLOY_SERVER` repository variable is `true`, a pull request that
 touches the server only builds its image, and nothing deploys. Turning it on takes these steps,
-done once by hand in the `cribbit-app` project:
+done once by hand in the `cribbit-app` project (PunkTown's, from when it was called Cribbit, since a
+project's ID can't be changed):
 
 1. Enable the Cloud Run and Artifact Registry APIs (`run.googleapis.com`,
    `artifactregistry.googleapis.com`).
-2. Make a Docker repository named `cribbit` in Artifact Registry, in `us-central1`.
-3. Make the `cribbit-server` service account the server runs as, and give it
+2. Make a Docker repository named `punktown` in Artifact Registry, in `us-central1`.
+3. Make the `punktown-server` service account the server runs as, and give it
    `roles/iam.serviceAccountTokenCreator` on itself. The Admin SDK signs the server's custom token
-   with it. It needs no Firestore role, because it reaches Firestore as the `cribbit-server` user,
+   with it. It needs no Firestore role, because it reaches Firestore as the `punktown-server` user,
    under the rules.
 4. Give the deploy account, `github-deploy`, `roles/run.admin`, `roles/artifactregistry.writer`,
-   and `roles/iam.serviceAccountUser` on `cribbit-server`.
-5. Make a `cribbit-server` environment in the repository's settings, and set the `DEPLOY_SERVER`
+   and `roles/iam.serviceAccountUser` on `punktown-server`.
+5. Make a `punktown-server` environment in the repository's settings, and set the `DEPLOY_SERVER`
    repository variable to `true`. The next push to `master` that touches the server deploys it,
    or run the workflow by hand.
 

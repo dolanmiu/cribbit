@@ -1,9 +1,14 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@cribbit/core/ui/components/field";
-import { Input } from "@cribbit/core/ui/components/input";
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
+import { Button } from "@punktown/core/ui/components/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@punktown/core/ui/components/field";
+import { Input } from "@punktown/core/ui/components/input";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
 import {
   type AgentKey,
   keyedAgents,
@@ -12,7 +17,7 @@ import {
   quotaUnitOf,
   whyNotNamed,
   whyNotSecret,
-} from "@cribbit/crib/keys";
+} from "@punktown/crib/keys";
 
 /** What's wrong with each part of the form, or nothing. */
 type Wrong = { readonly name?: string; readonly secret?: string; readonly quota?: string };

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { BlockReading, ViewSpec } from "@cribbit/crib/views";
+import type { BlockReading, ViewSpec } from "@punktown/crib/views";
 
 import { BoardBlock } from "./BoardBlock/BoardBlock";
 import { CalendarBlock } from "./CalendarBlock/CalendarBlock";

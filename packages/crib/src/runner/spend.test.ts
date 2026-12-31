@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { olderTaskDefaults, type TaskSpend } from "@cribbit/models";
+import { olderTaskDefaults, type TaskSpend } from "@punktown/models";
 
 import type { QueuedTask } from "../runningCrib";
 import { spendOf, spendWords, totalWords } from "./spend";

@@ -1,4 +1,4 @@
-import type { ShiftDocument } from "@cribbit/models";
+import type { ShiftDocument } from "@punktown/models";
 
 import { type CalendarDay, dayAfter, momentAt, wallClockAt, weekdayOf } from "./wallClock";
 

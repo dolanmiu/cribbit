@@ -89,7 +89,7 @@ jobs:
           path: ~/.cache/firebase/emulators
           key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
-      - run: npm run test:e2e --workspace cribbit
+      - run: npm run test:e2e --workspace punktown
 
   build:
     name: Build

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import type { AgentTurns } from "@cribbit/crib/agents";
+import type { AgentTurns } from "@punktown/crib/agents";
 
 /** What the Rust side says of asking for a turn: the turn, or none while the computer is full. */
 type TurnTaken = { readonly turn: string | null; readonly atOnce: number | null };

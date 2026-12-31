@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from "react";
 
-import { Badge } from "@cribbit/core/ui/components/badge";
-import { Button } from "@cribbit/core/ui/components/button";
-import type { CribListing } from "@cribbit/crib/firestore";
+import { Badge } from "@punktown/core/ui/components/badge";
+import { Button } from "@punktown/core/ui/components/button";
+import type { CribListing } from "@punktown/crib/firestore";
 
 import { useSignedIn } from "../../../../account/AccountContext";
 import { useCribChoice } from "../../../../CribChooser/CribChoiceContext";

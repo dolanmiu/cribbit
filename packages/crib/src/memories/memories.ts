@@ -1,4 +1,4 @@
-import { limits, memorySettings } from "@cribbit/models";
+import { limits, memorySettings } from "@punktown/models";
 
 import { goesBy } from "../briefs/mayDirect";
 import type { RunningCrib } from "../runningCrib";

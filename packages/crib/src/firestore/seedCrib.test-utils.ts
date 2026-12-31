@@ -1,4 +1,4 @@
-import { olderTaskDefaults } from "@cribbit/models";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { owner, sampleCrib, sampleMinute } from "../sampleCrib.test-utils";
 import { firestore } from "./fakeFirestore.test-utils";

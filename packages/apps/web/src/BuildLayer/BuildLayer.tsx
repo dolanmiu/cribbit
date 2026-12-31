@@ -1,5 +1,5 @@
-import type { Town } from "@cribbit/crib/ground";
-import type { Paint } from "@cribbit/models";
+import type { Town } from "@punktown/crib/ground";
+import type { Paint } from "@punktown/models";
 
 import type { BuildPointerEvent } from "../building/tools/buildState";
 import type { Ghost } from "../building/tools/buildView";

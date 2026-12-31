@@ -1,4 +1,4 @@
-import { householdScale, isAfloat, type Spot, storeyOf, type Town } from "@cribbit/crib/ground";
+import { householdScale, isAfloat, type Spot, storeyOf, type Town } from "@punktown/crib/ground";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { poolWater } from "../../FurnitureModel/PlayPieces/SwimmingPool";

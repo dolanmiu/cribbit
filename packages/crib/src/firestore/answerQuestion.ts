@@ -15,7 +15,7 @@ import {
   type CritterDocument,
   type PermissionAnswer,
   type TaskState,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { lackedByOlderTask } from "./olderTask";
 import { purseChange, purseOf, purseRef } from "./purse";

@@ -1,10 +1,10 @@
 import type { TakesKey } from "../keys/keyUse";
 
 /**
- * A coding agent Cribbit knows how to start. Every one speaks the Agent
+ * A coding agent PunkTown knows how to start. Every one speaks the Agent
  * Client Protocol and is fetched with `npx` the first time it runs, so only
  * the agent someone uses is ever downloaded. Versions are pinned to the ones
- * Cribbit was tried with, and shared so the terminal and the desktop app start
+ * PunkTown was tried with, and shared so the terminal and the desktop app start
  * the same ones.
  */
 export type KnownAgent = {
@@ -13,7 +13,7 @@ export type KnownAgent = {
   readonly launch: readonly string[];
   /** The environment variables holding its API key, any one of which will do. */
   readonly keys: readonly string[];
-  /** How it's given a key added to Cribbit, or `null` for one that can't be yet. */
+  /** How it's given a key added to PunkTown, or `null` for one that can't be yet. */
   readonly takesKey: TakesKey | null;
   /**
    * The mode it's kept in so that it asks before it changes anything, for an
@@ -25,7 +25,7 @@ export type KnownAgent = {
 /**
  * What Codex reads in the folder a key of its own gets. It holds its sign-in
  * in memory, and keeps the key out of the copy it makes of its shell and out
- * of the commands it runs, so the key is only ever in Cribbit's own file.
+ * of the commands it runs, so the key is only ever in PunkTown's own file.
  */
 const codexConfig = `cli_auth_credentials_store = "ephemeral"
 
@@ -123,8 +123,8 @@ export type TaskAgent = ChosenAgent & { readonly asked: boolean };
 
 /**
  * The agent that does `task`. Some tasks suit a cheaper or faster agent than
- * their checkout's, others a stronger one, so a task may ask for one Cribbit
- * knows by name; one it doesn't know, perhaps from a newer Cribbit, is left
+ * their checkout's, others a stronger one, so a task may ask for one PunkTown
+ * knows by name; one it doesn't know, perhaps from a newer PunkTown, is left
  * to the checkout's agent rather than holding the work up.
  */
 export const agentFor = (

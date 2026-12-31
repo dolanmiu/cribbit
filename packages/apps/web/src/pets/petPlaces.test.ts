@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { petDoingAt, type StoredPet } from "@cribbit/crib";
+import { petDoingAt, type StoredPet } from "@punktown/crib";
 import {
   cribFloors,
   distance,
@@ -12,8 +12,8 @@ import {
   type PlacedFurniture,
   unfurnished,
   yardOf,
-} from "@cribbit/crib/ground";
-import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+} from "@punktown/crib/ground";
+import { island, nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { towardYou } from "../critters/places/critterPlaces";
 import { petHaunts, petPlaces } from "./petPlaces";

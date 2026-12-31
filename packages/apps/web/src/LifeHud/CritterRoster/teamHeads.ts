@@ -1,4 +1,4 @@
-import { everyoneUnder, managersOf, type StoredHire } from "@cribbit/crib";
+import { everyoneUnder, managersOf, type StoredHire } from "@punktown/crib";
 
 import type { Household } from "../../critters/critter";
 

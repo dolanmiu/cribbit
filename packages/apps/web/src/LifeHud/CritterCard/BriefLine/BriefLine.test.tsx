@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { StoredBrief } from "@cribbit/crib";
+import type { StoredBrief } from "@punktown/crib";
 
 import { AccountProvider } from "../../../account/AccountContext";
 import { pip } from "../../../account/fakeAccounts.test-utils";

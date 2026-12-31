@@ -21,7 +21,7 @@ import {
   type PetSupplyChangeKind,
   type PetSupplyKind,
   petSupplyKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { cribId, newPiece, pursed, seed, seedCrib, yesterday } from "../fixtures";
 import {

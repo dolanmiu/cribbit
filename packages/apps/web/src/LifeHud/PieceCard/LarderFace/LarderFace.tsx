@@ -1,5 +1,5 @@
-import { Button } from "@cribbit/core/ui/components/button";
-import { type FurnitureHolds, grocerySpecs, type Keeping, type Kept } from "@cribbit/crib";
+import { Button } from "@punktown/core/ui/components/button";
+import { type FurnitureHolds, grocerySpecs, type Keeping, type Kept } from "@punktown/crib";
 
 import { GroceryIcon } from "../../GroceryIcon";
 

@@ -18,4 +18,4 @@ const slugOf = (title: string): string => {
  * every try at it, and the merge once it's accepted, find the same branch.
  */
 export const branchOf = ({ id, title }: { readonly id: string; readonly title: string }): string =>
-  `cribbit/${slugOf(title)}-${id.slice(0, 8)}`;
+  `punktown/${slugOf(title)}-${id.slice(0, 8)}`;

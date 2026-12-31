@@ -1,4 +1,4 @@
-import { householdScale, type YardFitting } from "@cribbit/crib/ground";
+import { householdScale, type YardFitting } from "@punktown/crib/ground";
 
 /** How many cards fit on the board: three rows of three. */
 const shownCards = 9;

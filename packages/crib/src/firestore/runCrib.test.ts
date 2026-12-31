@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
+import { runnerSettings } from "@punktown/models";
 
 import type { RunnerIdentity } from "../runner/runnerDuties";
 import type { RunningCrib } from "../runningCrib";
@@ -16,8 +16,8 @@ vi.mock(
 
 const runner: RunnerIdentity = {
   id: "server-1",
-  uid: "cribbit-server",
-  displayName: "Cribbit",
+  uid: "punktown-server",
+  displayName: "PunkTown",
   kind: "server",
   home: null,
   capacity: runnerSettings.serverCapacity,

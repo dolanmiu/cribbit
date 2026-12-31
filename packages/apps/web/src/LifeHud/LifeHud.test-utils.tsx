@@ -1,8 +1,8 @@
 import { type ComponentProps, useState } from "react";
 import { vi } from "vitest";
 
-import type { StoredHire, Tallies } from "@cribbit/crib";
-import type { HomePlan, PlacedFurniture } from "@cribbit/crib/ground";
+import type { StoredHire, Tallies } from "@punktown/crib";
+import type { HomePlan, PlacedFurniture } from "@punktown/crib/ground";
 
 import { AccountProvider } from "../account/AccountContext";
 import { pip } from "../account/fakeAccounts.test-utils";

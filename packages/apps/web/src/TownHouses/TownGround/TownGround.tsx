@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 
-import { meadowGrid, type Path, type Town } from "@cribbit/crib/ground";
+import { meadowGrid, type Path, type Town } from "@punktown/crib/ground";
 
 import { PatternMaterial } from "../../PatternMaterial/PatternMaterial";
 import type { PatternName } from "../../PatternMaterial/patterns";

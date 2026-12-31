@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { CribHosting } from "@cribbit/models";
+import type { CribHosting } from "@punktown/models";
 
 import { pip } from "../../account/fakeAccounts.test-utils";
 import type { CribSnapshot } from "../../crib/cribSnapshot";
@@ -96,7 +96,7 @@ describe("OptionsDialog", () => {
     const running = within(dialog).getByRole("region", { name: "Running now" });
 
     expect(within(hosting).getByRole("radio", { name: /On your computers/ })).toBeChecked();
-    expect(within(hosting).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
+    expect(within(hosting).getByRole("radio", { name: /On PunkTown's servers/ })).toBeDisabled();
     expect(await within(hosting).findByText("Needs a subscription")).toBeInTheDocument();
     expect(within(hosting).queryByText(/Only the crib's owner/)).not.toBeInTheDocument();
     expect(
@@ -122,7 +122,7 @@ describe("OptionsDialog", () => {
     await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
 
     expect(within(dialog).getByRole("radio", { name: /On your computers/ })).toBeDisabled();
-    expect(within(dialog).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
+    expect(within(dialog).getByRole("radio", { name: /On PunkTown's servers/ })).toBeDisabled();
     expect(within(dialog).getAllByText("Only the crib's owner can change this.")).toHaveLength(3);
     expect(within(dialog).queryByText("Needs a subscription")).not.toBeInTheDocument();
     expect(mayHost).not.toHaveBeenCalled();
@@ -167,14 +167,14 @@ describe("OptionsDialog", () => {
     await user.click(screen.getByRole("button", { name: "Options" }));
     const dialog = await screen.findByRole("dialog", { name: "Options" });
     await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
-    const hosted = within(dialog).getByRole("radio", { name: /On Cribbit's servers/ });
+    const hosted = within(dialog).getByRole("radio", { name: /On PunkTown's servers/ });
     const local = within(dialog).getByRole("radio", { name: /On your computers/ });
 
     await waitFor(() => expect(hosted).toBeEnabled());
     await user.click(hosted);
     await waitFor(() => expect(hosted).toBeChecked());
     expect(within(dialog).getByRole("region", { name: "Running now" })).toHaveTextContent(
-      "Waiting for Cribbit's servers",
+      "Waiting for PunkTown's servers",
     );
 
     await user.click(local);
@@ -231,7 +231,7 @@ describe("OptionsDialog", () => {
     });
 
     await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
-    const hosted = within(dialog).getByRole("radio", { name: /On Cribbit's servers/ });
+    const hosted = within(dialog).getByRole("radio", { name: /On PunkTown's servers/ });
     await waitFor(() => expect(hosted).toBeEnabled());
     await user.click(hosted);
 
@@ -252,7 +252,7 @@ describe("OptionsDialog", () => {
     await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
 
     expect(await within(dialog).findByText("Needs a subscription")).toBeInTheDocument();
-    expect(within(dialog).getByRole("radio", { name: /On Cribbit's servers/ })).toBeDisabled();
+    expect(within(dialog).getByRole("radio", { name: /On PunkTown's servers/ })).toBeDisabled();
   });
 
   it("says plainly that the other pages are not ready", async () => {

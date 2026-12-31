@@ -1,4 +1,4 @@
-import { chanceOf, type Vec2 } from "@cribbit/crib/ground";
+import { chanceOf, type Vec2 } from "@punktown/crib/ground";
 
 import { townColours } from "../look/paints";
 import { blob, box, placeOn, type Stand } from "../sheet/shapes";

@@ -1,5 +1,5 @@
-import { furnitureSpecs } from "@cribbit/crib";
-import type { FurnitureKind } from "@cribbit/models";
+import { furnitureSpecs } from "@punktown/crib";
+import type { FurnitureKind } from "@punktown/models";
 
 import { sceneInk } from "../../sceneInk";
 

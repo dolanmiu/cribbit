@@ -11,11 +11,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@cribbit/core/ui/components",
-    "utils": "@cribbit/core/ui/lib/utils",
-    "hooks": "@cribbit/core/ui/hooks",
-    "lib": "@cribbit/core/ui/lib",
-    "ui": "@cribbit/core/ui/components"
+    "components": "@punktown/core/ui/components",
+    "utils": "@punktown/core/ui/lib/utils",
+    "hooks": "@punktown/core/ui/hooks",
+    "lib": "@punktown/core/ui/lib",
+    "ui": "@punktown/core/ui/components"
   },
   "rtl": false,
   "menuColor": "default",

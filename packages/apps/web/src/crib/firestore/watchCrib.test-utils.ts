@@ -1,4 +1,4 @@
-import { db } from "@cribbit/crib/testing/fakeFirestore";
+import { db } from "@punktown/crib/testing/fakeFirestore";
 
 import type { CribSnapshot } from "../cribSnapshot";
 import { createFirestoreCribStore } from "./firestoreCribStore";

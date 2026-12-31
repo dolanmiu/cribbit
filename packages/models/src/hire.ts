@@ -29,7 +29,7 @@ export type HireAnswer = {
  * `cribs/{cribId}/hires/{hireDocumentId}`. Both have to agree, each by its own
  * agent wherever that runs, so it holds an answer from each and nothing says
  * outright that a critter is hired: it is once both have agreed
- * (`hireStanding` in `@cribbit/crib`).
+ * (`hireStanding` in `@punktown/crib`).
  *
  * A pair keeps one document, written over with each new offer, so a critter
  * can't be hired twice by the same manager. It may have several managers, and

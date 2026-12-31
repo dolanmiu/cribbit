@@ -1,4 +1,4 @@
-import type { AgentStatus, StoredNeeds } from "@cribbit/models";
+import type { AgentStatus, StoredNeeds } from "@punktown/models";
 
 import { minuteAt } from "../clock";
 import type { NeedKind } from "../needs/needs";

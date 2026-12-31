@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
+import { firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
 
 import {
   account,
@@ -14,7 +14,7 @@ import {
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 beforeEach(() => {

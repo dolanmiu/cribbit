@@ -1,5 +1,5 @@
 {
-  "name": "cribbit",
+  "name": "punktown",
   "version": "0.1.0",
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -13,8 +13,8 @@
   ],
   "dependencies": {
     "@agentclientprotocol/sdk": "^2.16.1",
-    "@cribbit/core": "0.1.0",
-    "@cribbit/crib": "0.1.0",
+    "@punktown/core": "0.1.0",
+    "@punktown/crib": "0.1.0",
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "firebase": "^13.5.1",
@@ -24,7 +24,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "dev": "turbo run dev --parallel --filter=!@cribbit/desktop",
+    "dev": "turbo run dev --parallel --filter=!@punktown/desktop",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "eslint . && npm run format:check",
@@ -35,7 +35,7 @@
     "test:ui": "vitest --ui",
     "spellcheck": "cspell \"**/*\"",
     "clean": "turbo run clean && rm -rf node_modules",
-    "emulators": "turbo run build --filter=@cribbit/firestore-rules && firebase emulators:start --only auth,firestore"
+    "emulators": "turbo run build --filter=@punktown/firestore-rules && firebase emulators:start --only auth,firestore"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

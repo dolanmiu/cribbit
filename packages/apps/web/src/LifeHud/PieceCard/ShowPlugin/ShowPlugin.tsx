@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
 
-import { Field, FieldLabel } from "@cribbit/core/ui/components/field";
-import { furnitureSpecs, roomToAsk, showViewTitle, viewTaskInHand } from "@cribbit/crib";
-import { isStation, type PlacedFurniture } from "@cribbit/crib/ground";
-import type { PluginPiece } from "@cribbit/models";
+import { Field, FieldLabel } from "@punktown/core/ui/components/field";
+import { furnitureSpecs, roomToAsk, showViewTitle, viewTaskInHand } from "@punktown/crib";
+import { isStation, type PlacedFurniture } from "@punktown/crib/ground";
+import type { PluginPiece } from "@punktown/models";
 
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import type { Asker } from "../pieceHooks";
@@ -58,7 +58,7 @@ export const ShowPlugin = ({ piece, crib, askers, onQueue }: ShowPluginProps) =>
         </p>
       ) : askers.length === 0 ? (
         <p className="hud-card__lede">
-          {`Only a critter with an agent can show what ${plugin.name} holds: run cribbit in a checkout to bring one.`}
+          {`Only a critter with an agent can show what ${plugin.name} holds: run punktown in a checkout to bring one.`}
         </p>
       ) : (
         <ViewAsk

@@ -5,7 +5,7 @@ import {
   type CritterDocument,
   type LeaseDocument,
   type RunnerDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   allOf,
@@ -43,7 +43,7 @@ export const runsCritter = (critterId: string): string => {
  * runner's home: a critter whose agent works in a checkout runs only in that
  * checkout's terminal, and one with no home only in a browser. Nobody takes a lease
  * from a runner that is still beating: it is handed back first, or its runner
- * stops beating and loses it. Cribbit's server takes leases in a hosted crib
+ * stops beating and loses it. PunkTown's server takes leases in a hosted crib
  * on the same terms. That is what keeps two computers from running one
  * critter, whatever each thinks the crib looks like.
  */

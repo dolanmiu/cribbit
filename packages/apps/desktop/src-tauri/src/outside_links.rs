@@ -1,4 +1,4 @@
-//! Links that leave Cribbit, such as a keepsake's address, open in the
+//! Links that leave PunkTown, such as a keepsake's address, open in the
 //! person's browser. A web view opens no windows of its own, so without this
 //! they would do nothing at all.
 
@@ -30,7 +30,7 @@ mod tests {
     fn opens_only_web_addresses_in_the_browser() {
         let opens = |address: &str| opens_in_browser(&Url::parse(address).unwrap());
 
-        assert!(opens("https://github.com/dolanmiu/cribbit/pull/1"));
+        assert!(opens("https://github.com/dolanmiu/punktown/pull/1"));
         assert!(opens("http://localhost:3000/report"));
         assert!(!opens("file:///etc/passwd"));
         assert!(!opens("javascript:alert(1)"));

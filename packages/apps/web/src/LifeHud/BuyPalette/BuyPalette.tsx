@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
-import { type CatalogueAisle, furnitureSpecs } from "@cribbit/crib";
-import { acornSettings, costOf, type FurnitureKind, furnitureKinds } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@punktown/core/ui/components/tooltip";
+import { type CatalogueAisle, furnitureSpecs } from "@punktown/crib";
+import { acornSettings, costOf, type FurnitureKind, furnitureKinds } from "@punktown/models";
 
 import type { HeldPiece } from "../../furniture/buyMode";
 import { FurnitureIcon } from "../FurnitureIcon";

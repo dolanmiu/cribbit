@@ -1,6 +1,6 @@
-import { meadowGrid, type PlotId, type Town } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
-import type { StoredBlock } from "@cribbit/models";
+import { meadowGrid, type PlotId, type Town } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
+import type { StoredBlock } from "@punktown/models";
 
 import { type Building, planTown } from "./raiseTown";
 import type { FinishedSheets, SheetArrays, Stuff } from "./sheet/sheet";

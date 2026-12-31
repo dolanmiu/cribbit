@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { type BrowserSignIn, startBrowserSignIn } from "./browserSignIn";
 
-const webUrl = "https://cribbit.example";
+const webUrl = "https://punktown.example";
 const started: BrowserSignIn[] = [];
 
 const start = async (): Promise<BrowserSignIn & { port: string; state: string }> => {

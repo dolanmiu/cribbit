@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
 
-import type { Town } from "@cribbit/crib/ground";
+import type { Town } from "@punktown/crib/ground";
 
 import { sceneLevels } from "../../sceneLevels";
 import { usePrefersReducedMotion } from "../../usePrefersReducedMotion";

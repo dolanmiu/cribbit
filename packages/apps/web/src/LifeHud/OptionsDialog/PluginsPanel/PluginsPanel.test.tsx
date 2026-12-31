@@ -2,8 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { StoredPlugin } from "@cribbit/crib/firestore";
-import type { FurnitureKind } from "@cribbit/models";
+import type { StoredPlugin } from "@punktown/crib/firestore";
+import type { FurnitureKind } from "@punktown/models";
 
 import { PluginsPanel } from "./PluginsPanel";
 

@@ -1,5 +1,5 @@
-import { Button } from "@cribbit/core/ui/components/button";
-import { largestCrew } from "@cribbit/crib";
+import { Button } from "@punktown/core/ui/components/button";
+import { largestCrew } from "@punktown/crib";
 
 type CrewSizeProps = {
   /** The checkout's own critter, whose crew it is. */
@@ -11,7 +11,7 @@ type CrewSizeProps = {
 };
 
 /**
- * How many critters a checkout houses, as `cribbit --crew` sets it in a
+ * How many critters a checkout houses, as `punktown --crew` sets it in a
  * terminal: each is an agent at work at once, the rest of the crew in git
  * worktrees of the checkout. Changing it starts the crew again, so it waits
  * while any of them has work in hand.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { QueuedTask } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { QueuedTask } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { taskList } from "./taskList";
 
@@ -35,7 +35,7 @@ describe("taskList", () => {
     const rows = taskList(
       [
         { ...task("a", "queued", 0), agent: "codex" },
-        { ...task("b", "queued", 1), agent: "from-a-newer-cribbit" },
+        { ...task("b", "queued", 1), agent: "from-a-newer-punktown" },
         task("c", "queued", 2),
       ],
       "pip",
@@ -43,7 +43,7 @@ describe("taskList", () => {
 
     expect(rows.map(({ agent }) => agent)).toEqual([
       "With Codex",
-      "With from-a-newer-cribbit",
+      "With from-a-newer-punktown",
       null,
     ]);
   });

@@ -33,7 +33,7 @@ export const limits = {
   storey: 5,
   /** What one of a piece's hooks shows, such as what's on today, in a line. */
   hookValue: 120,
-  /** A coding agent Cribbit knows by name, such as `codex`. */
+  /** A coding agent PunkTown knows by name, such as `codex`. */
   agent: 32,
   /** The command that starts an agent, such as `npx -y @agentclientprotocol/codex-acp@2.18`. */
   launch: 300,

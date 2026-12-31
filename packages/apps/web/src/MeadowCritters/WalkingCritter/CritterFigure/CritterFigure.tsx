@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import type { CritterSpecies } from "@cribbit/models";
+import type { CritterSpecies } from "@punktown/models";
 
 import { Bear } from "./Bear/Bear";
 import { Frog } from "./Frog/Frog";

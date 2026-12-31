@@ -32,7 +32,7 @@ mod tests {
 
     #[test]
     fn finds_node_in_the_first_folder_that_has_it() {
-        let root = std::env::temp_dir().join(format!("cribbit-node-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("punktown-node-{}", std::process::id()));
         let (empty, first, second) = (root.join("empty"), root.join("first"), root.join("second"));
 
         for folder in [&empty, &first, &second] {

@@ -1,4 +1,4 @@
-import { runnerSettings, viewSettings } from "@cribbit/models";
+import { runnerSettings, viewSettings } from "@punktown/models";
 
 import type { FurnishingsStore } from "../firestore/furnitureStore";
 import type { TaskWrites } from "../firestore/taskWrites";

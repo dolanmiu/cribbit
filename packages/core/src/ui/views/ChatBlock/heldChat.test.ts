@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { BlockData } from "@cribbit/crib/views";
+import type { BlockData } from "@punktown/crib/views";
 
 import { withNewest, withOlder } from "./heldChat";
 

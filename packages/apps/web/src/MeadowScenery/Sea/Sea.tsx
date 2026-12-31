@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import { DataTexture, LinearFilter, RedFormat } from "three";
 
-import type { Town } from "@cribbit/crib/ground";
+import type { Town } from "@punktown/crib/ground";
 
 import { sceneLevels } from "../../sceneLevels";
 import { usePrefersReducedMotion } from "../../usePrefersReducedMotion";

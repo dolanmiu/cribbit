@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
-import { db, firestore } from "@cribbit/crib/testing/fakeFirestore";
-import { seedCrib, storedAt } from "@cribbit/crib/testing/seedCrib";
+import { db, firestore } from "@punktown/crib/testing/fakeFirestore";
+import { seedCrib, storedAt } from "@punktown/crib/testing/seedCrib";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccounts } from "./account/terminalAccounts";
@@ -16,7 +16,7 @@ export const checkout: Checkout = {
   name: "burrow",
   species: "rabbit",
 };
-export const signInUrl = "https://cribbit.example/connect?port=5123&state=abc";
+export const signInUrl = "https://punktown.example/connect?port=5123&state=abc";
 const running: TerminalSession[] = [];
 
 /** Stops every terminal the last test started. */
@@ -40,7 +40,7 @@ export const fakeServices = (
   const services: TerminalServices = {
     accounts,
     db,
-    webUrl: "https://cribbit.example",
+    webUrl: "https://punktown.example",
     checkout,
     startSignIn: vi.fn(async () => signIn),
     openInBrowser: vi.fn(),

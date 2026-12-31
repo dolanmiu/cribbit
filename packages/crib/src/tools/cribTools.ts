@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { hookMinutes, limits } from "@cribbit/models";
+import { hookMinutes, limits } from "@punktown/models";
 
 import type { ToolErrands } from "../agents/errands";
 import type { FurnishingsStore, NewHook, StandingPiece } from "../firestore";
@@ -42,7 +42,7 @@ export type CribToolsContext = Omit<
   /**
    * The errands of the critter whose agent uses them, which has it walk to
    * where each is used first. Left out for an agent with no critter at work,
-   * as when someone gives their own the crib's tools with `cribbit mcp`.
+   * as when someone gives their own the crib's tools with `punktown mcp`.
    */
   readonly errands?: ToolErrands;
   /** What critters ask each other, which only one with `errands` to walk it over can add to. */
@@ -129,7 +129,7 @@ export const createCribTools = ({
 }: CribToolsContext): McpServer => {
   const context = { ...given, goTo: errands?.goTo };
   const { cribId, critterId, uid, store } = context;
-  const server = new McpServer({ name: "cribbit", version: "1.0.0" });
+  const server = new McpServer({ name: "punktown", version: "1.0.0" });
 
   if (errands !== undefined) {
     withErrands(server, errands);
@@ -140,7 +140,7 @@ export const createCribTools = ({
     {
       title: "List the crib's furniture",
       description:
-        "Lists the furniture in the household's Cribbit crib, with each piece's hooks: things it can " +
+        "Lists the furniture in the household's PunkTown crib, with each piece's hooks: things it can " +
         "show from the world outside the crib, such as a calendar's events for today. Each hook " +
         "says what kind of value it takes and where it might come from, what it shows now, and " +
         "how it was wired up. A piece that keeps something says what: a kanban board keeps cards " +
@@ -186,7 +186,7 @@ export const createCribTools = ({
     {
       title: "Show something on a piece of furniture",
       description:
-        "Shows a value on one of a piece's hooks in the household's Cribbit crib, such as today's " +
+        "Shows a value on one of a piece's hooks in the household's PunkTown crib, such as today's " +
         "events on the calendar, and records how you wired it up so anyone can see where it " +
         "comes from and it can be looked up again. Find the value with your other tools first. " +
         "A text hook takes a short line, a count hook a whole number, and a level hook a whole " +

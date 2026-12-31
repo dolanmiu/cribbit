@@ -1,4 +1,4 @@
-import type { PetFoodKind, PetToyKind } from "@cribbit/models";
+import type { PetFoodKind, PetToyKind } from "@punktown/models";
 
 /**
  * Each pet food's and toy's glyph, as paths on the HUD's 24-unit square. A

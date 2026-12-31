@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { freeWillSettings, olderTaskDefaults, runnerSettings } from "@cribbit/models";
+import { freeWillSettings, olderTaskDefaults, runnerSettings } from "@punktown/models";
 
 import { createChatStore } from "../firestore/chatStore";
 import { db, firestore, resetFirestore } from "../firestore/fakeFirestore.test-utils";

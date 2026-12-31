@@ -1,9 +1,9 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { asItComes, type StoredBrief } from "@cribbit/crib";
-import type { NewBrief } from "@cribbit/crib/firestore";
-import { limits, type Workstation } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { asItComes, type StoredBrief } from "@punktown/crib";
+import type { NewBrief } from "@punktown/crib/firestore";
+import { limits, type Workstation } from "@punktown/models";
 
 type BriefFormProps = {
   readonly critterName: string;

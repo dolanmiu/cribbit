@@ -5,7 +5,7 @@ import {
   type LineTransport,
   lineTransport,
   toolsBridge,
-} from "@cribbit/crib/tools";
+} from "@punktown/crib/tools";
 
 /** What the desktop app says of the agents connected to the crib's tools, as `ToolsEvent` in Rust. */
 export type ToolsEvent =

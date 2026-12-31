@@ -2,7 +2,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, runnerSettings } from "@cribbit/models";
+import { cribChildPath, runnerSettings } from "@punktown/models";
 
 import {
   cribId,

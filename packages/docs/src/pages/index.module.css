@@ -1,8 +1,8 @@
 .hero {
   padding: 5rem 0 4.5rem;
   text-align: center;
-  background: var(--cribbit-ground);
-  border-bottom: 1px solid var(--cribbit-card-border);
+  background: var(--punktown-ground);
+  border-bottom: 1px solid var(--punktown-card-border);
 }
 
 .logo {

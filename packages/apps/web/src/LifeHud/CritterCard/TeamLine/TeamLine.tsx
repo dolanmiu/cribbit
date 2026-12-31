@@ -1,5 +1,5 @@
-import { Button } from "@cribbit/core/ui/components/button";
-import { managersOf, teamOf } from "@cribbit/crib";
+import { Button } from "@punktown/core/ui/components/button";
+import { managersOf, teamOf } from "@punktown/crib";
 
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";
 import type { Critter } from "../../../critters/critter";

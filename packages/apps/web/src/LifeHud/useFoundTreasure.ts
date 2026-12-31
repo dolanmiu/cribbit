@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import { furnitureSpecs, newlyFound, type Tallies } from "@cribbit/crib";
-import type { TreasureKind } from "@cribbit/models";
+import { furnitureSpecs, newlyFound, type Tallies } from "@punktown/crib";
+import type { TreasureKind } from "@punktown/models";
 
 import type { CribSnapshot } from "../crib/cribSnapshot";
 

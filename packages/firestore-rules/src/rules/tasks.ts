@@ -8,7 +8,7 @@ import {
   olderTaskDefaults,
   type TaskDocument,
   taskStates,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   allOf,

@@ -13,7 +13,7 @@ import {
   olderTaskDefaults,
   type ReviewVerdict,
   type TaskDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { lackedByOlderTask } from "./olderTask";
 import { talliesOf, talliesRef, tallyChange } from "./tallies";

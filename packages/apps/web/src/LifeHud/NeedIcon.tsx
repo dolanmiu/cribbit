@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { NeedKind } from "@cribbit/crib";
+import type { NeedKind } from "@punktown/crib";
 
 import { ComfortIcon, EnergyIcon, FunIcon, HungerIcon, HygieneIcon, SocialIcon } from "./HudIcon";
 

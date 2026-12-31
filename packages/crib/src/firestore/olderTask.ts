@@ -1,6 +1,6 @@
 import type { DocumentData } from "firebase/firestore";
 
-import { olderTaskDefaults, type TaskDocument } from "@cribbit/models";
+import { olderTaskDefaults, type TaskDocument } from "@punktown/models";
 
 /**
  * The fields added since the first tasks that a task stored before them

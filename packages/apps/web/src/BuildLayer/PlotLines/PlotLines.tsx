@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 
-import { isDry, meadowGrid, sideEnds, sides, type Town, type Vec2 } from "@cribbit/crib/ground";
+import { isDry, meadowGrid, sideEnds, sides, type Town, type Vec2 } from "@punktown/crib/ground";
 
 import { sceneInk } from "../../sceneInk";
 import { sceneLevels } from "../../sceneLevels";

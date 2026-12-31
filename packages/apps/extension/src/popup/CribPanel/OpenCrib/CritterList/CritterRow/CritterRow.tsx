@@ -1,13 +1,13 @@
 import { useId } from "react";
 
-import { statusLabelOf, statusToneOf } from "@cribbit/core/domain";
-import { CritterPortrait } from "@cribbit/core/ui/critters/CritterPortrait";
-import { QuestionPrompt } from "@cribbit/core/ui/critters/QuestionPrompt";
-import { ReviewPrompt } from "@cribbit/core/ui/critters/ReviewPrompt";
-import { type TaskAsks, TaskForm } from "@cribbit/core/ui/critters/TaskForm";
-import { type QueuedTask, spendWords, type StoredCritter } from "@cribbit/crib";
-import { knownAgents } from "@cribbit/crib/agents";
-import type { AgentQuestion, PermissionAnswer, ReviewVerdict } from "@cribbit/models";
+import { statusLabelOf, statusToneOf } from "@punktown/core/domain";
+import { CritterPortrait } from "@punktown/core/ui/critters/CritterPortrait";
+import { QuestionPrompt } from "@punktown/core/ui/critters/QuestionPrompt";
+import { ReviewPrompt } from "@punktown/core/ui/critters/ReviewPrompt";
+import { type TaskAsks, TaskForm } from "@punktown/core/ui/critters/TaskForm";
+import { type QueuedTask, spendWords, type StoredCritter } from "@punktown/crib";
+import { knownAgents } from "@punktown/crib/agents";
+import type { AgentQuestion, PermissionAnswer, ReviewVerdict } from "@punktown/models";
 
 import "./critterRow.css";
 

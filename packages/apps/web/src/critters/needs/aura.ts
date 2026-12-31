@@ -1,4 +1,4 @@
-import { type CritterNeeds, lowBelow } from "@cribbit/crib";
+import { type CritterNeeds, lowBelow } from "@punktown/crib";
 
 /**
  * What hangs about a critter for how clean it is: wisps of stink while it's

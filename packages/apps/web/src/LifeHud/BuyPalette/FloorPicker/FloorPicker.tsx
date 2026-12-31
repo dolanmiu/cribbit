@@ -1,5 +1,5 @@
-import { Button } from "@cribbit/core/ui/components/button";
-import { limits } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { limits } from "@punktown/models";
 
 import { DownIcon, UpIcon } from "./FloorIcons";
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { memoryOf } from "@cribbit/crib";
+import { Button } from "@punktown/core/ui/components/button";
+import { memoryOf } from "@punktown/crib";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";

@@ -1,6 +1,6 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type LeaseDocument, type Timestamp } from "@cribbit/models";
+import { collections, type LeaseDocument, type Timestamp } from "@punktown/models";
 
 import {
   allOf,

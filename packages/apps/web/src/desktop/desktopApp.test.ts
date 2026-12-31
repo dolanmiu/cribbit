@@ -14,11 +14,11 @@ describe("createBrowserSignIn", () => {
   it("asks the desktop app to sign in through the browser on the web app", async () => {
     tauri.invoke.mockResolvedValueOnce("google-id-token");
 
-    const borrow = createBrowserSignIn("https://cribbit-app.web.app");
+    const borrow = createBrowserSignIn("https://punktown.web.app");
 
     await expect(borrow()).resolves.toBe("google-id-token");
     expect(tauri.invoke).toHaveBeenCalledWith("sign_in_through_browser", {
-      webUrl: "https://cribbit-app.web.app",
+      webUrl: "https://punktown.web.app",
     });
   });
 
@@ -30,7 +30,7 @@ describe("createBrowserSignIn", () => {
         : Promise.resolve(),
     );
 
-    const borrow = createBrowserSignIn("https://cribbit-app.web.app");
+    const borrow = createBrowserSignIn("https://punktown.web.app");
     const first = borrow();
     const again = borrow();
 
@@ -47,7 +47,7 @@ describe("createBrowserSignIn", () => {
     void borrow();
 
     expect(tauri.invoke).toHaveBeenLastCalledWith("sign_in_through_browser", {
-      webUrl: "https://cribbit-app.web.app",
+      webUrl: "https://punktown.web.app",
     });
   });
 });

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { viewSettings } from "@cribbit/models";
+import { viewSettings } from "@punktown/models";
 
 import { db, firestore, resetFirestore } from "../firestore/fakeFirestore.test-utils";
 import { createFurnishingsStore } from "../firestore/furnitureStore";

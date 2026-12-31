@@ -12,7 +12,7 @@ import {
   Sun,
 } from "lucide-react";
 
-import type { Sky } from "@cribbit/crib/views";
+import type { Sky } from "@punktown/crib/views";
 
 const skyIcons: Readonly<Record<Sky, LucideIcon>> = {
   clear: Sun,

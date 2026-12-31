@@ -10,7 +10,7 @@ import {
   sides,
   type Town,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 /** Where a gull has settled: on the water, or at the edge of the land. */
 export type GullSpot = {

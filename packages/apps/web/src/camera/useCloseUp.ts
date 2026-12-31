@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import type { HomePlan } from "@cribbit/crib/ground";
+import type { HomePlan } from "@punktown/crib/ground";
 
 import { inSightFrom } from "../building/pick/inSight";
 import { heightAt, type Whereabouts } from "../MeadowCritters/whereabouts";

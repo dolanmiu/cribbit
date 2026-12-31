@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
-import { emptyPlan } from "@cribbit/crib/ground";
+import { emptyPlan } from "@punktown/crib/ground";
 
 import { built, fitted, p, square, wallBetween } from "../building/planFixtures.test-utils";
 import { named, namedLike } from "../sceneQueries.test-utils";

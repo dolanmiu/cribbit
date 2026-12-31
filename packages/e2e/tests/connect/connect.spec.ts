@@ -14,7 +14,7 @@ import { listenAsApp } from "./listeningApp";
 /** The apps that listen on this computer, how each asks, and what the page calls itself for it. */
 const askingApps = [
   { app: "terminal", asks: "", title: "Connect your terminal" },
-  { app: "desktop app", asks: "&app=desktop", title: "Sign in the Cribbit app" },
+  { app: "desktop app", asks: "&app=desktop", title: "Sign in the PunkTown app" },
 ] as const;
 
 test.describe("Connecting an app", () => {
@@ -47,9 +47,9 @@ test.describe("Connecting an app", () => {
   test("refuses to hand a sign-in to a port no app may listen on", async ({ page }) => {
     await page.goto(`/connect?port=80&state=${randomUUID()}`);
 
-    await expect(page.getByRole("heading", { name: "Connect to Cribbit" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connect to PunkTown" })).toBeVisible();
     await expect(
-      page.getByText("This link didn't come from Cribbit on this computer."),
+      page.getByText("This link didn't come from PunkTown on this computer."),
     ).toBeVisible();
     await expect(googleButton(page)).toHaveCount(0);
   });

@@ -39,7 +39,7 @@ import {
   viewAskSchema,
   viewReadingSchema,
   viewSchema,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   amount,
@@ -65,7 +65,7 @@ import { createUsersRules } from "./users";
  *
  * Everything the collections share is declared here: who is signed in, who
  * belongs to or owns a crib, and one schema check per stored document, each
- * generated from that document's schema in `@cribbit/models`. The collections
+ * generated from that document's schema in `@punktown/models`. The collections
  * are assembled in their own modules, which receive this instance so they can
  * call these functions.
  *
@@ -125,7 +125,7 @@ export default class RootRules extends FirestoreRulesModel {
     );
   }
 
-  // Cribbit's own server account. Only a custom token minted with the
+  // PunkTown's own server account. Only a custom token minted with the
   // project's credentials carries the claim, never a person's sign-in.
   get isServer(): BooleanFunction {
     return this.defineFunc(

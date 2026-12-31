@@ -12,7 +12,7 @@ import {
   where,
 } from "firebase/firestore";
 
-import { cribChildPath, type KeepsakeDocument, type TaskDocument } from "@cribbit/models";
+import { cribChildPath, type KeepsakeDocument, type TaskDocument } from "@punktown/models";
 
 import { estimate } from "./readCrib";
 

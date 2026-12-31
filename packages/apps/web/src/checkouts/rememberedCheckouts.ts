@@ -1,14 +1,14 @@
-import { largestCrew } from "@cribbit/crib";
-import { type KnownAgent, knownAgents } from "@cribbit/crib/agents";
+import { largestCrew } from "@punktown/crib";
+import { type KnownAgent, knownAgents } from "@punktown/crib/agents";
 
 /** Where this computer keeps the checkouts someone runs in a crib. */
-const checkoutsKey = (uid: string, cribId: string): string => `cribbit:checkouts:${uid}:${cribId}`;
+const checkoutsKey = (uid: string, cribId: string): string => `punktown:checkouts:${uid}:${cribId}`;
 
 /** Where this computer keeps the agent its checkouts' tasks run with. */
-const agentKey = "cribbit:agent";
+const agentKey = "punktown:agent";
 
 /** Where this computer keeps what its checkouts' agents do beyond their tasks. */
-const beyondTasksKey = "cribbit:beyondTasks";
+const beyondTasksKey = "punktown:beyondTasks";
 
 /**
  * What this computer's checkouts' agents do beyond their tasks, each an

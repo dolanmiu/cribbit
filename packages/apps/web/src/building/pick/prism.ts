@@ -1,4 +1,4 @@
-import type { Path } from "@cribbit/crib/ground";
+import type { Path } from "@punktown/crib/ground";
 
 /** A place or a direction in the scene, with `y` up. */
 export type Vec3 = { readonly x: number; readonly y: number; readonly z: number };

@@ -1,5 +1,5 @@
 name: "Run E2E Tests"
-description: "Build the E2E stack and run one shard of the Playwright suite, in one browser, against Cribbit's Firebase emulators in Docker."
+description: "Build the E2E stack and run one shard of the Playwright suite, in one browser, against PunkTown's Firebase emulators in Docker."
 
 # Expects the repository checked out and its dependencies installed.
 

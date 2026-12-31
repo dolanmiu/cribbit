@@ -10,8 +10,8 @@ import {
   type PlotId,
   type Town,
   type WallId,
-} from "@cribbit/crib/ground";
-import type { Paint, Shape, StoredBlock } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import type { Paint, Shape, StoredBlock } from "@punktown/models";
 
 /**
  * One stroke of building, as what was asked for rather than what should

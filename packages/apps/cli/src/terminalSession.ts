@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 
-import { crewOf, leastBusy, nextOrder, type RunningCrib } from "@cribbit/crib";
+import { crewOf, leastBusy, nextOrder, type RunningCrib } from "@punktown/crib";
 import {
   idleWork,
   type PermissionAnswer,
   startCrewmate,
   type WorkState,
-} from "@cribbit/crib/agents";
+} from "@punktown/crib/agents";
 import {
   createBoardStore,
   createBriefStore,
@@ -28,8 +28,8 @@ import {
   sendCritter,
   type StoredPlugin,
   watchPlan,
-} from "@cribbit/crib/firestore";
-import { bareHome, type HomePlan } from "@cribbit/crib/ground";
+} from "@punktown/crib/firestore";
+import { bareHome, type HomePlan } from "@punktown/crib/ground";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccount } from "./account/terminalAccounts";
@@ -249,7 +249,7 @@ export const startTerminal = (
         },
         home: () => home,
         signInNote: (name) =>
-          `${name} needs you to sign in before agents can use it: run cribbit plugins sign-in "${name}".`,
+          `${name} needs you to sign in before agents can use it: run punktown plugins sign-in "${name}".`,
         told,
         writes,
         tasks,

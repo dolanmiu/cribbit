@@ -24,7 +24,7 @@ import {
   type ViewReadingDocument,
   viewSettings,
   type ViewTrouble,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   glanceHookOf,

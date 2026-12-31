@@ -1,6 +1,6 @@
 import type { McpServer } from "@agentclientprotocol/sdk";
 
-import { limits } from "@cribbit/models";
+import { limits } from "@punktown/models";
 
 import type { NewKeepsake } from "../firestore/keepsakeStore";
 import type { AgentOutcome } from "./agentTask";

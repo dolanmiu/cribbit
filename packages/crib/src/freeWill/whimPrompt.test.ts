@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chatSettings, freeWillSettings, olderTaskDefaults } from "@cribbit/models";
+import { chatSettings, freeWillSettings, olderTaskDefaults } from "@punktown/models";
 
 import { sampleCrib } from "../sampleCrib.test-utils";
 import type { FreeChoice } from "./freeChoices";

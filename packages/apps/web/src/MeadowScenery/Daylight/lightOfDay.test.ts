@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ownTimeZone } from "@cribbit/crib";
+import { ownTimeZone } from "@punktown/crib";
 
 import { daylightIn } from "./lightOfDay";
 

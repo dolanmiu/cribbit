@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import type { ReactNode } from "react";
 
-import { noStairs, yardOf } from "@cribbit/crib/ground";
+import { noStairs, yardOf } from "@punktown/crib/ground";
 
 import { eyeOf, homeOrbit, lens } from "../camera/orbit";
 import { InkedPicture } from "../InkedPicture/InkedPicture";

@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { memorySettings } from "@cribbit/models";
+import { memorySettings } from "@punktown/models";
 
 import type { MemoryStore } from "../firestore/memoryStore";
 import { memoryProblem, ownMemory } from "../memories/memories";

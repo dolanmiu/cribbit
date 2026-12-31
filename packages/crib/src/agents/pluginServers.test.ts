@@ -19,13 +19,13 @@ describe("pluginServers", () => {
   });
 
   it("numbers a plugin whose name is taken, so the agent can tell their tools apart", () => {
-    const cribTools = { name: "cribbit", command: "node", args: [], env: [] };
+    const cribTools = { name: "punktown", command: "node", args: [], env: [] };
     const servers = pluginServers(
-      [plugin("a", "Docs"), plugin("b", "Docs"), plugin("c", "cribbit")],
+      [plugin("a", "Docs"), plugin("b", "Docs"), plugin("c", "punktown")],
       [cribTools],
     );
 
-    expect(servers.map(({ name }) => name)).toEqual(["Docs", "Docs 2", "cribbit 2"]);
+    expect(servers.map(({ name }) => name)).toEqual(["Docs", "Docs 2", "punktown 2"]);
     expect(servers.every(isRemote)).toBe(true);
     expect(isRemote(cribTools)).toBe(false);
   });
@@ -33,7 +33,7 @@ describe("pluginServers", () => {
 
 describe("usableServers", () => {
   it("keeps remote servers from an agent that can't connect to them", () => {
-    const cribTools = { name: "cribbit", command: "node", args: [], env: [] };
+    const cribTools = { name: "punktown", command: "node", args: [], env: [] };
     const [linear] = pluginServers([plugin("linear", "Linear")]);
 
     expect(usableServers([cribTools, linear], { http: true })).toEqual({

@@ -4,7 +4,7 @@ import {
   defaultColumns,
   type KeptElsewhere,
   limits,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 /** A card on a kanban board, as every reader sees it. */
 export type BoardCard = Omit<CardDocument, "writtenBy" | "writtenAt"> & {

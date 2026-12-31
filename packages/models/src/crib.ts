@@ -33,7 +33,7 @@ export type MeadowClock = {
 /**
  * Where a crib's critters run. A local crib runs on the computers of the
  * people in it, shared out between whoever is there, and its time stops when
- * the last of them leaves. A hosted crib runs on Cribbit's servers, so life
+ * the last of them leaves. A hosted crib runs on PunkTown's servers, so life
  * goes on while everyone is away; that costs money, so it needs a subscription.
  */
 export const hostingKinds = ["local", "hosted"] as const;

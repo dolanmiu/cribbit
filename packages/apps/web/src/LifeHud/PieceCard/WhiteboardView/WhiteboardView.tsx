@@ -1,4 +1,4 @@
-import { type Sheet, sheetsIn } from "@cribbit/crib";
+import { type Sheet, sheetsIn } from "@punktown/crib";
 
 import { useMermaid } from "../../../mermaid/useMermaid";
 

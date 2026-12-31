@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import type { PluginLogin, PluginLogins } from "@cribbit/crib/plugins";
+import type { PluginLogin, PluginLogins } from "@punktown/crib/plugins";
 
 /** The file plugin sign-ins are kept in, beside the terminal's own session. */
 export const pluginLoginsFile = (configDir: string): string => {

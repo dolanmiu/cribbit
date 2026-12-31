@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BufferAttribute, BufferGeometry, type Mesh, Vector2 } from "three";
 
-import { blockId, meadowGrid, type Town } from "@cribbit/crib/ground";
+import { blockId, meadowGrid, type Town } from "@punktown/crib/ground";
 
 import type { Building as BuildingPlan } from "../../town/raiseTown";
 import { type FinishedSheets, type SheetArrays, type Stuff, stuffs } from "../../town/sheet/sheet";

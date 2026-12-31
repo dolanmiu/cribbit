@@ -24,7 +24,7 @@ import {
   type OrderDocument,
   type PetDocument,
   type RunnerDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { clockStopsAt, minuteAt } from "../clock";
 import type { StoredOrder } from "../orders/order";

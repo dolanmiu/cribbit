@@ -9,13 +9,13 @@ Furniture is what makes a crib yours, and it also does a job. Critters use it wh
 work and while they see to their needs. Some pieces show things from outside the crib, and some
 keep things for agents.
 
-Every runner and player reads the same catalogue (`furnitureSpecs` in `@cribbit/crib`), so a piece
+Every runner and player reads the same catalogue (`furnitureSpecs` in `@punktown/crib`), so a piece
 means the same to everyone: the meadow draws it and sends critters to it, and an agent can find it
 by what it's for.
 
 Each piece costs acorns, which the crib earns by finishing tasks (see
 [Acorns](./the-meadow.md#acorns)). Putting a piece away gives its price back. Prices live in
-`furniturePrices` in `@cribbit/models`, beside the list of pieces, so the rules can charge them.
+`furniturePrices` in `@punktown/models`, beside the list of pieces, so the rules can charge them.
 [Treasures](#treasures) aren't bought: the crib finds them.
 
 ## Work aisle
@@ -116,7 +116,7 @@ fridge to keep it in again.
 
 The larder is `cribs/{cribId}/larder`, one document per grocery under its own name, with how many
 the crib has. An order pays for a grocery at a time, so the rules can hold each payment to that
-grocery's price (`groceryPrices` in `@cribbit/models`) for each one more there is.
+grocery's price (`groceryPrices` in `@punktown/models`) for each one more there is.
 
 ## The pet shop
 
@@ -163,7 +163,7 @@ Plants come home with the crib, to plant from an aquarium's card (see
 
 The crib's pet supplies are one document, `cribs/{cribId}/petSupplies/main`, with how many of each
 it has at home. A basket is paid for in the same write that brings it home, and the rules hold the
-acorns taken to the prices in `petSupplyPrices` (in `@cribbit/models`) for every one more there is.
+acorns taken to the prices in `petSupplyPrices` (in `@punktown/models`) for every one more there is.
 Nothing can be sold back.
 
 ## Pets
@@ -195,7 +195,7 @@ Each pet is a document in `cribs/{cribId}/pets`, saying when it came home and la
 it ate. Everything else (what it's doing, where it is, how hungry and bored) every player works
 out from those and the meadow clock, so everyone sees the same pet in the same spot, and nothing
 is written as it goes about. Adopting it pays for it in the same write (`petPrices`, in
-`@cribbit/models`). The first runner to join the crib feeds a hungry pet, writing its meal and
+`@punktown/models`). The first runner to join the crib feeds a hungry pet, writing its meal and
 taking the food from the supplies together, and the rules let only food for its kind be taken,
 one at a time.
 
@@ -367,7 +367,7 @@ what's left. There's one of each, so a treasure already out says **Out**. Puttin
 back on its shelf, to go out again whenever you like. Critters walk round them; they're for looking
 at. Click one in Live mode and its card says what turned it up.
 
-What turns each up is `treasureFinds` in `@cribbit/models`, beside the list of treasures, so the
+What turns each up is `treasureFinds` in `@punktown/models`, beside the list of treasures, so the
 rules can check a treasure was found before it goes down.
 
 ## Where critters go
@@ -404,7 +404,7 @@ build, and records how, so it can look it up again.
 | Potted plant | How it's growing | Level | A build's pass rate, or progress towards a goal (0 to 100) |
 
 To wire one up, click the piece in Live mode and ask a critter, or give a critter a task such as
-`cribbit "show today's meetings on the calendar"`. The piece's card writes out what each hook shows,
+`punktown "show today's meetings on the calendar"`. The piece's card writes out what each hook shows,
 how it was wired and how often it's looked up again: every hour to once a week, or only when asked.
 While the critter's terminal runs, it looks the hook up again when it's due. Each look is an
 agent's turn, which costs tokens.

@@ -10,7 +10,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, mainTalliesId, type TallyKind } from "@cribbit/models";
+import { cribChildPath, mainTalliesId, type TallyKind } from "@punktown/models";
 
 import { cribId, newPiece, seed, seedCrib, storedTask, yesterday } from "../fixtures";
 import {

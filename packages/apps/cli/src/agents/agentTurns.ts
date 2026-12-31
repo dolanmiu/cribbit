@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import type { AgentTurns } from "@cribbit/crib/agents";
+import type { AgentTurns } from "@punktown/crib/agents";
 
 /** The most agents someone may let this computer run at once, which is plenty. */
 export const mostAgentsAtOnce = 50;

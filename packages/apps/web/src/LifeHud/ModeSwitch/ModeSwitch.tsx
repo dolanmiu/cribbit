@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
 
 import { BuildIcon, BuyIcon, LiveIcon } from "../HudIcon";
 

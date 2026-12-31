@@ -1,6 +1,6 @@
 //! The plugin sign-ins this computer keeps, shared with the terminal.
 //!
-//! `cribbit plugins sign-in` keeps each plugin's tokens in
+//! `punktown plugins sign-in` keeps each plugin's tokens in
 //! `plugin-logins.json` beside the terminal's other files, readable only by
 //! the person. The window reads the same file, so a plugin signed in to from
 //! a terminal works for the desktop app's agents too, and writes it back when
@@ -55,7 +55,7 @@ mod tests {
 
     #[test]
     fn keeps_sign_ins_privately_in_place_of_the_last() {
-        let dir = std::env::temp_dir().join(format!("cribbit-logins-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("punktown-logins-{}", std::process::id()));
         let path = dir.join("config").join("plugin-logins.json");
 
         assert_eq!(read_from(&path).unwrap(), None);

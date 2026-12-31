@@ -1,5 +1,5 @@
 {
-  "name": "@cribbit/crib",
+  "name": "@punktown/crib",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -31,7 +31,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@cribbit/models": "0.1.0",
+    "@punktown/models": "0.1.0",
     "jsonata": "^2.3.3"
   }
 }

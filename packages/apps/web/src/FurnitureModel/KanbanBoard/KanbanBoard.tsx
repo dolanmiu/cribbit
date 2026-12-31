@@ -1,4 +1,4 @@
-import { type Board, boardOf, furnitureSpecs } from "@cribbit/crib";
+import { type Board, boardOf, furnitureSpecs } from "@punktown/crib";
 
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";

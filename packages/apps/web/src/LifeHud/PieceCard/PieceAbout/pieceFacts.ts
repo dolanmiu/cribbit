@@ -5,9 +5,9 @@ import {
   type Keeping,
   type KitchenStep,
   type NeedKind,
-} from "@cribbit/crib";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
-import { costOf, type FurnitureKind, isTreasure } from "@cribbit/models";
+} from "@punktown/crib";
+import type { PlacedFurniture } from "@punktown/crib/ground";
+import { costOf, type FurnitureKind, isTreasure } from "@punktown/models";
 
 import { milestoneOf } from "../../../furniture/treasureWords";
 

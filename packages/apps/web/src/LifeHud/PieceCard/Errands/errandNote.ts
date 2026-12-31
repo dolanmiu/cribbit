@@ -1,4 +1,4 @@
-import { isMealUnderWay, isWaiting, mayStartBreak, orderedPieceAt } from "@cribbit/crib";
+import { isMealUnderWay, isWaiting, mayStartBreak, orderedPieceAt } from "@punktown/crib";
 
 import type { Critter } from "../../../critters/critter";
 

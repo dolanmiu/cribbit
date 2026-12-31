@@ -1,7 +1,7 @@
 import { useId } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { type HireStanding, hireStanding, type StoredHire, workBetween } from "@cribbit/crib";
+import { Button } from "@punktown/core/ui/components/button";
+import { type HireStanding, hireStanding, type StoredHire, workBetween } from "@punktown/crib";
 
 import type { InhabitedCrib } from "../../../../crib/cribSnapshot";
 import { hireWords, nameIn } from "../hireWords";

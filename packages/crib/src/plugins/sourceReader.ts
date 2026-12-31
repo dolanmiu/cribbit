@@ -62,7 +62,7 @@ const askPlugin = async (
   fetchFn: FetchLike,
 ): Promise<SourceAnswers> => {
   const { name, url, headers } = server;
-  const client = new Client({ name: "cribbit", version: "1.0.0" });
+  const client = new Client({ name: "punktown", version: "1.0.0" });
   const transport = new StreamableHTTPClientTransport(new URL(url), {
     fetch: fetchFn,
     requestInit: {

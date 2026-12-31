@@ -2,10 +2,10 @@ import {
   type ExtensionSignIn,
   extensionSignInKind,
   type ExtensionSignInReply,
-} from "@cribbit/core/domain";
+} from "@punktown/core/domain";
 
 /**
- * The Cribbit apps that can't sign in with Google themselves, and so borrow
+ * The PunkTown apps that can't sign in with Google themselves, and so borrow
  * the browser: the terminal, the desktop app's window, and the extension.
  */
 export type AskingApp = "terminal" | "desktop" | "extension";
@@ -117,7 +117,7 @@ const signedIn = (answer: unknown): boolean => {
 };
 
 /**
- * Hands Google's ID token to Cribbit's extension in this browser, which
+ * Hands Google's ID token to PunkTown's extension in this browser, which
  * answers once it has signed in with it. Chrome tells the extension which
  * site sent it, and the extension checks that and its code before believing
  * it. It fails if no extension with that id answers, or it turns the token

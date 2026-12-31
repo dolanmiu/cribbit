@@ -12,7 +12,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type MemoryDocument, type SheetDocument } from "@cribbit/models";
+import { cribChildPath, type MemoryDocument, type SheetDocument } from "@punktown/models";
 
 import { filedMemoryId, type StoredMemory } from "../memories/memories";
 import { estimate } from "./readCrib";

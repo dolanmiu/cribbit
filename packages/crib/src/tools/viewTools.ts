@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { type PluginPiece, pluginPieces, viewSettings } from "@cribbit/models";
+import { type PluginPiece, pluginPieces, viewSettings } from "@punktown/models";
 
 import type { StandingPiece } from "../firestore";
 import type { FurnishingsStore } from "../firestore/furnitureStore";

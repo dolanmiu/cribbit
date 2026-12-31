@@ -1,4 +1,4 @@
-import type { ViewTrouble } from "@cribbit/models";
+import type { ViewTrouble } from "@punktown/models";
 
 import type { SourceAnswers } from "./readView";
 import type { ViewSpec } from "./viewSpec";

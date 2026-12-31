@@ -6,9 +6,9 @@ import {
   type QueuedTask,
   spendOf,
   totalWords,
-} from "@cribbit/crib";
-import { knownAgents } from "@cribbit/crib/agents";
-import type { TaskState } from "@cribbit/models";
+} from "@punktown/crib";
+import { knownAgents } from "@punktown/crib/agents";
+import type { TaskState } from "@punktown/models";
 
 /** A part of a task its critter has shared out, as it's listed under the task. */
 export type PartRow = {

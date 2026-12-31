@@ -16,7 +16,7 @@ import {
   sides,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { buildingsOf } from "./buildings";
 import { raiseFlights } from "./floors/raiseFlight";

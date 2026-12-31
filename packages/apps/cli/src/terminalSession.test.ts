@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
-import { createPluginStore } from "@cribbit/crib/firestore";
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
+import type { AgentOutcome, AgentTask } from "@punktown/crib/agents";
+import { createPluginStore } from "@punktown/crib/firestore";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
 
 import type { TerminalServices } from "./terminalServices";
 import type { TerminalStep } from "./terminalSession";
@@ -20,7 +20,7 @@ import {
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 // The fake server stamps every write at one moment, so the runner counts as
@@ -58,7 +58,7 @@ describe("startTerminal", () => {
     await settle();
 
     expect(services.startSignIn).not.toHaveBeenCalled();
-    expect(last()).toEqual({ kind: "noCrib", webUrl: "https://cribbit.example" });
+    expect(last()).toEqual({ kind: "noCrib", webUrl: "https://punktown.example" });
   });
 
   it("moves the checkout's critter in and runs it, leaving the others to the browsers", async () => {
@@ -200,7 +200,7 @@ describe("startTerminal", () => {
       url: "https://mcp.linear.app/mcp",
       piece: "workbench",
     });
-    const cribTools = { name: "cribbit", command: "node", args: [], env: [] };
+    const cribTools = { name: "punktown", command: "node", args: [], env: [] };
     const tools = { servers: [cribTools], stop: vi.fn(async () => {}) };
     const host = vi.fn<TerminalServices["hostCribTools"]>(async () => tools);
     const critter = `cribs/crib-1/critters/${checkout.home}`;
@@ -297,7 +297,7 @@ describe("startTerminal", () => {
       expect.objectContaining({ mcpServers: [] }),
     );
     expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.activity).toContain(
-      'Notion needs you to sign in before agents can use it: run cribbit plugins sign-in "Notion".',
+      'Notion needs you to sign in before agents can use it: run punktown plugins sign-in "Notion".',
     );
   });
 

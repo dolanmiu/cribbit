@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
 
-import type { KnownAgent, WorkState } from "@cribbit/crib/agents";
-import type { KeyStore } from "@cribbit/crib/keys";
-import type { SpendLedger } from "@cribbit/crib/spending";
+import type { KnownAgent, WorkState } from "@punktown/crib/agents";
+import type { KeyStore } from "@punktown/crib/keys";
+import type { SpendLedger } from "@punktown/crib/spending";
 
 import type { BeyondTasks } from "./rememberedCheckouts";
 import type { PluginSignInsHere } from "./thisComputer";

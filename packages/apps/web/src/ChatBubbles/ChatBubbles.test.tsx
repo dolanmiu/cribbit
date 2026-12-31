@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { type StoredChat, usualFreeWill } from "@cribbit/crib";
+import { type StoredChat, usualFreeWill } from "@punktown/crib";
 
 import { ChatBubbles } from "./ChatBubbles";
 

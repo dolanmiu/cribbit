@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { isDescribed } from "@cribbit/crib";
-import type { NewBrief } from "@cribbit/crib/firestore";
+import { Button } from "@punktown/core/ui/components/button";
+import { isDescribed } from "@punktown/crib";
+import type { NewBrief } from "@punktown/crib/firestore";
 
 import { useSignedIn } from "../../../account/AccountContext";
 import type { InhabitedCrib } from "../../../crib/cribSnapshot";

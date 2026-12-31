@@ -7,7 +7,7 @@ import {
   type Path,
   type Vec2,
   type WallId,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 export const p = (x: number, z: number): Vec2 => {
   return { x, z };

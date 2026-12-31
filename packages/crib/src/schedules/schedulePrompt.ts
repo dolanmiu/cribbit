@@ -1,4 +1,4 @@
-import { limits, scheduleSettings, type Weekday, weekdays } from "@cribbit/models";
+import { limits, scheduleSettings, type Weekday, weekdays } from "@punktown/models";
 
 import { isRecord, jsonIn } from "../jsonIn";
 import { cutTo } from "../runner/reviews";
@@ -35,7 +35,7 @@ export const schedulePrompt = (
   };
 
   return [
-    `You're ${name}, a critter in a Cribbit household where each critter is an AI agent. You keep a weekly schedule: at each time on it you go to your workstation and do the work it says. The person you work for has just said this about it:`,
+    `You're ${name}, a critter in a PunkTown household where each critter is an AI agent. You keep a weekly schedule: at each time on it you go to your workstation and do the work it says. The person you work for has just said this about it:`,
     text,
     `Where they are it's ${clockWords(now.minutes)} on ${weekdayOf(now)}, ${now.year}-${String(now.month).padStart(2, "0")}-${String(now.day).padStart(2, "0")}. Times are theirs.`,
     shifts.length === 0

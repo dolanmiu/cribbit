@@ -37,7 +37,7 @@ export const keyUseOf = ({ id, agent, name }: AgentKey): KeyUse => {
   const takes = knownAgents.find((known) => known.id === agent)?.takesKey ?? null;
 
   if (takes === null) {
-    throw new Error(`“${name}” is for an agent this version of Cribbit can't give a key to.`);
+    throw new Error(`“${name}” is for an agent this version of PunkTown can't give a key to.`);
   }
 
   const { variable, without, sets, home } = takes;

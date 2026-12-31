@@ -5,7 +5,7 @@ title: Philosophy
 
 # Philosophy
 
-Cribbit makes room for a less hectic kind of productivity.
+PunkTown makes room for a less hectic kind of productivity.
 
 It is okay to slow down. It is okay to relax and have fun. It is okay for productivity not to be
 the highest goal at every moment.
@@ -16,7 +16,7 @@ agents, keep their context and enjoy the process.
 ## What it's for
 
 Most of what an agent can help with isn't code. It's the calendar, the inbox, the bills, the
-bookings and the small jobs that repeat. Cribbit is for those first, and for code as one more thing a
+bookings and the small jobs that repeat. PunkTown is for those first, and for code as one more thing a
 critter can do.
 
 A critter is an agent, not a picture of one. It has a description you wrote, a memory of its own and
@@ -25,7 +25,7 @@ calendar.
 
 ## What this means in practice
 
-- **Agents need not be slow, but the interface can be.** Cribbit shows you what is happening while
+- **Agents need not be slow, but the interface can be.** PunkTown shows you what is happening while
   staying calm.
 - **Show what's true.** A critter never plays at working. Where it goes is what its agent is using,
   and the agent waits for it to get there.

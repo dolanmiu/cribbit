@@ -13,7 +13,7 @@ import {
   sides,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { townSize } from "../size";
 

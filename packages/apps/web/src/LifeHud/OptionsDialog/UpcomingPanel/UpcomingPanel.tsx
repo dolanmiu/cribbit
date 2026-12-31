@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Badge } from "@cribbit/core/ui/components/badge";
+import { Badge } from "@punktown/core/ui/components/badge";
 import {
   Empty,
   EmptyContent,
@@ -8,7 +8,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@cribbit/core/ui/components/empty";
+} from "@punktown/core/ui/components/empty";
 
 type UpcomingPanelProps = {
   icon: ReactNode;

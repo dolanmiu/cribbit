@@ -1,4 +1,4 @@
-import { type ExtensionSignIn, extensionSignInKind } from "@cribbit/core/domain";
+import { type ExtensionSignIn, extensionSignInKind } from "@punktown/core/domain";
 
 /**
  * A fresh one-off code for a sign-in: 24 random bytes, written as hex, as the

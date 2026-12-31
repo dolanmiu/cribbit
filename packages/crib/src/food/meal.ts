@@ -1,4 +1,4 @@
-import { type DishKind, dishKinds, type FurnitureKind, type GroceryKind } from "@cribbit/models";
+import { type DishKind, dishKinds, type FurnitureKind, type GroceryKind } from "@punktown/models";
 
 import { furnitureSpecs, type KitchenStep } from "../furniture/catalogue";
 import { hashOf } from "../hashOf";

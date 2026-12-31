@@ -6,7 +6,7 @@ import {
   type PlotId,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 /** Plots drawn, and opened up to look in, as one. */
 export type BuildingPlots = { readonly id: string; readonly plots: readonly PlotId[] };

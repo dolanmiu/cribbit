@@ -1,10 +1,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { checkoutCritter } from "@cribbit/crib";
-import type { AgentKey } from "@cribbit/crib/keys";
-import type { SpendEntry } from "@cribbit/crib/spending";
-import { olderTaskDefaults } from "@cribbit/models";
+import { checkoutCritter } from "@punktown/crib";
+import type { AgentKey } from "@punktown/crib/keys";
+import type { SpendEntry } from "@punktown/crib/spending";
+import { olderTaskDefaults } from "@punktown/models";
 
 import {
   burrow,

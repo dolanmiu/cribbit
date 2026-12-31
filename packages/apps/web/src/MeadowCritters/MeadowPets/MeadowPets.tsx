@@ -1,5 +1,5 @@
-import { mealsFor, petDoingAt, type PetStock, type StoredPet, toysOwned } from "@cribbit/crib";
-import type { Town, Vec2, WalkedFloors } from "@cribbit/crib/ground";
+import { mealsFor, petDoingAt, type PetStock, type StoredPet, toysOwned } from "@punktown/crib";
+import type { Town, Vec2, WalkedFloors } from "@punktown/crib/ground";
 
 import { petPlaces } from "../../pets/petPlaces";
 import { WalkingPet } from "./WalkingPet/WalkingPet";

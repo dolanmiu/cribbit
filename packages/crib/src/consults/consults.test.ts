@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { consultSettings } from "@cribbit/models";
+import { consultSettings } from "@punktown/models";
 
 import type { QueuedTask } from "../runningCrib";
 import { sampleCrib } from "../sampleCrib.test-utils";

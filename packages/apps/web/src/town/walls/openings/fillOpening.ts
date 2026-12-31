@@ -1,4 +1,4 @@
-import type { Paint } from "@cribbit/models";
+import type { Paint } from "@punktown/models";
 
 import type { Span, Stand } from "../../sheet/shapes";
 import type { Sheets } from "../../sheet/sheet";

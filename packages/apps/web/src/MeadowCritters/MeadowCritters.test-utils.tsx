@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { cloneElement } from "react";
 
-import type { QueuedTask } from "@cribbit/crib";
+import type { QueuedTask } from "@punktown/crib";
 import {
   distance,
   type PlacedFurniture,
@@ -9,15 +9,15 @@ import {
   type Vec2,
   type Yard,
   yardOf,
-} from "@cribbit/crib/ground";
-import { sampleCrib } from "@cribbit/crib/testing/sampleCrib";
-import { island } from "@cribbit/crib/testing/sampleTown";
+} from "@punktown/crib/ground";
+import { sampleCrib } from "@punktown/crib/testing/sampleCrib";
+import { island } from "@punktown/crib/testing/sampleTown";
 import {
   type AgentActivity,
   type AgentErrand,
   type AgentStatus,
   olderTaskDefaults,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { critterPlaces } from "../critters/places/critterPlaces";
 import { named } from "../sceneQueries.test-utils";

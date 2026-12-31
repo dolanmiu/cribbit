@@ -1,4 +1,4 @@
-import { hashOf, type PetDoing, type StoredPet } from "@cribbit/crib";
+import { hashOf, type PetDoing, type StoredPet } from "@punktown/crib";
 import {
   distance,
   type FurnishedHome,
@@ -10,8 +10,8 @@ import {
   storeyOf,
   type Town,
   type Vec2,
-} from "@cribbit/crib/ground";
-import type { PetFoodKind, PetToyKind } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import type { PetFoodKind, PetToyKind } from "@punktown/models";
 
 import { towardYou } from "../critters/places/critterPlaces";
 

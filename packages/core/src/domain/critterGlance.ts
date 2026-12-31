@@ -1,4 +1,4 @@
-import type { AgentActivity, AgentStatus, TaskState } from "@cribbit/models";
+import type { AgentActivity, AgentStatus, TaskState } from "@punktown/models";
 
 /**
  * Status words written for people glancing at a critter, not for logs. Every

@@ -10,7 +10,7 @@ import { copiesDue } from "./copiesDue";
  * id and the tools to use, so any agent can take it from the title.
  */
 export const keepElsewhereTitle = (pieceId: string, where: string): string => {
-  return `${keepingElsewhere(pieceId)}${where}, copying it here with the cribbit tools`;
+  return `${keepingElsewhere(pieceId)}${where}, copying it here with the punktown tools`;
 };
 
 /** How every task asking to keep piece `pieceId`'s board elsewhere starts, wherever. */

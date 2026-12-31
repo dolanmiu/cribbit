@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import { useEffect, useState } from "react";
 
-import type { RunningCrib } from "@cribbit/crib";
+import type { RunningCrib } from "@punktown/crib";
 
 import type { Checkout } from "../../home/checkout";
 import { critterLines } from "./critterLines";

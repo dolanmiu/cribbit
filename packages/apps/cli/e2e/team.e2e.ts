@@ -2,8 +2,8 @@ import { collection, getDocs } from "firebase/firestore";
 import { rm } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { createHireStore, createTaskWrites } from "@cribbit/crib/firestore";
-import { cribChildPath, type TaskDocument } from "@cribbit/models";
+import { createHireStore, createTaskWrites } from "@punktown/crib/firestore";
+import { cribChildPath, type TaskDocument } from "@punktown/models";
 
 import { makeRunFolder, type RunFolder, until } from "./checkout";
 import { crittersOf, foundCrib, type Person, signUp, taskOf } from "./emulators";

@@ -2,7 +2,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, olderTaskDefaults } from "@cribbit/models";
+import { cribChildPath, olderTaskDefaults } from "@punktown/models";
 
 import {
   cribId,

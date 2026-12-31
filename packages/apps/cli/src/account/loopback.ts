@@ -3,7 +3,7 @@ import type { ServerResponse } from "node:http";
 
 /** A plain page for the browser tab a sign-in comes back to, in the meadow's colours. */
 const page = (message: string): string =>
-  `<!doctype html><meta charset="utf-8"><title>Cribbit</title>` +
+  `<!doctype html><meta charset="utf-8"><title>PunkTown</title>` +
   `<body style="font-family:system-ui;background:#eef3e6;color:#2f4a3a;display:grid;place-items:center;min-height:90vh">` +
   `<p style="font-size:1.25rem">${message}</p>`;
 

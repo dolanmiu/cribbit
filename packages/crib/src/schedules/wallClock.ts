@@ -1,4 +1,4 @@
-import { type Weekday, weekdays } from "@cribbit/models";
+import { type Weekday, weekdays } from "@punktown/models";
 
 /** A day on the calendar, wherever it's read. */
 export type CalendarDay = {

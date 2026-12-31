@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { FurnitureKind } from "@cribbit/models";
+import type { FurnitureKind } from "@punktown/models";
 
 import type { StandingPiece } from "../runningCrib";
 import { sampleMinute } from "../sampleCrib.test-utils";

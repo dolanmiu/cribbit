@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { limits } from "@cribbit/models";
+import { limits } from "@punktown/models";
 
 import type { QueuedTask } from "../runningCrib";
 import {

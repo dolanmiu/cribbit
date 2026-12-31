@@ -9,10 +9,10 @@ import {
   keepElsewhereTitle,
   type Larder,
   wireUpTitle,
-} from "@cribbit/crib";
-import type { StoredHook } from "@cribbit/crib/firestore";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
-import { costOf } from "@cribbit/models";
+} from "@punktown/crib";
+import type { StoredHook } from "@punktown/crib/firestore";
+import type { PlacedFurniture } from "@punktown/crib/ground";
+import { costOf } from "@punktown/models";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { householdAt } from "../../crib/householdAt";

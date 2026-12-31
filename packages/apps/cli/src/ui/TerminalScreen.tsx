@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import type { ReactNode } from "react";
 
-import type { PermissionAnswer } from "@cribbit/crib/agents";
+import type { PermissionAnswer } from "@punktown/crib/agents";
 
 import type { Steered, Steering, TerminalStep } from "../terminalSession";
 import { RunningScreen } from "./RunningScreen/RunningScreen";
@@ -30,7 +30,7 @@ const screens: {
   ),
   noCrib: ({ webUrl }) => (
     <Box flexDirection="column">
-      <Text>You don't have a crib yet. Open Cribbit to make one, then run cribbit again:</Text>
+      <Text>You don't have a crib yet. Open PunkTown to make one, then run punktown again:</Text>
       <Text color="cyan">{webUrl}</Text>
     </Box>
   ),

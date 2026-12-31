@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
-import type { PlacedFurniture } from "@cribbit/crib/ground";
-import type { FurnitureKind } from "@cribbit/models";
+import type { PlacedFurniture } from "@punktown/crib/ground";
+import type { FurnitureKind } from "@punktown/models";
 
 import { downTo } from "../building/pick/prism";
 import type { BuildPointerEvent } from "../building/tools/buildState";

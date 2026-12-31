@@ -22,14 +22,14 @@ impl Refusal {
     pub fn answer(&self) -> (u16, &'static str) {
         match self {
             Self::NotFound => (404, "Nothing here."),
-            Self::NotFromTheApp => (400, "This sign-in didn't come from the Cribbit app."),
+            Self::NotFromTheApp => (400, "This sign-in didn't come from the PunkTown app."),
             Self::TooLarge => (400, "That didn't go through. Try again."),
         }
     }
 }
 
 /// What the browser tab shows once the desktop app has the token.
-pub const SIGNED_IN: &str = "You're signed in. Head back to the Cribbit app.";
+pub const SIGNED_IN: &str = "You're signed in. Head back to the PunkTown app.";
 
 /// The parts of a request the listener judges it by.
 pub struct Callback<'a> {
@@ -105,7 +105,7 @@ pub fn read_callback(request: &Callback, expected: &Expected) -> Result<String, 
 /// the request, so the page can't be made to show someone else's.
 pub fn page(message: &str) -> String {
     format!(
-        "<!doctype html><meta charset=\"utf-8\"><title>Cribbit</title>\
+        "<!doctype html><meta charset=\"utf-8\"><title>PunkTown</title>\
          <body style=\"font-family:system-ui;background:#eef3e6;color:#2f4a3a;display:grid;place-items:center;min-height:90vh\">\
          <p style=\"font-size:1.25rem\">{message}</p>"
     )
@@ -116,7 +116,7 @@ mod tests {
     use super::*;
 
     const EXPECTED: Expected = Expected {
-        web_origin: "https://cribbit-app.web.app",
+        web_origin: "https://punktown.web.app",
         state: "a1b2c3-a1b2c3-a1b2c3",
     };
 
@@ -134,7 +134,7 @@ mod tests {
         let body = b"state=a1b2c3-a1b2c3-a1b2c3&idToken=google.id.token";
 
         assert_eq!(
-            read_callback(&post(Some("https://cribbit-app.web.app"), body), &EXPECTED),
+            read_callback(&post(Some("https://punktown.web.app"), body), &EXPECTED),
             Ok("google.id.token".to_string()),
         );
     }
@@ -142,7 +142,7 @@ mod tests {
     #[test]
     fn turns_away_anything_but_a_post_to_the_callback() {
         let body = b"state=a1b2c3-a1b2c3-a1b2c3&idToken=t";
-        let origin = Some("https://cribbit-app.web.app");
+        let origin = Some("https://punktown.web.app");
 
         for (method, path) in [
             ("GET", "/callback"),
@@ -169,15 +169,12 @@ mod tests {
             ),
             (None, b"state=a1b2c3-a1b2c3-a1b2c3&idToken=t"),
             (
-                Some("https://cribbit-app.web.app"),
+                Some("https://punktown.web.app"),
                 b"state=a1b2c3-a1b2c3-c0fffe&idToken=t",
             ),
+            (Some("https://punktown.web.app"), b"state=a1b2c3&idToken=t"),
             (
-                Some("https://cribbit-app.web.app"),
-                b"state=a1b2c3&idToken=t",
-            ),
-            (
-                Some("https://cribbit-app.web.app"),
+                Some("https://punktown.web.app"),
                 b"state=a1b2c3-a1b2c3-a1b2c3&idToken=",
             ),
         ];
@@ -195,7 +192,7 @@ mod tests {
         let body = vec![b'a'; LARGEST_BODY + 1];
 
         assert_eq!(
-            read_callback(&post(Some("https://cribbit-app.web.app"), &body), &EXPECTED),
+            read_callback(&post(Some("https://punktown.web.app"), &body), &EXPECTED),
             Err(Refusal::TooLarge),
         );
     }

@@ -1,4 +1,4 @@
-import type { PetFoodKind, PetSpecies } from "@cribbit/models";
+import type { PetFoodKind, PetSpecies } from "@punktown/models";
 
 /** Each bowl's colour: a cat's pond-teal, a dog's terracotta. */
 const bowlColours: Readonly<Record<PetSpecies, string>> = { cat: "#7dbcc5", dog: "#c9785f" };

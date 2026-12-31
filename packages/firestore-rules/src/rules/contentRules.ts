@@ -23,7 +23,7 @@ export type ContentRules = {
   /** What a deletion must satisfy beyond coming from a member; `["false"]` keeps it for good. */
   readonly onDelete?: readonly string[];
   /**
-   * What Cribbit's server may do here in a hosted crib, which is only what
+   * What PunkTown's server may do here in a hosted crib, which is only what
    * running the crib takes: read, and, where it names the conditions, create
    * or update. Anything left out is the members' alone.
    */

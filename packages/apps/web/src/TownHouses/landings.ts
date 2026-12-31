@@ -1,4 +1,4 @@
-import { blockId, meadowGrid, type Town } from "@cribbit/crib/ground";
+import { blockId, meadowGrid, type Town } from "@punktown/crib/ground";
 
 import { landStorey } from "../town/land/raiseLand";
 

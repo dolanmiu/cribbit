@@ -1,5 +1,5 @@
-import type { TankBand } from "@cribbit/crib";
-import type { AquaticPlantKind } from "@cribbit/models";
+import type { TankBand } from "@punktown/crib";
+import type { AquaticPlantKind } from "@punktown/models";
 
 /**
  * How kept a tank looks, broadly, which is all its model draws: how its fish

@@ -23,7 +23,7 @@ import {
   hookDocumentId,
   isTreasure,
   type PlantingDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
 import type { StandingPiece } from "../runningCrib";

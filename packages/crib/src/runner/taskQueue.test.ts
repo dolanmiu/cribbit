@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type AgentStatus, olderTaskDefaults } from "@cribbit/models";
+import { type AgentStatus, olderTaskDefaults } from "@punktown/models";
 
 import { minuteAt } from "../clock";
 import type { NeedKind, NeedLevels } from "../needs/needs";

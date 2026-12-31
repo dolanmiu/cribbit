@@ -1,6 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 
-import type { Gh, Git, Machine, Ran } from "@cribbit/crib/agents";
+import type { Gh, Git, Machine, Ran } from "@punktown/crib/agents";
 
 import type { AgentEvent } from "./agentProcess";
 

@@ -1,4 +1,4 @@
-import { type KeepsakePlace, limits } from "@cribbit/models";
+import { type KeepsakePlace, limits } from "@punktown/models";
 
 /** A web address players can open: `http` or `https` only, as the rules insist. */
 const webAddress = /^https?:\/\/\S+$/;

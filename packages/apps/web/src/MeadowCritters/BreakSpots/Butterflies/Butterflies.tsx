@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group } from "three";
 
-import { householdScale, type Vec2 } from "@cribbit/crib/ground";
+import { householdScale, type Vec2 } from "@punktown/crib/ground";
 
 const butterflies = [
   { radius: 0.55, height: 0.75, speed: 0.9, offset: 0, color: "#f1c96e" },

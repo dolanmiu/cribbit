@@ -1,4 +1,4 @@
-import type { DishKind, GroceryKind } from "@cribbit/models";
+import type { DishKind, GroceryKind } from "@punktown/models";
 
 /** How a dish is got ready before it's cooked: chopped on a counter, or mixed in the mixer. */
 export type Prep = "chop" | "mix";

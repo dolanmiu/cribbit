@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Patch, Vec2 } from "@cribbit/crib/ground";
+import type { Patch, Vec2 } from "@punktown/crib/ground";
 
 import { cutOut, isWithin } from "./cutOut";
 

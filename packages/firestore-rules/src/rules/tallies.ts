@@ -9,7 +9,7 @@ import {
   type TaskDocument,
   treasureFinds,
   treasureKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   allOf,

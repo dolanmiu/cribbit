@@ -122,7 +122,7 @@ mod tests {
     impl Scratch {
         fn new(name: &str) -> Self {
             let dir =
-                std::env::temp_dir().join(format!("cribbit-git-{name}-{}", std::process::id()));
+                std::env::temp_dir().join(format!("punktown-git-{name}-{}", std::process::id()));
 
             std::fs::create_dir_all(&dir).unwrap();
             Self(dir)
@@ -162,10 +162,10 @@ mod tests {
         assert_eq!(
             run(
                 &checkout,
-                &["config", "--get", "cribbit.test"],
+                &["config", "--get", "punktown.test"],
                 &[
                     ("GIT_CONFIG_COUNT", "1"),
-                    ("GIT_CONFIG_KEY_0", "cribbit.test"),
+                    ("GIT_CONFIG_KEY_0", "punktown.test"),
                     ("GIT_CONFIG_VALUE_0", "kept"),
                 ]
             )
@@ -178,7 +178,7 @@ mod tests {
     fn tells_a_missing_gh_from_what_gh_said_went_wrong() {
         let here = Scratch::new("gh");
         let environment: HashMap<String, String> = std::env::vars().collect();
-        let missing = gh("cribbit-no-such-gh", here.path(), &[], &environment).unwrap_err();
+        let missing = gh("punktown-no-such-gh", here.path(), &[], &environment).unwrap_err();
         // Git stands in for gh, refusing as gh would, by what it prints on stderr.
         let refused = gh(
             "git",

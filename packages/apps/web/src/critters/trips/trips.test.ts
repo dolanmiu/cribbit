@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { QueuedTask } from "@cribbit/crib";
-import { bareHome, standAt, yardOf } from "@cribbit/crib/ground";
-import { island } from "@cribbit/crib/testing/sampleTown";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { QueuedTask } from "@punktown/crib";
+import { bareHome, standAt, yardOf } from "@punktown/crib/ground";
+import { island } from "@punktown/crib/testing/sampleTown";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { stopsAfter, stopTarget } from "./trips";
 

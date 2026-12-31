@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { QueuedTask } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { QueuedTask } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { listedParts, taskList } from "./taskList";
 

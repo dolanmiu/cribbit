@@ -9,7 +9,7 @@
  * The stack's project. A `demo-` project exists only in the emulators, so
  * nothing the suite does can reach a real one.
  */
-export const firebaseProjectId = "demo-cribbit";
+export const firebaseProjectId = "demo-punktown";
 
 export const authEmulatorHost = "127.0.0.1:9280";
 export const firestoreEmulatorHost = "127.0.0.1:8280";

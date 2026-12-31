@@ -4,14 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { critterSpecies } from "@cribbit/models";
+import { critterSpecies } from "@punktown/models";
 
 import { findCheckout, machineId } from "./checkout";
 
 let scratch: string;
 
 beforeEach(async () => {
-  scratch = await realpath(await mkdtemp(join(tmpdir(), "cribbit-checkout-")));
+  scratch = await realpath(await mkdtemp(join(tmpdir(), "punktown-checkout-")));
 });
 
 afterEach(async () => {

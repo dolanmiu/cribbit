@@ -1,4 +1,4 @@
-# Publishes the CLI to npm as `cribbit` when a GitHub release is published.
+# Publishes the CLI to npm as `punktown` when a GitHub release is published.
 # Authentication uses npm trusted publishing (OIDC), so no npm token is stored,
 # and npm adds provenance automatically.
 
@@ -24,8 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run spellcheck
       - run: npm run lint
-      - run: npm run typecheck --workspace cribbit
-      - run: npm test --workspace cribbit
+      - run: npm run typecheck --workspace punktown
+      - run: npm test --workspace punktown
 
   publish-npm:
     name: Publish
@@ -71,5 +71,5 @@ jobs:
           done
           exit "$missing"
       - run: npm ci
-      - run: npm run build --workspace cribbit
-      - run: npm publish --workspace cribbit
+      - run: npm run build --workspace punktown
+      - run: npm publish --workspace punktown

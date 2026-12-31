@@ -11,7 +11,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { acornSettings, cribChildPath, furniturePrices, mainPurseId } from "@cribbit/models";
+import { acornSettings, cribChildPath, furniturePrices, mainPurseId } from "@punktown/models";
 
 import { cribId, newPiece, pursed, seed, seedCrib, yesterday } from "../fixtures";
 import {

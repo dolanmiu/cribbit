@@ -1,4 +1,4 @@
-import { hookMinutes, type KeptElsewhere, limits } from "@cribbit/models";
+import { hookMinutes, type KeptElsewhere, limits } from "@punktown/models";
 
 /**
  * What's wrong with where something an agent copies is kept, and how it's

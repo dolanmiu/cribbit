@@ -13,8 +13,8 @@ import {
   type Town,
   turnToward,
   type WalkedFloors,
-} from "@cribbit/crib/ground";
-import type { PetCoat, PetSpecies } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import type { PetCoat, PetSpecies } from "@punktown/models";
 
 import { phaseOf } from "../../../critters/phaseOf";
 import type { PlacedPet } from "../../../pets/petPlaces";

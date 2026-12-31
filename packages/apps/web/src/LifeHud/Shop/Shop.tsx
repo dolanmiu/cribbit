@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
-} from "@cribbit/core/ui/components/dialog";
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
+} from "@punktown/core/ui/components/dialog";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
 
 import { CloseIcon } from "../HudIcon";
 

@@ -5,9 +5,9 @@ import {
   type Vec2,
   type Yard,
   yardOf,
-} from "@cribbit/crib/ground";
-import { island } from "@cribbit/crib/testing/sampleTown";
-import type { AgentErrand } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import { island } from "@punktown/crib/testing/sampleTown";
+import type { AgentErrand } from "@punktown/models";
 
 import { critterPlaces, type PlaceableCritter } from "./critterPlaces";
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { sampleViews } from "@cribbit/crib/testing/sampleViews";
+import { sampleViews } from "@punktown/crib/testing/sampleViews";
 import {
   type BlockReading,
   readView,
@@ -8,7 +8,7 @@ import {
   type ViewDraft,
   type ViewSpec,
   viewSpec,
-} from "@cribbit/crib/views";
+} from "@punktown/crib/views";
 
 import type { ViewState } from "../src/ui/views/ViewFrame/ViewFrame";
 import { changedAnswers, mendedSpec, rebuiltSpec } from "./sampleTrouble";

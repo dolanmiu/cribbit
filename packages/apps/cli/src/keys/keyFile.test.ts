@@ -4,14 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { AgentKey } from "@cribbit/crib/keys";
+import type { AgentKey } from "@punktown/crib/keys";
 
 import { environmentWith, keyFile, keysFile } from "./keyFile";
 
 let configDir: string;
 
 beforeEach(async () => {
-  configDir = await mkdtemp(join(tmpdir(), "cribbit-keys-"));
+  configDir = await mkdtemp(join(tmpdir(), "punktown-keys-"));
 });
 
 afterEach(async () => {

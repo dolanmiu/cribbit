@@ -1,4 +1,4 @@
-import type { SpendCost } from "@cribbit/models";
+import type { SpendCost } from "@punktown/models";
 
 /** What an agent says its work cost, as far as it says: `null` for what it doesn't. */
 export type AgentSpend = {

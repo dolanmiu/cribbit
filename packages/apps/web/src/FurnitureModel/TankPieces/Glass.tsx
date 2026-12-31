@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useContext, useRef } from "react";
 import type { Group } from "three";
 
-import type { TankBand } from "@cribbit/crib";
+import type { TankBand } from "@punktown/crib";
 
 import { HeldStill } from "../heldStill";
 import { Paint } from "../Paint";

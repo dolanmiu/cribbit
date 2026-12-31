@@ -1,6 +1,6 @@
-import type { RunningCrib } from "@cribbit/crib";
-import type { CribListing, NewTask, TaskReviewing } from "@cribbit/crib/firestore";
-import type { PermissionAnswer } from "@cribbit/models";
+import type { RunningCrib } from "@punktown/crib";
+import type { CribListing, NewTask, TaskReviewing } from "@punktown/crib/firestore";
+import type { PermissionAnswer } from "@punktown/models";
 
 /** Who is signed in, as far as the popup needs to know. */
 export type Account = {

@@ -1,4 +1,4 @@
-import { type Block, lerp, lookAt, type Side, sideEnds } from "@cribbit/crib/ground";
+import { type Block, lerp, lookAt, type Side, sideEnds } from "@punktown/crib/ground";
 
 import { wellsOn } from "../floors/wells";
 import { plasterOf, townColours, wallsOf } from "../look/paints";

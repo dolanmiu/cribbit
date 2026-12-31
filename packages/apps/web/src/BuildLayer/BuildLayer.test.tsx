@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it, vi } from "vitest";
 
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import type { Ghost } from "../building/tools/buildView";
 import { named, namedLike, ofType } from "../sceneQueries.test-utils";

@@ -6,7 +6,7 @@ import {
 } from "@modelcontextprotocol/client";
 import { Server } from "@modelcontextprotocol/server";
 
-import type { PluginPiece } from "@cribbit/models";
+import type { PluginPiece } from "@punktown/models";
 
 import type { ToolErrands } from "../agents/errands";
 import type { HostTools } from "../tools/toolsBridge";
@@ -66,7 +66,7 @@ const relay = async (
   fetchFn: FetchLike,
 ) => {
   const { name, url, headers } = server;
-  const client = new Client({ name: "cribbit", version: "1.0.0" });
+  const client = new Client({ name: "punktown", version: "1.0.0" });
   const transport = new StreamableHTTPClientTransport(new URL(url), {
     fetch: fetchFn,
     requestInit: {

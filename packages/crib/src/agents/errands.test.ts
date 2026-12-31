@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentErrand } from "@cribbit/models";
+import type { AgentErrand } from "@punktown/models";
 
 import { meadowGrid } from "../ground/town/grid/meadowGrid";
 import type { HomePlan } from "../ground/town/homePlan";

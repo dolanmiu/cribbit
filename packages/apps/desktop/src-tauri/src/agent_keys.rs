@@ -1,6 +1,6 @@
 //! The API keys added on this computer, shared with the terminal.
 //!
-//! `cribbit keys` keeps them in `agent-keys.json` beside the terminal's other
+//! `punktown keys` keeps them in `agent-keys.json` beside the terminal's other
 //! files, readable only by the person, in the order they're used in. The
 //! window lists them, orders them and sets their quotas, but it's never told
 //! the keys themselves: it names the one an agent is to use, and this side
@@ -249,7 +249,7 @@ mod tests {
     impl Scratch {
         fn new(name: &str) -> Self {
             let dir =
-                std::env::temp_dir().join(format!("cribbit-keys-{name}-{}", std::process::id()));
+                std::env::temp_dir().join(format!("punktown-keys-{name}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&dir);
             Self(dir)
         }
@@ -385,7 +385,7 @@ mod tests {
         )
         .unwrap();
 
-        for path in ["../agent-keys.json", "/tmp/cribbit-outside"] {
+        for path in ["../agent-keys.json", "/tmp/punktown-outside"] {
             let home = KeyHome {
                 variable: "GEMINI_CLI_HOME".into(),
                 files: secrets(&[(path, "{}")]),

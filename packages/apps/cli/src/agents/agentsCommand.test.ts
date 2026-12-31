@@ -9,7 +9,7 @@ import { agentsFile, turnsFolder } from "./agentTurns";
 let configDir: string;
 
 beforeEach(async () => {
-  configDir = await mkdtemp(join(tmpdir(), "cribbit-agents-"));
+  configDir = await mkdtemp(join(tmpdir(), "punktown-agents-"));
 });
 
 afterEach(async () => {
@@ -31,7 +31,7 @@ const run = async (atOnce?: number | null) => {
   return { code, said: print.mock.calls.map(([line]) => line as string) };
 };
 
-describe("cribbit agents", () => {
+describe("punktown agents", () => {
   it("says how many agents may work at once, and how many are", async () => {
     await mkdir(turnsFolder(configDir), { recursive: true });
     await writeFile(join(turnsFolder(configDir), "100-a.turn"), "");

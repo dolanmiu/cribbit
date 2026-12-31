@@ -1,6 +1,6 @@
 import { collection, type Firestore, getDocs } from "firebase/firestore";
 
-import { cribChildPath, type CribCollection } from "@cribbit/models";
+import { cribChildPath, type CribCollection } from "@punktown/models";
 
 import type { StoredBrief } from "../briefs/briefs";
 import type { StoredHire } from "../hires/hires";

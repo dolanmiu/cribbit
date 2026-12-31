@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { acornSettings, petPrices, petSupplyKinds } from "@cribbit/models";
+import { acornSettings, petPrices, petSupplyKinds } from "@punktown/models";
 
 import type { StoredPlanting } from "../pets/plantings";
 import { db, firestore, resetFirestore } from "./fakeFirestore.test-utils";

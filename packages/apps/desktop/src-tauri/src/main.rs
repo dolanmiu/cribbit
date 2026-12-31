@@ -84,7 +84,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to build Cribbit desktop app");
+        .expect("failed to build PunkTown desktop app");
 
     app.run(|app, event| {
         // An agent leads a process group of its own, so it wouldn't end with the app.

@@ -116,7 +116,7 @@ mod tests {
     use std::thread;
 
     const EXPECTED: Expected = Expected {
-        web_origin: "https://cribbit-app.web.app",
+        web_origin: "https://punktown.web.app",
         state: "c0ffee-c0ffee-c0ffee",
     };
 
@@ -161,14 +161,14 @@ mod tests {
         let signed_in = send(
             port,
             &post(
-                "https://cribbit-app.web.app",
+                "https://punktown.web.app",
                 "state=c0ffee-c0ffee-c0ffee&idToken=google.id.token",
             ),
         );
 
         assert!(stray.starts_with("HTTP/1.1 404"));
         assert!(forged.starts_with("HTTP/1.1 400"));
-        assert!(forged.contains("didn't come from the Cribbit app"));
+        assert!(forged.contains("didn't come from the PunkTown app"));
         assert!(signed_in.starts_with("HTTP/1.1 200"));
         assert!(signed_in.contains(SIGNED_IN));
         assert_eq!(waiting.join().unwrap(), Ok("google.id.token".to_string()));

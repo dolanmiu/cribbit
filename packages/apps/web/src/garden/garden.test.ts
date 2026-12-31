@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { QueuedTask } from "@cribbit/crib";
-import type { StoredKeepsake } from "@cribbit/crib/firestore";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { QueuedTask } from "@punktown/crib";
+import type { StoredKeepsake } from "@punktown/crib/firestore";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { bedSize, gardenFlowers, mostFlowers } from "./garden";
 

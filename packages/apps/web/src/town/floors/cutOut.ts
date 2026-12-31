@@ -1,4 +1,4 @@
-import type { Patch, Path, Vec2 } from "@cribbit/crib/ground";
+import type { Patch, Path, Vec2 } from "@punktown/crib/ground";
 
 /** Less than this far over a line is only rounding. */
 const touching = 1e-7;

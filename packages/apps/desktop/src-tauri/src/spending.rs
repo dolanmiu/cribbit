@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn adds_each_call_to_the_end_of_its_month_for_the_owner_alone() {
-        let dir = std::env::temp_dir().join(format!("cribbit-spending-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("punktown-spending-{}", std::process::id()));
         let folder = dir.join("spending");
         let _ = fs::remove_dir_all(&dir);
 
@@ -131,7 +131,7 @@ mod tests {
 
     #[test]
     fn writes_only_a_line_in_a_month_of_its_own_folder() {
-        let folder = std::env::temp_dir().join("cribbit-spending-never-made");
+        let folder = std::env::temp_dir().join("punktown-spending-never-made");
 
         for month in ["../agents", "2026-13", "2026-1", "2026/12", "", "é26-12"] {
             assert!(append(&folder, month, "{}").is_err());

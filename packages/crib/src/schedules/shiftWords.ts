@@ -1,4 +1,4 @@
-import { type Weekday, weekdays } from "@cribbit/models";
+import { type Weekday, weekdays } from "@punktown/models";
 
 import type { NewShift } from "./schedules";
 import { dayAfter, wallClockAt, weekdayOf } from "./wallClock";

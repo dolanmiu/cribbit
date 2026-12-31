@@ -1,6 +1,6 @@
 import { CalendarClock } from "lucide-react";
 
-import type { BlockData } from "@cribbit/crib/views";
+import type { BlockData } from "@punktown/crib/views";
 
 import { Tag } from "../Tag/Tag";
 import { addDays, dateOf, dayOf, shortDate } from "../words";

@@ -9,7 +9,7 @@ import {
   sides,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { townColours } from "../look/paints";
 import { blob, box, type Stand } from "../sheet/shapes";

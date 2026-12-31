@@ -1,18 +1,18 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import type { FetchOlder } from "@cribbit/core/ui/views/ChatBlock/ChatBlock";
-import { ViewBlocks } from "@cribbit/core/ui/views/ViewBlocks";
-import { ViewFrame } from "@cribbit/core/ui/views/ViewFrame/ViewFrame";
+import { Button } from "@punktown/core/ui/components/button";
+import type { FetchOlder } from "@punktown/core/ui/views/ChatBlock/ChatBlock";
+import { ViewBlocks } from "@punktown/core/ui/views/ViewBlocks";
+import { ViewFrame } from "@punktown/core/ui/views/ViewFrame/ViewFrame";
 import {
   mendViewTitle,
   rebuildViewTitle,
   roomToAsk,
   type StoredView,
   type StoredViewReading,
-} from "@cribbit/crib";
-import type { PlacedFurniture } from "@cribbit/crib/ground";
-import { blocksFrom, chatPageFrom, specFrom } from "@cribbit/crib/views";
+} from "@punktown/crib";
+import type { PlacedFurniture } from "@punktown/crib/ground";
+import { blocksFrom, chatPageFrom, specFrom } from "@punktown/crib/views";
 
 import type { CribSnapshot, PieceViews } from "../../../crib/cribSnapshot";
 import { useWallClock } from "../../../useWallClock";
@@ -31,7 +31,7 @@ export type PieceViewProps = {
   /** Queues a task for a critter; it rejects when the crib turned the write down. */
   readonly onQueue: (critterId: string, title: string) => Promise<void>;
   readonly onClose: () => void;
-  /** The card's own heading, for a view this build of Cribbit can't draw. */
+  /** The card's own heading, for a view this build of PunkTown can't draw. */
   readonly heading: ReactNode;
 };
 
@@ -91,7 +91,7 @@ export const PieceView = ({
       <>
         {heading}
         <p className="hud-card__lede">
-          This view was built with a newer version of Cribbit. Reload the page to see it.
+          This view was built with a newer version of PunkTown. Reload the page to see it.
         </p>
       </>
     );
@@ -104,7 +104,9 @@ export const PieceView = ({
     setNote(null);
 
     if (doer === undefined) {
-      setNote("Only a critter with an agent can build it: run cribbit in a checkout to bring one.");
+      setNote(
+        "Only a critter with an agent can build it: run punktown in a checkout to bring one.",
+      );
     } else {
       onQueue(doer.id, title).catch(() => setNote("That didn't save. Try again."));
     }

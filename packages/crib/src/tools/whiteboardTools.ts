@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { sheetSettings } from "@cribbit/models";
+import { sheetSettings } from "@punktown/models";
 
 import { diagramProblem } from "../furniture/diagrams";
 import { type Sheet, sheetsIn } from "../furniture/sheets";
@@ -48,7 +48,7 @@ export const registerWhiteboardTools = (server: McpServer, context: NoteToolsCon
     {
       title: "Read a whiteboard",
       description:
-        "Reads one of the household's whiteboards in its Cribbit crib: every diagram on it, with " +
+        "Reads one of the household's whiteboards in its PunkTown crib: every diagram on it, with " +
         "its id, title and Mermaid source. Leave out furniture_id when the crib has only one.",
       inputSchema: z.object({ furniture_id: furnitureId }),
       annotations: { readOnlyHint: true },

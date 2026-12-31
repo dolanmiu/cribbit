@@ -13,7 +13,7 @@ import {
   type PlanDocument,
   type PluginDocument,
   treasureKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   allOf,
@@ -91,7 +91,7 @@ const answersQuestion = (): string => {
  * last knew over the new runner's work. A critter's home never changes, since
  * its agent's work is in that checkout; one stored before homes existed has
  * none, and keeps none. Anyone in the crib may answer what its agent asks,
- * which is the one change to what it is doing that isn't the runner's. In a hosted crib, Cribbit's server changes what a
+ * which is the one change to what it is doing that isn't the runner's. In a hosted crib, PunkTown's server changes what a
  * critter it holds is doing, and nothing else about it.
  */
 export const createCrittersRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {

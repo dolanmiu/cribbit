@@ -1,13 +1,13 @@
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
-import { cribToolsOn } from "@cribbit/crib/tools";
+import { cribToolsOn } from "@punktown/crib/tools";
 
 import { createTerminalAccounts } from "../account/terminalAccounts";
 import type { FirebaseServices } from "../services/firebase";
 
 /**
- * Serves the crib's tools over this process's stdio, as `cribbit mcp`, until
- * the agent that started it lets go, for someone wiring Cribbit into an agent
+ * Serves the crib's tools over this process's stdio, as `punktown mcp`, until
+ * the agent that started it lets go, for someone wiring PunkTown into an agent
  * by hand. (The terminal hosts the tools itself for its own agents.) It acts
  * as whoever the terminal is signed in as, from the session the terminal
  * keeps, so an agent needs no credentials of its own to show things in the
@@ -21,7 +21,7 @@ export const serveCribTools = async (
   const account = await createTerminalAccounts(firebase.auth).restore();
 
   if (account === null) {
-    console.error("The terminal isn't signed in: run cribbit in a checkout to sign in first.");
+    console.error("The terminal isn't signed in: run punktown in a checkout to sign in first.");
     return 1;
   }
 

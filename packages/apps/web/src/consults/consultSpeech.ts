@@ -1,4 +1,4 @@
-import { cutTo, isWaitedOn, type StoredConsult, type StoredCritter } from "@cribbit/crib";
+import { cutTo, isWaitedOn, type StoredConsult, type StoredCritter } from "@punktown/crib";
 
 import type { Speech } from "../chats/speech";
 

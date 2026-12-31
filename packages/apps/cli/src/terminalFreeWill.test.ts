@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentOutcome, AgentTask } from "@cribbit/crib/agents";
-import { createFreeWillStore } from "@cribbit/crib/firestore";
-import type { SpendLedger } from "@cribbit/crib/spending";
-import { db, firestore, resetFirestore } from "@cribbit/crib/testing/fakeFirestore";
-import { freeWillSettings } from "@cribbit/models";
+import type { AgentOutcome, AgentTask } from "@punktown/crib/agents";
+import { createFreeWillStore } from "@punktown/crib/firestore";
+import type { SpendLedger } from "@punktown/crib/spending";
+import { db, firestore, resetFirestore } from "@punktown/crib/testing/fakeFirestore";
+import { freeWillSettings } from "@punktown/models";
 
 import {
   account,
@@ -19,7 +19,7 @@ import {
 
 vi.mock(
   "firebase/firestore",
-  async () => (await import("@cribbit/crib/testing/fakeFirestore")).firestore.module,
+  async () => (await import("@punktown/crib/testing/fakeFirestore")).firestore.module,
 );
 
 beforeEach(() => {

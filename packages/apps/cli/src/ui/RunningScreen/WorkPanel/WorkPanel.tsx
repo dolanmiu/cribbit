@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 
-import { needSpecs } from "@cribbit/crib";
-import type { PermissionAnswer, WorkState } from "@cribbit/crib/agents";
+import { needSpecs } from "@punktown/crib";
+import type { PermissionAnswer, WorkState } from "@punktown/crib/agents";
 
 import { PermissionPrompt } from "./PermissionPrompt";
 
@@ -68,7 +68,7 @@ export const WorkPanel = ({
         </Text>
       ) : work.task === null && sharedOut.length > 0 ? null : work.task === null ? (
         <Text dimColor>
-          No task right now. Give {critterName} one in the meadow, or run cribbit "…" here.
+          No task right now. Give {critterName} one in the meadow, or run punktown "…" here.
         </Text>
       ) : (
         <Text>

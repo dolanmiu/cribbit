@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { createPluginSignIns, type PluginLogins } from "@cribbit/crib/plugins";
+import { createPluginSignIns, type PluginLogins } from "@punktown/crib/plugins";
 
 import { fakeSignInServer, pluginUrl } from "./fakeSignInServer.test-utils";
 import { pluginLogins } from "./pluginLogins";
@@ -14,7 +14,7 @@ let folder: string;
 let logins: PluginLogins;
 
 beforeEach(async () => {
-  folder = await mkdtemp(join(tmpdir(), "cribbit-logins-"));
+  folder = await mkdtemp(join(tmpdir(), "punktown-logins-"));
   logins = pluginLogins(join(folder, "plugin-logins.json"));
 });
 
@@ -47,7 +47,7 @@ describe("signing in to a plugin", () => {
     await signInToPlugin(pluginUrl, { logins, open, now: () => 0, fetchFn });
 
     expect(await logins.read(pluginUrl)).toMatchObject({
-      client: { client_id: "cribbit-client" },
+      client: { client_id: "punktown-client" },
       tokens: { access_token: "access-1", refresh_token: "refresh-1" },
       savedAtMs: 0,
     });
@@ -89,7 +89,7 @@ describe("signing in to a plugin", () => {
     const { fetchFn } = fakeSignInServer();
     let nowMs = 0;
     const signIns = createPluginSignIns({ logins, now: () => nowMs, fetchFn });
-    const stdio = { name: "cribbit", command: "node", args: [], env: [] };
+    const stdio = { name: "punktown", command: "node", args: [], env: [] };
 
     expect(await signIns.attach([stdio, httpPlugin])).toEqual({
       servers: [stdio],

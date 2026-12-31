@@ -9,7 +9,7 @@ import {
 } from "firebase/firestore";
 import { beforeEach, describe, it } from "vitest";
 
-import { cribChildPath, delegationSettings, hireDocumentId } from "@cribbit/models";
+import { cribChildPath, delegationSettings, hireDocumentId } from "@punktown/models";
 
 import {
   cribId,

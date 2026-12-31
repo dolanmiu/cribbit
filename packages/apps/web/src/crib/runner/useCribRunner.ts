@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { createDutyPerformer, type RunnerIdentity } from "@cribbit/crib";
-import { runnerSettings } from "@cribbit/models";
+import { createDutyPerformer, type RunnerIdentity } from "@punktown/crib";
+import { runnerSettings } from "@punktown/models";
 
 import type { Account } from "../../account/account";
 import type { CribSnapshot } from "../cribSnapshot";
@@ -18,7 +18,7 @@ const overtaken = (): void => {};
  * shows the crib. It writes itself into the crib, beats while it is open, and
  * does whatever `runnerDuties` says is its share: keeping the clock, claiming
  * and handing back critters, and recording their needs. A hosted crib runs on
- * Cribbit's servers, so a tab only watches it.
+ * PunkTown's servers, so a tab only watches it.
  *
  * Leaving the crib removes the runner, which frees its critters at once. A tab
  * that is closed, crashes or loses its connection cannot say so, so it stops

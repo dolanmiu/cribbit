@@ -1,8 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { bareHome, type HomePlan, meadowGrid } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { bareHome, type HomePlan, meadowGrid } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import type { InSight } from "./orbit";
 import { useCloseUp } from "./useCloseUp";

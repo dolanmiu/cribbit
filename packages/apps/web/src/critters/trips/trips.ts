@@ -1,5 +1,5 @@
-import type { QueuedTask } from "@cribbit/crib";
-import { standAt, type Target, type Yard } from "@cribbit/crib/ground";
+import type { QueuedTask } from "@punktown/crib";
+import { standAt, type Target, type Yard } from "@punktown/crib/ground";
 
 import { lingerFor } from "../walking/poses";
 

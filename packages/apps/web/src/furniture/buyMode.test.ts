@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { startingTallies } from "@cribbit/crib";
-import { groundSize, meadowGrid, type PlacedFurniture, quarterTurn } from "@cribbit/crib/ground";
-import { island, nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { startingTallies } from "@punktown/crib";
+import { groundSize, meadowGrid, type PlacedFurniture, quarterTurn } from "@punktown/crib/ground";
+import { island, nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { p } from "../building/planFixtures.test-utils";
 import {

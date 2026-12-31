@@ -1,4 +1,4 @@
-import type { Shape } from "@cribbit/models";
+import type { Shape } from "@punktown/models";
 
 /** The tools in the build palette. */
 export type BuildTool = "build" | "path" | "paint" | "remove";

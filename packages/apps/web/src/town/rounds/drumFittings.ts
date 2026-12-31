@@ -1,5 +1,5 @@
-import { type Block, type Drum, drumFront, lookAt, type Side } from "@cribbit/crib/ground";
-import type { Paint } from "@cribbit/models";
+import { type Block, type Drum, drumFront, lookAt, type Side } from "@punktown/crib/ground";
+import type { Paint } from "@punktown/models";
 
 import { townColours } from "../look/paints";
 import { box, type Span, type Stand } from "../sheet/shapes";

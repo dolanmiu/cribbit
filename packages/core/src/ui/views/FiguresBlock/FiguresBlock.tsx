@@ -1,7 +1,7 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 import type { CSSProperties } from "react";
 
-import type { BlockData } from "@cribbit/crib/views";
+import type { BlockData } from "@punktown/crib/views";
 
 import { written } from "../words";
 

@@ -1,5 +1,5 @@
-import { type TaskAsks, TaskForm } from "@cribbit/core/ui/critters/TaskForm";
-import { knownAgents } from "@cribbit/crib/agents";
+import { type TaskAsks, TaskForm } from "@punktown/core/ui/critters/TaskForm";
+import { knownAgents } from "@punktown/crib/agents";
 
 import type { Critter } from "../../../critters/critter";
 import { TaskLine } from "./TaskLine/TaskLine";

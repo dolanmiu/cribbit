@@ -10,7 +10,7 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { cribChildPath, type ScheduleDocument } from "@cribbit/models";
+import { cribChildPath, type ScheduleDocument } from "@punktown/models";
 
 import {
   changeSchedule,

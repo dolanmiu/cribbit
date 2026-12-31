@@ -1,6 +1,6 @@
 import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 
-import { tones } from "@cribbit/crib/views";
+import { tones } from "@punktown/crib/views";
 
 import { Tag } from "../../src/ui/views/Tag/Tag";
 

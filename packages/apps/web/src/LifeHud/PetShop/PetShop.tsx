@@ -9,14 +9,14 @@ import {
   petBasketLines,
   petSupplySpecs,
   stockOf,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 import {
   petCoats,
   petSpecies,
   type PetSupplyKind,
   petSupplyKinds,
   petSupplyPrices,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { CribSnapshot, OpenCrib } from "../../crib/cribSnapshot";
 import { PetSupplyIcon } from "../PetSupplyIcon";

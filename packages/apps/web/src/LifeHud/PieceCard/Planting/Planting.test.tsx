@@ -2,8 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { type PetBasket, plantingOf } from "@cribbit/crib";
-import type { FurnitureKind } from "@cribbit/models";
+import { type PetBasket, plantingOf } from "@punktown/crib";
+import type { FurnitureKind } from "@punktown/models";
 
 import { useSampleCrib } from "../../../crib/sampleCrib.test-utils";
 import { Planting } from "./Planting";

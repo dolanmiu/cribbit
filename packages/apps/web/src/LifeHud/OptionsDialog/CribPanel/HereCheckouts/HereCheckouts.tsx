@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { crewOf } from "@cribbit/crib";
-import { knownAgents, type WorkState } from "@cribbit/crib/agents";
+import { Button } from "@punktown/core/ui/components/button";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { crewOf } from "@punktown/crib";
+import { knownAgents, type WorkState } from "@punktown/crib/agents";
 
 import { type AddedCheckout, useCheckouts } from "../../../../checkouts/CheckoutsContext";
 import type { RunningPlace } from "../../../../crib/runner/whereCrittersRun";

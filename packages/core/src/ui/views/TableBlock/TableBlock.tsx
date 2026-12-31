@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { useState } from "react";
 
-import type { BlockData } from "@cribbit/crib/views";
+import type { BlockData } from "@punktown/crib/views";
 
 import { Tag } from "../Tag/Tag";
 import { isAmount, written } from "../words";

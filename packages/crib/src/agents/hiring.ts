@@ -1,4 +1,4 @@
-import { type HireAnswer, hireSettings } from "@cribbit/models";
+import { type HireAnswer, hireSettings } from "@punktown/models";
 
 import { ownRole, type StoredBrief } from "../briefs/briefs";
 import type { HireStore } from "../firestore/hireStore";

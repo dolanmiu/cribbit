@@ -1,6 +1,6 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type UserDocument } from "@cribbit/models";
+import { collections, type UserDocument } from "@punktown/models";
 
 import {
   allOf,

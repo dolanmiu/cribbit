@@ -35,7 +35,7 @@ export const signInThrough = async (
   });
 
   // The address the browser comes back to changes with each sign-in, so
-  // Cribbit registers afresh with it rather than reusing an old one.
+  // PunkTown registers afresh with it rather than reusing an old one.
   await logins.update(serverUrl, (old) => ({ ...old, client: undefined, codeVerifier: undefined }));
 
   const first = await auth(provider, { serverUrl, forceReauthorization: true, fetchFn });

@@ -27,7 +27,7 @@ RUN firebase setup:emulators:firestore && firebase setup:emulators:ui
 
 WORKDIR /app
 
-# Cribbit's own Firebase configuration, rules and indexes, at the paths it
+# PunkTown's own Firebase configuration, rules and indexes, at the paths it
 # names them by. No `.firebaserc`: the stack runs as a demo project, which
 # exists only in the emulators.
 COPY firebase.json ./
@@ -41,7 +41,8 @@ COPY packages/e2e/emulator-healthcheck ./emulator-healthcheck
 # Every emulator listens on all interfaces, so the ports docker publishes reach
 # it, and on the port the suite and the web app's e2e build expect, apart from
 # the ones `npm run emulators` uses. The Hosting emulator serves that build,
-# which the compose file mounts from the checkout.
+# which the compose file mounts from the checkout, and not the old address's
+# redirect.
 RUN node -e " \
   const fs = require('fs'); \
   const cfg = JSON.parse(fs.readFileSync('firebase.json', 'utf8')); \
@@ -53,8 +54,9 @@ RUN node -e " \
     ui: { enabled: true, ...at(4280) }, \
     singleProjectMode: true, \
   }; \
-  cfg.hosting.public = 'packages/apps/web/dist-e2e'; \
+  const { site, ...app } = cfg.hosting.find(({ site }) => site === 'punktown'); \
+  cfg.hosting = { ...app, public: 'packages/apps/web/dist-e2e' }; \
   fs.writeFileSync('firebase.json', JSON.stringify(cfg, null, 2)); \
   "
 
-CMD ["firebase", "emulators:start", "--project", "demo-cribbit", "--only", "auth,firestore,hosting"]
+CMD ["firebase", "emulators:start", "--project", "demo-punktown", "--only", "auth,firestore,hosting"]

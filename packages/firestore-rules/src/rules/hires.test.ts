@@ -11,7 +11,7 @@ import {
 } from "firebase/firestore";
 import { beforeEach, describe, it } from "vitest";
 
-import { cribChildPath, hireDocumentId, hireSettings } from "@cribbit/models";
+import { cribChildPath, hireDocumentId, hireSettings } from "@punktown/models";
 
 import {
   cribId,

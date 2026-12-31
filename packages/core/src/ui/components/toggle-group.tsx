@@ -4,7 +4,7 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
-import { toggleVariants } from "@cribbit/core/ui/components/toggle";
+import { toggleVariants } from "@punktown/core/ui/components/toggle";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {

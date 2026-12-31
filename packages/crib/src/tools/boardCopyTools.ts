@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { boardSettings, hookMinutes } from "@cribbit/models";
+import { boardSettings, hookMinutes } from "@punktown/models";
 
 import { type BoardCard, cardProblem, namesProblem } from "../furniture/board";
 import { type BoardToolsContext, createBoardAccess, placeOn } from "./boardAccess";
@@ -58,7 +58,7 @@ const cardsFrom = (
 };
 
 /**
- * The tools for a board kept outside the crib, such as in Notion: Cribbit
+ * The tools for a board kept outside the crib, such as in Notion: PunkTown
  * never reaches it there, so an agent reads it with its own tools and copies
  * it here whole, and changes it there rather than here. `copy_board` is also
  * how a board kept here starts being kept elsewhere, and `keep_board_here`

@@ -1,5 +1,5 @@
-import type { Look } from "@cribbit/crib/ground";
-import type { Paint } from "@cribbit/models";
+import type { Look } from "@punktown/crib/ground";
+import type { Paint } from "@punktown/models";
 
 import type { Stuff } from "../sheet/sheet";
 

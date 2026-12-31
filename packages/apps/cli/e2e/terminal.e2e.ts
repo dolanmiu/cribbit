@@ -1,8 +1,8 @@
 import { rm } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { answerQuestion, createTaskWrites } from "@cribbit/crib/firestore";
-import type { AgentQuestion, TaskDocument } from "@cribbit/models";
+import { answerQuestion, createTaskWrites } from "@punktown/crib/firestore";
+import type { AgentQuestion, TaskDocument } from "@punktown/models";
 
 import { git, makeRunFolder, until } from "./checkout";
 import { crittersOf, foundCrib, type Person, signUp, taskOf } from "./emulators";
@@ -143,7 +143,7 @@ describe("the terminal, with a real agent", () => {
     const done = await Promise.all(tasks.map(ended));
 
     const branches = (
-      await git(checkout, ["branch", "--list", "cribbit/*", "--format=%(refname:short)"])
+      await git(checkout, ["branch", "--list", "punktown/*", "--format=%(refname:short)"])
     ).split("\n");
 
     expect(branches).toHaveLength(2);

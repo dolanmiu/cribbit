@@ -1,4 +1,4 @@
-import { blockOf, type HomePlan } from "@cribbit/crib/ground";
+import { blockOf, type HomePlan } from "@punktown/crib/ground";
 
 import type { BuildSound } from "./buildSounds";
 

@@ -1,6 +1,6 @@
 import { type CSSProperties, useId } from "react";
 
-import { type NeedKind, needSpecs } from "@cribbit/crib";
+import { type NeedKind, needSpecs } from "@punktown/crib";
 
 import { bandOf } from "../../../../critters/needs/needViews";
 import { RefillIcon } from "../../../HudIcon";

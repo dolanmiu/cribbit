@@ -1,4 +1,4 @@
-import { type Spot, storeyHeight, storeyOf } from "@cribbit/crib/ground";
+import { type Spot, storeyHeight, storeyOf } from "@punktown/crib/ground";
 
 /**
  * Where the camera is, as someone turning a model in their hands would put it:

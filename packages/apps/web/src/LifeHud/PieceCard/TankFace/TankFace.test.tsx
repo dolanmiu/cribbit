@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { tankCareLasts } from "@cribbit/crib";
+import { tankCareLasts } from "@punktown/crib";
 
 import { TankFace } from "./TankFace";
 

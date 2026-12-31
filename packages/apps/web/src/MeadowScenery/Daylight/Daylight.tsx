@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { Fog } from "three";
 
-import { meadowLot, type Town } from "@cribbit/crib/ground";
+import { meadowLot, type Town } from "@punktown/crib/ground";
 
 import { Sea } from "../Sea/Sea";
 import { Sky } from "../Sky/Sky";

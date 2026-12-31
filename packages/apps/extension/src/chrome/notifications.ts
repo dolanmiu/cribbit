@@ -1,5 +1,5 @@
-import { questionOfKey, type Waiting } from "@cribbit/crib";
-import type { PermissionAnswer } from "@cribbit/models";
+import { questionOfKey, type Waiting } from "@punktown/crib";
+import type { PermissionAnswer } from "@punktown/models";
 
 /** Where what the background has told of is kept: for this browser session only. */
 const toldKey = "told";

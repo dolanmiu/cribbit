@@ -1,8 +1,8 @@
 import { ndJsonStream } from "@agentclientprotocol/sdk";
 import { Readable, Writable } from "node:stream";
 
-import { type AgentOutcome, type AgentTask, runAcpTask } from "@cribbit/crib/agents";
-import type { AgentKey } from "@cribbit/crib/keys";
+import { type AgentOutcome, type AgentTask, runAcpTask } from "@punktown/crib/agents";
+import type { AgentKey } from "@punktown/crib/keys";
 
 import { graceMs, startAgent, stopAgent } from "./agentProcess";
 

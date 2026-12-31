@@ -1,7 +1,7 @@
 import { agent, type AnyMessage, methods, PROTOCOL_VERSION } from "@agentclientprotocol/sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentTask } from "@cribbit/crib/agents";
+import type { AgentTask } from "@punktown/crib/agents";
 
 import { type AgentEvent, runAgentProcess } from "./agentProcess";
 

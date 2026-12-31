@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { Pose } from "@cribbit/crib/ground";
+import type { Pose } from "@punktown/crib/ground";
 
 import { nodPitch, type Posture, postureAt } from "./poses";
 

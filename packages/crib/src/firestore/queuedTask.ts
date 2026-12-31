@@ -1,6 +1,6 @@
 import { serverTimestamp, type WithFieldValue } from "firebase/firestore";
 
-import { olderTaskDefaults, type TaskDocument } from "@cribbit/models";
+import { olderTaskDefaults, type TaskDocument } from "@punktown/models";
 
 /** A task about to join a critter's queue. */
 export type NewTask = {

@@ -1,8 +1,8 @@
 import type { AnyMessage, Stream } from "@agentclientprotocol/sdk";
 import { Channel, invoke } from "@tauri-apps/api/core";
 
-import { type AgentOutcome, type AgentTask, runAcpTask } from "@cribbit/crib/agents";
-import { keyUseOf } from "@cribbit/crib/keys";
+import { type AgentOutcome, type AgentTask, runAcpTask } from "@punktown/crib/agents";
+import { keyUseOf } from "@punktown/crib/keys";
 
 /** What the desktop app says of an agent it started, as `AgentEvent` in Rust. */
 export type AgentEvent =

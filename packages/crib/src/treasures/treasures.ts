@@ -1,4 +1,4 @@
-import { type TallyKind, treasureFinds, type TreasureKind, treasureKinds } from "@cribbit/models";
+import { type TallyKind, treasureFinds, type TreasureKind, treasureKinds } from "@punktown/models";
 
 /**
  * A crib's tallies as last heard, and whether they are stored yet. A crib that

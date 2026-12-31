@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ownTimeZone, type ScheduleEdit, type StoredSchedule } from "@cribbit/crib";
+import { ownTimeZone, type ScheduleEdit, type StoredSchedule } from "@punktown/crib";
 
 import { AccountProvider } from "../../../account/AccountContext";
 import { pip } from "../../../account/fakeAccounts.test-utils";

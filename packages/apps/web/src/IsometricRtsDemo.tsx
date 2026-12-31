@@ -9,7 +9,7 @@ import {
   stairsOf,
   storeyOf,
   yardOf,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { BathBlurs } from "./BathBlurs/BathBlurs";
 import { useBuildSounds } from "./building/sounds/useBuildSounds";

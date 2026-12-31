@@ -1,6 +1,6 @@
-import { Button } from "@cribbit/core/ui/components/button";
-import { petKindName } from "@cribbit/crib";
-import { type PetCoat, petPrices, type PetSpecies } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { petKindName } from "@punktown/crib";
+import { type PetCoat, petPrices, type PetSpecies } from "@punktown/models";
 
 import { coatLooks } from "../../../pets/petLooks";
 import { AcornIcon } from "../../HudIcon";

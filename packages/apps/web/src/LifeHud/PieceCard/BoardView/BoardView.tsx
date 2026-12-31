@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { type Board, cardsIn, type StoredCritter } from "@cribbit/crib";
+import { type Board, cardsIn, type StoredCritter } from "@punktown/crib";
 
 import "./boardView.css";
 

@@ -2,8 +2,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { bareHome, type Block, type HomePlan } from "@cribbit/crib/ground";
-import { nearPlots } from "@cribbit/crib/testing/sampleTown";
+import { bareHome, type Block, type HomePlan } from "@punktown/crib/ground";
+import { nearPlots } from "@punktown/crib/testing/sampleTown";
 
 import { contentsOf, pointerOver } from "./buildFixtures.test-utils";
 import { actOnHome, type HomeAction } from "./homeAction";

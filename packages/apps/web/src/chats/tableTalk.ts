@@ -1,5 +1,5 @@
-import { dishSpecs, furnitureSpecs, type StoredMeal } from "@cribbit/crib";
-import type { FurnitureKind } from "@cribbit/models";
+import { dishSpecs, furnitureSpecs, type StoredMeal } from "@punktown/crib";
+import type { FurnitureKind } from "@punktown/models";
 
 import { phaseOf } from "../critters/phaseOf";
 import type { Speech } from "./speech";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { tankCareLasts } from "@cribbit/crib";
+import { tankCareLasts } from "@punktown/crib";
 
 import { tankLooksAt, tankLooksFrom } from "./tankLooks";
 

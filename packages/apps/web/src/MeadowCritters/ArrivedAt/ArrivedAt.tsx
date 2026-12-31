@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef } from "react";
 import type { Group } from "three";
 
-import { apart, type Spot } from "@cribbit/crib/ground";
+import { apart, type Spot } from "@punktown/crib/ground";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { useFloorsInView } from "../../TownHouses/floorsInView";

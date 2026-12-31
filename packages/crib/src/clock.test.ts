@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
+import { runnerSettings } from "@punktown/models";
 
 import { clockStopsAt, minuteAt } from "./clock";
 

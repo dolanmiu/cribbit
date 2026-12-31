@@ -1,7 +1,7 @@
 import type { invoke } from "@tauri-apps/api/core";
 import { describe, expect, it, vi } from "vitest";
 
-import type { AgentKey } from "@cribbit/crib/keys";
+import type { AgentKey } from "@punktown/crib/keys";
 
 import { desktopKeys } from "./desktopKeys";
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { delegationSettings } from "@cribbit/models";
+import { delegationSettings } from "@punktown/models";
 
 import type { Household, HouseholdCritter } from "../firestore";
 import { sampleHire } from "../hires/hires.test-utils";

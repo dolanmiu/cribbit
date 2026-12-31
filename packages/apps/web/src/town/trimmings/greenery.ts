@@ -10,7 +10,7 @@ import {
   type Town,
   type TownGrid,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { mixed, townColours } from "../look/paints";
 import { ball, blob, box, type Stand } from "../sheet/shapes";

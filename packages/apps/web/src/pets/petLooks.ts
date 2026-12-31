@@ -1,4 +1,4 @@
-import type { PetCoat, PetSpecies } from "@cribbit/models";
+import type { PetCoat, PetSpecies } from "@punktown/models";
 
 /**
  * How a coat looks: its fur, the markings over it (a tabby's stripes, a

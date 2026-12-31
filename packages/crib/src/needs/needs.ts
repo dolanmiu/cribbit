@@ -1,6 +1,6 @@
-import type { AgentStatus, NeedKind, NeedLevels } from "@cribbit/models";
+import type { AgentStatus, NeedKind, NeedLevels } from "@punktown/models";
 
-export type { NeedKind, NeedLevels } from "@cribbit/models";
+export type { NeedKind, NeedLevels } from "@punktown/models";
 
 /**
  * A critter's needs and the one it has gone to see to, if any. Tending is kept

@@ -2,8 +2,8 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { Vector3 } from "three";
 
-import { householdScale } from "@cribbit/crib/ground";
-import type { CritterSpecies } from "@cribbit/models";
+import { householdScale } from "@punktown/crib/ground";
+import type { CritterSpecies } from "@punktown/models";
 
 import { useFloorsInView } from "../../TownHouses/floorsInView";
 import { figureHeights } from "../WalkingCritter/CritterFigure/figureHeights";

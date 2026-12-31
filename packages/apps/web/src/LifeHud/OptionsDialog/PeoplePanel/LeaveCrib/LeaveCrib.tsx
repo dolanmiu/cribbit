@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 
 import type { CribSnapshot } from "../../../../crib/cribSnapshot";
 import { useCribChoice } from "../../../../CribChooser/CribChoiceContext";

@@ -12,7 +12,7 @@ import {
   type OrderDocument,
   type RunnerDocument,
   type TaskDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { Larder } from "../food/larder";
 import type { StoredMeal } from "../food/meal";

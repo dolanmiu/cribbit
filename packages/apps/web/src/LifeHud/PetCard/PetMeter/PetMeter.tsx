@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useId } from "react";
 
-import { petBandOf, type PetNeed, petNeedWords } from "@cribbit/crib";
+import { petBandOf, type PetNeed, petNeedWords } from "@punktown/crib";
 
 import { FunIcon, HungerIcon } from "../../HudIcon";
 import { needReading } from "../petCardWords";

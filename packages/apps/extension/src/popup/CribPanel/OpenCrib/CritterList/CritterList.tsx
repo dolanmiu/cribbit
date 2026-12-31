@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { currentTask } from "@cribbit/core/domain";
-import type { TaskAsks } from "@cribbit/core/ui/critters/TaskForm";
+import { currentTask } from "@punktown/core/domain";
+import type { TaskAsks } from "@punktown/core/ui/critters/TaskForm";
 import {
   isTeamAtWork,
   mergesWhenAccepted,
@@ -9,8 +9,8 @@ import {
   type QueuedTask,
   type RunningCrib,
   workToReview,
-} from "@cribbit/crib";
-import type { PermissionAnswer, ReviewVerdict } from "@cribbit/models";
+} from "@punktown/crib";
+import type { PermissionAnswer, ReviewVerdict } from "@punktown/models";
 
 import { CritterRow } from "./CritterRow/CritterRow";
 

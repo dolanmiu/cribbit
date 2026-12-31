@@ -15,7 +15,7 @@ import {
   cribPath,
   type MemberDocument,
   type MemberRole,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { estimate } from "./readCrib";
 

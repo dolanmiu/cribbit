@@ -1,5 +1,5 @@
-import type { Block, HomePlan } from "@cribbit/crib/ground";
-import type { Paint, Shape } from "@cribbit/models";
+import type { Block, HomePlan } from "@punktown/crib/ground";
+import type { Paint, Shape } from "@punktown/models";
 
 import type { HomeAction } from "../homeAction";
 import type { Ray, Vec3 } from "../pick/prism";

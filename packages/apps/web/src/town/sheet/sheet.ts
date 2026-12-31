@@ -1,4 +1,4 @@
-import { type Block, mostStoreys, type Vec2 } from "@cribbit/crib/ground";
+import { type Block, mostStoreys, type Vec2 } from "@punktown/crib/ground";
 
 import { crownOf } from "../size";
 

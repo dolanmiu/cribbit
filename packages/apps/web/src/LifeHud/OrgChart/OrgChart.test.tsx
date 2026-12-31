@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { QueuedTask, StoredHire } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { QueuedTask, StoredHire } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import type { CritterHires, InhabitedCrib } from "../../crib/cribSnapshot";
 import { sampleCrib, sampleRunner, useSampleCrib } from "../../crib/sampleCrib.test-utils";

@@ -1,7 +1,7 @@
 import { type Auth, GoogleAuthProvider, signInWithCredential } from "firebase/auth/web-extension";
 import type { Firestore } from "firebase/firestore/lite";
 
-import { type AskingCrib, type Waiting, waitingCount, waitingOn } from "@cribbit/crib";
+import { type AskingCrib, type Waiting, waitingCount, waitingOn } from "@punktown/crib";
 
 import { showWaiting } from "../chrome/badge";
 import {

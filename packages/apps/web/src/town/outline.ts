@@ -1,4 +1,4 @@
-import { type PlotId, type Side, sideEnds, type TownGrid } from "@cribbit/crib/ground";
+import { type PlotId, type Side, sideEnds, type TownGrid } from "@punktown/crib/ground";
 
 /** One side of one plot, as part of an outline. */
 export type PlotSide = { readonly plot: PlotId; readonly side: Side };

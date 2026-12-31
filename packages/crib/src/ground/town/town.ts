@@ -1,4 +1,4 @@
-import { limits, type Paint, paints, type Shape, shapes, type StoredBlock } from "@cribbit/models";
+import { limits, type Paint, paints, type Shape, shapes, type StoredBlock } from "@punktown/models";
 
 import { meadowGrid } from "./grid/meadowGrid";
 import type { PlotId, TownGrid } from "./grid/townGrid";

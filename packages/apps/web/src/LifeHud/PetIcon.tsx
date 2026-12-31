@@ -1,4 +1,4 @@
-import type { PetSpecies } from "@cribbit/models";
+import type { PetSpecies } from "@punktown/models";
 
 import { HudIcon } from "./HudIcon";
 

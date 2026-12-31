@@ -12,7 +12,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { collections, invitePath } from "@cribbit/models";
+import { collections, invitePath } from "@punktown/models";
 
 import { cribId, inviteCode, newInvite, seedCrib } from "../fixtures";
 import {

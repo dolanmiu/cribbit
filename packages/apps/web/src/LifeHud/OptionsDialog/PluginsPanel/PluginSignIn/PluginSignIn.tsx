@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { Badge } from "@cribbit/core/ui/components/badge";
-import { Button } from "@cribbit/core/ui/components/button";
-import type { StoredPlugin } from "@cribbit/crib/firestore";
+import { Badge } from "@punktown/core/ui/components/badge";
+import { Button } from "@punktown/core/ui/components/button";
+import type { StoredPlugin } from "@punktown/crib/firestore";
 
 import type { PluginSignInsHere, PluginStanding } from "../../../../checkouts/thisComputer";
 

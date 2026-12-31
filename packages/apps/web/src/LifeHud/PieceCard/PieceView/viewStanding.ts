@@ -1,5 +1,5 @@
-import type { ViewState } from "@cribbit/core/ui/views/ViewFrame/ViewFrame";
-import { type StoredView, type StoredViewReading, viewTaskInHand } from "@cribbit/crib";
+import type { ViewState } from "@punktown/core/ui/views/ViewFrame/ViewFrame";
+import { type StoredView, type StoredViewReading, viewTaskInHand } from "@punktown/crib";
 
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
 

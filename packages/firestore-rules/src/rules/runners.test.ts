@@ -10,7 +10,7 @@ import {
 } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { cribChildPath, runnerSettings } from "@cribbit/models";
+import { cribChildPath, runnerSettings } from "@punktown/models";
 
 import { cribId, newRunner, runningRunner, seed, seedCrib, yesterday } from "../fixtures";
 import {

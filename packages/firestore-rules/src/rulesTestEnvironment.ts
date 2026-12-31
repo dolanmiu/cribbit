@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll } from "vitest";
 
-import { serverClaim } from "@cribbit/models";
+import { serverClaim } from "@punktown/models";
 
 /**
  * The compiled rules, which `npm test` rebuilds before the emulator starts, so
@@ -38,7 +38,7 @@ export const useRulesTestEnvironment = (): (() => RulesTestEnvironment) => {
 
   beforeAll(async () => {
     environment = await initializeTestEnvironment({
-      projectId: `demo-cribbit-${randomUUID().slice(0, 8)}`,
+      projectId: `demo-punktown-${randomUUID().slice(0, 8)}`,
       firestore: { rules },
     });
   }, rulesLoadTimeout);
@@ -58,13 +58,13 @@ export const ownerUid = "owner-1";
 export const playerUid = "player-1";
 export const strangerUid = "stranger-1";
 
-export const serverUid = "cribbit-server";
+export const serverUid = "punktown-server";
 
 export const signedInAs = (environment: RulesTestEnvironment, uid: string): RulesTestContext => {
   return environment.authenticatedContext(uid);
 };
 
-/** Cribbit's own server account, signed in with the claim only it carries. */
+/** PunkTown's own server account, signed in with the claim only it carries. */
 export const signedInAsServer = (environment: RulesTestEnvironment): RulesTestContext => {
   return environment.authenticatedContext(serverUid, { [serverClaim]: true });
 };

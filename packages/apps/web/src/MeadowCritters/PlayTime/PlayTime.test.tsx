@@ -1,8 +1,8 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan, householdScale, yardOf } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { emptyPlan, householdScale, yardOf } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { poolWater } from "../../FurnitureModel/PlayPieces/SwimmingPool";

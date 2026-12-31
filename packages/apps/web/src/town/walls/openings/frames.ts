@@ -1,4 +1,4 @@
-import { chanceOf } from "@cribbit/crib/ground";
+import { chanceOf } from "@punktown/crib/ground";
 
 import { townColours } from "../../look/paints";
 import { box, placeOn, type Span, type Stand, wayFrom } from "../../sheet/shapes";

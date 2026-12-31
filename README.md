@@ -1,29 +1,26 @@
 <p align="center">
-  <img src="./packages/docs/static/img/logo.svg" width="128" height="128" alt="Cribbit logo">
+  <img src="./packages/docs/static/img/logo.svg" width="128" height="128" alt="PunkTown logo">
 </p>
 
-<h1 align="center">Cribbit</h1>
+<h1 align="center">PunkTown</h1>
 
 <p align="center">
   <strong>Your agents, at home.</strong>
 </p>
 
 <p align="center">
-  <a href="https://dolanmiu.github.io/cribbit/">Documentation</a> ·
-  <a href="https://dolanmiu.github.io/cribbit/docs/getting-started">Getting started</a> ·
-  <a href="https://www.npmjs.com/package/cribbit">npm</a>
+  <a href="https://dolanmiu.github.io/punktown/">Documentation</a> ·
+  <a href="https://dolanmiu.github.io/punktown/docs/getting-started">Getting started</a>
 </p>
 
 ---
 
 [![CI][ci-image]][ci-url]
 [![Docs][docs-image]][docs-url]
-[![NPM version][npm-image]][npm-url]
-[![Downloads per month][downloads-image]][downloads-url]
 [![License: MIT][license-image]][license-url]
 [![PRs Welcome][pr-image]][pr-url]
 
-Cribbit is an AI LLM orchestration tool that turns agent activity into a living, 3D space. Instead of staring at a wall of terminals, logs, and status panels, you can watch your agents move around a personalised room, work in the background, and make progress visible at a glance.
+PunkTown is an AI LLM orchestration tool that turns agent activity into a living, 3D space. Instead of staring at a wall of terminals, logs, and status panels, you can watch your agents move around a personalised room, work in the background, and make progress visible at a glance.
 
 It is also a game: earn or buy furniture, decorate your space, and create a place that feels distinctly yours.
 
@@ -35,11 +32,11 @@ Its body is how it acts. When its agent uses your calendar, the critter walks to
 
 ## A calmer way to orchestrate AI
 
-Most AI tools optimise for raw speed and maximum throughput. Cribbit starts from a different belief: in agent-assisted work, the human is often the real bottleneck.
+Most AI tools optimise for raw speed and maximum throughput. PunkTown starts from a different belief: in agent-assisted work, the human is often the real bottleneck.
 
 Context switching, cognitive overload, poor organisation, and an inability to understand what is happening across many agents can make a faster tool feel more chaotic. Looking over what agents did is especially easy to neglect and difficult to do well.
 
-Cribbit is designed to make parallel work more legible, less stressful, and easier to return to. It creates a shared visual context for what each agent is doing, where it is blocked, and what needs your attention.
+PunkTown is designed to make parallel work more legible, less stressful, and easier to return to. It creates a shared visual context for what each agent is doing, where it is blocked, and what needs your attention.
 
 This does not mean agents should be slow. It means the interface can be.
 
@@ -53,7 +50,7 @@ This does not mean agents should be slow. It means the interface can be.
 
 ## Philosophy
 
-Cribbit makes room for a less hectic kind of productivity.
+PunkTown makes room for a less hectic kind of productivity.
 
 It is okay to slow down. It is okay to relax and have fun. It is okay not to make productivity the highest goal in every moment.
 
@@ -71,21 +68,23 @@ The repository is a TypeScript ESM npm monorepo. Deployable apps live in
 `packages/apps/*`, while shared libraries such as `packages/core` live directly
 under `packages/*`. The web and extension surfaces share the React and Three.js
 core; the Tauri desktop app packages the web build, and the Ink CLI runs a crib
-with the same `@cribbit/crib` the web app does. The Docusaurus documentation site lives in `packages/docs`.
+with the same `@punktown/crib` the web app does. The Docusaurus documentation site lives in `packages/docs`.
 
 ## Try the CLI
 
-Run it in a checkout to sign the terminal in through your browser, move a
+The CLI isn't on npm under this name yet, so
+[build it from this repository](https://dolanmiu.github.io/punktown/docs/developing#running-your-own-build-of-the-terminal).
+Then run it in a checkout to sign the terminal in through your browser, move a
 critter in for that checkout, and give it a task:
 
 ```bash
-npx cribbit "fix the flaky clock test"
+punktown "fix the flaky clock test"
 ```
 
 The critter's agent does the task in the checkout, asking you before it acts.
 Any agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com)
 works: Claude Code, Codex, Gemini CLI, or Qwen Code for DeepSeek and other
-OpenAI-compatible providers. See the [CLI docs](https://dolanmiu.github.io/cribbit/docs/cli).
+OpenAI-compatible providers. See the [CLI docs](https://dolanmiu.github.io/punktown/docs/cli).
 
 ## Local setup
 
@@ -94,7 +93,7 @@ rules' tests run in:
 
 ```bash
 npm install
-npm run dev --workspace @cribbit/web
+npm run dev --workspace @punktown/web
 npm run lint
 npm run format
 npm test
@@ -115,12 +114,12 @@ deploys the web app to Firebase Hosting through
 values from the repository's Actions variables and signs in to Google through
 Workload Identity Federation rather than a stored key.
 
-Run the other surfaces with `npm run dev --workspace @cribbit/extension`,
-`npm run dev --workspace cribbit`, or
-`npm run dev --workspace @cribbit/desktop` (requires the Tauri Rust
+Run the other surfaces with `npm run dev --workspace @punktown/extension`,
+`npm run dev --workspace punktown`, or
+`npm run dev --workspace @punktown/desktop` (requires the Tauri Rust
 prerequisites). Preview the documentation site with
-`npm run dev --workspace @cribbit/docs`. See
-[Developing](https://dolanmiu.github.io/cribbit/docs/developing) for running
+`npm run dev --workspace @punktown/docs`. See
+[Developing](https://dolanmiu.github.io/punktown/docs/developing) for running
 everything against the Firebase emulators.
 
 See the root [CLAUDE.md](./CLAUDE.md) for workspace conventions and each
@@ -128,27 +127,23 @@ package's nested `CLAUDE.md` for its local guidance.
 
 ## Nearby and competing concepts
 
-Cribbit sits alongside a growing category of tools for running and monitoring AI coding agents, including:
+PunkTown sits alongside a growing category of tools for running and monitoring AI coding agents, including:
 
 - T3 Code
 - First Mate
 - Claude Code Desktop
 
-This is not an exhaustive comparison. The category is evolving quickly, and Cribbit's main distinction is intended to be its 3D, gamified, human-centred approach rather than a pursuit of maximum agent throughput.
+This is not an exhaustive comparison. The category is evolving quickly, and PunkTown's main distinction is intended to be its 3D, gamified, human-centred approach rather than a pursuit of maximum agent throughput.
 
 ## License
 
 [MIT](./LICENSE)
 
-[ci-image]: https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml/badge.svg?branch=master
-[ci-url]: https://github.com/dolanmiu/cribbit/actions/workflows/ci.yml
-[docs-image]: https://github.com/dolanmiu/cribbit/actions/workflows/docs.yml/badge.svg?branch=master
-[docs-url]: https://dolanmiu.github.io/cribbit/
-[npm-image]: https://img.shields.io/npm/v/cribbit.svg
-[npm-url]: https://www.npmjs.com/package/cribbit
-[downloads-image]: https://img.shields.io/npm/dm/cribbit.svg
-[downloads-url]: https://npmjs.org/package/cribbit
+[ci-image]: https://github.com/dolanmiu/punktown/actions/workflows/ci.yml/badge.svg?branch=master
+[ci-url]: https://github.com/dolanmiu/punktown/actions/workflows/ci.yml
+[docs-image]: https://github.com/dolanmiu/punktown/actions/workflows/docs.yml/badge.svg?branch=master
+[docs-url]: https://dolanmiu.github.io/punktown/
 [license-image]: https://img.shields.io/badge/License-MIT-yellow.svg
 [license-url]: ./LICENSE
 [pr-image]: https://img.shields.io/badge/PRs-welcome-brightgreen.svg
-[pr-url]: https://github.com/dolanmiu/cribbit/pulls
+[pr-url]: https://github.com/dolanmiu/punktown/pulls

@@ -5,7 +5,7 @@ title: Architecture
 
 # Architecture
 
-Cribbit has several surfaces that share one core. Browser-facing apps share their React UI and the
+PunkTown has several surfaces that share one core. Browser-facing apps share their React UI and the
 meadow's theme, so the experience stays the same wherever you open it.
 
 ```text
@@ -14,7 +14,7 @@ packages/
 │   ├── web/          Firebase Hosting site, also embedded by the desktop app
 │   ├── desktop/      Tauri shell around the web build, running checkouts' agents
 │   ├── extension/    Manifest V3 Chrome extension: your crib from the toolbar
-│   ├── cli/          Ink terminal app, published to npm as `cribbit`
+│   ├── cli/          Ink terminal app, for npm as `punktown`
 │   └── server/       Node process that runs the hosted cribs
 ├── core/             Shared React components, the meadow's theme and domain types
 ├── crib/             How a crib runs, shared by every computer that runs one
@@ -58,7 +58,7 @@ packages/
 There is no API server between the surfaces and the data. Every surface reads and writes
 Firestore directly, as whoever is signed in, and the [Firestore rules](./developing.md#firestore-rules)
 are what keep each write honest: who may write it, what shape it has, and that only a critter's
-runner changes what the critter is doing. Even Cribbit's own server signs in as a user and goes
+runner changes what the critter is doing. Even PunkTown's own server signs in as a user and goes
 through the same rules.
 
 ```text
@@ -80,14 +80,14 @@ does the same for its checkouts, with the tools in its window.
 ## Data
 
 Everything about a crib lives under `cribs/{cribId}` in Firestore, one collection per kind of
-thing, each a direct child of the crib. `@cribbit/models` holds every document's shape as a schema,
+thing, each a direct child of the crib. `@punktown/models` holds every document's shape as a schema,
 and the rules are generated from those schemas.
 
 | Collection               | What each document is                                                              |
 | ------------------------ | ---------------------------------------------------------------------------------- |
 | `users/{uid}`            | Someone who has signed in. Only they read or write it                              |
 | `invites/{code}`         | An open invitation into a crib, under an unguessable code                          |
-| `servers/{id}`           | One of Cribbit's servers while it runs, which they share the hosted cribs out by   |
+| `servers/{id}`           | One of PunkTown's servers while it runs, which they share the hosted cribs out by  |
 | `cribs/{cribId}`         | A household: its name, owner, whether it's hosted, its clock and owner's time zone |
 | `members/{uid}`          | One person's place in the crib, as its `owner` or a `player`                       |
 | `plans/main`             | Everything built, in one document, so each gesture is one transaction              |
@@ -112,12 +112,12 @@ and the rules are generated from those schemas.
 | `chats/{id}`             | Two critters' agents chatting on the bench, one document per pair                  |
 | `consults/{id}`          | What a critter last asked another, and the answer, one document per critter asking |
 | `hires/{id}`             | One critter working for another, or the offer of it, and what each said to it      |
-| `runners/{id}`           | One copy of Cribbit running the crib, alive while it beats                         |
+| `runners/{id}`           | One copy of PunkTown running the crib, alive while it beats                        |
 | `leases/{critterId}`     | Which runner runs a critter                                                        |
 
 The rows from `members` down are under `cribs/{cribId}/`. Two custom claims widen what the rules
 allow: `hosted`, which lets a crib's owner have it hosted (billing will set it), and `server`, which
-only Cribbit's own server account carries.
+only PunkTown's own server account carries.
 
 Some things never go into Firestore: the terminal's session, and each computer's sign-ins to
 plugins, stay in files on that computer that only their owner can read. The folders of the

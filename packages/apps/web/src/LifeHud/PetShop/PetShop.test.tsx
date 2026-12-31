@@ -2,8 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
-import type { PlacedFurniture } from "@cribbit/crib/ground";
-import { acornSettings, petPrices, petSupplyPrices } from "@cribbit/models";
+import type { PlacedFurniture } from "@punktown/crib/ground";
+import { acornSettings, petPrices, petSupplyPrices } from "@punktown/models";
 
 import { useSampleCrib } from "../../crib/sampleCrib.test-utils";
 import { PetShop } from "./PetShop";

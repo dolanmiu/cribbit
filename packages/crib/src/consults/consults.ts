@@ -1,4 +1,4 @@
-import { consultSettings } from "@cribbit/models";
+import { consultSettings } from "@punktown/models";
 
 import { workLeft } from "../runner/partsNews";
 import { cutTo } from "../runner/reviews";
@@ -109,7 +109,7 @@ export const consultPrompt = (
   const work = workOf(crib, consult.to);
 
   return [
-    `You're ${nameOf(consult.to)}, a critter in a Cribbit household where each critter is an AI agent. ${asker}, another critter's agent, has walked over to your desk to ask you something:`,
+    `You're ${nameOf(consult.to)}, a critter in a PunkTown household where each critter is an AI agent. ${asker}, another critter's agent, has walked over to your desk to ask you something:`,
     consult.question,
     ...partGiven(crib, consult.to, consult.from),
     memory === null

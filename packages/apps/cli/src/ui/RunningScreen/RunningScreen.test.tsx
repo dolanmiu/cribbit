@@ -2,9 +2,9 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 
-import type { WorkState } from "@cribbit/crib/agents";
-import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
-import { olderTaskDefaults } from "@cribbit/models";
+import type { WorkState } from "@punktown/crib/agents";
+import { sampleCrib, sampleRunner } from "@punktown/crib/testing/sampleCrib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import type { Steered, Steering, TerminalStep } from "../../terminalSession";
 import { TerminalScreen } from "../TerminalScreen";

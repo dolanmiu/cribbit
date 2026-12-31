@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { type AskingCrib, waitingOn } from "@cribbit/crib";
+import { type AskingCrib, waitingOn } from "@punktown/crib";
 
 import { notifiesWhenAway } from "./notifyWhenAway";
 

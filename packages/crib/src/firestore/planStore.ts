@@ -1,6 +1,6 @@
 import { doc, type DocumentSnapshot, type Firestore, onSnapshot } from "firebase/firestore";
 
-import { cribChildPath, mainPlanId, type PlanDocument } from "@cribbit/models";
+import { cribChildPath, mainPlanId, type PlanDocument } from "@punktown/models";
 
 import { emptyPlan } from "../ground/plan/buildPlan";
 import type { HomePlan } from "../ground/town/homePlan";

@@ -1,4 +1,4 @@
-import { chatSettings, freeWillSettings, type WhimDocument } from "@cribbit/models";
+import { chatSettings, freeWillSettings, type WhimDocument } from "@punktown/models";
 
 import { chatLine, finishedBy } from "../chats/chats";
 import { jsonIn } from "../jsonIn";

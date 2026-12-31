@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import type { CribListing } from "@cribbit/crib/firestore";
+import type { CribListing } from "@punktown/crib/firestore";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import type { Invite, People } from "./people";

@@ -1,8 +1,8 @@
 import { type FormEvent, useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Input } from "@cribbit/core/ui/components/input";
-import { limits } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { Input } from "@punktown/core/ui/components/input";
+import { limits } from "@punktown/models";
 
 import "./taskForm.css";
 

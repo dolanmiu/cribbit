@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import { ledgerIn, type SpendLedger } from "@cribbit/crib/spending";
+import { ledgerIn, type SpendLedger } from "@punktown/crib/spending";
 
 /**
  * This computer's record of what its agents cost, kept by the Rust side in

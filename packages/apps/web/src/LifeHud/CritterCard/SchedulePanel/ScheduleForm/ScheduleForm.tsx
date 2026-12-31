@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { Input } from "@cribbit/core/ui/components/input";
-import { scheduleSettings } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { Input } from "@punktown/core/ui/components/input";
+import { scheduleSettings } from "@punktown/models";
 
 import "./scheduleForm.css";
 

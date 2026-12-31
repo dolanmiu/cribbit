@@ -1,4 +1,4 @@
-import { chanceOf, lookAt, type PlotId, type Side } from "@cribbit/crib/ground";
+import { chanceOf, lookAt, type PlotId, type Side } from "@punktown/crib/ground";
 
 import { plasterOf, townColours, wallsOf } from "../look/paints";
 import { beam, box, placeOn, type Span, type Stand, wayFrom } from "../sheet/shapes";

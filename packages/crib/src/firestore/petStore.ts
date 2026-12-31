@@ -27,7 +27,7 @@ import {
   type PetSupplyChangeKind,
   petSupplyKinds,
   type PlantingDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { StoredPet } from "../pets/pets";
 import { type PetBasket, petBasketCost, type PetStock, stockOf } from "../pets/petSupplies";

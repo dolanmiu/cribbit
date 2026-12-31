@@ -6,7 +6,7 @@ import {
   sideEnds,
   sides,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { paintLooks } from "../look/paints";
 import type { Sheets, Vec3 } from "../sheet/sheet";

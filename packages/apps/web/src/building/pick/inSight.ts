@@ -1,4 +1,4 @@
-import { type HomePlan, housesOf, meadowGrid, plotAt, type Vec2 } from "@cribbit/crib/ground";
+import { type HomePlan, housesOf, meadowGrid, plotAt, type Vec2 } from "@punktown/crib/ground";
 
 import { builtShapes } from "./pickTarget";
 import { enterPrism, type Vec3 } from "./prism";

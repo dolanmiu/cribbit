@@ -143,11 +143,11 @@ mod tests {
 
     #[test]
     fn asks_the_connect_page_for_the_desktop_app() {
-        let web = Url::parse("https://cribbit-app.web.app/somewhere").unwrap();
+        let web = Url::parse("https://punktown.web.app/somewhere").unwrap();
 
         assert_eq!(
             connect_page(&web, 49152, "a1b2c3").unwrap().as_str(),
-            "https://cribbit-app.web.app/connect?port=49152&state=a1b2c3&app=desktop",
+            "https://punktown.web.app/connect?port=49152&state=a1b2c3&app=desktop",
         );
     }
 }

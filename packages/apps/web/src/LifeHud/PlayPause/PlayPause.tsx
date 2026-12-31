@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@cribbit/core/ui/components/tooltip";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@punktown/core/ui/components/tooltip";
 
 import type { ClockSpeed } from "../../meadowLife/meadowLife";
 import { PauseIcon, PlayIcon } from "../HudIcon";

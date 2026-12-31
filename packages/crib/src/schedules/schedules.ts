@@ -1,4 +1,4 @@
-import type { ScheduleDocument, ShiftDocument } from "@cribbit/models";
+import type { ScheduleDocument, ShiftDocument } from "@punktown/models";
 
 import { goesBy } from "../briefs/mayDirect";
 import { stillToDo } from "../furniture/hookTasks";

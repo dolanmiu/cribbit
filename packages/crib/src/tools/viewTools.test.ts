@@ -142,7 +142,7 @@ describe("the crib's view tools", () => {
     expect(await text("show_view", showing())).toContain("only the person running you");
   });
 
-  it("aren't offered where nothing can read a plugin, as with cribbit mcp", async () => {
+  it("aren't offered where nothing can read a plugin, as with punktown mcp", async () => {
     const { request } = await connect();
     const { tools } = (await request("tools/list", {})).result;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { furnitureKinds, needKinds, pluginPieces } from "@cribbit/models";
+import { furnitureKinds, needKinds, pluginPieces } from "@punktown/models";
 
 import { furnitureSpecs } from "./catalogue";
 

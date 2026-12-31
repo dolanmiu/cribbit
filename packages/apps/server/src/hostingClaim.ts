@@ -1,4 +1,4 @@
-import { hostedClaim } from "@cribbit/models";
+import { hostedClaim } from "@punktown/models";
 
 /** The parts of the Admin SDK's Auth that granting hosting needs. */
 export type ClaimsAuth = {

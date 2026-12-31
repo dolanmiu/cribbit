@@ -4,8 +4,8 @@ import {
   orderedNeedAt,
   passMinute,
   type PieceOfKind,
-} from "@cribbit/crib";
-import type { ClockSpeed } from "@cribbit/models";
+} from "@punktown/crib";
+import type { ClockSpeed } from "@punktown/models";
 
 import type { Critter, Household } from "../critters/critter";
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import type { KeptElsewhere } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import type { KeptElsewhere } from "@punktown/models";
 
 import type { CribSnapshot } from "../../../crib/cribSnapshot";
 import type { Asker } from "../pieceHooks";

@@ -1,4 +1,4 @@
-import type { FurnitureKind } from "@cribbit/models";
+import type { FurnitureKind } from "@punktown/models";
 
 import { furnitureSpecs } from "../furniture/catalogue";
 import { hashOf } from "../hashOf";

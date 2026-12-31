@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runnerSettings } from "@cribbit/models";
+import { runnerSettings } from "@punktown/models";
 
 import { serverAccount, serverRunner } from "./serverAccount";
 
@@ -10,7 +10,7 @@ describe("serverRunner", () => {
 
     expect(first).toMatchObject({
       uid: serverAccount.uid,
-      displayName: "Cribbit",
+      displayName: "PunkTown",
       kind: "server",
       home: null,
       capacity: runnerSettings.serverCapacity,

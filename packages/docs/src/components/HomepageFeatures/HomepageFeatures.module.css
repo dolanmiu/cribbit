@@ -6,8 +6,8 @@
   height: 100%;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
-  background: var(--cribbit-card);
-  border: 1px solid var(--cribbit-card-border);
+  background: var(--punktown-card);
+  border: 1px solid var(--punktown-card-border);
   border-radius: 0.5625rem;
 }
 

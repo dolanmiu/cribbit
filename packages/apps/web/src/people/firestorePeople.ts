@@ -15,14 +15,14 @@ import {
   type WithFieldValue,
 } from "firebase/firestore";
 
-import { estimate, listCribs } from "@cribbit/crib/firestore";
+import { estimate, listCribs } from "@punktown/crib/firestore";
 import {
   collections,
   cribChildPath,
   type InviteDocument,
   invitePath,
   type MemberDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { inviteLastsMs, isInviteCode, newInviteCode } from "./inviteLinks";
 import type { Invite, People } from "./people";

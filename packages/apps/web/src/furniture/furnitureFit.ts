@@ -15,7 +15,7 @@ import {
   standingPlan,
   storeyOf,
   type Vec2,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { wallSize } from "../Structures/wallGeometry";
 

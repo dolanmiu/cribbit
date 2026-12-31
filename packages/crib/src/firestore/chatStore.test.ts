@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { chatSettings } from "@cribbit/models";
+import { chatSettings } from "@punktown/models";
 
 import type { StoredChat } from "../chats/chats";
 import { createChatStore } from "./chatStore";

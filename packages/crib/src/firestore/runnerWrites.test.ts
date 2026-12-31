@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentErrand } from "@cribbit/models";
+import type { AgentErrand } from "@punktown/models";
 
 import { owner } from "../sampleCrib.test-utils";
 import { firestore, resetFirestore } from "./fakeFirestore.test-utils";

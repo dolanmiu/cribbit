@@ -1,4 +1,4 @@
-import type { FurnitureKind } from "@cribbit/models";
+import type { FurnitureKind } from "@punktown/models";
 
 import type { StoredHook } from "../firestore/furnitureStore";
 import type { StandingPiece } from "../runningCrib";
@@ -17,7 +17,7 @@ const hookName = (kind: FurnitureKind, hook: HookSpec): string => {
  * it, and says which tools to use, so any agent can take it from the title.
  */
 export const wireUpTitle = (kind: FurnitureKind, hook: HookSpec, pieceId: string): string => {
-  return `Wire up ${hookName(kind, hook)} (piece ${pieceId}) with the cribbit tools`;
+  return `Wire up ${hookName(kind, hook)} (piece ${pieceId}) with the punktown tools`;
 };
 
 /**

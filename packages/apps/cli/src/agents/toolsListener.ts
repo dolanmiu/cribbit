@@ -9,7 +9,7 @@ import {
   lineTransport,
   toolsBridge,
   type ToolsDoor,
-} from "@cribbit/crib/tools";
+} from "@punktown/crib/tools";
 
 /** The terminal's door for its agent's bridge, and how to close it. */
 export type ToolsListener = ToolsDoor & {

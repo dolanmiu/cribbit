@@ -1,13 +1,13 @@
 # Crib
 
-`@cribbit/crib` is how a crib runs, shared by every computer that runs one: a
-browser tab of the web app, the terminal app, the desktop app and Cribbit's
+`@punktown/crib` is how a crib runs, shared by every computer that runs one: a
+browser tab of the web app, the terminal app, the desktop app and PunkTown's
 servers. They all work out the same answers
 from the same crib, so this logic lives once, here. See
 `packages/docs/docs/running-a-crib.md` for the design.
 
 It must stay free of browser APIs, React and Three.js, so the CLI and a
-server can import it. It depends only on `@cribbit/models`, Firebase's
+server can import it. It depends only on `@punktown/models`, Firebase's
 JavaScript SDK, the ACP SDK and the MCP server SDK (with `zod` for its
 tools' inputs), which all run in Node as well as the browser, and on Web
 Crypto, which both have too.
@@ -125,7 +125,7 @@ Crypto, which both have too.
   minute, so every runner chooses alike. `food/mealWords.ts` says what a
   critter is doing at each stage (`mealActivity`), for the web app and the
   terminal alike.
-- `views/` (imported as `@cribbit/crib/views`) is how a piece of furniture
+- `views/` (imported as `@punktown/crib/views`) is how a piece of furniture
   shows a service's answer without an AI at each reading. A `ViewSpec` is a
   saved recipe: the tools to call (`sources`) and the components to draw
   (`blocks`), each with a JSONata expression over the answers. It is data and
@@ -141,12 +141,12 @@ Crypto, which both have too.
   the checks themselves (`shapeOf`), and `viewTasks.ts` the tasks that ask it
   to. `storedText.ts` reads what's stored, which needs zod;
   `storedView.ts` doesn't, so the store and the web app's main bundle use only that.
-  `@cribbit/crib/testing/sampleViews` is seven made-up services with their
+  `@punktown/crib/testing/sampleViews` is seven made-up services with their
   recipes.
 - `treasures/treasures.ts` says which treasures a crib has found from its
   tallies (`hasFound`, `foundTreasures`), how far it has got towards one
   (`treasureProgress`), and which just turned up (`newlyFound`).
-- `ground/` (imported as `@cribbit/crib/ground`) is the meadow as critters
+- `ground/` (imported as `@punktown/crib/ground`) is the meadow as critters
   walk it: plane geometry (`geometry/`), the lot (`lot/`), walls and fittings
   (`plan/`, `openings/`), the ground each piece covers (`furniture/`), and a
   critter's journey along the way it finds (`navigation/`, `walking/`, with
@@ -236,20 +236,20 @@ Crypto, which both have too.
   layouts in `ground/places` are written as modelled; whatever gives out a
   place or a size in the world (`groundSize`, `furnishedHome`, `yardOf`) has
   put it to scale with `toScale`, so never scale what comes from those again.
-- `ground/` (imported as `@cribbit/crib/ground`) also says where a tool is
+- `ground/` (imported as `@punktown/crib/ground`) also says where a tool is
   used: `toolPlaceAt` picks the nearest piece or the yard's fitting for a
   `Destination`, `arrivingIn` paces a walk to end on time, and `stations`,
   `poseAtPiece` and `poseInYard` say where a critter stands there and what
   it does. `furniture/pluginPieces.ts` guesses which piece a plugin's tools
   belong at (`likelyPieceFor`), from its name and address.
-- `spending/` (imported as `@cribbit/crib/spending`) is what a computer's
+- `spending/` (imported as `@punktown/crib/spending`) is what a computer's
   agents have cost. `startCrewmate` runs each kind of call through `metered`,
   **so a new kind of call must go through it too** (`runAgentFor`), and each
   is a line in a `SpendLedger`, which `ledgerIn` keeps in files the terminal
   and the desktop app both append to, a file to a month. `spendBook` adds a
   month up and says what the total leaves out. It's the person's own bill, so
   it stays on their computer and never goes to the crib.
-- `keys/` (imported as `@cribbit/crib/keys`) is the API keys a person added
+- `keys/` (imported as `@punktown/crib/keys`) is the API keys a person added
   on their computer, each with a quota for the month. `keyRing` chooses an
   agent's next key by what the ledger says each was used for, and **fails
   closed**: with keys added but none left, or none readable, the agent doesn't
@@ -261,10 +261,10 @@ Crypto, which both have too.
   folder it gets (`takesKey.home`).
   **The key itself never enters this package**: an `AgentKey` goes without
   it, and whatever starts the agent looks it up by `KeyUse`.
-- `agents/` (imported as `@cribbit/crib/agents`) is how a runner with a
+- `agents/` (imported as `@punktown/crib/agents`) is how a runner with a
   checkout works through its critter's tasks with an AI agent, as a client of
   the Agent Client Protocol (`@agentclientprotocol/sdk`), never a vendor SDK.
-  `knownAgents` lists the agents Cribbit starts with `npx`, and `agentFor`
+  `knownAgents` lists the agents PunkTown starts with `npx`, and `agentFor`
   picks the one a task asks for by name over its checkout's; a task that only
   looks (`scout`) has its agent kept from changing anything (`onlyLooking`);
   an agent that would decide for itself is kept in the mode it asks in
@@ -351,7 +351,7 @@ Crypto, which both have too.
   from them (`undoIn`), through the same `Machine`: the scratch index sits
   beside the checkout's own in its git folder, so no temporary folder is
   needed.
-- `tools/` (imported as `@cribbit/crib/tools`) is the crib's own tools for
+- `tools/` (imported as `@punktown/crib/tools`) is the crib's own tools for
   an agent, as an MCP server (`@modelcontextprotocol/server`):
   `createCribTools` lists the furniture and its hooks and shows a value on
   one (`set_hook`, checked by `hookFrom` so a wrong value goes back to the
@@ -390,7 +390,7 @@ Crypto, which both have too.
   its critter (`createPluginRelay`): it connects to each server, and hosts
   one of its own offering the same tools, each used once the critter is at
   the plugin's piece. The agent never sees a sign-in's token.
-- `firestore/` (imported as `@cribbit/crib/firestore`) reads and writes it.
+- `firestore/` (imported as `@punktown/crib/firestore`) reads and writes it.
   `watchRunningCrib` listens to the crib (its meals, furniture and larder too,
   which cooking needs), and `runCrib` makes a Node runner
   (the terminal, the server) do its duties on every change and on a steady
@@ -447,19 +447,19 @@ Crypto, which both have too.
   `answerQuestion` answers what a critter's agent asks, earning for a sample
   critter's task. `readCrib.ts` turns stored documents into the crib's shapes
   and imports nothing from Firebase, so it is also exported alone as
-  `@cribbit/crib/firestore/read`, for the extension's background, which reads
+  `@punktown/crib/firestore/read`, for the extension's background, which reads
   with Firestore's lite build.
 
-Every interval and limit is in `runnerSettings` from `@cribbit/models`; read
+Every interval and limit is in `runnerSettings` from `@punktown/models`; read
 it rather than writing a number.
 
 ## Testing
 
-`@cribbit/crib/testing/fakeFirestore` is just enough of Firestore, in memory,
+`@punktown/crib/testing/fakeFirestore` is just enough of Firestore, in memory,
 to run the store against. Mock `firebase/firestore` with its `module` and the
 code under test, here or in an app, runs on it unchanged.
-`@cribbit/crib/testing/seedCrib` stores a sample crib to watch, and
-`@cribbit/crib/testing/sampleCrib` is the same crib as a runner sees it.
+`@punktown/crib/testing/seedCrib` stores a sample crib to watch, and
+`@punktown/crib/testing/sampleCrib` is the same crib as a runner sees it.
 
 Test the ACP client against an in-process agent made with the SDK's `agent()`
 builder, so it speaks the real protocol without starting a model; tests never

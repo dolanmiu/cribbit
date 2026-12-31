@@ -1,4 +1,4 @@
-import { type AgentQuestion, limits } from "@cribbit/models";
+import { type AgentQuestion, limits } from "@punktown/models";
 
 import type { PermissionAnswer, PermissionQuestion } from "./agentTask";
 

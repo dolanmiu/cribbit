@@ -2,9 +2,9 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 
-import type { StoredCritter } from "@cribbit/crib";
-import type { WorkState } from "@cribbit/crib/agents";
-import { sampleCrib, sampleRunner } from "@cribbit/crib/testing/sampleCrib";
+import type { StoredCritter } from "@punktown/crib";
+import type { WorkState } from "@punktown/crib/agents";
+import { sampleCrib, sampleRunner } from "@punktown/crib/testing/sampleCrib";
 
 import type { Checkout } from "../home/checkout";
 import type { TerminalStep } from "../terminalSession";
@@ -61,15 +61,15 @@ const frameOf = (step: TerminalStep): string =>
 
 describe("TerminalScreen", () => {
   it("shows the address to sign in at, in case the browser didn't open", () => {
-    const frame = frameOf({ kind: "signingIn", url: "https://cribbit.example/connect?port=1" });
+    const frame = frameOf({ kind: "signingIn", url: "https://punktown.example/connect?port=1" });
 
     expect(frame).toContain("Sign in through your browser");
-    expect(frame).toContain("https://cribbit.example/connect?port=1");
+    expect(frame).toContain("https://punktown.example/connect?port=1");
   });
 
   it("sends someone with no crib to the web app", () => {
-    expect(frameOf({ kind: "noCrib", webUrl: "https://cribbit.example" })).toContain(
-      "https://cribbit.example",
+    expect(frameOf({ kind: "noCrib", webUrl: "https://punktown.example" })).toContain(
+      "https://punktown.example",
     );
   });
 
@@ -90,7 +90,7 @@ describe("TerminalScreen", () => {
     expect(frame).toContain("You're in more than one crib.");
     expect(frame).toMatch(/Mossbell Meadow\s+yours/);
     expect(frame).toMatch(/Thistle Hollow\s+Clover's/);
-    expect(frame).toContain('cribbit --crib "Mossbell Meadow"');
+    expect(frame).toContain('punktown --crib "Mossbell Meadow"');
   });
 
   it("names cribs that share a name by their ids", () => {
@@ -110,7 +110,7 @@ describe("TerminalScreen", () => {
     expect(frame).toContain('More than one of your cribs is called "Mossbell Meadow"');
     expect(frame).toMatch(/crib-a\s+Clover's/);
     expect(frame).toMatch(/crib-b\s+Sam's/);
-    expect(frame).toContain('cribbit --crib "crib-a"');
+    expect(frame).toContain('punktown --crib "crib-a"');
   });
 
   it("shows the checkout's critter running here, with its needs", () => {

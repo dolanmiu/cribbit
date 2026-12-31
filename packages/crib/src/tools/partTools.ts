@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { limits } from "@cribbit/models";
+import { limits } from "@punktown/models";
 
 import { type DelegateToolsContext, isOver, isUnderWay, nameOf, partCalled } from "./delegating";
 import { said } from "./said";

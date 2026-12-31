@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, mergeConfig } from "vite";
 
-import { viteBaseConfig } from "@cribbit/tooling/vite";
+import { viteBaseConfig } from "@punktown/tooling/vite";
 
 export default mergeConfig(
   viteBaseConfig,

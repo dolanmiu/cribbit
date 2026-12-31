@@ -3,7 +3,7 @@
  * sign-in popup, so this drives the sign-in card's own Google button end to
  * end, through to the crib Firestore founds for someone new.
  */
-import { cribChildPath, cribPath } from "@cribbit/models";
+import { cribChildPath, cribPath } from "@punktown/models";
 
 import { readDocument } from "../emulator/firestore";
 import { expect, test } from "../fixtures/testFixtures";
@@ -20,7 +20,7 @@ test.describe("Signing in", () => {
   test("shows someone signed out only the sign-in card", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { name: "Cribbit" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "PunkTown" })).toBeVisible();
     await expect(googleButton(page)).toBeEnabled();
     await expect(meadow(page)).toHaveCount(0);
   });

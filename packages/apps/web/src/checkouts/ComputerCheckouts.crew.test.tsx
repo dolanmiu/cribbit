@@ -1,8 +1,8 @@
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { checkoutCritter } from "@cribbit/crib";
-import { olderTaskDefaults } from "@cribbit/models";
+import { checkoutCritter } from "@punktown/crib";
+import { olderTaskDefaults } from "@punktown/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import {
@@ -87,7 +87,7 @@ describe("ComputerCheckouts, with a crew", () => {
   });
 
   it("runs a checkout remembered before crews on its own", async () => {
-    window.localStorage.setItem(`cribbit:checkouts:${pip.uid}:crib-1`, JSON.stringify([burrow]));
+    window.localStorage.setItem(`punktown:checkouts:${pip.uid}:crib-1`, JSON.stringify([burrow]));
     renderCheckouts();
 
     expect(await screen.findByText(burrow)).toBeInTheDocument();

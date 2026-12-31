@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { StoredPlugin } from "@cribbit/crib/firestore";
-import { viewSpec } from "@cribbit/crib/views";
+import type { StoredPlugin } from "@punktown/crib/firestore";
+import { viewSpec } from "@punktown/crib/views";
 
 /** The desktop app's side, in the test: the sign-ins file, and the app's own `fetch`. */
 const tauri = vi.hoisted(() => {
@@ -37,7 +37,7 @@ const tauri = vi.hoisted(() => {
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: tauri.invoke, Channel: tauri.Channel }));
 vi.mock("@tauri-apps/plugin-http", () => ({ fetch: tauri.fetch }));
-vi.mock("@cribbit/crib/plugins", async (original) => ({
+vi.mock("@punktown/crib/plugins", async (original) => ({
   ...(await original<object>()),
   signInThrough: tauri.signInThrough,
 }));

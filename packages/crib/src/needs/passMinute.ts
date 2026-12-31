@@ -1,4 +1,4 @@
-import type { AgentStatus } from "@cribbit/models";
+import type { AgentStatus } from "@punktown/models";
 
 import { eatenPerMinute, type MealStage } from "../food/meal";
 import {

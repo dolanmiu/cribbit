@@ -1,8 +1,8 @@
 import { memo, useMemo } from "react";
 
-import type { QueuedTask } from "@cribbit/crib";
-import type { StoredKeepsake } from "@cribbit/crib/firestore";
-import type { Vec2 } from "@cribbit/crib/ground";
+import type { QueuedTask } from "@punktown/crib";
+import type { StoredKeepsake } from "@punktown/crib/firestore";
+import type { Vec2 } from "@punktown/crib/ground";
 
 import { gardenFlowers } from "../garden/garden";
 import { useWallClock } from "../useWallClock";

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { StoredPlugin } from "@cribbit/crib/firestore";
-import type { PluginLogin } from "@cribbit/crib/plugins";
+import type { StoredPlugin } from "@punktown/crib/firestore";
+import type { PluginLogin } from "@punktown/crib/plugins";
 
 import { type PluginsCommandServices, runPluginsCommand } from "./pluginsCommand";
 
@@ -50,7 +50,7 @@ describe("runPluginsCommand", () => {
 
     expect(await runPluginsCommand({ action: "list" }, given)).toBe(0);
     expect(printed).toEqual([
-      'Notion  https://mcp.notion.com/mcp  needs signing in: cribbit plugins sign-in "Notion"',
+      'Notion  https://mcp.notion.com/mcp  needs signing in: punktown plugins sign-in "Notion"',
       "Linear  https://mcp.linear.app/mcp  signed in on this computer",
       "Docs  https://docs.example.com/mcp  needs no sign-in",
     ]);
@@ -78,11 +78,11 @@ describe("runPluginsCommand", () => {
     expect(
       await runPluginsCommand(
         { action: "list" },
-        services(async () => "Run cribbit in a checkout first.").services,
+        services(async () => "Run punktown in a checkout first.").services,
       ),
     ).toBe(1);
     expect(printed.slice(1)).toEqual([
-      "None of your cribs has a plugin called Figma: cribbit plugins lists them.",
+      "None of your cribs has a plugin called Figma: punktown plugins lists them.",
     ]);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CritterNeeds, NeedKind } from "@cribbit/crib";
+import type { CritterNeeds, NeedKind } from "@punktown/crib";
 
 import { auraOf } from "./aura";
 

@@ -1,6 +1,6 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type LeaseDocument, type MealDocument } from "@cribbit/models";
+import { collections, type LeaseDocument, type MealDocument } from "@punktown/models";
 
 import { field, incoming, signedInUid, stampedNow } from "./conditions";
 import { createContentRules } from "./contentRules";
@@ -12,7 +12,7 @@ import type { RootFunctions } from "./rootFunctions";
  * critter is doing, so a computer that lost the lease while it slept never
  * starts a second meal over the one the new runner started. The groceries
  * it took come out of the larder in the same write (see `createLarderRules`).
- * In a hosted crib, Cribbit's server cooks for the critters it holds.
+ * In a hosted crib, PunkTown's server cooks for the critters it holds.
  */
 export const createMealsRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {
   const lease = `/databases/$(database)/documents/${collections.cribs}/$(cribId)/${collections.leases}/$(critterId)`;

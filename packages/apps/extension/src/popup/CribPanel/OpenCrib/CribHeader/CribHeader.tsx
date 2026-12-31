@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import type { CribListing } from "@cribbit/crib/firestore";
+import type { CribListing } from "@punktown/crib/firestore";
 
 type CribHeaderProps = {
   readonly cribs: readonly CribListing[];

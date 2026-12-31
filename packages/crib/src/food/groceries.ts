@@ -1,4 +1,4 @@
-import type { GroceryKind } from "@cribbit/models";
+import type { GroceryKind } from "@punktown/models";
 
 /** Where a grocery is kept: in a fridge, in a freezer, or on a pantry's shelves. */
 export type Keeping = "chilled" | "frozen" | "dry";

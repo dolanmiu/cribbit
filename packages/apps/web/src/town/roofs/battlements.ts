@@ -6,7 +6,7 @@ import {
   lookAt,
   type Side,
   sides,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { paintLooks, townColours, wallsOf } from "../look/paints";
 import { battlement } from "../rounds/drumTops";

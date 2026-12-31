@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import { type HireStanding, hireStanding } from "@cribbit/crib";
+import { type HireStanding, hireStanding } from "@punktown/crib";
 
 import type { CritterHires, InhabitedCrib } from "../../../crib/cribSnapshot";
 import { HireList } from "./HireList/HireList";

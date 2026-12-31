@@ -14,10 +14,10 @@ import {
   whyNotNamed,
   whyNotSecret,
   withQuota,
-} from "@cribbit/crib/keys";
-import { monthOf, monthWords, type SpendLedger } from "@cribbit/crib/spending";
+} from "@punktown/crib/keys";
+import { monthOf, monthWords, type SpendLedger } from "@punktown/crib/spending";
 
-/** What someone asked `cribbit keys` to do. */
+/** What someone asked `punktown keys` to do. */
 export type KeysAction =
   | { readonly action: "list" }
   | { readonly action: "add"; readonly agent: string; readonly name: string }
@@ -25,7 +25,7 @@ export type KeysAction =
   | { readonly action: "quota"; readonly name: string; readonly amount: string }
   | { readonly action: "first" | "remove"; readonly name: string };
 
-/** What `cribbit keys` reaches outside itself, so tests can stand in for each. */
+/** What `punktown keys` reaches outside itself, so tests can stand in for each. */
 export type KeysCommandServices = {
   readonly store: KeyStore;
   readonly ledger: Pick<SpendLedger, "read">;
@@ -51,7 +51,7 @@ const list = async ({ store, ledger, now, print }: KeysCommandServices): Promise
 
   if (keys.length === 0) {
     print(
-      "No API keys are added here, so each agent signs in by itself. Add one with cribbit keys add claude <name>.",
+      "No API keys are added here, so each agent signs in by itself. Add one with punktown keys add claude <name>.",
     );
     return 0;
   }
@@ -111,7 +111,7 @@ const add = async (
   await store.save([...keys, key], { [id]: secret.trim() });
   print(
     `Added “${key.name}” for ${agentLabel(agent)}, on this computer only. It has no quota yet: ` +
-      `set one ${quotaHint(agent)}, with cribbit keys quota "${key.name}" <amount>.`,
+      `set one ${quotaHint(agent)}, with punktown keys quota "${key.name}" <amount>.`,
   );
 
   return 0;
@@ -127,7 +127,7 @@ const withKey = async (
   const key = keyNamed(keys, name);
 
   if (key === null) {
-    print(`There's no key called “${name}”. Run cribbit keys to list them.`);
+    print(`There's no key called “${name}”. Run punktown keys to list them.`);
     return 1;
   }
 
@@ -155,7 +155,7 @@ const setQuota = (name: string, amount: string, services: KeysCommandServices): 
   });
 
 /**
- * `cribbit keys`: the API keys this computer's agents use, how far through
+ * `punktown keys`: the API keys this computer's agents use, how far through
  * its quota each is, and adding, ordering and forgetting them. The desktop
  * app shares them, and every runner here uses a change from its next call.
  */

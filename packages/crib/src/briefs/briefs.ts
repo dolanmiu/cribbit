@@ -1,4 +1,4 @@
-import type { BriefDocument } from "@cribbit/models";
+import type { BriefDocument } from "@punktown/models";
 
 /** Who a critter is and where it works, as every reader sees it. */
 export type StoredBrief = Pick<BriefDocument, "prompt" | "workstation" | "writtenBy"> & {
@@ -20,7 +20,7 @@ const atWritingDesk =
 
 /** What every critter's agent is told it is, before anything its person says of it. */
 const villager = (name: string): string =>
-  `You are ${name}, a critter in a Cribbit household: a village where each critter is an AI agent ` +
+  `You are ${name}, a critter in a PunkTown household: a village where each critter is an AI agent ` +
   "with a life of its own.";
 
 /**

@@ -1,4 +1,4 @@
-import type { Drum, Look } from "@cribbit/crib/ground";
+import type { Drum, Look } from "@punktown/crib/ground";
 
 import { paintLooks, townColours, wallsOf } from "../look/paints";
 import { raiseFlag } from "../roofs/flag";

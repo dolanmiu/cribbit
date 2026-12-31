@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { furnishedHome, isTaken, type PlacedFurniture } from "@cribbit/crib/ground";
-import { island } from "@cribbit/crib/testing/sampleTown";
+import { furnishedHome, isTaken, type PlacedFurniture } from "@punktown/crib/ground";
+import { island } from "@punktown/crib/testing/sampleTown";
 
 import { p } from "../../building/planFixtures.test-utils";
 import type { PlaceableCritter } from "./critterPlaces";

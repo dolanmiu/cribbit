@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-import type { Spot } from "@cribbit/crib/ground";
+import type { Spot } from "@punktown/crib/ground";
 
 import type { PanStatus } from "../LifeHud/LifeHud";
 import { cameraKeyOf } from "./cameraKeys";

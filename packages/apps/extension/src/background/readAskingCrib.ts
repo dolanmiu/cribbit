@@ -1,8 +1,8 @@
 import { collection, type Firestore, getDocs, query, where } from "firebase/firestore/lite";
 
-import type { AskingCrib } from "@cribbit/crib";
-import { critterOf, holderOf, runnerOf, taskOf } from "@cribbit/crib/firestore/read";
-import { cribChildPath } from "@cribbit/models";
+import type { AskingCrib } from "@punktown/crib";
+import { critterOf, holderOf, runnerOf, taskOf } from "@punktown/crib/firestore/read";
+import { cribChildPath } from "@punktown/models";
 
 /**
  * Reads, once, which critters are asking and who runs them, and the work

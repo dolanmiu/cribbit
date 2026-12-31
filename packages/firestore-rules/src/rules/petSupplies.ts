@@ -12,7 +12,7 @@ import {
   type PetSupplyKind,
   petSupplyKinds,
   type PlantingDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { allOf, call, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
 import { createContentRules } from "./contentRules";

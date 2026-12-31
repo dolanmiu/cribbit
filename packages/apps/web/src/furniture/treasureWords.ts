@@ -1,4 +1,4 @@
-import { type TallyKind, treasureFinds, type TreasureKind } from "@cribbit/models";
+import { type TallyKind, treasureFinds, type TreasureKind } from "@punktown/models";
 
 /** Each tally's count in words, for one and for more. */
 const tallyWords: Readonly<Record<TallyKind, readonly [string, string]>> = {

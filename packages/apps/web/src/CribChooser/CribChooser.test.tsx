@@ -84,7 +84,7 @@ describe("CribChooser", () => {
 
     expect(cribs.openCrib).toHaveBeenLastCalledWith(pip, "clovers-crib");
     expect(cribs.openCrib).toHaveBeenCalledTimes(2);
-    expect(window.localStorage.getItem(`cribbit:crib:${pip.uid}`)).toBe("clovers-crib");
+    expect(window.localStorage.getItem(`punktown:crib:${pip.uid}`)).toBe("clovers-crib");
   });
 
   it("leaves a crib only once its meadow has stopped running it, then opens their own", async () => {
@@ -99,7 +99,7 @@ describe("CribChooser", () => {
     );
     await screen.findByText("Meadow of Mossbell Meadow");
     expect(cribs.openCrib).toHaveBeenLastCalledWith(pip, null);
-    expect(window.localStorage.getItem(`cribbit:crib:${pip.uid}`)).toBeNull();
+    expect(window.localStorage.getItem(`punktown:crib:${pip.uid}`)).toBeNull();
     expect(people.removeMember).toHaveBeenCalledOnce();
   });
 

@@ -8,8 +8,8 @@ import {
   groundSize,
   householdScale,
   openingSpecs,
-} from "@cribbit/crib/ground";
-import { furnitureKinds } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import { furnitureKinds } from "@punktown/models";
 
 import { named, namedLike } from "../sceneQueries.test-utils";
 import { townSize } from "../town/size";

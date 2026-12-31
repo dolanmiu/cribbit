@@ -1,7 +1,7 @@
 import { type FieldValue, serverTimestamp, type WithFieldValue } from "firebase/firestore";
 
-import { ownTimeZone } from "@cribbit/crib";
-import { bareHome } from "@cribbit/crib/ground";
+import { ownTimeZone } from "@punktown/crib";
+import { bareHome } from "@punktown/crib/ground";
 import {
   type CribDocument,
   type CritterDocument,
@@ -10,7 +10,7 @@ import {
   type PlanDocument,
   type TaskDocument,
   type TaskState,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { Account } from "../../account/account";
 import type { Critter } from "../../critters/critter";

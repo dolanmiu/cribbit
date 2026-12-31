@@ -5,7 +5,7 @@ import {
   type AgentStatus,
   runnerSettings,
   type TaskSpend,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import type { AgentKey } from "../keys/agentKeys";
 import { partsOf } from "../runner/parts";

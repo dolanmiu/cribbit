@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { emptyPlan, type HomePlan } from "@cribbit/crib/ground";
-import { nearPlots, townWith } from "@cribbit/crib/testing/sampleTown";
+import { emptyPlan, type HomePlan } from "@punktown/crib/ground";
+import { nearPlots, townWith } from "@punktown/crib/testing/sampleTown";
 
 import { actOnHome } from "./homeAction";
 import { applied, changeBetween, isNoChange, noChange, reversed } from "./homeChange";

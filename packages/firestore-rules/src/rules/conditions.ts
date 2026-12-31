@@ -38,7 +38,7 @@ export const signedInUid = "request.auth.uid";
 
 /**
  * A field of a stored document, named through its type so a field renamed in
- * `@cribbit/models` breaks the rules' build instead of matching nothing.
+ * `@punktown/models` breaks the rules' build instead of matching nothing.
  */
 export const field = <Document>(data: string, name: keyof Document & string): string => {
   return `${data}.${name}`;

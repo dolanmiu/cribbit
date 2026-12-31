@@ -11,7 +11,7 @@ import {
   type ToolKind,
 } from "@agentclientprotocol/sdk";
 
-import type { AgentActivity, SpendCost } from "@cribbit/models";
+import type { AgentActivity, SpendCost } from "@punktown/models";
 
 import { agentFailure } from "./acpFailure";
 import { sessionRole } from "./acpRole";
@@ -64,7 +64,7 @@ const stopped: Readonly<Record<Exclude<StopReason, "end_turn">, string>> = {
 
 /** What an agent hears of the messages people sent it while it worked, as its next prompt. */
 const toldWhileWorking = (messages: readonly string[]): string =>
-  `Someone in this Cribbit household, watching you work, says:\n\n${messages.join("\n\n")}\n\n` +
+  `Someone in this PunkTown household, watching you work, says:\n\n${messages.join("\n\n")}\n\n` +
   "Take that into account, and carry on with the task.";
 
 /**
@@ -195,7 +195,7 @@ export const runAcpTask = async (
       cutShort();
     }
   };
-  const app = client({ name: "cribbit" })
+  const app = client({ name: "punktown" })
     .onRequest(methods.client.session.requestPermission, async ({ params }) => {
       const step = steps.asked(params);
 

@@ -1,4 +1,4 @@
-import { chanceOf } from "@cribbit/crib/ground";
+import { chanceOf } from "@punktown/crib/ground";
 
 import type { Vec3 } from "../../town/sheet/sheet";
 

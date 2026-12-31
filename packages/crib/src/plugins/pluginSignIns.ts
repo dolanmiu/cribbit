@@ -46,7 +46,7 @@ const turnsAway = async (url: string, fetchFn: FetchLike): Promise<boolean> => {
         params: {
           protocolVersion: "2025-06-18",
           capabilities: {},
-          clientInfo: { name: "cribbit", version: "0" },
+          clientInfo: { name: "punktown", version: "0" },
         },
       }),
       signal: AbortSignal.timeout(askMs),
@@ -62,7 +62,7 @@ const turnsAway = async (url: string, fetchFn: FetchLike): Promise<boolean> => {
 
 /**
  * Hands agents the plugins this computer is signed in to, with their tokens.
- * Cribbit signs in itself rather than leaving it to each agent, since an
+ * PunkTown signs in itself rather than leaving it to each agent, since an
  * agent working through a task has no one to show a sign-in page to, and so
  * every agent gets the same plugins. A plugin that needs signing in and isn't
  * is left out, since an agent can't use it, and said so for the person.

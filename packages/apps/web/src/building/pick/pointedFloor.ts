@@ -10,7 +10,7 @@ import {
   plotUnder,
   sideEnds,
   sides,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import { footOf } from "../../town/size";
 import type { Opening } from "../../TownHouses/openHouses";

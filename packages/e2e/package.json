@@ -1,5 +1,5 @@
 {
-  "name": "@cribbit/e2e",
+  "name": "@punktown/e2e",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "format:check": "oxfmt --check --config ../tooling/lint/oxfmt.json --ignore-path ../../.prettierignore .",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "stack:build": "npm run build --workspace @cribbit/firestore-rules && npm run build:e2e --workspace @cribbit/web && docker compose build",
+    "stack:build": "npm run build --workspace @punktown/firestore-rules && npm run build:e2e --workspace @punktown/web && docker compose build",
     "stack:start": "docker compose up",
     "stack:stop": "docker compose down --volumes",
     "test:ci": "CI=true playwright test",
@@ -19,7 +19,7 @@
     "test:report": "playwright show-report"
   },
   "devDependencies": {
-    "@cribbit/models": "0.1.0",
+    "@punktown/models": "0.1.0",
     "@playwright/test": "^1.66.1"
   }
 }

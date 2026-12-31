@@ -1,8 +1,8 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { describe, expect, it } from "vitest";
 
-import { furnitureSpecs } from "@cribbit/crib";
-import type { FurnitureKind } from "@cribbit/models";
+import { furnitureSpecs } from "@punktown/crib";
+import type { FurnitureKind } from "@punktown/models";
 
 import { named, ofType } from "../../sceneQueries.test-utils";
 import { FurnitureModel } from "../FurnitureModel";

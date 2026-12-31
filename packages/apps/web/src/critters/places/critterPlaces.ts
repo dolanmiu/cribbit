@@ -1,4 +1,4 @@
-import type { BathStage, KitchenStep, NeedKind } from "@cribbit/crib";
+import type { BathStage, KitchenStep, NeedKind } from "@punktown/crib";
 import {
   apart,
   deskIn,
@@ -15,8 +15,8 @@ import {
   type Vec2,
   type WorldSeat,
   type Yard,
-} from "@cribbit/crib/ground";
-import type { AgentActivity, AgentErrand, AgentStatus } from "@cribbit/models";
+} from "@punktown/crib/ground";
+import type { AgentActivity, AgentErrand, AgentStatus } from "@punktown/models";
 
 import type { Cooking, Holding } from "./kitchenPlaces";
 import { needPlace } from "./needPlaces";

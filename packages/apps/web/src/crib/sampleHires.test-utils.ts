@@ -1,4 +1,4 @@
-import type { StoredHire } from "@cribbit/crib";
+import type { StoredHire } from "@punktown/crib";
 
 /** `hires` without whatever there is between the two, as it's written over or ended. */
 export const withoutHire = (

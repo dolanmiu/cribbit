@@ -1,14 +1,14 @@
 import { useId, useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 import {
   type PetStock,
   petSupplySpecs,
   plantLines,
   plantRoomOf,
   type StoredPlanting,
-} from "@cribbit/crib";
-import type { AquaticPlantKind, FurnitureKind } from "@cribbit/models";
+} from "@punktown/crib";
+import type { AquaticPlantKind, FurnitureKind } from "@punktown/models";
 
 import type { OpenCrib } from "../../../crib/cribSnapshot";
 import { PetSupplyIcon } from "../../PetSupplyIcon";

@@ -17,7 +17,7 @@ const features: Feature[] = [
   {
     title: "A calmer pace for the human",
     description:
-      "The agents don't have to be slow, but the interface can be. Cribbit leaves room for review and for deciding what matters next.",
+      "The agents don't have to be slow, but the interface can be. PunkTown leaves room for review and for deciding what matters next.",
   },
   {
     title: "A place that is yours",
@@ -27,7 +27,7 @@ const features: Feature[] = [
 ];
 
 /**
- * Summarises Cribbit's promise on the landing page, so visitors grasp the idea
+ * Summarises PunkTown's promise on the landing page, so visitors grasp the idea
  * before they commit to reading the docs.
  */
 export const HomepageFeatures = (): ReactNode => {

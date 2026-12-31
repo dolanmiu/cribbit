@@ -1,5 +1,5 @@
 /**
- * Google accounts in the Auth emulator. Cribbit signs in with Google alone, so
+ * Google accounts in the Auth emulator. PunkTown signs in with Google alone, so
  * every account the suite makes is a Google one, made the way the emulator's
  * own sign-in popup makes one.
  */

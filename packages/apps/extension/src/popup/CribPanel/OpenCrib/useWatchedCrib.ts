@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { RunningCrib } from "@cribbit/crib";
+import type { RunningCrib } from "@punktown/crib";
 
 import type { PopupBackend } from "../../popupBackend";
 

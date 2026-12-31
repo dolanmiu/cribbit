@@ -2,7 +2,7 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc } from "firebase/firestore";
 import { describe, it } from "vitest";
 
-import { userPath } from "@cribbit/models";
+import { userPath } from "@punktown/models";
 
 import {
   ownerUid,

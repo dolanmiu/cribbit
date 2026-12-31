@@ -17,15 +17,15 @@ import {
   type StoredCritter,
   type StoredRunner,
   tankOf,
-} from "@cribbit/crib";
-import { startingPurse } from "@cribbit/crib/firestore";
-import { island } from "@cribbit/crib/testing/sampleTown";
+} from "@punktown/crib";
+import { startingPurse } from "@punktown/crib/firestore";
+import { island } from "@punktown/crib/testing/sampleTown";
 import {
   type AquaticPlantKind,
   olderTaskDefaults,
   petPrices,
   petSupplyKinds,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { pip } from "../account/fakeAccounts.test-utils";
 import { sampleCritters } from "../critters/sampleCritters";

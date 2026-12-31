@@ -68,7 +68,7 @@ describe("App", () => {
 
     act(() => restore(null));
 
-    expect(screen.getByRole("heading", { name: "Cribbit" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "PunkTown" })).toBeInTheDocument();
     expect(screen.queryByRole("main", { name: "Meadow" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));

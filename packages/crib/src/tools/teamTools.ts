@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-import { hireSettings } from "@cribbit/models";
+import { hireSettings } from "@punktown/models";
 
 import { waitAtMost } from "../agents/waitAtMost";
 import type { HireStore, NewHire } from "../firestore/hireStore";

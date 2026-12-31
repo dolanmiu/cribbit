@@ -23,7 +23,7 @@ export const defaultColumns: readonly string[] = ["To do", "Doing", "Done"];
 
 /**
  * Where a board is really kept, when it's a copy of one outside the crib,
- * such as a Notion database. Cribbit never reaches Notion itself: a critter's
+ * such as a Notion database. PunkTown never reaches Notion itself: a critter's
  * agent reads the board there with its own tools and copies it here, and
  * changes it there rather than here, so the two stay one board. Like a hook,
  * it says how the agent copies it and how often, and which critter's agent

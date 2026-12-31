@@ -5,7 +5,7 @@ import type { Gh } from "./machine";
 import { mergeIn } from "./mergePullRequest";
 
 const task = { id: "t1abcdef99", title: "Tidy the README" };
-const branch = "cribbit/tidy-the-readme-t1abcdef";
+const branch = "punktown/tidy-the-readme-t1abcdef";
 const address = "https://github.com/meadow/meadow/pull/7";
 
 /**

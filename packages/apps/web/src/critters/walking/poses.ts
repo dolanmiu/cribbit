@@ -1,4 +1,4 @@
-import type { Pose } from "@cribbit/crib/ground";
+import type { Pose } from "@punktown/crib/ground";
 
 /**
  * How a critter holds itself at a moment: how high it is off the ground, how

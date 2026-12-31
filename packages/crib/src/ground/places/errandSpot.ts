@@ -1,4 +1,4 @@
-import type { AgentErrand } from "@cribbit/models";
+import type { AgentErrand } from "@punktown/models";
 
 import { onStorey, type Spot, storeyOf } from "../town/storeys";
 

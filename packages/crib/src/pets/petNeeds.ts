@@ -1,4 +1,4 @@
-import type { PetSpecies } from "@cribbit/models";
+import type { PetSpecies } from "@punktown/models";
 
 import { hashOf } from "../hashOf";
 import type { StoredPet } from "./pets";

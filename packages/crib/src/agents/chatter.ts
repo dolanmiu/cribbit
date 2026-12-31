@@ -1,4 +1,4 @@
-import { chatSettings } from "@cribbit/models";
+import { chatSettings } from "@punktown/models";
 
 import {
   chatIsLive,

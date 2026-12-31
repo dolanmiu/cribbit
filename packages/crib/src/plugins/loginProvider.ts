@@ -2,8 +2,8 @@ import type { OAuthClientProvider } from "@modelcontextprotocol/client";
 
 import type { PluginLogins } from "./pluginLogins";
 
-/** How Cribbit introduces itself to a plugin's sign-in server. */
-const clientName = "Cribbit";
+/** How PunkTown introduces itself to a plugin's sign-in server. */
+const clientName = "PunkTown";
 
 /**
  * The MCP SDK's view of one plugin's sign-in on this computer: it reads and

@@ -1,4 +1,4 @@
-import { type Errand, runnerSettings } from "@cribbit/models";
+import { type Errand, runnerSettings } from "@punktown/models";
 
 import type { ChatStore } from "../firestore/chatStore";
 import type { FreeWillStore } from "../firestore/freeWillStore";

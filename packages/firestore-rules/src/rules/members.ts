@@ -5,7 +5,7 @@ import {
   type CribDocument,
   type InviteDocument,
   type MemberDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import {
   allOf,

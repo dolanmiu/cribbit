@@ -6,7 +6,7 @@ import {
   sideEnds,
   type Town,
   type TownGrid,
-} from "@cribbit/crib/ground";
+} from "@punktown/crib/ground";
 
 import type { PlotSide } from "../outline";
 import type { NextWall, WallRun } from "../sheet/sheet";

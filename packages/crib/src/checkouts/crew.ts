@@ -1,4 +1,4 @@
-import { critterSpecies, limits } from "@cribbit/models";
+import { critterSpecies, limits } from "@punktown/models";
 
 import type { RunningCrib } from "../runningCrib";
 import type { CheckoutCritter } from "./checkoutCritter";

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { StoredKeepsake } from "@cribbit/crib/firestore";
+import type { StoredKeepsake } from "@punktown/crib/firestore";
 
 import type { InhabitedCrib } from "../../crib/cribSnapshot";
 import { sampleCrib } from "../../crib/sampleCrib.test-utils";

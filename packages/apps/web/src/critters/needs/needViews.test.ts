@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { NeedLevels } from "@cribbit/crib";
+import type { NeedLevels } from "@punktown/crib";
 
 import { bandOf, describeMood, findUnmetNeed } from "./needViews";
 

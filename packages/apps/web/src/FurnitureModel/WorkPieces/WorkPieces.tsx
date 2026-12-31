@@ -1,4 +1,4 @@
-import { furnitureSpecs, hookNumber } from "@cribbit/crib";
+import { furnitureSpecs, hookNumber } from "@punktown/crib";
 
 import { Paint } from "../Paint";
 import { furnitureColours as colours } from "../palette";

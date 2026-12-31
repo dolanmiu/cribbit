@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-import type { HomePlan } from "@cribbit/crib/ground";
+import type { HomePlan } from "@punktown/crib/ground";
 
 import { type BuildHistory, emptyHistory, recorded, redone, undone } from "./buildHistory";
 import { applied, type HomeChange, reversed } from "./homeChange";

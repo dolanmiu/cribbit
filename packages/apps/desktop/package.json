@@ -1,5 +1,5 @@
 {
-  "name": "@cribbit/desktop",
+  "name": "@punktown/desktop",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "clean": "rm -rf dist src-tauri/target"
   },
   "dependencies": {
-    "@cribbit/web": "0.1.0"
+    "@punktown/web": "0.1.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1"

@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { keepsakePlace } from "@cribbit/crib";
-import type { StoredKeepsake } from "@cribbit/crib/firestore";
+import { Button } from "@punktown/core/ui/components/button";
+import { keepsakePlace } from "@punktown/crib";
+import type { StoredKeepsake } from "@punktown/crib/firestore";
 
 import "./keepsakeItem.css";
 

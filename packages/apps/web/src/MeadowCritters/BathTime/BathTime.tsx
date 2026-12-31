@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { furnitureSpecs } from "@cribbit/crib";
-import { householdScale, type Spot } from "@cribbit/crib/ground";
-import type { CritterSpecies } from "@cribbit/models";
+import { furnitureSpecs } from "@punktown/crib";
+import { householdScale, type Spot } from "@punktown/crib/ground";
+import type { CritterSpecies } from "@punktown/models";
 
 import type { PlacedCritter } from "../../critters/places/critterPlaces";
 import { showerHead, waterLine } from "../../FurnitureModel/BathroomPieces/Washing";

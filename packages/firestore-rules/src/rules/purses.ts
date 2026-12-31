@@ -13,7 +13,7 @@ import {
   petSuppliesId,
   type PurseDocument,
   type TaskDocument,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { allOf, anyOf, call, field, incoming, signedInUid, stampedNow, stored } from "./conditions";
 import { createContentRules } from "./contentRules";

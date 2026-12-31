@@ -1,4 +1,4 @@
-import type { ShopKind } from "@cribbit/models";
+import type { ShopKind } from "@punktown/models";
 
 import type { FurnitureHolds, FurnitureSpec, KitchenStep } from "./catalogue";
 import { inFront } from "./seats";

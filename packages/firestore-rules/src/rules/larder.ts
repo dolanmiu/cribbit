@@ -1,6 +1,11 @@
 import type { IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, groceryKinds, type LarderDocument, type MealDocument } from "@cribbit/models";
+import {
+  collections,
+  groceryKinds,
+  type LarderDocument,
+  type MealDocument,
+} from "@punktown/models";
 
 import {
   allOf,
@@ -26,7 +31,7 @@ import type { RootFunctions } from "./rootFunctions";
  *
  * A critter making a meal takes one of each grocery it cooks with, named by
  * the meal its runner writes in the same write (see `createMealsRules`), so
- * food only leaves the larder to be eaten. In a hosted crib, Cribbit's server
+ * food only leaves the larder to be eaten. In a hosted crib, PunkTown's server
  * takes it for the critters it holds.
  */
 export const createLarderRules = (root: RootFunctions): IFirestoreRulesModelConstructor => {

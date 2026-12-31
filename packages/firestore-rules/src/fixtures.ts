@@ -16,7 +16,7 @@ import {
   type NeedLevels,
   olderTaskDefaults,
   type PurseChangeKind,
-} from "@cribbit/models";
+} from "@punktown/models";
 
 import { ownerUid, playerUid } from "./rulesTestEnvironment";
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { TaskState } from "@cribbit/models";
+import type { TaskState } from "@punktown/models";
 
 import { stoppedReport } from "../runner/reviews";
 import { cribWith, startRunner, stopStarted } from "./taskRunner.test-utils";

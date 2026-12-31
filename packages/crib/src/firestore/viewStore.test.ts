@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { viewSettings } from "@cribbit/models";
+import { viewSettings } from "@punktown/models";
 
 import type { StoredView, StoredViewAsk, StoredViewReading } from "../views/storedView";
 import { exampleView } from "../views/viewGuide";

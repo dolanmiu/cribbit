@@ -5,7 +5,7 @@ import type { DocumentSchema, Timestamp } from "./schema";
 /**
  * The plants the pet shop sells to grow in an aquarium, by the id the crib
  * keeps them under. What each looks like and where it grows is the crib's
- * business (`petSupplySpecs` in `@cribbit/crib`); listing them here lets the
+ * business (`petSupplySpecs` in `@punktown/crib`); listing them here lets the
  * rules charge for them and count them in and out of a tank.
  */
 export const aquaticPlantKinds = [

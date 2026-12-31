@@ -10,11 +10,11 @@ import type {
   SignedIn,
   UndoWork,
   Workplaces,
-} from "@cribbit/crib/agents";
-import type { KeyRing } from "@cribbit/crib/keys";
-import type { ReadPlugins, RelayPlugins } from "@cribbit/crib/plugins";
-import type { SpendLedger } from "@cribbit/crib/spending";
-import type { HostCribTools } from "@cribbit/crib/tools";
+} from "@punktown/crib/agents";
+import type { KeyRing } from "@punktown/crib/keys";
+import type { ReadPlugins, RelayPlugins } from "@punktown/crib/plugins";
+import type { SpendLedger } from "@punktown/crib/spending";
+import type { HostCribTools } from "@punktown/crib/tools";
 
 import type { BrowserSignIn } from "./account/browserSignIn";
 import type { TerminalAccounts } from "./account/terminalAccounts";

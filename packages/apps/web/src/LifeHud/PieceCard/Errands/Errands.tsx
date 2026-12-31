@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Button } from "@cribbit/core/ui/components/button";
-import { ToggleGroup, ToggleGroupItem } from "@cribbit/core/ui/components/toggle-group";
-import { errandsAt } from "@cribbit/crib";
-import type { Errand, FurnitureKind } from "@cribbit/models";
+import { Button } from "@punktown/core/ui/components/button";
+import { ToggleGroup, ToggleGroupItem } from "@punktown/core/ui/components/toggle-group";
+import { errandsAt } from "@punktown/crib";
+import type { Errand, FurnitureKind } from "@punktown/models";
 
 import type { OpenCrib } from "../../../crib/cribSnapshot";
 import { findCritter, type Household } from "../../../critters/critter";

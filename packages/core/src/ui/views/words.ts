@@ -1,4 +1,4 @@
-import type { Format } from "@cribbit/crib/views";
+import type { Format } from "@punktown/crib/views";
 
 /** The day a moment falls on where whoever is looking lives, as `2026-12-24`. */
 export const dayOf = (at: Date): string => {

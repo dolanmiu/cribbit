@@ -5,7 +5,7 @@ import {
   needSpecs,
   type RunningCrib,
   type StoredCritter,
-} from "@cribbit/crib";
+} from "@punktown/crib";
 
 /**
  * What a critter is doing at `nowMs` besides its agent's work, in the words

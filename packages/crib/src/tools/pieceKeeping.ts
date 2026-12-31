@@ -8,7 +8,7 @@ type Store = Pick<FurnishingsStore, "read">;
  * How the crib's tools send the critter to where each is used, such as the
  * kanban board one reads, before it's used: it settles once the critter is
  * there, and fails if it can't get there. Left out where no critter does the
- * asking, as for an agent someone runs themselves with `cribbit mcp`.
+ * asking, as for an agent someone runs themselves with `punktown mcp`.
  */
 export type CritterGoes = { readonly goTo?: ToolErrands["goTo"] };
 

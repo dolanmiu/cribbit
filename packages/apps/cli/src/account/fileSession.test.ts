@@ -24,7 +24,7 @@ const open = (path: string): Storage => {
 };
 
 beforeEach(async () => {
-  scratch = await mkdtemp(join(tmpdir(), "cribbit-session-"));
+  scratch = await mkdtemp(join(tmpdir(), "punktown-session-"));
 });
 
 afterEach(async () => {

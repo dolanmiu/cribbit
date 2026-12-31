@@ -1,5 +1,5 @@
 {
-  "name": "@cribbit/extension",
+  "name": "@punktown/extension",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,10 +14,10 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@cribbit/models": "0.1.0"
+    "@punktown/models": "0.1.0"
   },
   "devDependencies": {
-    "@cribbit/tooling": "0.1.0",
+    "@punktown/tooling": "0.1.0",
     "@types/chrome": "^0.3.10"
   }
 }

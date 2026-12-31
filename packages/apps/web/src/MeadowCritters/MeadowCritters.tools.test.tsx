@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { distance, furnishedHome, type PlacedFurniture } from "@cribbit/crib/ground";
-import { island } from "@cribbit/crib/testing/sampleTown";
+import { distance, furnishedHome, type PlacedFurniture } from "@punktown/crib/ground";
+import { island } from "@punktown/crib/testing/sampleTown";
 
 import { named } from "../sceneQueries.test-utils";
 import {

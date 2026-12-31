@@ -1,4 +1,4 @@
-import { Button } from "@cribbit/core/ui/components/button";
+import { Button } from "@punktown/core/ui/components/button";
 
 import type { PopupBackend } from "../popupBackend";
 import { OpenCrib } from "./OpenCrib/OpenCrib";
@@ -24,7 +24,7 @@ export const CribPanel = ({ backend, uid }: CribPanelProps) => {
       {choice.kind === "loading" && <p className="crib-panel__note">Finding your cribs…</p>}
       {choice.kind === "failed" && (
         <p className="crib-panel__note" role="alert">
-          Your cribs didn't load. Check you're online, then open Cribbit again.
+          Your cribs didn't load. Check you're online, then open PunkTown again.
         </p>
       )}
       {choice.kind === "chosen" && choice.cribId === null && (

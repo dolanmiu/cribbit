@@ -1,6 +1,6 @@
 import { FirestoreRulesModel, type IFirestoreRulesModelConstructor } from "@firestore-rules/model";
 
-import { collections, type MemberDocument } from "@cribbit/models";
+import { collections, type MemberDocument } from "@punktown/models";
 
 import { allOf, call, type Condition, field, rule, signedInUid, stored } from "./conditions";
 import type { RootFunctions } from "./rootFunctions";

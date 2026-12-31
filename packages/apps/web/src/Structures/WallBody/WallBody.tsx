@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 
-import type { Path } from "@cribbit/crib/ground";
+import type { Path } from "@punktown/crib/ground";
 
 import type { WallView } from "../../building/plan/planView";
 import { joinRibbons, ribbonArrays } from "../../ribbon/ribbon";
