@@ -39,14 +39,14 @@ const renderPanel = (
 };
 
 describe("CribPanel", () => {
-  it("lets the owner rename the crib", async () => {
+  it("lets the owner rename the town", async () => {
     const { choice, user } = renderPanel();
     const name = screen.getByRole("textbox", { name: "Name" });
 
     await user.clear(name);
     await user.click(screen.getByRole("button", { name: "Rename" }));
 
-    expect(screen.getByText("Give the crib a name.")).toBeInTheDocument();
+    expect(screen.getByText("Give the town a name.")).toBeInTheDocument();
     expect(choice.renameCrib).not.toHaveBeenCalled();
 
     await user.type(name, "  Thistle Hollow ");
@@ -65,7 +65,7 @@ describe("CribPanel", () => {
     expect(await screen.findByText("The name didn't save. Try again.")).toBeInTheDocument();
   });
 
-  it("leaves a player's crib's name to its owner", () => {
+  it("leaves a player's town's name to its owner", () => {
     renderPanel({ ...sampleCrib(), ownerUid: "clover-uid" });
 
     expect(screen.queryByRole("textbox", { name: "Name" })).not.toBeInTheDocument();
@@ -84,7 +84,7 @@ describe("CribPanel", () => {
     expect(
       screen.getByText(/^A task still running after 2 hours stops, and fails saying why\./),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Only the crib's owner can change this.")).toHaveLength(3);
+    expect(screen.getAllByText("Only the town's owner can change this.")).toHaveLength(3);
   });
 
   it("says when how long a task may run couldn't be changed", async () => {
@@ -114,16 +114,16 @@ describe("CribPanel", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("lists every crib they're in, to open another", async () => {
+  it("lists every town they're in, to open another", async () => {
     const { choice, user } = renderPanel();
-    const cribs = within(await screen.findByRole("region", { name: "Your cribs" }));
+    const cribs = within(await screen.findByRole("region", { name: "Your towns" }));
 
     expect(cribs.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Mossbell Meadow YoursOpen now",
       "Thistle Hollow Clover'sOpen",
     ]);
     expect(
-      cribs.queryByRole("button", { name: "Make a crib of your own" }),
+      cribs.queryByRole("button", { name: "Make a town of your own" }),
     ).not.toBeInTheDocument();
 
     await user.click(cribs.getByRole("button", { name: "Open Thistle Hollow, Clover's" }));
@@ -131,27 +131,27 @@ describe("CribPanel", () => {
     expect(choice.openCrib).toHaveBeenCalledWith("clovers-crib");
   });
 
-  it("offers a crib of their own to someone only in other people's", async () => {
+  it("offers a town of their own to someone only in other people's", async () => {
     const { choice, user } = renderPanel({ ...sampleCrib(), cribId: "clovers-crib" }, [
       cloversCrib,
     ]);
 
-    await user.click(await screen.findByRole("button", { name: "Make a crib of your own" }));
+    await user.click(await screen.findByRole("button", { name: "Make a town of your own" }));
 
     expect(choice.foundCrib).toHaveBeenCalledOnce();
   });
 
-  it("says when their own crib couldn't be made", async () => {
+  it("says when their own town couldn't be made", async () => {
     const { choice, user } = renderPanel({ ...sampleCrib(), cribId: "clovers-crib" }, [
       cloversCrib,
     ]);
     choice.foundCrib.mockRejectedValueOnce(new Error("unavailable"));
 
-    await user.click(await screen.findByRole("button", { name: "Make a crib of your own" }));
+    await user.click(await screen.findByRole("button", { name: "Make a town of your own" }));
 
     await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("Your crib couldn't be made."),
+      expect(screen.getByRole("alert")).toHaveTextContent("Your town couldn't be made."),
     );
-    expect(screen.getByRole("button", { name: "Make a crib of your own" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Make a town of your own" })).toBeEnabled();
   });
 });

@@ -135,7 +135,7 @@ describe("the pet shop's supplies", () => {
     );
   });
 
-  it("sells to a crib whose supplies were counted before the shop sold everything it does now", async () => {
+  it("sells to a town whose supplies were counted before the shop sold everything it does now", async () => {
     await seedCrib(environment());
     await seed(environment(), {
       [suppliesPath]: {
@@ -168,7 +168,7 @@ describe("the pet shop's supplies", () => {
     await assertSucceeds(buying(93, everything));
   });
 
-  it("plants only what the crib has, in a standing aquarium with room for it", async () => {
+  it("plants only what the town has, in a standing aquarium with room for it", async () => {
     await seedCrib(environment());
     await seed(environment(), {
       [piecePath]: { ...newPiece(ownerUid, "fishbowl"), placedAt: yesterday },

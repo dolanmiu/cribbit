@@ -23,7 +23,7 @@ describe("LifeHud", () => {
     expect(onRecentre).toHaveBeenCalledOnce();
   });
 
-  it("names the crib as the household called it", () => {
+  it("names the town as the household called it", () => {
     render(<Harness cribName="Willow Bank" panStatus="idle" />);
 
     expect(screen.getByRole("heading", { name: "Willow Bank" })).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe("LifeHud", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
-  it("keeps the crib's acorns beside the clock, and prices every piece against them", () => {
+  it("keeps the town's acorns beside the clock, and prices every piece against them", () => {
     render(<Harness acorns={35} panStatus="idle" />);
 
     expect(screen.getByText((_text, element) => element?.className === "purse")).toHaveTextContent(
@@ -140,7 +140,7 @@ describe("LifeHud", () => {
     );
     expect(screen.getByRole("button", { name: "Bookshelf, 30 acorns" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Kanban board, 40 acorns, 5 more than the crib has" }),
+      screen.getByRole("button", { name: "Kanban board, 40 acorns, 5 more than the town has" }),
     ).toBeInTheDocument();
   });
 

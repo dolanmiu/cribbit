@@ -40,10 +40,10 @@ export const OpenCrib = ({ backend, uid, cribs, cribId, onChoose }: OpenCribProp
   return (
     <>
       <CribHeader cribId={cribId} cribs={cribs} onChoose={onChoose} waiting={waiting} />
-      {crib === "loading" && <p className="crib-panel__note">Opening your crib…</p>}
+      {crib === "loading" && <p className="crib-panel__note">Opening your town…</p>}
       {crib === "failed" && (
         <p className="crib-panel__note" role="alert">
-          Your crib didn't open. Check you're online, then open PunkTown again.
+          Your town didn't open. Check you're online, then open PunkTown again.
         </p>
       )}
       {typeof crib !== "string" && (

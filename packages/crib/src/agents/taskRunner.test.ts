@@ -58,7 +58,7 @@ describe("createTaskRunner", () => {
     ]);
   });
 
-  it("waits for the crib to show the last task over before taking up the next", async () => {
+  it("waits for the town to show the last task over before taking up the next", async () => {
     const { taskRunner, runs } = startRunner();
     const tasks = [
       { id: "first", title: "Fix the flaky test", state: "queued" as const, order: 1 },
@@ -198,7 +198,7 @@ describe("createTaskRunner", () => {
     expect(states().at(-1)).toBe("t:active");
   });
 
-  it("asks the whole crib too, and takes the meadow's answer to that question only", async () => {
+  it("asks the whole town too, and takes the meadow's answer to that question only", async () => {
     const { taskRunner, runs, latest, statuses, questions } = startRunner();
     const tasks = [{ id: "t", title: "Fix it", state: "queued" as const, order: 0 }];
 
@@ -247,7 +247,7 @@ describe("createTaskRunner", () => {
     await vi.waitFor(() => expect(statuses().at(-1)).toBe("working"));
   });
 
-  it("keeps what the crib is asked to a line, however long the agent's step", async () => {
+  it("keeps what the town is asked to a line, however long the agent's step", async () => {
     const { taskRunner, runs, questions } = startRunner();
 
     taskRunner.look(cribWith([{ id: "t", title: "Fix it", state: "queued", order: 0 }]));

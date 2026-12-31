@@ -13,7 +13,7 @@ const fixing = { id: "t1", title: "Fix the flaky test", order: 1 } as const;
 const message = { id: "m1", text: "Use the fake clock", by: "pip-uid", atMs: 5 };
 
 describe("steering a task under way", () => {
-  it("hands a message to the agent once, however often the crib shows it, and clears it", async () => {
+  it("hands a message to the agent once, however often the town shows it, and clears it", async () => {
     const { taskRunner, runs, latest, heard } = startRunner();
     const told: string[] = [];
 

@@ -79,7 +79,7 @@ describe("building on the stored plan", () => {
     expect(firestore.docs.get("cribs/bare/plans/main")?.land).toEqual({ [nearPlots[0]]: true });
   });
 
-  it("keeps ground under a crib from before land could be built, all of it, when it's built on", async () => {
+  it("keeps ground under a town from before land could be built, all of it, when it's built on", async () => {
     const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
     const path = `cribs/${pip.uid}/plans/main`;
     const older = Object.entries(firestore.docs.get(path) ?? {}).filter(([key]) => key !== "land");

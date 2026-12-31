@@ -29,7 +29,7 @@ export const doingLine = (pet: Pick<StoredPet, "species">, doing: PetDoing): str
       return "Sitting by an empty bowl.";
     }
     case "pottering": {
-      return pet.species === "cat" ? "Pottering about the crib." : "Sniffing about the crib.";
+      return pet.species === "cat" ? "Pottering about town." : "Sniffing about town.";
     }
   }
 };

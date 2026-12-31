@@ -21,9 +21,9 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
     {
       title: "Read a kanban board",
       description:
-        "Reads one of the household's kanban boards in its PunkTown crib whole: its columns (such as " +
+        "Reads the whole of a kanban board in the household's town in PunkTown: its columns (such as " +
         "To do, Doing and Done), its swim lanes, and every card, top to bottom, with who's on it. " +
-        "Leave out furniture_id when the crib has only one board.",
+        "Leave out furniture_id when the town has only one board.",
       inputSchema: z.object({
         furniture_id: z.string().optional().describe("The board's id, from list_furniture"),
       }),
@@ -102,7 +102,7 @@ export const registerBoardTools = (server: McpServer, context: BoardToolsContext
         furniture_id: z
           .string()
           .optional()
-          .describe("The board's id, if the crib has more than one"),
+          .describe("The board's id, if the town has more than one"),
         title: z.string().describe("The work, in a line"),
         note: z.string().optional().describe("Anything more about it"),
         column: z.string().optional().describe("Which column, by name"),

@@ -38,7 +38,7 @@ export const CribHeader = ({ cribs, cribId, onChoose, waiting }: CribHeaderProps
       {cribs.length > 1 ? (
         <>
           <label className="sr-only" htmlFor={switchId}>
-            Crib
+            Town
           </label>
           <select
             className="crib-header__switch"

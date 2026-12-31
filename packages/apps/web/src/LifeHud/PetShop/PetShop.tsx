@@ -178,7 +178,7 @@ export const PetShop = ({ crib, open, onOpenChange, buyPetSupplies, adoptPet }: 
                 />
               ))
       }
-      tagline="For the creatures in your crib, paid in acorns"
+      tagline="For the creatures in your town, paid in acorns"
     />
   );
 };

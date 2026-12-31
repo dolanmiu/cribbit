@@ -27,7 +27,7 @@ const watch = (cribId: string) => {
 };
 
 describe("watchRunningCrib", () => {
-  it("reports the whole crib once every part has arrived, then on every change", async () => {
+  it("reports the whole town once every part has arrived, then on every change", async () => {
     seedCrib();
     const { seen, stop } = watch("crib-1");
 
@@ -122,10 +122,10 @@ describe("watchRunningCrib", () => {
     ]);
   });
 
-  it("says when the crib it is watching is gone, and reports nothing", () => {
+  it("says when the town it is watching is gone, and reports nothing", () => {
     const { seen, errors } = watch("missing");
 
     expect(seen).toEqual([]);
-    expect(errors).toEqual([new Error("This crib no longer exists.")]);
+    expect(errors).toEqual([new Error("This town no longer exists.")]);
   });
 });

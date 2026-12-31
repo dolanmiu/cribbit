@@ -254,7 +254,7 @@ export const startCrewmate = (options: CrewmateOptions): CrewmateAtWork => {
   const cribTools = hosting.then(
     ({ servers }) => servers,
     (error: unknown) => {
-      taskRunner.note(`The crib's tools couldn't start: ${messageOf(error)}`);
+      taskRunner.note(`The town's tools couldn't start: ${messageOf(error)}`);
       return [];
     },
   );

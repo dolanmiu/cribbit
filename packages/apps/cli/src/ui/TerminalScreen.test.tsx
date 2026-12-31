@@ -67,13 +67,13 @@ describe("TerminalScreen", () => {
     expect(frame).toContain("https://punktown.example/connect?port=1");
   });
 
-  it("sends someone with no crib to the web app", () => {
+  it("sends someone with no town to the web app", () => {
     expect(frameOf({ kind: "noCrib", webUrl: "https://punktown.example" })).toContain(
       "https://punktown.example",
     );
   });
 
-  it("asks which crib to run, saying whose each is and how to choose", () => {
+  it("asks which town to run, saying whose each is and how to choose", () => {
     const listing = { role: "player" as const, joinedAtMs: 1, ownerName: "Clover" };
     const frame = frameOf({
       kind: "whichCrib",
@@ -87,13 +87,13 @@ describe("TerminalScreen", () => {
       },
     });
 
-    expect(frame).toContain("You're in more than one crib.");
+    expect(frame).toContain("You're in more than one town.");
     expect(frame).toMatch(/Mossbell Meadow\s+yours/);
     expect(frame).toMatch(/Thistle Hollow\s+Clover's/);
-    expect(frame).toContain('punktown --crib "Mossbell Meadow"');
+    expect(frame).toContain('punktown --town "Mossbell Meadow"');
   });
 
-  it("names cribs that share a name by their ids", () => {
+  it("names towns that share a name by their ids", () => {
     const listing = { role: "player" as const, joinedAtMs: 1, ownerName: "Clover" };
     const frame = frameOf({
       kind: "whichCrib",
@@ -107,10 +107,10 @@ describe("TerminalScreen", () => {
       },
     });
 
-    expect(frame).toContain('More than one of your cribs is called "Mossbell Meadow"');
+    expect(frame).toContain('More than one of your towns is called "Mossbell Meadow"');
     expect(frame).toMatch(/crib-a\s+Clover's/);
     expect(frame).toMatch(/crib-b\s+Sam's/);
-    expect(frame).toContain('punktown --crib "crib-a"');
+    expect(frame).toContain('punktown --town "crib-a"');
   });
 
   it("shows the checkout's critter running here, with its needs", () => {
@@ -121,7 +121,7 @@ describe("TerminalScreen", () => {
     expect(frame).toContain("/work/burrow");
     expect(frame).toContain("Running here · Resting");
     expect(frame).toMatch(/Hunger\s+█+░*\s+\d+/);
-    expect(frame).toContain("2 computers are running your crib.");
+    expect(frame).toContain("2 computers are running your town.");
   });
 
   it("says when another terminal in the checkout runs the critter, or none does yet", () => {

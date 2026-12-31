@@ -82,7 +82,7 @@ export const registerViewTools = (server: McpServer, context: ViewToolsContext):
     const piece = furniture.find((each) => each.id === id);
 
     if (piece === undefined) {
-      return `There's no piece ${id} in the crib: list_furniture lists them.`;
+      return `There's no piece ${id} in the town: list_furniture lists them.`;
     }
 
     return takesViews(piece)
@@ -162,7 +162,7 @@ export const registerViewTools = (server: McpServer, context: ViewToolsContext):
     {
       title: "Show a view on a piece of furniture",
       description:
-        "Shows what a plugin holds on a piece of furniture, for everyone in the crib, in place of " +
+        "Shows what a plugin holds on a piece of furniture, for everyone in the town, in place of " +
         "any view it had. Give a recipe as view_guide describes: it's read for real first, and " +
         "nothing changes if it can't be. From then on it's kept current with no agent.",
       inputSchema: z.object({

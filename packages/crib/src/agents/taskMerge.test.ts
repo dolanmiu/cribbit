@@ -87,7 +87,7 @@ describe("merging a critter's accepted work", () => {
     );
   });
 
-  it("leaves it open once the crib stops merging, and says so", async () => {
+  it("leaves it open once the town stops merging, and says so", async () => {
     const merge = vi.fn<MergeWork>(async () => "Merged.");
     const { taskRunner, answerMerge } = startMerging(merge);
 
@@ -98,7 +98,7 @@ describe("merging a critter's accepted work", () => {
     expect(answerMerge).toHaveBeenCalledWith(
       "crib-1",
       "t1",
-      "The crib no longer merges accepted work, so its pull request is left open.",
+      "The town no longer merges accepted work, so its pull request is left open.",
     );
   });
 

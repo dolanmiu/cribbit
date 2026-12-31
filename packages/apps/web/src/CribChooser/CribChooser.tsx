@@ -28,7 +28,7 @@ type CribChooserProps = {
 
 /** Reports a leaving the rules turned down, which leaves them in the crib. */
 const reportFailedLeave = (error: unknown) => {
-  console.error("Leaving the crib didn't save.", error);
+  console.error("Leaving the town didn't save.", error);
 };
 
 /**
@@ -58,7 +58,7 @@ const Leaving = ({
     people.removeMember(cribId, account.uid).catch(reportFailedLeave).finally(onLeft);
   }, [people, cribId, account.uid, onLeft]);
 
-  return <MeadowNotice>Leaving the crib…</MeadowNotice>;
+  return <MeadowNotice>Leaving the town…</MeadowNotice>;
 };
 
 /**

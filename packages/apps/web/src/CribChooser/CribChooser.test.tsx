@@ -67,7 +67,7 @@ const renderChooser = (inviteCode: string | null = null) => {
 };
 
 describe("CribChooser", () => {
-  it("opens the crib chosen last on this browser", async () => {
+  it("opens the town chosen last on this browser", async () => {
     rememberCrib(pip.uid, "clovers-crib");
     const { cribs } = renderChooser();
 
@@ -76,7 +76,7 @@ describe("CribChooser", () => {
     expect(cribs.openCrib).toHaveBeenCalledWith(pip, "clovers-crib");
   });
 
-  it("opens another of their cribs afresh, and remembers it for next time", async () => {
+  it("opens another of their towns afresh, and remembers it for next time", async () => {
     const { cribs, user } = renderChooser();
 
     await user.click(await screen.findByRole("button", { name: "Open Clover's" }));
@@ -87,7 +87,7 @@ describe("CribChooser", () => {
     expect(window.localStorage.getItem(`punktown:crib:${pip.uid}`)).toBe("clovers-crib");
   });
 
-  it("leaves a crib only once its meadow has stopped running it, then opens their own", async () => {
+  it("leaves a town only once its meadow has stopped running it, then opens their own", async () => {
     rememberCrib(pip.uid, "crib-1");
     const { cribs, people, user } = renderChooser();
 
@@ -103,7 +103,7 @@ describe("CribChooser", () => {
     expect(people.removeMember).toHaveBeenCalledOnce();
   });
 
-  it("founds a crib of their own and opens it", async () => {
+  it("founds a town of their own and opens it", async () => {
     const { cribs, user } = renderChooser();
 
     await user.click(await screen.findByRole("button", { name: "Make my own" }));
@@ -112,7 +112,7 @@ describe("CribChooser", () => {
     expect(cribs.foundCrib).toHaveBeenCalledWith(pip);
   });
 
-  it("asks about an invite before opening any crib, then forgets the link", async () => {
+  it("asks about an invite before opening any town, then forgets the link", async () => {
     const { cribs, onInviteAnswered, user } = renderChooser("clovers-invite-code-1");
 
     await user.click(await screen.findByRole("button", { name: "Join Thistle Hollow" }));

@@ -75,7 +75,7 @@ describe("views", () => {
     });
   });
 
-  it("has only whoever runs a critter write what its computer reads, for all the crib to see", async () => {
+  it("has only whoever runs a critter write what its computer reads, for all the town to see", async () => {
     await assertFails(setDoc(as(ownerUid), viewBy(ownerUid)));
     await assertFails(setDoc(as(playerUid), viewBy(ownerUid)));
     await assertSucceeds(setDoc(as(playerUid), viewBy(playerUid)));
@@ -86,7 +86,7 @@ describe("views", () => {
     await assertSucceeds(setDoc(as(ownerUid), viewBy(ownerUid, { critterId: "bramble" })));
   });
 
-  it("holds a view to its size, and lets anyone in the crib take it down", async () => {
+  it("holds a view to its size, and lets anyone in the town take it down", async () => {
     await assertFails(
       setDoc(
         as(playerUid),

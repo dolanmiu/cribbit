@@ -35,7 +35,7 @@ const membership = (uid: string): string => cribChildPath(cribId, "members", uid
 describe("members", () => {
   const environment = useRulesTestEnvironment();
 
-  it("lets someone join with an open invite to that crib", async () => {
+  it("lets someone join with an open invite to that town", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), strangerUid).firestore();
 
@@ -90,7 +90,7 @@ describe("members", () => {
     await assertSucceeds(deleteDoc(doc(player, membership(playerUid))));
   });
 
-  it("lists someone's own memberships across cribs, and nobody else's", async () => {
+  it("lists someone's own memberships across towns, and nobody else's", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const memberships = collectionGroup(db, "members");

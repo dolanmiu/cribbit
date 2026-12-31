@@ -114,7 +114,7 @@ afterEach(async () => {
 });
 
 describe("keeping a critter to its schedule", () => {
-  it("queues a shift's task as its time comes, with nothing else happening in the crib", async () => {
+  it("queues a shift's task as its time comes, with nothing else happening in the town", async () => {
     firestore.docs.set(path, stored());
     const { notes } = start();
 
@@ -157,7 +157,7 @@ describe("keeping a critter to its schedule", () => {
     expect(queued()).toEqual([]);
   });
 
-  it("tries a start again when the crib turned it down, saying so once", async () => {
+  it("tries a start again when the town turned it down, saying so once", async () => {
     firestore.docs.set(
       path,
       stored({ shifts: { daily: { ...daily, startedAtMs: morning - 48 * hour } } }),

@@ -72,8 +72,8 @@ export const SignInPage = ({
         }
         lede={
           invited
-            ? "Someone has asked you into their crib. Sign in to see whose, and to join them."
-            : "Your agents, at home. Sign in to open your crib, and to build it with the friends you invite."
+            ? "Someone has asked you into their town. Sign in to see whose, and to join them."
+            : "Your agents, at home. Sign in to open your town, and to build it with the friends you invite."
         }
         note={note}
         noteTone={status === "failed" ? "error" : undefined}

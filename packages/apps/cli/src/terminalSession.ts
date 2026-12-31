@@ -44,7 +44,7 @@ export type TerminalStep =
   | { readonly kind: "starting" }
   | { readonly kind: "signingIn"; readonly url: string }
   | { readonly kind: "noCrib"; readonly webUrl: string }
-  /** They're in more than one crib and nothing said which, or `--crib` named none of them. */
+  /** They're in more than one crib and nothing said which, or `--town` named none of them. */
   | {
       readonly kind: "whichCrib";
       readonly choice: Extract<CribChoice, { kind: "unsure" | "unknown" }>;
@@ -103,7 +103,7 @@ const messageOf = (error: unknown): string => {
  *
  * A crib is founded by the web app, which also builds its meadow, so someone
  * with none yet is sent there first. Someone in more than one crib says which
- * with `--crib`, unless the checkout's critter already lives in one.
+ * with `--town`, unless the checkout's critter already lives in one.
  */
 export const startTerminal = (
   services: TerminalServices,

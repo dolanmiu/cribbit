@@ -103,11 +103,11 @@ describe("a critter asking another something", () => {
     expect(walks[1].seconds).toBeGreaterThan(0.5);
   });
 
-  it("doesn't set off for one who has left the crib", async () => {
+  it("doesn't set off for one who has left the town", async () => {
     const { ask } = await atWork();
     const reply = vi.fn(async () => "Hello?");
 
-    await expect(ask("fern", reply)).rejects.toThrow("left the crib");
+    await expect(ask("fern", reply)).rejects.toThrow("left the town");
     expect(reply).not.toHaveBeenCalled();
   });
 });

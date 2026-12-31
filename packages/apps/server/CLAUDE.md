@@ -5,7 +5,7 @@ host, so life goes on in them with nobody there. It is one more runner: it
 runs each hosted crib with `runCrib` from `@punktown/crib/firestore`, as the
 terminal runs its checkout's critter, under the same Firestore rules. Keep
 the crib logic in `@punktown/crib`; this package only finds the hosted cribs
-and keeps them running. See `packages/docs/docs/running-a-crib.md`
+and keeps them running. See `packages/docs/docs/running-a-town.md`
 (Hosted cribs) for the design.
 
 ## Layout

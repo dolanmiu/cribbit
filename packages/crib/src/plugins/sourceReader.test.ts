@@ -154,7 +154,7 @@ describe("createSourceReader", () => {
     });
     await expect(readerFor(fetchFn)([], spec)).rejects.toMatchObject({
       trouble: "unreachable",
-      message: "The crib has no plugin called google calendar.",
+      message: "The town has no plugin called google calendar.",
     });
   });
 });

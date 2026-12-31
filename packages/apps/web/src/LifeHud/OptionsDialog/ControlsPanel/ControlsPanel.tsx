@@ -27,7 +27,7 @@ const controlGroups: readonly ControlGroup[] = [
       { keys: ["WASD", "Arrow keys"], does: "Slides too, once you've clicked in the meadow" },
       { keys: ["Q", "E"], does: "Turns the view" },
       { keys: ["+", "-"], does: "Comes closer or draws back, a little at a time" },
-      { pointer: "Recentre, beside Options", does: "Brings the camera back to the crib" },
+      { pointer: "Recentre, beside Options", does: "Brings the camera back to the town" },
       { keys: ["Esc"], does: "Closes a card, or drops what you're holding" },
     ],
   },

@@ -73,7 +73,7 @@ export const hookFrom = (
   const piece = furniture.find(({ id }) => id === input.furniture_id);
 
   if (piece === undefined) {
-    return `There's no piece ${input.furniture_id} in the crib: list_furniture lists them.`;
+    return `There's no piece ${input.furniture_id} in the town: list_furniture lists them.`;
   }
 
   const { name, hooks } = furnitureSpecs[piece.kind];
@@ -138,10 +138,10 @@ export const createCribTools = ({
   server.registerTool(
     "list_furniture",
     {
-      title: "List the crib's furniture",
+      title: "List the town's furniture",
       description:
-        "Lists the furniture in the household's PunkTown crib, with each piece's hooks: things it can " +
-        "show from the world outside the crib, such as a calendar's events for today. Each hook " +
+        "Lists the furniture in the household's town in PunkTown, with each piece's hooks: things it can " +
+        "show from the world outside the town, such as a calendar's events for today. Each hook " +
         "says what kind of value it takes and where it might come from, what it shows now, and " +
         "how it was wired up. A piece that keeps something says what: a kanban board keeps cards " +
         "you read with read_board, a filing cabinet notes you list with list_notes, and a " +
@@ -175,7 +175,7 @@ export const createCribTools = ({
 
       return said(
         listed.length === 0
-          ? "Nothing stands in the crib yet: the household buys furniture in the meadow, in Buy mode."
+          ? "Nothing stands in the town yet: the household buys furniture in the meadow, in Buy mode."
           : JSON.stringify(listed, null, 2),
       );
     },
@@ -186,7 +186,7 @@ export const createCribTools = ({
     {
       title: "Show something on a piece of furniture",
       description:
-        "Shows a value on one of a piece's hooks in the household's PunkTown crib, such as today's " +
+        "Shows a value on one of a piece's hooks in the household's town in PunkTown, such as today's " +
         "events on the calendar, and records how you wired it up so anyone can see where it " +
         "comes from and it can be looked up again. Find the value with your other tools first. " +
         "A text hook takes a short line, a count hook a whole number, and a level hook a whole " +

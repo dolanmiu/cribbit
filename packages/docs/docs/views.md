@@ -68,7 +68,7 @@ day at most. You can ask sooner with **Ask Pip to fix it**.
 
 ## Who sees it
 
-Everyone in the crib sees everything a view shows, whoever's sign-in it's read with. Before you
+Everyone in the town sees everything a view shows, whoever's sign-in it's read with. Before you
 show your inbox or your bank, think about who you've invited.
 
 Reading a view only ever looks. PunkTown won't let one use a tool that could change anything: a tool
@@ -78,8 +78,8 @@ unless it's marked as read-only.
 
 ## How it works
 
-A view is a recipe, kept as data in the crib's `views` collection: which tools to call, with what,
+A view is a recipe, kept as data in the town's `views` collection: which tools to call, with what,
 and a [JSONata](https://jsonata.org) expression for each component that turns the answers into what
 it draws. There's no code in it, so a service that tried to slip something in could only ever put
 words on a card. What was last read is kept beside it, in `viewReadings`, and everyone's app draws
-from that. The agent's side is in [Crib tools](./crib-tools.md#views).
+from that. The agent's side is in [Town tools](./town-tools.md#views).

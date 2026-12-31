@@ -138,7 +138,7 @@ describe("ComputerCheckouts", () => {
     expect(computer.machine.git).toHaveBeenCalledWith(burrow, ["branch", "--show-current"]);
   });
 
-  it("remembers this computer's checkouts and agent for the next time the crib opens", async () => {
+  it("remembers this computer's checkouts and agent for the next time the town opens", async () => {
     const { user, unmount } = renderCheckouts();
 
     await user.click(await screen.findByRole("button", { name: "Gemini" }));

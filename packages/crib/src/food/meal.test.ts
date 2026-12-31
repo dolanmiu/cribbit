@@ -50,13 +50,13 @@ describe("a meal's stages", () => {
 });
 
 describe("chooseMeal", () => {
-  it("makes only what the crib has the food and the pieces for", () => {
+  it("makes only what the town has the food and the pieces for", () => {
     expect(chooseMeal("pip", 100, { eggs: 2, cheese: 1 }, ["stove"])).toBeNull();
     expect(chooseMeal("pip", 100, { eggs: 2, cheese: 1 }, ["stove", "mixer"])).toEqual(omelette);
     expect(chooseMeal("pip", 100, {}, ["stove", "mixer", "oven"])).toBeNull();
   });
 
-  it("takes whichever will do that the crib has most of, never the same grocery twice", () => {
+  it("takes whichever will do that the town has most of, never the same grocery twice", () => {
     const meal = chooseMeal("pip", 100, { cereal: 1, oats: 4, milk: 1 }, []);
 
     expect(meal).toEqual({ dish: "cereal", with: ["oats", "milk"], startedAt: 100 });

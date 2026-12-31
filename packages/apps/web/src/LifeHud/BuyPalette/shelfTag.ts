@@ -47,11 +47,11 @@ export const shelfLabelOf = (kind: FurnitureKind, tag: ShelfTag): string => {
 
   switch (tag.kind) {
     case "price":
-      return `${name}, ${tag.price} acorns${tag.short > 0 ? `, ${tag.short} more than the crib has` : ""}`;
+      return `${name}, ${tag.price} acorns${tag.short > 0 ? `, ${tag.short} more than the town has` : ""}`;
     case "found":
       return `${name}, found, free to put out`;
     case "out":
-      return `${name}, already out in the crib`;
+      return `${name}, already out in the town`;
     case "hidden":
       return `${name}, not found yet: ${tag.counted} of ${tag.milestone}`;
   }

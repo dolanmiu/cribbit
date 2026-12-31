@@ -24,8 +24,8 @@ const errand: AgentErrand = {
   problem: null,
 };
 
-describe("running a crib", () => {
-  it("joins the crib, beats, and says which critters it runs", async () => {
+describe("running a town", () => {
+  it("joins the town, beats, and says which critters it runs", async () => {
     const { latest, perform, store, cribId } = await openAndRun();
 
     await perform({ type: "join" });

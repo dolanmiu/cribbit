@@ -41,7 +41,7 @@ const seedWork = async (
 describe("merging accepted work's pull request", () => {
   const environment = useRulesTestEnvironment();
 
-  it("lets whoever accepts a pull request's work ask for it to be merged, in a crib that merges", async () => {
+  it("lets whoever accepts a pull request's work ask for it to be merged, in a town that merges", async () => {
     await seedWork(environment(), true);
     const db = signedInAs(environment(), playerUid).firestore();
     const pr = doc(db, taskPath("pr"));
@@ -65,7 +65,7 @@ describe("merging accepted work's pull request", () => {
     await assertSucceeds(updateDoc(pr, acceptAndMerge()));
   });
 
-  it("asks nothing of a crib that doesn't merge accepted work, which still accepts it", async () => {
+  it("asks nothing of a town that doesn't merge accepted work, which still accepts it", async () => {
     await seedWork(environment(), false);
     const pr = doc(signedInAs(environment(), playerUid).firestore(), taskPath("pr"));
 

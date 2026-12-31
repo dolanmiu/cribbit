@@ -17,7 +17,7 @@ describe("the pet shop", () => {
     expect(petBasketCost({})).toBe(0);
   });
 
-  it("counts what the crib has, and stops a basket at what it can keep", () => {
+  it("counts what the town has, and stops a basket at what it can keep", () => {
     const stock = { eelgrass: mostOfOneSupply - 2 };
 
     expect(stockOf(stock, "eelgrass")).toBe(mostOfOneSupply - 2);

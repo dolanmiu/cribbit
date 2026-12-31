@@ -67,7 +67,7 @@ const finish = (db: Firestore, id: string, state: string, purse: DocumentData) =
   return batch.commit();
 };
 
-describe("the crib's acorns", () => {
+describe("the town's acorns", () => {
   const environment = useRulesTestEnvironment();
 
   it("puts a piece from the catalogue down only as the same write pays its price", async () => {
@@ -89,7 +89,7 @@ describe("the crib's acorns", () => {
     expect(purse.data()?.acorns).toBe(starting - 60);
   });
 
-  it("never spends more acorns than the crib holds", async () => {
+  it("never spends more acorns than the town holds", async () => {
     await seedCrib(environment());
     await seed(environment(), { [pursePath]: heldPurse(20) });
     const db = signedInAs(environment(), playerUid).firestore();

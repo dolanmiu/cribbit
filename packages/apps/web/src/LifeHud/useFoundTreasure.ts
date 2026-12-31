@@ -20,7 +20,7 @@ const finderOf = (crib: Pick<CribSnapshot, "tallies" | "tasks" | "critters">): s
   const task = crib.tasks.find(({ id }) => id === crib.tallies.last?.taskId);
   const critter = crib.critters.find(({ id }) => id === task?.critterId);
 
-  return critter?.name ?? "The crib";
+  return critter?.name ?? "The town";
 };
 
 /**

@@ -12,7 +12,7 @@ import { said } from "./said";
 const furnitureId = z
   .string()
   .optional()
-  .describe("The whiteboard's id, if the crib has more than one");
+  .describe("The whiteboard's id, if the town has more than one");
 
 /**
  * The tools for the crib's whiteboards, where agents draw diagrams in
@@ -48,8 +48,8 @@ export const registerWhiteboardTools = (server: McpServer, context: NoteToolsCon
     {
       title: "Read a whiteboard",
       description:
-        "Reads one of the household's whiteboards in its PunkTown crib: every diagram on it, with " +
-        "its id, title and Mermaid source. Leave out furniture_id when the crib has only one.",
+        "Reads one of the household's whiteboards in its town in PunkTown: every diagram on it, with " +
+        "its id, title and Mermaid source. Leave out furniture_id when the town has only one.",
       inputSchema: z.object({ furniture_id: furnitureId }),
       annotations: { readOnlyHint: true },
     },

@@ -31,7 +31,7 @@ export const CribName = ({ crib }: { crib: CribSnapshot }) => {
     const name = String(new FormData(event.currentTarget).get("name")).trim();
 
     if (name === "") {
-      setError("Give the crib a name.");
+      setError("Give the town a name.");
       return;
     }
 
@@ -48,7 +48,7 @@ export const CribName = ({ crib }: { crib: CribSnapshot }) => {
   };
 
   return (
-    <form aria-label="Rename the crib" className="crib-panel__name" noValidate onSubmit={rename}>
+    <form aria-label="Rename the town" className="crib-panel__name" noValidate onSubmit={rename}>
       <Field data-invalid={error === null ? undefined : true}>
         <FieldLabel htmlFor={inputId}>Name</FieldLabel>
         <div className="crib-panel__name-row">
@@ -68,7 +68,7 @@ export const CribName = ({ crib }: { crib: CribSnapshot }) => {
         </div>
         {error === null ? (
           <FieldDescription id={hintId}>
-            Everyone in the crib sees it, and so do the people you invite.
+            Everyone in the town sees it, and so do the people you invite.
           </FieldDescription>
         ) : (
           <FieldError id={errorId}>{error}</FieldError>

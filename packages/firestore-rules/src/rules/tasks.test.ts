@@ -90,7 +90,7 @@ describe("tasks and their reviews", () => {
     );
   });
 
-  it("lets anyone in the crib look finished work over, once, as themselves", async () => {
+  it("lets anyone in the town look finished work over, once, as themselves", async () => {
     await seedCrib(environment());
     await seed(environment(), {
       [taskPath("done")]: storedTask("done", { report }),
@@ -147,7 +147,7 @@ describe("tasks and their reviews", () => {
     await assertFails(setDoc(doc(db, taskPath("t2")), newTask(playerUid, { followUpOf: "gone" })));
   });
 
-  it("names the critter whose agent queued a task, which must be in the crib and never moves", async () => {
+  it("names the critter whose agent queued a task, which must be in the town and never moves", async () => {
     await seedCrib(environment());
     await seed(environment(), { [cribChildPath(cribId, "critters", "pip")]: newCritter() });
     const db = signedInAs(environment(), playerUid).firestore();
@@ -219,7 +219,7 @@ describe("tasks and their reviews", () => {
     );
   });
 
-  it("lets anyone in the crib tell work under way something, one message at a time", async () => {
+  it("lets anyone in the town tell work under way something, one message at a time", async () => {
     await seedCrib(environment());
     await seed(environment(), {
       [taskPath("t1")]: storedTask("active"),

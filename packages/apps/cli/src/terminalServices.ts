@@ -26,7 +26,7 @@ export type TerminalServices = {
   readonly db: Firestore;
   readonly webUrl: string;
   readonly checkout: Checkout;
-  /** Which of their cribs to run, by name or id, as `--crib` said it. */
+  /** Which of their cribs to run, by name or id, as `--town` said it. */
   readonly crib?: string;
   readonly startSignIn: (webUrl: string) => Promise<BrowserSignIn>;
   readonly openInBrowser: (url: string) => void;

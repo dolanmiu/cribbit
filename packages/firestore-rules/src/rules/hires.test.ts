@@ -82,7 +82,7 @@ describe("hires", () => {
     });
   });
 
-  it("lets anyone in the crib suggest one, for the whole crib to read", async () => {
+  it("lets anyone in the town suggest one, for the whole town to read", async () => {
     await assertFails(setDoc(as(strangerUid), offering(strangerUid)));
     await assertFails(setDoc(as(playerUid), offering(ownerUid)));
     await assertSucceeds(setDoc(as(playerUid), offering(playerUid)));
@@ -103,7 +103,7 @@ describe("hires", () => {
     await assertSucceeds(setDoc(as(ownerUid), offering(ownerUid, { managerAnswer: yes })));
   });
 
-  it("is between two critters of the crib, under both their ids", async () => {
+  it("is between two critters of the town, under both their ids", async () => {
     const between = (manager: string, hired: string) =>
       setDoc(
         as(ownerUid, cribChildPath(cribId, "hires", hireDocumentId(manager, hired))),
@@ -145,7 +145,7 @@ describe("hires", () => {
     await assertSucceeds(updateDoc(as(ownerUid), saying("managerAnswer", yes)));
   });
 
-  it("can be offered again, and ended by anyone in the crib", async () => {
+  it("can be offered again, and ended by anyone in the town", async () => {
     await offered({ managerAnswer: yes, hiredAnswer: no });
     await assertSucceeds(setDoc(as(playerUid), offering(playerUid, { offerId: "offer-2" })));
 

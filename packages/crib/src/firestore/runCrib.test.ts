@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 describe("runCrib", () => {
-  it("joins the crib, takes on the critters it may run, and hears each change", async () => {
+  it("joins the town, takes on the critters it may run, and hears each change", async () => {
     seedCrib();
     const seen: RunningCrib[] = [];
     const stop = runCrib(db, createRunnerWrites(db), "crib-1", runner, {
@@ -69,7 +69,7 @@ describe("runCrib", () => {
     }
   });
 
-  it("leaves the crib when stopped, freeing its critters at once", async () => {
+  it("leaves the town when stopped, freeing its critters at once", async () => {
     seedCrib();
     const stop = runCrib(db, createRunnerWrites(db), "crib-1", runner, { onError: () => {} });
 
@@ -79,7 +79,7 @@ describe("runCrib", () => {
     expect(firestore.docs.has("cribs/crib-1/runners/server-1")).toBe(false);
   });
 
-  it("stops quietly when the crib refuses to let it leave", async () => {
+  it("stops quietly when the town refuses to let it leave", async () => {
     seedCrib();
     const stop = runCrib(db, createRunnerWrites(db), "crib-1", runner, { onError: () => {} });
 
@@ -90,7 +90,7 @@ describe("runCrib", () => {
     await expect(stop()).resolves.toBeUndefined();
   });
 
-  it("says when the crib can no longer be watched", () => {
+  it("says when the town can no longer be watched", () => {
     const errors: unknown[] = [];
     const stop = runCrib(db, createRunnerWrites(db), "crib-gone", runner, {
       onError: (error) => errors.push(error),

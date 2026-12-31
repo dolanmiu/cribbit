@@ -37,7 +37,7 @@ const finishedWork = async (mergeOnAccept: boolean | undefined) => {
   return tasks;
 };
 
-describe("reviewing work in a crib that merges accepted work", () => {
+describe("reviewing work in a town that merges accepted work", () => {
   it("asks for an accepted pull request to be merged, which its runner answers once", async () => {
     const tasks = await finishedWork(true);
 
@@ -53,7 +53,7 @@ describe("reviewing work in a crib that merges accepted work", () => {
     expect(mergeOf("pr")).toMatchObject({ by: "sam-uid", said: "Merged #12 into main." });
   });
 
-  it("asks nothing when work is sent back, let go, or the crib doesn't merge", async () => {
+  it("asks nothing when work is sent back, let go, or the town doesn't merge", async () => {
     const tasks = await finishedWork(true);
     const followUp = { id: "pr-again", title: "Cover the Windows path too", order: -1 };
 

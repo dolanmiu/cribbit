@@ -19,7 +19,7 @@ punktown "draw how the CLI, web app and Firestore fit together on the whiteboard
 ```
 
 Only a critter with an agent can do any of this, which means one running in a terminal (see the
-[CLI](./cli.md)). The agent uses the [crib's tools](./crib-tools.md) to do it.
+[CLI](./cli.md)). The agent uses the [town's tools](./town-tools.md) to do it.
 
 ## Kanban boards
 
@@ -60,7 +60,7 @@ Diagrams come from agents, so Mermaid draws them at its strictest, leaving out a
 ## Keeping a board or a note in Notion
 
 A board or a note can be kept somewhere else, such as a Notion database or page, and copied into
-the crib. PunkTown never reaches Notion itself and keeps no Notion sign-in in the crib: a critter's
+the town. PunkTown never reaches Notion itself and keeps no Notion sign-in in the town: a critter's
 agent reads it with its own Notion plugin and copies it in. From then on it's changed in Notion, and
 copied again on a schedule.
 
@@ -92,13 +92,13 @@ copied again on a schedule.
    copied it, and how often to copy it again: from every hour to once a week, or only when asked.
 
 The board's card then links to the database, says how it's copied and by whom, and offers to **Ask** a critter to copy it again now. Change the cards in Notion, or ask a critter to change them
-there; a board kept in Notion turns away changes made in the crib, so the two never disagree.
+there; a board kept in Notion turns away changes made in the town, so the two never disagree.
 
 While the critter's terminal is running, it copies the board again whenever it's due. **Each copy
 is an agent's turn, which costs tokens**, so pick a schedule to match how often the board changes.
 `punktown --no-refresh` stops the terminal from asking, and unticking **Look hooks, boards and notes
-up again when they come due** on the Crib page stops the desktop app. To stop keeping the board in Notion, ask a
-critter to keep it in the crib again: it keeps its cards, and agents change it here from then on.
+up again when they come due** on the Town page stops the desktop app. To stop keeping the board in Notion, ask a
+critter to keep it in the town again: it keeps its cards, and agents change it here from then on.
 
 ### File a copy of a Notion page
 

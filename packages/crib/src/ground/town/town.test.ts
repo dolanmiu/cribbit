@@ -29,7 +29,7 @@ describe("townOf", () => {
     ).toEqual({ land: { 4: true }, blocks: { "4:0": "house teal" }, paths: { 6: true } });
   });
 
-  it("starts a new crib as open sea", () => {
+  it("starts a new town as open sea", () => {
     expect(townOf(undefined)).toEqual({ land: {}, blocks: {}, paths: {} });
   });
 

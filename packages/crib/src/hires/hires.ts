@@ -91,7 +91,7 @@ export const whyNotHire = (
   const [boss, worker] = [manager, hired].map((id) => critters.find((each) => each.id === id));
 
   if (boss === undefined || worker === undefined) {
-    return "One of them isn't in the crib any more.";
+    return "One of them isn't in the town any more.";
   }
 
   if (manager === hired) {

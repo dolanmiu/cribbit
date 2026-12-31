@@ -46,7 +46,7 @@ const connect = async (furniture: readonly StandingPiece[]) => {
 };
 
 describe("the board tools", () => {
-  it("reads the crib's only board, laid out by default, and lists it as keeping cards", async () => {
+  it("reads the town's only board, laid out by default, and lists it as keeping cards", async () => {
     const { call, read } = await connect([piece("kanban", "kanban-board"), piece("rug", "rug")]);
     const listed = JSON.parse((await call("list_furniture")).content[0].text);
 
@@ -126,7 +126,7 @@ describe("the board tools", () => {
     const none = await connect([piece("rug", "rug")]);
 
     expect((await none.call("read_board")).content[0].text).toBe(
-      "No kanban board stands in the crib: the household buys one in the meadow, in Buy mode.",
+      "No kanban board stands in the town: the household buys one in the meadow, in Buy mode.",
     );
 
     const two = await connect([piece("a", "kanban-board"), piece("b", "kanban-board")]);

@@ -11,15 +11,15 @@ type WhichCribProps = {
 /** What the terminal says before listing the cribs to choose from. */
 const opening = ({ kind, named }: WhichCribProps["choice"]): string => {
   if (kind === "unknown") {
-    return `You're not in a crib called "${named}". Your cribs are:`;
+    return `You're not in a town called "${named}". Your towns are:`;
   }
 
   return named === null
-    ? "You're in more than one crib. Say which to run this checkout's critter in:"
-    : `More than one of your cribs is called "${named}". Say which by its id:`;
+    ? "You're in more than one town. Say which to run this checkout's critter in:"
+    : `More than one of your towns is called "${named}". Say which by its id:`;
 };
 
-/** What `--crib` should say for `crib`: its name, or its id where another crib shares the name. */
+/** What `--town` should say for `crib`: its name, or its id where another crib shares the name. */
 const sayFor = (crib: CribListing, cribs: readonly CribListing[]): string => {
   return cribs.filter(({ name }) => name === crib.name).length > 1 ? crib.cribId : crib.name;
 };
@@ -48,7 +48,7 @@ export const WhichCrib = ({ choice }: WhichCribProps) => {
       ))}
       <Text dimColor>For example:</Text>
       <Text color="cyan">
-        {"  "}punktown --crib "{sayFor(first, cribs)}"
+        {"  "}punktown --town "{sayFor(first, cribs)}"
       </Text>
     </Box>
   );

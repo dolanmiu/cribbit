@@ -63,7 +63,7 @@ describe("MergeOnAccept", () => {
     renderSetting(false);
 
     expect(box()).toBeDisabled();
-    expect(screen.getByText("Only the crib's owner can change this.")).toBeInTheDocument();
+    expect(screen.getByText("Only the town's owner can change this.")).toBeInTheDocument();
   });
 
   it("says when the change didn't save", async () => {

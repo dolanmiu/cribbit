@@ -46,7 +46,7 @@ describe("web app entry point", () => {
     expect(vi.mocked(createRoot).mock.results[0].value.render).toHaveBeenCalledOnce();
   });
 
-  it("signs in and keeps cribs through Firebase when it is configured", async () => {
+  it("signs in and keeps towns through Firebase when it is configured", async () => {
     const rootElement = document.createElement("div");
     rootElement.id = "root";
     document.body.append(rootElement);

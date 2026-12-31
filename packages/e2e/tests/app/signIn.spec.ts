@@ -25,7 +25,7 @@ test.describe("Signing in", () => {
     await expect(meadow(page)).toHaveCount(0);
   });
 
-  test("signs someone new in with Google and founds their first crib", async ({
+  test("signs someone new in with Google and founds their first town", async ({
     page,
     request,
     testUser,
@@ -46,8 +46,8 @@ test.describe("Signing in", () => {
     const people = await openOptions(page, "People");
 
     await expect(
-      people.getByRole("list", { name: "People in the crib" }).getByRole("listitem"),
-    ).toHaveText([`${testUser.name}(you)Owns the crib`]);
+      people.getByRole("list", { name: "People in the town" }).getByRole("listitem"),
+    ).toHaveText([`${testUser.name}(you)Owns the town`]);
   });
 
   test("stays signed in when the page is reloaded", async ({ authenticatedPage: page }) => {

@@ -51,11 +51,11 @@ const crib = (
 const all = { bramble: "me", clover: "me", pip: "me" };
 
 describe("runnerDuties", () => {
-  it("joins a crib it is not yet running", () => {
+  it("joins a town it is not yet running", () => {
     expect(runnerDuties(crib([]), "me", now)).toEqual([{ type: "join" }]);
   });
 
-  it("claims every free critter when it runs the crib alone, then has nothing to do", () => {
+  it("claims every free critter when it runs the town alone, then has nothing to do", () => {
     expect(runnerDuties(crib([me]), "me", now)).toEqual([
       { type: "claim", critterId: "pip" },
       { type: "claim", critterId: "clover" },
@@ -235,7 +235,7 @@ describe("runnerDuties", () => {
   });
 });
 
-describe("feeding the crib's pets", () => {
+describe("feeding the town's pets", () => {
   const pet = {
     id: "mochi",
     name: "Mochi",
@@ -250,7 +250,7 @@ describe("feeding the crib's pets", () => {
   const clock = { ...sampleCrib().clock, minute: later, setAtMs: now, keptAtMs: now };
   const other = sampleRunner({ id: "other", startedAtMs: now - 30 * second, heartbeatAtMs: now });
 
-  it("feeds a hungry pet, if it arrived first and the crib has food in for it", () => {
+  it("feeds a hungry pet, if it arrived first and the town has food in for it", () => {
     const hungry = crib([me, other], all, { clock, pets: [pet], petStock: { "tuna-tin": 1 } });
 
     expect(runnerDuties(hungry, "me", now)).toContainEqual({

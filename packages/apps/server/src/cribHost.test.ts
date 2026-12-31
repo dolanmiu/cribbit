@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe("createCribHost", () => {
-  it("runs every hosted crib, once each, and stops one that is no longer hosted", async () => {
+  it("runs every hosted town, once each, and stops one that is no longer hosted", async () => {
     const runs = fakeRuns();
     const host = hostWith(runs);
 
@@ -46,7 +46,7 @@ describe("createCribHost", () => {
     expect([...runs.running]).toEqual(["crib-2"]);
   });
 
-  it("runs a crib again after it fails, while it's still hosted", async () => {
+  it("runs a town again after it fails, while it's still hosted", async () => {
     const runs = fakeRuns();
     const host = hostWith(runs);
 
@@ -64,7 +64,7 @@ describe("createCribHost", () => {
     expect(runs.run).toHaveBeenCalledTimes(2);
   });
 
-  it("gives up on a failed crib once it is no longer hosted", async () => {
+  it("gives up on a failed town once it is no longer hosted", async () => {
     const runs = fakeRuns();
     const lines: string[] = [];
     const host = createCribHost({ run: runs.run, retryAfterMs, log: (line) => lines.push(line) });
@@ -76,14 +76,14 @@ describe("createCribHost", () => {
 
     expect(runs.running.size).toBe(0);
     expect(runs.run).toHaveBeenCalledTimes(1);
-    expect(lines.at(-1)).toBe("Crib crib-1 is no longer hosted");
+    expect(lines.at(-1)).toBe("Town crib-1 is no longer hosted");
   });
 
-  it("stops a crib that fails the moment it starts", async () => {
+  it("stops a town that fails the moment it starts", async () => {
     const left: string[] = [];
     const host = createCribHost({
       run: (cribId, onError) => {
-        onError(new Error("This crib no longer exists."));
+        onError(new Error("This town no longer exists."));
 
         return async () => {
           left.push(cribId);
@@ -99,7 +99,7 @@ describe("createCribHost", () => {
     expect(left).toEqual(["crib-gone"]);
   });
 
-  it("says why a crib stopped, and when one couldn't be left", async () => {
+  it("says why a town stopped, and when one couldn't be left", async () => {
     const lines: string[] = [];
     const host = createCribHost({
       run: (_cribId, onError) => {
@@ -115,13 +115,13 @@ describe("createCribHost", () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(lines).toEqual([
-      "Running crib crib-1",
-      "Crib crib-1 stopped running: refused",
-      "Couldn't leave a crib: offline",
+      "Running town crib-1",
+      "Town crib-1 stopped running: refused",
+      "Couldn't leave a town: offline",
     ]);
   });
 
-  it("leaves every crib when stopped, and runs none again", async () => {
+  it("leaves every town when stopped, and runs none again", async () => {
     const runs = fakeRuns();
     const host = hostWith(runs);
 

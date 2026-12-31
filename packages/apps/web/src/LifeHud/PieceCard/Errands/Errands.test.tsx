@@ -64,7 +64,7 @@ describe("Errands", () => {
     expect(onSend).toHaveBeenCalledWith("clover", "piece-1", "meal");
   });
 
-  it("says so when the crib turns the send down", async () => {
+  it("says so when the town turns the send down", async () => {
     render(
       <Harness kind="pool-table" onSend={vi.fn(async () => Promise.reject(new Error("no")))} />,
     );

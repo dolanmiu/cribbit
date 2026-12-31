@@ -45,7 +45,7 @@ const services = (plugins: PluginsCommandServices["plugins"], signedIn: readonly
 };
 
 describe("runPluginsCommand", () => {
-  it("lists the crib's plugins with which need signing in on this computer", async () => {
+  it("lists the town's plugins with which need signing in on this computer", async () => {
     const { services: given, printed } = services(async () => [notion, linear, open], [linear.url]);
 
     expect(await runPluginsCommand({ action: "list" }, given)).toBe(0);
@@ -82,7 +82,7 @@ describe("runPluginsCommand", () => {
       ),
     ).toBe(1);
     expect(printed.slice(1)).toEqual([
-      "None of your cribs has a plugin called Figma: punktown plugins lists them.",
+      "None of your towns has a plugin called Figma: punktown plugins lists them.",
     ]);
   });
 });

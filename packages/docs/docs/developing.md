@@ -36,7 +36,7 @@ follows [Conventional Commits](https://www.conventionalcommits.org/), such as
 | --------- | --------------------------------------------- | ------------------------------------- |
 | Web       | `npm run dev --workspace @punktown/web`       | http://localhost:5173                 |
 | CLI       | `npm run dev --workspace punktown`            | The terminal you run it in            |
-| Server    | `npm run serve --workspace @punktown/server`  | No page: it runs the hosted cribs     |
+| Server    | `npm run serve --workspace @punktown/server`  | No page: it runs the hosted towns     |
 | Docs      | `npm run dev --workspace @punktown/docs`      | http://127.0.0.1:3000/punktown/       |
 | Desktop   | `npm run dev --workspace @punktown/desktop`   | A window, serving the web app on 1420 |
 | Extension | `npm run dev --workspace @punktown/extension` | Rebuilt into `dist/` for Chrome       |
@@ -44,8 +44,8 @@ follows [Conventional Commits](https://www.conventionalcommits.org/), such as
 `npm run dev` at the root starts the web app, extension, CLI and docs together, leaving the desktop
 app out.
 
-The web app needs Firebase settings before it shows a crib. Without them it still runs, but it stops
-at the sign-in page, which says signing in isn't set up on this build, because a crib only opens to
+The web app needs Firebase settings before it shows a town. Without them it still runs, but it stops
+at the sign-in page, which says signing in isn't set up on this build, because a town only opens to
 someone signed in. Copy `packages/apps/web/.env.example` to `packages/apps/web/.env.local` and fill
 in the project's web settings. To keep off the real project, use them with the emulators (below).
 The CLI and the server read the same file in development.
@@ -56,7 +56,7 @@ window closes as soon as it opens.
 
 ## Against the emulators
 
-To work with a crib without touching the real project, run Firebase's Auth and Firestore emulators:
+To work with a town without touching the real project, run Firebase's Auth and Firestore emulators:
 
 ```bash
 npm run emulators
@@ -68,7 +68,7 @@ emulators' own page alongside. Then, in `packages/apps/web/.env.local`, set
 emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, with the project's own.
 
 1. **The web app.** Start it as usual and sign in with the emulator's own sign-in, which lets you
-   make up an account. Your crib is made the first time you sign in, with the sample household in
+   make up an account. Your town is made the first time you sign in, with the sample household in
    it. There's nothing to seed.
 2. **The terminal.** Point it at the local web app to sign in, and keep its session apart from your
    real one:
@@ -79,7 +79,7 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
    ```
 
    npm runs it from the CLI's own folder, so its checkout is this repository, and the critter that
-   moves in is the repository's. The terminal hosts the crib's tools itself, so they work in
+   moves in is the repository's. The terminal hosts the town's tools itself, so they work in
    development too. To run a critter for another checkout, use a build (below).
 
 3. **The desktop app.** `npm run dev --workspace @punktown/desktop` reads the same `.env.local`.
@@ -88,7 +88,7 @@ emulators instead. The six `VITE_FIREBASE_*` values must still be filled in, wit
    app instead, or to `VITE_PUNKTOWN_WEB_URL` if that's set when it's built.
 
 4. **The server.** `VITE_FIREBASE_EMULATORS=true npm run serve --workspace @punktown/server` runs
-   the hosted cribs against the emulators. To let your made-up account host a crib, give it the
+   the hosted towns against the emulators. To let your made-up account host a town, give it the
    `hosted` claim:
 
    ```bash
@@ -150,7 +150,7 @@ Two suites drive PunkTown as people use it, against the Firebase emulators. Neit
 `npm test`.
 
 - **The web app**, in `packages/e2e`: [Playwright](https://playwright.dev/) drives Chromium and
-  Firefox through signing in with Google, sharing a crib by invite link, and signing the terminal
+  Firefox through signing in with Google, sharing a town by invite link, and signing the terminal
   in, against a Docker stack in which the emulators' Hosting serves an e2e build of the web app.
   It needs Docker:
 
@@ -202,7 +202,7 @@ Merging to `master` deploys, through GitHub Actions:
 | `e2e.yml`           | Every pull request, and pushes to `master` | The web app's end-to-end tests, in Chromium and Firefox, sharded; their report is kept as an artifact                            |
 | `deploy-web.yml`    | Pushes to `master`                         | Builds the web app and rules, and deploys hosting, rules and indexes to Firebase                                                 |
 | `docs.yml`          | Pushes to `master`                         | Builds this site and publishes it to GitHub Pages                                                                                |
-| `deploy-server.yml` | Changes to the server or what it uses      | Builds the server's image; deploys it only once turned on (see [Running a crib](./running-a-crib.md#running-it-on-google-cloud)) |
+| `deploy-server.yml` | Changes to the server or what it uses      | Builds the server's image; deploys it only once turned on (see [Running a town](./running-a-town.md#running-it-on-google-cloud)) |
 | `npm-publish.yml`   | A GitHub release is published              | Tests the CLI and publishes it to npm, if the release's tag matches its version                                                  |
 
 The deploys sign in to Google Cloud through Workload Identity Federation, as the `github-deploy`

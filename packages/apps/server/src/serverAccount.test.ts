@@ -5,7 +5,7 @@ import { runnerSettings } from "@punktown/models";
 import { serverAccount, serverRunner } from "./serverAccount";
 
 describe("serverRunner", () => {
-  it("runs a hosted crib's critters with no home, a fresh runner for each crib", () => {
+  it("runs a hosted town's critters with no home, a fresh runner for each town", () => {
     const first = serverRunner();
 
     expect(first).toMatchObject({

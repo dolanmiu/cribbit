@@ -51,7 +51,7 @@ describe("startTerminal", () => {
     expect(accounts.signInWithGoogle).toHaveBeenCalledWith("google-id-token");
   });
 
-  it("sends someone with no crib yet to the web app to make one", async () => {
+  it("sends someone with no town yet to the web app to make one", async () => {
     const { services } = fakeServices();
     const { last } = start(services);
 
@@ -85,7 +85,7 @@ describe("startTerminal", () => {
     expect(firestore.docs.has("cribs/crib-1/leases/pip")).toBe(false);
   });
 
-  it("asks which crib to run for someone in several, naming whose each is", async () => {
+  it("asks which town to run for someone in several, naming whose each is", async () => {
     joinSampleCrib("crib-1", 1_000);
     joinSampleCrib("crib-2", 2_000);
     firestore.docs.set("cribs/crib-2", {
@@ -111,7 +111,7 @@ describe("startTerminal", () => {
     expect(firestore.docs.has("cribs/crib-2/critters/burrow-home")).toBe(false);
   });
 
-  it("runs the crib --crib names, or the one the checkout's critter lives in", async () => {
+  it("runs the town --town names, or the one the checkout's critter lives in", async () => {
     joinSampleCrib("crib-1", 1_000);
     joinSampleCrib("crib-2", 2_000);
     firestore.docs.set("cribs/crib-2", {
@@ -133,7 +133,7 @@ describe("startTerminal", () => {
     expect(again.last()).toMatchObject({ kind: "running", crib: { cribId: "crib-2" } });
   });
 
-  it("says when --crib names none of their cribs", async () => {
+  it("says when --town names none of their towns", async () => {
     joinSampleCrib();
     const { last } = start(fakeServices(account, { crib: "Elsewhere" }).services);
 
@@ -159,7 +159,7 @@ describe("startTerminal", () => {
     expect(firestore.docs.get("cribs/crib-1/critters/burrow-home")).toMatchObject({ name: "Bun" });
   });
 
-  it("leaves the crib on stopping, handing the critter back at once", async () => {
+  it("leaves the town on stopping, handing the critter back at once", async () => {
     joinSampleCrib();
     const { stop, last } = start(fakeServices().services);
 
@@ -192,7 +192,7 @@ describe("startTerminal", () => {
     );
   });
 
-  it("runs the critter's tasks with its agent, in the checkout, with the crib's plugins", async () => {
+  it("runs the critter's tasks with its agent, in the checkout, with the town's plugins", async () => {
     joinSampleCrib();
     await createPluginStore(db).add("crib-1", account.uid, {
       id: "p1",
@@ -325,7 +325,7 @@ describe("startTerminal", () => {
       expect.objectContaining({ mcpServers: [] }),
     );
     expect((last() as Extract<TerminalStep, { kind: "running" }>).crew[0].work.activity).toContain(
-      "Google Calendar is used at the calendar. No calendar stands in the crib: the household buys one in the meadow, in Buy mode.",
+      "Google Calendar is used at the calendar. No calendar stands in the town: the household buys one in the meadow, in Buy mode.",
     );
   });
 

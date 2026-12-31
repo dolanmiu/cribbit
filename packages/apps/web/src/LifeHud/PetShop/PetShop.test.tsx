@@ -77,13 +77,13 @@ describe("PetShop", () => {
     expect(screen.getByText("2 at home")).toBeInTheDocument();
   });
 
-  it("won't check out a basket the crib can't pay for", () => {
+  it("won't check out a basket the town can't pay for", () => {
     render(<Harness acorns={5} />);
     aisle("Aquatic plants");
 
     fireEvent.click(screen.getByRole("button", { name: "Add Water lily to the basket" }));
 
-    expect(screen.getByText("That's 3 acorns more than the crib has.")).toBeInTheDocument();
+    expect(screen.getByText("That's 3 acorns more than the town has.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check out" })).toBeDisabled();
   });
 
@@ -94,7 +94,7 @@ describe("PetShop", () => {
 
     expect(
       screen.getByText(
-        "Nowhere to plant these yet: put an aquarium in the crib from Buy mode's Tanks aisle.",
+        "Nowhere to plant these yet: put an aquarium in the town from Buy mode's Tanks aisle.",
       ),
     ).toBeInTheDocument();
   });
@@ -133,7 +133,7 @@ describe("PetShop", () => {
     );
   });
 
-  it("won't bring a pet home the crib can't pay for, or without a name", () => {
+  it("won't bring a pet home the town can't pay for, or without a name", () => {
     render(<Harness acorns={10} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Choose the Black cat" }));
@@ -141,7 +141,7 @@ describe("PetShop", () => {
       target: { value: " " },
     });
 
-    expect(within(adoption()).getByText("That's 30 acorns more than the crib has.")).toBeVisible();
+    expect(within(adoption()).getByText("That's 30 acorns more than the town has.")).toBeVisible();
     expect(within(adoption()).getByText("Give it a name first.")).toBeVisible();
     expect(within(adoption()).getByRole("button", { name: "Adopt them" })).toBeDisabled();
   });
@@ -163,7 +163,7 @@ describe("PetShop", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check out" }));
 
     expect(
-      await screen.findByText("Brought home 2 things for the crib's creatures."),
+      await screen.findByText("Brought home 2 things for the town's creatures."),
     ).toBeInTheDocument();
     expect(JSON.parse(screen.getByTestId("stock").textContent ?? "{}")).toEqual({
       "tuna-tin": 1,

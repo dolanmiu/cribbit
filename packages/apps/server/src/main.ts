@@ -75,14 +75,14 @@ const main = async (): Promise<void> => {
       share();
     },
     (error) => {
-      log(`Lost the list of hosted cribs: ${reasonOf(error)}`);
+      log(`Lost the list of hosted towns: ${reasonOf(error)}`);
       void shutdown(1);
     },
   );
 
   process.once("SIGTERM", () => void shutdown(0));
   process.once("SIGINT", () => void shutdown(0));
-  log(`Running its share of the hosted cribs, as server ${serverId}`);
+  log(`Running its share of the hosted towns, as server ${serverId}`);
 };
 
 main().catch((error: unknown) => {

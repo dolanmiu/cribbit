@@ -33,7 +33,7 @@ import {
 describe("cribs", () => {
   const environment = useRulesTestEnvironment();
 
-  it("founds a crib together with its owner's membership", async () => {
+  it("founds a town together with its owner's membership", async () => {
     const db = signedInAs(environment(), ownerUid).firestore();
     const batch = writeBatch(db);
 
@@ -47,7 +47,7 @@ describe("cribs", () => {
     await assertSucceeds(getDoc(doc(db, cribPath(cribId))));
   });
 
-  it("founds a crib with its plan, critters and tasks in the same batch", async () => {
+  it("founds a town with its plan, critters and tasks in the same batch", async () => {
     const db = signedInAs(environment(), ownerUid).firestore();
     const batch = writeBatch(db);
 
@@ -72,7 +72,7 @@ describe("cribs", () => {
     await assertSucceeds(batch.commit());
   });
 
-  it("refuses to found a crib again over one that already stands", async () => {
+  it("refuses to found a town again over one that already stands", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), ownerUid).firestore();
     const batch = writeBatch(db);
@@ -85,7 +85,7 @@ describe("cribs", () => {
     await assertFails(batch.commit());
   });
 
-  it("refuses to fill a crib for someone who is not joining it", async () => {
+  it("refuses to fill a town for someone who is not joining it", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), strangerUid).firestore();
     const batch = writeBatch(db);
@@ -94,7 +94,7 @@ describe("cribs", () => {
     await assertFails(batch.commit());
   });
 
-  it("refuses to found a hosted crib for someone without a subscription", async () => {
+  it("refuses to found a hosted town for someone without a subscription", async () => {
     const db = signedInAs(environment(), ownerUid).firestore();
     const batch = writeBatch(db);
 
@@ -106,7 +106,7 @@ describe("cribs", () => {
     await assertFails(batch.commit());
   });
 
-  it("refuses a crib with nobody in it, or founded in someone else's name", async () => {
+  it("refuses a town with nobody in it, or founded in someone else's name", async () => {
     const db = signedInAs(environment(), ownerUid).firestore();
     const alone = writeBatch(db);
 
@@ -123,7 +123,7 @@ describe("cribs", () => {
     await assertFails(forged.commit());
   });
 
-  it("shows a crib only to its members", async () => {
+  it("shows a town only to its members", async () => {
     await seedCrib(environment());
 
     await assertSucceeds(
@@ -168,7 +168,7 @@ describe("cribs", () => {
     );
   });
 
-  it("lets only the owner choose where the crib runs, and hosting only on a subscription", async () => {
+  it("lets only the owner choose where the town runs, and hosting only on a subscription", async () => {
     await seedCrib(environment());
     const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
     const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
@@ -186,7 +186,7 @@ describe("cribs", () => {
     await assertSucceeds(updateDoc(owner, { hosting: "local" }));
   });
 
-  it("lets only the owner say whose daylight the crib follows, as a time zone's name", async () => {
+  it("lets only the owner say whose daylight the town follows, as a time zone's name", async () => {
     await seedCrib(environment());
     const player = doc(signedInAs(environment(), playerUid).firestore(), cribPath(cribId));
     const owner = doc(signedInAs(environment(), ownerUid).firestore(), cribPath(cribId));
@@ -197,7 +197,7 @@ describe("cribs", () => {
     await assertFails(updateDoc(owner, { timeZone: 9 }));
   });
 
-  it("lets the owner bring a crib from before hosting and time zones up to date", async () => {
+  it("lets the owner bring a town from before hosting and time zones up to date", async () => {
     const legacy = newCrib(ownerUid);
     delete legacy.hosting;
     delete legacy.timeZone;
@@ -241,7 +241,7 @@ describe("cribs", () => {
     await assertFails(updateDoc(owner, { taskLimitMinutes: "60" }));
   });
 
-  it("lets whoever keeps the clock give a crib from before task limits none", async () => {
+  it("lets whoever keeps the clock give a town from before task limits none", async () => {
     const legacy = newCrib(ownerUid);
     delete legacy.taskLimitMinutes;
     await seedCrib(environment());
@@ -273,7 +273,7 @@ describe("cribs", () => {
     await assertFails(updateDoc(owner, { mergeOnAccept: null }));
   });
 
-  it("lets whoever keeps the clock give a crib from before merging accepted work none", async () => {
+  it("lets whoever keeps the clock give a town from before merging accepted work none", async () => {
     const legacy = newCrib(ownerUid);
     delete legacy.mergeOnAccept;
     delete legacy.taskLimitMinutes;

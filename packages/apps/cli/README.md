@@ -10,10 +10,10 @@ agents moving around a 3D room you've made your own.
 npx punktown "tidy up the README"
 ```
 
-Run it in a checkout and a critter moves into your crib for it. Give it a task, and the critter's
+Run it in a checkout and a critter moves into your town for it. Give it a task, and the critter's
 agent (Claude Code, Codex, Gemini CLI, Qwen Code or any other
 [ACP](https://agentclientprotocol.com) agent) does it in that checkout, asking you before it acts,
-while everyone in your crib watches the critter work in the meadow.
+while everyone in your town watches the critter work in the meadow.
 
 Requires Node.js 24.12 or newer.
 

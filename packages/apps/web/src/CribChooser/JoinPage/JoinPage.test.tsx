@@ -34,7 +34,7 @@ const renderJoin = (
 };
 
 describe("JoinPage", () => {
-  it("says whose crib it is, and joins it", async () => {
+  it("says whose town it is, and joins it", async () => {
     const { people, onOpen, user } = renderJoin(cloversInvite.code);
 
     expect(screen.getByRole("status")).toHaveTextContent("Opening the invite…");
@@ -62,7 +62,7 @@ describe("JoinPage", () => {
     expect(onOpen).toHaveBeenCalledWith("clovers-crib");
   });
 
-  it("goes on to their own crib for now, leaving the invite be", async () => {
+  it("goes on to their own town for now, leaving the invite be", async () => {
     const { people, onOpen, user } = renderJoin(cloversInvite.code);
 
     await user.click(await screen.findByRole("button", { name: "Not now" }));
@@ -71,7 +71,7 @@ describe("JoinPage", () => {
     expect(people.join).not.toHaveBeenCalled();
   });
 
-  it("opens the crib straight away for someone already in it", async () => {
+  it("opens the town straight away for someone already in it", async () => {
     const { onOpen, user } = renderJoin(cloversInvite.code, {
       cribs: [pipsCrib, { ...pipsCrib, cribId: "clovers-crib", role: "player" }],
     });
@@ -92,7 +92,7 @@ describe("JoinPage", () => {
       await screen.findByRole("heading", { name: "This invite has run out" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Invites last a week. Ask Clover for a new link.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Go to your crib" }));
+    await user.click(screen.getByRole("button", { name: "Go to your town" }));
     expect(onOpen).toHaveBeenCalledWith(null);
   });
 

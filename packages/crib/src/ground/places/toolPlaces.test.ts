@@ -95,7 +95,7 @@ describe("toolPlaceAt", () => {
     const blocked = [piece("cal", "calendar", 0), piece("chest", "toy-chest", 0, 5.36)];
 
     expect(toolPlaceAt({ kind: "whiteboard" }, from, ground())).toBe(
-      "No whiteboard stands in the crib: the household buys one in the meadow, in Buy mode.",
+      "No whiteboard stands in the town: the household buys one in the meadow, in Buy mode.",
     );
     expect(toolPlaceAt({ kind: "calendar" }, from, ground(blocked))).toBe(
       "Nobody can get to the calendar: the household has to leave room to stand in front of it.",

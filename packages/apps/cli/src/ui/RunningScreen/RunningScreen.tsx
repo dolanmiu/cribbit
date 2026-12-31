@@ -18,8 +18,8 @@ const runnersLine = ({ crib }: Running): string => {
   const live = crib.runners.filter((runner) => isLive(runner, Date.now())).length;
 
   return live === 1
-    ? "1 computer is running your crib."
-    : `${live} computers are running your crib.`;
+    ? "1 computer is running your town."
+    : `${live} computers are running your town.`;
 };
 
 /** A crewmate's name, as the crib now has it. */
@@ -112,7 +112,7 @@ export const RunningScreen = ({ step, onAnswer, onSteer }: RunningScreenProps) =
       (error: unknown) =>
         dispatch({
           kind: "steered",
-          notice: `That didn't reach the crib: ${error instanceof Error ? error.message : error}`,
+          notice: `That didn't reach the town: ${error instanceof Error ? error.message : error}`,
         }),
     );
     // Sent once for each time something is on its way, whatever else changes.

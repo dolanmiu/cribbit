@@ -13,7 +13,7 @@ const ownersOf = (servers: readonly string[]): ReadonlyMap<string, string> =>
   );
 
 describe("cribsFor", () => {
-  it("gives every crib to one server, and each server a share", () => {
+  it("gives every town to one server, and each server a share", () => {
     const servers = ["a", "b", "c"];
     const shares = servers.map((server) => cribsFor(server, servers, cribs));
 
@@ -21,7 +21,7 @@ describe("cribsFor", () => {
     shares.forEach((share) => expect(share.length).toBeGreaterThan(5));
   });
 
-  it("moves only the cribs a joining server takes, and only the leaving one's", () => {
+  it("moves only the towns a joining server takes, and only the leaving one's", () => {
     const before = ownersOf(["a", "b"]);
     const joined = ownersOf(["a", "b", "c"]);
     const left = ownersOf(["b", "c"]);
@@ -35,7 +35,7 @@ describe("cribsFor", () => {
     );
   });
 
-  it("runs every crib alone, even before it sees itself on the roster", () => {
+  it("runs every town alone, even before it sees itself on the roster", () => {
     expect(cribsFor("a", [], cribs)).toEqual(cribs);
     expect(cribsFor("a", ["a"], cribs)).toEqual(cribs);
   });

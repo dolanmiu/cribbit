@@ -22,7 +22,7 @@ the point of the place.
 
 A critter's body is how its agent acts. To use your calendar, it walks to the calendar on the wall
 first, and the call waits until it gets there. So what you see in the village is what your agents are
-really doing. See [Crib tools](./crib-tools.md#tools-wait-for-the-walk).
+really doing. See [Town tools](./town-tools.md#tools-wait-for-the-walk).
 
 Each critter is the one to ask about what it looks after. When one needs to know something another
 knows, it walks over, asks, and goes back to its desk with the answer.
@@ -56,33 +56,33 @@ furniture.
 
 PunkTown is in early development, and expect things to change quickly. Today:
 
-- **The meadow** is a web app where your crib lives: critters with needs, a shared clock, a village you
+- **The meadow** is a web app where your town lives: critters with needs, a shared clock, a village you
   build up out of the sea, and furniture you buy.
 - **The terminal** runs a critter's agent in a checkout on your computer: Claude Code, Codex,
-  Gemini CLI, Qwen Code or any other ACP agent. Anyone in the crib can give it work and answer what
+  Gemini CLI, Qwen Code or any other ACP agent. Anyone in the town can give it work and answer what
   it asks, from the meadow.
 - **The desktop app** runs the critters of the checkouts you add to it, one agent for each, as a
   terminal in each would.
 - **You say who each critter is.** A critter's card has a prompt for its agent, and where it works:
   at a writing desk with the village's tools alone, or at a computer with your files too.
-- **Agents use the crib**, through its own tools: they wire furniture up to show your calendar or
+- **Agents use the town**, through its own tools: they wire furniture up to show your calendar or
   inbox, keep kanban boards, file notes, draw diagrams, and reach your other tools through plugins,
   which your furniture can [show and keep current](./views.md).
-- **People share a crib.** Its owner sends friends a link to join, and everyone in it sees the
-  same meadow and gives the critters work. You can be in several cribs and move between them.
+- **People share a town.** Its owner sends friends a link to join, and everyone in it sees the
+  same meadow and gives the critters work. You can be in several towns and move between them.
 - **Finished work comes back to you.** A critter brings its agent's finished work to look over,
   with what the agent said it did. Let it stand, or send it back with what's left, and the critter
   takes that up next, knowing what came before.
-- **Finished work furnishes the crib.** Each task a critter's agent finishes earns the crib
+- **Finished work furnishes the town.** Each task a critter's agent finishes earns the town
   acorns, which buy furniture in Buy mode.
 - **Treasures to find.** Tasks done and work looked over turn up garden ornaments, from a
   watering can to a stone lantern, which go down free.
 
-- **Your crib from the toolbar.** The Chrome extension shows each critter, what it's doing and
+- **Your town from the toolbar.** The Chrome extension shows each critter, what it's doing and
   its task, lets you answer what it asks, look its work over and give it work, and counts on its
   button the critters waiting on you.
 
-Still to come: billing for hosted cribs, agents on PunkTown's servers,
+Still to come: billing for hosted towns, agents on PunkTown's servers,
 and downloads for the desktop app and the extension.
 
 Next, follow [Getting started](./getting-started.md) to run it locally.

@@ -73,7 +73,7 @@ describe("createTaskWrites", () => {
     });
   });
 
-  it("earns the crib its acorns as each task is done, and once only", async () => {
+  it("earns the town its acorns as each task is done, and once only", async () => {
     const tasks = createTaskWrites(db);
     const purse = "cribs/crib-1/purses/main";
     const { starting, perTask } = acornSettings;
@@ -105,7 +105,7 @@ describe("createTaskWrites", () => {
     });
   });
 
-  it("counts each task done, and each piece of work looked over, towards the crib's treasures", async () => {
+  it("counts each task done, and each piece of work looked over, towards the town's treasures", async () => {
     const tasks = createTaskWrites(db);
     const tallies = "cribs/crib-1/tallies/main";
     const queue = (id: string) =>

@@ -42,7 +42,7 @@ describe("teamHeads", () => {
     ).toEqual([["pip", 1]]);
   });
 
-  it("goes by who is still in the crib", () => {
+  it("goes by who is still in the town", () => {
     expect(headsOf(sampleHire("gone", "pip"), sampleHire("pip", "clover"))).toEqual([["pip", 1]]);
     expect(headsOf(sampleHire("pip", "gone"))).toEqual([]);
   });

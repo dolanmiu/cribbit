@@ -112,7 +112,7 @@ export const watchRunningCrib = (
     const stored = snapshot.data(estimate) as StoredCrib | undefined;
 
     if (stored === undefined) {
-      onError(new Error("This crib no longer exists."));
+      onError(new Error("This town no longer exists."));
       return;
     }
 

@@ -34,7 +34,7 @@ managers and schedules, have so far been tested only with scripted agents, not r
 | **You watch in** | The web, a terminal, a desktop app or a Chrome extension | tmux, a terminal feed or a web dashboard           | tmux windows or Herdr tabs                                | Desktop, web, iPhone and Android apps                      |
 | **Agents**       | Claude Code, Codex, Gemini CLI, Qwen Code, any ACP agent | Claude Code, Codex, Copilot, Gemini, Cursor, more  | Claude Code, Codex, Grok, Pi, OpenCode, Cursor, more      | Claude Code, Codex, OpenCode, Copilot, more, any ACP agent |
 | **Beyond code**  | The main aim: calendars, inboxes and household admin     | Built for code                                     | Investigations, plans and audits, as written reports      | Built for code, with scheduled prompts for anything        |
-| **Other people** | Everyone in a crib sees it and gives its critters work   | Towns can post work for each other to claim        | Made for one person                                       | A guest can follow one thread, as an experiment            |
+| **Other people** | Everyone in a town sees it and gives its critters work   | Towns can post work for each other to claim        | Made for one person                                       | A guest can follow one thread, as an experiment            |
 
 ## How each one works
 
@@ -45,13 +45,13 @@ managers and schedules, have so far been tested only with scripted agents, not r
 | **Asking before it acts**  | Agents ask you before they change files or run commands                                    | Workers run without asking                                 | Crewmates run without asking, unless you change it        | Runs without asking, unless you pick one of three stricter modes |
 | **When an agent stalls**   | The critter shows as **Gone quiet** after 10 minutes, and you decide                       | A watchdog agent nudges or restarts it                     | A script notices, and wakes the first mate                | Its user guide doesn't say                                       |
 | **After a crash**          | The task fails and says so. Trying it again picks up the conversation where it can         | The worker restarts in the same worktree                   | Everything is on disk, and the next session carries on    | Threads carry on by themselves                                   |
-| **Merging**                | When you accept the work, if the crib's owner turns that on                                | A merge queue tests and merges by itself                   | When you say so, unless you turn on `+yolo` for a project | From the app, by you or an agent                                 |
+| **Merging**                | When you accept the work, if the town's owner turns that on                                | A merge queue tests and merges by itself                   | When you say so, unless you turn on `+yolo` for a project | From the app, by you or an agent                                 |
 
 ## What PunkTown does differently
 
 - **What you see is what's happening.** A critter walks to the calendar on the wall before its agent
   can use your calendar, and the call waits until it gets there. The other three show you text:
-  threads, terminals and feeds. See [Crib tools](./crib-tools.md#tools-wait-for-the-walk).
+  threads, terminals and feeds. See [Town tools](./town-tools.md#tools-wait-for-the-walk).
 - **A critter is someone.** It has a description you wrote, a memory, a schedule and neighbours to
   ask. It can work for several managers, so a household is a web rather than a chain of command.
 - **It doesn't aim for the most work at once.** PunkTown is built around the time you need to look

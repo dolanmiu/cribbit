@@ -38,7 +38,7 @@ const connect = async (memories = memoriesInMemory(), critterId = "pip") => {
   return { call, text, memories };
 };
 
-describe("the crib's memory tools", () => {
+describe("the town's memory tools", () => {
   it("keep what one task's agent learned for the next, and only for its own critter", async () => {
     const { text, memories } = await connect();
 

@@ -61,7 +61,7 @@ describe("whereCrittersRun", () => {
     ]);
   });
 
-  it("says a hosted crib's critters wait for PunkTown's servers, which run them", () => {
+  it("says a hosted town's critters wait for PunkTown's servers, which run them", () => {
     const crib = sampleCrib();
     const [pipCritter, cloverCritter] = crib.critters;
     const runners = [sampleRunner({ id: "server-1", uid: "punktown-server", kind: "server" })];

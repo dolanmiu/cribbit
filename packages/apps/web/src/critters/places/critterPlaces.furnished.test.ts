@@ -27,7 +27,7 @@ const onBreak = (id: string, tending: PlaceableCritter["tending"]): PlaceableCri
   return { id, status: "working", activity: "writing", tending };
 };
 
-describe("critterPlaces in a furnished crib", () => {
+describe("critterPlaces in a furnished town", () => {
   it("uses its agent's tool at the piece it was sent to, and nobody else takes its place", () => {
     const home = furnished(["tea-table", 0, 5]);
     const [first, second] = home.seats;
@@ -139,7 +139,7 @@ describe("critterPlaces in a furnished crib", () => {
     expect(diners.map(({ furnitureId }) => furnitureId)).toEqual(["f1", "f1", "f1"]);
   });
 
-  it("has its meal at the picnic table when the crib can't cook it", () => {
+  it("has its meal at the picnic table when the town can't cook it", () => {
     const curry = { dish: "curry", with: ["chickpeas", "rice"], startedAt: 0 } as const;
     const home = furnished(["fridge", 0, 5]);
     const [critter] = placesOf(

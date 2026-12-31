@@ -20,9 +20,9 @@ export const keptIn: Readonly<Record<Keeping, string>> = {
 
 /** What a crib with nowhere to keep something is told to buy, and why. */
 const nowhere: Readonly<Record<Keeping, string>> = {
-  chilled: "Nothing to keep things cold in: put a fridge in the crib first.",
-  frozen: "Nothing to keep things frozen in: put a freezer in the crib first.",
-  dry: "Nowhere to keep dry food: put a pantry in the crib first.",
+  chilled: "Nothing to keep things cold in: put a fridge in the town first.",
+  frozen: "Nothing to keep things frozen in: put a freezer in the town first.",
+  dry: "Nowhere to keep dry food: put a pantry in the town first.",
 };
 
 /** How full one way of keeping food is, and how full the basket would leave it. */
@@ -60,7 +60,7 @@ const plural = (count: number, one: string, many = `${one}s`): string => {
 export const hitchLines = (hitches: OrderHitches, lines: readonly RoomLine[]): string[] => {
   return [
     ...(hitches.short > 0
-      ? [`That's ${plural(hitches.short, "acorn")} more than the crib has.`]
+      ? [`That's ${plural(hitches.short, "acorn")} more than the town has.`]
       : []),
     ...hitches.overfull.map(({ keeping, over }) => {
       const room = lines.find((line) => line.keeping === keeping)?.room ?? 0;
@@ -91,7 +91,7 @@ export const deliveryLine = (delivery: Delivery): string => {
   const refused =
     delivery.refused === null
       ? ""
-      : `The crib ran short of acorns at the ${grocerySpecs[delivery.refused].name.toLowerCase()}, so the rest is still in the basket.`;
+      : `The town ran short of acorns at the ${grocerySpecs[delivery.refused].name.toLowerCase()}, so the rest is still in the basket.`;
 
   if (count === 0) {
     return refused;

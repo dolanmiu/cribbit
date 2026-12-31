@@ -63,18 +63,18 @@ describe("GroceryShop", () => {
     expect(within(basket()).getByText(/Nothing in it yet/)).toBeInTheDocument();
   });
 
-  it("won't check out food the crib has nowhere to keep", () => {
+  it("won't check out food the town has nowhere to keep", () => {
     render(<Harness furniture={[piece("pantry")]} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Add Carrots to the basket" }));
 
     expect(
-      within(basket()).getByText("Nothing to keep things cold in: put a fridge in the crib first."),
+      within(basket()).getByText("Nothing to keep things cold in: put a fridge in the town first."),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check out" })).toBeDisabled();
   });
 
-  it("won't check out more than the crib's acorns cover", () => {
+  it("won't check out more than the town's acorns cover", () => {
     render(<Harness furniture={[piece("fridge")]} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Meat & fish" }));
@@ -84,7 +84,7 @@ describe("GroceryShop", () => {
       fireEvent.click(screen.getByRole("button", { name: "One more Chicken" }));
     }
 
-    expect(within(basket()).getByText(/more than the crib has\./)).toBeInTheDocument();
+    expect(within(basket()).getByText(/more than the town has\./)).toBeInTheDocument();
     expect(
       within(basket()).getByText("1 thing more than the fridge has room for."),
     ).toBeInTheDocument();

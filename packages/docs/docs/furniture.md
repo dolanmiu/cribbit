@@ -5,18 +5,18 @@ title: Furniture
 
 # Furniture
 
-Furniture is what makes a crib yours, and it also does a job. Critters use it while their agents
-work and while they see to their needs. Some pieces show things from outside the crib, and some
+Furniture is what makes a town yours, and it also does a job. Critters use it while their agents
+work and while they see to their needs. Some pieces show things from outside the town, and some
 keep things for agents.
 
 Every runner and player reads the same catalogue (`furnitureSpecs` in `@punktown/crib`), so a piece
 means the same to everyone: the meadow draws it and sends critters to it, and an agent can find it
 by what it's for.
 
-Each piece costs acorns, which the crib earns by finishing tasks (see
+Each piece costs acorns, which the town earns by finishing tasks (see
 [Acorns](./the-meadow.md#acorns)). Putting a piece away gives its price back. Prices live in
 `furniturePrices` in `@punktown/models`, beside the list of pieces, so the rules can charge them.
-[Treasures](#treasures) aren't bought: the crib finds them.
+[Treasures](#treasures) aren't bought: the town finds them.
 
 ## Work aisle
 
@@ -31,7 +31,7 @@ Each piece costs acorns, which the crib earns by finishing tasks (see
 | Whiteboard     |    40 | Drawing and design                      | Keeps **diagrams**, drawn in Mermaid |
 
 Furniture is what critters can do. A calendar service added as a [plugin](./cli.md#plugins) is used at
-the calendar, so a crib with no calendar can't use it until the household buys one. The work yard has
+the calendar, so a town with no calendar can't use it until the household buys one. The work yard has
 a bookshelf, a filing cabinet, a workbench and a letterbox of its own to start with. A piece the
 household buys comes first, and the nearer it is to the desks, the sooner the work is done.
 
@@ -101,26 +101,26 @@ fish tank and aquarium have room for plants from the [pet shop](#the-pet-shop).
 
 ## Groceries
 
-Groceries come from **Mossbell Market**, the crib's online grocery shop: press the basket button
+Groceries come from **Mossbell Market**, the town's online grocery shop: press the basket button
 beside the camera's recentre button. It sells over sixty groceries in six aisles (fruit and veg,
 dairy and eggs, meat and fish, bakery, cupboard and frozen), each in a pack enough for one dish,
-for an acorn to four. Fill the basket, then check out: the acorns come out of the crib's purse and
+for an acorn to four. Fill the basket, then check out: the acorns come out of the town's purse and
 the groceries are put away at once.
 
 Each grocery is kept one way: **chilled** in a fridge, **frozen** in a freezer, or **dry** in a
 pantry. The basket only goes through with room for everything, so the shop shows how full the
-fridge, freezer and pantry would be with it put away, and says if the crib has nothing to keep
+fridge, freezer and pantry would be with it put away, and says if the town has nothing to keep
 something in yet. Two fridges share the chilled food between them, filling the first before the
-next. Putting a fridge away keeps its food in the crib's larder, out of sight until there's a
+next. Putting a fridge away keeps its food in the town's larder, out of sight until there's a
 fridge to keep it in again.
 
 The larder is `cribs/{cribId}/larder`, one document per grocery under its own name, with how many
-the crib has. An order pays for a grocery at a time, so the rules can hold each payment to that
+the town has. An order pays for a grocery at a time, so the rules can hold each payment to that
 grocery's price (`groceryPrices` in `@punktown/models`) for each one more there is.
 
 ## The pet shop
 
-**Pondweed & Paws** is the crib's pet shop: press the paw button beside the grocery basket. It's
+**Pondweed & Paws** is the town's pet shop: press the paw button beside the grocery basket. It's
 laid out like Mossbell Market, aisles of tiles to fill a basket from.
 Its four aisles are **Cats & dogs**, to adopt from (see [Pets](#pets)), **Pet food**, **Toys**,
 and **Aquatic plants** to grow in the aquariums.
@@ -134,7 +134,7 @@ and **Aquatic plants** to grow in the aquariums.
 | Dog kibble       | Dog |     1 |
 | Lamb & rice      | Dog |     3 |
 
-Each is one meal. A pet eats any food for its kind the crib has in, a bit of each.
+Each is one meal. A pet eats any food for its kind the town has in, a bit of each.
 
 | Toy          | For | Price |
 | ------------ | --- | ----: |
@@ -145,8 +145,8 @@ Each is one meal. A pet eats any food for its kind the crib has in, a bit of eac
 | Rope tug     | Dog |     4 |
 | Squeaky bone | Dog |     5 |
 
-Toys don't wear out: a pet plays with every toy the crib has for its kind. The shop says so if a
-basket has food or toys for a kind of pet the crib has none of yet.
+Toys don't wear out: a pet plays with every toy the town has for its kind. The shop says so if a
+basket has food or toys for a kind of pet the town has none of yet.
 
 | Plant        | Price | Grows                                         |
 | ------------ | ----: | --------------------------------------------- |
@@ -158,19 +158,19 @@ basket has food or toys for a kind of pet the crib has none of yet.
 | Moss ball    |     2 | A soft green ball at the front                |
 | Water lily   |     8 | A pad and a pink flower floating on the water |
 
-Plants come home with the crib, to plant from an aquarium's card (see
-[Keeping a tank](#keeping-a-tank)). The shop says so if the crib has no aquarium to plant in yet.
+Plants come home with the town, to plant from an aquarium's card (see
+[Keeping a tank](#keeping-a-tank)). The shop says so if the town has no aquarium to plant in yet.
 
-The crib's pet supplies are one document, `cribs/{cribId}/petSupplies/main`, with how many of each
+The town's pet supplies are one document, `cribs/{cribId}/petSupplies/main`, with how many of each
 it has at home. A basket is paid for in the same write that brings it home, and the rules hold the
 acorns taken to the prices in `petSupplyPrices` (in `@punktown/models`) for every one more there is.
 Nothing can be sold back.
 
 ## Pets
 
-Cats and dogs live in the crib alongside the critters. Adopt one from the pet shop's **Cats &
-dogs** aisle: pick a coat, give it a name (the shop suggests one nobody in the crib has), and
-press **Adopt**. A cat costs 40 acorns and a dog 50, and a crib keeps up to six.
+Cats and dogs live in the town alongside the critters. Adopt one from the pet shop's **Cats &
+dogs** aisle: pick a coat, give it a name (the shop suggests one nobody in the town has), and
+press **Adopt**. A cat costs 40 acorns and a dog 50, and a town keeps up to six.
 
 | Cat coats                         | Dog coats                          |
 | --------------------------------- | ---------------------------------- |
@@ -183,26 +183,26 @@ every so often: every four hours with one toy, and more often with more, up to o
 A pet has two needs, fewer than a critter, and they fall more slowly:
 
 - **Fed**. A pet comes home fed. Once it's peckish it eats on its own, from any food for its kind
-  the crib has in, one meal at a time, with its bowl in front of it. With none in, it sits by an
+  the town has in, one meal at a time, with its bowl in front of it. With none in, it sits by an
   empty bowl until someone buys some. A dog gets hungry a little sooner than a cat.
 - **Play**. A pet with toys of its own keeps happy. Without any, it gets bored.
 
 Click a pet in Live mode for its card: its name and coat, what it's up to, its two needs as bars,
-how many meals the crib has in for it and its toys, with a button to the pet shop. Anyone in the
-crib can rename it there.
+how many meals the town has in for it and its toys, with a button to the pet shop. Anyone in the
+town can rename it there.
 
 Each pet is a document in `cribs/{cribId}/pets`, saying when it came home and last ate, and what
 it ate. Everything else (what it's doing, where it is, how hungry and bored) every player works
 out from those and the meadow clock, so everyone sees the same pet in the same spot, and nothing
 is written as it goes about. Adopting it pays for it in the same write (`petPrices`, in
-`@punktown/models`). The first runner to join the crib feeds a hungry pet, writing its meal and
+`@punktown/models`). The first runner to join the town feeds a hungry pet, writing its meal and
 taking the food from the supplies together, and the rules let only food for its kind be taken,
 one at a time.
 
 ## Cooking
 
-A hungry critter in a crib with a kitchen makes itself a meal from the larder instead of snacking.
-It picks a dish it can make with the groceries there are and the pieces the crib has, out of over
+A hungry critter in a town with a kitchen makes itself a meal from the larder instead of snacking.
+It picks a dish it can make with the groceries there are and the pieces the town has, out of over
 thirty: scrambled eggs, pancakes, porridge, bolognese, soups, a roast, curry, stir-fry, pizza,
 dumplings, a toastie, a salad, a smoothie, cereal and more. Then, step by step:
 
@@ -228,7 +228,7 @@ grocery it names.
 
 ## Washing
 
-A grubby critter washes in the crib's bathroom rather than splashing in the sea. Each critter
+A grubby critter washes in the town's bathroom rather than splashing in the sea. Each critter
 would rather a shower or a bath, and keeps to it, so a household with both has some that shower and
 some that soak. Then, step by step:
 
@@ -294,7 +294,7 @@ stays until the need is topped up, for twenty minutes at least, and a whole meal
 prepare food. Sent to wash, it dries off and brushes its teeth after, as it would anyway. Send it
 somewhere else and it goes there instead.
 
-The order is kept with the crib (`cribs/{cribId}/orders/{critterId}`). The critter's runner sets it
+The order is kept with the town (`cribs/{cribId}/orders/{critterId}`). The critter's runner sets it
 off, writing the minute it started and how long it will take, so every player sees it go at once.
 If the piece has been put away, or there's nothing it can cook, the runner drops the order.
 
@@ -321,21 +321,21 @@ The meadow shows how it's kept, too:
   gecko lies low. Just misted, droplets run down the glass.
 - Glass nobody wipes gathers smudges.
 
-Anyone in the crib can feed, mist or clean any tank. Nothing goes wrong if nobody does: a
+Anyone in the town can feed, mist or clean any tank. Nothing goes wrong if nobody does: a
 neglected tank only looks it, and critters still enjoy watching.
 
 An aquarium's card also shows its **plants**: what grows in it, with a button to take one out, and
-what the crib has at home from the pet shop, with a button to plant it, up to as many as the tank
+what the town has at home from the pet shop, with a button to plant it, up to as many as the tank
 has room for. Tall plants grow along the back, bushy ones in the middle, moss balls at the front
 and lilies float on the water, in the meadow and on the card alike, swaying in the current. A
 plant taken out goes back home, to plant in another tank, and so do all of a tank's plants when
 it's put away.
 
-What grows in each aquarium is kept with the crib (`cribs/{cribId}/plantings/{furnitureId}`), and
-moves a plant in the same write as the crib's pet supplies, so the rules can check that every plant
+What grows in each aquarium is kept with the town (`cribs/{cribId}/plantings/{furnitureId}`), and
+moves a plant in the same write as the town's pet supplies, so the rules can check that every plant
 planted came from home and every one taken out goes back there.
 
-A tank's upkeep is kept with the crib (`cribs/{cribId}/tanks/{furnitureId}`): the meadow minute it
+A tank's upkeep is kept with the town (`cribs/{cribId}/tanks/{furnitureId}`): the meadow minute it
 was last tended and the minute it was last cleaned, from which every player works out the same
 levels as the clock runs, so nothing is written while nobody tends it. Buying a tank writes it,
 freshly kept, in the same write as the piece, and putting the tank away clears it.
@@ -349,8 +349,8 @@ freshly kept, in the same write as the piece, and putting the tank away clears i
 
 ## Treasures
 
-Treasures are garden ornaments the crib finds as its work goes on, rather than buys. Each turns up
-when the crib has done enough tasks, or looked enough work over:
+Treasures are garden ornaments the town finds as its work goes on, rather than buys. Each turns up
+when the town has done enough tasks, or looked enough work over:
 
 | Treasure      | Turns up with                 | What it is                                    |
 | ------------- | ----------------------------- | --------------------------------------------- |
@@ -361,8 +361,8 @@ when the crib has done enough tasks, or looked enough work over:
 | Bird bath     | 10 pieces of work looked over | A stone bird bath, with a bird come to splash |
 | Stone lantern | 50 pieces of work looked over | A stone lantern that glows through the night  |
 
-They live in Buy mode's **Treasures** aisle. One the crib has found says **Found**, and goes down
-free; one it hasn't shows how far the crib has got, such as **7/10**, and picking it up says
+They live in Buy mode's **Treasures** aisle. One the town has found says **Found**, and goes down
+free; one it hasn't shows how far the town has got, such as **7/10**, and picking it up says
 what's left. There's one of each, so a treasure already out says **Out**. Putting one away puts it
 back on its shelf, to go out again whenever you like. Critters walk round them; they're for looking
 at. Click one in Live mode and its card says what turned it up.
@@ -373,7 +373,7 @@ rules can check a treasure was found before it goes down.
 ## Where critters go
 
 A working critter's desk is where it works and thinks: writing, reading files and running commands
-in its checkout all happen there. When its agent uses one of the [crib's tools](./crib-tools.md) or a
+in its checkout all happen there. When its agent uses one of the [town's tools](./town-tools.md) or a
 plugin's, the critter walks to the piece that tool is used at, and the tool waits until it's there:
 the kanban board to move a card, the calendar for Google Calendar, the letterbox for Gmail. It goes to
 the nearest piece of the right kind, or the matching station in the work yard if there's none, and
@@ -393,7 +393,7 @@ middle of one.
 
 ## Hooks
 
-A hook shows something from outside the crib on a piece, such as today's meetings on the calendar.
+A hook shows something from outside the town on a piece, such as today's meetings on the calendar.
 A critter's agent wires it up with whatever else it can reach, such as a calendar, an inbox or a
 build, and records how, so it can look it up again.
 

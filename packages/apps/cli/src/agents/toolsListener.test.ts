@@ -66,7 +66,7 @@ const startBridge = (listener: ToolsListener) => {
 };
 
 describe("listenForTools", () => {
-  it("serves the crib's tools to the bridge an agent starts", async () => {
+  it("serves the town's tools to the bridge an agent starts", async () => {
     const listener = await listen();
     const { bridge, request, exited } = startBridge(listener);
 

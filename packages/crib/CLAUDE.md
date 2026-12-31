@@ -4,7 +4,7 @@
 browser tab of the web app, the terminal app, the desktop app and PunkTown's
 servers. They all work out the same answers
 from the same crib, so this logic lives once, here. See
-`packages/docs/docs/running-a-crib.md` for the design.
+`packages/docs/docs/running-a-town.md` for the design.
 
 It must stay free of browser APIs, React and Three.js, so the CLI and a
 server can import it. It depends only on `@punktown/models`, Firebase's

@@ -48,7 +48,7 @@ export const MergeOnAccept = ({ crib, isOwner, setMergeOnAccept }: MergeOnAccept
           ? "The computer that opened it merges it with gh, the repository's usual way. If GitHub refuses, say for checks still running or a conflict, the work stays accepted and the task says why."
           : "Accepted work's pull request is left open, for someone to merge on GitHub."}
       </p>
-      {!isOwner && <p className="options-panel__note">Only the crib's owner can change this.</p>}
+      {!isOwner && <p className="options-panel__note">Only the town's owner can change this.</p>}
       {failed && (
         <p className="options-panel__note" role="alert">
           Couldn't change whether accepted work is merged. Try again.

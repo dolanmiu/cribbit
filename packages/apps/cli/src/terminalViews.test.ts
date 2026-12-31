@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 describe("a terminal whose critter built a view", () => {
-  it("reads it from the crib's plugins for everyone, without starting an agent", async () => {
+  it("reads it from the town's plugins for everyone, without starting an agent", async () => {
     joinSampleCrib();
     firestore.docs.set("cribs/crib-1/views/letterbox-1", {
       recipe: JSON.stringify({

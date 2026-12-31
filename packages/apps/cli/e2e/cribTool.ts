@@ -14,7 +14,7 @@ export const useCribTools = async (
   const tools = servers.find(({ name }) => name === "punktown");
 
   if (tools === undefined || !("command" in tools)) {
-    return ["I wasn't given the crib's tools."];
+    return ["I wasn't given the town's tools."];
   }
 
   const client = new Client({ name: "scripted", version: "1.0.0" });

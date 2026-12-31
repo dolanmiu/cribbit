@@ -15,7 +15,7 @@ vi.mock(
 
 afterEach(resetFirestore);
 
-describe("the crib store's pet shop", () => {
+describe("the town store's pet shop", () => {
   it("hears plants bought, planted in an aquarium, and returned when it's put away", async () => {
     const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
 

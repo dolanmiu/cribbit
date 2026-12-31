@@ -142,7 +142,7 @@ describe("PieceCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("says when a crib has no critter with an agent to ask", () => {
+  it("says when a town has no critter with an agent to ask", () => {
     render(<Harness agent={false} />);
 
     expect(screen.queryByRole("button", { name: /^Ask/ })).not.toBeInTheDocument();
@@ -302,7 +302,7 @@ describe("PieceCard", () => {
 
     render(<Harness onQueue={onQueue} piece={kanban} />);
 
-    expect(screen.getByText("Kept in the crib")).toBeInTheDocument();
+    expect(screen.getByText("Kept in the town")).toBeInTheDocument();
 
     const address = screen.getByRole("textbox", { name: "Keep it somewhere else, such as Notion" });
 
@@ -362,7 +362,7 @@ describe("PieceCard", () => {
     expect(onQueue).toHaveBeenCalledWith(expect.any(String), copyAgainTitle("kanban"));
   });
 
-  it("says when the crib turned the task down", async () => {
+  it("says when the town turned the task down", async () => {
     render(<Harness onQueue={async () => Promise.reject(new Error("denied"))} />);
 
     fireEvent.click(screen.getByRole("button", { name: /^Ask Pip/ }));

@@ -10,17 +10,17 @@ export type CribChoice =
   /**
    * More than one crib would do, and nothing says which: they're in several
    * and none was named, or the name fits more than one of them. `named` is
-   * what `--crib` said, if anything.
+   * what `--town` said, if anything.
    */
   | {
       readonly kind: "unsure";
       readonly named: string | null;
       readonly cribs: readonly CribListing[];
     }
-  /** `--crib` names none of their cribs. */
+  /** `--town` names none of their cribs. */
   | { readonly kind: "unknown"; readonly named: string; readonly cribs: readonly CribListing[] };
 
-/** The cribs `--crib` could mean: the one with that id, or else those with that name. */
+/** The cribs `--town` could mean: the one with that id, or else those with that name. */
 const cribsNamed = (cribs: readonly CribListing[], named: string): CribListing[] => {
   const byId = cribs.filter(({ cribId }) => cribId === named);
   const wanted = named.trim().toLowerCase();
@@ -31,7 +31,7 @@ const cribsNamed = (cribs: readonly CribListing[], named: string): CribListing[]
 /**
  * The crib this terminal runs. Someone can be in several cribs, their own and
  * those they've been invited into, and the checkout's critter belongs to one
- * of them. `--crib` says which; otherwise their only crib, or the one the
+ * of them. `--town` says which; otherwise their only crib, or the one the
  * checkout's critter already lives in. Anything else is asked rather than
  * guessed, since moving a critter into the wrong crib puts its work in front
  * of the wrong people.

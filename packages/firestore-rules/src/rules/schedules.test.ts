@@ -46,7 +46,7 @@ describe("schedules", () => {
       [cribChildPath(cribId, "leases", "pip")]: { ...newLease("runner-1", uid), since: yesterday },
     });
 
-  it("has whoever runs a critter set when it works, for the whole crib to read", async () => {
+  it("has whoever runs a critter set when it works, for the whole town to read", async () => {
     await seedCrib(environment());
     await runBy(playerUid);
 
