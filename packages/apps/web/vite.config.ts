@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { resolve } from "node:path";
 import { defineConfig, mergeConfig } from "vite";
 
 import { viteBaseConfig } from "@punktown/tooling/vite";
@@ -20,6 +21,13 @@ export default mergeConfig(
     },
     build: {
       outDir: "dist",
+      rolldownOptions: {
+        // The privacy page is a page of its own, so it can be read without the app's script.
+        input: {
+          app: resolve(import.meta.dirname, "index.html"),
+          privacy: resolve(import.meta.dirname, "privacy.html"),
+        },
+      },
     },
   }),
 );

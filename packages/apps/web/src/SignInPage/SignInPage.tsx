@@ -1,6 +1,7 @@
 import type { SignInWindow } from "../account/account";
 import { MeadowNotice, MeadowPage } from "../MeadowBackdrop/MeadowBackdrop";
 import { MeadowCard } from "../MeadowBackdrop/MeadowCard/MeadowCard";
+import { webAddress } from "../services/webAddress";
 
 /**
  * Where signing in has got to, as the page shows it. `unavailable` is a build
@@ -77,6 +78,7 @@ export const SignInPage = ({
         }
         note={note}
         noteTone={status === "failed" ? "error" : undefined}
+        smallPrint={{ label: "Privacy", href: `${webAddress()}/privacy` }}
         title="PunkTown"
       />
     </MeadowPage>

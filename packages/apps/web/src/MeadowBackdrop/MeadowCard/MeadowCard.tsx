@@ -31,6 +31,8 @@ type MeadowCardProps = {
   /** A line under the button saying how things stand; empty keeps its place. */
   note: string;
   noteTone?: "error";
+  /** A page to read before pressing anything, such as what PunkTown keeps about them. */
+  smallPrint?: { readonly label: string; readonly href: string };
 };
 
 const CardButton = ({ action }: { action: MeadowCardAction | MeadowCardGoogleAction }) => {
@@ -54,7 +56,15 @@ const CardButton = ({ action }: { action: MeadowCardAction | MeadowCardGoogleAct
  * pages around the meadow (signing in, connecting a terminal, answering an
  * invite) all speak through one, so they read as the same place.
  */
-export const MeadowCard = ({ title, lede, action, aside, note, noteTone }: MeadowCardProps) => {
+export const MeadowCard = ({
+  title,
+  lede,
+  action,
+  aside,
+  note,
+  noteTone,
+  smallPrint,
+}: MeadowCardProps) => {
   const titleId = useId();
 
   return (
@@ -77,6 +87,16 @@ export const MeadowCard = ({ title, lede, action, aside, note, noteTone }: Meado
       <p className="meadow-card__note" data-tone={noteTone} role="status">
         {note}
       </p>
+      {smallPrint === undefined ? null : (
+        <a
+          className="meadow-card__small-print"
+          href={smallPrint.href}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {smallPrint.label}
+        </a>
+      )}
     </section>
   );
 };

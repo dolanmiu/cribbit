@@ -36,6 +36,8 @@ signed-out play.
   page (`NotifySetting`), kept per device in `localStorage`. It uses the web's
   `Notification`, which the desktop app's notification plugin stands in for
   in its window, without closing or clicks.
+- `privacy.html` (at `/privacy`) is the privacy page, plain HTML with no script,
+  built beside the app. Keep it true: change it with whatever it describes.
 - `src/ConnectPage` (at `/connect`) signs the terminal and the desktop app in.
   Each opens it with the port it listens on and a one-off code, and the desktop
   adds `app=desktop` so the page names it (`appRequest.ts`); the person presses
