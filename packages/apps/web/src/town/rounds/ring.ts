@@ -1,7 +1,7 @@
 import type { Drum } from "@punktown/crib/ground";
 
 import type { Stand } from "../sheet/shapes";
-import type { Sheets, Stuff, Vec3 } from "../sheet/sheet";
+import { litPane, type Sheets, type Stuff, type Vec3 } from "../sheet/sheet";
 import type { CutPiece, Rails } from "../walls/cutTops";
 import { type LedgePlace, ledgeReach, ledgeWave } from "../walls/ledges";
 
@@ -36,6 +36,8 @@ type Ring = {
   readonly isThere?: (facet: number) => boolean;
   /** What to leave out of it, for a door. */
   readonly gaps?: readonly Gap[];
+  /** How brightly it's lit at night, for a ring of glass. */
+  readonly lit?: number;
 };
 
 /** Part of the way round a drum: the angle it's about, and how far it goes either side of that. */
@@ -68,7 +70,7 @@ const clearOf = (stretch: readonly [number, number], gaps: readonly Gap[]) => {
 export const ring = (
   sheets: Sheets,
   drum: Drum,
-  { from, to, stuff, colour, inward = false, isThere = () => true, gaps = [] }: Ring,
+  { from, to, stuff, colour, inward = false, isThere = () => true, gaps = [], lit }: Ring,
 ): void => {
   const [rise, run] = [to.y - from.y, to.radius - from.radius];
   const slant = Math.hypot(rise, run);
@@ -107,7 +109,10 @@ export const ring = (
       colour,
       solid: true,
       normals: turns.map(normalAt),
-      uvs: turns.map((turn, index) => [turn * middle, index < 2 ? low : high]),
+      uvs:
+        lit === undefined
+          ? turns.map((turn, index) => [turn * middle, index < 2 ? low : high])
+          : litPane(lit),
     });
   }
 };
@@ -171,8 +176,9 @@ export const disc = (
   y: number,
   radius: number,
   colour: string,
+  stuff: Stuff = "plain",
 ): void => {
-  sheets.face("plain", {
+  sheets.face(stuff, {
     corners: Array.from({ length: facets }, (_, step) =>
       aboutDrum(drum, (step / facets) * Math.PI * 2, y, radius),
     ),

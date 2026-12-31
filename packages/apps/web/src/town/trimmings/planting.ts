@@ -36,6 +36,9 @@ const grows = [
   { kind: "flowers", upTo: 1 },
 ] as const satisfies readonly { kind: Trimming["kind"]; upTo: number }[];
 
+/** How often there's a rain butt by the end of a wall instead, where the pipe comes down. */
+const butts = 0.12;
+
 /** The foot of a building's wall, some of the way along one side of its plot. */
 const footAt = (grid: TownGrid, town: Town, plot: PlotId, side: Side, share: number): Vec2 => {
   const along = lerp(...sideEnds(grid, plot, side), share);
@@ -79,8 +82,10 @@ export const plantsByWalls = (
               const chance = chanceOf(`plant ${name} ${share}`);
               const kind = grows.find(({ upTo }) => chance <= upTo)?.kind ?? "bush";
 
+              const isButt = share !== 0.5 && chanceOf(`butt ${name} ${share}`) < butts;
+
               return {
-                kind: paved ? "pot" : kind,
+                kind: isButt ? "barrel" : paved ? "pot" : kind,
                 at: footAt(grid, town, plot, side, share),
               };
             });

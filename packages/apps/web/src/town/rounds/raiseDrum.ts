@@ -1,6 +1,6 @@
 import {
   type Block,
-  chanceOf,
+  type Drum,
   drumFront,
   drumOf,
   isBuilt,
@@ -14,14 +14,16 @@ import {
 
 import { wellsOn } from "../floors/wells";
 import { townColours, wallsOf } from "../look/paints";
+import { plantRoof } from "../roofs/roofGarden";
 import { onFloor, roundWall, type Sheets } from "../sheet/sheet";
 import { crownOf, footOf, townSize } from "../size";
 import { cutTops } from "../walls/cutTops";
 import { ledge } from "../walls/ledges";
 import type { Site } from "../walls/raiseWalls";
 import type { Standing } from "../walls/wallRun";
+import { capOver } from "./caps";
 import { aboveDoor, doorCase, fitOnDrum } from "./drumFittings";
-import { raiseCone, raiseCrown, raiseSkirt } from "./drumTops";
+import { raiseCap, raiseCrown, raiseSkirt } from "./drumTops";
 import { cutRound, type Gap, ring, roundLedge } from "./ring";
 
 const { wall, sliver, band, footing } = townSize;
@@ -118,6 +120,13 @@ const roundStoreys = (town: Site["town"], { plot, storey }: Block): Standing => 
 
   return { from, to };
 };
+
+/** The places to plant on top of a keep, a third of the way round from each other. */
+const spotsOn = ({ at, radius }: Drum): Vec2[] =>
+  [0.4, 2.5, 4.6].map((turn) => ({
+    x: at.x + Math.cos(turn) * radius * 0.5,
+    z: at.z + Math.sin(turn) * radius * 0.5,
+  }));
 
 /** Puts up one storey of a round tower or keep, and whatever tops it. */
 export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
@@ -236,8 +245,9 @@ export const raiseDrum = (sheets: Sheets, site: Site, block: Block): void => {
   if (above === null) {
     if (look.battlements) {
       raiseCrown(sheets, drum, look, top);
+      plantRoof(sheets, plot, spotsOn(drum), top);
     } else {
-      raiseCone(sheets, drum, look, top + 0.02, chanceOf(`flag ${plot}`) < 0.7);
+      raiseCap(sheets, drum, look, top + 0.02, capOver(plot));
     }
   } else if (above.round && above !== look) {
     if (look.battlements) {

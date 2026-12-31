@@ -113,7 +113,8 @@
     "raycaster",
     "emissivemap",
     "domutils",
-    "renderkid"
+    "renderkid",
+    "solarpunk"
   ],
   "ignorePaths": [
     "**/dist/**",

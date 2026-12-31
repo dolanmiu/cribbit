@@ -1,0 +1,73 @@
+import type { PunkStyle } from "./punkStyle";
+
+/**
+ * A town that runs on sun, wind and rain and has let its garden have the run
+ * of it: sunlit plaster under verdigris, copper and turf, with leaves over
+ * every edge, in clear golden light over a turquoise sea.
+ */
+export const solarpunk: PunkStyle = {
+  name: "Solarpunk",
+  paints: {
+    teal: { label: "Teal", wall: "#58bdb6", roof: "#d0804f", wood: "#f6d98a" },
+    sunflower: { label: "Sunflower", wall: "#f6cd62", roof: "#3f9c88", wood: "#2f7f78" },
+    cream: { label: "Cream", wall: "#f2e4c4", roof: "#52ae93", wood: "#c9764a" },
+    poppy: { label: "Poppy", wall: "#e46f55", roof: "#3b8296", wood: "#f7e6c0" },
+    bluebell: { label: "Bluebell", wall: "#7ba4e0", roof: "#dc9556", wood: "#fbf0d4" },
+    apricot: { label: "Apricot", wall: "#f3a765", roof: "#4a8fa6", wood: "#8b4a35" },
+    mint: { label: "Mint", wall: "#7fcc9b", roof: "#cf7348", wood: "#fbe9b8" },
+    berry: { label: "Berry", wall: "#cc6787", roof: "#dba748", wood: "#f8dca4" },
+    blush: { label: "Blush", wall: "#f3c3a1", roof: "#4aa78d", wood: "#3f8780" },
+    stone: { label: "Stone", wall: "#dccfae", roof: "#c27a4c", wood: "#4f8a72" },
+  },
+  colours: {
+    trim: "#fbf1d6",
+    footing: "#b3ab90",
+    glass: "#7fcbd2",
+    plaster: "#f3e8cd",
+    timber: "#8a5938",
+    floor: "#dcb27c",
+    paving: "#dccba8",
+    quay: "#a9a88c",
+    quayFoot: "#7c9184",
+    quayBand: "#d59a45",
+    quayWalk: "#dfcfab",
+    planks: "#cf9c62",
+    piles: "#8f6242",
+    grass: "#96c556",
+    turf: "#74b548",
+    battlement: "#cbbd98",
+    chimney: "#c9805c",
+    pots: "#9c5a42",
+    iron: "#2c5b55",
+    gold: "#f4bf4a",
+    lamplight: "#ffd982",
+    leaf: "#58a94f",
+    leaves: ["#58a94f", "#3f9152", "#86c24d", "#ef93ae", "#f3b84f"],
+    soil: "#8a6248",
+    blooms: ["#ef6f5e", "#f9d05a", "#fdf6e6", "#9f86dc", "#f28fb2"],
+    flags: ["#e9764c", "#f6c64f", "#2f9d92", "#fdf3da", "#ef93ae"],
+    panels: ["#2d64b4", "#1f83a4"],
+    copper: "#c8794a",
+    glasshouse: "#a5e2d6",
+    enamel: "#fdf7e8",
+  },
+  habits: {
+    livingRoofs: 0.5,
+    panels: 0.72,
+    vents: 0.55,
+    domes: 0.72,
+    glassDomes: 0.42,
+    windWheels: 0.68,
+    climbers: 0.62,
+    roofGardens: 0.8,
+    lanterns: 0.5,
+  },
+  day: {
+    sky: "#a3d6d2",
+    surround: "#36a2a4",
+    ambient: "#dcebea",
+    ambientIntensity: 1.08,
+    sun: "#fff0c8",
+    sunIntensity: 1.9,
+  },
+};

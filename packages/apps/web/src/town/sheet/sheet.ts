@@ -18,6 +18,8 @@ export const stuffs = [
   "plain",
   "glass",
   "grass",
+  "turf",
+  "panels",
   "paving",
   "boards",
   "cut",

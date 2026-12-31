@@ -3,6 +3,7 @@ import { Fog } from "three";
 
 import { meadowLot, type Town } from "@punktown/crib/ground";
 
+import { sunStands } from "../../sunStands";
 import { Sea } from "../Sea/Sea";
 import { Sky } from "../Sky/Sky";
 import { useDaylight } from "./useDaylight";
@@ -48,7 +49,7 @@ export const Daylight = ({ timeZone, town }: DaylightProps) => {
         color={light.sun}
         intensity={light.sunIntensity}
         name="sunlight"
-        position={[-6, 14, 9]}
+        position={sunStands}
         shadow-camera-bottom={-shadowReach}
         shadow-camera-far={45}
         shadow-camera-left={-shadowReach}

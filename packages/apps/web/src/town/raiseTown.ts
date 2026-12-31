@@ -9,7 +9,6 @@ import {
   isDry,
   isLand,
   isPaved,
-  lookAt,
   mostStoreys,
   type PlotId,
   type Side,
@@ -23,17 +22,16 @@ import { raiseFlights } from "./floors/raiseFlight";
 import { raiseFloor } from "./floors/raiseFloor";
 import { raiseLand } from "./land/raiseLand";
 import { isPier, raisePiers } from "./land/raisePiers";
-import { paintLooks } from "./look/paints";
 import { runsRound, sideKey } from "./outline";
 import { raiseFlatTop } from "./roofs/battlements";
-import { chimneyPlot, raiseChimney, smokeFrom } from "./roofs/chimneys";
+import { chimneyPlot, isVent, raiseChimney, smokeFrom } from "./roofs/chimneys";
 import { dormerOver, isBay } from "./roofs/dormers";
-import { raiseFlag } from "./roofs/flag";
+import { mastOver, raiseMast, wheelOn, type WindWheel } from "./roofs/masts";
 import { raiseRoof } from "./roofs/raiseRoof";
 import { type RoofPatch, roofPatches, shapeRoof } from "./roofs/roofLattice";
 import { raiseDrum } from "./rounds/raiseDrum";
 import { type FinishedSheets, type Sheets, startSheets, type Vec3 } from "./sheet/sheet";
-import { footOf, townSize } from "./size";
+import { footOf } from "./size";
 import { type Bunting, buntingIn, hangBunting } from "./trimmings/bunting";
 import { plantTrimming, type Trimming, trimmingsIn } from "./trimmings/greenery";
 import { raiseArches } from "./walls/arches";
@@ -58,10 +56,9 @@ export type Building = {
   readonly raise: () => FinishedSheets;
   /** The tops of its chimneys that have a fire lit under them. */
   readonly smoking: readonly Vec3[];
+  /** The wind wheels turning over it. */
+  readonly turning: readonly WindWheel[];
 };
-
-/** How far over the top of its walls a spire comes to its point. */
-const spireTop = townSize.roof.lift + townSize.roof.spire;
 
 /** How many chimneys have a fire lit under them. */
 const fireLit = 0.6;
@@ -119,6 +116,7 @@ const planted = (trimmings: readonly Trimming[]): Building => ({
   id: "trimmings",
   opensWith: [],
   smoking: [],
+  turning: [],
   key: trimmings.map(({ kind, at }) => `${kind} ${at.x.toFixed(2)} ${at.z.toFixed(2)}`).join(";"),
   raise: () =>
     raised((sheets) => {
@@ -206,6 +204,11 @@ export const planTown = (
     raiseFlatTop(sheets, site, block);
 
     const patch = patchOver(block);
+    const mast = mastOver(grid, town, block, patch);
+
+    if (mast !== null) {
+      raiseMast(sheets, mast);
+    }
 
     if (patch === undefined) {
       return;
@@ -213,18 +216,10 @@ export const planTown = (
 
     const roof = shaped(patch);
     const own = roof.get(plot);
-    const look = lookAt(town, plot, storey);
 
     raiseRoof(sheets, site, patch, roof, plot);
 
-    if (patch.spire && look !== null) {
-      raiseFlag(
-        sheets,
-        grid.plots[plot].middle,
-        footOf(storey + 1) + spireTop,
-        paintLooks[look.paint].wall,
-      );
-    } else if (own !== undefined && chimneyPlot(patch) === plot) {
+    if (own !== undefined && chimneyPlot(patch) === plot) {
       raiseChimney(sheets, grid, patch, own, plot);
     }
   };
@@ -236,6 +231,7 @@ export const planTown = (
       id,
       opensWith: [],
       smoking: [],
+      turning: [],
       key: plots
         .map(({ id: plot, beside }) => {
           const about = [plot, ...beside].map(
@@ -265,9 +261,17 @@ export const planTown = (
         return plot === null ||
           roof === undefined ||
           !plots.includes(plot) ||
+          isVent(patch) ||
           chanceOf(`fire ${plot}`) > fireLit
           ? []
           : [smokeFrom(grid, patch, roof, plot)];
+      }),
+      turning: plots.flatMap((plot) => {
+        const top = { plot, storey: heightOf(town, plot) - 1 };
+        const mast = mastOver(grid, town, top, patchOver(top));
+        const wheel = mast === null ? null : wheelOn(mast);
+
+        return wheel === null ? [] : [wheel];
       }),
       key: roundAbout(grid, plots)
         .map((plot) => {
@@ -297,6 +301,7 @@ export const planTown = (
       id: `bunting ${bunting.over}`,
       opensWith: bunting.between.map(buildingOf),
       smoking: [],
+      turning: [],
       key: `${bunting.side} ${bunting.storey}`,
       raise: () => raised((sheets) => hangBunting(sheets, grid, bunting)),
     })),

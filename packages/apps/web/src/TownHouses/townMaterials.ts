@@ -68,10 +68,12 @@ totalEmissiveRadiance += vec3(1.0, 0.62, 0.22) * 0.95 * dark * vLit;`,
 
 /**
  * What's behind a face, seen only as the cut goes through what it's on: rafters
- * and boards under tiles, and plaster or a fresh cut inside anything else.
+ * and boards under tiles or turf, and plaster or a fresh cut inside anything else.
  */
 const withLining = (shader: WebGLProgramParametersWithUniforms, stuff: Stuff): void => {
-  const { r, g, b } = new Color(stuff === "tiles" ? townColours.timber : townColours.plaster);
+  const { r, g, b } = new Color(
+    stuff === "tiles" || stuff === "turf" ? townColours.timber : townColours.plaster,
+  );
 
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <lights_toon_fragment>",
@@ -97,6 +99,8 @@ const patterns: Partial<Readonly<Record<Stuff, PatternName>>> = {
   stone: "quayStone",
   tiles: "tiles",
   grass: "grass",
+  turf: "grass",
+  panels: "cells",
   paving: "paving",
   boards: "boards",
 };

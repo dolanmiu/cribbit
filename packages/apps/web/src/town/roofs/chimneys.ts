@@ -1,10 +1,12 @@
 import { chanceOf, lerp, type PlotId, type TownGrid } from "@punktown/crib/ground";
 
-import { townColours } from "../look/paints";
+import { townColours, townHabits } from "../look/paints";
 import { box, type Stand } from "../sheet/shapes";
 import type { Sheets, Vec3 } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
+import { speaksFor } from "./roofCover";
 import type { RoofPatch, RoofPlot } from "./roofLattice";
+import { raiseVent } from "./vents";
 
 /** How far a stack and its pots stand over the ridge beside it. */
 const over = { stack: 0.24, pots: 0.39 } as const;
@@ -20,11 +22,18 @@ export const chimneyPlot = ({ plots, spire, storey }: RoofPatch): PlotId | null 
       );
 };
 
+/** Whether what a roof has is only a vent, with no fire under it and so no smoke. */
+export const isVent = (patch: RoofPatch): boolean =>
+  chanceOf(`vent ${patch.storey} ${speaksFor(patch)}`) < townHabits.vents;
+
+/** Which corner of its plot a chimney stands down towards. */
+export const stackCorner = ({ corners }: RoofPlot): number => corners.indexOf(Math.min(...corners));
+
 /** The foot of a chimney's stack on the ground's plan, partway down a slope of its roof. */
-const stackOf = (grid: TownGrid, { corners }: RoofPlot, plot: PlotId) => {
+const stackOf = (grid: TownGrid, roof: RoofPlot, plot: PlotId) => {
   const { middle, corners: points } = grid.plots[plot];
 
-  return lerp(middle, grid.points[points[corners.indexOf(Math.min(...corners))]], 0.42);
+  return lerp(middle, grid.points[points[stackCorner(roof)]], 0.42);
 };
 
 const eavesOf = ({ storey }: RoofPatch) => footOf(storey + 1) + townSize.roof.lift;
@@ -36,7 +45,7 @@ export const smokeFrom = (grid: TownGrid, patch: RoofPatch, roof: RoofPlot, plot
   return [x, eavesOf(patch) + roof.centre + over.pots, z];
 };
 
-/** A brick stack partway down a slope, tall enough to clear the ridge. */
+/** A brick stack partway down a slope, or a vent, tall enough to clear the ridge. */
 export const raiseChimney = (
   sheets: Sheets,
   grid: TownGrid,
@@ -52,6 +61,12 @@ export const raiseChimney = (
   const top = eavesOf(patch);
   const high = top + roof.centre + over.stack;
   const about = (size: number): [number, number] => [-size, size];
+
+  if (isVent(patch)) {
+    raiseVent(sheets, stand.at, top - 0.05, top + roof.centre + over.pots);
+
+    return;
+  }
 
   box(sheets, stand, {
     along: about(0.12),

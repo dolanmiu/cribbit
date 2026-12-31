@@ -468,8 +468,18 @@ which turns its line green too) and the form to offer another, and
 
 ## Scene
 
-The look is Townscaper's: an inked village in a mirrored sea. `DESIGN.md` says
-what it should look like; this is how it's made.
+The look is Townscaper's, gone solarpunk: an inked village in a mirrored sea.
+`DESIGN.md` says what it should look like; this is how it's made.
+
+- `src/punk` is the kind of punk a town is. A `PunkStyle` is all data: the
+  paints, the materials' colours, broad daylight, and how often a town does each
+  thing it does by itself (`habits`: turf roofs, panels, domes, wind wheels).
+  `solarpunk` is the only one, and `townStyle` says it's the one in force. For
+  another, write a second `PunkStyle` and point `townStyle` at it. Code in
+  `src/town` reads `paintLooks`, `townColours` and `townHabits` from
+  `town/look/paints`, and never names a colour or a style itself. A habit at 0
+  turns its rule off; a part no style has yet is a new rule, with a habit of its
+  own. Nothing about the style is stored with a town.
 
 - `src/InkedPicture` takes over drawing each canvas. It draws the scene to a
   picture with its depths, then inks the edges, mirrors the village in the sea
@@ -528,7 +538,9 @@ is pure and the scene is a thin event source:
   material. `outline` and `walls/wallLines` find the runs of wall,
   `walls/facades` what's fitted where, `walls/timbered` which storeys are
   timber, `walls/arches` what holds things up, `roofs/roofLattice` the shape of
-  a roof from its outline, `roofs/dormers` the windows up through it, `rounds`
+  a roof from its outline, `roofs/roofCover` what it's laid with, `roofs/dormers`
+  the windows up through it, `roofs/solarPanels` which slopes face the sun
+  (`sunStands`), `roofs/masts` what turns or flies from the top, `rounds`
   the towers, `land` the shore and piers, and `trimmings` what's hung and
   planted about. Anything that looks chosen comes from `chanceOf` a plot's own
   name, never `Math.random`, or two screens would show different towns.

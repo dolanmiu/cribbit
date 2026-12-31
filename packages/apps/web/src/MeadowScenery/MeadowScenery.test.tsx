@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { emptyTown } from "@punktown/crib/ground";
 
+import { solarpunk } from "../punk/solarpunk";
 import { named } from "../sceneQueries.test-utils";
 import { MeadowScenery } from "./MeadowScenery";
 
@@ -33,7 +34,7 @@ describe("MeadowScenery", () => {
       return (renderer.scene.find(named("sunlight")).instance as DirectionalLight).intensity;
     };
 
-    expect(await sunlightIn("Europe/London")).toBe(1.8);
+    expect(await sunlightIn("Europe/London")).toBe(solarpunk.day.sunIntensity);
     expect(await sunlightIn("Asia/Tokyo")).toBe(0.8);
   });
 

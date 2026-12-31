@@ -1,4 +1,5 @@
 import type { Sheets, Uv, Vec3 } from "../sheet/sheet";
+import type { RoofCover } from "./roofCover";
 
 /**
  * Where a slope's corners are on its tiles: courses level with the eaves, and
@@ -20,7 +21,11 @@ export const tiled = (corners: readonly Vec3[]): Uv[] => {
   return corners.map(([x, y, z]) => [x * across[0] + z * across[1], y / steep]);
 };
 
-/** A flat piece of roof, tiled in level courses. */
-export const slope = (sheets: Sheets, corners: readonly Vec3[], colour: string): void => {
-  sheets.face("tiles", { corners, facing: [0, 1, 0], colour, uvs: tiled(corners), solid: true });
+/** A flat piece of roof, laid in level courses if it's tiled. */
+export const slope = (
+  sheets: Sheets,
+  corners: readonly Vec3[],
+  { stuff, colour }: RoofCover,
+): void => {
+  sheets.face(stuff, { corners, facing: [0, 1, 0], colour, uvs: tiled(corners), solid: true });
 };
