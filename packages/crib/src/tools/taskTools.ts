@@ -105,7 +105,7 @@ export const registerTaskTools = (server: McpServer, context: TaskToolsContext):
     {
       title: "List the household's critters",
       description:
-        "Lists the critters in the household's PunkTown crib, each the agent of one checkout: its " +
+        "Lists the critters in the household's town in PunkTown, each the agent of one checkout: its " +
         "id, its name (usually its checkout's folder), what it's there for if anyone has said, " +
         "who it works for and manages, whether it takes tasks, whose computer " +
         "runs it now (null when nobody's does, so its tasks wait), its status, what it's " +

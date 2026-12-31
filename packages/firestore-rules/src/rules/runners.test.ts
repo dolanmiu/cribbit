@@ -27,7 +27,7 @@ const gone = runnerSettings.staleAfterSeconds + 30;
 describe("runners", () => {
   const environment = useRulesTestEnvironment();
 
-  it("lets a member start running the crib on their own computer, stamped by the server", async () => {
+  it("lets a member start running the town on their own computer, stamped by the server", async () => {
     await seedCrib(environment());
     const player = signedInAs(environment(), playerUid).firestore();
     const stranger = signedInAs(environment(), strangerUid).firestore();

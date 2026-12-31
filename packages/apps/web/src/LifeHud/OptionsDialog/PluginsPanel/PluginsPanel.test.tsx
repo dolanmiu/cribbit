@@ -141,7 +141,7 @@ describe("PluginsPanel", () => {
     await user.type(screen.getByRole("textbox", { name: "Name (optional)" }), "Google Calendar");
     expect(usedAt).toHaveValue("calendar");
     expect(usedAt).toHaveAccessibleDescription(
-      "Your crib has no calendar yet. Critters can use this once you buy one in Buy mode.",
+      "Your town has no calendar yet. Critters can use this once you buy one in Buy mode.",
     );
 
     await user.selectOptions(usedAt, "bookshelf");

@@ -41,7 +41,7 @@ const withMochi = () => {
 };
 
 describe("a runner feeding a pet", () => {
-  it("hears the crib's pets and what it has in for them", () => {
+  it("hears the town's pets and what it has in for them", () => {
     withMochi();
     const seen: RunningCrib[] = [];
 
@@ -66,7 +66,7 @@ describe("a runner feeding a pet", () => {
     expect(seen.at(-1)?.petStock).toEqual({ "tuna-tin": 2, eelgrass: 1 });
   });
 
-  it("gives it a meal from the crib's supplies in one write, once", async () => {
+  it("gives it a meal from the town's supplies in one write, once", async () => {
     withMochi();
     const writes = createRunnerWrites(db);
     const meal = {

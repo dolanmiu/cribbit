@@ -75,7 +75,7 @@ export const viewGuide = (kind: FurnitureKind): string => {
 
   return `# Building a view
 
-A view shows what a plugin holds on a piece of furniture, for everyone in the crib. You build it
+A view shows what a plugin holds on a piece of furniture, for everyone in the town. You build it
 once, as a recipe: which of the plugins' tools to call (sources), and how to turn what they answer
 into blocks. From then on it's read every few minutes with no agent, so the recipe has to work on
 answers you haven't seen.

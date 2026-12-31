@@ -71,7 +71,7 @@ describe("consults", () => {
     });
   });
 
-  it("has only whoever runs a critter ask for it, for the whole crib to hear", async () => {
+  it("has only whoever runs a critter ask for it, for the whole town to hear", async () => {
     await assertFails(setDoc(as(playerUid), asking(playerUid)));
     await assertSucceeds(setDoc(as(ownerUid), asking(ownerUid)));
 
@@ -125,7 +125,7 @@ describe("consults", () => {
     );
   });
 
-  it("lets anyone in the crib clear one away, and nobody else", async () => {
+  it("lets anyone in the town clear one away, and nobody else", async () => {
     await asked({ over: true });
 
     await assertFails(deleteDoc(as(strangerUid)));

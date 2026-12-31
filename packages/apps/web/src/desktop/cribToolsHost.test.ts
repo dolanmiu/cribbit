@@ -95,7 +95,7 @@ describe("hostTools", () => {
     ]);
   });
 
-  it("serves the crib's tools to each agent the desktop app lets in", async () => {
+  it("serves the town's tools to each agent the desktop app lets in", async () => {
     const door = openDoor();
 
     await hostTools("punktown", echoTools);

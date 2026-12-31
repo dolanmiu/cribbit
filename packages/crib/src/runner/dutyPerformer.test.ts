@@ -76,7 +76,7 @@ describe("createDutyPerformer", () => {
     expect(duties()).toEqual(["claim", "claim", "claim"]);
   });
 
-  it("joins a crib it is not in yet, writing on behalf of its runner", () => {
+  it("joins a town it is not in yet, writing on behalf of its runner", () => {
     const writes = heldWrites();
 
     createDutyPerformer(writes, "crib-1", runner)(sampleCrib(), Date.now());

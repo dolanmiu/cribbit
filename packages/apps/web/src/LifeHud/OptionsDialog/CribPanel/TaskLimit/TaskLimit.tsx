@@ -75,7 +75,7 @@ export const TaskLimit = ({ crib, isOwner, setTaskLimit }: TaskLimitProps) => {
           ? "A task runs until its agent finishes, or someone stops it."
           : `A task still running after ${durationOf(limit)} stops, and fails saying why. Time its agent spends waiting on someone's answer doesn't count.`}
       </p>
-      {!isOwner && <p className="options-panel__note">Only the crib's owner can change this.</p>}
+      {!isOwner && <p className="options-panel__note">Only the town's owner can change this.</p>}
       {failed && (
         <p className="options-panel__note" role="alert">
           Couldn't change how long a task may run. Try again.

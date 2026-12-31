@@ -133,7 +133,7 @@ describe("App", () => {
 
     act(() => restore(null));
 
-    expect(screen.getByText(/Someone has asked you into their crib/)).toBeInTheDocument();
+    expect(screen.getByText(/Someone has asked you into their town/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
     await act(async () => finishSignIn(pip));
@@ -152,7 +152,7 @@ describe("App", () => {
     expect(window.location.pathname).toBe("/");
   });
 
-  it("opens their own crib when they turn an invite down for now", async () => {
+  it("opens their own town when they turn an invite down for now", async () => {
     const { restore, user, cribs, people } = renderApp(`/join/${cloversInvite.code}`);
 
     act(() => restore(pip));

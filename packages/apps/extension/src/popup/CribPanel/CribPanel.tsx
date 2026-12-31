@@ -21,15 +21,15 @@ export const CribPanel = ({ backend, uid }: CribPanelProps) => {
 
   return (
     <div className="crib-panel">
-      {choice.kind === "loading" && <p className="crib-panel__note">Finding your cribs…</p>}
+      {choice.kind === "loading" && <p className="crib-panel__note">Finding your towns…</p>}
       {choice.kind === "failed" && (
         <p className="crib-panel__note" role="alert">
-          Your cribs didn't load. Check you're online, then open PunkTown again.
+          Your towns didn't load. Check you're online, then open PunkTown again.
         </p>
       )}
       {choice.kind === "chosen" && choice.cribId === null && (
         <p className="crib-panel__note">
-          You're not in a crib yet. Open the meadow to start one, or ask for an invite.
+          You're not in a town yet. Open the meadow to start one, or ask for an invite.
         </p>
       )}
       {choice.kind === "chosen" && choice.cribId !== null && (

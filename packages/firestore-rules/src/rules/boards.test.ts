@@ -59,7 +59,7 @@ const seedBoard = async (environment: Parameters<typeof seed>[0]): Promise<void>
 describe("kanban boards", () => {
   const environment = useRulesTestEnvironment();
 
-  it("lays out a board standing in the crib, in a few short names", async () => {
+  it("lays out a board standing in the town, in a few short names", async () => {
     await seedBoard(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const ref = doc(db, cribChildPath(cribId, "boards", "kanban"));
@@ -86,7 +86,7 @@ describe("kanban boards", () => {
     );
   });
 
-  it("keeps cards on a board standing in the crib, stamped with who wrote them", async () => {
+  it("keeps cards on a board standing in the town, stamped with who wrote them", async () => {
     await seedBoard(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const ref = doc(db, cribChildPath(cribId, "cards", "c1"));

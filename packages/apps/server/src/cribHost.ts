@@ -43,7 +43,7 @@ export const createCribHost = ({ run, retryAfterMs, log }: CribHostOptions): Cri
   let stopped = false;
 
   const stopRunning = (crib: Running): void => {
-    crib.stop().catch((error: unknown) => log(`Couldn't leave a crib: ${reasonOf(error)}`));
+    crib.stop().catch((error: unknown) => log(`Couldn't leave a town: ${reasonOf(error)}`));
   };
 
   const fail = (cribId: string, crib: Running, error: unknown): void => {
@@ -53,7 +53,7 @@ export const createCribHost = ({ run, retryAfterMs, log }: CribHostOptions): Cri
     }
 
     crib.failed = true;
-    log(`Crib ${cribId} stopped running: ${reasonOf(error)}`);
+    log(`Town ${cribId} stopped running: ${reasonOf(error)}`);
 
     if (running.get(cribId) === crib) {
       running.delete(cribId);
@@ -75,7 +75,7 @@ export const createCribHost = ({ run, retryAfterMs, log }: CribHostOptions): Cri
   const start = (cribId: string): void => {
     const crib: Running = { stop: async () => {}, failed: false };
 
-    log(`Running crib ${cribId}`);
+    log(`Running town ${cribId}`);
     running.set(cribId, crib);
     crib.stop = run(cribId, (error) => fail(cribId, crib, error));
 
@@ -92,7 +92,7 @@ export const createCribHost = ({ run, retryAfterMs, log }: CribHostOptions): Cri
 
     for (const [cribId, crib] of running) {
       if (!wanted.has(cribId)) {
-        log(`Crib ${cribId} is no longer hosted`);
+        log(`Town ${cribId} is no longer hosted`);
         running.delete(cribId);
         stopRunning(crib);
       }
@@ -102,7 +102,7 @@ export const createCribHost = ({ run, retryAfterMs, log }: CribHostOptions): Cri
     // list of hosted cribs catches up, so it is waiting to be tried again.
     for (const [cribId, timer] of retries) {
       if (!wanted.has(cribId)) {
-        log(`Crib ${cribId} is no longer hosted`);
+        log(`Town ${cribId} is no longer hosted`);
         clearTimeout(timer);
         retries.delete(cribId);
       }

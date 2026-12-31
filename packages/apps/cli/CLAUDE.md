@@ -17,7 +17,7 @@ Three.js into the CLI.
   `terminalSession.ts` runs the terminal from start to finish as a list of
   `TerminalStep`s: sign in, choose the crib, move in, queue the task it was
   given, run. Someone can be in several cribs, so `crib/chooseCrib` picks the
-  one `--crib` names, their only one, or the one the checkout's critter
+  one `--town` names, their only one, or the one the checkout's critter
   already lives in, and otherwise stops at `whichCrib`, listing them, rather
   than guess. `punktown plugins` reads the plugins of every crib they're in,
   since a sign-in belongs to a plugin's address, not to a crib. Everything it reaches outside itself comes in as

@@ -104,7 +104,7 @@ const withCat = async (environment: Parameters<typeof seed>[0]): Promise<void> =
   });
 };
 
-describe("the crib's pets", () => {
+describe("the town's pets", () => {
   const environment = useRulesTestEnvironment();
 
   it("lets any member adopt a pet in a coat its kind comes in, paid for by the same write", async () => {
@@ -136,7 +136,7 @@ describe("the crib's pets", () => {
     await assertFails(updateDoc(doc(player, petPath), { ...renamed, fedAt: 900 }));
   });
 
-  it("feeds a pet only one meal of its own food, taken from the crib's supplies", async () => {
+  it("feeds a pet only one meal of its own food, taken from the town's supplies", async () => {
     await withCat(environment());
     const player = signedInAs(environment(), playerUid).firestore();
 

@@ -43,7 +43,7 @@ const plan = (updatedBy: string): Record<string, unknown> => ({
   updatedAt: serverTimestamp(),
 });
 
-describe("what a crib holds", () => {
+describe("what a town holds", () => {
   const environment = useRulesTestEnvironment();
 
   it("lets every member keep the critters, and nobody else see them", async () => {
@@ -101,7 +101,7 @@ describe("what a crib holds", () => {
     await assertSucceeds(updateDoc(old, { name: "Moss", home: null }));
   });
 
-  it("keeps one plan per crib, signed by whoever last built", async () => {
+  it("keeps one plan per town, signed by whoever last built", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const main = doc(db, cribChildPath(cribId, "plans", mainPlanId));
@@ -260,7 +260,7 @@ describe("what a crib holds", () => {
     await assertFails(elsewhere({ leftBy: strangerUid }));
     await assertSucceeds(deleteDoc(ref));
   });
-  it("keeps the crib's plugins, at secure addresses or on the player's own computer", async () => {
+  it("keeps the town's plugins, at secure addresses or on the player's own computer", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const stranger = signedInAs(environment(), strangerUid).firestore();

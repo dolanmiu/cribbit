@@ -177,7 +177,7 @@ describe("createErrands", () => {
     const { errands, use, last } = await atWork();
     const work = vi.fn(async () => "done");
     const why =
-      "No calendar stands in the crib: the household buys one in the meadow, in Buy mode.";
+      "No calendar stands in the town: the household buys one in the meadow, in Buy mode.";
 
     expect(errands.whyNot({ kind: "calendar" })).toBe(why);
     expect(errands.whyNot({ kind: "letterbox" })).toBeNull();

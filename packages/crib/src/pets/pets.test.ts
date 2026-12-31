@@ -34,7 +34,7 @@ describe("a pet's needs", () => {
 });
 
 describe("what a pet eats", () => {
-  it("eats only what the crib has in for its kind, and nothing without any", () => {
+  it("eats only what the town has in for its kind, and nothing without any", () => {
     const stock = { "tuna-tin": 2, "dog-kibble": 4, "yarn-ball": 1 };
 
     expect(mealFor(mochi, stock, 900)).toBe("tuna-tin");
@@ -44,7 +44,7 @@ describe("what a pet eats", () => {
     expect(toysOwned(stock, "dog")).toEqual([]);
   });
 
-  it("suggests a name for a new pet that nobody in the crib has", () => {
+  it("suggests a name for a new pet that nobody in the town has", () => {
     expect(suggestedPetName([], "dog")).toBe("Bean");
     expect(suggestedPetName([{ name: "Mochi" }, { name: "Pepper" }], "cat")).toBe("Miso");
   });

@@ -9,7 +9,7 @@ import { outOf, plotAt, sideEnds, sides } from "./townGrid";
 const { plots, points } = meadowGrid;
 
 describe("meadowGrid", () => {
-  it("never moves, since every crib's houses are stored by its plots", () => {
+  it("never moves, since every town's houses are stored by its plots", () => {
     const places = plots.map(({ middle }) => `${middle.x.toFixed(4)},${middle.z.toFixed(4)}`);
 
     expect(plots).toHaveLength(283);

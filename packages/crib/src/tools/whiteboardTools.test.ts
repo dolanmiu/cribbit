@@ -48,7 +48,7 @@ const connect = async (furniture: readonly StandingPiece[]) => {
 const flow = "flowchart LR\n  Web --> Firestore\n  CLI --> Firestore";
 
 describe("the whiteboard tools", () => {
-  it("draws diagrams on the crib's only whiteboard, redraws and erases them", async () => {
+  it("draws diagrams on the town's only whiteboard, redraws and erases them", async () => {
     const { text } = await connect([
       piece("board", "whiteboard"),
       piece("cabinet", "filing-cabinet"),
@@ -85,7 +85,7 @@ describe("the whiteboard tools", () => {
     const none = await connect([piece("cabinet", "filing-cabinet")]);
 
     expect(await none.text("draw_diagram", { title: "Flow", mermaid: flow })).toBe(
-      "No whiteboard stands in the crib: the household buys one in the meadow, in Buy mode.",
+      "No whiteboard stands in the town: the household buys one in the meadow, in Buy mode.",
     );
 
     const { text, sheets } = await connect([piece("board", "whiteboard")]);

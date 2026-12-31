@@ -34,7 +34,7 @@ const place = (id: string, kind: string): void => {
 };
 
 describe("createFurnishingsStore", () => {
-  it("reads what stands in the crib and what its hooks show, leaving out kinds it doesn't know", async () => {
+  it("reads what stands in the town and what its hooks show, leaving out kinds it doesn't know", async () => {
     const store = createFurnishingsStore(db);
 
     place("cal", "calendar");
@@ -100,7 +100,7 @@ describe("createFurnishingsStore", () => {
     expect(firestore.docs.has("cribs/crib-1/tanks/tank")).toBe(false);
   });
 
-  it("gives a piece's price back as it's put away, starting a purse a crib has yet to keep", async () => {
+  it("gives a piece's price back as it's put away, starting a purse a town has yet to keep", async () => {
     const store = createFurnishingsStore(db);
     const purse = "cribs/crib-1/purses/main";
 

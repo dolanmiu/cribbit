@@ -137,7 +137,7 @@ export const OptionsDialog = ({
             </TabsTrigger>
             <TabsTrigger className="options-dialog__tab" value="crib">
               <CribIcon />
-              <span className="options-dialog__tab-label">Crib</span>
+              <span className="options-dialog__tab-label">Town</span>
             </TabsTrigger>
             <TabsTrigger className="options-dialog__tab" value="people">
               <PeopleIcon />

@@ -11,10 +11,10 @@ describe("deliveryLine", () => {
 
   it("says where the acorns ran out, and what came before then", () => {
     expect(deliveryLine({ delivered: { milk: 1 }, refused: "chicken" })).toBe(
-      "Delivered! 1 grocery put away in the fridge. The crib ran short of acorns at the chicken, so the rest is still in the basket.",
+      "Delivered! 1 grocery put away in the fridge. The town ran short of acorns at the chicken, so the rest is still in the basket.",
     );
     expect(deliveryLine({ delivered: {}, refused: "rice" })).toBe(
-      "The crib ran short of acorns at the rice, so the rest is still in the basket.",
+      "The town ran short of acorns at the rice, so the rest is still in the basket.",
     );
   });
 });
@@ -35,9 +35,9 @@ describe("hitchLines", () => {
         lines,
       ),
     ).toEqual([
-      "That's 1 acorn more than the crib has.",
+      "That's 1 acorn more than the town has.",
       "2 things more than the fridge has room for.",
-      "Nothing to keep things frozen in: put a freezer in the crib first.",
+      "Nothing to keep things frozen in: put a freezer in the town first.",
     ]);
   });
 });

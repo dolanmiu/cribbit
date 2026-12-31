@@ -189,7 +189,7 @@ describe("a shared job that ends early", () => {
     expect(askToStop).toHaveBeenCalledExactlyOnceWith("crib-1", "gas", runner.uid);
   });
 
-  it("carries on after the terminal running it stops, since the crib has all of it", async () => {
+  it("carries on after the terminal running it stops, since the town has all of it", async () => {
     const { taskRunner, runs, states, end } = startRunner();
 
     taskRunner.look(showing(job(2, { state: "active", session }), gas({ state: "active" })));

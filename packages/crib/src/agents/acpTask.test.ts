@@ -183,7 +183,7 @@ describe("runAcpTask", () => {
     expect(prompts[1]).toContain("Leave the tests alone");
   });
 
-  it("gives the agent the crib's tools for the task", async () => {
+  it("gives the agent the town's tools for the task", async () => {
     const { given } = task();
     const opened = vi.fn();
     const withTools = agent({ name: "tools" })
@@ -200,7 +200,7 @@ describe("runAcpTask", () => {
     expect(opened).toHaveBeenCalledWith({ cwd: "/work/burrow", mcpServers: [cribTools] });
   });
 
-  it("gives the crib's plugins only to an agent that can reach remote servers", async () => {
+  it("gives the town's plugins only to an agent that can reach remote servers", async () => {
     const linear = {
       type: "http" as const,
       name: "Linear",

@@ -67,7 +67,7 @@ const seedHosted = async (
 describe("PunkTown's server", () => {
   const environment = useRulesTestEnvironment();
 
-  it("finds the hosted cribs, and sees no other", async () => {
+  it("finds the hosted towns, and sees no other", async () => {
     await seedHosted(environment());
     await seed(environment(), {
       [cribPath("crib-local")]: { ...newCrib(ownerUid), createdAt: yesterday },
@@ -84,7 +84,7 @@ describe("PunkTown's server", () => {
     await assertFails(getDocs(hosted(player)));
   });
 
-  it("keeps a hosted crib's clock running, but never sets it or changes anything else", async () => {
+  it("keeps a hosted town's clock running, but never sets it or changes anything else", async () => {
     await seedHosted(environment());
     const crib = doc(signedInAsServer(environment()).firestore(), cribPath(cribId));
     const now = serverTimestamp();
@@ -105,7 +105,7 @@ describe("PunkTown's server", () => {
     await assertFails(updateDoc(crib, { taskLimitMinutes: 60 }));
   });
 
-  it("keeps a hosted crib from before task limits running, giving it none", async () => {
+  it("keeps a hosted town from before task limits running, giving it none", async () => {
     await seedHosted(environment());
     const legacy = newCrib(ownerUid);
     delete legacy.taskLimitMinutes;
@@ -124,7 +124,7 @@ describe("PunkTown's server", () => {
     await assertSucceeds(updateDoc(crib, { clock: kept, taskLimitMinutes: null }));
   });
 
-  it("leaves a local crib's clock alone", async () => {
+  it("leaves a local town's clock alone", async () => {
     await seedHosted(environment(), "local");
     const crib = doc(signedInAsServer(environment()).firestore(), cribPath(cribId));
 
@@ -135,7 +135,7 @@ describe("PunkTown's server", () => {
     );
   });
 
-  it("runs a hosted crib through a server runner, which nobody else may claim to be", async () => {
+  it("runs a hosted town through a server runner, which nobody else may claim to be", async () => {
     await seedHosted(environment());
     const server = signedInAsServer(environment()).firestore();
     const player = signedInAs(environment(), playerUid).firestore();
@@ -153,7 +153,7 @@ describe("PunkTown's server", () => {
     );
   });
 
-  it("can't run a local crib, but can always take its own runner away", async () => {
+  it("can't run a local town, but can always take its own runner away", async () => {
     await seedHosted(environment(), "local");
     await seed(environment(), { [runner("server-1")]: runningRunner(serverUid, 10) });
     const server = signedInAsServer(environment()).firestore();
@@ -166,7 +166,7 @@ describe("PunkTown's server", () => {
     await assertSucceeds(deleteDoc(doc(server, runner("server-1"))));
   });
 
-  it("claims a hosted crib's critters and changes only what they're doing", async () => {
+  it("claims a hosted town's critters and changes only what they're doing", async () => {
     await seedHosted(environment());
     await seed(environment(), {
       [runner("server-1")]: { ...runningRunner(serverUid, 10), kind: "server" },

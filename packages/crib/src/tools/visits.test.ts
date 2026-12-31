@@ -75,7 +75,7 @@ const connect = async () => {
   return { call, went, visits, problems };
 };
 
-describe("the crib's tools' visits", () => {
+describe("the town's tools' visits", () => {
   it("visit the piece a hook is shown on", async () => {
     const { call, visits } = await connect();
 
@@ -151,7 +151,7 @@ describe("the crib's tools' visits", () => {
 
     await call("list_furniture");
     await call("list_keepsakes");
-    await call("write_note", { title: "Which cabinet?", text: "Two stand in the crib." });
+    await call("write_note", { title: "Which cabinet?", text: "Two stand in the town." });
     await call("set_hook", { furniture_id: "cal", hook: "nope", value: "x", wiring: "y" });
 
     expect(visits()).toEqual([]);

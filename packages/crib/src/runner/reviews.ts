@@ -125,7 +125,7 @@ export const stoppedReport = (
   const stopped =
     cutShort.by === "person"
       ? "Stopped before it finished, so its changes may be half made."
-      : `Stopped after ${durationOf(cutShort.minutes)}, the longest this crib lets a task run, so its changes may be half made.`;
+      : `Stopped after ${durationOf(cutShort.minutes)}, the longest this town lets a task run, so its changes may be half made.`;
 
   return cutTo(
     said === undefined || said.length === 0 ? stopped : `${stopped} Its agent had said:\n\n${said}`,

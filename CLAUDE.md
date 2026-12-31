@@ -33,6 +33,8 @@ The browser-facing apps share React UI and Three.js scene code from `packages/co
   including Co-authored-by trailers.
 - When a change is ready, always put it on a branch, open a PR, wait for CI to
   go green, then merge it. Don't wait to be asked.
+- Say "town" wherever people or agents read it: the apps, the terminal, the tools
+  and the docs. Code and Firestore keep the older name, `crib`, for the same thing.
 - Keep changes inside the owning workspace; promote code to `packages/core` only
   when at least two surfaces genuinely share it.
 - For React composition, keep child components in subfolders under their parent; place components shared by multiple parents at their lowest common parent.

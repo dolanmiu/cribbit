@@ -157,7 +157,7 @@ export const PieceView = ({
           />
         ) : doing === "takingDown" ? (
           <div className="piece-view__acts">
-            <p className="hud-card__lede">Take it down for everyone in the crib?</p>
+            <p className="hud-card__lede">Take it down for everyone in the town?</p>
             <Button
               onClick={() => {
                 views.takeDown(view).catch(() => setNote("That didn't save. Try again."));

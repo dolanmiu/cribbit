@@ -21,7 +21,7 @@ const plural = (count: number, one: string, many = `${one}s`): string => {
 
 /** Why the basket can't go through yet, a line for each reason. */
 export const petHitchLines = (short: number): string[] => {
-  return short > 0 ? [`That's ${plural(short, "acorn")} more than the crib has.`] : [];
+  return short > 0 ? [`That's ${plural(short, "acorn")} more than the town has.`] : [];
 };
 
 /** What a supply is to the crib: a plant to plant, or a pet's meal or toy. */
@@ -43,7 +43,7 @@ export const broughtHomeLine = (basket: PetBasket): string => {
   const sorts = [...new Set(lines.map(({ kind }) => sortOf(kind)))];
 
   if (sorts.length !== 1) {
-    return `Brought home ${plural(count, "thing")} for the crib's creatures.`;
+    return `Brought home ${plural(count, "thing")} for the town's creatures.`;
   }
 
   const [sort] = sorts;
@@ -61,7 +61,7 @@ export const nowhereToPlant = (
 
   return !hasPlants || kinds.some((kind) => plantRoomOf(kind) > 0)
     ? null
-    : "Nowhere to plant these yet: put an aquarium in the crib from Buy mode's Tanks aisle.";
+    : "Nowhere to plant these yet: put an aquarium in the town from Buy mode's Tanks aisle.";
 };
 
 /** A word for a basket with food or toys for a kind of pet the crib has none of. */
@@ -87,9 +87,9 @@ export const adoptionHitches = (
   name: string,
 ): string[] => {
   return [
-    ...(short > 0 ? [`That's ${plural(short, "acorn")} more than the crib has.`] : []),
+    ...(short > 0 ? [`That's ${plural(short, "acorn")} more than the town has.`] : []),
     ...(pets.length >= mostPets
-      ? [`The crib has ${plural(mostPets, "pet")} already, as many as it can keep.`]
+      ? [`The town has ${plural(mostPets, "pet")} already, as many as it can keep.`]
       : []),
     ...(name.trim() === "" ? ["Give it a name first."] : []),
     ...(pets.some((pet) => pet.name === name.trim())

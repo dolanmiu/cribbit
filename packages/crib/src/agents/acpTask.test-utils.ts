@@ -107,7 +107,7 @@ export const fakeAgent = (script: Script, onCancel = vi.fn(), setup: FakeSetup =
 export const cribTools = {
   name: "punktown",
   command: "/usr/bin/node",
-  args: ["/punktown/Cli.js", "mcp", "--crib", "c1", "--critter", "burrow"],
+  args: ["/punktown/Cli.js", "mcp", "--town", "c1", "--critter", "burrow"],
   env: [],
 };
 

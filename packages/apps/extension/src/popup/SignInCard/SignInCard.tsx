@@ -33,7 +33,7 @@ export const SignInCard = ({ onSignIn }: SignInCardProps) => {
         <CritterPortrait species="frog" />
       </span>
       <h1 className="sign-in-card__title" id={titleId}>
-        Your crib, from the toolbar
+        Your town, from the toolbar
       </h1>
       <p className="sign-in-card__lead">
         Sign in to see what your critters are doing, answer what they ask and give them work.

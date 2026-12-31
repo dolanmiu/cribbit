@@ -34,7 +34,7 @@ const noteId = z.string().describe("The note's id, from list_notes");
 const furnitureId = z
   .string()
   .optional()
-  .describe("The filing cabinet's id, if the crib has more than one");
+  .describe("The filing cabinet's id, if the town has more than one");
 
 /**
  * The tools for the notes the crib's filing cabinets keep: named sheets of
@@ -124,7 +124,7 @@ export const registerNoteTools = (server: McpServer, context: NoteToolsContext):
     {
       title: "List the filing cabinets' notes",
       description:
-        "Lists the notes filed in the household's filing cabinets in its PunkTown crib: each one's " +
+        "Lists the notes filed in the household's filing cabinets in its town in PunkTown: each one's " +
         "id, title, how long it is, and where it's kept if it's a copy. Read one with read_note.",
       inputSchema: z.object({ furniture_id: furnitureId }),
       annotations: { readOnlyHint: true },
@@ -210,7 +210,7 @@ export const registerNoteTools = (server: McpServer, context: NoteToolsContext):
     {
       title: "Copy a note from where it's kept",
       description:
-        "Files a copy of a page kept outside the crib, such as a Notion page, in one of the " +
+        "Files a copy of a page kept outside the town, such as a Notion page, in one of the " +
         "household's filing cabinets, or copies it again over its old copy by note_id. Read the " +
         "page where it's kept with your other tools first. Say where it's kept as a link and how " +
         "you copied it, so it can be copied again the same way: every_minutes is how often " +
@@ -236,7 +236,7 @@ export const registerNoteTools = (server: McpServer, context: NoteToolsContext):
   server.registerTool(
     "keep_note_here",
     {
-      title: "Keep a note in the crib",
+      title: "Keep a note in the town",
       description:
         "Stops copying a note from where it was kept: it keeps what it says, and from now on is " +
         "rewritten here with write_note.",

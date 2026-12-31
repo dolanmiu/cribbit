@@ -37,7 +37,7 @@ export const BoardKeeping = ({ board, crib, askers, onQueue }: BoardKeepingProps
         />
       ) : (
         <div className="kept-elsewhere">
-          <p className="kept-elsewhere__label">Kept in the crib</p>
+          <p className="kept-elsewhere__label">Kept in the town</p>
           <KeepElsewhereForm
             askers={askers}
             asking="keep it there"

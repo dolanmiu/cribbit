@@ -13,7 +13,7 @@ vi.mock(
 
 afterEach(resetFirestore);
 
-describe("keeping the crib's clock", () => {
+describe("keeping the town's clock", () => {
   it("moves the clock's stamp on while it runs, and starts it again where it stopped", async () => {
     const { latest, perform, cribId } = await openAndRun();
     const crib = `cribs/${cribId}`;
@@ -55,7 +55,7 @@ describe("keeping the crib's clock", () => {
     });
   });
 
-  it("reads a crib from before hosting as local, and brings it up to date when keeping its clock", async () => {
+  it("reads a town from before hosting as local, and brings it up to date when keeping its clock", async () => {
     const { latest, perform, cribId } = await openAndRun();
     const crib = `cribs/${cribId}`;
     const legacy = { ...firestore.docs.get(crib) };

@@ -12,7 +12,7 @@ const cantMerge =
   "Only a terminal or the desktop app merges a task's pull request, on the computer that opened it.";
 
 /** What's answered when the crib stopped merging between the work's acceptance and its turn. */
-const stoppedMerging = "The crib no longer merges accepted work, so its pull request is left open.";
+const stoppedMerging = "The town no longer merges accepted work, so its pull request is left open.";
 
 /**
  * Answering asks to merge the pull requests of a critter's accepted work.

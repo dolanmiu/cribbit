@@ -52,7 +52,7 @@ describe("invites", () => {
     );
   });
 
-  it("lists a crib's invites to its owner, and to nobody else", async () => {
+  it("lists a town's invites to its owner, and to nobody else", async () => {
     await seedCrib(environment());
     const ofCrib = (uid: string) =>
       query(

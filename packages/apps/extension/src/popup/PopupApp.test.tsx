@@ -126,7 +126,7 @@ describe("PopupApp", () => {
     const user = userEvent.setup();
     render(<PopupApp backend={backend} />);
 
-    expect(screen.getByRole("heading", { name: "Your crib, from the toolbar" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Your town, from the toolbar" })).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Continue with Google" }));
 
@@ -236,7 +236,7 @@ describe("PopupApp", () => {
     });
   });
 
-  it("opens the crib chosen last, and another when it's picked", async () => {
+  it("opens the town chosen last, and another when it's picked", async () => {
     const backend = fakeBackend({
       cribs: [listing(), listing({ cribId: "crib-2", role: "player", ownerName: "Rowan" })],
       kept: "crib-2",
@@ -247,7 +247,7 @@ describe("PopupApp", () => {
 
     expect(await screen.findByText("Nobody's waiting on you")).toBeVisible();
 
-    const crib = screen.getByRole("combobox", { name: "Crib" });
+    const crib = screen.getByRole("combobox", { name: "Town" });
 
     expect(crib).toHaveValue("crib-2");
     expect(screen.getByRole("option", { name: "Mossbell Meadow · Rowan's" })).toBeInTheDocument();
@@ -263,7 +263,7 @@ describe("PopupApp", () => {
     expect(await screen.findByText("1 waiting on you")).toBeVisible();
   });
 
-  it("opens the first crib, and keeps it, when the one chosen last is gone", async () => {
+  it("opens the first town, and keeps it, when the one chosen last is gone", async () => {
     const backend = fakeBackend({ kept: "a-crib-they-left" });
     render(<PopupApp backend={backend} />);
 
@@ -271,12 +271,12 @@ describe("PopupApp", () => {
     expect(backend.chooseCrib).toHaveBeenCalledWith("crib-1");
   });
 
-  it("points someone in no crib yet to the meadow", async () => {
+  it("points someone in no town yet to the meadow", async () => {
     const backend = fakeBackend({ cribs: [] });
     const user = userEvent.setup();
     render(<PopupApp backend={backend} />);
 
-    expect(await screen.findByText(/You're not in a crib yet/)).toBeVisible();
+    expect(await screen.findByText(/You're not in a town yet/)).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Open the meadow" }));
 
@@ -284,10 +284,10 @@ describe("PopupApp", () => {
     expect(backend.watchCrib).not.toHaveBeenCalled();
   });
 
-  it("says so when the crib can't be read", async () => {
+  it("says so when the town can't be read", async () => {
     render(<PopupApp backend={fakeBackend({ opened: {} })} />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Your crib didn't open.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your town didn't open.");
   });
 
   it("signs out", async () => {

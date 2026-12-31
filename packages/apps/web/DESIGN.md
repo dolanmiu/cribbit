@@ -125,7 +125,7 @@ A critter's status is a dot in one of three: good while it works, bad while it n
 **Libre Franklin**, at every level, in the page and on the scene's own calendar page, notes and whiteboard. It's a plain American gothic drawn for newspapers and timetables: narrow enough for tables, clear at small sizes.
 
 - **Heading** (600, 1rem, 1.35): A panel's name on its band; a dialog page's name.
-- **Subheading** (600, 0.875rem to 0.9375rem): A part of a panel, a critter's name, the crib's name.
+- **Subheading** (600, 0.875rem to 0.9375rem): A part of a panel, a critter's name, the town's name.
 - **Body** (400, 0.875rem, 1.45): What a panel says. An agent's own words and a task's title are body.
 - **Label** (400, 0.8125rem, 1.45): What's said about something: when, who, how many, how it's kept. It's the smallest text in the interface.
 - **Figure** (600, 1.125rem to 1.75rem, tabular): One number that is the point of a panel, such as "4 letters waiting" or a view's headline sales.
@@ -139,7 +139,7 @@ The canvas fills the viewport edge to edge, with no page header, footer or frame
 One tray floats bottom-centre, 1rem from the bottom (inside the safe area) and up to 66rem wide. It holds three zones between vertical rules:
 
 - **Household** (left): the portraits, then the chosen critter's name, status chip and task, which ends in an ellipsis when it runs out of room.
-- **Place** (centre): the crib's name, cut to 16rem; under it pause and play beside the purse; then the polite live status line, which says what's happening and stays empty otherwise.
+- **Place** (centre): the town's name, cut to 16rem; under it pause and play beside the purse; then the polite live status line, which says what's happening and stays empty otherwise.
 - **Controls** (right): recentre, the org chart, the two shops and options as plain glyph buttons, then Live, Build and Buy.
 
 One card at a time stands 0.75rem above the tray, over its left end in Live and its right end in Build and Buy: the chosen critter's, a piece's, a flower's or a pet's, or a palette.
@@ -210,7 +210,7 @@ What a piece of furniture holds, written out in full. The card isn't drawn to lo
 
 ### Views
 
-A piece wired to a service shows a view: blocks from the kit in `packages/core/src/ui/views`, laid out by an agent and filled with the service's data. The blocks are headline figures, a calendar, a board, a table, a chat, charts, departures, weather and a list. They're Almanac's own components, so a view is never styled by whoever built it. Its frame says how fresh the data is, and has the button that asks for it to be built again. In a piece's card the frame is the card's own top, reaching its edges, and stays put as the card scrolls; under it, in the crib's own voice, is who built it and what it was asked to show. See `npm run gallery --workspace @punktown/core`.
+A piece wired to a service shows a view: blocks from the kit in `packages/core/src/ui/views`, laid out by an agent and filled with the service's data. The blocks are headline figures, a calendar, a board, a table, a chat, charts, departures, weather and a list. They're Almanac's own components, so a view is never styled by whoever built it. Its frame says how fresh the data is, and has the button that asks for it to be built again. In a piece's card the frame is the card's own top, reaching its edges, and stays put as the card scrolls; under it, in the town's own voice, is who built it and what it was asked to show. See `npm run gallery --workspace @punktown/core`.
 
 ### Org chart
 
@@ -226,7 +226,7 @@ Options has its pages down the left as a list, the open one tinted; on a phone t
 
 ### Build and Buy palettes
 
-Build's palette is two rows. What to build comes first: the four shapes as glyph-and-word toggles, navy while held, then the ten paints, each a small swatch of its roof over its walls, the chosen one ringed in navy. Under them are the tools, then undo, redo and the sound switch after a rule. While the tool in hand has no use for a shape or a paint, none is marked. Buy has its aisles as a strip, with another beside it, once any house has an upstairs, that names the floor being furnished between a way down and a way up. Then come the aisle's pieces: a glyph, a name and a price each. The piece in hand is tinted with a navy edge. A piece the crib can't afford is faded but can still be tried for size.
+Build's palette is two rows. What to build comes first: the four shapes as glyph-and-word toggles, navy while held, then the ten paints, each a small swatch of its roof over its walls, the chosen one ringed in navy. Under them are the tools, then undo, redo and the sound switch after a rule. While the tool in hand has no use for a shape or a paint, none is marked. Buy has its aisles as a strip, with another beside it, once any house has an upstairs, that names the floor being furnished between a way down and a way up. Then come the aisle's pieces: a glyph, a name and a price each. The piece in hand is tinted with a navy edge. A piece the town can't afford is faded but can still be tried for size.
 
 ### Sign-in
 
@@ -274,14 +274,14 @@ It's hopeful rather than ruined: overgrown because it's cared for, never derelic
 - **Ink:** Every edge in the scene has a fine dark-blue line, faint where faces crease and strong where one thing stands before another. One pass over the finished picture draws it, so nothing is outlined by hand, and it's a pixel wide near or far.
 - **Wash:** The same pass leans shade to blue and light to warm, darkens the corners of the picture and lays a trace of paper grain.
 - **Land:** Rises out of the sea on courses of sandstone, mossier at the waterline, under a brass-yellow band (#d59a45) and a rim of paving. Grass covers whatever isn't paved. Paths are uneven paving, and planks where they cross the sea on piles. A few gulls sit about.
-- **Sea:** Pale shallows and a rim of foam against whatever stands in it, one slow ripple outside them, and the village mirrored in it. A new crib is nothing but sea. Reduced motion holds it still.
+- **Sea:** Pale shallows and a rim of foam against whatever stands in it, one slow ripple outside them, and the village mirrored in it. A new town is nothing but sea. Reduced motion holds it still.
 - **Trees:** Round clipped crowns of three clumps, in greens from lime to bottle. They come up by themselves on land nobody is using.
 - **On a slow computer:** The picture gives up its smoothed edges first, then its reflections and some sharpness, and keeps its colours, ink and patterns. The interface over it stays sharp.
 - **Detail by distance:** Bricks and paving vary in shade from one to the next. Their joints, and the tufts in the grass, fade out as the camera draws back, so the island never turns to noise.
 
 ### Daylight
 
-- **Character:** The real time of day where the crib's owner is, the same for every player: a friend abroad visits by the owner's moonlight. Nothing else tells the time.
+- **Character:** The real time of day where the town's owner is, the same for every player: a friend abroad visits by the owner's moonlight. Nothing else tells the time.
 - **Hours:** A moonlit blue night until about 4:45, a lavender first light at 5:45, peach dawn at 6:45, a clear turquoise day from 8 until 5, golden light at 6:30, a rosy dusk at 7:30, periwinkle twilight at 8:30, and night again from 9:30. Each eases into the next, looked at again every minute. The hours stay the same all year.
 - **Light:** The sun stands where it always does, so shadows never swing; only its colour and strength change. Light only leans warm or cool, never strongly tinted, since a strong tint muddies the greens: at night a pale periwinkle fill and a dim blue moon keep every critter readable.
 - **Sea and sky:** The sea carries most of the hour's colour: turquoise (#36a2a4) by day, grey-green at dawn, slate blue under a rosy dusk, and deep blue (#23506f) at night. It fades into a haze of the sky's own colour before it ends. Tilt the view down and the sky shows: the haze paling as it climbs, with faint banks of cloud.
@@ -334,7 +334,7 @@ One scale runs through the village, set by its doors: 0.62 wide and 0.95 high, u
 - **Character:** The household as the same characters as their portraits: low-poly, toon-shaded figures in each portrait's colours, with flat dark eyes and pink cheeks. They are drawn in every mode.
 - **Where they go:** Status, what its agent is doing and the real clock decide it, the same for every player. A working critter stands at its own desk, or treads water while there's no land for one, or at a piece its agent's step calls for: one the household built if there's a seat free, or else the yard's station. A critter that needs you comes to the front of the village, facing the viewer, and waiting critters gather there, one to a plot, those bringing work to look over behind those that need you. A done critter wanders the rest of the land, sitting a while (30s) in each of its own spots, so two never share one. A critter on a break goes to a built piece for its need, or else the need's own place, unless it needs you.
 - **Desks:** A plain wooden desk (#d4a47c top, #a97c5a legs) per critter, with a sage-grey laptop open towards it, or, for a critter at a writing desk, an open cream notebook (#fff9e8) in a terracotta cover with a butter pencil across it and a small butter-shaded lamp, a pink mug, and a stack of paper for each of its tasks still waiting (up to 8 sheets, alternating #fff9e8 and #f6eedb, each a little askew).
-- **Task board:** A cork board (#c99a6e on #a97c5a posts) with a warm-paper card pinned up in terracotta for each task waiting anywhere in the crib, up to nine.
+- **Task board:** A cork board (#c99a6e on #a97c5a posts) with a warm-paper card pinned up in terracotta for each task waiting anywhere in the town, up to nine.
 - **Out-tray:** A round wooden table with a sage tray (#86b57f) holding a stack of paper for the household's finished work.
 - **Stations:** Where a working critter goes for what its agent is doing: the catalogue's own work pieces, facing the viewer with the critter on the near side, so you see both: the bookshelf, one book pulled out while someone reads; the filing cabinet (#9fb59a, drawers #c3d4bc), whose top drawer slides out full of paper while someone searches; and the workbench, whose lamp glows warm (#ffcf6b) while someone runs a command; and the letterbox, whose flag goes up, with a letter in its mouth, while someone fetches from the web. Each takes three at once.
 - **Break spots:** One place for each need, on a plot of its own, taken seat by seat: a wooden picnic table with a bowl of terracotta berries (hunger), lilac nap mats with warm-paper pillows (energy), three butterflies in butter, lilac and paper looping over the flower bed (fun), a wooden bench to gather in front of (social), the sea by the shore (hygiene), and plump butter and pink cushions (comfort).

@@ -46,7 +46,7 @@ const order = (db: Firestore, grocery: string, larder: DocumentData, purse: Docu
   return batch.commit();
 };
 
-describe("the crib's larder", () => {
+describe("the town's larder", () => {
   const environment = useRulesTestEnvironment();
   const { starting } = acornSettings;
 
@@ -138,7 +138,7 @@ describe("the crib's larder", () => {
     await assertFails(deleteDoc(doc(db, groceryPath("milk"))));
   });
 
-  it("refuses an order the crib's acorns can't cover", async () => {
+  it("refuses an order the town's acorns can't cover", async () => {
     await seedCrib(environment());
     await seed(environment(), {
       [pursePath]: { ...pursed(playerUid, 3, "earned", "t1"), changedAt: yesterday },
@@ -163,7 +163,7 @@ describe("the crib's larder", () => {
     );
   });
 
-  it("shows the larder only to the crib's members", async () => {
+  it("shows the larder only to the town's members", async () => {
     await seedCrib(environment());
     await seed(environment(), {
       [groceryPath("milk")]: { ...delivered(playerUid, 4), changedAt: yesterday },

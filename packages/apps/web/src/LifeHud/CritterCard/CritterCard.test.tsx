@@ -141,7 +141,7 @@ describe("CritterCard", () => {
     const owner = crib.critters.find((critter) => critter.id === theirs?.critterId);
 
     if (theirs === undefined || owner === undefined) {
-      throw new Error("The sample crib needs another critter at work.");
+      throw new Error("The sample town needs another critter at work.");
     }
 
     const [pipsTask] = crib.tasks;

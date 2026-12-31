@@ -90,7 +90,7 @@ describe("workToReview", () => {
 });
 
 describe("mergesWhenAccepted", () => {
-  it("merges only a pull request's finished work, in a crib that merges accepted work", () => {
+  it("merges only a pull request's finished work, in a town that merges accepted work", () => {
     const merging = { mergeOnAccept: true };
 
     expect(mergesWhenAccepted(merging, finished("pr", { pullRequest: true }))).toBe(true);

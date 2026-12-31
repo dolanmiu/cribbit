@@ -67,7 +67,7 @@ const Dead = ({ title, lede, onOpen }: { title: string; lede: string; onOpen: ()
   return (
     <MeadowPage>
       <MeadowCard
-        action={{ label: "Go to your crib", onPress: onOpen }}
+        action={{ label: "Go to your town", onPress: onOpen }}
         lede={lede}
         note=""
         title={title}

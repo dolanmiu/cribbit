@@ -103,17 +103,17 @@ describe("CribGate", () => {
     });
   });
 
-  it("opens the signed-in person's crib before showing the meadow", async () => {
+  it("opens the signed-in person's town before showing the meadow", async () => {
     const { cribs } = createFakeCribs();
 
     renderGate(cribs);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Opening your crib…");
+    expect(screen.getByRole("status")).toHaveTextContent("Opening your town…");
     expect(await screen.findByText("Pip, Clover, Bramble")).toBeInTheDocument();
     expect(cribs.openCrib).toHaveBeenCalledWith(pip, null);
   });
 
-  it("opens the crib they chose last, while they're still in it", async () => {
+  it("opens the town they chose last, while they're still in it", async () => {
     const { cribs } = createFakeCribs();
 
     renderGate(cribs, { preferred: "clovers-crib" });
@@ -122,7 +122,7 @@ describe("CribGate", () => {
     expect(cribs.openCrib).toHaveBeenCalledWith(pip, "clovers-crib");
   });
 
-  it("says when they've been taken out of the crib, and sends them on to their own", async () => {
+  it("says when they've been taken out of the town, and sends them on to their own", async () => {
     const { cribs, breakWatch } = createFakeCribs();
     const fake = createFakePeople();
     const choice = fakeCribChoice({ people: fake.people });
@@ -133,16 +133,16 @@ describe("CribGate", () => {
     act(() => breakWatch());
 
     expect(
-      await screen.findByRole("heading", { name: "You're no longer in this crib" }),
+      await screen.findByRole("heading", { name: "You're no longer in this town" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("main", { name: "Meadow" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Go to your crib" }));
+    await user.click(screen.getByRole("button", { name: "Go to your town" }));
 
     expect(choice.openCrib).toHaveBeenCalledWith(null);
   });
 
-  it("writes the clock and the plan to the open crib, as the signed-in person", async () => {
+  it("writes the clock and the plan to the open town, as the signed-in person", async () => {
     const { cribs } = createFakeCribs();
     const { user } = renderGate(cribs);
 
@@ -156,7 +156,7 @@ describe("CribGate", () => {
     });
   });
 
-  it("runs the crib from this tab for as long as the meadow is open", async () => {
+  it("runs the town from this tab for as long as the meadow is open", async () => {
     const { cribs } = createFakeCribs();
     const { unmount } = renderGate(cribs);
 
@@ -174,7 +174,7 @@ describe("CribGate", () => {
     expect(cribs.stopRunner).toHaveBeenCalledWith("crib-1", runnerId);
   });
 
-  it("keeps the crib's daylight on its owner's own time zone", async () => {
+  it("keeps the town's daylight on its owner's own time zone", async () => {
     const { cribs } = createFakeCribs({ ...sampleCrib(), timeZone: null });
 
     renderGate(cribs);
@@ -187,7 +187,7 @@ describe("CribGate", () => {
     );
   });
 
-  it("leaves the time zone to the owner when another player opens the crib", async () => {
+  it("leaves the time zone to the owner when another player opens the town", async () => {
     const { cribs } = createFakeCribs({
       ...sampleCrib(),
       ownerUid: "someone-else",
@@ -211,17 +211,17 @@ describe("CribGate", () => {
     expect(screen.getByText("Pip")).toBeInTheDocument();
   });
 
-  it("says when the crib can't be opened, or stops being readable", async () => {
+  it("says when the town can't be opened, or stops being readable", async () => {
     const { cribs, breakWatch } = createFakeCribs();
 
     renderGate(cribs);
     await screen.findByText("Pip, Clover, Bramble");
     act(() => breakWatch());
 
-    expect(await screen.findByText(/Your crib couldn't be opened\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Your town couldn't be opened\./)).toBeInTheDocument();
   });
 
-  it("says so when the crib could not be founded", async () => {
+  it("says so when the town could not be founded", async () => {
     const { cribs } = createFakeCribs();
     cribs.openCrib.mockRejectedValueOnce(new Error("unavailable"));
 
@@ -230,12 +230,12 @@ describe("CribGate", () => {
     expect(await screen.findByText(/couldn't be opened/)).toBeInTheDocument();
   });
 
-  it("says so when nobody lives in the crib", async () => {
+  it("says so when nobody lives in the town", async () => {
     const { cribs } = createFakeCribs({ ...sampleCrib(), critters: [] });
 
     renderGate(cribs);
 
-    expect(await screen.findByText("Nobody lives in this crib yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nobody lives in this town yet.")).toBeInTheDocument();
   });
 
   it("reports a clock change that didn't save, and leaves the meadow as it was", async () => {
@@ -247,12 +247,12 @@ describe("CribGate", () => {
 
     await user.click(await screen.findByRole("button", { name: "Pause" }));
 
-    expect(logged).toHaveBeenCalledWith("A change to the crib didn't save.", failure);
+    expect(logged).toHaveBeenCalledWith("A change to the town didn't save.", failure);
     expect(screen.getByText("Pip, Clover, Bramble")).toBeInTheDocument();
     logged.mockRestore();
   });
 
-  it("stops opening the crib once the meadow has closed", async () => {
+  it("stops opening the town once the meadow has closed", async () => {
     const { cribs } = createFakeCribs();
     const { unmount } = renderGate(cribs);
 
@@ -262,7 +262,7 @@ describe("CribGate", () => {
     expect(cribs.watch).not.toHaveBeenCalled();
   });
 
-  it("ignores a crib that fails to open after the meadow has closed", async () => {
+  it("ignores a town that fails to open after the meadow has closed", async () => {
     const { cribs } = createFakeCribs();
     let refuse: (error: Error) => void = () => {};
     cribs.openCrib.mockReturnValueOnce(

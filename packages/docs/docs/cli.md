@@ -32,36 +32,36 @@ npm still has an early build under PunkTown's old name, from before critters ran
 1. **Signs in through your browser.** The first time, it opens PunkTown's sign-in page. Press
    **Continue with Google** there and the terminal is signed in as you. It stays signed in, so you
    do this once per computer.
-2. **Opens your crib.** It's the same crib as the web app. If you don't have one yet, open
+2. **Opens your town.** It's the same town as the web app. If you don't have one yet, open
    [PunkTown](https://punktown.web.app) once to make it. If you're in more than one, see
-   [Choosing a crib](#choosing-a-crib).
+   [Choosing a town](#choosing-a-town).
 3. **Moves a critter in for the checkout.** The first time you run it in a checkout, a critter named
    after the folder moves into the meadow. Running it anywhere inside that checkout finds the same
    critter.
 4. **Runs the critter.** While the terminal is open, it runs the checkout's critter, and the
-   terminal shows its needs as they change. Everyone in the crib sees it in the meadow, and the
-   Crib page says it is in your terminal. Only this terminal can run it, since its agent works in
+   terminal shows its needs as they change. Everyone in the town sees it in the meadow, and the
+   Town page says it is in your terminal. Only this terminal can run it, since its agent works in
    this checkout. Press Ctrl+C to leave, and the critter waits for you to come back.
 5. **Works through its tasks.** Give the critter a task and its agent does it in the checkout, one
    task at a time. The meadow shows the critter working, waiting on you, or done as it goes.
 
-See [Running a crib](./running-a-crib.md) for how runners share a crib, how the terminal signs in,
+See [Running a town](./running-a-town.md) for how runners share a town, how the terminal signs in,
 and how tasks run.
 
-## Choosing a crib
+## Choosing a town
 
-Someone in more than one crib, their own and some they've joined, says which the checkout's critter
-belongs to with `--crib` and the crib's name:
+Someone in more than one town, their own and some they've joined, says which the checkout's critter
+belongs to with `--town` and the town's name:
 
 ```bash
-punktown --crib "Thistle Hollow" fix the flaky clock test
+punktown --town "Thistle Hollow" fix the flaky clock test
 ```
 
-Once the critter has moved into a crib, the terminal finds it there, so `--crib` is only needed
+Once the critter has moved into a town, the terminal finds it there, so `--town` is only needed
 the first time in each checkout. Without it, a checkout whose critter lives nowhere yet stops
-and lists your cribs, with whose each is. Two cribs can share a name, since every crib starts as
-Mossbell Meadow: then the list shows each one's id, which `--crib` takes too. The crib's owner can
-rename it on the Crib page of the web app's Options.
+and lists your towns, with whose each is. Two towns can share a name, since every town starts as
+Mossbell Meadow: then the list shows each one's id, which `--town` takes too. The town's owner can
+rename it on the Town page of the web app's Options.
 
 ## Give it a task
 
@@ -74,10 +74,10 @@ punktown "tidy up the README"
 
 The task joins the critter's queue, and the terminal keeps running to work through it. Run
 `punktown "…"` again in the same checkout, in another terminal, to queue more behind it. Anyone in
-your crib can also give the critter work from the meadow: select it, open its **Tasks**, and type a
+your town can also give the critter work from the meadow: select it, open its **Tasks**, and type a
 task there. While the terminal is open, it picks the task up in turn. The task
 is the agent's whole prompt, so say it the way you'd ask a colleague. A task can be up to 200
-characters. Each task the agent finishes earns the crib 10 acorns to spend on furniture (see
+characters. Each task the agent finishes earns the town 10 acorns to spend on furniture (see
 [Acorns](./the-meadow.md#acorns)).
 
 When the agent wants to do something that needs your say-so, such as changing a file or running a
@@ -95,7 +95,7 @@ say anything, so check that line before you allow it.
 
 Press `y` to allow it once, `a` to allow that kind of thing for the rest of the task, or `n` to
 refuse. You're offered only the answers the agent offers: an agent that offers no one-off yes is
-never sent "always" in its place. Anyone in your crib can answer it from the meadow too: the
+never sent "always" in its place. Anyone in your town can answer it from the meadow too: the
 critter's card shows what the agent wants to do and what would run, with the same answers. Whichever answer lands
 first is the one the agent gets, and the terminal says when it came from the meadow. Leaving with Ctrl+C stops the task under way. Its changes stay
 in the checkout, and the task is marked failed rather than run again over them. A question left
@@ -223,7 +223,7 @@ A crew can be up to 8 critters.
 
 A crew needs a git checkout with at least one commit. Run with a smaller crew later, and the
 crewmates past it wait in the meadow, with their queues, until a crew that large runs again. The
-desktop app runs crews too: set each checkout's crew on its Crib page, under **Checkouts on this
+desktop app runs crews too: set each checkout's crew on its Town page, under **Checkouts on this
 computer**, and its crewmates keep their worktrees in the same folder as the terminal's.
 
 ## Agents
@@ -232,7 +232,7 @@ PunkTown doesn't talk to a model itself. It runs an agent that speaks the
 [Agent Client Protocol](https://agentclientprotocol.com) (ACP), the open standard editors such as
 Zed use, so any agent and any provider that has one works. The agent reads its own API key from
 your environment, or uses one [you've added to PunkTown](#several-api-keys-each-with-a-quota). Either
-way, the key never goes to the crib.
+way, the key never goes to the town.
 
 | Agent       | `--agent` | Key it reads                         | Started with                            |
 | ----------- | --------- | ------------------------------------ | --------------------------------------- |
@@ -274,7 +274,7 @@ in the table whose key is set. To choose one every time, set `PUNKTOWN_AGENT` to
   [`gh`](https://cli.github.com), as whoever `gh` is signed in as, with that as its description:
   **Opened a pull request for it: https://github.com/…/pull/7**. Work sent back or tried again is
   pushed to the pull request already open. If the agent committed nothing, `gh` isn't installed,
-  or the push is refused, the report says so, and the branch keeps the work. In a crib that merges
+  or the push is refused, the report says so, and the branch keeps the work. In a town that merges
   accepted work, the terminal merges the pull request once someone accepts the work, the
   repository's first way of merging in GitHub's order (a merge commit, squash, then rebase), and
   leaves its branch be: **Accepted: Tidy the README**, then **Merged its pull request:
@@ -301,9 +301,9 @@ task, without restarting anything.
 files, and each agent at work holds a turn in its `agent-turns` folder, named for the terminal
 holding it. A terminal that ends without giving its turns back, such as one that crashed, frees
 them as soon as another looks. Deciding what to do on its own time and chatting are short and don't take a turn. Nor does
-[answering another critter](./crib-tools.md#asking-another-critter), since the agent that asked is
+[answering another critter](./town-tools.md#asking-another-critter), since the agent that asked is
 holding one, so one more agent than the limit may work for a moment. The desktop app keeps to the same limit, takes its turns from the same folder, and sets the limit under
-**Agents at once** on its Crib page.
+**Agents at once** on its Town page.
 
 ### Several API keys, each with a quota
 
@@ -349,7 +349,7 @@ A quota is a guard against surprises, not a hard limit:
 
 Keys are kept in `agent-keys.json` beside the terminal's other files, readable only by you, and as
 plain text, as your shell's profile would hold them. The desktop app shares them, under **API keys**
-on its Crib page. A Codex or Gemini key gets a settings folder of its own, in `agent-homes`, since
+on its Town page. A Codex or Gemini key gets a settings folder of its own, in `agent-homes`, since
 each otherwise uses whichever way in you last chose, so it doesn't see the settings in your own
 `~/.codex` or `~/.gemini`. The key itself isn't kept there. `punktown keys remove <name>` forgets a key here, but it works until you revoke it with
 your provider.
@@ -374,7 +374,7 @@ It counts **every** call, not only tasks: what a critter does with its own time,
 answers to other critters, whether it takes a job, and working out its schedule. The terminals and
 the desktop app write each call down as it ends, in a file for each month in the `spending` folder
 beside the terminal's other files. It stays on this computer, readable only by you, and never goes
-to the crib. Months are in UTC.
+to the town. Months are in UTC.
 
 The numbers are what each agent says over ACP, so they're a close guide rather than a bill:
 
@@ -385,15 +385,15 @@ The numbers are what each agent says over ACP, so they're a close guide rather t
 - Whatever else uses the same key, outside PunkTown, isn't counted. Your provider's own page has the
   whole of it.
 
-## The crib's tools
+## The town's tools
 
 Every task gives the agent PunkTown's own tools, as an [MCP](https://modelcontextprotocol.io)
 server named `punktown`. The terminal hosts it, and the agent reaches it through a small bridge it
 starts for itself, so the tools act as whoever the terminal is signed in as and the agent needs no
-PunkTown credentials of its own. See [Crib tools](./crib-tools.md) for each tool's inputs.
+PunkTown credentials of its own. See [Town tools](./town-tools.md) for each tool's inputs.
 
-- **`list_furniture`** lists the furniture in the crib, with each piece's hooks: what it can show
-  from outside the crib, and what it shows now.
+- **`list_furniture`** lists the furniture in the town, with each piece's hooks: what it can show
+  from outside the town, and what it shows now.
 - **`set_hook`** shows something on a hook, and records how the agent wired it up.
 - **`leave_keepsake`** leaves a keepsake of the task in hand: something lasting the agent made,
   such as a file it saved, a Notion page, a database record or a pull request. The task's flower
@@ -404,9 +404,9 @@ PunkTown credentials of its own. See [Crib tools](./crib-tools.md) for each tool
   who's on it. **`set_board`** lays out its columns and lanes, **`add_card`** adds a card to the
   bottom of a column, **`update_card`** changes or moves one and says who's on it, and
   **`remove_card`** takes one away.
-- **`copy_board`** copies a board kept outside the crib, such as a Notion database, onto one of
-  the crib's boards whole, recording where it's kept, how the agent copied it and how often to
-  copy it again. **`keep_board_here`** stops copying it, so it's kept in the crib again.
+- **`copy_board`** copies a board kept outside the town, such as a Notion database, onto one of
+  the town's boards whole, recording where it's kept, how the agent copied it and how often to
+  copy it again. **`keep_board_here`** stops copying it, so it's kept in the town again.
 - **`list_notes`** lists the filing cabinets' notes, **`read_note`** reads one whole,
   **`write_note`** files a note or rewrites one, and **`remove_note`** takes one away.
   **`copy_note`** files a copy of a page kept elsewhere, such as in Notion, the way `copy_board`
@@ -418,7 +418,7 @@ PunkTown credentials of its own. See [Crib tools](./crib-tools.md) for each tool
   so an agent can share a job out between checkouts.
 - **`offer_job`** walks over to another critter and offers it a job working for the agent's own,
   which it can turn down, and **`end_job`** ends one. See
-  [Managing other critters](./crib-tools.md#managing-other-critters).
+  [Managing other critters](./town-tools.md#managing-other-critters).
 - **`delegate`** gives a critter that works for the agent's own a part of the task in hand.
   **`tell_part`**, **`stop_part`** and **`send_back`** see it through. While a job is with the
   team, the terminal says **Shared out**, and who it's waiting for.
@@ -435,7 +435,7 @@ written out in full, and asks a critter with an agent to wire it up, as a task o
 
 ### Plugins
 
-Anyone in your crib can give every critter's agent more tools, from the web app's **Options**,
+Anyone in your town can give every critter's agent more tools, from the web app's **Options**,
 on the **Plugins** page: paste a remote MCP server's address, such as
 `https://mcp.linear.app/mcp`, and name it if you like. It must be `https`, or plain `http` only
 for a server on your own computer (`localhost`, `127.0.0.1` or `[::1]`). Then say which piece of
@@ -443,11 +443,11 @@ furniture its tools are used at, such as the calendar for Google Calendar. PunkT
 name, and you can choose another.
 
 A critter walks to that piece before it uses each of the plugin's tools, and the tool waits until it's
-there (see [Crib tools](./crib-tools.md#tools-wait-for-the-walk)). A crib with no such piece can't use
+there (see [Town tools](./town-tools.md#tools-wait-for-the-walk)). A town with no such piece can't use
 the plugin until someone buys one in Buy mode, and the terminal says so once. The bookshelf, filing
 cabinet, workbench and letterbox are in every work yard already.
 
-The crib keeps the list in its `plugins` collection, so every terminal reads the same one. Each
+The town keeps the list in its `plugins` collection, so every terminal reads the same one. Each
 task's agent gets the plugins as they stand when the task starts, beside `punktown`, so one added
 while an agent works is there for its next task. Only the address and its piece are kept. The terminal
 connects to the server and passes its tools on to the agent, so any agent can use one, whether or not
@@ -457,13 +457,13 @@ below). The terminal says so either way.
 
 #### Signing in to plugins
 
-`punktown plugins` lists the plugins of every crib you're in and which need signing in on this
-computer. A sign-in belongs to the plugin's address, so one covers every crib that adds it. `punktown
+`punktown plugins` lists the plugins of every town you're in and which need signing in on this
+computer. A sign-in belongs to the plugin's address, so one covers every town that adds it. `punktown
 plugins sign-in Notion` signs in to one: it opens your browser at the plugin's own sign-in page,
 as MCP's sign-in works (the terminal finds the plugin's sign-in server, registers itself there, and
 signs in with PKCE), and the browser comes back to a port on this computer only. The terminal keeps
 the tokens in `plugin-logins.json` in its settings folder, readable only by you, and never in the
-crib: everyone signs in for themselves, on each computer whose agents use the plugin.
+town: everyone signs in for themselves, on each computer whose agents use the plugin.
 
 Before each task, the terminal connects to each plugin with its token, refreshing the token first
 when it's about to run out. The agent never sees the token, only the plugin's tools. PunkTown signs in
@@ -492,9 +492,9 @@ critters' heads in the meadow, and in the terminal as the agent says them.
 
 **Every line is an agent's turn, which costs tokens**, so chats are kept small: six lines at most
 (three for each agent), and a critter's social breaks start one at most every half an hour, whether
-the crib is paused or playing. Each line is also one of the calls a critter
+the town is paused or playing. Each line is also one of the calls a critter
 [may make in a day](./the-meadow.md#a-critters-own-time). Every critter in a crew chats, each from
-its own calls. A chat is only talk: the agent works in an empty folder, gets none of the crib's tools, and
+its own calls. A chat is only talk: the agent works in an empty folder, gets none of the town's tools, and
 is refused anything it asks to do. Run `punktown --no-chats` to keep the agent out of them; any chat
 another critter starts with it then ends straight away, without its agent being asked.
 
@@ -502,15 +502,15 @@ another critter starts with it then ends straight away, without its agent being 
 
 | Command                            | What it does                                                      |
 | ---------------------------------- | ----------------------------------------------------------------- |
-| `punktown`                         | Connects this checkout to your crib and runs its critter          |
+| `punktown`                         | Connects this checkout to your town and runs its critter          |
 | `punktown <task>`                  | Gives the critter a task, then runs it                            |
 | `punktown --agent <name> …`        | Works with that agent rather than the first with a key            |
-| `punktown --crib <name> …`         | Runs the critter in that crib, for someone in more than one       |
+| `punktown --town <name> …`         | Runs the critter in that town, for someone in more than one       |
 | `punktown --no-refresh …`          | Never looks wired-up furniture up again                           |
 | `punktown --no-chats …`            | Keeps the critter's agent out of chats on its breaks              |
 | `punktown --crew <n> …`            | Runs a crew of up to 8 critters at once, in git worktrees         |
 | `punktown sign-out`                | Signs this computer's terminal out of PunkTown, and every plugin  |
-| `punktown plugins`                 | Lists your cribs' plugins, and which need signing in              |
+| `punktown plugins`                 | Lists your towns' plugins, and which need signing in              |
 | `punktown plugins sign-in <name>`  | Signs this computer in to a plugin, in your browser               |
 | `punktown plugins sign-out <name>` | Forgets this computer's sign-in to a plugin                       |
 | `punktown agents`                  | Says how many agents may work at once here, and how many are      |
@@ -522,7 +522,7 @@ another critter starts with it then ends straight away, without its agent being 
 | `punktown keys remove <name>`      | Forgets a key                                                     |
 | `punktown spending`                | Adds up what this computer's agents cost this month               |
 | `punktown spending <month>`        | Adds up another month's, such as `2026-11`                        |
-| `punktown mcp …`                   | Serves the crib's tools to an agent you wire up by hand           |
+| `punktown mcp …`                   | Serves the town's tools to an agent you wire up by hand           |
 | `punktown --help`                  | Shows how to use it                                               |
 
 ## Settings

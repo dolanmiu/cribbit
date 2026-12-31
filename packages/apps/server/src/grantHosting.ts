@@ -30,7 +30,7 @@ const grant = async (args: readonly string[]): Promise<void> => {
   const app = initializeApp({ projectId: firebase.projectId });
   const uid = await setHostingClaim(getAuth(app), who, !revoke);
 
-  console.log(revoke ? `${uid} can no longer host cribs.` : `${uid} can now host cribs.`);
+  console.log(revoke ? `${uid} can no longer host towns.` : `${uid} can now host towns.`);
 };
 
 grant(process.argv.slice(2)).catch((error: unknown) => {

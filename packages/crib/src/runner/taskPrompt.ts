@@ -13,7 +13,7 @@ const nameOf = ({ critters }: PromptedCrib, critterId: string | null, unknown: s
 const lookingBrief =
   "This is a question to look into, not a change. Read and search all you need, but don't " +
   "edit any file or run anything that changes something: you won't be allowed to. File what " +
-  "you found as a note with write_note, named after the question, where the crib has a " +
+  "you found as a note with write_note, named after the question, where the town has a " +
   "filing cabinet, then end with what you found in a few lines.";
 
 /**

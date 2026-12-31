@@ -17,7 +17,7 @@ afterEach(resetFirestore);
 const clover = { uid: "clover-uid", displayName: "Clover", photoUrl: "https://photo.example/c" };
 
 describe("createFirestorePeople", () => {
-  it("opens an invite into the crib, as its owner, for about a week", async () => {
+  it("opens an invite into the town, as its owner, for about a week", async () => {
     const people = createFirestorePeople(db);
     const invite = await people.openInvite({ cribId: "crib-1", name: "Mossbell Meadow" }, pip);
 
@@ -45,7 +45,7 @@ describe("createFirestorePeople", () => {
     expect(await people.readInvite("../cribs/crib-1")).toBeNull();
   });
 
-  it("joins the invite's crib as a player, and leaves it again", async () => {
+  it("joins the invite's town as a player, and leaves it again", async () => {
     const people = createFirestorePeople(db);
     const invite: Invite = {
       code: "invite-code-123456",
@@ -71,7 +71,7 @@ describe("createFirestorePeople", () => {
     expect(firestore.docs.has("cribs/crib-1/members/clover-uid")).toBe(false);
   });
 
-  it("follows the crib's own invites, the newest first", async () => {
+  it("follows the town's own invites, the newest first", async () => {
     const people = createFirestorePeople(db);
     const opened = (code: string, cribId: string, expiresMs: number) =>
       firestore.docs.set(`invites/${code}`, {
@@ -96,7 +96,7 @@ describe("createFirestorePeople", () => {
     stop();
   });
 
-  it("lists the cribs someone is in, by name", async () => {
+  it("lists the towns someone is in, by name", async () => {
     seedCrib("crib-1");
     firestore.docs.set(`cribs/crib-1/members/${pip.uid}`, {
       uid: pip.uid,

@@ -1,9 +1,9 @@
 ---
 sidebar_position: 8
-title: Crib tools
+title: Town tools
 ---
 
-# Crib tools
+# Town tools
 
 Every task's agent gets PunkTown's own tools, as an [MCP](https://modelcontextprotocol.io) server
 named `punktown`. Whatever runs the critter, the terminal or the desktop app, hosts the tools
@@ -11,19 +11,19 @@ itself, and the agent reaches them through a few lines of Node it starts over st
 to the runner on `127.0.0.1` with a one-off token. The tools act as whoever runs the critter, so
 the agent needs no PunkTown credentials of its own. The runner starts the agent with them already
 set up; this page is for anyone curious what the agent sees, or wiring PunkTown into an agent by
-hand, which `punktown mcp --crib <id> --critter <id>` serves the same tools for, as whoever the
+hand, which `punktown mcp --town <id> --critter <id>` serves the same tools for, as whoever the
 terminal is signed in as.
 
 Every tool answers in a line of text, or JSON for what it reads. When something can't be done, the
 answer is marked as an error and says why in a sentence the agent can act on, such as "Name which
-board with furniture_id: kanban-1, kanban-2." Wherever a tool takes `furniture_id` and the crib has
+board with furniture_id: kanban-1, kanban-2." Wherever a tool takes `furniture_id` and the town has
 only one piece of that kind, it can be left out.
 
 Like any tool, the agent asks you before it calls one, unless you've told it it may.
 
 ## Tools wait for the walk
 
-A critter is the only way its agent can act on the crib. A tool that works at a piece sends the
+A critter is the only way its agent can act on the town. A tool that works at a piece sends the
 critter there in the meadow, and **waits until it arrives** before it does anything: at the kanban
 board it reads or moves cards on, the filing cabinet it files a note in, the whiteboard it draws on,
 or the calendar or potted plant it shows something on. `queue_task` pins the task to the work yard's
@@ -35,11 +35,11 @@ its work does, and furniture nearer the desks makes for quicker work.
 - It stays by the piece a couple of seconds, since the next tool is often used there, then walks
   back to its desk, where it is while its agent thinks. A tool called on the way turns it round.
 - When a tool fails, the agent gets the error, and the critter says why in a speech bubble, which
-  anyone in the crib can read, until its next tool.
-- With no such piece in the crib, or no way to it, the tool isn't used, and the agent hears why.
+  anyone in the town can read, until its next tool.
+- With no such piece in the town, or no way to it, the tool isn't used, and the agent hears why.
 - With no task under way, its critter is off resting, and no tool that needs a walk works.
 
-Tools that only look across the crib, such as `list_furniture`, `list_notes`, `list_critters` and
+Tools that only look across the town, such as `list_furniture`, `list_notes`, `list_critters` and
 `list_keepsakes`, need no walk. The same goes for [plugins](./cli.md#plugins): each of a plugin's
 tools is used at the piece chosen for it. `punktown mcp`, which serves an agent wired up by hand,
 walks no critter anywhere, so its tools work at once.
@@ -50,12 +50,12 @@ walks no critter anywhere, so its tools work at once.
 
 ## Furniture and hooks
 
-Some furniture shows things from outside the crib, on its **hooks**. See
+Some furniture shows things from outside the town, on its **hooks**. See
 [Furniture](./furniture.md) for which pieces have which.
 
 ### `list_furniture`
 
-Lists the furniture in the crib, with each piece's id, its hooks (what kind of value each takes,
+Lists the furniture in the town, with each piece's id, its hooks (what kind of value each takes,
 where it might come from, what it shows now and how it was wired up) and what it keeps, if
 anything: `board`, `notes` or `diagrams`. Read-only.
 
@@ -183,7 +183,7 @@ Takes a card off its board for good. To mark work finished, move it to the last 
 
 ### `copy_board`
 
-Copies a board kept outside the crib, such as a Notion database, onto one of the crib's boards,
+Copies a board kept outside the town, such as a Notion database, onto one of the town's boards,
 replacing everything it held in one write. The agent reads the board where it's kept with its other
 tools first. Once copied, the board is changed where it's kept and copied again; the tools above
 turn changes to it away, saying so.
@@ -214,7 +214,7 @@ cabinet holds up to 50.
 
 ### `list_notes`
 
-Lists the notes in the crib's filing cabinets: each one's id, its cabinet, its title, how many
+Lists the notes in the town's filing cabinets: each one's id, its cabinet, its title, how many
 characters it runs to, and `kept_in` if it's a copy. Read-only.
 
 | Input          | Type           | What it is                       |
@@ -243,7 +243,7 @@ elsewhere: that's changed where it's kept, then copied again.
 
 ### `copy_note`
 
-Files a copy of a page kept outside the crib, such as a Notion page, or copies it again over its
+Files a copy of a page kept outside the town, such as a Notion page, or copies it again over its
 old copy.
 
 | Input           | Type            | What it is                                    |
@@ -279,7 +279,7 @@ Each task starts a new agent, which knows nothing the earlier ones learned. So e
 ends by asking its agent to read what its critter remembers as it starts, and to keep what a later
 task would want to know as it ends, such as how the checkout builds and tests, or what it tried and
 ruled out. It's the critter's own, so it needs no furniture, and using it takes the critter nowhere.
-Anyone in the crib can read it on the critter's card, under **Memory**, and only the person whose
+Anyone in the town can read it on the critter's card, under **Memory**, and only the person whose
 computer runs the critter, or its agent, can change it. See
 [What a critter remembers](./the-meadow.md#what-a-critter-remembers).
 
@@ -344,10 +344,10 @@ other's desk, puts the question, waits there for the answer, and walks back with
 The critter asked finishes any tool it has in hand, comes to its desk and turns to its visitor. Its
 own agent answers, in a conversation of its own, while any work it has under way carries on. It has
 no tools and no files as it answers, and whatever it asks to do is refused, so an answer only ever
-holds what the crib could read already. To have something looked up, give the critter a task with
+holds what the town could read already. To have something looked up, give the critter a task with
 `queue_task`.
 
-Everyone in the crib can read what's asked and answered: it shows over the two critters' heads, and
+Everyone in the town can read what's asked and answered: it shows over the two critters' heads, and
 in full on both their cards. Each answer is one more agent's turn, on the computer that runs the
 critter asked.
 
@@ -368,7 +368,7 @@ has no critter to walk over.
 An agent can see who else is in the household and give one of them a task. The task joins the back
 of that critter's queue, like any task a person queues, and the critter's own runner takes it up in
 turn, in its own checkout. The agent only suggests the work: the queue, the leases and the rules
-still decide what runs, and anyone in the crib can take the task back before it starts. The
+still decide what runs, and anyone in the town can take the task back before it starts. The
 critter's card shows who asked for it ("Pip asked"), and the agent taking it up is told which
 critter's agent queued it.
 

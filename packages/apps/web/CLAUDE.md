@@ -108,7 +108,7 @@ listeners, for every player in the crib at once.
   first in its queue (`currentTask`, from `@punktown/core/domain`, which the
   extension shares).
 - A local crib is run by the computers of everyone in it (see
-  `packages/docs/docs/running-a-crib.md`). How a crib runs lives in
+  `packages/docs/docs/running-a-town.md`). How a crib runs lives in
   `@punktown/crib`, shared with every other kind of runner: `CribSnapshot` is
   its `RunningCrib` (with its pets and pet supplies) plus the plan and what's
   planted in the aquariums, and
@@ -138,7 +138,7 @@ listeners, for every player in the crib at once.
 ## Checkouts in the desktop app
 
 The desktop app runs the critters of checkouts on its computer, as the
-terminal does (see `packages/docs/docs/running-a-crib.md`).
+terminal does (see `packages/docs/docs/running-a-town.md`).
 
 - `src/checkouts/thisComputer.ts` is the seam: `ThisComputer` finds the
   computer's id, asks for a checkout, runs an agent's task and hosts the
@@ -431,7 +431,7 @@ through `src/useWallClock`, shared with `MeadowCritters`.
 ## Chats
 
 Critters' agents chat on the bench, a line at a time, each written by the
-terminal running its critter (see `packages/docs/docs/running-a-crib.md`);
+terminal running its critter (see `packages/docs/docs/running-a-town.md`);
 the meadow only shows them, from the crib's `chats` in the snapshot.
 `src/chats/speech.ts` is browser-free: `speechOf` says what's said over whose
 head (the last line over its speaker, a thought over whoever speaks next),

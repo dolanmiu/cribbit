@@ -16,7 +16,7 @@ describe("firstTryOf", () => {
     expect(firstTryOf(tasks[0], { tasks }).id).toBe("a");
   });
 
-  it("stops at the earliest try the crib still has, and never goes round in a loop", () => {
+  it("stops at the earliest try the town still has, and never goes round in a loop", () => {
     const gone = task("c", { followUpOf: "long-gone" });
     const looped = [task("x", { followUpOf: "y" }), task("y", { followUpOf: "x" })];
 

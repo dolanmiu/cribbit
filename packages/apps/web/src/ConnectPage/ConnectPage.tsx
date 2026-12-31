@@ -29,7 +29,7 @@ const apps: Readonly<
   terminal: {
     title: "Connect your terminal",
     asked:
-      "Your terminal asked to join your crib as you. Only go on if you just ran punktown on this computer.",
+      "Your terminal asked to join your town as you. Only go on if you just ran punktown on this computer.",
     back: "You're signed in. Head back to your terminal.",
     failed: "That didn't go through. Try again.",
   },

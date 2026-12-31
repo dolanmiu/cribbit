@@ -49,7 +49,7 @@ const seedCabinet = async (environment: Parameters<typeof seed>[0]): Promise<voi
 describe("sheets", () => {
   const environment = useRulesTestEnvironment();
 
-  it("files a titled sheet in a piece standing in the crib, as whoever wrote it", async () => {
+  it("files a titled sheet in a piece standing in the town, as whoever wrote it", async () => {
     await seedCabinet(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const ref = doc(db, cribChildPath(cribId, "sheets", "release"));

@@ -60,7 +60,7 @@ describe("buyStep", () => {
     expect(buyNote(atSea.state, small)).toBe("It needs land under it. Raise some in Build");
   });
 
-  it("puts a treasure down free once the crib has found it, and only one of each", () => {
+  it("puts a treasure down free once the town has found it, and only one of each", () => {
     const putOut = (within: BuyWorld) =>
       runIn(
         within,
@@ -100,7 +100,7 @@ describe("buyStep", () => {
     );
   });
 
-  it("won't put a new piece down the crib can't pay for, but moves one it already has", () => {
+  it("won't put a new piece down the town can't pay for, but moves one it already has", () => {
     const poor: BuyWorld = { ...world, acorns: 25 };
     const bought = runIn(
       poor,

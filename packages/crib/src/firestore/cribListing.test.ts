@@ -23,7 +23,7 @@ const seedMembership = (cribId: string, uid: string, owner: string, joinedMs: nu
 };
 
 describe("listMemberships", () => {
-  it("lists every crib someone is in, the one joined first first", async () => {
+  it("lists every town someone is in, the one joined first first", async () => {
     seedMembership("clovers", "pip", "clover", 2_000);
     seedMembership("pips", "pip", "pip", 1_000);
     seedMembership("clovers", "clover", "clover", 500);
@@ -37,7 +37,7 @@ describe("listMemberships", () => {
 });
 
 describe("listCribs", () => {
-  it("names each crib and its owner, leaving out any that has gone", async () => {
+  it("names each town and its owner, leaving out any that has gone", async () => {
     seedMembership("clovers", "clover", "clover", 500);
     seedMembership("clovers", "pip", "clover", 2_000);
     seedMembership("pips", "pip", "pip", 1_000);
@@ -65,7 +65,7 @@ describe("listCribs", () => {
 });
 
 describe("homeCrib", () => {
-  it("opens the crib someone owns, or else the one they joined first", () => {
+  it("opens the town someone owns, or else the one they joined first", () => {
     expect(
       homeCrib([
         { cribId: "first", role: "player", joinedAtMs: 1 },

@@ -24,7 +24,7 @@ const hostingChoices: readonly HostingChoice[] = [
   {
     value: "local",
     name: "On your computers",
-    note: "Everyone in the crib shares the work. Time only passes while someone is here.",
+    note: "Everyone in the town shares the work. Time only passes while someone is here.",
   },
   {
     value: "hosted",
@@ -100,7 +100,7 @@ export const CribPanel = ({ crib, setHosting, setTaskLimit, setMergeOnAccept }: 
   return (
     <div className="options-panel">
       <header className="options-panel__header">
-        <h3 className="options-panel__title">Crib</h3>
+        <h3 className="options-panel__title">Town</h3>
         <p className="options-panel__lede">
           {isOwner ? "Its name, where" : `${crib.name}: where`} your critters run, how long their
           tasks may run and what's merged, and whose computer is running each of them.
@@ -131,10 +131,10 @@ export const CribPanel = ({ crib, setHosting, setTaskLimit, setMergeOnAccept }: 
             )}
           </label>
         ))}
-        {!isOwner && <p className="options-panel__note">Only the crib's owner can change this.</p>}
+        {!isOwner && <p className="options-panel__note">Only the town's owner can change this.</p>}
         {failed && (
           <p className="options-panel__note" role="alert">
-            Couldn't change where the crib runs. Try again.
+            Couldn't change where the town runs. Try again.
           </p>
         )}
       </fieldset>

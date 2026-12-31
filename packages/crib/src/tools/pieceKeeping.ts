@@ -56,7 +56,7 @@ export const pieceKeeping = async (
   return {
     error:
       standing.length === 0
-        ? `No ${name} stands in the crib: the household buys one in the meadow, in Buy mode.`
+        ? `No ${name} stands in the town: the household buys one in the meadow, in Buy mode.`
         : `Name which ${name} with furniture_id: ${standing.join(", ")}.`,
   };
 };

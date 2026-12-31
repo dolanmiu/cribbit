@@ -73,7 +73,7 @@ export const registerBoardCopyTools = (server: McpServer, context: BoardToolsCon
     {
       title: "Copy a kanban board from where it's kept",
       description:
-        "Copies a kanban board kept outside the crib, such as a Notion database, onto one of the " +
+        "Copies a kanban board kept outside the town, such as a Notion database, onto one of the " +
         "household's boards, replacing what it held. Read it where it's kept with your other " +
         "tools first, then send its columns, swim lanes and every card. Say where it's kept as a " +
         "link and how you copied it, so it can be copied again the same way: every_minutes is " +
@@ -83,7 +83,7 @@ export const registerBoardCopyTools = (server: McpServer, context: BoardToolsCon
         furniture_id: z
           .string()
           .optional()
-          .describe("The board's id, if the crib has more than one"),
+          .describe("The board's id, if the town has more than one"),
         where: z
           .string()
           .describe("Its web address where it's kept, such as a Notion database's link"),
@@ -140,7 +140,7 @@ export const registerBoardCopyTools = (server: McpServer, context: BoardToolsCon
   server.registerTool(
     "keep_board_here",
     {
-      title: "Keep a kanban board in the crib",
+      title: "Keep a kanban board in the town",
       description:
         "Stops copying a kanban board from where it was kept: it keeps its cards, and from now on " +
         "is changed here with the other board tools.",
@@ -148,7 +148,7 @@ export const registerBoardCopyTools = (server: McpServer, context: BoardToolsCon
         furniture_id: z
           .string()
           .optional()
-          .describe("The board's id, if the crib has more than one"),
+          .describe("The board's id, if the town has more than one"),
       }),
     },
     async ({ furniture_id }) => {

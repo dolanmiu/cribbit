@@ -81,7 +81,7 @@ const showing = (more: Record<string, unknown> = {}) => ({
   ...more,
 });
 
-describe("the crib's view tools", () => {
+describe("the town's view tools", () => {
   it("read a view for real before showing it, once the critter is at its piece", async () => {
     const readSources = vi.fn<ReadSources>(async () => events);
     const { text, held, went, setHook } = await connect(readSources);

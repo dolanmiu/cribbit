@@ -78,7 +78,7 @@ const lookOver = (db: Firestore, id: string, tallies: DocumentData) => {
   return batch.commit();
 };
 
-describe("the crib's tallies", () => {
+describe("the town's tallies", () => {
   const environment = useRulesTestEnvironment();
 
   it("counts a task done only by the write that ends it, by one", async () => {
@@ -144,7 +144,7 @@ describe("the crib's tallies", () => {
 describe("treasures", () => {
   const environment = useRulesTestEnvironment();
 
-  it("go down free once the crib has found them, under their own kind, one of each", async () => {
+  it("go down free once the town has found them, under their own kind, one of each", async () => {
     await seedCrib(environment());
     const db = signedInAs(environment(), playerUid).firestore();
     const can = newPiece(playerUid, "watering-can");

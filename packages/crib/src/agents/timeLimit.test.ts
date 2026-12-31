@@ -28,7 +28,7 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-describe("the crib's time limit for a task", () => {
+describe("the town's time limit for a task", () => {
   it("stops work that runs out of time, saying why, for whoever looks it over", async () => {
     const { taskRunner, runs, latest, end } = startRunner();
 
@@ -44,7 +44,7 @@ describe("the crib's time limit for a task", () => {
     expect(end).toHaveBeenCalledWith("crib-1", "t1", {
       state: "failed",
       report:
-        "Stopped after 30 minutes, the longest this crib lets a task run, so its changes may be half made.",
+        "Stopped after 30 minutes, the longest this town lets a task run, so its changes may be half made.",
       uid: "sam-uid",
       spent: noCostSaid,
     });

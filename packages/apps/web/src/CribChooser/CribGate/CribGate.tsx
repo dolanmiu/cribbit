@@ -19,14 +19,14 @@ import { MeadowCard } from "../../MeadowBackdrop/MeadowCard/MeadowCard";
 import { useCribChoice } from "../CribChoiceContext";
 
 const notices: Readonly<Record<Exclude<CribState["kind"], "open" | "gone">, string>> = {
-  opening: "Opening your crib…",
-  failed: "Your crib couldn't be opened. Check your connection, then refresh to try again.",
-  empty: "Nobody lives in this crib yet.",
+  opening: "Opening your town…",
+  failed: "Your town couldn't be opened. Check your connection, then refresh to try again.",
+  empty: "Nobody lives in this town yet.",
 };
 
 /** Reports a write the crib turned down, which leaves the meadow as it was. */
 const reportFailedWrite = (error: unknown) => {
-  console.error("A change to the crib didn't save.", error);
+  console.error("A change to the town didn't save.", error);
 };
 
 type CribGateProps = {
@@ -54,10 +54,10 @@ export const CribGate = ({ cribs, preferred }: CribGateProps) => {
     return (
       <MeadowPage>
         <MeadowCard
-          action={{ label: "Go to your crib", onPress: () => openCrib(null) }}
+          action={{ label: "Go to your town", onPress: () => openCrib(null) }}
           lede="Its owner may have taken you out of it, or you left it in another window."
           note=""
-          title="You're no longer in this crib"
+          title="You're no longer in this town"
         />
       </MeadowPage>
     );

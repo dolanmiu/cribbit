@@ -59,7 +59,7 @@ export const runPluginsCommand = async (
   if (command.action === "list") {
     if (servers.length === 0) {
       print(
-        "Your cribs have no plugins yet: add one from the web app's Options, on the Plugins page.",
+        "Your towns have no plugins yet: add one from the web app's Options, on the Plugins page.",
       );
       return 0;
     }
@@ -81,7 +81,7 @@ export const runPluginsCommand = async (
   const server = pluginCalled(servers, command.plugin);
 
   if (server === undefined) {
-    print(`None of your cribs has a plugin called ${command.plugin}: punktown plugins lists them.`);
+    print(`None of your towns has a plugin called ${command.plugin}: punktown plugins lists them.`);
     return 1;
   }
 

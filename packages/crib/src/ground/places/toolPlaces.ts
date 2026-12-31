@@ -171,7 +171,7 @@ export const toolPlaceAt = (
   const name = kind === undefined ? "piece" : furnitureSpecs[kind].name.toLowerCase();
 
   if (standing.length === 0) {
-    return `No ${name} stands in the crib: the household buys one in the meadow, in Buy mode.`;
+    return `No ${name} stands in the town: the household buys one in the meadow, in Buy mode.`;
   }
 
   return standing.some(({ at, storey = 0 }) =>

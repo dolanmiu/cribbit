@@ -32,8 +32,8 @@ afterEach(() => {
   giveBack.mockClear();
 });
 
-describe("ComputerCheckouts, with the crib's plugins", () => {
-  it("hands its agent the crib's plugins signed in to here, leaving out those that need signing in", async () => {
+describe("ComputerCheckouts, with the town's plugins", () => {
+  it("hands its agent the town's plugins signed in to here, leaving out those that need signing in", async () => {
     const computer = fakeComputer();
     const { home } = await checkoutCritter("machine-a", burrow);
     const signedIn = {

@@ -21,7 +21,7 @@ import {
 } from "../fixtures/util";
 
 test.describe("Invites", () => {
-  test("let someone signed out sign in and join the crib", async ({
+  test("let someone signed out sign in and join the town", async ({
     authenticatedPage: owner,
     newPage,
     request,
@@ -36,7 +36,7 @@ test.describe("Invites", () => {
     const guest = await newPage();
 
     await guest.goto(link);
-    await expect(guest.getByText("Someone has asked you into their crib.")).toBeVisible();
+    await expect(guest.getByText("Someone has asked you into their town.")).toBeVisible();
 
     await signInWithGoogle(guest, teammate);
     await expect(guest.getByRole("heading", { name: `Join ${name}?` })).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("Invites", () => {
     ).toMatchObject({ uid: teammate.uid, role: "player", displayName: teammate.name });
 
     // The owner's People page, still open, lists them the moment they join.
-    const people = owner.getByRole("list", { name: "People in the crib" });
+    const people = owner.getByRole("list", { name: "People in the town" });
 
     await expect(people.getByRole("listitem")).toHaveCount(2);
     await expect(people.getByRole("listitem").filter({ hasText: teammate.name })).toContainText(
@@ -76,12 +76,12 @@ test.describe("Invites", () => {
     await guest.goto(link);
     await expect(guest.getByRole("heading", { name: "This invite isn't open" })).toBeVisible();
 
-    await guest.getByRole("button", { name: "Go to your crib" }).click();
+    await guest.getByRole("button", { name: "Go to your town" }).click();
     // Their own, which has the name every crib starts with.
     await expect(cribName(guest)).toHaveText("Mossbell Meadow", { timeout: meadowTimeout });
   });
 
-  test("tell someone already in the crib so, and open it", async ({
+  test("tell someone already in the town so, and open it", async ({
     authenticatedPage: owner,
     pageAs,
     teammate,
@@ -117,18 +117,18 @@ test.describe("Invites", () => {
 
     const people = await openOptions(owner, "People");
 
-    await people.getByRole("button", { name: `Take ${teammate.name} out of the crib` }).click();
+    await people.getByRole("button", { name: `Take ${teammate.name} out of the town` }).click();
     await people.getByRole("button", { name: `Remove ${teammate.name}` }).click();
     await expect(
-      people.getByRole("list", { name: "People in the crib" }).getByRole("listitem"),
+      people.getByRole("list", { name: "People in the town" }).getByRole("listitem"),
     ).toHaveCount(1);
     await closeOptions(owner);
 
     // Their meadow closes on them, and they're sent back to their own crib.
     await expect(
-      guest.getByRole("heading", { name: "You're no longer in this crib" }),
+      guest.getByRole("heading", { name: "You're no longer in this town" }),
     ).toBeVisible();
-    await guest.getByRole("button", { name: "Go to your crib" }).click();
+    await guest.getByRole("button", { name: "Go to your town" }).click();
     // Their own, which has the name every crib starts with.
     await expect(cribName(guest)).toHaveText("Mossbell Meadow", { timeout: meadowTimeout });
   });

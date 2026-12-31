@@ -134,7 +134,7 @@ describe("startBackground", () => {
     await vi.waitFor(() => expect(chrome.badge()).toBe(""));
   });
 
-  it("counts again for whichever crib is chosen, and shows nothing signed out", async () => {
+  it("counts again for whichever town is chosen, and shows nothing signed out", async () => {
     const chrome = fakeChrome();
     startBackground({ auth: authAs(null), db: db as never, webUrl: webOrigin });
 
@@ -178,7 +178,7 @@ describe("startBackground", () => {
     await vi.waitFor(() => expect(chrome.shown()).toEqual({}));
   });
 
-  it("leaves what already waits when a crib is chosen to the badge", async () => {
+  it("leaves what already waits when a town is chosen to the badge", async () => {
     const chrome = fakeChrome({ local: { cribId: "crib-1" } });
     startBackground({ auth: authAs("pip-uid"), db: db as never, webUrl: webOrigin });
 

@@ -61,12 +61,12 @@ pub async fn open_crib_tools(
     let node = tauri::async_runtime::spawn_blocking(|| find_node(login_environment()))
         .await
         .map_err(|error| error.to_string())?
-        .ok_or("Node isn't on your PATH, so agents can't reach the crib's tools.")?;
+        .ok_or("Node isn't on your PATH, so agents can't reach the town's tools.")?;
     let opened = Door::open(move |event| {
         // The window has gone if this fails, and closes the door as it goes.
         let _ = on_event.send(event);
     })
-    .map_err(|error| format!("The crib's tools couldn't open ({error})"))?;
+    .map_err(|error| format!("The town's tools couldn't open ({error})"))?;
     let door = tools.last.fetch_add(1, Ordering::SeqCst) + 1;
     let reply = OpenedDoor {
         door,

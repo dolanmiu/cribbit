@@ -18,7 +18,7 @@ export const useOwnersTimeZone = (cribs: CribStore, crib: RunningCrib, uid: stri
 
     if (uid === ownerUid && timeZone !== own) {
       cribs.setTimeZone(cribId, own).catch((error: unknown) => {
-        console.error("The crib's time zone didn't save.", error);
+        console.error("The town's time zone didn't save.", error);
       });
     }
   }, [cribs, cribId, ownerUid, timeZone, uid]);

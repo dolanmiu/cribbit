@@ -14,7 +14,7 @@ vi.mock(
 afterEach(resetFirestore);
 
 describe("watchHostedCribs", () => {
-  it("names the hosted cribs, and follows an owner choosing or leaving hosting", async () => {
+  it("names the hosted towns, and follows an owner choosing or leaving hosting", async () => {
     seedCrib("crib-1");
     seedCrib("crib-2");
     await firestore.module.updateDoc({ path: cribPath("crib-2") }, { hosting: "hosted" });

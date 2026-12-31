@@ -32,10 +32,10 @@ export const registerKeepsakeTools = (server: McpServer, context: KeepsakeToolsC
     {
       title: "Leave a keepsake of your work",
       description:
-        "Leaves a keepsake in the household's PunkTown crib: something lasting you made while " +
+        "Leaves a keepsake in the household's town in PunkTown: something lasting you made while " +
         "working on your current task, such as a file you saved, a Notion page, a database " +
         "record or a pull request. The task's flower in the meadow's garden links to it, so " +
-        "anyone in the crib can find it. Give its web address (https://…) or the file's full path.",
+        "anyone in the town can find it. Give its web address (https://…) or the file's full path.",
       inputSchema: z.object({
         title: z.string().describe("What it is, in a line, such as 'Q3 roadmap in Notion'"),
         where: z.string().describe("Its web address, or the file's full path"),
@@ -74,9 +74,9 @@ export const registerKeepsakeTools = (server: McpServer, context: KeepsakeToolsC
   server.registerTool(
     "list_keepsakes",
     {
-      title: "List the crib's keepsakes",
+      title: "List the town's keepsakes",
       description:
-        "Lists what earlier tasks in the household's PunkTown crib left behind, newest first: " +
+        "Lists what earlier tasks in the household's town in PunkTown left behind, newest first: " +
         "files, pages and records, with where each is kept. Use it to find work done before.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },
@@ -86,7 +86,7 @@ export const registerKeepsakeTools = (server: McpServer, context: KeepsakeToolsC
 
       return said(
         left.length === 0
-          ? "Nothing has been left in the crib yet."
+          ? "Nothing has been left in the town yet."
           : JSON.stringify(
               left.map((keepsake) => ({
                 title: keepsake.title,

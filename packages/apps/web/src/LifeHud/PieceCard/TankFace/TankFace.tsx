@@ -129,7 +129,7 @@ export const TankFace = ({
           ? "That didn't take. Try again?"
           : look.tended
             ? tendedNote[habitat]
-            : "Anyone in the crib can see to it, and critters love to watch."}
+            : "Anyone in the town can see to it, and critters love to watch."}
       </figcaption>
     </figure>
   );

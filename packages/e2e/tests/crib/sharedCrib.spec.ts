@@ -15,7 +15,7 @@ import {
   uniqueName,
 } from "../fixtures/util";
 
-test.describe("A shared crib", () => {
+test.describe("A shared town", () => {
   test("keeps the name its owner gives it", async ({
     authenticatedPage: page,
     request,

@@ -30,7 +30,7 @@ const renderRunner = (crib: CribSnapshot = sampleCrib()) => {
 };
 
 describe("useCribRunner", () => {
-  it("joins a local crib as soon as it opens, as the signed-in person's browser", () => {
+  it("joins a local town as soon as it opens, as the signed-in person's browser", () => {
     const { cribs } = renderRunner();
 
     expect(cribs.perform).toHaveBeenCalledWith(
@@ -40,7 +40,7 @@ describe("useCribRunner", () => {
     );
   });
 
-  it("acts on each change to the crib, and on a steady tick between them", async () => {
+  it("acts on each change to the town, and on a steady tick between them", async () => {
     const { cribs, rerender, runnerId } = renderRunner();
     const crib = sampleCrib();
     const me = sampleRunner({ id: runnerId() });
@@ -81,7 +81,7 @@ describe("useCribRunner", () => {
     expect(cribs.perform).toHaveBeenCalledTimes(2);
   });
 
-  it("stops running the crib when it closes, even if saying so fails", async () => {
+  it("stops running the town when it closes, even if saying so fails", async () => {
     const { cribs, unmount, runnerId } = renderRunner();
     cribs.stopRunner.mockRejectedValueOnce(new Error("unavailable"));
 
@@ -92,7 +92,7 @@ describe("useCribRunner", () => {
     expect(cribs.perform).toHaveBeenCalledTimes(1);
   });
 
-  it("only watches a hosted crib, which PunkTown's servers run", () => {
+  it("only watches a hosted town, which PunkTown's servers run", () => {
     const { cribs, unmount } = renderRunner({ ...sampleCrib(), hosting: "hosted" });
 
     unmount();

@@ -33,7 +33,7 @@ describe("measureClockDrift", () => {
     expect(drift.offsetMs()).toBe(-30_000);
   });
 
-  it("keeps what it measured when a beat is refused and the crib goes back to the last stamp", () => {
+  it("keeps what it measured when a beat is refused and the town goes back to the last stamp", () => {
     const drift = measureClockDrift();
 
     drift.sent(1_000_000);

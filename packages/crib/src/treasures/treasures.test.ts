@@ -17,7 +17,7 @@ const tallied = (done: number, lookedOver: number): Tallies => ({
 });
 
 describe("treasures", () => {
-  it("finds nothing in a crib that has counted nothing", () => {
+  it("finds nothing in a town that has counted nothing", () => {
     expect(foundTreasures(startingTallies)).toEqual([]);
     expect(treasureProgress(startingTallies, "garden-gnome")).toEqual({ counted: 0, reach: 10 });
   });

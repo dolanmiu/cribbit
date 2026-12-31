@@ -2,7 +2,7 @@ name: Deploy server
 
 # Off until the DEPLOY_SERVER repository variable is "true". Before that, a
 # pull request touching the server only builds its image, so the Dockerfile
-# keeps working. See "Running it on Google Cloud" in running-a-crib.md for
+# keeps working. See "Running it on Google Cloud" in running-a-town.md for
 # what turning it on takes.
 
 on:

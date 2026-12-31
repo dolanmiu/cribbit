@@ -67,7 +67,7 @@ The interface aims to communicate what is happening while preserving a sense of 
 The repository is a TypeScript ESM npm monorepo. Deployable apps live in
 `packages/apps/*`, while shared libraries such as `packages/core` live directly
 under `packages/*`. The web and extension surfaces share the React and Three.js
-core; the Tauri desktop app packages the web build, and the Ink CLI runs a crib
+core; the Tauri desktop app packages the web build, and the Ink CLI runs a town
 with the same `@punktown/crib` the web app does. The Docusaurus documentation site lives in `packages/docs`.
 
 ## Try the CLI
@@ -104,8 +104,8 @@ npm run test:ui
 `npm install` configures the repository's Git hooks. Commit messages must use
 the Conventional Commits header format, for example `feat(web): add a new view`.
 
-The web app needs Firebase settings before it shows a crib. Without them it
-stops at the sign-in page, saying signing in isn't set up, since a crib only
+The web app needs Firebase settings before it shows a town. Without them it
+stops at the sign-in page, saying signing in isn't set up, since a town only
 opens to someone signed in. Copy `packages/apps/web/.env.example` to
 `packages/apps/web/.env.local` and fill in the Firebase values to connect it to
 a Firebase project, or to the local emulators. Every push to `master`

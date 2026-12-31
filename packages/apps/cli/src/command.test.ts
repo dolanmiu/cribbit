@@ -34,8 +34,8 @@ describe("readCommand", () => {
     });
   });
 
-  it("runs the critter in the crib named, for someone in more than one", () => {
-    expect(readCommand(["--crib", "Thistle Hollow", "--agent", "claude", "sweep", "up"])).toEqual({
+  it("runs the critter in the town named, for someone in more than one", () => {
+    expect(readCommand(["--town", "Thistle Hollow", "--agent", "claude", "sweep", "up"])).toEqual({
       kind: "run",
       agent: "claude",
       crib: "Thistle Hollow",
@@ -44,11 +44,11 @@ describe("readCommand", () => {
       chats: true,
       crew: 1,
     });
-    expect(readCommand(["sweep", "--crib"])).toEqual({
+    expect(readCommand(["sweep", "--town"])).toEqual({
       kind: "wrong",
-      message: 'Say which crib after --crib, such as --crib "Mossbell Meadow".',
+      message: 'Say which town after --town, such as --town "Mossbell Meadow".',
     });
-    expect(readCommand(["--crib", "--no-chats"])).toMatchObject({ kind: "wrong" });
+    expect(readCommand(["--town", "--no-chats"])).toMatchObject({ kind: "wrong" });
   });
 
   it("leaves wired-up furniture alone when asked not to refresh it", () => {
@@ -92,15 +92,15 @@ describe("readCommand", () => {
     });
   });
 
-  it("serves the crib's tools to a critter's agent", () => {
-    expect(readCommand(["mcp", "--crib", "c1", "--critter", "pip"])).toEqual({
+  it("serves the town's tools to a critter's agent", () => {
+    expect(readCommand(["mcp", "--town", "c1", "--critter", "pip"])).toEqual({
       kind: "mcp",
       cribId: "c1",
       critterId: "pip",
     });
-    expect(readCommand(["mcp", "--critter", "pip", "--crib", "c1"])).toMatchObject({ kind: "mcp" });
-    expect(readCommand(["mcp", "--crib", "c1"])).toMatchObject({ kind: "wrong" });
-    expect(readCommand(["mcp", "--crib", "--critter", "pip"])).toMatchObject({ kind: "wrong" });
+    expect(readCommand(["mcp", "--critter", "pip", "--town", "c1"])).toMatchObject({ kind: "mcp" });
+    expect(readCommand(["mcp", "--town", "c1"])).toMatchObject({ kind: "wrong" });
+    expect(readCommand(["mcp", "--town", "--critter", "pip"])).toMatchObject({ kind: "wrong" });
   });
 
   it("signs out, or shows how to use it", () => {
@@ -109,7 +109,7 @@ describe("readCommand", () => {
     expect(readCommand(["review", "-h"])).toEqual({ kind: "help" });
   });
 
-  it("reads listing the crib's plugins, and signing in to or out of one by name", () => {
+  it("reads listing the town's plugins, and signing in to or out of one by name", () => {
     expect(readCommand(["plugins"])).toEqual({ kind: "plugins", action: "list" });
     expect(readCommand(["plugins", "sign-in", "Google", "Calendar"])).toEqual({
       kind: "plugins",

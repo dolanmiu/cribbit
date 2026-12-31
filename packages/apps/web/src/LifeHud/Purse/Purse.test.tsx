@@ -11,7 +11,7 @@ const tallyOf = (said: string) =>
   );
 
 describe("Purse", () => {
-  it("counts the crib's acorns, and floats up what each rise brought", () => {
+  it("counts the town's acorns, and floats up what each rise brought", () => {
     const { rerender } = render(<Purse acorns={120} />);
 
     expect(tallyOf("120 acorns")).toBeInTheDocument();

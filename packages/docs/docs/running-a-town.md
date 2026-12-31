@@ -1,29 +1,29 @@
 ---
 sidebar_position: 9
-title: Running a crib
+title: Running a town
 ---
 
-# Running a crib
+# Running a town
 
-A crib is shared: everyone in it, on every computer they open it on, sees the same critters, the
+A town is shared: everyone in it, on every computer they open it on, sees the same critters, the
 same clock and the same walls. Something has to run those critters, which today means living through their needs, and soon
-means running the agents behind them. PunkTown gives each crib one of two homes for that work.
+means running the agents behind them. PunkTown gives each town one of two homes for that work.
 
-| Crib       | Where the critters run                               | When time passes            |
+| Town       | Where the critters run                               | When time passes            |
 | ---------- | ---------------------------------------------------- | --------------------------- |
-| **Local**  | On the computers of everyone in the crib, shared out | Only while someone is there |
+| **Local**  | On the computers of everyone in the town, shared out | Only while someone is there |
 | **Hosted** | On PunkTown's servers                                | Always, even with nobody in |
 
-Every crib starts local. Hosting costs money to run, so it needs a subscription. The crib's owner
-chooses on the Options dialog's Crib page, which offers hosting only while their account carries
+Every town starts local. Hosting costs money to run, so it needs a subscription. The town's owner
+chooses on the Options dialog's Town page, which offers hosting only while their account carries
 the `hosted` claim that billing will set, and the database rules check the claim again. Until
 billing exists, the claim is handed out by hand (see [Trying it out](#trying-it-out)).
 
 ## Runners
 
-Every copy of PunkTown open on a crib is a **runner**: a browser tab, the terminal app, the desktop
-app for each checkout it runs, or PunkTown's server for a [hosted crib](#hosted-cribs). A runner
-writes itself into the crib
+Every copy of PunkTown open on a town is a **runner**: a browser tab, the terminal app, the desktop
+app for each checkout it runs, or PunkTown's server for a [hosted town](#hosted-towns). A runner
+writes itself into the town
 (`cribs/{cribId}/runners/{runnerId}`) and beats every 20 seconds. It counts as alive for 90
 seconds after its last beat. Nobody has to announce that a runner has gone: when a laptop sleeps,
 a tab crashes or the network drops, the beats stop and the runner stops counting.
@@ -34,7 +34,7 @@ Each critter is run by exactly one runner, recorded as a **lease** at
 `cribs/{cribId}/leases/{critterId}`. A lease is good for as long as its runner is alive, so there
 is nothing to renew, and a runner that goes quiet loses all its leases at once.
 
-Who runs which critter is a pure function of the crib, `assignCritters`. Each home (see below) is
+Who runs which critter is a pure function of the town, `assignCritters`. Each home (see below) is
 shared out on its own, between the runners offering that home:
 
 1. Share the critters out between the live runners in proportion to the capacity each offered,
@@ -48,24 +48,24 @@ shared out on its own, between the runners offering that home:
    share.
 4. Give the rest to whichever runner has the most room left.
 
-Every runner works this out from the same crib and acts only on its own part: it claims critters
+Every runner works this out from the same town and acts only on its own part: it claims critters
 the sharing-out gives it and hands back the ones it gives to someone else. Nobody coordinates, and
-a runner joining or leaving moves as few critters as it must. When a second player opens a crib of
+a runner joining or leaving moves as few critters as it must. When a second player opens a town of
 three critters, the first keeps two and hands one over; when they close their laptop, their critter
 comes back within about a minute and a half.
 
 The database rules are what make this safe. A claim must name one of the claimant's own live
 runners, and nobody can take a lease from a runner that is still beating. Two runners that briefly
-see the crib differently can leave a critter waiting a moment, but never run it twice. Only a
+see the town differently can leave a critter waiting a moment, but never run it twice. Only a
 critter's runner may change what it is doing (its status, needs and position), and its writes
 check the lease in the same transaction, so a tab that lost its critters while asleep cannot wake
 up and write stale state over the runner that took them on.
 
 ## People coming and going
 
-Someone joins a crib by writing their own membership with an invite's code, which the rules accept
-only while the invite is open and belongs to that crib (see
-[Sharing your crib](./the-meadow.md#sharing-your-crib)). Their tab then offers itself as a runner
+Someone joins a town by writing their own membership with an invite's code, which the rules accept
+only while the invite is open and belongs to that town (see
+[Sharing your town](./the-meadow.md#sharing-your-town)). Their tab then offers itself as a runner
 like anyone else's, and takes its share of the critters.
 
 Leaving closes the meadow first, so the tab stops its runner while it's still allowed to, and only
@@ -91,7 +91,7 @@ claim.
 
 A terminal offers its checkout's home and room for one critter, and the desktop app does the same
 for each checkout it runs (see [The desktop app](#the-desktop-app)). Close them, and the critter
-waits on the Crib page for its terminal or desktop app to come back, rather than going to a browser
+waits on the Town page for its terminal or desktop app to come back, rather than going to a browser
 tab. A critter's home never changes once it moves in.
 
 Critters and runners stored before homes existed count as having none. The rules read a missing
@@ -125,12 +125,12 @@ popup keeps the one-off code in the browser's session storage and opens
 extension (its manifest's `externally_connectable`), and the extension's background takes a
 message only from that origin and with the code, signs in to Firebase with the token, and spends
 the code. Firebase keeps the session where the popup and the background both find it. The
-background counts the waiting critters onto the toolbar button every minute, reading the crib with
+background counts the waiting critters onto the toolbar button every minute, reading the town with
 Firestore's lite build, since a service worker can't hold a live connection open.
 
 ## The clock stops when everyone leaves
 
-The crib's clock counts how long it has lived, a minute for every real second while it plays, and
+The town's clock counts how long it has lived, a minute for every real second while it plays, and
 needs count its minutes rather than real time, so the clock is the only thing that decides whether
 life goes on. It isn't the time of day, which the meadow's light takes from the owner's own clock
 (see [The meadow](./the-meadow.md#day-and-night)), and it only pauses or plays: there's no faster
@@ -141,23 +141,23 @@ moment, so the meadow waits where it was left.
 
 The next runner to arrive finds the clock stopped and starts it again from the minute it stopped
 at. Coming back after a week replays only the minutes that were lived, never the week. A hosted
-crib uses the same clock, kept by PunkTown's servers, so its time never stops.
+town uses the same clock, kept by PunkTown's servers, so its time never stops.
 
-The crib also stores its owner's time zone, as `timeZone`, which only the owner may change. The
-owner's meadow writes it when they open the crib in a different one, so the daylight every player
-sees is the owner's. A crib from before time zones has none until its owner's meadow or terminal
+The town also stores its owner's time zone, as `timeZone`, which only the owner may change. The
+owner's meadow writes it when they open the town in a different one, so the daylight every player
+sees is the owner's. A town from before time zones has none until its owner's meadow or terminal
 adds it, and until then each player sees their own day. Its other players' runners can't keep its
-clock in the meantime, since the rules check the whole crib against its schema on every change. A
+clock in the meantime, since the rules check the whole town against its schema on every change. A
 clock left on the fast forward there once was reads as playing, and the next runner to keep it
 starts it again at play.
 
 ## What each runner does
 
-`runnerDuties` turns the crib into a list of duties for one runner, and the app carries them out:
+`runnerDuties` turns the town into a list of duties for one runner, and the app carries them out:
 
 | Duty         | When                                                                       |
 | ------------ | -------------------------------------------------------------------------- |
-| `join`       | The runner is not in the crib yet, or was cleared out of it.               |
+| `join`       | The runner is not in the town yet, or was cleared out of it.               |
 | `heartbeat`  | Its last beat is 20 seconds old.                                           |
 | `keepClock`  | It arrived first and the clock's stamp is 30 seconds old, or anyone if 60. |
 | `claim`      | The sharing-out gives it a critter that is free or whose runner is gone.   |
@@ -183,15 +183,15 @@ beat counts once its write lands, and one the rules refuse counts for nothing.
 
 A task belongs to a critter and waits in its queue, in `order`, until the critter's runner takes it
 up. Only a terminal or the desktop app runs tasks, since only they have a checkout for an agent to
-work in, and each runs one task at a time for each checkout. Anyone in the crib may add a task or move one along; the critter's status
+work in, and each runs one task at a time for each checkout. Anyone in the town may add a task or move one along; the critter's status
 can only be changed by the runner holding it, through the same lease check as every other write
 for a critter.
 
 A task is queued from the terminal (`punktown "…"`) or from the meadow, where the selected critter's
-card has a Tasks view: anyone in the crib can give any critter work there, and it goes to the back
+card has a Tasks view: anyone in the town can give any critter work there, and it goes to the back
 of that critter's queue. An agent can queue work too, through the
-[crib's tools](./crib-tools.md#sharing-work-out): the task names the critter whose agent asked for
-it in `queuedBy`, which the rules check is a critter of the crib and never let change, and its card
+[town's tools](./town-tools.md#sharing-work-out): the task names the critter whose agent asked for
+it in `queuedBy`, which the rules check is a critter of the town and never let change, and its card
 says who asked. A task can be taken back while it still waits. That happens in a
 transaction which deletes it only if it is still `queued`, so a task an agent has already started
 stays, to say how it went.
@@ -215,7 +215,7 @@ each write fills it in.
 
 Every task's prompt ends by asking its agent to read what its critter remembers with `read_memory`
 as it starts, and to keep what a later task would want to know with `write_memory` as it ends (see
-[Crib tools](./crib-tools.md#memory)), so what one task's agent learns about the checkout reaches
+[Town tools](./town-tools.md#memory)), so what one task's agent learns about the checkout reaches
 the next, which starts a new agent knowing nothing. A critter's memory is a document of its own,
 `cribs/{cribId}/memories/{critterId}`. It steers an agent on somebody's computer, so the rules let
 only that person change it, as with its description, and an agent goes by it only if its own person
@@ -243,7 +243,7 @@ runner as the person running it. Work that failed is never delivered. A runner w
 work leaves the work where it was done and says so. Tasks stored before
 this lack `pullRequest`, which reads as `false`, and each write fills it in.
 
-Anyone in the crib may ask for an agent's finished work to be taken back (`undo`, written by
+Anyone in the town may ask for an agent's finished work to be taken back (`undo`, written by
 `TaskWrites.askToUndo`): the rules let the ask be written on a finished task with a report, as the
 signed-in person, stamped with the server's time, once its last ask has been answered. The runner
 holding the critter answers it (`createUndoing`, `answerUndo`), once, keeping who asked and when.
@@ -254,9 +254,9 @@ task (see [taking a task back](./cli.md#taking-a-task-back)), both with `undoIn`
 `@punktown/crib/agents`, and any other runner answers that only they can.
 Tasks stored before this lack `undo`, which reads as `null`, and each write fills it in.
 
-The crib's owner can have accepted work's pull request merged too (`mergeOnAccept` on the crib,
+The town's owner can have accepted work's pull request merged too (`mergeOnAccept` on the town,
 off by default, since merging lands code where everyone works). Accepting a pull request's work that
-was done, in a crib that merges, asks for the merge in the same write (`merge`, written by
+was done, in a town that merges, asks for the merge in the same write (`merge`, written by
 `TaskWrites.review`, which reads the setting in its transaction), as the reviewer, stamped with the
 server's time; the rules hold the ask to that write. Only the computer that opened the pull request
 has `gh` signed in for it, so the runner holding the critter merges it and answers (`createMerging`,
@@ -267,10 +267,10 @@ repository's first way in GitHub's order with its branch left as it is (or into 
 which the answer says), and leaves one already merged or closed alone. A merge GitHub refuses, or
 one the owner turned the setting off before, leaves the work accepted, and the answer says why; any
 other runner answers that only they can.
-Tasks stored before this lack `merge`, which reads as `null`, and cribs lack `mergeOnAccept`, which
+Tasks stored before this lack `merge`, which reads as `null`, and towns lack `mergeOnAccept`, which
 reads as `false`, until whoever next keeps the clock fills it in.
 
-Anyone in the crib can also steer work under way (`active` or `blocked`):
+Anyone in the town can also steer work under way (`active` or `blocked`):
 
 - **A message** for its agent goes in the task's `message`, with an id, who sent it and when. One
   waits at a time: the rules refuse a message while another waits. The runner hands it to the agent
@@ -291,14 +291,14 @@ An agent that doesn't answer the handshake (`initialize`, then `session/new`) wi
 fails its task, so it can't hold its critter at work. The wait is long because `npx` may fetch the
 agent first.
 
-The crib's owner can limit how long a task may run (`taskLimitMinutes` on the crib, from half an
+The town's owner can limit how long a task may run (`taskLimitMinutes` on the town, from half an
 hour to a working day, or no limit, the default). An agent that loops, or waits on something it
 can't show, would otherwise hold its critter all day. Its runner counts the agent's working time
 from when it started the task, leaving out time spent waiting on someone's answer, since the meadow
 already shows that critter needs someone. A task still running at the limit is stopped and ends
 `failed`, with a report that says it ran out of time and what the agent had said so far. Unlike
 work someone stopped, it waits to be looked over, since nobody has decided anything about it. A
-limit changed while a task runs applies to that task too, counted from when it started. Cribs made
+limit changed while a task runs applies to that task too, counted from when it started. Towns made
 before the limit existed have none, and whoever next keeps the clock fills that in.
 
 An agent can also hang without running long: on a dialog it can't show, a network call, or a loop
@@ -343,7 +343,7 @@ A critter goes off to see to a need that has run low, as a life-sim resident doe
 whose agent does real work only goes between tasks, never in the middle of one. When a task ends and
 a need is low, the status change starts the break at once (`statusChange`), and the terminal holds
 the critter's next task until the need is topped up (`onBreak`) and says so. Breaks are short: an
-hour of the crib's clock passes in a real minute, so even a nap is over in a couple of minutes. A paused
+hour of the town's clock passes in a real minute, so even a nap is over in a couple of minutes. A paused
 clock holds nothing up, since needs don't move while it's paused, and taking up work again cuts any
 break short. A critter with no agent, such as the sample household, takes a break whenever it likes.
 
@@ -358,7 +358,7 @@ off for a chat, its runner asks another critter whose agent is running, done wit
 no other chat and with calls left for the day (`chatPartners`), the one it chatted with longest ago
 first. A critter can also [choose to chat](#a-critters-own-time) in its own time, and says its first
 line as it starts. Both runners do this with the same `startChatter` in `@punktown/crib/agents`. The pair keep one document in the
-crib's `chats` collection, started over for each chat. The critters take turns, the one who started
+town's `chats` collection, started over for each chat. The critters take turns, the one who started
 first: whenever it's its critter's turn, each runner asks its own agent for the next line
 (`chatPrompt`), telling it what the two have finished lately so they talk about the household's real
 work, and adds the line. A critter with nothing else to do meets the other at the bench, and every
@@ -371,7 +371,7 @@ is one of the calls a critter may make in a day, and a critter with none left en
 into. A chat nobody
 has added to for three minutes, because the other terminal closed, say, is over without anyone
 saying so. An agent in a chat works in an empty folder (`chat` beside the terminal's files, which
-the desktop app makes there too), with none of the crib's tools, and its runner refuses anything it
+the desktop app makes there too), with none of the town's tools, and its runner refuses anything it
 asks to do. A terminal started with `--no-chats`, or the desktop app with **Chat on the bench on
 their breaks** unticked, ends any chat its critter is drawn into without asking its agent. The rules
 hold each line to its length, and check that a pair's chat lives under the id their two critters make.
@@ -414,7 +414,7 @@ for which agents it can run. The desktop app runs tasks the same way, with the s
 ### The desktop app
 
 The desktop app runs the critters of checkouts on its computer, as a terminal in each would. On the
-Crib page, under **Checkouts on this computer**, **Add a checkout…** asks for a folder; choosing
+Town page, under **Checkouts on this computer**, **Add a checkout…** asks for a folder; choosing
 one inside a checkout finds its top, as running `punktown` there would. The checkout's critter moves
 in, and the app becomes its runner: a `desktop` runner offering the checkout's home and room for its
 crew, beside the window's own runner for the critters with no home. Each checkout is a runner of
@@ -443,8 +443,8 @@ takes a turn from the terminal's `agent-turns` folder before its agent starts, t
 Rust side, and gives it back as it ends. Past the limit, a task stays queued, and its critter says
 it's waiting its turn, until another agent's task ends.
 
-The checkouts' folders are remembered on that computer, for each crib and each person, and never
-written to the crib: only their critters' homes are. **Stop** stops running a checkout here, and
+The checkouts' folders are remembered on that computer, for each town and each person, and never
+written to the town: only their critters' homes are. **Stop** stops running a checkout here, and
 its critter waits for its terminal or the desktop app, like any critter whose computer has gone.
 Closing the app stops every agent it started, along with anything they started. So does an app that
 crashes or is force quit, which runs none of its own code: the first agent starts a keeper, the
@@ -465,9 +465,9 @@ keep worktrees with the same `worktreesOf`, which reaches the computer only thro
 them (`run_git`, `run_gh`, `path_exists`, `read_text`, `copy_path`, `same_file`), and runs setup
 commands as it runs agents, each leading a process group of its own.
 
-The desktop app's agents get the crib's own tools, as the terminal's do (see
-[Crib tools](./crib-tools.md)), and decide what to do with their own time, chat on the bench and look hooks up again as the terminal's do
-(see [Chats](#chats) and [Hooks](#hooks)). They get the crib's plugins too (see
+The desktop app's agents get the town's own tools, as the terminal's do (see
+[Town tools](./town-tools.md)), and decide what to do with their own time, chat on the bench and look hooks up again as the terminal's do
+(see [Chats](#chats) and [Hooks](#hooks)). They get the town's plugins too (see
 [the CLI](./cli.md#plugins)), signed in to as the terminal's are: the app reads and refreshes the
 same `plugin-logins.json` (`read_plugin_logins`, `write_plugin_logins`), so a plugin signed in to
 with `punktown plugins sign-in` works in the app as well, and one that needs signing in is left out
@@ -478,7 +478,7 @@ window trades what comes back for tokens with the shared `signInThrough`
 (`@punktown/crib/plugins`). A plugin's servers send no CORS a web view would need, so the window
 reaches them with `tauri-plugin-http`'s `fetch`, through the app's Rust side.
 
-Under **Beyond their tasks**, the Crib page's checkouts can be kept out of chats and refreshes, as
+Under **Beyond their tasks**, the Town page's checkouts can be kept out of chats and refreshes, as
 the terminal's `--no-chats` and `--no-refresh` do, since each is an agent's turn that costs tokens.
 The choice is this computer's, kept in the window's storage (`punktown:beyondTasks`), and changes
 the running checkouts at once, cutting no task short.
@@ -496,12 +496,12 @@ split by agent, by API key, by critter or by what each call was for. It's what `
 [the CLI](./cli.md#what-your-agents-cost)), read from the same files through the app's Rust side.
 `startCrewmate` meters every call its critter's agent makes (`metered` in
 `@punktown/crib/spending`), so the small ones, such as chats, count beside the tasks. None of it
-goes to the crib: a task's own cost is there for the household to see, but the computer's bill is
+goes to the town: a task's own cost is there for the household to see, but the computer's bill is
 its person's.
 
 ### Answering from the meadow
 
-The terminal asks in the crib as well as on its own screen, so anyone in the crib can unblock an
+The terminal asks in the town as well as on its own screen, so anyone in the town can unblock an
 agent from the meadow. With the critter's `blocked` status, its runner writes the critter's
 `question`: what the agent wants to do (cut to 300 characters), whether it offers "always", and an
 id of its own. The selected critter's card shows it with the answers on offer, but only while the
@@ -519,7 +519,7 @@ A critter with no home, such as the sample household's Clover, has no agent to a
 the runner holding it stands in: it asks the sample question (`ask`), and once someone answers,
 lets the critter stop waiting (`settle`). There's no agent to pass the answer on to, so the answer
 ends its waiting task itself, in the same transaction: done if allowed, failed if not. That keeps
-every write within what its writer may already do, so it works in a hosted crib too, where
+every write within what its writer may already do, so it works in a hosted town too, where
 PunkTown's server may change a critter it holds but not a task.
 
 ### Looking finished work over
@@ -552,7 +552,7 @@ Firestore's lite build, and only for a critter with a home: a sample critter's a
 of its work, which the popup and the meadow do. `questionOfKey` finds the question from the key
 alone, since Chrome may have stopped the background since it told.
 
-Anyone in the crib may review a task, once: the rules hold the write to the `review` alone, on a
+Anyone in the town may review a task, once: the rules hold the write to the `review` alone, on a
 finished task with a report and none yet, naming the signed-in person and stamped with the server's
 time. A review is `accepted` or `returned`. Work returned gets a follow-up in the same transaction
 (`TaskWrites.review`): a new task for the same critter whose title is what's left to do, first in
@@ -592,7 +592,7 @@ fails and says so.
 
 The rules let whoever holds the critter's lease write it, and while its runner isn't live, whoever
 wrote it last. That alone isn't enough, because a runner says for itself which home it has, so
-someone in the crib could hold another person's critter while their computer is off. So a runner only
+someone in the town could hold another person's critter while their computer is off. So a runner only
 follows a prompt its own person wrote. One written by anybody else is passed over, and the critter
 works at a writing desk until its person writes their own: they may have sat it there before it was
 written over, so it's never given their files on someone else's say. For the same reason the rules let
@@ -614,7 +614,7 @@ asked for, the time zone the times are in, and who wrote it. A shift is some day
 times of day and the work to do. The rules hold it to the same people as who the critter is, and a
 runner follows only its own person's.
 
-The runner holding the critter does two things with it (`startScheduling`), as the crib changes and
+The runner holding the critter does two things with it (`startScheduling`), as the town changes and
 every `dutyTickSeconds`:
 
 - **Works out what was asked.** **Set** writes the words as they were typed. The runner gives them to
@@ -640,7 +640,7 @@ and commands. A busy agent changes what it's doing every few seconds, so the ter
 latest at most every `activityEverySeconds` (8) and only when it changes, which keeps it to a few
 writes a minute while the agent works. A new status clears it.
 
-The [crib's tools](./crib-tools.md) and the plugins' are different: the agent can only use them
+The [town's tools](./town-tools.md) and the plugins' are different: the agent can only use them
 through its critter, so each waits for the critter to walk to where it's used. The runner hosts both,
 so every call comes to it first (`createErrands`):
 
@@ -661,13 +661,13 @@ why, in up to 200 letters, for the critter to say over its head. A task that end
 the walk with it.
 
 A plugin's tools reach the agent the same way. The runner connects to the plugin's server, and hosts a
-server of its own beside the crib's tools that offers the same tools and passes each call on once the
+server of its own beside the town's tools that offers the same tools and passes each call on once the
 critter is there (`createPluginRelay`). The sign-in's token stays with the runner.
 
 ### Asking another critter
 
 An agent asks another critter something with `ask_critter`
-([Crib tools](./crib-tools.md#asking-another-critter)), which is an errand like any other, to a spot
+([Town tools](./town-tools.md#asking-another-critter)), which is an errand like any other, to a spot
 beside that critter's desk. Once there, the runner writes the question to
 `cribs/{cribId}/consults/{critterId}`, under the critter asking. There's one document per critter,
 which its next question writes over, so they never pile up, and `askId` tells one question from the
@@ -722,7 +722,7 @@ Each side's answer is written by the runner holding that critter (`startHiring`)
    whether it agrees and why. A reply that says neither is a no.
 
 Deciding doesn't take one of the computer's turns to run an agent, since the critter offering may
-hold one while it waits. The rules let anyone in the crib offer a job or end one, only whoever runs
+hold one while it waits. The rules let anyone in the town offer a job or end one, only whoever runs
 a critter answer for it, and only an offer made by a manager's own agent come with the manager's
 answer.
 
@@ -763,10 +763,10 @@ write fills them in.
 
 ### Hooks
 
-Some furniture shows things from outside the crib: a calendar what's on today, a letterbox how
+Some furniture shows things from outside the town: a calendar what's on today, a letterbox how
 many letters wait, a potted plant how well something is going. Each is a hook, and an agent wires
-it up through the [crib's tools](./crib-tools.md), finding the value with whatever else it can reach
-and writing it to the crib's `hooks` collection. It records how it wired the hook up and how often
+it up through the [town's tools](./town-tools.md), finding the value with whatever else it can reach
+and writing it to the town's `hooks` collection. It records how it wired the hook up and how often
 it should be looked up again (`everyMinutes`, at least hourly), as whoever runs it. Every player
 sees the hook at once, and taking the piece away clears it.
 
@@ -780,14 +780,14 @@ and never while one such task is still to do, so the same refresh is never queue
 ### Views
 
 A [view](./views.md) shows what a plugin holds on a piece of furniture. Its critter's agent builds it
-once, as a recipe in the crib's `views` collection, and from then on the runner holding that critter
+once, as a recipe in the town's `views` collection, and from then on the runner holding that critter
 reads it with no agent (`startViewKeeping`): it calls the recipe's tools, works its expressions out
 and writes what they give to `viewReadings`, which only an open card follows. A reading that fails
 is tried again after five minutes, and one that fails because the service changed how it answers
 twice running queues its critter a task to mend it, at most once a day.
 
 Only the person whose critter built a view can write its recipe or its readings, since the recipe is
-what calls tools with their sign-ins. Anyone in the crib can take a view down, or ask for it to be
+what calls tools with their sign-ins. Anyone in the town can take a view down, or ask for it to be
 read now or for an older page of a chat, by leaving a document in `viewAsks` that the runner
 answers. So asking can only ever have the recipe that's there read again.
 
@@ -795,11 +795,11 @@ answers. So asking can only ever have the recipe that's there read again.
 
 A kanban board, from Buy mode's work aisle, keeps cards in columns (To do, Doing and Done
 until an agent sets its own) and, if it likes, in swim lanes across them. Agents keep it through
-the crib's tools: they read it whole, lay out its columns and lanes, and add, change, move and take
-away cards, as whoever runs them. A board's layout is one document in the crib's `boards`
+the town's tools: they read it whole, lay out its columns and lanes, and add, change, move and take
+away cards, as whoever runs them. A board's layout is one document in the town's `boards`
 collection, under the piece's id, and each card its own document in `cards`, so two agents adding
 cards at once never write over each other. The rules hold a board to six columns and six lanes of
-a word or two each, and a card to a line and a paragraph's note, on a board standing in the crib.
+a word or two each, and a card to a line and a paragraph's note, on a board standing in the town.
 
 The meadow shows each card as a sticky note on the board, as many as fit, and says how many more a
 column holds. Clicking the board in Live mode writes it out in full, with whose agent is on each
@@ -808,7 +808,7 @@ takes its cards with it.
 
 A board can be kept somewhere else, such as a Notion database, and copied here. PunkTown never
 reaches Notion itself and keeps no sign-in for it: a critter's agent reads the board there with its
-own tools, such as a Notion plugin, and copies it onto the crib's board whole (`copy_board`),
+own tools, such as a Notion plugin, and copies it onto the town's board whole (`copy_board`),
 recording where it's kept (`keptIn`), how it copied it and how often to copy it again. The copy
 replaces the board's layout and cards in one write, so it's never seen half copied. From then on
 the board is changed where it's kept, and the board tools here turn changes back, saying so; its
@@ -821,8 +821,8 @@ somewhere else, from the address a player pastes. `keep_board_here` brings it ba
 A filing cabinet keeps notes: named sheets of text, up to about a long page each and 50 to a
 cabinet, that agents file for each other and the household to read, such as how a project
 releases or what was decided. Each is a document in `cribs/{cribId}/sheets`, stamped with who
-wrote it and when, and the rules keep it in a piece standing in the crib. Agents file, read, rewrite
-and take notes away with the crib's tools; players read them in the cabinet's card, each folded to
+wrote it and when, and the rules keep it in a piece standing in the town. Agents file, read, rewrite
+and take notes away with the town's tools; players read them in the cabinet's card, each folded to
 its title.
 
 A note can be a copy of a page kept elsewhere, such as in Notion, the same way a board can: an
@@ -830,14 +830,14 @@ agent reads the page with its own tools and files it with `copy_note`, saying wh
 it copied it and how often to copy it again. A copied note is changed where it's kept, so
 `write_note` turns rewrites back, and its critter's terminal copies it again when it's due. From
 the cabinet's card, a player pastes a page's address and asks a critter to file a copy of it.
-`keep_note_here` keeps a copied note in the crib from then on. Taking the cabinet away takes its
+`keep_note_here` keeps a copied note in the town from then on. Taking the cabinet away takes its
 notes with it.
 
 ### Whiteboards
 
 A whiteboard keeps diagrams agents draw in [Mermaid](https://mermaid.js.org/): how a system fits
 together, a plan's steps, who calls whom. Each diagram is a sheet like a note, its text the Mermaid
-source, kept in the whiteboard. Agents read, draw, redraw and erase them with the crib's tools,
+source, kept in the whiteboard. Agents read, draw, redraw and erase them with the town's tools,
 which check the source starts with a kind of diagram Mermaid knows. The browser draws them: the
 whiteboard in the meadow shows the one drawn last, and its card shows every one in full, or its
 source when Mermaid can't draw it. Mermaid is large, so the web app loads it only when a whiteboard
@@ -868,9 +868,9 @@ of its own, so a busy week shows as a fuller garden. A flower takes the patch it
 id points to, older flowers choosing first, so it stays put as new ones come up, and every player
 sees the same bed. When there are more than the bed holds, the newest bloom.
 
-While it works, an agent can leave a keepsake of the task through the crib's tools
+While it works, an agent can leave a keepsake of the task through the town's tools
 (`leave_keepsake`): something lasting it made, such as a saved file, a Notion page, a database
-record or a pull request. A keepsake is written once, as whoever runs the agent, into the crib's
+record or a pull request. A keepsake is written once, as whoever runs the agent, into the town's
 `keepsakes` collection, and its flower carries a paper tag. Clicking a flower in Live mode opens
 its card: the work, who finished it and when, and each keepsake, opened in a new tab if it's on
 the web or shown as a path to copy if it's a file. Only `http` and `https` addresses are ever
@@ -878,7 +878,7 @@ links, which the rules insist on too.
 
 ### Treasures
 
-The crib keeps two tallies, in `tallies/main`: tasks done, and finished work looked over. Each
+The town keeps two tallies, in `tallies/main`: tasks done, and finished work looked over. Each
 treasure turns up when one of them reaches its milestone (`treasureFinds` in `@punktown/models`).
 Counting care as well as work means looking work over finds treasures too, not only getting more
 done.
@@ -888,10 +888,10 @@ moves to done, and one `lookedOver` as a review appears on a task. A task is don
 once, so each counts once. The write that ends a task (`TaskWrites.end`), answering a sample
 critter's question (`answerQuestion`), and the write that looks work over (`TaskWrites.review`)
 each count beside what they change, in the same transaction. Every writer moves its own tally by
-one, from whatever is stored by then, so two counted at once both count. A crib that has counted
+one, from whatever is stored by then, so two counted at once both count. A town that has counted
 nothing has no tallies yet, and its first count writes them; nobody deletes them.
 
-Which treasures a crib has found follows from its tallies (`foundTreasures`), so nothing else is
+Which treasures a town has found follows from its tallies (`foundTreasures`), so nothing else is
 stored for them. A treasure goes down as a piece of furniture whose id is its own kind, so there's
 only ever one of each, and the rules let it be placed, free, only once the tally behind it has
 reached its milestone. It has no price, so the purse can neither sell one nor refund it. The meadow
@@ -907,9 +907,9 @@ three critters writes about 330 times an hour: 180 heartbeats, 120 clock stamps 
 needs. The rules read `staleAfterSeconds`, so changing that one needs the rules deployed too, and
 the models tests check the values still fit together.
 
-## Hosted cribs
+## Hosted towns
 
-A hosted crib is run by PunkTown's server, so life goes on in it with nobody there. Players' tabs
+A hosted town is run by PunkTown's server, so life goes on in it with nobody there. Players' tabs
 only watch it. A terminal still runs its own checkout's critter, since the server has no checkout.
 
 The server signs in as PunkTown's own account, `punktown-server`, with a token it mints for itself
@@ -918,48 +918,48 @@ carry that claim. From there it uses the same client SDK and the same `runCrib` 
 so every write it makes goes through the same rules, judged by the same server clock. The Admin SDK
 could write past the rules, but the rules are what keep two runners from running one critter.
 
-It follows the list of hosted cribs and runs each one with a runner of its own, of kind `server`,
-offering the critters with no home and room for as many as a crib can hold (`serverCapacity`).
+It follows the list of hosted towns and runs each one with a runner of its own, of kind `server`,
+offering the critters with no home and room for as many as a town can hold (`serverCapacity`).
 That runner does what `runnerDuties` gives it, as any other does: it keeps the clock, claims the
 critters and saves their needs.
 
-- **Leaving.** When an owner goes back to their own computers, the crib drops off the list and the
+- **Leaving.** When an owner goes back to their own computers, the town drops off the list and the
   server leaves it at once, so the tabs take the critters over straight away.
-- **Failing.** A crib whose watch fails for any other reason, such as a dropped connection, is
+- **Failing.** A town whose watch fails for any other reason, such as a dropped connection, is
   tried again 30 seconds later, and the rest keep running.
-- **Stopping.** Stopping the server leaves every crib. A server that dies without stopping loses
+- **Stopping.** Stopping the server leaves every town. A server that dies without stopping loses
   its critters the way any runner does, when its heartbeats lapse.
 
-The rules let the server do only what running a crib takes. It may:
+The rules let the server do only what running a town takes. It may:
 
-- list and read the cribs chosen to be hosted, and no others;
-- keep a hosted crib's clock running, or start it again from where it stopped, paused or playing as
+- list and read the towns chosen to be hosted, and no others;
+- keep a hosted town's clock running, or start it again from where it stopped, paused or playing as
   the players left it, but never set it;
 - write only `server` runners, which nobody else may write, and always take its own away;
 - take leases, read critters and tasks, and change what a critter it holds is doing;
 - keep itself on the roster of servers, and clear away one that stopped beating.
 
-It can't read a crib's members, plan, furniture or chats, or write anything a player writes.
+It can't read a town's members, plan, furniture or chats, or write anything a player writes.
 
 ### Sharing between servers
 
-More than one server can run at once, and they share the hosted cribs out between them, so each
+More than one server can run at once, and they share the hosted towns out between them, so each
 runs only its share. Each server writes itself onto a roster, `servers/{serverId}`, and beats there
-as a runner does in a crib (`heartbeatSeconds`). A server counts while it beat within
+as a runner does in a town (`heartbeatSeconds`). A server counts while it beat within
 `staleAfterSeconds` of the reader's own last beat. Both stamps come from the database's clock, so
 no server's own clock decides another is gone.
 
-Each crib goes to whichever running server wants it most (rendezvous hashing: a hash of the
-server's id and the crib's, highest wins). Every server works that out on its own from the same
+Each town goes to whichever running server wants it most (rendezvous hashing: a hash of the
+server's id and the town's, highest wins). Every server works that out on its own from the same
 roster, so they agree without talking, and a change moves only what it must: a server joining
-takes only the cribs it now wants most, and one leaving hands on only its own.
+takes only the towns it now wants most, and one leaving hands on only its own.
 
-- **Starting.** A server hosts nothing until it knows both which cribs are hosted and who else is
-  running, so it never runs every crib for a moment.
-- **Changing hands.** When a crib moves, its old server leaves it, freeing its critters at once,
-  and its new one starts it. Two servers may run one crib for a moment while their rosters
+- **Starting.** A server hosts nothing until it knows both which towns are hosted and who else is
+  running, so it never runs every town for a moment.
+- **Changing hands.** When a town moves, its old server leaves it, freeing its critters at once,
+  and its new one starts it. Two servers may run one town for a moment while their rosters
   catch up, which the leases keep safe, as they do for any two runners.
-- **Stopping.** A server that stops takes itself off the roster, so the others take its cribs on at
+- **Stopping.** A server that stops takes itself off the roster, so the others take its towns on at
   once. One that dies drops off once its beats lapse, and the others clear its entry away after
   `forgetAfterSeconds`.
 
@@ -988,12 +988,12 @@ docker build --file Dockerfile.server --tag punktown-server .
 
 The image bundles PunkTown's own packages and installs only the two Firebase SDKs. It reads the
 same `VITE_FIREBASE_*` settings as the web app, and `docker stop` sends the SIGTERM that makes it
-leave its cribs.
+leave its towns.
 
 The `Deploy server` workflow pushes the image to Artifact Registry and runs it as a Cloud Run
 worker pool, `punktown-server`, in `us-central1`, near the Firestore database. A worker pool suits
 it because the server answers no requests: it keeps one instance running, and a new deploy
-stops the old one with SIGTERM. More instances share the cribs out between them (see
+stops the old one with SIGTERM. More instances share the towns out between them (see
 [Sharing between servers](#sharing-between-servers)).
 
 Deploying is off. Until the `DEPLOY_SERVER` repository variable is `true`, a pull request that
@@ -1014,10 +1014,10 @@ project's ID can't be changed):
    repository variable to `true`. The next push to `master` that touches the server deploys it,
    or run the workflow by hand.
 
-### Still to come for hosted cribs
+### Still to come for hosted towns
 
 - **Billing.** A subscription sets the `hosted` claim on its owner, and lapsing clears it and turns
-  the owner's cribs back to local. The server runs every crib marked hosted, so billing is what
+  the owner's towns back to local. The server runs every town marked hosted, so billing is what
   ends hosting, not the server.
 - **Agents.** The server runs critters' lives but not their agents yet. That needs a checkout and a
   sandbox for each task on the server.

@@ -40,7 +40,7 @@ export const cribPlugins = async (
   const memberships = await listMemberships(db, account.uid);
 
   if (memberships.length === 0) {
-    return `You're not in a crib yet: make one at ${webUrl}.`;
+    return `You're not in a town yet: make one at ${webUrl}.`;
   }
 
   const plugins = (

@@ -118,7 +118,7 @@ describe("parts of a manager's job", () => {
     );
   });
 
-  it("stay part of the same job when anyone in the crib sends one back", async () => {
+  it("stay part of the same job when anyone in the town sends one back", async () => {
     await seed(environment(), {
       [taskPath("done")]: storedTask("done", {
         critterId: "bramble",

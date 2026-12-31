@@ -5,7 +5,7 @@ title: Getting started
 
 # Getting started
 
-PunkTown has two halves: the **meadow**, a web app where your crib lives and everyone in it watches,
+PunkTown has two halves: the **meadow**, a web app where your town lives and everyone in it watches,
 and the **terminal**, which runs a critter's agent in a checkout on your computer. You'll want both.
 
 :::note
@@ -17,9 +17,9 @@ Wherever these docs say `punktown`, run your build.
 
 :::
 
-## 1. Open your crib
+## 1. Open your town
 
-Go to [punktown.web.app](https://punktown.web.app) and press **Continue with Google**. Your crib is made
+Go to [punktown.web.app](https://punktown.web.app) and press **Continue with Google**. Your town is made
 the first time, with a sample household of three critters to show you around.
 
 It starts as open sea, with the critters swimming in it. Pick **Build**, then click or drag on the sea

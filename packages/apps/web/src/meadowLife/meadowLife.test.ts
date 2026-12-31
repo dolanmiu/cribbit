@@ -42,7 +42,7 @@ describe("meadow life", () => {
     expect(life.critters[0].doing).toBe("Eating porridge");
   });
 
-  it("says a critter washing is in the bath, when the crib has one", () => {
+  it("says a critter washing is in the bath, when the town has one", () => {
     const [first, ...rest] = sampleCritters;
     const grubby = {
       ...first,

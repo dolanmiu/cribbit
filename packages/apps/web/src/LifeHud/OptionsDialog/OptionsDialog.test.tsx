@@ -64,7 +64,7 @@ describe("OptionsDialog", () => {
 
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       "Plugins",
-      "Crib",
+      "Town",
       "People",
       "Account",
       "Controls",
@@ -79,7 +79,7 @@ describe("OptionsDialog", () => {
     expect(within(dialog).getByRole("heading", { name: "Plugins" })).toBeInTheDocument();
   });
 
-  it("shows where the crib runs, hosting held back without a subscription, and who runs each critter", async () => {
+  it("shows where the town runs, hosting held back without a subscription, and who runs each critter", async () => {
     const crib = sampleCrib();
     const runner = sampleRunner({ id: "sam-tab", uid: "u2", displayName: "Sam" });
     const { dialog, user } = await openOptions(pip, vi.fn(), {
@@ -91,14 +91,14 @@ describe("OptionsDialog", () => {
       })),
     });
 
-    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    await user.click(within(dialog).getByRole("tab", { name: "Town" }));
     const hosting = within(dialog).getByRole("group", { name: "Where it runs" });
     const running = within(dialog).getByRole("region", { name: "Running now" });
 
     expect(within(hosting).getByRole("radio", { name: /On your computers/ })).toBeChecked();
     expect(within(hosting).getByRole("radio", { name: /On PunkTown's servers/ })).toBeDisabled();
     expect(await within(hosting).findByText("Needs a subscription")).toBeInTheDocument();
-    expect(within(hosting).queryByText(/Only the crib's owner/)).not.toBeInTheDocument();
+    expect(within(hosting).queryByText(/Only the town's owner/)).not.toBeInTheDocument();
     expect(
       within(running)
         .getAllByRole("listitem")
@@ -110,7 +110,7 @@ describe("OptionsDialog", () => {
     ]);
   });
 
-  it("tells a player that only the owner chooses where the crib runs", async () => {
+  it("tells a player that only the owner chooses where the town runs", async () => {
     const mayHost = vi.fn(async () => true);
     const { dialog, user } = await openOptions(
       pip,
@@ -119,16 +119,16 @@ describe("OptionsDialog", () => {
       { mayHost },
     );
 
-    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    await user.click(within(dialog).getByRole("tab", { name: "Town" }));
 
     expect(within(dialog).getByRole("radio", { name: /On your computers/ })).toBeDisabled();
     expect(within(dialog).getByRole("radio", { name: /On PunkTown's servers/ })).toBeDisabled();
-    expect(within(dialog).getAllByText("Only the crib's owner can change this.")).toHaveLength(3);
+    expect(within(dialog).getAllByText("Only the town's owner can change this.")).toHaveLength(3);
     expect(within(dialog).queryByText("Needs a subscription")).not.toBeInTheDocument();
     expect(mayHost).not.toHaveBeenCalled();
   });
 
-  it("adds plugins to the crib for everyone in it, keeping them after closing", async () => {
+  it("adds plugins to the town for everyone in it, keeping them after closing", async () => {
     const user = userEvent.setup();
     render(
       <InMeadow>
@@ -156,7 +156,7 @@ describe("OptionsDialog", () => {
     expect(within(reopened).getByText("No servers yet")).toBeInTheDocument();
   });
 
-  it("lets an owner with a subscription host the crib, and bring it back to their computers", async () => {
+  it("lets an owner with a subscription host the town, and bring it back to their computers", async () => {
     const chosen = vi.fn();
     const user = userEvent.setup();
     render(
@@ -166,7 +166,7 @@ describe("OptionsDialog", () => {
     );
     await user.click(screen.getByRole("button", { name: "Options" }));
     const dialog = await screen.findByRole("dialog", { name: "Options" });
-    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    await user.click(within(dialog).getByRole("tab", { name: "Town" }));
     const hosted = within(dialog).getByRole("radio", { name: /On PunkTown's servers/ });
     const local = within(dialog).getByRole("radio", { name: /On your computers/ });
 
@@ -182,7 +182,7 @@ describe("OptionsDialog", () => {
     expect(chosen.mock.calls).toEqual([["hosted"], ["local"]]);
   });
 
-  it("lets the owner limit how long a task may run, for everyone in the crib", async () => {
+  it("lets the owner limit how long a task may run, for everyone in the town", async () => {
     const user = userEvent.setup();
     render(
       <InMeadow>
@@ -191,7 +191,7 @@ describe("OptionsDialog", () => {
     );
     await user.click(screen.getByRole("button", { name: "Options" }));
     const dialog = await screen.findByRole("dialog", { name: "Options" });
-    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    await user.click(within(dialog).getByRole("tab", { name: "Town" }));
     const limits = within(dialog).getByRole("group", { name: "How long a task may run" });
 
     expect(within(limits).getByRole("button", { name: "No limit" })).toHaveAttribute(
@@ -221,7 +221,7 @@ describe("OptionsDialog", () => {
     );
   });
 
-  it("says when where the crib runs couldn't be changed", async () => {
+  it("says when where the town runs couldn't be changed", async () => {
     const setHosting = vi.fn(async () => {
       throw new Error("Missing or insufficient permissions.");
     });
@@ -230,13 +230,13 @@ describe("OptionsDialog", () => {
       setHosting,
     });
 
-    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    await user.click(within(dialog).getByRole("tab", { name: "Town" }));
     const hosted = within(dialog).getByRole("radio", { name: /On PunkTown's servers/ });
     await waitFor(() => expect(hosted).toBeEnabled());
     await user.click(hosted);
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "Couldn't change where the crib runs.",
+      "Couldn't change where the town runs.",
     );
     expect(hosted).not.toBeChecked();
     expect(hosted).toBeEnabled();
@@ -249,7 +249,7 @@ describe("OptionsDialog", () => {
       },
     });
 
-    await user.click(within(dialog).getByRole("tab", { name: "Crib" }));
+    await user.click(within(dialog).getByRole("tab", { name: "Town" }));
 
     expect(await within(dialog).findByText("Needs a subscription")).toBeInTheDocument();
     expect(within(dialog).getByRole("radio", { name: /On PunkTown's servers/ })).toBeDisabled();

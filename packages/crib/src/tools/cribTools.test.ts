@@ -64,7 +64,7 @@ const connect = async (
 };
 
 describe("createCribTools", () => {
-  it("offers an agent the crib's furniture and a way to show something on it", async () => {
+  it("offers an agent the town's furniture and a way to show something on it", async () => {
     const { request } = await connect([calendar]);
     const { result } = await request("tools/list", {});
 
@@ -175,7 +175,7 @@ describe("createCribTools", () => {
     };
 
     expect(await refused({ furniture_id: "sofa" })).toBe(
-      "There's no piece sofa in the crib: list_furniture lists them.",
+      "There's no piece sofa in the town: list_furniture lists them.",
     );
     expect(await refused({ furniture_id: "rug" })).toBe("The Rug has no hooks.");
     expect(await refused({ hook: "tomorrow" })).toBe("The Calendar's hooks are today.");

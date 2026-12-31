@@ -46,7 +46,7 @@ const connect = async (furniture: readonly StandingPiece[]) => {
 };
 
 describe("the note tools", () => {
-  it("files notes in the crib's only cabinet, lists them and reads one whole", async () => {
+  it("files notes in the town's only cabinet, lists them and reads one whole", async () => {
     const { text } = await connect([piece("cabinet", "filing-cabinet")]);
 
     expect(
@@ -119,7 +119,7 @@ describe("the note tools", () => {
     const none = await connect([]);
 
     expect(await none.text("write_note", { title: "Hi", text: "" })).toBe(
-      "No filing cabinet stands in the crib: the household buys one in the meadow, in Buy mode.",
+      "No filing cabinet stands in the town: the household buys one in the meadow, in Buy mode.",
     );
 
     const { text, sheets } = await connect([

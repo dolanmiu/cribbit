@@ -127,7 +127,7 @@ export const createSourceReader = (options: {
       const server = known.find(({ name }) => sameName(name, source.plugin));
 
       if (server === undefined) {
-        throw new SourceTrouble("unreachable", `The crib has no plugin called ${source.plugin}.`);
+        throw new SourceTrouble("unreachable", `The town has no plugin called ${source.plugin}.`);
       }
 
       wanted.set(server, [...(wanted.get(server) ?? []), [key, source]]);

@@ -191,7 +191,7 @@ describe("critterPlaces", () => {
     expect(busy).toMatchObject({ place: "station", pose: "post", spot: stand });
   });
 
-  it("is the same for everyone looking at the same crib", () => {
+  it("is the same for everyone looking at the same town", () => {
     expect(placesOf(household)).toEqual(placesOf([...household]));
   });
 });

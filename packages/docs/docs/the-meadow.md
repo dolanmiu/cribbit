@@ -5,17 +5,17 @@ title: The meadow
 
 # The meadow
 
-The meadow is PunkTown's web app, at [punktown.web.app](https://punktown.web.app): your crib
+The meadow is PunkTown's web app, at [punktown.web.app](https://punktown.web.app): your town
 seen from above, with its critters and the village they live in. This page is a tour of
 what you can see and do there.
 
 ## Signing in
 
 Press **Continue with Google**. Google is the only way to sign in for now. The first time, PunkTown
-makes your crib, **Mossbell Meadow**, with nothing to fill in. You come back to the same crib every
+makes your town, **Mossbell Meadow**, with nothing to fill in. You come back to the same town every
 time, on any computer.
 
-Your crib starts with a sample household of three critters: **Pip** the frog, who's working;
+Your town starts with a sample household of three critters: **Pip** the frog, who's working;
 **Clover** the rabbit, who needs you; and **Bramble** the bear, who's done. They show how the meadow
 looks while agents work, though no agent drives them. Clover is waiting for you to look over its
 work: answer it from its card, as you would a real agent, and it hands the work in (or doesn't, if
@@ -50,28 +50,28 @@ The tray along the bottom holds everything else:
   everyone else; point at one to see how many critters work under it. Click a portrait to choose
   that critter.
 - **The chosen critter**: its name, its status and what it's working on.
-- **Pause** and **Play**, under the crib's name. Pausing holds every critter's needs, and the
-  breaks they take for them, still for everyone in the crib; agents carry on with their tasks.
+- **Pause** and **Play**, under the town's name. Pausing holds every critter's needs, and the
+  breaks they take for them, still for everyone in the town; agents carry on with their tasks.
   There's no faster speed, since nothing makes an agent work faster. Life also stops a couple of
   minutes after the last of you leaves (see
-  [Running a crib](./running-a-crib.md#the-clock-stops-when-everyone-leaves)).
-- **Acorns**, beside pause and play: what the crib has to spend on furniture, groceries and pet
+  [Running a town](./running-a-town.md#the-clock-stops-when-everyone-leaves)).
+- **Acorns**, beside pause and play: what the town has to spend on furniture, groceries and pet
   supplies. When the count goes up, how much floats up beside it. See [Acorns](#acorns).
 - **Who works for whom**, the button with a box over two more, which opens the household's
   [org chart](#who-works-for-whom).
-- **Groceries**, the basket button, which opens the crib's online grocery shop. See
+- **Groceries**, the basket button, which opens the town's online grocery shop. See
   [Groceries](./furniture.md#groceries).
-- **Pet shop**, the paw button, which opens the crib's pet shop, for cats and dogs to adopt, their
+- **Pet shop**, the paw button, which opens the town's pet shop, for cats and dogs to adopt, their
   food and toys, and plants to grow in the aquariums. See
   [The pet shop](./furniture.md#the-pet-shop).
 - **Options**, and the **mode switch**: **Live**, **Build** and **Buy**.
 
 ## Day and night
 
-The meadow's light follows the real time of day where the crib's owner is: a peach dawn, a clear
-teal day, a rosy dusk and a moonlit blue night, easing from one to the next. Everyone in the crib sees
-the owner's day, so a friend on the other side of the world visits your crib by moonlight while
-they have their lunch. The owner's meadow keeps the crib's time zone up to date whenever they open
+The meadow's light follows the real time of day where the town's owner is: a peach dawn, a clear
+teal day, a rosy dusk and a moonlit blue night, easing from one to the next. Everyone in the town sees
+the owner's day, so a friend on the other side of the world visits your town by moonlight while
+they have their lunch. The owner's meadow keeps the town's time zone up to date whenever they open
 it, after travelling too. The sun comes up around six and goes down around eight all year, since
 the meadow knows the owner's time zone but not where in it they live.
 
@@ -162,10 +162,10 @@ When a critter's agent wants to do something that needs your say-so, such as edi
 running a command, its card says **Pip needs you** and what the agent wants to do, with what would
 actually run (such as the command, or the files it changes) beneath, above every tab: **Allow
 once**, **Always allow** (for the rest of the task) or **Don't allow**. Only the answers the agent
-offers are there. Anyone in the crib can answer, and the first answer to arrive, here or in the
+offers are there. Anyone in the town can answer, and the first answer to arrive, here or in the
 terminal, is the one the agent gets.
 
-When a critter has [asked another](./crib-tools.md#asking-another-critter) something, or been asked,
+When a critter has [asked another](./town-tools.md#asking-another-critter) something, or been asked,
 both their cards show the question and the whole answer for the next hour.
 
 ### Who a critter is
@@ -176,14 +176,14 @@ Press **Describe** (or **Edit**) to say:
 - **What it is and does**, in your own words, up to 8,000 characters. Its agent is given this as its
   system prompt with every task, so a change counts from the next one.
 - **Where it works.** At **a writing desk** it has only the village's tools: your plugins, the
-  boards, notes and the rest of the [crib's tools](./crib-tools.md). At **a computer** it also has the
+  boards, notes and the rest of the [town's tools](./town-tools.md). At **a computer** it also has the
   files and commands of the folder it lives in. Its desk shows which: a notebook and lamp, or a
   laptop.
 
 **Clear** takes the description back, and the critter works at a computer as its agent comes.
 
 Only the person whose computer runs the critter can write this, since it decides what an agent does
-there. While nothing is running it, only whoever wrote it can change it. Everyone in the crib can
+there. While nothing is running it, only whoever wrote it can change it. Everyone in the town can
 read it.
 
 :::note
@@ -223,7 +223,7 @@ look over, as with any task.
 
 The schedule is the same every week. For something to do once, give the critter a task.
 
-Only the person whose computer runs the critter can set its schedule, and everyone in the crib can
+Only the person whose computer runs the critter can set its schedule, and everyone in the town can
 read it, as with who it is.
 
 ### A critter's own time
@@ -259,7 +259,7 @@ Each task starts a new agent, which knows nothing the earlier ones learned. So a
 of its own: its agent reads it as each task starts, and as one ends, keeps what a later task would
 want to know, such as when the boiler is serviced, or what it tried and ruled out.
 
-Open a critter's **Memory** to read it, just as its agent wrote it. Anyone in the crib can. The person
+Open a critter's **Memory** to read it, just as its agent wrote it. Anyone in the town can. The person
 whose computer runs the critter can change it too:
 
 - **Edit** puts right what it got wrong. Clear it all and press **Save** to have it start afresh.
@@ -269,7 +269,7 @@ If its agent writes its memory while you're editing, what you typed stays, and t
 will replace what the agent wrote. If you change it during a task, the agent is shown your change
 before it can write over it.
 
-A critter also answers its neighbours' questions from what it remembers. Everyone in the crib can
+A critter also answers its neighbours' questions from what it remembers. Everyone in the town can
 read it, so don't have a critter remember a password.
 
 ### Who works for whom
@@ -291,9 +291,9 @@ work for it, say what the job is, and press **Offer the job**.
 who the other one is, and gives its reason. Until both have, the line between them is dashed. When
 one says no, the job says why, and you can **Clear** it away or offer another. A critter whose
 computer is off is asleep, and decides once it's on. An agent can offer another critter a job by
-itself too, with [`offer_job`](./crib-tools.md#managing-other-critters).
+itself too, with [`offer_job`](./town-tools.md#managing-other-critters).
 
-Anyone in the crib can offer a job, and **End** one. There are a few things a chart can't hold:
+Anyone in the town can offer a job, and **End** one. There are a few things a chart can't hold:
 
 - A critter with no agent can't agree to anything, so it can't manage or be managed.
 - A critter can't manage anyone it works for, however far up, or the same work could go round in a
@@ -338,7 +338,7 @@ uncommitted. Under it, the card says what the work cost: how long it took, and t
 its agent says it used, such as **It took 12 min, 48k tokens, and $0.84.** The Tasks tab adds up
 what all of the critter's work has cost so far, so an expensive critter stands out. Read it, then:
 
-- **Looks good** lets the work stand. In a crib that merges accepted work (see
+- **Looks good** lets the work stand. In a town that merges accepted work (see
   [Options](#options)), the card says **“Looks good” merges its pull request too.** under a pull
   request's work, and the computer that opened the pull request merges it once you accept. The
   task says **Merging its pull request** until that computer has tried, then what came of it, such
@@ -354,7 +354,7 @@ Work that stopped short says **Pip didn't finish**, with why: **Let it go**, or 
 queues it again as it was asked unless you add something. Its agent picks up the earlier try's
 conversation where it can, and is told the earlier try didn't finish, so it looks at what that try
 left before it starts, along with any message you sent that the earlier agent never heard. Nothing is ever tried again unless someone chooses to. With more than one piece of work waiting,
-the card shows the earliest first and says how many more there are. Anyone in the crib can look
+the card shows the earliest first and says how many more there are. Anyone in the town can look
 work over, and the first verdict to arrive decides.
 
 ### A piece's card
@@ -374,7 +374,7 @@ Clicking furniture opens its card, which says what's in it:
   to. See [Views](./views.md).
 - **Life**: a fish tank or terrarium shows its fish or creature going about its day, with how well
   it's fed or misted and how clean it is, and buttons to feed, mist or clean it. An aquarium also
-  shows what's planted in it and what the crib has at home to plant. See
+  shows what's planted in it and what the town has at home to plant. See
   [Keeping a tank](./furniture.md#keeping-a-tank).
 - **What it is**: what critters use it for, whose plugins they use there, how many it seats and who's in it now, and
   what it's worth (you get it all back if you put it away), or for a treasure, what turned it up.
@@ -391,7 +391,7 @@ copied. A flower with a paper tag has one.
 ### A pet's card
 
 A pet's card has its name and coat, what it's up to, its two needs (**Fed** and **Play**) as bars,
-and what the crib has in for it, with a button to the pet shop. **Rename** gives it a new name for
+and what the town has in for it, with a button to the pet shop. **Rename** gives it a new name for
 everyone. See [Pets](./furniture.md#pets).
 
 ## What the critters are doing
@@ -402,10 +402,10 @@ You can read the meadow without opening anything:
   uses a tool, it walks to the furniture that tool is used at, such as the calendar for Google
   Calendar, uses it, and walks back. The tool waits for the walk, so what you see is the work itself,
   as it happens. Its caption names the tool. If the tool doesn't work, the critter says why in a
-  speech bubble. See [Crib tools](./crib-tools.md#tools-wait-for-the-walk).
+  speech bubble. See [Town tools](./town-tools.md#tools-wait-for-the-walk).
 - **Asking a neighbour**: a critter that needs to know something another looks after walks over to its
   desk and asks. Its question shows over its head, then the answer over the other's, and it goes back
-  to work with it. See [Crib tools](./crib-tools.md#asking-another-critter).
+  to work with it. See [Town tools](./town-tools.md#asking-another-critter).
 - **Needs you**: it comes to the front of the village with a red dot over its head.
 - **Gone quiet**: it's working, but its agent hasn't said anything for 10 minutes. It may be stuck,
   or just on a long build. Its card says when its agent last spoke, with **Stop the work** to end
@@ -435,7 +435,7 @@ You can read the meadow without opening anything:
   are really talking, about the household's recent work or whatever's on their minds (see the
   [CLI](./cli.md#chats)).
 
-The crib's cats and dogs go about among them on their own: pottering, napping, playing with their
+The town's cats and dogs go about among them on their own: pottering, napping, playing with their
 toys, and eating from a bowl when they're hungry, or sitting by an empty one when there's no food
 in. See [Pets](./furniture.md#pets).
 
@@ -445,7 +445,7 @@ the finished work into the out-tray: cheerfully when it went well, and slumped w
 
 ## Build mode
 
-A new crib is open sea. You say where something goes, and the village works out what it looks like:
+A new town is open sea. You say where something goes, and the village works out what it looks like:
 the shore, walls, doors, windows, roofs and everything holding them up. There's no plan to draw and
 nothing to line up. The village is solarpunk: it runs on sun, wind and rain, and its gardens have
 climbed onto the roofs.
@@ -520,7 +520,7 @@ places on whatever land there is, and move out of the way when you build where t
 land at all, the critters swim and the work still gets done. A little island has room for the desks
 and the board first, and the rest turn up as it grows.
 
-A crib from before there was sea to build on is land from edge to edge, with everything in it still
+A town from before there was sea to build on is land from edge to edge, with everything in it still
 standing. Walls drawn by hand back then stay until you **Remove** them.
 
 ### Changing your mind
@@ -533,12 +533,12 @@ furniture on it can't be taken away until the furniture is moved.
 
 Buy is for furniture, in seven aisles: **Work**, **Home**, **Kitchen**, **Bathroom**, **Play**,
 **Tanks** and **Garden**. Each piece shows what it costs in acorns. See [Furniture](./furniture.md) for every
-piece, what it does and its price. An eighth aisle, **Treasures**, holds what the crib has found
+piece, what it does and its price. An eighth aisle, **Treasures**, holds what the town has found
 (see [Treasures](#treasures)).
 
 1. Pick a piece, and a preview follows the pointer: sage where it fits, terracotta where it
    doesn't. It has to go on land or a pier, can't cross a wall, and can't sit on something else. A piece
-   the crib can't pay for yet shows faded on the shelf. You can still pick it up, but it won't go
+   the town can't pay for yet shows faded on the shelf. You can still pick it up, but it won't go
    down, and the tray says how many more acorns it needs.
 2. Press **Turn** or **R** to turn it a quarter.
 3. Click to put it down. On a touch screen, tap where it should go.
@@ -549,39 +549,39 @@ on a floor critters can get up to. Going up or down keeps the piece in hand, so 
 one to another floor. The stairs find their own place, and move over for the furniture where they can.
 
 Putting a piece down pays for it. To move a piece, click it with nothing in hand, then put it down
-somewhere else; moving is free. **Put away**, or **Delete**, takes it out of the crib straight away,
+somewhere else; moving is free. **Put away**, or **Delete**, takes it out of the town straight away,
 with whatever it kept, such as a board's cards, and gives back everything it cost. **Escape** puts
 a moved piece back where it was, and **Put back** returns a new one to the shelf.
 
 ### Acorns
 
-Acorns are how a crib pays for furniture and groceries, and finished work is how it earns them:
+Acorns are how a town pays for furniture and groceries, and finished work is how it earns them:
 
-- A new crib starts with **120**, enough for a few first pieces.
+- A new town starts with **120**, enough for a few first pieces.
 - Each task a critter's agent finishes earns **10**, whoever's computer it ran on. A task that
   fails earns nothing. Answering a sample critter's question counts as finishing its task.
 - Putting a piece down costs its price. Putting it away gives the whole price back.
 - Groceries cost an acorn to four each, paid as they're delivered. Food isn't sold back.
 
-Everyone in the crib shares its acorns, as they share everything else. If two people buy at once
-and there's only enough for one, the second piece doesn't go down, and the crib keeps its acorns.
+Everyone in the town shares its acorns, as they share everything else. If two people buy at once
+and there's only enough for one, the second piece doesn't go down, and the town keeps its acorns.
 
 ### Treasures
 
-As the household works, the crib finds treasures: garden ornaments that turn up when it has done
+As the household works, the town finds treasures: garden ornaments that turn up when it has done
 enough tasks, or looked enough work over. The first of each come quickly, a watering can with the
 first task done and a spyglass with the first work looked over; the rest take longer. When one
 turns up with the meadow open, the tray says who found what, such as "Clover found a watering can!"
 
 Found treasures wait in the **Treasures** aisle, and go down free, one of each, like any other
-piece. One not found yet shows how far the crib has got. See
+piece. One not found yet shows how far the town has got. See
 [Treasures](./furniture.md#treasures) for each, and what turns it up.
 
-## Sharing your crib
+## Sharing your town
 
-A crib is for a household: its owner and the people they ask in. Everyone in it sees the same
+A town is for a household: its owner and the people they ask in. Everyone in it sees the same
 critters, village and furniture, and anyone can build, buy, give the critters work and answer what
-they ask. Only the owner renames the crib, chooses where it runs, invites people and takes them
+they ask. Only the owner renames the town, chooses where it runs, invites people and takes them
 out.
 
 ### Inviting someone
@@ -591,32 +591,32 @@ out.
 3. Press **Copy link** and send it however you like.
 
 Anyone signed in who opens the link can join, for a week, so one link can go to a few friends.
-**Withdraw** closes a link early. Only the crib's owner sees its links.
+**Withdraw** closes a link early. Only the town's owner sees its links.
 
 ### Joining one
 
-Opening a link asks you to sign in with Google first, if you haven't. Then it says whose crib it
-is: press **Join** to move in, or **Not now** to go to your own crib and leave the link for later.
+Opening a link asks you to sign in with Google first, if you haven't. Then it says whose town it
+is: press **Join** to move in, or **Not now** to go to your own town and leave the link for later.
 If the link has run out or been withdrawn, it says so: ask for a new one. Once you're in, your
-browser tab helps run the crib, as the owner's does (see
-[Running a crib](./running-a-crib.md#sharing-out-the-critters)).
+browser tab helps run the town, as the owner's does (see
+[Running a town](./running-a-town.md#sharing-out-the-critters)).
 
 ### Leaving, or taking someone out
 
 On the **People** page, the owner can **Remove** anyone else, and anyone but the owner can
 **Leave**. Both ask once more, since coming back takes a new invite. Someone taken out sees
-**You're no longer in this crib** and goes on to their own. The owner can't leave their own crib.
+**You're no longer in this town** and goes on to their own. The owner can't leave their own town.
 
-Critters that live in a leaver's checkouts stay in the crib, waiting for their terminal, which can
+Critters that live in a leaver's checkouts stay in the town, waiting for their terminal, which can
 no longer come back.
 
-### More than one crib
+### More than one town
 
-You can be in several cribs: your own and any you've joined. The **Crib** page in **Options** lists
-them under **Your cribs**. **Open** moves to another, and this browser opens it again next time.
-Joining a crib before you've made one of your own means you don't have one yet: **Make a crib of
-your own** makes it. Since every crib starts as Mossbell Meadow, the owner can give theirs a name
-of its own on the **Crib** page.
+You can be in several towns: your own and any you've joined. The **Town** page in **Options** lists
+them under **Your towns**. **Open** moves to another, and this browser opens it again next time.
+Joining a town before you've made one of your own means you don't have one yet: **Make a town of
+your own** makes it. Since every town starts as Mossbell Meadow, the owner can give theirs a name
+of its own on the **Town** page.
 
 ## Options
 
@@ -624,10 +624,10 @@ of its own on the **Crib** page.
 
 - **Plugins**: remote MCP servers whose tools every critter can use, such as Google Calendar or
   Notion, and which piece of furniture each is used at. See the [CLI](./cli.md#plugins).
-- **Crib**: its name, which only the owner changes, and where the crib runs. **On your
-  computers**, everyone in the crib shares the work and time passes only while someone's there.
+- **Town**: its name, which only the owner changes, and where the town runs. **On your
+  computers**, everyone in the town shares the work and time passes only while someone's there.
   **On PunkTown's servers**, life goes on while you're away; it needs a subscription, and only the
-  crib's owner can choose it. **How long a task may run** stops a critter's work that runs past it,
+  town's owner can choose it. **How long a task may run** stops a critter's work that runs past it,
   from 30 minutes to 8 hours, or **No limit**; only the owner sets it, and time an agent spends
   waiting on someone's answer doesn't count. Work that runs out of time fails, saying so, and asks
   to be looked over like any other. **Merge a task's pull request when its work is accepted**, off
@@ -636,9 +636,9 @@ of its own on the **Crib** page.
   each critter runs; in the
   desktop app, **Checkouts on this computer** lists the checkouts it runs critters for, each with
   its crew; and **Your
-  cribs** lists every crib you're in. See [Running a crib](./running-a-crib.md).
-- **People**: who's in the crib, and inviting, removing or leaving. See
-  [Sharing your crib](#sharing-your-crib).
+  towns** lists every town you're in. See [Running a town](./running-a-town.md).
+- **People**: who's in the town, and inviting, removing or leaving. See
+  [Sharing your town](#sharing-your-town).
 - **Account**: who you're signed in as, and **Sign out**. Tick **Tell me when a critter needs
   me, while PunkTown is in the background** to be told, on this computer, each time a critter starts
   waiting on someone, to answer it or to look its work over, while the meadow is in a tab behind
@@ -682,12 +682,12 @@ width. The meadow works down to 320 pixels wide.
   tab too soon? **Open your browser again** brings back the same page. Links that leave PunkTown,
   such as a keepsake's, open in your browser too, and invite links point at the web app, so the
   people you send them to can open them. It also runs critters' agents, as the terminal does: on the
-  Options dialog's Crib page, **Add a checkout…** moves in a critter for a checkout on your
+  Options dialog's Town page, **Add a checkout…** moves in a critter for a checkout on your
   computer, and the agent chosen there (Claude, Codex, Gemini or Qwen Code) works through the tasks
   you give it, asking on its card in the meadow before it acts. **Stop** hands the critter back to
-  its terminal (see [The desktop app](./running-a-crib.md#the-desktop-app)). There's no download
+  its terminal (see [The desktop app](./running-a-town.md#the-desktop-app)). There's no download
   yet: run it from the repository (see [Developing](./developing.md#run-a-surface)).
-- **The Chrome extension** puts your crib in the browser's toolbar. Its popup lists each critter
+- **The Chrome extension** puts your town in the browser's toolbar. Its popup lists each critter
   with its portrait, what it's doing and its task, as the meadow's caption does. A question shows
   straight away under the critter asking, with the same answers as its card, and so does finished
   work to look over, and pressing a critter opens a line to give it a task. Its button counts the
@@ -697,9 +697,9 @@ width. The meadow works down to 320 pixels wide.
   wherever that was; click it to open the popup there. A question from a critter with an agent
   can be answered from the notification itself, with **Allow once** or **Don't allow**, as the
   agent offers them; **Always allow** is left to the popup and the meadow, as a bigger yes than a
-  notification should give. What already waited when you chose the crib
-  isn't news, so only the count says it. In several cribs? Pick another from the crib's name at
-  the top; the count and the notifications follow the crib you chose. To sign in, press **Continue with
+  notification should give. What already waited when you chose the town
+  isn't news, so only the count says it. In several towns? Pick another from the town's name at
+  the top; the count and the notifications follow the town you chose. To sign in, press **Continue with
   Google**: the web app's connect page opens in a tab, and **Continue with Google** there signs the
   extension in. There's no download yet: load a build of it (see
   [Developing](./developing.md#against-the-emulators)).

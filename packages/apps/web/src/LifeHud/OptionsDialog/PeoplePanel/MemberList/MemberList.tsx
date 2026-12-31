@@ -28,7 +28,7 @@ const joinedOn = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "sh
 /** What someone is in the crib, said under their name. */
 const standing = (member: CribMember): string => {
   return member.role === "owner"
-    ? "Owns the crib"
+    ? "Owns the town"
     : `Joined ${joinedOn.format(new Date(member.joinedAtMs))}`;
 };
 
@@ -54,7 +54,7 @@ const RemoveMember = ({ crib, member }: { crib: CribSnapshot; member: CribMember
   if (!asking) {
     return (
       <Button
-        aria-label={`Take ${member.displayName} out of the crib`}
+        aria-label={`Take ${member.displayName} out of the town`}
         onClick={() => setAsking(true)}
         size="sm"
         variant="ghost"
@@ -86,7 +86,7 @@ export const MemberList = ({ crib, isOwner }: MemberListProps) => {
   const { account } = useSignedIn();
 
   return (
-    <ItemGroup aria-label="People in the crib" className="options-panel__list">
+    <ItemGroup aria-label="People in the town" className="options-panel__list">
       {crib.members.map((member) => (
         <Item key={member.uid} role="listitem" size="sm" variant="outline">
           <ItemMedia>

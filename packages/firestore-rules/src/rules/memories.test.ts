@@ -35,7 +35,7 @@ describe("memories", () => {
       [cribChildPath(cribId, "leases", "pip")]: { ...newLease("runner-1", uid), since: yesterday },
     });
 
-  it("has only whoever runs a critter change what it remembers, and all the crib read it", async () => {
+  it("has only whoever runs a critter change what it remembers, and all the town read it", async () => {
     await seedCrib(environment());
     await runBy(playerUid);
 

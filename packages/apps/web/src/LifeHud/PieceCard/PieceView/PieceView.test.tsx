@@ -158,7 +158,7 @@ describe("a piece's view", () => {
     expect(screen.getByText("Pip built this to show: Every card, by its list")).toBeVisible();
     expect(await screen.findByText(/^Read just now, next at/)).toBeInTheDocument();
     // An empty board of the crib's own stays out of the way of it.
-    expect(screen.queryByText("Kept in the crib")).not.toBeInTheDocument();
+    expect(screen.queryByText("Kept in the town")).not.toBeInTheDocument();
     expect(views.follow).toHaveBeenCalledTimes(1);
 
     await press("Close");
@@ -256,7 +256,7 @@ describe("a piece's view", () => {
     expect(await screen.findByRole("button", { name: /Try again/ })).toBeInTheDocument();
   });
 
-  it("leaves what the crib keeps there under it, and says when it can't be drawn here", async () => {
+  it("leaves what the town keeps there under it, and says when it can't be drawn here", async () => {
     const { view, reading } = await built("board");
     const card = {
       id: "card-1",
@@ -275,7 +275,7 @@ describe("a piece's view", () => {
     });
 
     expect(await screen.findByRole("heading", { name: "Household board" })).toBeInTheDocument();
-    expect(screen.getByText("Kept in the crib")).toBeInTheDocument();
+    expect(screen.getByText("Kept in the town")).toBeInTheDocument();
     unmount();
 
     open({ view: { ...view, recipe: `{"title":"From next year"}` }, reading });
@@ -304,7 +304,7 @@ describe("asking for a view", () => {
     expect(form().getByText("Pip is on it.")).toBeInTheDocument();
   });
 
-  it("says what's needed first in a crib with no plugins", () => {
+  it("says what's needed first in a town with no plugins", () => {
     open();
     expect(form().getByText(/Add a plugin in Options, such as Google Calendar/)).toBeVisible();
   });

@@ -42,7 +42,7 @@ export const errandPlace = (
     );
 
     return slot === -1
-      ? "That critter has left the crib."
+      ? "That critter has left the town."
       : visitorPlace(to.critterId, deskIn(yard, slot), [...taken, ...desks]);
   }
 

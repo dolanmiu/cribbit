@@ -30,7 +30,7 @@ const screens: {
   ),
   noCrib: ({ webUrl }) => (
     <Box flexDirection="column">
-      <Text>You don't have a crib yet. Open PunkTown to make one, then run punktown again:</Text>
+      <Text>You don't have a town yet. Open PunkTown to make one, then run punktown again:</Text>
       <Text color="cyan">{webUrl}</Text>
     </Box>
   ),

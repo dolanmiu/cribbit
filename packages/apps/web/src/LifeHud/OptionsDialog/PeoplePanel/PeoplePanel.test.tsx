@@ -55,13 +55,13 @@ const renderPanel = (crib: CribSnapshot = sharedCrib()) => {
 };
 
 describe("PeoplePanel", () => {
-  it("lists everyone in the crib, the owner first, marking who's looking", () => {
+  it("lists everyone in the town, the owner first, marking who's looking", () => {
     renderPanel();
 
-    const people = within(screen.getByRole("list", { name: "People in the crib" }));
+    const people = within(screen.getByRole("list", { name: "People in the town" }));
     const [owner, player] = people.getAllByRole("listitem");
 
-    expect(owner).toHaveTextContent("Pip Meadows(you)Owns the crib");
+    expect(owner).toHaveTextContent("Pip Meadows(you)Owns the town");
     expect(player).toHaveTextContent(`CloverJoined ${cloverJoined}`);
     expect(within(player).getByRole("presentation", { hidden: true })).toHaveAttribute(
       "src",
@@ -96,7 +96,7 @@ describe("PeoplePanel", () => {
     );
   });
 
-  it("lists only the crib's own invites that are still open", async () => {
+  it("lists only the town's own invites that are still open", async () => {
     const { people } = renderPanel();
 
     await waitFor(() =>
@@ -112,12 +112,12 @@ describe("PeoplePanel", () => {
   it("asks the owner once more before taking someone out", async () => {
     const { people, user } = renderPanel();
 
-    await user.click(screen.getByRole("button", { name: "Take Clover out of the crib" }));
+    await user.click(screen.getByRole("button", { name: "Take Clover out of the town" }));
     await user.click(screen.getByRole("button", { name: "Keep" }));
 
     expect(people.removeMember).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Take Clover out of the crib" }));
+    await user.click(screen.getByRole("button", { name: "Take Clover out of the town" }));
     await user.click(screen.getByRole("button", { name: "Remove Clover" }));
 
     expect(people.removeMember).toHaveBeenCalledWith("crib-1", "clover-uid");
@@ -127,7 +127,7 @@ describe("PeoplePanel", () => {
     const { people, user } = renderPanel();
     people.removeMember.mockRejectedValueOnce(new Error("permission-denied"));
 
-    await user.click(screen.getByRole("button", { name: "Take Clover out of the crib" }));
+    await user.click(screen.getByRole("button", { name: "Take Clover out of the town" }));
     await user.click(screen.getByRole("button", { name: "Remove Clover" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't remove them.");
@@ -141,7 +141,7 @@ describe("PeoplePanel", () => {
       screen.getByText(/Only Clover, who owns Mossbell Meadow, can invite people/),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Make an invite link" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /out of the crib/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /out of the town/ })).not.toBeInTheDocument();
     expect(people.watchInvites).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Leave Mossbell Meadow" }));

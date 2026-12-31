@@ -54,7 +54,7 @@ export const YourCribs = ({ openCribId }: { openCribId: string }) => {
   return (
     <section aria-labelledby={headingId} className="crib-panel__cribs">
       <h4 className="crib-panel__heading" id={headingId}>
-        Your cribs
+        Your towns
       </h4>
       <ul className="crib-panel__places">
         {cribs.map((crib) => (
@@ -85,12 +85,12 @@ export const YourCribs = ({ openCribId }: { openCribId: string }) => {
           onClick={found}
           variant="outline"
         >
-          Make a crib of your own
+          Make a town of your own
         </Button>
       )}
       {failed && (
         <p className="options-panel__note" role="alert">
-          Your crib couldn't be made. Try again.
+          Your town couldn't be made. Try again.
         </p>
       )}
     </section>

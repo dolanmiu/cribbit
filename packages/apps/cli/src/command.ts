@@ -44,13 +44,13 @@ export type Command =
   | { readonly kind: "help" }
   | { readonly kind: "wrong"; readonly message: string };
 
-export const usage = `Usage: punktown [--agent <name>] [--crib <name>] ["a task for this checkout's critter"]
+export const usage = `Usage: punktown [--agent <name>] [--town <name>] ["a task for this checkout's critter"]
        punktown sign-out
 
-  punktown                Connect this checkout to your crib and run its critter
+  punktown                Connect this checkout to your town and run its critter
   punktown "fix a test"   Give the critter a task, and run it
   --agent <name>          The agent to work with: claude, codex, gemini or qwen
-  --crib <name>           The crib to run the critter in, for someone in more
+  --town <name>           The town to run the critter in, for someone in more
                           than one: its name, or its id if two share a name
   --no-refresh            Don't queue tasks to look wired-up furniture up again
   --no-chats              Don't let the critter's agent chat on its breaks
@@ -59,7 +59,7 @@ export const usage = `Usage: punktown [--agent <name>] [--crib <name>] ["a task 
                           git worktrees of their own, on a branch per task
   punktown sign-out       Sign this computer's terminal out of PunkTown, and of
                           every plugin
-  punktown plugins        List your cribs' plugins, and which need signing in
+  punktown plugins        List your towns' plugins, and which need signing in
   punktown plugins sign-in <name>
                           Sign this computer in to a plugin, such as Notion,
                           in your browser, so its agents can use it
@@ -85,8 +85,8 @@ export const usage = `Usage: punktown [--agent <name>] [--crib <name>] ["a task 
   punktown spending       Add up what this computer's agents cost this month, by
                           agent, by critter and by what they were called for
                           (punktown spending 2026-11 for another month)
-  punktown mcp --crib <id> --critter <id>
-                          Serve the crib's tools to an agent over MCP, for
+  punktown mcp --town <id> --critter <id>
+                          Serve the town's tools to an agent over MCP, for
                           wiring one up by hand (the terminal hosts them for
                           its own critter's agent)
 
@@ -102,7 +102,7 @@ const switches = ["--no-refresh", "--no-chats"];
 /** Options that take a value, and what to say when it's missing. */
 const valued = {
   "--agent": "Say which agent after --agent, such as --agent claude.",
-  "--crib": 'Say which crib after --crib, such as --crib "Mossbell Meadow".',
+  "--town": 'Say which town after --town, such as --town "Mossbell Meadow".',
   "--crew": "Say how many critters after --crew, such as --crew 3.",
 } as const;
 
@@ -143,13 +143,13 @@ const mcpCommand = (args: readonly string[]): Command => {
 
     return value === undefined || value.startsWith("-") ? undefined : value;
   };
-  const cribId = valueOf("--crib");
+  const cribId = valueOf("--town");
   const critterId = valueOf("--critter");
 
   return cribId === undefined || critterId === undefined || args.length !== 4
     ? {
         kind: "wrong",
-        message: "Say which crib and critter: punktown mcp --crib <id> --critter <id>",
+        message: "Say which town and critter: punktown mcp --town <id> --critter <id>",
       }
     : { kind: "mcp", cribId, critterId };
 };
@@ -267,7 +267,7 @@ export const readCommand = (args: readonly string[]): Command => {
   return {
     kind: "run",
     agent: read.values["--agent"],
-    crib: read.values["--crib"],
+    crib: read.values["--town"],
     task: task.length > 0 ? task : undefined,
     refresh: !args.includes("--no-refresh"),
     chats: !args.includes("--no-chats"),

@@ -11,7 +11,7 @@ const [pip, bramble, clover] = ["Pip", "Bramble", "Clover"].map((name) => {
   const found = sampleCrib().critters.find((critter) => critter.name === name);
 
   if (found === undefined) {
-    throw new Error(`The sample crib has no ${name}`);
+    throw new Error(`The sample town has no ${name}`);
   }
 
   return found.id;

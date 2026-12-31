@@ -73,7 +73,7 @@ describe("whyNotHire", () => {
 
   it("turns down one that can't agree, or has the job already", () => {
     expect(whyNotHire(crib(), "pip", "clover")).toMatch(/Clover has no agent/);
-    expect(whyNotHire(crib(), "pip", "gone")).toMatch(/isn't in the crib/);
+    expect(whyNotHire(crib(), "pip", "gone")).toMatch(/isn't in the town/);
     expect(whyNotHire(crib(), "pip", "pip")).toMatch(/can't work for itself/);
     expect(whyNotHire(crib(sampleHire("pip", "fern")), "pip", "fern")).toBe(
       "Fern already works for Pip.",

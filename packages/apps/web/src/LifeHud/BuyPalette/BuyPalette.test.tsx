@@ -106,7 +106,7 @@ describe("BuyPalette", () => {
     }
   });
 
-  it("shelves the treasures with how far the crib has got towards each", () => {
+  it("shelves the treasures with how far the town has got towards each", () => {
     render(
       <Harness out={["watering-can"]} tallies={{ ...startingTallies, done: 12, stored: true }} />,
     );
@@ -117,7 +117,7 @@ describe("BuyPalette", () => {
       "Work done and work looked over turn up treasures",
     );
     expect(
-      within(aisle).getByRole("button", { name: "Watering can, already out in the crib" }),
+      within(aisle).getByRole("button", { name: "Watering can, already out in the town" }),
     ).toHaveTextContent("Out");
     expect(
       within(aisle).getByRole("button", { name: "Garden gnome, found, free to put out" }),

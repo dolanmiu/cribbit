@@ -214,7 +214,7 @@ export const PluginsPanel = ({
             <FieldDescription id={pieceHintId}>
               {stands(piece)
                 ? "Critters walk here before they use each of its tools."
-                : `Your crib has no ${pieceName(piece)} yet. Critters can use this once you buy one in Buy mode.`}
+                : `Your town has no ${pieceName(piece)} yet. Critters can use this once you buy one in Buy mode.`}
             </FieldDescription>
           </Field>
           <Button className="options-panel__submit" disabled={saving} type="submit">
@@ -231,7 +231,7 @@ export const PluginsPanel = ({
             </EmptyMedia>
             <EmptyTitle>No servers yet</EmptyTitle>
             <EmptyDescription>
-              Servers you add show up here, for everyone in your crib.
+              Servers you add show up here, for everyone in your town.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

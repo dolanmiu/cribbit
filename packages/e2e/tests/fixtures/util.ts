@@ -52,7 +52,7 @@ export const signInWithGoogle = async (
 };
 
 /** The pages of the Options dialog. */
-export type OptionsPage = "Plugins" | "Crib" | "People" | "Account" | "Controls";
+export type OptionsPage = "Plugins" | "Town" | "People" | "Account" | "Controls";
 
 /** Opens the Options dialog from the meadow's tray, on one of its pages. */
 export const openOptions = async (page: Page, on: OptionsPage): Promise<Locator> => {
@@ -81,7 +81,7 @@ export const uniqueName = (prefix: string): string => {
 
 /** Renames the open crib from the Crib page, as its owner, and waits for the meadow to show it. */
 export const renameCrib = async (page: Page, name: string): Promise<void> => {
-  const form = (await openOptions(page, "Crib")).getByRole("form", { name: "Rename the crib" });
+  const form = (await openOptions(page, "Town")).getByRole("form", { name: "Rename the town" });
 
   await form.getByRole("textbox", { name: "Name" }).fill(name);
   await form.getByRole("button", { name: "Rename" }).click();

@@ -36,7 +36,7 @@ const bare = Object.fromEntries(
 );
 
 describe("createFirestoreCribStore", () => {
-  it("founds a crib on someone's first visit, and opens the same one after", async () => {
+  it("founds a town on someone's first visit, and opens the same one after", async () => {
     const store = createFirestoreCribStore(db);
     const cribId = await store.openCrib(pip, null);
 
@@ -52,7 +52,7 @@ describe("createFirestoreCribStore", () => {
     expect(await store.openCrib(pip, null)).toBe(pip.uid);
   });
 
-  it("opens the crib another tab founded first, when its own founding is refused", async () => {
+  it("opens the town another tab founded first, when its own founding is refused", async () => {
     firestore.commits.before = () => {
       firestore.docs.set(`cribs/elsewhere/members/${pip.uid}`, member("player", 1_000));
       throw new Error("permission-denied");
@@ -61,7 +61,7 @@ describe("createFirestoreCribStore", () => {
     expect(await createFirestoreCribStore(db).openCrib(pip, null)).toBe("elsewhere");
   });
 
-  it("opens the crib asked for while they're still in it, and otherwise their own", async () => {
+  it("opens the town asked for while they're still in it, and otherwise their own", async () => {
     firestore.docs.set(`cribs/clovers/members/${pip.uid}`, member("player", 1_000));
     firestore.docs.set(`cribs/${pip.uid}/members/${pip.uid}`, member("owner", 2_000));
     const store = createFirestoreCribStore(db);
@@ -71,7 +71,7 @@ describe("createFirestoreCribStore", () => {
     expect(await store.openCrib(pip, null)).toBe(pip.uid);
   });
 
-  it("opens the crib someone joined first when they have none of their own", async () => {
+  it("opens the town someone joined first when they have none of their own", async () => {
     firestore.docs.set(`cribs/later/members/${pip.uid}`, member("player", 2_000));
     firestore.docs.set(`cribs/first/members/${pip.uid}`, member("player", 1_000));
 
@@ -79,7 +79,7 @@ describe("createFirestoreCribStore", () => {
     expect(firestore.docs.has(`cribs/${pip.uid}`)).toBe(false);
   });
 
-  it("founds a crib of their own for someone so far only invited into others", async () => {
+  it("founds a town of their own for someone so far only invited into others", async () => {
     firestore.docs.set(`cribs/clovers/members/${pip.uid}`, member("player", 1_000));
     const store = createFirestoreCribStore(db);
 
@@ -88,7 +88,7 @@ describe("createFirestoreCribStore", () => {
     expect(await store.openCrib(pip, null)).toBe(pip.uid);
   });
 
-  it("renames the crib", async () => {
+  it("renames the town", async () => {
     seedCrib("crib-1");
 
     await createFirestoreCribStore(db).renameCrib("crib-1", "Thistle Hollow");
@@ -96,7 +96,7 @@ describe("createFirestoreCribStore", () => {
     expect(firestore.docs.get("cribs/crib-1")).toMatchObject({ name: "Thistle Hollow" });
   });
 
-  it("reports who is in the crib, its owner first and the rest as they joined", async () => {
+  it("reports who is in the town, its owner first and the rest as they joined", async () => {
     seedCrib("crib-1");
     const joined = (uid: string, role: "owner" | "player", joinedMs: number) =>
       firestore.docs.set(`cribs/crib-1/members/${uid}`, {
@@ -124,7 +124,7 @@ describe("createFirestoreCribStore", () => {
     stop();
   });
 
-  it("gives up when the crib can neither be founded nor found", async () => {
+  it("gives up when the town can neither be founded nor found", async () => {
     firestore.commits.before = () => {
       throw new Error("unavailable");
     };
@@ -132,7 +132,7 @@ describe("createFirestoreCribStore", () => {
     await expect(createFirestoreCribStore(db).openCrib(pip, null)).rejects.toThrow("unavailable");
   });
 
-  it("reports the whole crib once every part has arrived, then on every change", async () => {
+  it("reports the whole town once every part has arrived, then on every change", async () => {
     const { store, latest, stop } = watchCrib(
       await createFirestoreCribStore(db).openCrib(pip, null),
     );
@@ -196,10 +196,10 @@ describe("createFirestoreCribStore", () => {
     expect(firestore.docs.get(pipPath)?.question).toEqual({ ...question, answer: "once" });
   });
 
-  it("says when the crib it is watching is gone", () => {
+  it("says when the town it is watching is gone", () => {
     const { errors } = watchCrib("missing");
 
-    expect(errors).toEqual([new Error("This crib no longer exists.")]);
+    expect(errors).toEqual([new Error("This town no longer exists.")]);
   });
 
   it("buys, moves and puts away furniture, paying for each piece and getting it back", async () => {
@@ -277,7 +277,7 @@ describe("createFirestoreCribStore", () => {
     expect(firestore.docs.get(`cribs/${pip.uid}/tanks/t1`)).toMatchObject({ keptBy: pip.uid });
   });
 
-  it("hears the crib's tallies, and puts a treasure out and away without touching the purse", async () => {
+  it("hears the town's tallies, and puts a treasure out and away without touching the purse", async () => {
     const { store, latest } = watchCrib(await createFirestoreCribStore(db).openCrib(pip, null));
     const gnome = { id: "garden-gnome", kind: "garden-gnome", at: p(1, 5), rotation: 0 } as const;
 
