@@ -6,21 +6,26 @@ import {
   isLand,
   isPaved,
   lerp,
+  normalise,
   openMeadow,
   type Town,
   type TownGrid,
   type Vec2,
 } from "@punktown/crib/ground";
 
-import { mixed, townColours } from "../look/paints";
-import { ball, blob, box, type Stand } from "../sheet/shapes";
+import { sunStands } from "../../sunStands";
+import { townColours } from "../look/paints";
+import { raisePanel } from "../roofs/solarPanels";
+import { ring } from "../rounds/ring";
+import { box } from "../sheet/shapes";
 import type { Sheets, Stuff } from "../sheet/sheet";
 import { townSize } from "../size";
 import { plantsByWalls } from "./planting";
+import { bush, flowers, leafy, pot, spires, standAt } from "./plants";
 
 /** Something small that turns up on the ground by itself, and that critters step round or over. */
 export type Trimming = {
-  readonly kind: "lamp" | "bush" | "flowers" | "spires" | "pot";
+  readonly kind: "lamp" | "barrel" | "bush" | "flowers" | "spires" | "pot";
   readonly at: Vec2;
 };
 
@@ -99,100 +104,58 @@ export const trimmingsIn = (grid: TownGrid, town: Town, doors: ReadonlySet<strin
   return [...gardensIn(grid, town), ...plantsByWalls(grid, town, doors), ...lampsAlong(grid, town)];
 };
 
-const standAt = (at: Vec2): Stand => ({ at, along: { x: 1, z: 0 }, out: { x: 0, z: 1 } });
-
+/** Lamps run on the sun they've had all day: a lantern on a post, under a panel tilted to face it. */
 const lamp = (sheets: Sheets, at: Vec2): void => {
   const stand = standAt(at);
   const about = (size: number): [number, number] => [-size, size];
   const post = (size: number, up: [number, number], colour: string, stuff: Stuff = "plain") =>
     box(sheets, stand, { along: about(size), up, out: about(size), colour, stuff });
+  const { iron, copper, lamplight, panels } = townColours;
+  const [x, , z] = sunStands;
+  const sun = normalise({ x, z });
+  const [wide, deep, tilt] = [0.24, 0.17, 0.11];
 
-  post(0.06, [townSize.sunk, 0.1], townColours.iron);
-  post(0.022, [0.1, 1.12], townColours.iron);
-  post(0.072, [1.12, 1.145], townColours.iron);
-  post(0.056, [1.145, 1.31], townColours.lamplight, "glass");
-  post(0.082, [1.31, 1.335], townColours.iron);
-  post(0.036, [1.335, 1.375], townColours.iron);
+  post(0.06, [townSize.sunk, 0.1], iron);
+  post(0.022, [0.1, 1.12], iron);
+  post(0.072, [1.12, 1.145], copper);
+  post(0.056, [1.145, 1.29], lamplight, "glass");
+  post(0.076, [1.29, 1.315], copper);
+  post(0.018, [1.315, 1.41], iron);
+  raisePanel(
+    sheets,
+    [
+      at.x + (sun.x * deep + sun.z * wide) / 2,
+      1.4 - tilt / 2,
+      at.z + (sun.z * deep - sun.x * wide) / 2,
+    ],
+    [-sun.z * wide, 0, sun.x * wide],
+    [-sun.x * deep, tilt, -sun.z * deep],
+    panels[0],
+  );
 };
 
-/** A leafy heap: one ball in the middle with smaller ones round it, in two shades of whatever colour it's turned. */
-const leafy = (sheets: Sheets, { x, z }: Vec2, foot: number, size: number): void => {
-  const { leaves, trim } = townColours;
-  const chance = (what: string) => chanceOf(`${what} ${x.toFixed(2)} ${z.toFixed(2)}`);
-  // Most are green, and a few have turned.
-  const colour = leaves[Math.floor(chance("leaf") ** 1.5 * leaves.length)];
-  const light = mixed(colour, trim, 0.16);
-  const round = 5;
+/** A copper butt for the rain off the roof, with something growing in the top of it. */
+const barrel = (sheets: Sheets, at: Vec2): void => {
+  const { copper, iron, gold } = townColours;
+  const drum = { at, radius: 0.13 };
+  const band = (from: readonly [number, number], to: readonly [number, number], colour: string) =>
+    ring(sheets, drum, {
+      from: { y: from[0], radius: from[1] },
+      to: { y: to[0], radius: to[1] },
+      stuff: "plain",
+      colour,
+    });
 
-  ball(sheets, [x, foot + size * 0.78, z], size, light);
-
-  for (let index = 0; index < round; index += 1) {
-    const turn = ((index + chance("turn")) / round) * Math.PI * 2;
-    const [out, own] = [size * 0.72, size * (0.52 + chance(`ball ${index}`) * 0.24)];
-
-    ball(
-      sheets,
-      [x + Math.cos(turn) * out, foot + own * 0.7, z + Math.sin(turn) * out],
-      own,
-      index % 2 === 0 ? colour : light,
-    );
+  band([townSize.sunk, 0.115], [0.19, 0.138], copper);
+  band([0.19, 0.138], [0.4, 0.12], copper);
+  for (const hoop of [0.07, 0.3]) {
+    band([hoop, 0.142], [hoop + 0.03, 0.142], iron);
   }
+  band([0.4, 0.128], [0.43, 0.128], gold);
+  leafy(sheets, at, 0.38, 0.1);
 };
 
-const bush = (sheets: Sheets, at: Vec2): void => {
-  leafy(sheets, at, 0, 0.17 + chanceOf(`bush ${at.x.toFixed(2)}`) * 0.07);
-};
-
-const pot = (sheets: Sheets, at: Vec2): void => {
-  const about = (size: number): [number, number] => [-size, size];
-
-  box(sheets, standAt(at), {
-    along: about(0.1),
-    up: [0, 0.17],
-    out: about(0.1),
-    colour: townColours.chimney,
-  });
-  leafy(sheets, at, 0.14, 0.12);
-};
-
-/** Tall flowers, a stack of blooms up each stem. */
-const spires = (sheets: Sheets, { x, z }: Vec2): void => {
-  const { blooms, leaf } = townColours;
-  const colour = blooms[3 + Math.floor(chanceOf(`spires ${x.toFixed(2)}`) * 2)];
-
-  for (let stem = 0; stem < 4; stem += 1) {
-    const turn = (stem / 4) * Math.PI * 2 + x;
-    const at = [x + Math.cos(turn) * 0.1, z + Math.sin(turn) * 0.1];
-    const high = 0.34 + chanceOf(`spire ${z.toFixed(2)} ${stem}`) * 0.2;
-
-    blob(sheets, [at[0], 0.07, at[1]], 0.08, leaf);
-
-    for (let bloom = 0; bloom < 4; bloom += 1) {
-      blob(sheets, [at[0], high * (0.42 + bloom * 0.19), at[1]], 0.052 - bloom * 0.009, colour);
-    }
-  }
-};
-
-const flowers = (sheets: Sheets, { x, z }: Vec2): void => {
-  const { blooms, leaf } = townColours;
-
-  for (let stem = 0; stem < 5; stem += 1) {
-    const turn = chanceOf(`turn ${x} ${stem}`) * Math.PI * 2;
-    const out = 0.06 + chanceOf(`out ${z} ${stem}`) * 0.13;
-    const at = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
-    const high = 0.13 + chanceOf(`high ${x} ${stem}`) * 0.1;
-
-    blob(sheets, [at[0], 0.05, at[1]], 0.06, leaf);
-    blob(
-      sheets,
-      [at[0], high, at[1]],
-      0.05,
-      blooms[Math.floor(chanceOf(`bloom ${x} ${z} ${stem}`) * blooms.length)],
-    );
-  }
-};
-
-const planting = { lamp, bush, flowers, spires, pot } as const;
+const planting = { lamp, barrel, bush, flowers, spires, pot } as const;
 
 export const plantTrimming = (sheets: Sheets, { kind, at }: Trimming): void => {
   planting[kind](sheets, at);

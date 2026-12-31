@@ -155,7 +155,7 @@ export const raiseDormer = (
       facing: wayFrom(stand, way, 0, 0),
       colour,
     });
-    slope(sheets, tiles, paintLooks[look.paint].roof);
+    slope(sheets, tiles, { stuff: "tiles", colour: paintLooks[look.paint].roof });
     sheets.face("plain", { corners: tiles, facing: [0, -1, 0], colour: townColours.trim });
     beam(
       sheets,

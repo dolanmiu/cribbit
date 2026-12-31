@@ -16,7 +16,10 @@ import { sideLength } from "../walls/wallLines";
 import { dormerGap, dormerOver, raiseDormer } from "./dormers";
 import { partyGable, raiseGable } from "./gables";
 import { hangOver } from "./hangOver";
+import { overgrow } from "./overgrowth";
+import { coverOf, isLiving, type RoofCover } from "./roofCover";
 import type { RoofPatch, RoofPlot } from "./roofLattice";
+import { layPanels } from "./solarPanels";
 import { slope } from "./tiles";
 
 const { over, lift } = townSize.roof;
@@ -28,7 +31,7 @@ const tilePlot = (
   plot: PlotId,
   { corners, middles, centre }: RoofPlot,
   top: number,
-  colour: string,
+  cover: RoofCover,
 ): void => {
   const { corners: points, middle } = grid.plots[plot];
   const peak: Vec3 = [middle.x, top + centre, middle.z];
@@ -45,11 +48,11 @@ const tilePlot = (
     const [next, last] = [middleOf(side), middleOf(before)];
 
     if (Math.abs(corners[side] - centre) >= Math.abs(middles[side] - middles[before])) {
-      slope(sheets, [corner, next, peak], colour);
-      slope(sheets, [corner, peak, last], colour);
+      slope(sheets, [corner, next, peak], cover);
+      slope(sheets, [corner, peak, last], cover);
     } else {
-      slope(sheets, [corner, next, last], colour);
-      slope(sheets, [next, peak, last], colour);
+      slope(sheets, [corner, next, last], cover);
+      slope(sheets, [next, peak, last], cover);
     }
   }
 };
@@ -71,12 +74,13 @@ export const raiseRoof = (
   }
 
   const top = footOf(patch.storey + 1) + lift;
-  const { roof: colour } = paintLooks[look.paint];
+  const cover = coverOf(patch, paintLooks[look.paint].roof);
 
   // It hangs as far over a wall that juts out as over any other.
   const hangs = over + (site.isTimbered({ plot, storey: patch.storey }) ? townSize.timber.juts : 0);
 
-  tilePlot(sheets, grid, plot, own, top, colour);
+  tilePlot(sheets, grid, plot, own, top, cover);
+  layPanels(sheets, grid, patch, own, plot);
 
   for (const side of sides) {
     const dormer = dormerOver(grid, patch, own, plot, side);
@@ -84,7 +88,11 @@ export const raiseRoof = (
     if (own.edges[side] === "eave") {
       const gap = dormer === null ? null : dormerGap(sideLength(grid, plot, side), dormer);
 
-      hangOver(sheets, { grid, roof, plot, side, top, over: hangs, colour, gap });
+      hangOver(sheets, { grid, roof, plot, side, top, over: hangs, cover, gap });
+
+      if (isLiving(patch)) {
+        overgrow(sheets, grid, { plot, side }, { top, over: hangs, gap });
+      }
     }
 
     if (dormer !== null) {

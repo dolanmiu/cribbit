@@ -1,6 +1,6 @@
 import type { WebGLProgramParametersWithUniforms } from "three";
 
-/** What a surface is laid in: courses of brick, uneven paving, floorboards, upright planks, or cropped grass. */
+/** What a surface is laid in: courses of brick, uneven paving, floorboards, upright planks, cropped grass, or the cells of a solar panel. */
 export type PatternName =
   | "brick"
   | "quayStone"
@@ -10,6 +10,7 @@ export type PatternName =
   | "planks"
   | "grass"
   | "leaves"
+  | "cells"
   | "water";
 
 /**
@@ -29,6 +30,7 @@ const tints: Readonly<Record<PatternName, { readonly on: "uv" | "world"; readonl
     grass: { on: "world", tint: "bladed(patched(base, at, 0.95, 0.07), at)" },
     water: { on: "world", tint: "patched(base, at, 0.7, 0.045)" },
     leaves: { on: "world", tint: "patched(base, at, 0.24, 0.16)" },
+    cells: { on: "uv", tint: "celled(base, at, 0.092)" },
   };
 
 /**
@@ -105,6 +107,17 @@ vec3 patched(vec3 base, vec2 at, float size, float vary) {
   return ownShade(base, patchAt, vary, 0.12);
 }
 
+/** Square cells between pale wires, which fade out before they're thinner than a pixel. */
+vec3 celled(vec3 base, vec2 at, float size) {
+  vec2 grid = at / size;
+  vec2 inside = fract(grid);
+  vec2 edge = min(inside, 1.0 - inside) * size;
+  float pixel = max(length(dFdx(at)), length(dFdy(at)));
+  float seen = 1.0 - smoothstep(0.16, 0.5, pixel / size);
+  float wire = 1.0 - smoothstep(0.004, 0.004 + pixel, min(edge.x, edge.y));
+  return mix(ownShade(base, floor(grid), 0.09, 0.06), vec3(0.72, 0.9, 0.98), wire * 0.5 * seen);
+}
+
 /** Sparse tufts of three blades, darker than the lawn, that come up as the camera does. */
 vec3 bladed(vec3 base, vec2 at) {
   vec2 grid = at / 0.42;
@@ -168,5 +181,6 @@ export const patternPatches: Readonly<Record<PatternName, Patch>> = {
   planks: patchFor("planks"),
   grass: patchFor("grass"),
   leaves: patchFor("leaves"),
+  cells: patchFor("cells"),
   water: patchFor("water"),
 };

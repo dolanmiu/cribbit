@@ -91,9 +91,9 @@ describe("what a block turns into", () => {
     }
   });
 
-  it("brings a tower to a point, well over a house of the same height", () => {
+  it("caps a tower with a point or a dome, over the roof of a house of the same height", () => {
     expect(highest(raisedOf("tower teal"), "tiles")).toBeGreaterThan(
-      highest(raisedOf("house teal"), "tiles") + 0.3,
+      highest(raisedOf("house teal"), "tiles"),
     );
   });
 
@@ -181,8 +181,8 @@ describe("what grows round a town", () => {
         .map((each) => each.split(" ")[0]),
     );
 
-  it("plants bushes and flowers along the feet of walls on grass, and none with no houses", () => {
-    expect(kindsIn(townWith(street))).toEqual(new Set(["bush", "flowers", "spires"]));
+  it("plants bushes and flowers along the feet of walls on grass, with a rain butt here and there, and nothing with no houses", () => {
+    expect(kindsIn(townWith(street))).toEqual(new Set(["barrel", "bush", "flowers", "spires"]));
     expect(trimmed(townWith({})).key).toBe("");
   });
 

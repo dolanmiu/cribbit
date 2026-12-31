@@ -1,17 +1,13 @@
+import type { SkyLight } from "../../punk/punkStyle";
+import { townStyle } from "../../punk/townStyle";
+
 /**
  * How the meadow is lit at one moment: the sky, which the fog fades into, the
  * sea that stretches round the island under it, the soft light that fills
  * every shadow, and the sun's (or, at night, the moon's) light, which casts
  * them.
  */
-export type Daylight = {
-  readonly sky: string;
-  readonly surround: string;
-  readonly ambient: string;
-  readonly ambientIntensity: number;
-  readonly sun: string;
-  readonly sunIntensity: number;
-};
+export type Daylight = SkyLight;
 
 type Keyframe = Daylight & { readonly hour: number };
 
@@ -24,14 +20,7 @@ const night: Daylight = {
   sunIntensity: 0.8,
 };
 
-const day: Daylight = {
-  sky: "#7fb3b4",
-  surround: "#3f9196",
-  ambient: "#d5e4f2",
-  ambientIntensity: 1.05,
-  sun: "#fff3da",
-  sunIntensity: 1.8,
-};
+const { day } = townStyle;
 
 /**
  * One day's light, hour by hour, eased between: a moonlit blue night that

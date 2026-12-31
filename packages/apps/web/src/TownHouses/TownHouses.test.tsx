@@ -134,6 +134,7 @@ describe("ChimneySmoke", () => {
     key: "",
     raise: vi.fn(),
     smoking: [[1, 3, 2]] as const,
+    turning: [],
   };
   /** How wide each puff is drawn. */
   const sizesIn = (mesh: InstancedMesh) =>

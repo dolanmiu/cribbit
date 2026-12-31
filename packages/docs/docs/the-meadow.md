@@ -447,7 +447,8 @@ the finished work into the out-tray: cheerfully when it went well, and slumped w
 
 A new crib is open sea. You say where something goes, and the village works out what it looks like:
 the shore, walls, doors, windows, roofs and everything holding them up. There's no plan to draw and
-nothing to line up.
+nothing to line up. The village is solarpunk: it runs on sun, wind and rain, and its gardens have
+climbed onto the roofs.
 
 1. **Click the sea** to raise land, or drag to raise more.
 2. **Click the land** to build on it.
@@ -471,12 +472,12 @@ touchscreen, pick **Remove**.
 
 Pick a shape and one of ten colours. Each colour brings its own roof and doors.
 
-| Shape      | What it makes                               |
-| ---------- | ------------------------------------------- |
-| **House**  | Brick walls under a pitched, tiled roof     |
-| **Tower**  | A round tower with a pointed roof           |
-| **Castle** | Stone walls with a flat top and battlements |
-| **Keep**   | A round stone tower with battlements        |
+| Shape      | What it makes                                                    |
+| ---------- | ---------------------------------------------------------------- |
+| **House**  | Brick walls under a pitched roof, tiled or grown over with grass |
+| **Tower**  | A round tower under a pointed roof, a dome or a dome of glass    |
+| **Castle** | Stone walls and battlements round a garden on top                |
+| **Keep**   | A round stone tower, with battlements and a garden on top        |
 
 Blocks of the same shape and colour that touch become one building, sharing one roof and one
 inside. A different colour next door is a house of its own.
@@ -488,14 +489,17 @@ inside. A different colour next door is a house of its own.
   brackets, and a gap under a row of blocks becomes an archway to walk through.
 - **Upstairs**: the top of a taller house is timber-framed and juts out over the storey below.
   Stairs go up by themselves inside, wherever there's room for them.
-- **Roofs**: they follow the shape of the building. One tall block by itself comes to a spire with
-  a flag. Windows come up through the tiles where there's room, chimneys go up, and some of them
-  smoke.
+- **Roofs**: they follow the shape of the building. Some are turf, with plants spilling over the
+  eaves. Solar panels go on slopes that face the sun, windows come up through the roof where there's
+  room, and each roof may get a vent, or a chimney that sometimes smokes.
+- **Up high**: one tall block by itself comes to a spire, and spires, towers and castles carry a
+  wind wheel or a flag.
 - **Castles**: a round block built high on a wall becomes a turret, a tower on a wider one gets a
   skirt of tiles, and castle walls over a path become a gatehouse with a portcullis. For a moat,
   leave the sea in.
-- **At street level**: doors open onto paths, awnings and lamps turn up beside them, bunting hangs
-  across narrow streets, bushes and climbers grow against walls, and pots stand out on paving.
+- **At street level**: doors open onto paths, awnings and solar lamps turn up beside them, flags or
+  lanterns hang across narrow streets, bushes and climbers grow against walls, copper butts catch the
+  rain, and pots stand out on paving.
 
 Buildings aren't only for show. Critters walk through the doors, round the walls and over the
 bridges, and swim where there's no other way. They live on every floor, and take the stairs up to a

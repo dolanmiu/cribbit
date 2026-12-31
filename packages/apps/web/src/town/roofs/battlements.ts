@@ -8,18 +8,22 @@ import {
   sides,
 } from "@punktown/crib/ground";
 
-import { paintLooks, townColours, wallsOf } from "../look/paints";
+import { townColours, wallsOf } from "../look/paints";
 import { battlement } from "../rounds/drumTops";
 import { box, placeOn, type Span } from "../sheet/shapes";
 import type { Sheets } from "../sheet/sheet";
 import { footOf, townSize } from "../size";
 import { handrail, railHigh } from "../trimmings/handrail";
+import { trailOver } from "../trimmings/trailing";
 import { alongOf, flat, type Site, standOn, wallFace } from "../walls/raiseWalls";
 import { sideLength } from "../walls/wallLines";
-import { raiseFlag } from "./flag";
+import { plantingSpots, plantRoof } from "./roofGarden";
 
 /** About how far apart merlons are, middle to middle. */
 const merlonsApart = 0.36;
+
+/** How many lengths of battlements have a garden behind them that has got out over the top. */
+const overgrown = 0.6;
 
 /** A length of battlements along one side of a castle: a parapet out on corbels, and merlons along it. */
 const parapetAlong = (sheets: Sheets, site: Site, { plot, storey }: Block, side: Side): void => {
@@ -86,6 +90,16 @@ const parapetAlong = (sheets: Sheets, site: Site, { plot, storey }: Block, side:
     });
   }
 
+  if (chanceOf(`overgrown ${plot}/${side}`) < overgrown) {
+    trailOver(sheets, stand, {
+      name: `parapet ${plot}/${side}`,
+      along: [0, length],
+      over: top + parapet,
+      out: outside + 0.01,
+      longest: 0.42,
+    });
+  }
+
   // Closes the ends of a run that stops against a taller wall.
   for (const [at, ends] of [
     [alongOf(stand, outer[0]), alongOf(stand, inner[0])],
@@ -133,6 +147,13 @@ const terraceAlong = (
   }
 
   handrail(sheets, stand, length, top);
+  trailOver(sheets, stand, {
+    name: `terrace ${plot}/${side} ${storey}`,
+    along: [0, length],
+    over: top + 0.02,
+    out: townSize.wall + 0.06,
+    longest: 0.34,
+  });
 };
 
 /**
@@ -154,14 +175,20 @@ export const raiseFlatTop = (sheets: Sheets, site: Site, block: Block): void => 
     return;
   }
 
-  const { corners, beside, middle } = grid.plots[plot];
+  const { corners, beside } = grid.plots[plot];
 
   flat(
     sheets,
     corners.map((corner) => grid.points[corner]),
     footOf(storey + 1) - townSize.sliver / 2,
-    townColours.paving,
+    look.battlements ? townColours.turf : townColours.paving,
+    1,
+    look.battlements ? "turf" : "plain",
   );
+
+  if (look.battlements && above === null) {
+    plantRoof(sheets, plot, plantingSpots(grid, plot), footOf(storey + 1));
+  }
 
   for (const side of sides) {
     const next = lookAt(town, beside[side], storey);
@@ -173,9 +200,5 @@ export const raiseFlatTop = (sheets: Sheets, site: Site, block: Block): void => 
     if (!carriesOn) {
       (look.battlements ? parapetAlong : terraceAlong)(sheets, site, block, side);
     }
-  }
-
-  if (look.battlements && above === null && storey >= 1 && chanceOf(`standard ${plot}`) < 0.16) {
-    raiseFlag(sheets, middle, footOf(storey + 1) + 0.1, paintLooks[look.paint].roof);
   }
 };

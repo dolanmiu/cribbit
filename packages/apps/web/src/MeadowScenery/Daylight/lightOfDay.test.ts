@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ownTimeZone } from "@punktown/crib";
 
+import { solarpunk } from "../../punk/solarpunk";
 import { daylightIn } from "./lightOfDay";
 
 /** One afternoon in London, which is late at night in Tokyo. */
@@ -10,14 +11,7 @@ const minuteMs = 60_000;
 
 describe("daylightIn", () => {
   it("lights the meadow by the owner's day, whatever the hour where the viewer is", () => {
-    expect(daylightIn("Europe/London", londonAfternoon)).toEqual({
-      sky: "#7fb3b4",
-      surround: "#3f9196",
-      ambient: "#d5e4f2",
-      ambientIntensity: 1.05,
-      sun: "#fff3da",
-      sunIntensity: 1.8,
-    });
+    expect(daylightIn("Europe/London", londonAfternoon)).toEqual(solarpunk.day);
     expect(daylightIn("Asia/Tokyo", londonAfternoon)).toMatchObject({
       surround: "#23506f",
       sunIntensity: 0.8,
@@ -29,7 +23,7 @@ describe("daylightIn", () => {
     const dawn = daylightIn("Europe/London", londonDawn);
 
     expect(dawn.sunIntensity).toBeGreaterThan(0.55);
-    expect(dawn.sunIntensity).toBeLessThan(1.8);
+    expect(dawn.sunIntensity).toBeLessThan(solarpunk.day.sunIntensity);
 
     const day = Array.from({ length: 24 * 60 + 1 }, (_, minute) =>
       daylightIn("Europe/London", Date.UTC(2026, 11, 10, 0, minute)),

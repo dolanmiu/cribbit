@@ -13,6 +13,7 @@ import { alongOutline } from "../outline";
 import type { Span } from "../sheet/shapes";
 import type { Sheets, Vec3 } from "../sheet/sheet";
 import { townSize } from "../size";
+import type { RoofCover } from "./roofCover";
 import type { RoofPlot } from "./roofLattice";
 import { slope } from "./tiles";
 
@@ -42,7 +43,7 @@ type HangOver = {
   readonly top: number;
   /** How far out it hangs from the line between plots. */
   readonly over: number;
-  readonly colour: string;
+  readonly cover: RoofCover;
   /** The stretch of it a dormer comes up through, as shares of the way along. */
   readonly gap: Span | null;
 };
@@ -50,7 +51,7 @@ type HangOver = {
 /** The part of a roof that hangs out over a wall, with its pale edge and its underside. */
 export const hangOver = (
   sheets: Sheets,
-  { grid, roof, plot, side, top, over, colour, gap }: HangOver,
+  { grid, roof, plot, side, top, over, cover, gap }: HangOver,
 ): void => {
   const isIn = (id: PlotId) => roof.has(id);
   const out = outOf(grid, plot, side);
@@ -83,8 +84,8 @@ export const hangOver = (
   for (const { inner, outer } of pieces) {
     const [a, b, c, d] = [inner[0], inner[1], outer[1], outer[0]];
 
-    slope(sheets, [raised(a), raised(b), raised(c)], colour);
-    slope(sheets, [raised(a), raised(c), raised(d)], colour);
+    slope(sheets, [raised(a), raised(b), raised(c)], cover);
+    slope(sheets, [raised(a), raised(c), raised(d)], cover);
     sheets.face("plain", {
       corners: [raised(d), raised(c), raised(c, -thick), raised(d, -thick)],
       facing: [out.x, 0, out.z],

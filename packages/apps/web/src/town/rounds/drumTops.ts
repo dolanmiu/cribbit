@@ -1,13 +1,14 @@
 import type { Drum, Look } from "@punktown/crib/ground";
 
 import { paintLooks, townColours, wallsOf } from "../look/paints";
-import { raiseFlag } from "../roofs/flag";
 import { box } from "../sheet/shapes";
 import type { Sheets } from "../sheet/sheet";
 import { townSize } from "../size";
+import { type Cap, coneHigh } from "./caps";
+import { raiseDome } from "./domes";
 import { disc, facets, ring, standOnDrum } from "./ring";
 
-const cone = { over: 0.17, drop: 0.07, flare: 0.36, flareAt: 0.6, high: 1.75 } as const;
+const cone = { over: 0.17, drop: 0.07, flare: 0.36, flareAt: 0.6 } as const;
 
 /** What's left of a roof where a narrower tower goes on up through it. */
 const skirtHigh = 0.46;
@@ -31,17 +32,11 @@ const eaves = (sheets: Sheets, drum: Drum, top: number, radius: number): void =>
   });
 };
 
-/** A tower's roof: a witch's hat, flaring where it hangs over the wall, with a flag flying from its point. */
-export const raiseCone = (
-  sheets: Sheets,
-  drum: Drum,
-  look: Look,
-  top: number,
-  flag: boolean,
-): void => {
+/** A tower's roof: a witch's hat, flaring where it hangs over the wall. */
+const raiseCone = (sheets: Sheets, drum: Drum, look: Look, top: number): void => {
   const wide = drum.radius + cone.over;
   const colour = paintLooks[look.paint].roof;
-  const high = cone.high * (0.55 + drum.radius * 0.6);
+  const high = coneHigh(drum.radius);
   const knee = { y: top + cone.flare * drum.radius, radius: wide * cone.flareAt };
 
   eaves(sheets, drum, top, wide);
@@ -52,9 +47,17 @@ export const raiseCone = (
     colour,
   });
   ring(sheets, drum, { from: knee, to: { y: top + high, radius: 0 }, stuff: "tiles", colour });
+};
 
-  if (flag) {
-    raiseFlag(sheets, drum.at, top + high, paintLooks[look.paint].wall);
+/** Whatever a tower has over it: a hat of tiles, or a dome of tiles or glass. */
+export const raiseCap = (sheets: Sheets, drum: Drum, look: Look, top: number, cap: Cap): void => {
+  if (cap === "cone") {
+    raiseCone(sheets, drum, look, top);
+  } else {
+    raiseDome(sheets, drum, top, {
+      colour: paintLooks[look.paint].roof,
+      isGlass: cap === "glass",
+    });
   }
 };
 
@@ -118,7 +121,7 @@ export const raiseCrown = (sheets: Sheets, drum: Drum, look: Look, top: number):
     });
   };
 
-  disc(sheets, drum, top, inner + 0.01, townColours.paving);
+  disc(sheets, drum, top, inner + 0.01, townColours.turf, "turf");
   ring(sheets, drum, {
     from: { y: foot, radius: outer },
     to: { y: foot, radius: drum.radius - 0.01 },

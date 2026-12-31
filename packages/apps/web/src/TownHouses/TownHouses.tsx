@@ -12,6 +12,7 @@ import { createLandings } from "./landings";
 import type { OpenHouses } from "./openHouses";
 import { TownGround } from "./TownGround/TownGround";
 import type { TownDials } from "./townMaterials";
+import { WindWheels } from "./WindWheels/WindWheels";
 
 type TownHousesProps = {
   readonly town: Town;
@@ -57,6 +58,7 @@ export const TownHouses = memo(
           />
         ))}
         <ChimneySmoke buildings={buildings} darkness={darkness} openingOf={openingOf} />
+        <WindWheels buildings={buildings} openingOf={openingOf} />
       </group>
     );
   },

@@ -14,7 +14,7 @@ import { createBuildingMaterials, type TownDials } from "../townMaterials";
 import { wallTable } from "../wallTable";
 
 /** What casts a building's shadow; its woodwork is too fine to change the shape of it. */
-const casting: ReadonlySet<Stuff> = new Set(["brick", "stone", "plaster", "tiles"]);
+const casting: ReadonlySet<Stuff> = new Set(["brick", "stone", "plaster", "tiles", "turf"]);
 
 const scratch = new Vector2();
 
